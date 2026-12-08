@@ -15,3 +15,5 @@ Gates: build + packaging; measured bottleneck; QSA correctness and speed; update
 Dedicated local matrix runner and opt-in existing-flag experiments: see [benchmark guide](../benchmarks/README.md). Schema-2 baseline restores the pinned Rulith launcher HIP/QSA gates, no decode Q6K twins. Then no-gather, no-mtp-qsa, no-indexshare, and threshold-1 vs threshold-128 with IndexShare disabled. Earlier schema-1 launch config is not equivalent. No performance inference from flags alone.
 
 Cache smoke: benchmarks/cache_smoke.py exercises same prompt, append and interior edit on dedicated slot 0, checking cache bounds and cold-vs-warm greedy output hashes. Start at 8K then 200K, MTP off/fixed1/fixed2. Correctness mismatch requires review; legitimate checkpoint reprocessing is distinguished from stale reuse. Not a substitute for real Unsloth integration or sampled rollback tests.
+
+Official Dec 7 MTP update: additional fixed3/fixed4 sweep after first measurements; explicit head-only A/B with same target bytes and engine/phase/cap, see benchmarks/README.md. Never use external B200 short-context results as gfx1151 acceptance.

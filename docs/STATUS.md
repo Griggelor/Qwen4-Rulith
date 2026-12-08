@@ -18,7 +18,8 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Engine-only diagnostic test artifact | Build/upload CI 48080044176 running; supplemental notice fixtures 48080044145 PASS |
 | Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
 | Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
-| Rulith launcher-faithful benchmark profile | Corrected schema 2; regression tests pending |
+| Rulith launcher-faithful benchmark profile | PASS — 48084475335, 32 client tests |
+| Updated MTP sidecar and cap 3/4 | Client support implemented; new tests and GPU validation pending |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
 
@@ -127,3 +128,7 @@ Run 48082166311 PASS (native preflight regression). Delivery 48080044176 still b
 ## Correct benchmark baseline to pinned Rulith launch gates
 
 [48083252420](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48083252420), job 147536691539: 30/30 fixture tests PASS (0.055 s), all five new cache checks. Delivery CI 48080044176 still running during inspection. Found actual configuration defect: schema-1 matrix cleared selected inherited overrides but did not restore original Rulith HIP_GATES (24) and HIP_QSA_GATES (14), which pinned manager.py lines 38–78, 882–898, 1728–1860 explicitly enables. Thus the original baseline could omit critical QSA paths and could not be treated as equivalent to the tuned Rulith engine. Verified exact gate values and pinned CLI spellings; schema 2 now restores full gates, clears inherited LLAMA/GGML/STRIX/Q4R flags, default ubatch 2048, threads 16, poll 0, fit off, pinned cache/checkpoints, draft p-min 0, fixed cap, direct-read, Q8 target KV/F16 draft KV; no decode Q6K twins. MTP-only gates omitted when off. Explicit ablations no-gather, no-mtp-qsa (dependent IndexShare off), no-indexshare, min1 vs min128 without share. Comparator rejects legacy schema and unexpected control declarations. Two new fixture methods and updated tests pending. No new HIP build, engine patch, or hardware measurements. Upstream Q4_K_M short-context figures are not Q8/200K acceptance evidence. User's actual production launch config remains unknown; this is a controlled profile, not an assertion of equivalence.
+
+## Official December 7 MTP update and controlled head-only A/B
+
+[48084475335](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48084475335), job 147541121716: 32 tests PASS (0.059 s), including full launch profile and rejection of legacy/control drift. Delivery run 48080044176 still compiling at inspection, no artifact. Checked official Qwen commit e45bb9529f2e6c3f4c2c91984926a3e1619f296d and Unsloth GGUF update 9bf175881f7277a5721b020e78d42b0983b07cb1 plus MTP README. Better later-position acceptance motivates explicit fixed3/fixed4 follow-up, not a new default or hardware result. Commit 9d460f76dc27288cc4ad43593614f6b58e5fce9c adds cap choices, controlled head-only comparison, output head identities and two new fixture methods. Keep same target bytes, do not graft model; separate updated sidecar preferred, exact hash/revision and runtime compatibility unverified. External B200 UD-Q4_K_XL 8K figures are not our acceptance evidence. No new HIP build or engine patch. See benchmarks/README.md.
