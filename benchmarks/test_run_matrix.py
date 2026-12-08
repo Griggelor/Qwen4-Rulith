@@ -60,7 +60,7 @@ class MatrixTests(unittest.TestCase):
     def test_longer_draft_caps(self):
         args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
                                head="head.gguf", port=19081, batch=2048, ubatch=2048)
-        for mode in ("fixed3", "fixed4"):
+        for mode in ("fixed3", "fixed4", "fixed5", "fixed6", "fixed7"):
             _, controls = child_env({}, "baseline", mode)
             argv = command(args, mode)
             self.assertEqual(controls["STRIX_SPEC_DRAFT_CAP"], mode[-1])

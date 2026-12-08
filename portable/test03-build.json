@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "test_id": "Test03",
-  "engine_run": 48100199256,
-  "engine_commit": "b4acccb6a38526b258f1a8ab1533220b05b7894d",
+  "engine_run": 48102399511,
+  "engine_commit": "ef4df011df6b792757493b2dd6b41e59f727cee1",
   "engine_branch": "test03-optimization",
   "workflow_path": ".github/workflows/windows-graph-trace.yml",
   "artifact_name": "qwen4-rulith-engine-only-test"

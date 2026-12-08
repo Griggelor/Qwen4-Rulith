@@ -155,7 +155,7 @@ def main():
     p.add_argument("--label", required=True)
     p.add_argument("--model-identity", required=True, help="Local model hash manifest identifier")
     p.add_argument("--engine-identity", required=True, help="Local engine version/hash identifier")
-    p.add_argument("--mtp", required=True, choices=["off", "fixed1", "fixed2", "fixed3", "fixed4", "adaptive"])
+    p.add_argument("--mtp", required=True, choices=["off", "fixed1", "fixed2", "fixed3", "fixed4", "fixed5", "fixed6", "fixed7", "adaptive"])
     p.add_argument("--contexts", type=int, nargs="+", default=[8192, 200000])
     p.add_argument("--context-window", type=int, default=262144)
     p.add_argument("--repeats", type=int, default=3)

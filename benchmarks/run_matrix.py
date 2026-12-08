@@ -55,7 +55,7 @@ PHASES = {
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
-MODES = ("off", "fixed1", "fixed2", "fixed3", "fixed4", "adaptive")
+MODES = ("off", "fixed1", "fixed2", "fixed3", "fixed4", "fixed5", "fixed6", "fixed7", "adaptive")
 
 
 def draft_limit(mode):
