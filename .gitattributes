@@ -1,0 +1,2 @@
+# Windows evidence policy uses raw CRLF bytes for every patch specification.
+instrumentation/*.json text eol=crlf

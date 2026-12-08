@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify raw reviewed patch hashes before fetching SDK
+        run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation
       - name: Patch unit tests
         run: python -m unittest discover -s instrumentation -p 'test_*.py' -v
       - name: Packaging and license evidence unit tests
@@ -61,6 +63,8 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/single_adapt.json --report work/trace-audit/single-adapt-patch.json
       - name: Apply exact pinned MTP history fast-path guard
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/mtp_history.json --report work/trace-audit/mtp-history-patch.json
+      - name: Verify all reviewed patched source hashes before compilation
+        run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build
         working-directory: work/rulith
         run: |
