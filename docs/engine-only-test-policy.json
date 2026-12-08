@@ -79,8 +79,8 @@
       "spec_sha256": "5656ea4ad7b8dd793fd63919177f7dfc22163baa75d38aa17b3501617130763a"
     },
     "q8-expert-reuse-patch.json": {
-      "after_sha256": "582268b1de453aab7dcd840aced422db45ae243fc60138f06243e73d3b73a302",
-      "spec_sha256": "048e5566af5b2ab43af9293d462c892a72ad01af99f10b749356ca0856d9e0cd"
+      "after_sha256": "8409ccc730f033c41b01ef46e0ee31fead4d8f8eac374cec31eda591871433c8",
+      "spec_sha256": "4a65b32eddcd5c330adf89644b6d2952c8a374e7365cd3e2c356f8aaa97e880c"
     }
   },
   "reference_notices": {

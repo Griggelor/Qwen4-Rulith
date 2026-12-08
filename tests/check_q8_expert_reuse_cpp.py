@@ -15,8 +15,9 @@ harness=r'''
 #define __host__
 #define __device__
 enum ggml_type{GGML_TYPE_Q8_0,GGML_TYPE_Q4_0};
+enum ggml_glu_op{GGML_GLU_OP_SWIGLU,GGML_GLU_OP_SWIGLU_CLAMP,GGML_GLU_OP_GEGLU,GGML_GLU_OP_SWIGLU_OAI};
 #define GGML_CUDA_CC_IS_RDNA3_5(cc) ((cc)==1151)
-'''+extract(r"struct q4r_q8_reuse_job \{.*?\n\};")+"\n"+extract(r"static __host__ __device__ q4r_q8_reuse_job q4r_q8_reuse_plan_one\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_shape\(.*?\n\}")+r'''
+'''+extract(r"struct q4r_q8_reuse_job \{.*?\n\};")+"\n"+extract(r"static __host__ __device__ q4r_q8_reuse_job q4r_q8_reuse_plan_one\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_shape\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_fusion_ok\(.*?\n\}")+r'''
 int main(){
     std::mt19937 rng(44);
     int cases=0;
@@ -57,7 +58,18 @@ int main(){
         case 14:sd=2;break;case 15:enabled=false;break;}
         assert(!q4r_q8_reuse_shape(type,cc,w,routed,fused,contiguous,k,m,e,t,p,y,sx,sy,sd,enabled));
     }
-    puts("Q8 expert reuse: 896 exact job partitions, 16 fallback cases PASS (host planner)");
+    int admission_cases=0;
+    for(int present=0;present<2;++present)for(int gate=0;gate<2;++gate)
+    for(int bias=0;bias<2;++bias)for(int shared=0;shared<2;++shared)
+    for(int complete=0;complete<2;++complete)for(int channels:{1,8})
+    for(int glu=0;glu<4;++glu)for(int enabled=0;enabled<2;++enabled){
+        const bool expected=!present||(enabled&&gate&&!bias&&channels==1&&
+                (!shared||complete)&&glu<=GGML_GLU_OP_SWIGLU_CLAMP);
+        assert(q4r_q8_reuse_fusion_ok(present,gate,bias,shared,complete,channels,(ggml_glu_op)glu,enabled)==expected);
+        ++admission_cases;
+    }
+    assert(admission_cases==512);
+    puts("Q8 expert reuse: 896 exact partitions, 16 fallbacks, 512 fused admission cases PASS (host planner)");
 }
 '''
 with tempfile.TemporaryDirectory() as d:
