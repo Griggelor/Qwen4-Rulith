@@ -97,7 +97,7 @@ jobs:
           Get-Content sdk-build.log -Tail 30
           if ($rc -ne 0) { throw 'SDK installation failed' }
           if ($LASTEXITCODE -ne 0) { throw 'Pinned SDK unavailable or installation failed; no automatic fallback' }
-          python bootstrap/bootstrap.py --build *> compile.log
+          python ../../scripts/build_pinned.py --recipe . *> compile.log
           $rc = $LASTEXITCODE
           Get-Content compile.log -Tail 40
           if ($rc -ne 0) {
