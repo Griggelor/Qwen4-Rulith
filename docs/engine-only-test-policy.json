@@ -15,8 +15,8 @@
   },
   "patches": {
     "patch.json": {
-      "after_sha256": "ace9dbb69a06970053bfd62ba21065bdaad92ab9143892f55342a57505fdf0f7",
-      "spec_sha256": "80614c6fbee057846f5def5135a9b624ee155d34361cc45a773638a36e39cd25"
+      "after_sha256": "f95f3eb847bddbc486fc8b3b162455ad67f48749ad4b2aa1ea2d4a258556d900",
+      "spec_sha256": "c16dc852c45ac134fc6e377aadbf6f498e84f49e640fa6fb7cd748a184e24861"
     },
     "backend-patch.json": {
       "after_sha256": "f1ca07ba4e4a38e003ceb2b3cc5b57e342475b70f9a8de47929a1bd16378b26d",

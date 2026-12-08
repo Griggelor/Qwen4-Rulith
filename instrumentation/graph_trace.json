@@ -50,6 +50,18 @@
     {
       "before": "    static const bool mtp_qsa = getenv(\"LLAMA_MTP_QSA\") && atoi(getenv(\"LLAMA_MTP_QSA\")) != 0;\n    llm_graph_input_attn_kv * inp_attn = nullptr;",
       "after": "    const bool mtp_qsa = hparams.q4r_mtp_qsa;\n    llm_graph_input_attn_kv * inp_attn = nullptr;"
+    },
+    {
+      "before": "static std::vector<int32_t> qwen4exp_ple_rows(const llama_hparams & hp, const std::vector<llama_token> & toks, int64_t n_skip) {",
+      "after": "// Q4R: compute each n-gram prefix once, with identical uint64 wrap,\n// EOS cut and modulo. No temporary vector or repeated prefix products.\ntemplate<class Previous>\nstatic void q4r_ple_hash_prefix(const llama_hparams & hp, llama_token current, Previous previous, int32_t * out) {\n    const int64_t n_gram=hp.ple_ngram_size, per_gram=hp.ple_heads_per_ngram, eos=hp.ple_eos_token_id;\n    uint64_t mixed=(uint64_t)current*hp.ple_layer_multipliers[0];\n    bool cut=false;\n    for(int64_t s=1;s<n_gram;++s) {\n        const llama_token t=cut?LLAMA_TOKEN_NULL:previous(s);\n        cut=cut||t<0||t==eos;\n        mixed^=(uint64_t)(cut?eos:t)*hp.ple_layer_multipliers[s];\n        for(int64_t h=0;h<per_gram;++h) {\n            const int64_t idx=(s-1)*per_gram+h;\n            out[idx]=(int32_t)(mixed%hp.ple_head_vocab_sizes[idx]+hp.ple_head_offsets[idx]);\n        }\n    }\n}\n\nstatic bool q4r_ple_hash_enabled() {\n    static const bool on=[] {\n        const char * e=getenv(\"Q4R_PLE_HASH_PREFIX\");\n        return e && e[0]=='1' && e[1]=='\\0';\n    }();\n    return on;\n}\n\nstatic std::vector<int32_t> qwen4exp_ple_rows(const llama_hparams & hp, const std::vector<llama_token> & toks, int64_t n_skip) {"
+    },
+    {
+      "before": "    std::vector<int32_t> idx((size_t) n_heads * (n - n_skip));\n    std::vector<int64_t> ctx(n_gram);",
+      "after": "    std::vector<int32_t> idx((size_t) n_heads * (n - n_skip));\n    if(q4r_ple_hash_enabled()) {\n        for(int64_t i=n_skip;i<n;++i) {\n            q4r_ple_hash_prefix(hp,toks[i],[&](int64_t s)->llama_token {\n                return i>=s?toks[i-s]:LLAMA_TOKEN_NULL;\n            },idx.data()+(size_t)(i-n_skip)*n_heads);\n        }\n        return idx;\n    }\n    std::vector<int64_t> ctx(n_gram);"
+    },
+    {
+      "before": "    for (int64_t i = 0; i < n_tokens; ++i) {\n        // an EOS in the window resets everything at or before it",
+      "after": "    for (int64_t i = 0; i < n_tokens; ++i) {\n        if(q4r_ple_hash_enabled()) {\n            q4r_ple_hash_prefix(hp,tok_of(i),[&](int64_t s)->llama_token {\n                return prev[i*n_prev+(n_prev-s)];\n            },idx.data()+i*n_heads);\n            continue;\n        }\n        // an EOS in the window resets everything at or before it"
     }
   ]
 }
