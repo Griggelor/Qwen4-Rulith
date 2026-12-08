@@ -22,13 +22,16 @@ harness=r'''
 #include <cstdio>
 #define SPC_INF(...) ((void)0)
 using llama_pos=int32_t;
+using llama_tokens=std::vector<int>;
 static constexpr int LLAMA_TOKEN_NULL=-1, COMMON_SPECULATIVE_TYPE_DRAFT_MTP=1;
 struct llama_model { int swa=0; };
 struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process_fail=false, wrong_row=false;
     llama_model model{}; llama_pos dense=-1; bool state_fail=false; size_t state_size=sizeof(llama_pos);
+    uint32_t batch_cap=8192;
 };
 static const llama_model *llama_get_model(llama_context *c){return &c->model;}
 static int llama_model_n_swa(const llama_model *m){return m->swa;}
+static uint32_t llama_n_batch(llama_context *c){return c->batch_cap;}
 static constexpr unsigned LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY=1;
 static size_t llama_state_seq_get_size_ext(llama_context *c,int seq,unsigned flags){
     assert(seq==0 && flags==1);return c->state_size;
@@ -86,6 +89,7 @@ struct common_speculative_impl_draft_mtp:common_speculative_impl {
     }
 };
 struct common_speculative {
+    int begin_calls=0;
     llama_context *ctx;int cap;std::vector<double>synth;std::vector<std::unique_ptr<common_speculative_impl>> impls;
     common_speculative(llama_context *c,int n):ctx(c),cap(n){
         if(c->kind==1)impls.emplace_back(new common_speculative_impl_draft_mtp);
@@ -98,6 +102,9 @@ static common_speculative *common_speculative_init(Spec &s,unsigned n){
 }
 static int common_speculative_n_max(common_speculative *d){return d->cap;}
 static const std::vector<double> &common_speculative_get_synth_probs(common_speculative *d){return d->synth;}
+static void common_speculative_begin(common_speculative *d,int seq,const llama_tokens &p){
+    assert(seq==0 && d->ctx->max==(llama_pos)p.size()-1);++d->begin_calls;
+}
 static bool common_speculative_process(common_speculative *d,const common_batch &b){
     if(d->ctx->process_fail)return false;
     d->ctx->dense=d->ctx->max=b.tokens.back().pos[0];
@@ -105,6 +112,8 @@ static bool common_speculative_process(common_speculative *d,const common_batch 
         auto *m=static_cast<common_speculative_impl_draft_mtp*>(d->impls[0].get());
         m->verify_pos0[0]=b.tokens.front().pos[0]+(d->ctx->wrong_row?1:0);
         m->verify_h_rows[0]=b.size();m->pending_pos[0]=d->ctx->max;
+        // Native MTP prompt catch-up can retain only the last hidden row.
+        if(b.size()>64){m->verify_pos0[0]=d->ctx->max;m->verify_h_rows[0]=1;}
     }
     return true;
 }
@@ -123,6 +132,7 @@ int main(){
         for(int width=0;width<=7;++width)for(int accepted=0;accepted<=width;++accepted){
             llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
             prefix(pair,first);target.max=first-1;
+            assert(pair.begin_generation(llama_tokens(first,1)));
             assert(pair.begin_draft_cycle(1,first));
             // Proposal appends to only one context. Rewind before target verification.
             pair.mtp_context()->max=first+width;
@@ -143,6 +153,7 @@ int main(){
     for(int fault=0;fault<13;++fault){
         llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
         prefix(pair,20);target.max=19;
+        assert(pair.begin_generation(llama_tokens(20,1)));
         assert(pair.begin_draft_cycle(1,20));assert(pair.rewind_draft_cycle(1));
         target.max=23;auto b=batch(20,3);
         if(fault==0)++b.tokens[1].pos[0];
@@ -170,6 +181,7 @@ int main(){
     for(int width=1;width<=7;++width)for(int accepted=0;accepted<=width;++accepted){
         llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
         prefix(pair,200000);target.max=199999;
+        assert(pair.begin_generation(llama_tokens(200000,1)));
         auto *df=pair.dflash_context();df->model.swa=128;
         assert(pair.begin_draft_cycle(1,200000));
         // Noise proposal overwrites the SWA tail and adds a dense suffix.
@@ -194,6 +206,7 @@ int main(){
         df->max=df->dense=next+3;
         assert(pair.rewind_draft_cycle(2,true));
         assert(df->max==next-1 && df->dense==next-1);
+        assert(!pair.generation_ready());
         ++replay_cases;
     }
     assert(replay_cases==35);
@@ -202,6 +215,7 @@ int main(){
     for(int fault=0;fault<8;++fault){
         llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
         prefix(pair,20);target.max=19;auto *df=pair.dflash_context();df->model.swa=128;
+        assert(pair.begin_generation(llama_tokens(20,1)));
         if(fault==0){assert(!pair.begin_draft_cycle(0,20));}
         if(fault==1){df->state_size=size_t(129)*1024*1024;assert(!pair.begin_draft_cycle(1,20));}
         if(fault==2){df->state_fail=true;assert(!pair.begin_draft_cycle(1,20));}
@@ -216,7 +230,44 @@ int main(){
         }
         assert(pair.poisoned()&&!pair.mtp_driver()&&!pair.dflash_driver());
     }
-    puts("Native dual verification: 108 acceptance cases, 35 SWA replay/cancel cases, 21 poison cases (test doubles)");
+    // Actual prefill adapter paths: multiple chunks, sparse output flags,
+    // a large chunk with MTP's last-row-only behavior, and prompt append.
+    for(int chunk:{1,7,128,8192}){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        int next=0;
+        for(int j=0;j<3;++j){
+            auto b=batch(next,chunk-1);
+            for(auto &t:b.tokens)t.output=false;
+            b.tokens.back().output=true;
+            target.max=next+chunk-1;
+            assert(pair.process_target_prefill(b));next+=chunk;
+            assert(!pair.generation_ready());
+            assert(pair.mtp_context()->max==next-1 && pair.dflash_context()->max==next-1);
+        }
+        assert(pair.begin_generation(llama_tokens(next,1)));
+        assert(pair.generation_ready() && pair.mtp_driver()->begin_calls==1 && pair.dflash_driver()->begin_calls==1);
+        assert(pair.begin_draft_cycle(1,next));assert(pair.rewind_draft_cycle(1,true));
+        target.max=next;
+        assert(pair.process_target_prefill(batch(next,0)));++next;
+        assert(pair.begin_generation(llama_tokens(next,1)));
+        assert(pair.mtp_driver()->begin_calls==2 && pair.dflash_driver()->begin_calls==2);
+    }
+    for(int fault=0;fault<9;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        auto b=batch(0,2);target.max=2;
+        if(fault==0){++b.tokens[1].pos[0];}
+        if(fault==1){b.tokens[1].seq_id=1;}
+        if(fault==2){pair.mtp_context()->batch_cap=2;}
+        if(fault==3){pair.dflash_context()->process_fail=true;}
+        if(fault==4){b.tokens[1].id=LLAMA_TOKEN_NULL;}
+        if(fault==5){target.max=1;}
+        if(fault<=5){assert(!pair.process_target_prefill(b));}
+        if(fault==6){assert(pair.process_target_prefill(b));assert(!pair.begin_draft_cycle(1,3));}
+        if(fault==7){assert(pair.process_target_prefill(b));assert(!pair.begin_generation(llama_tokens(2,1)));}
+        if(fault==8){assert(pair.process_target_prefill(b));assert(!pair.begin_generation(llama_tokens{1,LLAMA_TOKEN_NULL,1}));}
+        assert(pair.poisoned() && !pair.generation_ready());
+    }
+    puts("Native dual verification: 108 acceptance cases, 35 SWA replay/cancel cases, 4 multi-chunk prefill cases, 30 poison cases (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:

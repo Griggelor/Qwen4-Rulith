@@ -19,6 +19,7 @@ harness=r'''
 #define SPC_INF(...) ((void)0)
 static int live_contexts=0,live_drivers=0,calls=0,fault=0;
 using llama_pos=int32_t;
+using llama_tokens=std::vector<int>;
 struct common_batch;
 struct llama_context { int kind; bool owned;
     explicit llama_context(int k,bool o=true):kind(k),owned(o){if(owned)++live_contexts;}
