@@ -203,20 +203,30 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
     write("licenses/original-engine-manifest.json",manifest_bytes,"original engine provenance")
     write("licenses/original-runtime-contract.json",contract_bytes,"original CI dependency contract; OpenMP superseded")
     write("licenses/VC-redistribution.txt",b"Standard app-local Microsoft VC143 CRT redistributables: msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll. See https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution . No debug_nonredist files included.\n","Microsoft VC redist scope")
+    test_id = policy.get("test_id", "Test02")
+    if test_id not in ("Test02", "Test03"):
+        raise ValueError("unsupported diagnostic delivery")
+    release_note = (
+        "Test03: experimentelle MTP-Optimierungen werden nur bei passendem Qwen4-Q8-Modell "
+        "und kompatiblem MTP-Kontext automatisch aktiviert. Standard-Serverlog enthaelt Q4R_PROFILE, "
+        "Q4R_ADAPT und Q4R_MTP_COPY. Bei Problemen Test02 als Backend erneut auswaehlen. "
+        "Keine Aussage zu Geschwindigkeit oder GPU-Stabilitaet.\n"
+        if test_id == "Test03" else
+        "Instrumentierte Referenzengine, keine Performanceoptimierung.\n")
     write("START_HIER.txt",(
-        "Qwen4-Rulith - portabler Diagnose-Test, Windows x64 / gfx1151\n\n"
+        f"Qwen4-Rulith - portabler Diagnose-Test {test_id}, Windows x64 / gfx1151\n\n"
         "ZIP komplett in einen neuen Ordner entpacken. In Unsloth Studio den Ordner hip "
         "(mit llama-server.exe) als Custom Backend waehlen. .kpack muss als Geschwisterordner "
         "neben hip erhalten bleiben. Keine Installation, kein SDK, keine Python-Skripte, "
         "keine Dateien aus dem alten Backend erforderlich. AMD-Grafiktreiber und vorhandenes Modell "
         "werden vorausgesetzt. Altes Backend unveraendert behalten.\n\n"
-        "Instrumentierte Referenzengine, keine Performanceoptimierung. Windows-Startpruefung im CI, "
+        + release_note + "Windows-Startpruefung im CI, "
         "kein echter gfx1151-Modelllauf. OpenMP aus frei veroeffentlichtem LLVM-Paket statt VS-Kopie. "
         "Siehe portable-manifest.json und licenses/.\n").encode(),"operator guide")
     pe = check_pe(output/"hip",set(contract["external_imports"]))
     report.parent.mkdir(parents=True,exist_ok=True)
     report.write_text(json.dumps({"schema":1,"state":"STAGED_NOT_GPU_TESTED",
-        "engine_artifact":policy["artifact_id"],"engine_commit":contract["project_commit"],
+        "test_id":test_id,"engine_artifact":policy["artifact_id"],"engine_commit":contract["project_commit"],
         "package_commit":os.environ.get("GITHUB_SHA"),"files":records,"pe":pe,
         "openmp_replacement":policy["openmp"],"gpu_test":"NOT_RUN",
         "limitations":["Normal and delay imports checked; dynamic loads not exhaustive",

@@ -1,0 +1,88 @@
+import hashlib
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from candidate_policy import derive, extract_engine, EXPECTED, PAYLOAD, SUPPLEMENT, SCOPE
+from export_engine_test import fingerprint
+
+
+class CandidatePolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def test_exact_archive(self):
+        zpath = self.root / "engine.zip"
+        with zipfile.ZipFile(zpath, "w") as z:
+            for n in EXPECTED:
+                z.writestr(n, n.encode())
+        with self.assertRaises(ValueError):
+            extract_engine(zpath, "0" * 64, self.root / "bad")
+        dest = self.root / "candidate"
+        extract_engine(zpath, hashlib.sha256(zpath.read_bytes()).hexdigest(), dest)
+        self.assertEqual({p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}, EXPECTED)
+
+    def test_archive_rejects_extra_path(self):
+        zpath = self.root / "engine.zip"
+        with zipfile.ZipFile(zpath, "w") as z:
+            for n in EXPECTED | {"../bad.dll"}:
+                z.writestr(n, b"x")
+        with self.assertRaises(ValueError):
+            extract_engine(zpath, hashlib.sha256(zpath.read_bytes()).hexdigest(), self.root / "bad")
+        self.assertFalse((self.root / "bad").exists())
+
+    def fixture(self):
+        candidate = self.root / "engine"
+        candidate.mkdir()
+        def write(rel, data):
+            p = candidate / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+            return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+        def obj(rel, value):
+            return write(rel, json.dumps(value).encode())
+        payload = {n: write(n, n.encode()) for n in PAYLOAD}
+        commit = "a" * 40
+        lock = {"toolchain": {"rocm_version": "test"}}
+        c = {"schema": 1, "state": "ENGINE_CANDIDATE_LOCAL_ONLY", "project_commit":commit,
+             "source_lock":lock, "payload":payload, "local_dependencies":{"dll":{"sha256":"1"*64}}, "external_imports":[]}
+        fp = {k:fingerprint(v) for k,v in {"dependencies":c["local_dependencies"], "source_lock":lock,
+              "sdk_packages":[], "sdk_notices":{}, "extra_notices":{}, "external_imports":[],
+              "payload_notices":{k:v for k,v in payload.items() if k.startswith("licenses/")}}.items()}
+        patches = {"patch.json":{"after_sha256":"b"*64,"spec_sha256":"c"*64}}
+        reviewed = {"schema":1,"scope":SCOPE,"reviewed_artifact":22,
+                    "fingerprints":fp,"patches":patches,"reference_notices":{}}
+        evidence = {"state":"EVIDENCE_ONLY_NOT_LICENSE_CLEARANCE","project_commit":commit,
+                    "source_lock":lock,"sdk_notice_candidates":{},"upstream_additional_notices":{},
+                    "sdk_packages":[],"delivery_policy":reviewed,"reviewed_fingerprints":fp}
+        files = dict(payload)
+        files["runtime-contract.json"] = obj("runtime-contract.json",c)
+        files[SUPPLEMENT] = obj(SUPPLEMENT,evidence)
+        obj("delivery-manifest.json",{"schema":1,"scope":SCOPE,"project_commit":commit,
+             "source_lock":lock,"reviewed_audit":22,"gpu_test":"NOT_RUN","patches":patches,"files":files})
+        build = {"schema":1,"test_id":"Test03","engine_commit":commit,"engine_run":11}
+        return candidate, {"rocm_version":"test","artifact_id":99}, reviewed, build, lock
+
+    def test_derive_and_keep_historical(self):
+        args = self.fixture()
+        p = derive(*args, 33, "d"*64)
+        self.assertEqual(p["artifact_id"],33)
+        self.assertEqual(p["test_id"],"Test03")
+        self.assertEqual(args[1]["artifact_id"],99)
+
+    def test_reject_wrong_commit_and_modified_file(self):
+        args = self.fixture()
+        wrong = dict(args[3],engine_commit="b"*40)
+        with self.assertRaises(ValueError):
+            derive(*args[:3],wrong,args[4],33,"d"*64)
+        (args[0]/"bin/hip/llama-server.exe").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            derive(*args,33,"d"*64)
+
+
+if __name__ == "__main__":
+    unittest.main()

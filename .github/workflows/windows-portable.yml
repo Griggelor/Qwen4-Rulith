@@ -1,6 +1,7 @@
 name: Portable gfx1151 diagnostic backend
 on:
   push:
+    branches: [main]
     paths:
       - 'portable/**'
       - '.github/workflows/windows-portable.yml'
