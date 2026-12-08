@@ -29,13 +29,17 @@ enum common_speculative_type {COMMON_SPECULATIVE_TYPE_NONE=0,COMMON_SPECULATIVE_
 struct llama_model { int swa=0; };
 struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process_fail=false, wrong_row=false;
     llama_model model{}; llama_pos dense=-1; bool state_fail=false; size_t state_size=sizeof(llama_pos);
-    uint32_t batch_cap=8192;
+    uint32_t batch_cap=8192, ubatch_cap=8192, ctx_cap=262144, rs=0;
+    int decode_calls=0;bool decode_fail=false;
 };
 static const llama_model *llama_get_model(llama_context *c){return &c->model;}
 static const llama_model *llama_model_get_vocab(const llama_model *m){return m;}
 static int32_t llama_vocab_n_tokens(const llama_model *){return 100;}
 static int llama_model_n_swa(const llama_model *m){return m->swa;}
 static uint32_t llama_n_batch(llama_context *c){return c->batch_cap;}
+static uint32_t llama_n_ubatch(llama_context *c){return c->ubatch_cap;}
+static uint32_t llama_n_ctx_seq(llama_context *c){return c->ctx_cap;}
+static uint32_t llama_n_rs_seq(llama_context *c){return c->rs;}
 static constexpr unsigned LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY=1;
 static size_t llama_state_seq_get_size_ext(llama_context *c,int seq,unsigned flags){
     assert(seq==0 && flags==1);return c->state_size;
@@ -61,10 +65,22 @@ struct Emb {const float *data=nullptr;};
 struct common_batch {
     struct token {int id=1; std::array<llama_pos,4> pos{}; int seq_id=0; bool output=true; Emb embd,state; std::vector<int> seq_ids_extra;};
     std::vector<token> tokens;
+    common_batch()=default;
+    explicit common_batch(llama_context *){}
+    void add(llama_token id,llama_pos pos,int seq,bool out){token t;t.id=id;t.pos[0]=pos;t.seq_id=seq;t.output=out;tokens.push_back(t);}
+    common_batch *get(){return this;}
     int32_t size()const{return (int32_t)tokens.size();}
     bool has_token()const{return !tokens.empty() && tokens[0].id!=LLAMA_TOKEN_NULL;}
     bool has_embd()const{return !tokens.empty() && tokens[0].embd.data;}
 };
+static constexpr int LLAMA_PROCESS_TYPE_DECODE=0;
+static int llama_process(llama_context *c,int op,common_batch *b){
+    assert(op==0 && b->size()>0);
+    ++c->decode_calls;
+    if(c->decode_fail)return -1;
+    assert(b->tokens.front().pos[0]==c->max+1);
+    c->dense=c->max=b->tokens.back().pos[0];return 0;
+}
 struct Draft {llama_context *ctx_tgt=nullptr,*ctx_dft=nullptr;int n_max=7;};
 struct Spec {int kind=0;Draft draft;};
 struct common_params {Spec speculative;};
@@ -345,7 +361,45 @@ int main(){
         }
         assert(pair.poisoned() && !pair.generation_ready());
     }
-    puts("Native dual verification: 108 acceptance, 35 SWA replay/cancel, 4 multi-chunk prefill, 4 proposal mode cases, 39 poison cases (test doubles)");
+    // Native target transaction, all acceptance widths at 200K, with
+    // full rollback, bounded rollback and DFlash sliding-window replay.
+    int native_cases=0;
+    for(int mode=0;mode<3;++mode)for(int width=0;width<=7;++width)for(int accepted=0;accepted<=width;++accepted){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,200000);target.dense=target.max=199999;
+        target.rs=mode?7:0;
+        if(mode==2)pair.dflash_context()->model.swa=128;
+        assert(pair.begin_generation(llama_tokens(200000,1)));
+        assert(pair.begin_draft_cycle(1,200000));propose(pair,1,200000,width);
+        assert(pair.verify_selected_target(1));assert(target.decode_calls==1);
+        assert(pair.commit_selected_target(1,accepted));
+        assert(target.max==200000+accepted && target.dense==target.max);
+        assert(pair.mtp_context()->max==target.max && pair.dflash_context()->max==target.max);
+        assert(target.decode_calls==1+(accepted<width && mode!=1));
+        assert(pair.mtp_driver()->accept_calls==(width>0));
+        if(width)assert(pair.mtp_driver()->last_accepted==accepted);
+        ++native_cases;
+    }
+    assert(native_cases==108);
+    for(int fault=0;fault<9;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,20);target.dense=target.max=19;
+        assert(pair.begin_generation(llama_tokens(20,1)));assert(pair.begin_draft_cycle(1,20));propose(pair,1,20,3);
+        if(fault==0){target.state_fail=true;assert(!pair.verify_selected_target(1));}
+        if(fault==1){target.ubatch_cap=2;assert(!pair.verify_selected_target(1));}
+        if(fault==2){target.decode_fail=true;assert(!pair.verify_selected_target(1));}
+        if(fault==3){target.model.swa=32;assert(!pair.verify_selected_target(1));}
+        if(fault>=4){
+            assert(pair.verify_selected_target(1));
+            if(fault==4)assert(!pair.commit_selected_target(2,1));
+            if(fault==5)assert(!pair.commit_selected_target(1,4));
+            if(fault==6){target.state_fail=true;assert(!pair.commit_selected_target(1,1));}
+            if(fault==7){target.decode_fail=true;assert(!pair.commit_selected_target(1,1));}
+            if(fault==8)assert(!pair.commit_target_prefix(24));
+        }
+        assert(pair.poisoned() && !pair.generation_ready());
+    }
+    puts("Native dual verification: 108 acceptance, 35 SWA replay/cancel, 4 multi-chunk prefill, 4 proposal mode, 108 native target transaction, 48 poison cases (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:
