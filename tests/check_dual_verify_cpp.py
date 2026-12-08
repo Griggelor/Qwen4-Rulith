@@ -30,7 +30,7 @@ struct llama_model { int swa=0; };
 struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process_fail=false, wrong_row=false;
     llama_model model{}; llama_pos dense=-1; bool state_fail=false; size_t state_size=sizeof(llama_pos);
     uint32_t batch_cap=8192, ubatch_cap=8192, ctx_cap=262144, rs=0;
-    int decode_calls=0;bool decode_fail=false;
+    int decode_calls=0, snapshot_reads=0, snapshot_writes=0, process_rows=0;bool decode_fail=false;
 };
 static const llama_model *llama_get_model(llama_context *c){return &c->model;}
 static const llama_model *llama_model_get_vocab(const llama_model *m){return m;}
@@ -47,13 +47,13 @@ static size_t llama_state_seq_get_size_ext(llama_context *c,int seq,unsigned fla
 static size_t llama_state_seq_get_data_ext(llama_context *c,uint8_t *dst,size_t size,int seq,unsigned flags){
     assert(seq==0 && flags==1 && size==sizeof(llama_pos));
     if(c->state_fail)return 0;
-    std::memcpy(dst,&c->max,size);return size;
+    ++c->snapshot_reads;std::memcpy(dst,&c->max,size);return size;
 }
 static size_t llama_state_seq_set_data_ext(llama_context *c,const uint8_t *src,size_t size,int seq,unsigned flags){
     assert(seq==0 && flags==1 && size==sizeof(llama_pos));
     if(c->state_fail)return 0;
     // SWA only: dense suffix is deliberately not restored.
-    std::memcpy(&c->max,src,size);return size;
+    ++c->snapshot_writes;std::memcpy(&c->max,src,size);return size;
 }
 static llama_context *llama_get_memory(llama_context *c){return c;}
 static llama_pos llama_memory_seq_pos_max(llama_context *c,int seq){assert(seq==0);return c->max;}
@@ -147,6 +147,7 @@ static void common_speculative_begin(common_speculative *d,int seq,const llama_t
 }
 static bool common_speculative_process(common_speculative *d,const common_batch &b){
     if(d->ctx->process_fail)return false;
+    d->ctx->process_rows+=b.size();
     d->ctx->dense=d->ctx->max=b.tokens.back().pos[0];
     if(d->ctx->kind==1){
         auto *m=static_cast<common_speculative_impl_draft_mtp*>(d->impls[0].get());
@@ -373,10 +374,13 @@ int main(){
         assert(pair.begin_generation(llama_tokens(200000,1)));
         assert(pair.begin_draft_cycle(1,200000));propose(pair,1,200000,width);
         assert(pair.verify_selected_target(1));assert(target.decode_calls==1);
+        assert(pair.mtp_context()->max==199999 && pair.dflash_context()->max==199999);
+        assert(pair.mtp_context()->process_rows==0 && pair.dflash_context()->process_rows==0);
         assert(pair.commit_selected_target(1,accepted));
+        assert(pair.mtp_context()->process_rows==accepted+1 && pair.dflash_context()->process_rows==accepted+1);
         assert(target.max==200000+accepted && target.dense==target.max);
         assert(pair.mtp_context()->max==target.max && pair.dflash_context()->max==target.max);
-        assert(target.decode_calls==1+(accepted<width && mode!=1));
+        assert(target.decode_calls==1+(accepted<width && mode==0));
         assert(pair.mtp_driver()->accept_calls==(width>0));
         if(width)assert(pair.mtp_driver()->last_accepted==accepted);
         ++native_cases;
@@ -449,7 +453,48 @@ int main(){
         }
         assert(pair.poisoned());
     }
-    puts("Native dual verification and resident checkpoint/append/reset/restore with faults PASS (test doubles)");
+    // Selected-only server path: all widths and acceptance outcomes,
+    // a real SWA checkpoint only on DFlash proposal, no target replay
+    // with sufficient recurrent rollback, and exactly accepted rows.
+    int deferred_cases=0;
+    for(int owner=0;owner<3;++owner)for(int width=owner?1:0;width<=(owner?7:0);++width)
+    for(int accepted=0;accepted<=width;++accepted){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,200000);target.dense=target.max=199999;target.rs=7;
+        auto *df=pair.dflash_context();df->model.swa=2048;
+        assert(pair.begin_generation(llama_tokens(200000,1)));
+        assert(pair.begin_selected_cycle(1,200000,(common_speculative_type)owner));
+        propose(pair,1,200000,width,(common_speculative_type)owner);
+        assert(pair.verify_selected_target(1));
+        assert(df->snapshot_reads==(owner==2) && df->snapshot_writes==(owner==2));
+        assert(df->process_rows==0 && pair.mtp_context()->process_rows==0);
+        assert(pair.commit_selected_target(1,accepted));
+        assert(pair.prefix_aligned(200001+accepted));
+        assert(df->process_rows==accepted+1 && pair.mtp_context()->process_rows==accepted+1);
+        assert(target.decode_calls==1 && target.snapshot_reads==0 && target.snapshot_writes==0);
+        assert(df->snapshot_writes==(owner==2));
+        ++deferred_cases;
+    }
+    assert(deferred_cases==71);
+    for(int fault=0;fault<4;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,20);target.dense=target.max=19;target.rs=7;pair.dflash_context()->model.swa=2048;
+        assert(pair.begin_generation(llama_tokens(20,1)));
+        assert(pair.begin_selected_cycle(1,20,COMMON_SPECULATIVE_TYPE_DRAFT_MTP));
+        if(fault==0){llama_tokens out;assert(!pair.propose_selected(1,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH,3,1,llama_tokens(20,1),out));}
+        else {
+            propose(pair,1,20,3);
+            if(fault==1)assert(!pair.rewind_draft_cycle(1));
+            else {
+                assert(pair.verify_selected_target(1));
+                if(fault==2)pair.mtp_context()->process_fail=true;
+                if(fault==3)pair.dflash_context()->process_fail=true;
+                assert(!pair.commit_selected_target(1,1));
+            }
+        }
+        assert(pair.poisoned() && !pair.generation_ready());
+    }
+    puts("Native dual verification/resident cache and 71 deferred selected-owner cases + 4 faults PASS (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:

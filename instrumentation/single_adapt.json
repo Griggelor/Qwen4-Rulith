@@ -246,6 +246,10 @@
     {
       "before": "        if (!keep) {\n            // May have committed more rows than were emitted before a stop\n            // string. Never cache or reuse this prefix: the next task is cold.",
       "after": "        q4r_dual_resident = (size_t) emitted == ids.size() &&\n                q4r_dual->prefix_aligned(slot.prompt.tokens.pos_next());\n        if (!q4r_dual_resident && keep) throw std::runtime_error(\"Q4R DMTP committed prefix mismatch\");\n        if (!keep) {\n            // A stop inside a verified block can leave extra committed rows\n            // not represented by emitted tokens. Invalidate resident reuse."
+    },
+    {
+      "before": "        if (!q4r_dual->begin_draft_cycle(ticket.serial,first) ||",
+      "after": "        if (!q4r_dual->begin_selected_cycle(ticket.serial,first,type) ||"
     }
   ]
 }
