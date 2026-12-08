@@ -254,6 +254,18 @@
     {
       "before": "            result.text_to_send = common_token_to_piece(ctx_tgt,result.tok,accept_special_token(slot,result.tok));",
       "after": "            // Same special-token policy as post_decode's local lambda.\n            const bool special = params_base.special ||\n                    slot.task->params.sampling.preserved_tokens.count(result.tok) != 0;\n            result.text_to_send = common_token_to_piece(ctx_tgt,result.tok,special);"
+    },
+    {
+      "before": "                slot.prompt_clear();\n            } else if (reuse != (size_t) current) {",
+      "after": "                slot.prompt_clear();\n                if (q4r_env_state(\"Q4R_DFLASH_RING_PREFILL\") == 1 &&\n                        (task.tokens.size() >= (size_t) INT32_MAX ||\n                         !q4r_dual->configure_cold_ring_prefill((llama_pos) task.tokens.size()))) {\n                    q4r_dual_failed = true;\n                    send_error(task, \"Q4R DMTP: cold ring prefill admission failed\", ERROR_TYPE_SERVER);\n                    return false;\n                }\n            } else if (reuse != (size_t) current) {"
+    },
+    {
+      "before": "if (n_past >= slot.task->n_tokens() || !q4r_dual->prefix_aligned(n_past))",
+      "after": "if (n_past >= slot.task->n_tokens() || !q4r_dual->prefill_prefix_aligned(n_past))"
+    },
+    {
+      "before": "if (!q4r_dual->prefix_aligned(p0)) {",
+      "after": "if (!q4r_dual->prefill_prefix_aligned(p0)) {"
     }
   ]
 }

@@ -26,16 +26,18 @@ using llama_tokens=std::vector<int>;
 using llama_token=int32_t;
 static constexpr int LLAMA_TOKEN_NULL=-1;
 enum common_speculative_type {COMMON_SPECULATIVE_TYPE_NONE=0,COMMON_SPECULATIVE_TYPE_DRAFT_MTP=1,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH=2};
-struct llama_model { int swa=0; };
+struct llama_model { int swa=0; bool all_swa=false; };
 struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process_fail=false, wrong_row=false;
     llama_model model{}; llama_pos dense=-1; bool state_fail=false; size_t state_size=sizeof(llama_pos);
     uint32_t batch_cap=8192, ubatch_cap=8192, ctx_cap=262144, rs=0;
     int decode_calls=0, snapshot_reads=0, snapshot_writes=0, process_rows=0;bool decode_fail=false;
+    llama_pos first_feature_pos=-1;
 };
 static const llama_model *llama_get_model(llama_context *c){return &c->model;}
 static const llama_model *llama_model_get_vocab(const llama_model *m){return m;}
 static int32_t llama_vocab_n_tokens(const llama_model *){return 100;}
 static int llama_model_n_swa(const llama_model *m){return m->swa;}
+static int llama_model_q4r_dflash_ring_window(const llama_model *m){return m->all_swa && m->swa==2048 ? 2048:0;}
 static uint32_t llama_n_batch(llama_context *c){return c->batch_cap;}
 static uint32_t llama_n_ubatch(llama_context *c){return c->ubatch_cap;}
 static uint32_t llama_n_ctx_seq(llama_context *c){return c->ctx_cap;}
@@ -109,6 +111,10 @@ struct common_speculative_impl_draft_mtp:common_speculative_impl {
         assert(seq==0);pending_pos[0]=-1;if(in.size()==sizeof(llama_pos))std::memcpy(&pending_pos[0],in.data(),in.size());
     }
 };
+struct common_speculative_impl_draft_dflash:common_speculative_impl {
+    int32_t q4r_prefill_skip_rows=0;
+    common_speculative_impl_draft_dflash():common_speculative_impl(2){}
+};
 struct common_speculative_draft_params {
     bool drafting=false;int32_t n_max=-1;llama_pos pos0=0;llama_token id_last=0;
     const llama_tokens *prompt=nullptr;llama_tokens *result=nullptr;float temp=1;
@@ -121,7 +127,7 @@ struct common_speculative {
     llama_context *ctx;int cap;std::vector<double>synth;std::vector<std::unique_ptr<common_speculative_impl>> impls;
     common_speculative(llama_context *c,int n):ctx(c),cap(n){
         if(c->kind==1)impls.emplace_back(new common_speculative_impl_draft_mtp);
-        else impls.emplace_back(new common_speculative_impl(2));
+        else impls.emplace_back(new common_speculative_impl_draft_dflash);
     }
 };
 using common_speculative_ptr=std::unique_ptr<common_speculative>;
@@ -147,7 +153,10 @@ static void common_speculative_begin(common_speculative *d,int seq,const llama_t
 }
 static bool common_speculative_process(common_speculative *d,const common_batch &b){
     if(d->ctx->process_fail)return false;
-    d->ctx->process_rows+=b.size();
+    int skip=d->ctx->kind==2?static_cast<common_speculative_impl_draft_dflash*>(d->impls[0].get())->q4r_prefill_skip_rows:0;
+    assert(skip>=0&&skip<b.size());
+    if(d->ctx->first_feature_pos<0)d->ctx->first_feature_pos=b.tokens[skip].pos[0];
+    d->ctx->process_rows+=b.size()-skip;
     d->ctx->dense=d->ctx->max=b.tokens.back().pos[0];
     if(d->ctx->kind==1){
         auto *m=static_cast<common_speculative_impl_draft_mtp*>(d->impls[0].get());
@@ -494,7 +503,54 @@ int main(){
         }
         assert(pair.poisoned() && !pair.generation_ready());
     }
-    puts("Native dual verification/resident cache and 71 deferred selected-owner cases + 4 faults PASS (test doubles)");
+    // Cold ring prefill retains the exact original feature indices even
+    // when the floor falls inside an ubatch. Target/MTP always see all rows.
+    int ring_cases=0;
+    for(int prompt_n:{2111,2112,2113,200000})
+    for(int chunk:{64,128,8192})
+    for(int eligible=0;eligible<2;++eligible){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        auto *df=pair.dflash_context();df->model.swa=2048;df->model.all_swa=eligible;
+        assert(pair.configure_cold_ring_prefill(prompt_n));
+        const int floor=eligible?std::max(0,prompt_n-2112):0;
+        assert(pair.ring_prefill_floor()==floor);
+        for(int next=0;next<prompt_n;){
+            assert(pair.prefill_prefix_aligned(next));
+            int n=std::min(chunk,prompt_n-next);
+            if(next+n==prompt_n && n>1)--n; // server checkpoints before final row
+            auto b=batch(next,n-1);
+            target.dense=target.max=next+n-1;
+            assert(pair.process_target_prefill(b));
+            next+=n;
+            assert(pair.prefill_prefix_aligned(next));
+            assert(df->process_rows==std::max(0,next-floor));
+            assert(pair.mtp_context()->process_rows==next);
+            if(next==prompt_n-1)assert(pair.save_resident_checkpoint(next));
+        }
+        assert(df->first_feature_pos==floor);
+        assert(pair.begin_generation(llama_tokens(prompt_n,1)));
+        assert(pair.ring_prefill_floor()==0&&pair.prefix_aligned(prompt_n));
+        assert(pair.restore_resident_checkpoint(prompt_n));
+        target.dense=target.max=prompt_n-1;
+        assert(pair.process_target_prefill(batch(prompt_n-1,0)));
+        assert(pair.begin_generation(llama_tokens(prompt_n,1)));
+        assert(pair.reset_prefix()&&pair.prefix_aligned(0));
+        ++ring_cases;
+    }
+    assert(ring_cases==24);
+    for(int fault=0;fault<4;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        auto *df=pair.dflash_context();df->model.swa=2048;df->model.all_swa=true;
+        if(fault==0){assert(!pair.configure_cold_ring_prefill(262145));}
+        else {
+            assert(pair.configure_cold_ring_prefill(3000));
+            if(fault==1){assert(!pair.begin_generation(llama_tokens(0)));}
+            if(fault==2){target.max=3000;assert(!pair.process_target_prefill(batch(0,3000)));}
+            if(fault==3){df->process_fail=true;target.max=1000;assert(!pair.process_target_prefill(batch(0,1000)));}
+        }
+        assert(pair.poisoned());
+    }
+    puts("Native dual verification/resident cache/deferred owner and 24 cold ring cases + faults PASS (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:

@@ -23,12 +23,12 @@
       "spec_sha256": "c5d1c0c8e0b0409a8e398995bebff2b271b4926db44189a37ec3cc4f4e9b2c94"
     },
     "single-adapt-patch.json": {
-      "after_sha256": "8715f13ee7487423f343181de71682cc9c63dc1f8cf4cce7158c810969ad66ab",
-      "spec_sha256": "d51dea852f21079a68e06ee500d7cae4496e2946cb0da5edb804995c07821665"
+      "after_sha256": "7f478cec478f6b440d111c54558cb21a98e00e70e206008e4f9ea6d5cf69dea8",
+      "spec_sha256": "13bdcfc1cfc67834d1bbed9d3640ae92a11fd19167552417e77274aa75ca0964"
     },
     "mtp-history-patch.json": {
-      "after_sha256": "a2af4602dd9077046c54b8699ebf178dab5572bc0e79d69ad55b505135e234f8",
-      "spec_sha256": "80f20b55bd6c4ed71a988bdcd60a0199f59d693d4d7e96776d93ba30145e3733"
+      "after_sha256": "1ee8fe80466a5517638f890c5c3b396d573a0edead62b749bb76707f5c870a3b",
+      "spec_sha256": "4895be6e6da40ca81a7ebc71d74d190b2032ad0d00ee0fc7e2b869fedbcfa7c7"
     },
     "dflash-cparams-patch.json": {
       "after_sha256": "dee91bb51dc92ec03b2f67a3185a84e74bb0416cc12a9142f11dbfe3bcc62c0d",
@@ -67,8 +67,8 @@
       "spec_sha256": "36f6a6d3d4f5a76961a93f251bd95290a3399e73b05aefc00efc466360f28cb2"
     },
     "dmtp-ownership-h-patch.json": {
-      "after_sha256": "7332a7b326b01aed1f34503ad6469bc7247d0dc709594e64247f6870500146e6",
-      "spec_sha256": "6f4839b079d06d964df95d70d89b2b5c10df59280380d7a8079bde85b6aab8af"
+      "after_sha256": "5fc4ca4cbf67e2c556f9036e7e093aa8db8bd22d4a2213bc32ec6c4dd7944c3f",
+      "spec_sha256": "e31b01d8d3692c4a0fbb33cbcc16d6588bf708121cecb51eeea8774da23adfee"
     },
     "dmtp-server-cmake-patch.json": {
       "after_sha256": "20a7257e0f1b9aa1d13f68ca6cbdbc480e133a150fcd02ae122575642f27ead3",
