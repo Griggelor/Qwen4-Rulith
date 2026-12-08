@@ -15,9 +15,10 @@ BLOCK_BYTES = 34
 VALUES = 32
 # Tile modes: raw, 15-byte palette/4-bit indices, 7 high-nibble palette/3-bit indices.
 # Each packed tile has per-32-value uint16 escape offsets (including end).
-# 16-byte alignment and uint32 offset table are counted in all comparisons.
+# 16-byte alignment and uint64 offset table are counted in all comparisons.
 RAW, PALETTE4, HIGH3 = range(3)
 MAX_BLOCKS = 1024
+TILE_OFFSET_BYTES = 8  # per-tensor stream may exceed 4 GiB
 
 
 def pad16(data):
@@ -208,7 +209,7 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
                 g["total_q8_bytes"] += t["q8_bytes"]
                 g["total_tiles"] += n_tiles
                 # Include one terminal offset per sampled tensor.
-                g["packed_bytes"] += 4
+                g["packed_bytes"] += TILE_OFFSET_BYTES
                 for i in tile_ids(n_tiles, tiles_per_tensor):
                     n_blocks = min(tile_blocks, n-i*tile_blocks)
                     f.seek(t["offset"] + i*tile_blocks*BLOCK_BYTES)
@@ -218,7 +219,7 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
                     packed = encode_tile(raw)
                     g["sampled_bytes"] += len(raw)
                     g["sampled_tiles"] += 1
-                    g["packed_bytes"] += len(packed)+4
+                    g["packed_bytes"] += len(packed)+TILE_OFFSET_BYTES
                     g["zlib_bytes_reference"] += len(zlib.compress(raw, 6))
                     g[("raw_tiles","palette4_tiles","high3_tiles")[packed[0]]] += 1
     if not groups:

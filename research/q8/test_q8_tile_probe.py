@@ -83,7 +83,7 @@ class CodecTests(unittest.TestCase):
             self.assertEqual(r["state"],"OFFLINE_CODEC_FEASIBILITY_ONLY")
             g=r["aggregate"]
             self.assertEqual(g["sampled_bytes"],len(raw))
-            expected=sum(len(encode_tile(raw[i:i+128*34]))+4 for i in (0,128*34))+4
+            expected=sum(len(encode_tile(raw[i:i+128*34]))+8 for i in (0,128*34))+8
             self.assertEqual(g["packed_bytes"],expected)
             self.assertTrue(g["candidate_above_10pct_sample_gate"])
             self.assertNotIn(str(p),str(r))

@@ -24,7 +24,7 @@ class PatchTests(unittest.TestCase):
             transform(data, spec)
 
     def test_optimization_source_allowlist(self):
-        for path in ('tools/server/server-context.cpp', 'common/speculative.cpp'):
+        for path in ('tools/server/server-context.cpp', 'common/speculative.cpp', 'tools/server/CMakeLists.txt'):
             spec = self.spec(b'abc', [{'before': 'abc', 'after': 'new'}])
             spec['source'] = path
             self.assertEqual(transform(b'abc', spec), b'new')
