@@ -16,7 +16,7 @@ Phase P1: measurement infrastructure implemented and compiled; first engine-only
 | Dedicated existing-engine benchmark matrix and comparison | PASS — 48077674135, 25 fixture tests |
 | Native isolated backend assembly | PASS — 48080044145 (9 scenarios including supplemental notice) |
 | Engine-only diagnostic test artifact | PASS — 48080044176, artifact 16178029759 verified |
-| Portable HIP ZIP (no installation) | 48092081636: full staging and PE import validation PASS; Windows smoke wrapper FAIL (SYSTEMROOT casing); correction committed |
+| Portable HIP ZIP (no installation) | Full staging/PE PASS — 48092081636; corrected smoke CI 48092940493 active |
 | Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
 | Rulith launcher-faithful benchmark profile | PASS — 48084475335, 32 client tests |
 | Updated MTP sidecar and cap 3/4 | PASS — 48085963793, 34 client tests; GPU NOT_RUN |
@@ -156,3 +156,5 @@ User confirmed raw engine-only candidate selected directly; hipblas.dll missing.
 Portable CI 48092081636 job 147568135212: exact engine archive, SDK fetch, publisher metadata/LLVM OpenMP and package assembly/PE import validation succeeded. Audit artifact 16181474421. Failed before executable launch due to Python Windows environment dictionary KeyError SystemRoot (keys uppercase). Fixed smoke_environment() canonicalization and added fixture. No binary upload on failed gate. New packaging run only; no compile or change to engine/runtime bytes.
 
 Portable correction run 48092667054: 6 fixtures PASS, download failed before SDK staging due to GitHub artifact storage ServerBusy/Egress over account limit (job 147570232058), not digest or engine failure. Added bounded network retry to same pinned engine and OpenMP source downloads; SHA verification unchanged. Downloaded first staging audit 16181474421, confirmed 292 staged files (407177044 bytes), 22 x64 PE files, 4221 local import symbols resolved, both gfx1151 packs, hipblas.dll exact audit hash, replacement OpenMP 671232 bytes SHA a64c9f8ab95efcad73679113425a6c8ae770ca77db89c87f4821db44415a76c4. New run pending. No portable binary yet.
+
+Portable retry run 48092940493 job 147571211512: six fixtures and pinned engine download PASS, exact SDK fetch running at inspection. User-side installation/preflight eliminated as delivery requirement in AGENTS.md, README.md, START_HERE.md (44ff745). Latest package policy uses 264 exact previously audited dependencies plus one explicitly substituted LLVM OpenMP. All 292 staged files and 4221 local import symbols checked in first run, full startup pending. No new model or engine build.
