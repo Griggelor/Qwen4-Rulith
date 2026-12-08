@@ -17,6 +17,7 @@ This repository is the source of truth. Independent native Windows x64 HIP engin
 4. [Portable delivery](PORTABLE.md) / [Packaging and license gates](PACKAGING.md)
 5. [QSA/MTP findings and trace patches](QSA_DIAGNOSTICS.md)
 6. [Benchmark protocol](BENCHMARK_PROTOCOL.md) / [benchmark client](../benchmarks/README.md) / [GPU timeline profiling](../benchmarks/PROFILING.md)
+7. [DMTP native transaction](DMTP.md) / [Strix Halo heterogeneous inference roadmap](HETEROGENEOUS_ROADMAP.md)
 
 ## Code and workflow layout
 

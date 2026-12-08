@@ -21,7 +21,7 @@ FORMATS = {0:"B", 1:"b", 2:"H", 3:"h", 4:"I", 5:"i", 6:"f", 7:"?",
            10:"Q", 11:"q", 12:"d"}
 
 
-def metadata(path, tokenizer_hashes=False):
+def metadata(path, tokenizer_hashes=False, tensor_directory=False):
     # Only metadata; skip tokenizer arrays and never read tensor payload.
     # Limit work and reject truncated seeks, unknown types and malformed counts.
     with path.open("rb") as f:
@@ -93,13 +93,50 @@ def metadata(path, tokenizer_hashes=False):
             hash_strings = tokenizer_hashes and key in VOCAB_KEYS
             if hash_strings and kind != 9:
                 raise ValueError("tokenizer field must be an array")
-            keep = key in KEYS or hash_strings
+            keep = key in KEYS or hash_strings or (tensor_directory and key == "general.alignment")
             v = value(kind, keep, hash_strings)
             if keep:
                 if key in result:
                     raise ValueError("duplicate GGUF compatibility field")
                 result[key] = v
-        return result
+        if not tensor_directory:
+            return result
+        alignment = result.get("general.alignment", 32)
+        if type(alignment) is not int or not 1 <= alignment <= 4096 or alignment & (alignment - 1):
+            raise ValueError("invalid GGUF alignment")
+        directory = []
+        names = set()
+        for _ in range(tensors):
+            name = string(True)
+            ndim = number("I")
+            if not name or name in names or not 1 <= ndim <= 4:
+                raise ValueError("invalid or duplicate GGUF tensor")
+            names.add(name)
+            dims = [number("Q") for _ in range(ndim)]
+            if any(not 0 < d <= 2**40 for d in dims):
+                raise ValueError("invalid GGUF tensor dimension")
+            kind, offset = number("I"), number("Q")
+            if offset % alignment:
+                raise ValueError("unaligned GGUF tensor")
+            directory.append({"name": name, "dims": dims, "type": kind, "offset": offset})
+        data_start = (f.tell() + alignment - 1) & ~(alignment - 1)
+        directory.sort(key=lambda t: t["offset"])
+        for i, t in enumerate(directory):
+            end = (data_start + directory[i+1]["offset"]) if i+1 < len(directory) else size
+            t["offset"] += data_start
+            if not data_start <= t["offset"] < end <= size:
+                raise ValueError("overlapping or truncated GGUF tensor directory")
+            t["extent"] = end - t["offset"]
+            if t["type"] == 8:  # GGML_TYPE_Q8_0: 32 int8 + binary16 scale
+                if t["dims"][0] % 32:
+                    raise ValueError("unaligned Q8_0 row")
+                blocks = 1
+                for d in t["dims"]:
+                    blocks *= d
+                t["q8_bytes"] = blocks // 32 * 34
+                if t["q8_bytes"] > t["extent"]:
+                    raise ValueError("truncated or overlapping Q8_0 tensor")
+        return {"metadata": result, "tensors": directory}
 
 
 def check(meta, head=False):
