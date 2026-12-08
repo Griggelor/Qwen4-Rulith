@@ -15,20 +15,20 @@
   },
   "patches": {
     "patch.json": {
-      "after_sha256": "2b18baf2256aa712643ac27ee62f4a5edae0435e0b63aa9a02d6b17fae967cd1",
-      "spec_sha256": "ca7cb10361ad63e2aabd65f0789b385f61b4856704e5677f418a9e43ac3c92e6"
+      "after_sha256": "ace9dbb69a06970053bfd62ba21065bdaad92ab9143892f55342a57505fdf0f7",
+      "spec_sha256": "80614c6fbee057846f5def5135a9b624ee155d34361cc45a773638a36e39cd25"
     },
     "backend-patch.json": {
       "after_sha256": "f1ca07ba4e4a38e003ceb2b3cc5b57e342475b70f9a8de47929a1bd16378b26d",
       "spec_sha256": "c5d1c0c8e0b0409a8e398995bebff2b271b4926db44189a37ec3cc4f4e9b2c94"
     },
     "single-adapt-patch.json": {
-      "after_sha256": "ee401c6e1ebbba9fb3210ec11a8f4fc4c0a41388bd686ad722a0f67d12a9b372",
-      "spec_sha256": "2d639123b8a70ddc5543f82e3d56897e3207ef0537847b075f6ea34240b21b89"
+      "after_sha256": "fe749ccf1d704b75cceb15bc286c7f14e238eeeda34ab58ee2977ac4700fdcce",
+      "spec_sha256": "052baccb99c9e94ee01aa49bda6b7d07d718d2feb36b8afc6bf59c585d0ab297"
     },
     "mtp-history-patch.json": {
-      "after_sha256": "04acc85ed2e4f78de65bd5f7f4e1f93acfdae66f4128770007df5cda346ce37c",
-      "spec_sha256": "6f5a926a281d55ee9a62ae522b8d0c318013084a89fb99e466af7268eff0cb15"
+      "after_sha256": "6e3d022d555e4e772d287e5d7067a6f32642ba847155a8274afce346c32b6efb",
+      "spec_sha256": "97687dbd082b4027e1a067c97e31231ce4f3bf36acadbd9c59d773853740a230"
     },
     "dflash-cparams-patch.json": {
       "after_sha256": "dee91bb51dc92ec03b2f67a3185a84e74bb0416cc12a9142f11dbfe3bcc62c0d",
@@ -53,6 +53,18 @@
     "dflash-anchor-patch.json": {
       "after_sha256": "5fc15df96e4a2331587e5494e450e3a4c0648b3c1f07aa7d066d21d60528c679",
       "spec_sha256": "2bf1d4258fb83202d23ff29b1a2c432553ce8327274fc27ecd395691fd737492"
+    },
+    "qsa-hparams-patch.json": {
+      "after_sha256": "f1551f9cb76d1c8cc0e07c98bf7683519e1b48893b72a2932b10037905ad0ec4",
+      "spec_sha256": "92e2ad51289e7041f47df79a1e00d5df39dac0b46f5fe60426b7b3643ebd7167"
+    },
+    "qsa-model-patch.json": {
+      "after_sha256": "36bc20a0b27608aae4b19ff0235b39dac379583b335da8b224f132233977727b",
+      "spec_sha256": "121bcad408ac96e130b9d8e9db71f361e02d98d1ae9f04b484004b41efaf2dc9"
+    },
+    "qsa-memory-patch.json": {
+      "after_sha256": "5d1335f0a30f538defcff877c583c3ba6ec96f2d02273cef45005c36582419dc",
+      "spec_sha256": "36f6a6d3d4f5a76961a93f251bd95290a3399e73b05aefc00efc466360f28cb2"
     }
   },
   "reference_notices": {

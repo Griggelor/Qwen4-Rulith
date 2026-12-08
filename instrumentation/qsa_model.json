@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "src/llama-model.cpp",
+  "baseline_sha256": "2a08ab8bf7ef068fb0051a92e857d0353c9b4156aa7b9a846bf1ddbf8a4fb7d2",
+  "edits": [
+    {
+      "before": "                static const bool mtp_qsa = getenv(\"LLAMA_MTP_QSA\") && atoi(getenv(\"LLAMA_MTP_QSA\")) != 0;",
+      "after": "                const bool mtp_qsa = hparams.q4r_mtp_qsa;"
+    }
+  ]
+}

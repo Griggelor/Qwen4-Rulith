@@ -38,6 +38,18 @@
     {
       "before": "                &inject, il);\n\n        ggml_build_forward_expand(gf, cur);\n\n        if (hparams.is_recr(il)) {",
       "after": "                &inject, il);\n\n        // The RadixArk Qwen4 DFlash2 checkpoint was trained on the actual\n        // mixed attention input, after PLE and HC gating. Reuse this tensor;\n        // do not rename it or create a separate residual-mean computation.\n        if (capture && cparams.embeddings_layer_inp_hc_mixed) {\n            GGML_ASSERT(cur->type == GGML_TYPE_F32 && cur->ne[0] == n_embd && cur->ne[1] == n_tokens);\n            res->t_layer_inp[il] = cur;\n        }\n        ggml_build_forward_expand(gf, cur);\n\n        if (hparams.is_recr(il)) {"
+    },
+    {
+      "before": "void llama_model_qwen4exp::load_arch_hparams(llama_model_loader & ml) {",
+      "after": "// Q4R: explicit upstream gates retain their previous atoi semantics;\n// optional profile supplies defaults ONLY for the intended Q8 family.\n// No process-global environment mutation.\nstatic bool q4r_qsa_flag(const char * value, bool fallback) {\n    return value ? std::atoi(value) != 0 : fallback;\n}\n\nstatic bool q4r_qsa_family(uint32_t layers, uint32_t embd, uint32_t heads, uint32_t kv_heads, uint32_t nextn, uint32_t file_type) {\n    return layers == 40 && embd == 2048 && heads == 16 && kv_heads == 2 && nextn > 0 && file_type == 7;\n}\n\nvoid llama_model_qwen4exp::load_arch_hparams(llama_model_loader & ml) {"
+    },
+    {
+      "before": "        static const bool mtp_qsa = getenv(\"LLAMA_MTP_QSA\") && atoi(getenv(\"LLAMA_MTP_QSA\")) != 0;\n        if (mtp_qsa && hparams.n_layer_nextn > 0 && hparams.indexer_head_size > 0) {",
+      "after": "        uint32_t file_type = UINT32_MAX;\n        ml.get_key(LLM_KV_GENERAL_FILE_TYPE, file_type, false);\n        const char * profile = std::getenv(\"Q4R_QSA_PROFILE\");\n        const bool eligible = q4r_qsa_family(hparams.n_layer(), hparams.n_embd, hparams.n_head(),\n                hparams.n_head_kv(), hparams.n_layer_nextn, file_type);\n        const bool automatic = eligible && profile && std::strcmp(profile, \"1\") == 0;\n        hparams.q4r_mtp_qsa = q4r_qsa_flag(std::getenv(\"LLAMA_MTP_QSA\"), automatic);\n        hparams.q4r_mtp_share = q4r_qsa_flag(std::getenv(\"LLAMA_MTP_INDEX_SHARE\"), automatic);\n        LLAMA_LOG_INFO(\"Q4R_QSA_PROFILE eligible=%d automatic=%d mtp_qsa=%d indexshare=%d nextn=%u\\n\",\n                int(eligible), int(automatic), int(hparams.q4r_mtp_qsa), int(hparams.q4r_mtp_share), hparams.n_layer_nextn);\n        if (hparams.q4r_mtp_qsa && hparams.n_layer_nextn > 0 && hparams.indexer_head_size > 0) {"
+    },
+    {
+      "before": "    static const bool mtp_qsa = getenv(\"LLAMA_MTP_QSA\") && atoi(getenv(\"LLAMA_MTP_QSA\")) != 0;\n    llm_graph_input_attn_kv * inp_attn = nullptr;",
+      "after": "    const bool mtp_qsa = hparams.q4r_mtp_qsa;\n    llm_graph_input_attn_kv * inp_attn = nullptr;"
     }
   ]
 }

@@ -75,6 +75,12 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_graph_h.json --report work/trace-audit/dflash-graph-h-patch.json
       - name: Apply exact DFlash2 anchor projection experiment
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_anchor.json --report work/trace-audit/dflash-anchor-patch.json
+      - name: Apply exact scoped QSA hparams patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_hparams.json --report work/trace-audit/qsa-hparams-patch.json
+      - name: Apply exact scoped QSA model patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_model.json --report work/trace-audit/qsa-model-patch.json
+      - name: Apply exact scoped QSA memory patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_memory.json --report work/trace-audit/qsa-memory-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

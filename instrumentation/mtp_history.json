@@ -34,6 +34,10 @@
     {
       "before": "            const int32_t n_draft = params.n_max;\n            const int32_t n_block_tokens = is_lilicorr",
       "after": "            static const bool q4r_short_requested = [] {\n                const char * e = std::getenv(\"Q4R_DFLASH_SHORT_BLOCK\");\n                return e && std::strcmp(e, \"1\") == 0;\n            }();\n            const int32_t n_draft = q4r_dflash_width(params.n_max, dp.n_max, params.n_min,\n                    q4r_short_block_eligible, q4r_short_requested, dp.temp);\n            if (n_draft < params.n_max && n_draft > 0 && n_draft <= 7) {\n                const uint32_t bit = 1u << (unsigned) n_draft;\n                if (!(q4r_width_seen & bit)) {\n                    q4r_width_seen |= bit;\n                    SPC_INF(\"Q4R_DFLASH_WIDTH configured=%d requested=%d actual=%d\\n\", params.n_max, dp.n_max, n_draft);\n                }\n            }\n            const int32_t n_block_tokens = is_lilicorr"
+    },
+    {
+      "before": "        static const bool share_env = getenv(\"LLAMA_MTP_INDEX_SHARE\") && atoi(getenv(\"LLAMA_MTP_INDEX_SHARE\")) != 0;\n        bool share = share_env && !chain_heads && !is_mem_shared && n_drafting > 0;",
+      "after": "        // Allocation and actual per-sequence readiness own this decision.\n        // No allocated share rows => llama_mtp_share_ready returns false.\n        bool share = !chain_heads && !is_mem_shared && n_drafting > 0;"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "src/llama-hparams.h",
+  "baseline_sha256": "4e9575f8602caf665d9accc4ae0c6f11b6d930c033911a58b8df80a85e014dc6",
+  "edits": [
+    {
+      "before": "    uint32_t indexer_n_head    = 0;",
+      "after": "    // Q4R: resolve MTP QSA/IndexShare once at Qwen4 model load, not independently in the graph.\n    bool q4r_mtp_qsa = false;\n    bool q4r_mtp_share = false;\n    uint32_t indexer_n_head    = 0;"
+    }
+  ]
+}

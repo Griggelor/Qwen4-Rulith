@@ -118,6 +118,10 @@
     {
       "before": "                        n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(1, d_max, std::min(table_cap, d_max));",
       "after": "                        n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(1, d_max, std::min(table_cap, d_max), q4r_dflash_adapt);"
+    },
+    {
+      "before": "        const bool has_spec = has_draft || spec_mtp;\n\n        if (callback_state) {",
+      "after": "        const bool has_spec = has_draft || spec_mtp;\n        // The current server owns exactly one draft context and rollback\n        // checkpoint. Reject an invalid dual-neural request instead of\n        // pretending a priority chain implements DMTP.\n        const bool spec_dflash = std::find(params_base.speculative.types.begin(),\n                params_base.speculative.types.end(), COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH) != params_base.speculative.types.end();\n        if (spec_mtp && spec_dflash) {\n            SRV_ERR(\"%s\", \"Q4R: MTP+DFlash requires two independent draft contexts; DMTP not implemented in this build\\n\");\n            return false;\n        }\n\n        if (callback_state) {"
     }
   ]
 }

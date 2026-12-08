@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "src/llama-memory-hybrid-idx.cpp",
+  "baseline_sha256": "857370b7b8885c8566744a8c7d0d3a98640c9b0c78277e4e12d13068191ef4da",
+  "edits": [
+    {
+      "before": "        const char * env = getenv(\"LLAMA_MTP_INDEX_SHARE\");\n        const uint32_t il = model.hparams.n_layer();",
+      "after": "        const char * env = getenv(\"LLAMA_MTP_INDEX_SHARE\");\n        const bool share_enabled = model.arch == LLM_ARCH_QWEN4EXP ? model.hparams.q4r_mtp_share : (env && atoi(env) != 0);\n        const uint32_t il = model.hparams.n_layer();"
+    },
+    {
+      "before": "        if (env && atoi(env) != 0 && mem_idx && model.hparams.n_layer_nextn > 0 && il < model.hparams.n_layer_all &&",
+      "after": "        if (share_enabled && mem_idx && model.hparams.n_layer_nextn > 0 && il < model.hparams.n_layer_all &&"
+    }
+  ]
+}
