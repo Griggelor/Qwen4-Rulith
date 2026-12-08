@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from direct_bench import NoRedirect
+from model_preflight import preflight
 
 ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "llama.dll", "mtmd.dll", "ggml.dll", "ggml-base.dll",
@@ -183,6 +184,8 @@ def run(args):
     if args.out.exists():
         raise FileExistsError("new evidence directory required")
     port_free(args.port)
+    # Reject known incompatible headers before hashing large model files.
+    header_evidence = preflight(args.model, args.head)
     # Pin all engine components, model shards, corpus and separately supplied head.
     engine_id, engines = identity([args.server.parent / name for name in ENGINE_FILES])
     model_id, models = identity(gguf_shards(args.model))
@@ -190,6 +193,7 @@ def run(args):
     corpus_hash = sha(args.corpus)
     args.out.mkdir(parents=True)
     manifest = {"schema": 2, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
+                "model_header_preflight": header_evidence,
                 "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
                 "corpus_sha256": corpus_hash, "contexts": args.contexts, "modes": args.modes,
