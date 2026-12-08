@@ -12,7 +12,10 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "qsa-hparams-patch.json":"qsa_hparams.json", "qsa-model-patch.json":"qsa_model.json", "qsa-memory-patch.json":"qsa_memory.json", "dmtp-ownership-h-patch.json":"dmtp_ownership_h.json",
          "dmtp-server-cmake-patch.json":"dmtp_server_cmake.json",
          "q8-compact-moe-patch.json":"q8_compact_moe.json",
-         "q8-expert-reuse-patch.json":"q8_expert_reuse.json"}
+         "q8-expert-reuse-patch.json":"q8_expert_reuse.json",
+         "qsa-direct-prefill-patch.json":"qsa_direct_prefill.json",
+         "qsa-direct-prefill-h-patch.json":"qsa_direct_prefill_h.json",
+         "qsa-direct-dispatch-patch.json":"qsa_direct_dispatch.json"}
 
 
 def check(policy, spec_dir, reports=None):

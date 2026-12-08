@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "ggml/src/ggml-cuda/idx-relu-sum.cuh",
+  "baseline_sha256": "0e74d5139cdaba61bcb986cb5c6f72f83f6ebdcef8cd179895809af6ef965d0c",
+  "edits": [
+    {
+      "before": "void ggml_cuda_op_idx_score_dec(ggml_backend_cuda_context & ctx, const ggml_cuda_idx_score_dec_args & args);",
+      "after": "void ggml_cuda_op_idx_score_dec(ggml_backend_cuda_context & ctx, const ggml_cuda_idx_score_dec_args & args);\nvoid ggml_cuda_op_q4r_qsa_direct_prefill(ggml_backend_cuda_context & ctx, const ggml_cuda_idx_score_dec_args & args);"
+    }
+  ]
+}

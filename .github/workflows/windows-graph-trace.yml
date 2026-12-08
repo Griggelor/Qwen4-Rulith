@@ -89,6 +89,12 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/q8_compact_moe.json --report work/trace-audit/q8-compact-moe-patch.json
       - name: Apply exact short-batch Q8 expert reuse kernel
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/q8_expert_reuse.json --report work/trace-audit/q8-expert-reuse-patch.json
+      - name: Apply exact qsa_direct_prefill patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_direct_prefill.json --report work/trace-audit/qsa-direct-prefill-patch.json
+      - name: Apply exact qsa_direct_prefill_h patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_direct_prefill_h.json --report work/trace-audit/qsa-direct-prefill-h-patch.json
+      - name: Apply exact qsa_direct_dispatch patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_direct_dispatch.json --report work/trace-audit/qsa-direct-dispatch-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

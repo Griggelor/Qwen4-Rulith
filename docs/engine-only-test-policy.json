@@ -81,6 +81,18 @@
     "q8-expert-reuse-patch.json": {
       "after_sha256": "18800b40edd9e862510da02a6fa099145e37dc54f593111ae4bdc5220dc65211",
       "spec_sha256": "5ce35c557192d85b8314d5c23177ebb0177f8da87a6fb1f48a4f35f0b80b6773"
+    },
+    "qsa-direct-prefill-patch.json": {
+      "after_sha256": "231ebb7b18fbd0b2bcd4d9afd012ce7bd4d1fa61bf33bb9295b030ece907080b",
+      "spec_sha256": "f119b9db3a488e32859c20e048c3a17acdd1204ab8882137485e62a8f8c9ce88"
+    },
+    "qsa-direct-prefill-h-patch.json": {
+      "after_sha256": "bf5cd831e961fd837278e5552a1715f845938b4ee3516f51ffda21d3a41cf86e",
+      "spec_sha256": "b95447aad8ff972a9875ee1416c05cee5583c768a47ecc0122ce064ec1205364"
+    },
+    "qsa-direct-dispatch-patch.json": {
+      "after_sha256": "50607d2517490aea6c361d55d29c28b846a458ad30f69081fa511d70db63b9ec",
+      "spec_sha256": "175b7e9f19164d899ffb944bdbb6aaddf39b3727cc6f28c50f8fa63fb964347e"
     }
   },
   "reference_notices": {
