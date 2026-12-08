@@ -38,6 +38,13 @@ class SupportReportTests(unittest.TestCase):
         self.assertEqual(r["last_shapes"]["profile"]["qsa_env"], -1)
         self.assertEqual(r["last_shapes"]["profile"]["history"], 1)
 
+    def test_dflash_marker_exact(self):
+        line = "Q4R_DFLASH_FEATURE mixed=1 selector=16 layers=5 block=8 causal=1"
+        self.assertTrue(summarize(["srv "+line])["dflash2_mixed_observed"])
+        self.assertFalse(summarize([line.replace("mixed=1","mixed=0")])["dflash2_mixed_observed"])
+        self.assertFalse(summarize([line.replace("layers=5","layers=4")])["dflash2_mixed_observed"])
+        self.assertFalse(summarize([line+" /private/path"])["dflash2_mixed_observed"])
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

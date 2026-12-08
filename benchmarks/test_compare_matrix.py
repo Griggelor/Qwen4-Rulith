@@ -33,7 +33,7 @@ class CompareTests(unittest.TestCase):
         payload = json.dumps(report).encode()
         (path / f"{mode}.json").write_bytes(payload)
         manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
-                    "profile": profile, "engine_id": engine, "model_id": "model", "head_id": head,
+                    "profile": profile, "engine_id": engine, "model_id": "model", "head_id": head, "dflash_head_id": None,
                     "corpus_sha256": corpus, "contexts": [8192], "batch": 2048, "ubatch": 512,
                     "repeats": 3, "output_tokens": 2, "context_window": 262144,
                     "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
@@ -97,6 +97,27 @@ class CompareTests(unittest.TestCase):
         self.fixture(self.b, mode="off", head="new")
         with self.assertRaises(ValueError):
             compare(self.a,self.b,"off","off",allow_head_change=True)
+
+    def test_dflash_requires_verified_feature_and_identity(self):
+        self.fixture(self.a, mode="dflash7")
+        p = self.a / "matrix.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["dflash_head_id"] = "df"
+        s = json.dumps({"schema":1,"dflash2_mixed_observed":True}).encode()
+        (self.a/"dflash7.support.json").write_bytes(s)
+        m["runs"]["dflash7"]["support_sha256"] = hashlib.sha256(s).hexdigest()
+        p.write_text(json.dumps(m), encoding="utf-8")
+        self.fixture(self.b, mode="fixed4")
+        q = self.b / "matrix.json"
+        b = json.loads(q.read_text(encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"dflash7","fixed4")
+        b["dflash_head_id"] = "df"
+        q.write_text(json.dumps(b),encoding="utf-8")
+        self.assertTrue(compare(self.a,self.b,"dflash7","fixed4")["contexts"][0]["greedy_output_hash_match_all"])
+        (self.a/"dflash7.support.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"dflash7","fixed4")
 
     def test_modified_report(self):
         self.fixture(self.a)

@@ -25,8 +25,8 @@ ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "ggml-cpu.dll", "ggml-hip.dll")
 # Values from pinned Rulith manager.py lines 38–78, 890–897, 1728–1789.
 # Configuration facts, not a dependency on the desktop manager.
-PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v3"
-MATRIX_SCHEMA = 3
+PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v4"
+MATRIX_SCHEMA = 4
 RULITH_HIP_GATES = {
     "LLAMA_MMB": "1", "LLAMA_MMB_MIN_T": "512", "LLAMA_MMB_BF16W": "1",
     "LLAMA_MMB_GLU": "1", "LLAMA_MMB_TALL": "2", "LLAMA_MMB_CACHE": "4",
@@ -58,7 +58,9 @@ PHASES = {
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
-MODES = ("off", "fixed1", "fixed2", "fixed3", "fixed4", "fixed5", "fixed6", "fixed7", "adaptive")
+DFLASH_MODES = tuple(f"dflash{i}" for i in range(1,8))
+MODES = ("off", "fixed1", "fixed2", "fixed3", "fixed4", "fixed5", "fixed6", "fixed7", "adaptive") + DFLASH_MODES
+GENERAL_PHASES = ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24")
 
 
 def draft_limit(mode):
@@ -106,6 +108,8 @@ def child_env(parent, phase, mode, profile=False):
                     LLAMA_MTP_QSA_MIN_T="128", STRIX_SPEC_ADAPT="0",
                     Q4R_SINGLE_ADAPT="0", Q4R_MTP_NO_HISTORY_COPY="0")
     controls.update(PHASES[phase])
+    if mode in DFLASH_MODES:
+        controls = {k: v for k, v in controls.items() if not k.startswith("LLAMA_MTP_")}
     if mode == "off":
         controls = {k: v for k, v in controls.items()
                     if not k.startswith("LLAMA_MTP_") and k != "STRIX_SPEC_DRAFT_UBATCH"}
@@ -140,7 +144,9 @@ def command(args, mode):
            "--no-context-shift", "--no-webui"]
     if mode == "off":
         return cmd + ["--spec-type", "none"]
-    return cmd + ["--spec-type", "draft-mtp", "--spec-draft-model", str(args.head),
+    kind = "draft-dflash" if mode in DFLASH_MODES else "draft-mtp"
+    head = args.dflash_head if mode in DFLASH_MODES else args.head
+    return cmd + ["--spec-type", kind, "--spec-draft-model", str(head),
                   "--spec-draft-n-max", draft_limit(mode), "--spec-draft-n-min", "0", "--spec-draft-p-min", "0",
                   "--spec-draft-ngl", "999", "--spec-draft-type-k", "f16", "--spec-draft-type-v", "f16"]
 
@@ -190,10 +196,12 @@ def run(args):
         raise ValueError("invalid measurement settings")
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
-    if args.phase not in ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24") and "off" in args.modes:
+    if args.phase not in GENERAL_PHASES and any(m == "off" or m in DFLASH_MODES for m in args.modes):
         raise ValueError("MTP-specific experiment requires MTP-on modes only")
-    if any(m != "off" for m in args.modes) and args.head is None:
+    if any(m != "off" and m not in DFLASH_MODES for m in args.modes) and args.head is None:
         raise ValueError("explicit compatible local MTP sidecar required")
+    if any(m in DFLASH_MODES for m in args.modes) and args.dflash_head is None:
+        raise ValueError("explicit reviewed local DFlash2 drafter required")
     args.server = args.server.resolve(strict=True)
     if args.server.name.lower() != "llama-server.exe":
         raise ValueError("explicit local llama-server.exe required")
@@ -201,22 +209,28 @@ def run(args):
     args.corpus = args.corpus.resolve(strict=True)
     if args.head:
         args.head = args.head.resolve(strict=True)
+    if args.dflash_head:
+        args.dflash_head = args.dflash_head.resolve(strict=True)
     args.out = args.out.resolve()
     if args.out.exists():
         raise FileExistsError("new evidence directory required")
     port_free(args.port)
     # Reject known incompatible headers before hashing large model files.
-    header_evidence = preflight(args.model, args.head)
+    header_evidence = preflight(args.model, args.head, args.dflash_head)
     # Pin all engine components, model shards, corpus and separately supplied head.
     engine_id, engines = identity([args.server.parent / name for name in ENGINE_FILES])
     model_id, models = identity(gguf_shards(args.model))
     head_id, heads = identity(gguf_shards(args.head)) if args.head else (None, [])
+    dflash_id, dflash_files = identity(gguf_shards(args.dflash_head)) if args.dflash_head else (None, [])
+    if args.dflash_head and (len(dflash_files) != 1 or dflash_files[0]["sha256"] != header_evidence["dflash_head"]["expected_sha256"]):
+        raise ValueError("DFlash2 bytes do not match reviewed Gufo model-card SHA-256")
     corpus_hash = sha(args.corpus)
     args.out.mkdir(parents=True)
     manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
                 "model_header_preflight": header_evidence,
                 "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
+                "dflash_head_id": dflash_id, "dflash_head_files": dflash_files,
                 "corpus_sha256": corpus_hash, "contexts": args.contexts, "modes": args.modes,
                 "batch": args.batch, "ubatch": args.ubatch, "repeats": args.repeats,
                 "output_tokens": args.output_tokens, "context_window": 262144,
@@ -263,6 +277,8 @@ def run(args):
             support_path = args.out / f"{mode}.support.json"
             with support_path.open("x", encoding="utf-8") as f:
                 json.dump(support, f, indent=2, allow_nan=False)
+            if mode in DFLASH_MODES and not support["dflash2_mixed_observed"]:
+                raise RuntimeError("DFlash2 mixed feature activation not observed")
             if mode == "adaptive" and not support["adaptive_observed"]:
                 raise RuntimeError("adaptive scheduler not observed; wrong engine or configuration")
             if args.phase == "mtp-no-history-copy" and not support["marker_counts"].get("mtp.history_copy_skipped"):
@@ -286,6 +302,7 @@ def main():
     for name in ("server", "model", "corpus", "out"):
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--head", type=Path)
+    p.add_argument("--dflash-head", type=Path)
     p.add_argument("--phase", choices=PHASES, default="baseline")
     p.add_argument("--modes", nargs="+", choices=MODES, default=["off", "fixed1", "fixed2"])
     p.add_argument("--contexts", nargs="+", type=int, default=[8192, 200000])

@@ -2,7 +2,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from model_preflight import check, metadata, preflight
+from model_preflight import check, metadata, preflight, check_dflash, DFLASH_SHA
 
 
 def fixture(**updates):
@@ -59,6 +59,32 @@ class ModelPreflightTests(unittest.TestCase):
             preflight(self.model,self.head)
         with self.assertRaises(ValueError):
             preflight(self.model,self.model)
+
+    def test_reviewed_dflash_metadata(self):
+        vocab = {"count":248320,"sha256":"a"*64}
+        merges = {"count":123,"sha256":"b"*64}
+        target = {"tokenizer.ggml.tokens":vocab,"tokenizer.ggml.merges":merges}
+        drafter = dict(target, **{"general.architecture":"dflash","general.file_type":15,
+            "dflash.block_count":5,"dflash.embedding_length":2048,"dflash.attention.head_count":16,
+            "dflash.attention.head_count_kv":2,"dflash.block_size":8,"dflash.selector_rank":256,
+            "dflash.selector_top_k":16,"dflash.target_layers":[20,24,28,32,36],
+            "dflash.target_feature":"hc_mixed","dflash.attention.causal":True,"tokenizer.ggml.mask_token_id":248077})
+        self.assertEqual(check_dflash(drafter,target)["expected_sha256"],DFLASH_SHA[15])
+        for key,val in (("dflash.target_feature","stream_mean"),("dflash.target_layers",[19,23,27,31,35]),
+                        ("dflash.attention.causal",False),("dflash.selector_rank",128),
+                        ("tokenizer.ggml.tokens",{"count":248320,"sha256":"c"*64})):
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                check_dflash(dict(drafter, **{key:val}),target)
+
+    def test_selected_array_and_vocabulary_digest(self):
+        rows = [string("dflash.target_layers")+struct.pack("<IIQ5I",9,4,5,20,24,28,32,36),
+                string("tokenizer.ggml.tokens")+struct.pack("<IIQ",9,8,2)+string("a")+string("b")]
+        self.model.write_bytes(b"GGUF"+struct.pack("<IQQ",3,1,len(rows))+b"".join(rows))
+        m = metadata(self.model, tokenizer_hashes=True)
+        self.assertEqual(m["dflash.target_layers"],[20,24,28,32,36])
+        self.assertEqual(m["tokenizer.ggml.tokens"]["count"],2)
+        self.assertEqual(len(m["tokenizer.ggml.tokens"]["sha256"]),64)
+        self.assertNotIn("tokenizer.ggml.tokens",metadata(self.model))
 
     def test_truncated_array(self):
         self.model.write_bytes(gguf(fixture())[:-1])

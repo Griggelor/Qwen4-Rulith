@@ -1,5 +1,6 @@
 """Read-only, bounded GGUF header gate for the pinned Qwen4 Q8 diagnostic."""
 import argparse
+import hashlib
 import json
 import struct
 from pathlib import Path
@@ -7,12 +8,20 @@ from pathlib import Path
 ARCH = "qwen4exp"
 KEYS = {"general.architecture", "general.file_type", "qwen4exp.block_count",
         "qwen4exp.nextn_predict_layers", "qwen4exp.embedding_length",
-        "qwen4exp.attention.head_count", "qwen4exp.attention.head_count_kv"}
+        "qwen4exp.attention.head_count", "qwen4exp.attention.head_count_kv",
+        "dflash.block_count", "dflash.embedding_length", "dflash.attention.head_count",
+        "dflash.attention.head_count_kv", "dflash.block_size", "dflash.selector_rank",
+        "dflash.selector_top_k", "dflash.target_layers", "dflash.target_feature",
+        "dflash.attention.causal", "tokenizer.ggml.mask_token_id"}
+VOCAB_KEYS = {"tokenizer.ggml.tokens", "tokenizer.ggml.merges"}
+# Gufo model card, 2026-12-08; no automatic download or conversion.
+DFLASH_SHA = {15:"a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac",
+              32:"f06ee2892f8fb7c7124eb8487c1c36a7739dce41fb295cc6e29f3fe4941b7d5b"}
 FORMATS = {0:"B", 1:"b", 2:"H", 3:"h", 4:"I", 5:"i", 6:"f", 7:"?",
            10:"Q", 11:"q", 12:"d"}
 
 
-def metadata(path):
+def metadata(path, tokenizer_hashes=False):
     # Only metadata; skip tokenizer arrays and never read tensor payload.
     # Limit work and reject truncated seeks, unknown types and malformed counts.
     with path.open("rb") as f:
@@ -37,7 +46,7 @@ def metadata(path):
             if keep:
                 return exact(n).decode("utf-8")
             skip(n)
-        def value(kind, keep=False):
+        def value(kind, keep=False, hash_strings=False):
             if kind in FORMATS:
                 if keep:
                     return number(FORMATS[kind])
@@ -46,8 +55,23 @@ def metadata(path):
                 return string(keep)
             elif kind == 9:
                 item, count = number("I"), number("Q")
-                if keep or count > 10_000_000:
-                    raise ValueError("unsupported GGUF selected field or array count")
+                if count > 10_000_000:
+                    raise ValueError("unsupported GGUF array count")
+                if hash_strings:
+                    if item != 8:
+                        raise ValueError("tokenizer array must contain strings")
+                    h = hashlib.sha256(struct.pack("<IQ", item, count))
+                    for _ in range(count):
+                        n = number("Q")
+                        if n > 16 * 1024**2:
+                            raise ValueError("oversized tokenizer string")
+                        h.update(struct.pack("<Q", n))
+                        h.update(exact(n))
+                    return {"count": count, "sha256": h.hexdigest()}
+                if keep:
+                    if item not in (0,1,2,3,4,5,10,11) or count > 64:
+                        raise ValueError("unsupported selected GGUF array")
+                    return [number(FORMATS[item]) for _ in range(count)]
                 if item in FORMATS:
                     skip(count * struct.calcsize("<" + FORMATS[item]))
                 elif item == 8:
@@ -66,8 +90,11 @@ def metadata(path):
         for _ in range(count):
             key = string(True)
             kind = number("I")
-            keep = key in KEYS
-            v = value(kind, keep)
+            hash_strings = tokenizer_hashes and key in VOCAB_KEYS
+            if hash_strings and kind != 9:
+                raise ValueError("tokenizer field must be an array")
+            keep = key in KEYS or hash_strings
+            v = value(kind, keep, hash_strings)
             if keep:
                 if key in result:
                     raise ValueError("duplicate GGUF compatibility field")
@@ -96,12 +123,44 @@ def check(meta, head=False):
             "kv_heads": shape[3], "nextn_layers": nextn}
 
 
-def preflight(model, head=None):
+def check_dflash(meta, target_meta):
+    if meta.get("general.architecture") != "dflash":
+        raise ValueError("not a DFlash drafter")
+    ftype = meta.get("general.file_type")
+    if type(ftype) is not int or ftype not in DFLASH_SHA:
+        raise ValueError("expected reviewed Gufo Q4_K_M or BF16 drafter")
+    expected = {"dflash.block_count":5, "dflash.embedding_length":2048,
+                "dflash.attention.head_count":16, "dflash.attention.head_count_kv":2,
+                "dflash.block_size":8, "dflash.selector_rank":256,
+                "dflash.selector_top_k":16, "dflash.target_layers":[20,24,28,32,36],
+                "dflash.target_feature":"hc_mixed", "dflash.attention.causal":True,
+                "tokenizer.ggml.mask_token_id":248077}
+    for key, value in expected.items():
+        if type(meta.get(key)) is not type(value) or meta[key] != value:
+            raise ValueError("DFlash2 header mismatch: " + key)
+    tokens = meta.get("tokenizer.ggml.tokens")
+    if not isinstance(tokens, dict) or tokens.get("count", 0) <= 248077:
+        raise ValueError("missing or too small DFlash2 vocabulary")
+    if tokens != target_meta.get("tokenizer.ggml.tokens"):
+        raise ValueError("DFlash2 and target token strings differ")
+    if meta.get("tokenizer.ggml.merges") != target_meta.get("tokenizer.ggml.merges"):
+        raise ValueError("DFlash2 and target tokenizer merges differ")
+    return {"architecture":"dflash", "file_type":ftype, "expected_sha256":DFLASH_SHA[ftype],
+            "feature":"hc_mixed", "target_layers":expected["dflash.target_layers"],
+            "block_size":8, "selector_rank":256, "selector_top_k":16,
+            "causal":True, "vocabulary":tokens, "merges":meta.get("tokenizer.ggml.merges")}
+
+
+def preflight(model, head=None, dflash_head=None):
     if head is not None and model.samefile(head):
         raise ValueError("MTP sidecar must be a separate file")
+    if dflash_head is not None and (model.samefile(dflash_head) or (head is not None and head.samefile(dflash_head))):
+        raise ValueError("DFlash2 must be a distinct drafter file")
+    model_meta = metadata(model, tokenizer_hashes=dflash_head is not None)
     return {"schema": 1, "state": "HEADER_MATCH_ONLY",
-            "model": check(metadata(model)),
+            "model": check(model_meta),
             "head": check(metadata(head), head=True) if head is not None else None,
+            "dflash_head": check_dflash(metadata(dflash_head, tokenizer_hashes=True), model_meta) if dflash_head else None,
             "limitations": ["First-shard metadata only, not full tensor validation",
                             "Header declaration does not prove weight precision or revision",
                             "MTP tensor completeness and runtime compatibility require actual load",
@@ -112,9 +171,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", type=Path, required=True)
     p.add_argument("--head", type=Path)
+    p.add_argument("--dflash-head", type=Path)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    result = preflight(args.model, args.head)
+    result = preflight(args.model, args.head, args.dflash_head)
     with args.out.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
         f.write("\n")

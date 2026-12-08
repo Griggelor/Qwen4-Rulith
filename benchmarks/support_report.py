@@ -11,6 +11,7 @@ GRAPH = re.compile(r"Q4R_GRAPH (trunk|mtp|qsa) layer=(-?\d{1,6}) route=(selected
 BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather|fused_gather_tile) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
 PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "mmproj", "adapt", "history", "master", "ctx", "batch", "ubatch", "kv_k", "kv_v", "draft_k", "draft_v", "gpu_layers", "draft_max", "qsa_env", "gather_env", "share_env", "mtp_qsa_env")
 PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PROFILE_FIELDS) + "$")
+DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
 # Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
@@ -26,6 +27,7 @@ def summarize(lines):
     last_shapes = {}
     resets = 0
     caps = 0
+    dflash2_mixed = False
     ignored_markers = 0
     for line in lines:
         # Logs may have logger prefixes; never return prefixes or any input substrings except parsed enums.
@@ -42,6 +44,13 @@ def summarize(lines):
                 counts["profile"] += 1
                 last_shapes["profile"] = profile
                 continue
+        m = DFLASH.fullmatch(s)
+        if m:
+            mixed, selector, layers, block, causal = map(int, m.groups())
+            counts["dflash.feature"] += 1
+            last_shapes["dflash.feature"] = dict(mixed=mixed, selector=selector, layers=layers, block=block, causal=causal)
+            dflash2_mixed = (mixed, selector, layers, block, causal) == (1,16,5,8,1)
+            continue
         m = RESET.fullmatch(s)
         if m:
             ctx, band, sampled = map(int, m.groups())
@@ -93,6 +102,7 @@ def summarize(lines):
             continue
         ignored_markers += 1
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
+            "dflash2_mixed_observed":dflash2_mixed,
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
             "recent_adaptive":list(records), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",

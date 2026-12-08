@@ -6,9 +6,9 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, child_env
+from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env
 
-COMPARE_KEYS = ("model_id", "head_id", "corpus_sha256", "contexts", "batch", "ubatch",
+COMPARE_KEYS = ("model_id", "head_id", "dflash_head_id", "corpus_sha256", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
 ALLOWED_MODE = MODES
 
@@ -36,13 +36,16 @@ def read_cell(directory, mode):
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
-    if mode == "adaptive" or manifest["phase"] == "mtp-no-history-copy":
+    if mode == "adaptive" or mode in DFLASH_MODES or manifest["phase"] == "mtp-no-history-copy":
         support_path = directory / (mode + ".support.json")
         verify_sha(support_path, run["support_sha256"])
         support = json.loads(support_path.read_text(encoding="utf-8"))
         require(support.get("schema") == 1, "unsupported support evidence")
         if mode == "adaptive":
             require(support.get("adaptive_observed") is True, "adaptive scheduler evidence missing")
+        if mode in DFLASH_MODES:
+            require(manifest["dflash_head_id"] and support.get("dflash2_mixed_observed") is True,
+                    "DFlash2 feature evidence missing")
         if manifest["phase"] == "mtp-no-history-copy":
             require(support.get("marker_counts", {}).get("mtp.history_copy_skipped", 0) > 0,
                     "MTP history-copy fast path evidence missing")
@@ -85,7 +88,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
     mb, rb, bb, rows_b = read_cell(b, mode_b)
     if allow_head_change:
         require(not allow_engine_change and ma["engine_id"] == mb["engine_id"]
-                and ma["phase"] == mb["phase"] and mode_a == mode_b and mode_a != "off"
+                and ma["phase"] == mb["phase"] and mode_a == mode_b and mode_a != "off" and mode_a not in DFLASH_MODES
                 and ma["head_id"] and mb["head_id"] and ma["head_id"] != mb["head_id"]
                 and ra["controls"] == rb["controls"], "head A/B requires only an explicit head change")
     for k in COMPARE_KEYS:
@@ -124,8 +127,8 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
                     "greedy_output_hash_match_all": len(hashes) == 1,
                     "state": "COMPARE_REVIEW_REQUIRED" if len(hashes) == 1 else "OUTPUT_DIVERGENCE_REVIEW_REQUIRED"})
     return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY",
-            "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "phase": ma["phase"], "mode": mode_a},
-            "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "phase": mb["phase"], "mode": mode_b},
+            "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
+            "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
             "head_change_intentional": allow_head_change,
             "changed_controls": changes, "contexts": out,
             "limitations": ["Effective settings and runtime identity require private startup log review",

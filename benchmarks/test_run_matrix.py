@@ -106,6 +106,21 @@ class MatrixTests(unittest.TestCase):
                 self.assertEqual(c[key], value)
                 self.assertEqual({k:c[k] for k in baseline}, baseline)
 
+    def test_dflash_command_and_isolation(self):
+        args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
+                               head="mtp.gguf", dflash_head="dflash.gguf", port=19081,
+                               batch=2048, ubatch=2048)
+        for width in range(1,8):
+            mode = f"dflash{width}"
+            env, controls = child_env({"LLAMA_MTP_QSA":"1", "Q4R_SINGLE_ADAPT":"1"}, "baseline", mode)
+            self.assertFalse(any(k.startswith("LLAMA_MTP_") for k in env))
+            self.assertEqual(controls["Q4R_SINGLE_ADAPT"],"0")
+            self.assertEqual(controls["Q4R_MTP_NO_HISTORY_COPY"],"0")
+            argv = command(args, mode)
+            self.assertEqual(argv[argv.index("--spec-type")+1], "draft-dflash")
+            self.assertEqual(argv[argv.index("--spec-draft-model")+1], "dflash.gguf")
+            self.assertEqual(argv[argv.index("--spec-draft-n-max")+1], str(width))
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"
