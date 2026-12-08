@@ -13,6 +13,7 @@ methods=exact("mtp_history.json",r"static llama_pos q4r_pair_pos_max\(.*?(?=\n\n
 harness=r'''
 #include <cassert>
 #include <cstdint>
+#include <cstring>
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -22,12 +23,32 @@ harness=r'''
 #define SPC_INF(...) ((void)0)
 using llama_pos=int32_t;
 static constexpr int LLAMA_TOKEN_NULL=-1, COMMON_SPECULATIVE_TYPE_DRAFT_MTP=1;
-struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process_fail=false, wrong_row=false; };
-struct llama_model {};
+struct llama_model { int swa=0; };
+struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process_fail=false, wrong_row=false;
+    llama_model model{}; llama_pos dense=-1; bool state_fail=false; size_t state_size=sizeof(llama_pos);
+};
+static const llama_model *llama_get_model(llama_context *c){return &c->model;}
+static int llama_model_n_swa(const llama_model *m){return m->swa;}
+static constexpr unsigned LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY=1;
+static size_t llama_state_seq_get_size_ext(llama_context *c,int seq,unsigned flags){
+    assert(seq==0 && flags==1);return c->state_size;
+}
+static size_t llama_state_seq_get_data_ext(llama_context *c,uint8_t *dst,size_t size,int seq,unsigned flags){
+    assert(seq==0 && flags==1 && size==sizeof(llama_pos));
+    if(c->state_fail)return 0;
+    std::memcpy(dst,&c->max,size);return size;
+}
+static size_t llama_state_seq_set_data_ext(llama_context *c,const uint8_t *src,size_t size,int seq,unsigned flags){
+    assert(seq==0 && flags==1 && size==sizeof(llama_pos));
+    if(c->state_fail)return 0;
+    // SWA only: dense suffix is deliberately not restored.
+    std::memcpy(&c->max,src,size);return size;
+}
 static llama_context *llama_get_memory(llama_context *c){return c;}
 static llama_pos llama_memory_seq_pos_max(llama_context *c,int seq){assert(seq==0);return c->max;}
 static bool llama_memory_seq_rm(llama_context *c,int seq,llama_pos first,llama_pos end){
-    assert(seq==0 && end==-1);if(c->trim_fail)return false;c->max=std::min(c->max,first-1);return true;
+    assert(seq==0 && end==-1);if(c->trim_fail)return false;
+    c->max=std::min(c->max,first-1);c->dense=std::min(c->dense,first-1);return true;
 }
 struct Emb {const float *data=nullptr;};
 struct common_batch {
@@ -57,6 +78,12 @@ struct common_speculative_impl_draft_mtp:common_speculative_impl {
     std::vector<llama_pos> pending_pos{-1},verify_pos0{-1};std::vector<int32_t> verify_h_rows{0};
     common_speculative_impl_draft_mtp():common_speculative_impl(1){}
     void accept(int seq,uint16_t n,bool other){assert(seq==0 && other && n<verify_h_rows[0]);pending_pos[0]=verify_pos0[0]+n;}
+    bool get_state(int seq,std::vector<uint8_t>&out)const{
+        assert(seq==0);if(pending_pos[0]<0)return false;out.resize(sizeof(llama_pos));std::memcpy(out.data(),&pending_pos[0],out.size());return true;
+    }
+    void set_state(int seq,const std::vector<uint8_t>&in){
+        assert(seq==0);pending_pos[0]=-1;if(in.size()==sizeof(llama_pos))std::memcpy(&pending_pos[0],in.data(),in.size());
+    }
 };
 struct common_speculative {
     llama_context *ctx;int cap;std::vector<double>synth;std::vector<std::unique_ptr<common_speculative_impl>> impls;
@@ -73,7 +100,7 @@ static int common_speculative_n_max(common_speculative *d){return d->cap;}
 static const std::vector<double> &common_speculative_get_synth_probs(common_speculative *d){return d->synth;}
 static bool common_speculative_process(common_speculative *d,const common_batch &b){
     if(d->ctx->process_fail)return false;
-    d->ctx->max=b.tokens.back().pos[0];
+    d->ctx->dense=d->ctx->max=b.tokens.back().pos[0];
     if(d->ctx->kind==1){
         auto *m=static_cast<common_speculative_impl_draft_mtp*>(d->impls[0].get());
         m->verify_pos0[0]=b.tokens.front().pos[0]+(d->ctx->wrong_row?1:0);
@@ -86,7 +113,7 @@ static common_batch batch(llama_pos first,int width){
     common_batch b;for(int i=0;i<=width;++i){common_batch::token t;t.pos[0]=first+i;b.tokens.push_back(t);}return b;
 }
 static void prefix(common_speculative_pair_driver_result &p,llama_pos first){
-    p.mtp_context()->max=p.dflash_context()->max=first-1;
+    p.mtp_context()->dense=p.dflash_context()->dense=p.mtp_context()->max=p.dflash_context()->max=first-1;
     q4r_pair_mtp_impl(p.mtp_driver())->pending_pos[0]=first-1;
 }
 int main(){
@@ -95,7 +122,12 @@ int main(){
     for(llama_pos first:{0,19,199999}){
         for(int width=0;width<=7;++width)for(int accepted=0;accepted<=width;++accepted){
             llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
-            prefix(pair,first);target.max=first+width;
+            prefix(pair,first);target.max=first-1;
+            assert(pair.begin_draft_cycle(1,first));
+            // Proposal appends to only one context. Rewind before target verification.
+            pair.mtp_context()->max=first+width;
+            assert(pair.rewind_draft_cycle(1));
+            target.max=first+width;
             assert(pair.process_target_verify(batch(first,width)));
             assert(pair.verification_pending()&&!pair.mtp_driver()&&!pair.dflash_driver());
             target.max=first+accepted;
@@ -103,13 +135,16 @@ int main(){
             assert(!pair.verification_pending()&&!pair.poisoned());
             assert(pair.mtp_context()->max==target.max && pair.dflash_context()->max==target.max);
             assert(q4r_pair_mtp_impl(pair.mtp_driver())->pending_pos[0]==target.max);
-            auto b=batch(target.max+1,0);++target.max;
+            auto b=batch(target.max+1,0);
+            assert(pair.begin_draft_cycle(2,target.max+1));assert(pair.rewind_draft_cycle(2));++target.max;
             assert(pair.process_target_verify(b));assert(pair.commit_target_prefix(target.max+1));++cases;
         }
     }
     for(int fault=0;fault<13;++fault){
         llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
-        prefix(pair,20);target.max=23;auto b=batch(20,3);
+        prefix(pair,20);target.max=19;
+        assert(pair.begin_draft_cycle(1,20));assert(pair.rewind_draft_cycle(1));
+        target.max=23;auto b=batch(20,3);
         if(fault==0)++b.tokens[1].pos[0];
         if(fault==1)b.tokens[1].seq_ids_extra.push_back(1);
         if(fault==2)pair.mtp_context()->max=18;
@@ -131,7 +166,57 @@ int main(){
         assert(!pair.process_target_verify(b));
     }
     assert(cases==108);
-    puts("Native dual verification adapter: 108 width/acceptance/position cases, consecutive cycles and 13 poison cases (test doubles)");
+    int replay_cases=0;
+    for(int width=1;width<=7;++width)for(int accepted=0;accepted<=width;++accepted){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,200000);target.max=199999;
+        auto *df=pair.dflash_context();df->model.swa=128;
+        assert(pair.begin_draft_cycle(1,200000));
+        // Noise proposal overwrites the SWA tail and adds a dense suffix.
+        df->max=df->dense=200000+width;
+        assert(pair.rewind_draft_cycle(1));
+        assert(df->max==199999 && df->dense==199999);
+        target.max=200000+width;
+        assert(pair.process_target_verify(batch(200000,width)));
+        const auto next=200000+accepted+1;
+        assert(pair.requires_target_replay(next)==(accepted<width));
+        if(accepted<width){
+            target.max=199999;
+            assert(pair.rewind_draft_cycle(1));
+            assert(df->max==199999 && df->dense==199999);
+            target.max=next-1;
+            assert(pair.process_target_verify(batch(200000,accepted)));
+            assert(!pair.requires_target_replay(next));
+        }
+        assert(pair.commit_target_prefix(next));
+        assert(df->max==next-1 && df->dense==next-1);
+        assert(pair.begin_draft_cycle(2,next));
+        df->max=df->dense=next+3;
+        assert(pair.rewind_draft_cycle(2,true));
+        assert(df->max==next-1 && df->dense==next-1);
+        ++replay_cases;
+    }
+    assert(replay_cases==35);
+    // Bad tickets, skipped rewind, unsafe window commit, short restore,
+    // oversized checkpoint, and unsupported MTP window all fail closed.
+    for(int fault=0;fault<8;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,20);target.max=19;auto *df=pair.dflash_context();df->model.swa=128;
+        if(fault==0){assert(!pair.begin_draft_cycle(0,20));}
+        if(fault==1){df->state_size=size_t(129)*1024*1024;assert(!pair.begin_draft_cycle(1,20));}
+        if(fault==2){df->state_fail=true;assert(!pair.begin_draft_cycle(1,20));}
+        if(fault==3){pair.mtp_context()->model.swa=128;assert(!pair.begin_draft_cycle(1,20));}
+        if(fault>=4){
+            assert(pair.begin_draft_cycle(1,20));
+            if(fault==4)assert(!pair.rewind_draft_cycle(2));
+            if(fault==5){target.max=23;assert(!pair.process_target_verify(batch(20,3)));}
+            if(fault==6){df->state_fail=true;assert(!pair.rewind_draft_cycle(1));}
+            if(fault==7){assert(pair.rewind_draft_cycle(1));target.max=23;assert(pair.process_target_verify(batch(20,3)));
+                target.max=21;assert(!pair.commit_target_prefix(22));}
+        }
+        assert(pair.poisoned()&&!pair.mtp_driver()&&!pair.dflash_driver());
+    }
+    puts("Native dual verification: 108 acceptance cases, 35 SWA replay/cancel cases, 21 poison cases (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:
