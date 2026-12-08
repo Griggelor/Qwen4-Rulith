@@ -17,7 +17,8 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Native isolated backend assembly | PASS — 48080044145 (9 scenarios including supplemental notice) |
 | Engine-only diagnostic test artifact | Build/upload CI 48080044176 running; supplemental notice fixtures 48080044145 PASS |
 | Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
-| Cache reuse/invalidation smoke client | Implemented; fixture tests pending |
+| Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
+| Rulith launcher-faithful benchmark profile | Corrected schema 2; regression tests pending |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
 
@@ -122,3 +123,7 @@ Gated delivery workflow [48080044176](https://github.com/Griggelor/Qwen4-Rulith/
 ## Cache correctness client
 
 Run 48082166311 PASS (native preflight regression). Delivery 48080044176 still building at inspection. Pinned server-context.cpp lines 6183–6235 and 6380–6464 show exact prefix selection, optional shifted cache reuse, checkpoint rollback/fallback, invalidated checkpoint erasure and cache counters; server-schema.cpp defines n_cache_reuse. Added cache_smoke.py and five mock-based fixtures: identical prompt, append and interior token edit, cold reference and warm output hash comparison, upper bound on cached prefix, counts and draft activity validation, distinguish legitimate no-reuse from output divergence. No productive server use, no token/prompt persistence. Actual hardware test NOT_RUN. New benchmark CI pending. No new HIP build or engine behavior change.
+
+## Correct benchmark baseline to pinned Rulith launch gates
+
+[48083252420](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48083252420), job 147536691539: 30/30 fixture tests PASS (0.055 s), all five new cache checks. Delivery CI 48080044176 still running during inspection. Found actual configuration defect: schema-1 matrix cleared selected inherited overrides but did not restore original Rulith HIP_GATES (24) and HIP_QSA_GATES (14), which pinned manager.py lines 38–78, 882–898, 1728–1860 explicitly enables. Thus the original baseline could omit critical QSA paths and could not be treated as equivalent to the tuned Rulith engine. Verified exact gate values and pinned CLI spellings; schema 2 now restores full gates, clears inherited LLAMA/GGML/STRIX/Q4R flags, default ubatch 2048, threads 16, poll 0, fit off, pinned cache/checkpoints, draft p-min 0, fixed cap, direct-read, Q8 target KV/F16 draft KV; no decode Q6K twins. MTP-only gates omitted when off. Explicit ablations no-gather, no-mtp-qsa (dependent IndexShare off), no-indexshare, min1 vs min128 without share. Comparator rejects legacy schema and unexpected control declarations. Two new fixture methods and updated tests pending. No new HIP build, engine patch, or hardware measurements. Upstream Q4_K_M short-context figures are not Q8/200K acceptance evidence. User's actual production launch config remains unknown; this is a controlled profile, not an assertion of equivalence.

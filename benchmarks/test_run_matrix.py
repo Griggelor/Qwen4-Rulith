@@ -2,27 +2,47 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from run_matrix import child_env, command, gguf_shards, identity
+from run_matrix import child_env, command, gguf_shards, identity, RULITH_HIP_GATES, RULITH_QSA_GATES
 
 
 class MatrixTests(unittest.TestCase):
     def test_isolated_controls(self):
         env, c = child_env({"Path": "keep", "STRIX_SKIP_OPS": "MUL", "llama_arg_model": "bad",
                             "LLAMA_MTP_INDEX_SHARE": "1", "GGML_CUDA_DISABLE_GRAPHS": "1"},
-                           "gather", "fixed2")
+                           "no-indexshare", "fixed2")
         self.assertEqual(env["Path"], "keep")
         self.assertNotIn("STRIX_SKIP_OPS", env)
         self.assertNotIn("llama_arg_model", env)
-        self.assertNotIn("LLAMA_MTP_INDEX_SHARE", env)
+        self.assertEqual(env["LLAMA_MTP_INDEX_SHARE"], "0")
         self.assertNotIn("GGML_CUDA_DISABLE_GRAPHS", env)
         self.assertEqual(c["STRIX_SPEC_DRAFT_BY_SLOTS"], "2")
         self.assertEqual(c["LLAMA_QSA_DECODE_GATHER"], "1")
 
     def test_off_and_profile(self):
-        _, c = child_env({}, "indexshare", "off", True)
+        _, c = child_env({}, "baseline", "off", True)
         self.assertFalse(any(k.startswith("LLAMA_MTP_") for k in c))
         self.assertNotIn("STRIX_SPEC_DRAFT_BY_SLOTS", c)
         self.assertEqual(c["STRIX_GPU_TIMELINE"], "16")
+
+    def test_full_baseline_and_ablation(self):
+        env, baseline = child_env({"LLAMA_MMB_HC16": "1", "GGML_CUDA_ENABLE_UNIFIED_MEMORY": "0"},
+                                  "baseline", "fixed1")
+        self.assertEqual(len(RULITH_HIP_GATES), 24)
+        self.assertEqual(len(RULITH_QSA_GATES), 14)
+        for k, v in dict(RULITH_HIP_GATES, **RULITH_QSA_GATES).items():
+            self.assertEqual(baseline[k], v)
+        self.assertNotIn("GGML_CUDA_ENABLE_UNIFIED_MEMORY", env)
+        self.assertEqual(baseline["LLAMA_TRUNK_DECODE_Q6K"], "0")
+        self.assertEqual(baseline["LLAMA_QSA_QUERY_STRIP"], "512")
+        self.assertEqual(baseline["STRIX_SPEC_DRAFT_CAP"], "1")
+        for phase, keys in (("no-gather", {"LLAMA_QSA_DECODE_GATHER"}),
+                            ("no-mtp-qsa", {"LLAMA_MTP_QSA", "LLAMA_MTP_INDEX_SHARE"}),
+                            ("no-indexshare", {"LLAMA_MTP_INDEX_SHARE"})):
+            _, controls = child_env({}, phase, "fixed1")
+            self.assertEqual({k for k in baseline if baseline[k] != controls[k]}, keys)
+        _, no_share = child_env({}, "no-indexshare", "fixed1")
+        _, small = child_env({}, "mtp-min1-no-share", "fixed1")
+        self.assertEqual({k for k in no_share if no_share[k] != small[k]}, {"LLAMA_MTP_QSA_MIN_T"})
 
     def test_dedicated_command(self):
         args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
@@ -34,6 +54,8 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(on[on.index("--spec-type") + 1], "draft-mtp")
         self.assertEqual(on[on.index("--spec-draft-n-max") + 1], "2")
         self.assertEqual(on[on.index("--spec-draft-n-min") + 1], "0")
+        self.assertEqual(on[on.index("--spec-draft-p-min") + 1], "0")
+        self.assertEqual(off[off.index("--fit") + 1], "off")
 
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:

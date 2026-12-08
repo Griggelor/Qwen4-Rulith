@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from compare_matrix import compare
+from run_matrix import PROFILE_ID, child_env
 
 
 class CompareTests(unittest.TestCase):
@@ -31,12 +32,12 @@ class CompareTests(unittest.TestCase):
                                    "speculation": {"drafted": 0, "accepted": 0}})
         payload = json.dumps(report).encode()
         (path / f"{mode}.json").write_bytes(payload)
-        manifest = {"schema": 1, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
+        manifest = {"schema": 2, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
                     "profile": profile, "engine_id": engine, "model_id": "model", "head_id": "head",
                     "corpus_sha256": corpus, "contexts": [8192], "batch": 2048, "ubatch": 512,
                     "repeats": 3, "output_tokens": 2, "context_window": 262144,
                     "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
-                    "runs": {mode: {"state": "CLIENT_PASS_REVIEW_LOGS", "controls": {},
+                    "runs": {mode: {"state": "CLIENT_PASS_REVIEW_LOGS", "controls": child_env({}, "baseline", mode)[1],
                                     "report_sha256": hashlib.sha256(payload).hexdigest()}}}
         (path / "matrix.json").write_text(json.dumps(manifest), encoding="utf-8")
 
@@ -64,6 +65,21 @@ class CompareTests(unittest.TestCase):
         self.fixture(self.a)
         self.fixture(self.b, engine="other")
         self.assertEqual(compare(self.a,self.b,"off","off",True)["state"], "DIAGNOSTIC_COMPARISON_ONLY")
+
+    def test_legacy_or_control_drift(self):
+        self.fixture(self.a)
+        self.fixture(self.b)
+        path = self.b / "matrix.json"
+        m = json.loads(path.read_text(encoding="utf-8"))
+        m["schema"] = 1
+        path.write_text(json.dumps(m), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off")
+        m["schema"] = 2
+        m["runs"]["off"]["controls"]["LLAMA_QSA_DECODE_GATHER"] = "0"
+        path.write_text(json.dumps(m), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off")
 
     def test_modified_report(self):
         self.fixture(self.a)

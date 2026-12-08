@@ -6,7 +6,7 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES
+from run_matrix import PHASES, PROFILE_ID, child_env
 
 COMPARE_KEYS = ("model_id", "head_id", "corpus_sha256", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
@@ -27,12 +27,15 @@ def verify_sha(path, expected):
 def read_cell(directory, mode):
     require(mode in ALLOWED_MODE, "unsupported matrix mode")
     manifest = json.loads((directory / "matrix.json").read_text(encoding="utf-8"))
-    require(manifest["schema"] == 1 and manifest["state"] == "CLIENT_PASS_REVIEW_LOGS",
+    require(manifest["schema"] == 2 and manifest.get("launch_profile") == PROFILE_ID
+            and manifest["state"] == "CLIENT_PASS_REVIEW_LOGS",
             "incomplete matrix")
     require(manifest["profile"] is False, "profiled run is not a throughput benchmark")
     require(manifest["phase"] in PHASES, "unsupported phase")
     run = manifest["runs"][mode]
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
+    _, expected_controls = child_env({}, manifest["phase"], mode)
+    require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
     path = directory / (mode + ".json")
     verify_sha(path, run["report_sha256"])
     report = json.loads(path.read_text(encoding="utf-8"))
