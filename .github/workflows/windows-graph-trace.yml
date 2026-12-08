@@ -100,7 +100,11 @@ jobs:
           python bootstrap/bootstrap.py --build *> compile.log
           $rc = $LASTEXITCODE
           Get-Content compile.log -Tail 40
-          if ($rc -ne 0) { throw 'HIP build failed' }
+          if ($rc -ne 0) {
+            Write-Host 'First compiler/linker failure diagnostics:'
+            Select-String -Path compile.log -Pattern 'FAILED:|fatal error:|\berror:|\berror [A-Z]+[0-9]+:|undefined reference|unresolved external|CMake Error|ninja: error' -Context 1,4 | Select-Object -First 40 | ForEach-Object { $_.ToString() }
+            throw 'HIP build failed'
+          }
           if (-not (Test-Path bin/hip/llama-server.exe)) { throw 'Server missing' }
           Get-ChildItem bin/hip -File -Recurse | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize
           Write-Host 'Build only. Runtime closure, redistribution, GPU tests and Unsloth compatibility remain unverified.'
@@ -137,6 +141,8 @@ jobs:
           name: graph-trace-build-metadata
           path: |
             work/trace-audit/*.json
+            work/rulith/sdk-build.log
+            work/rulith/compile.log
             work/runtime-audit/runtime-inventory.json
             work/runtime-audit/runtime-contract.json
             work/runtime-audit/license-evidence.json
