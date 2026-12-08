@@ -57,6 +57,8 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/graph_trace.json --report work/trace-audit/patch.json
       - name: Apply exact pinned backend dispatch trace
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/backend_trace.json --report work/trace-audit/backend-patch.json
+      - name: Apply exact pinned experimental single-slot scheduler
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/single_adapt.json --report work/trace-audit/single-adapt-patch.json
       - name: Attempt pinned SDK installation and build
         working-directory: work/rulith
         run: |

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "source": "tools/server/server-context.cpp",
+  "baseline_sha256": "f5e300da7e6ef62261b99685a11fc6761127f92973ace88b56fde5753afc954d",
+  "edits": [
+    {
+      "before": "static constexpr int NG = 9;   // generating conversations 2 .. 8 (more count as 8)\n        static constexpr int ND = 4;   // caps 0 .. 3",
+      "after": "static constexpr int NG = 9;   // 1 (opt-in), or 2 .. 8 (more count as 8)\n        static constexpr int ND = 5;   // single slot 1 .. 4; existing multi-slot 0 .. 3"
+    },
+    {
+      "before": "        bool    t_pure = false;\n    } spec_adapt;",
+      "after": "        bool    t_pure = false;\n        int     single_task = -1;\n        int     single_band = -1;\n        bool    single_sampled = false;\n    } spec_adapt;\n\n    static bool q4r_single_adapt_on() {\n        static const char * e = getenv(\"Q4R_SINGLE_ADAPT\");\n        static const bool enabled = e && strcmp(e, \"1\") == 0;\n        return enabled;\n    }\n\n    void q4r_single_reset(const server_slot & slot) {\n        auto & sa = spec_adapt;\n        const auto ctx = slot.prompt.n_tokens();\n        const int band = ctx < 16384 ? 0 : ctx < 65536 ? 1 : ctx < 131072 ? 2 : ctx < 200000 ? 3 : 4;\n        if (sa.single_task == slot.task->id && sa.single_band == band && sa.single_sampled == slot.spec_sampling) {\n            return;\n        }\n        for (int d = 0; d < spec_adapt_t::ND; ++d) {\n            sa.ms[1][d] = sa.tok[1][d] = 0;\n            sa.n[1][d] = 0;\n            sa.at[1][d] = 0;\n        }\n        sa.single_task = slot.task->id;\n        sa.single_band = band;\n        sa.single_sampled = slot.spec_sampling;\n        if (sa.d_ng == 1) { sa.d = -1; sa.left = 0; }\n        SRV_INF(\"Q4R_ADAPT reset ctx=%lld band=%d sampled=%d\\n\", (long long) ctx, band, int(slot.spec_sampling));\n    }"
+    },
+    {
+      "before": "sa.t_ng < 2 || sa.t_d < 0",
+      "after": "sa.t_ng < 1 || sa.t_d < 0"
+    },
+    {
+      "before": "        d_max = std::min(d_max, spec_adapt_t::ND - 1);\n        if (sa.left > 0 && sa.d_ng == ng && sa.d >= 0 && sa.d <= d_max) {",
+      "after": "        const int d_min = ng == 1 ? 1 : 0;\n        d_max = std::min(d_max, ng == 1 ? 4 : 3);\n        GGML_ASSERT(d_max >= d_min);\n        if (sa.left > 0 && sa.d_ng == ng && sa.d >= d_min && sa.d <= d_max) {"
+    },
+    {
+      "before": "        double tp[spec_adapt_t::ND];\n        for (int d = 0; d <= d_max; ++d) {\n            tp[d] = sa.n[ng][d] >= 2 ? sa.tok[ng][d] / sa.ms[ng][d] : -1.0;\n        }\n        const int d_prev = (sa.d_ng == ng && sa.d >= 0 && sa.d <= d_max) ? sa.d : std::min(std::max(table_d, 0), d_max);",
+      "after": "        double tp[spec_adapt_t::ND] = {-1.0, -1.0, -1.0, -1.0, -1.0};\n        for (int d = d_min; d <= d_max; ++d) {\n            tp[d] = sa.n[ng][d] >= 2 && sa.ms[ng][d] > 0.0 ? sa.tok[ng][d] / sa.ms[ng][d] : -1.0;\n        }\n        const int d_prev = (sa.d_ng == ng && sa.d >= d_min && sa.d <= d_max) ? sa.d : std::min(std::max(table_d, d_min), d_max);"
+    },
+    {
+      "before": "        for (int d = 0; d <= d_max && probe < 0; ++d) {",
+      "after": "        for (int d = d_min; d <= d_max && probe < 0; ++d) {"
+    },
+    {
+      "before": "            for (int d = 0; d <= d_max; ++d) {\n                if (d != d_prev",
+      "after": "            for (int d = d_min; d <= d_max; ++d) {\n                if (d != d_prev"
+    },
+    {
+      "before": "            for (int d = 0; d <= d_max; ++d) {\n                if (tp[d] > tp[d_best])",
+      "after": "            for (int d = d_min; d <= d_max; ++d) {\n                if (tp[d] > tp[d_best])"
+    },
+    {
+      "before": "        if (spec_adapt_dbg()) {\n            SRV_INF(\"spec adapt:",
+      "after": "        if (ng == 1 && (spec_adapt_dbg() || d_go != sa.d || sa.d_ng != ng)) {\n            SRV_INF(\"Q4R_ADAPT cap=%d max=%d probe=%d tok_ms=%.4f,%.4f,%.4f,%.4f samples=%d,%d,%d,%d step=%lld\\n\",\n                    d_go, d_max, int(probe >= 0), tp[1], tp[2], tp[3], tp[4],\n                    sa.n[1][1], sa.n[1][2], sa.n[1][3], sa.n[1][4], (long long) sa.step);\n        } else if (ng != 1 && spec_adapt_dbg()) {\n            SRV_INF(\"spec adapt:"
+    },
+    {
+      "before": "        int n_gen               = 0;\n        if (spec) {",
+      "after": "        int n_gen               = 0;\n        bool q4r_single = false;\n        if (spec) {"
+    },
+    {
+      "before": "                n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(n_gen, d_max, std::min(n_draft_cap, d_max));\n            }\n        }\n        const int n_draft_limit",
+      "after": "                n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(n_gen, d_max, std::min(n_draft_cap, d_max));\n            } else if (n_gen == 1 && slots.size() == 1 && spec_adapt_on() && q4r_single_adapt_on()) {\n                auto & slot = slots.front();\n                const int table_cap = slot.spec_sampling ? n_draft_cap_sampled : n_draft_cap;\n                if (slot.task && slot.task->type != SERVER_TASK_TYPE_TTS && slot.can_speculate() &&\n                        table_cap > 0 && slot.spec_draft.empty() && !slot.spec_is_replay) {\n                    const int d_max = std::min({4, common_speculative_n_max(spec.get()), user_cap, slot.get_n_draft_max()});\n                    if (d_max >= 2) {\n                        q4r_single_reset(slot);\n                        n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(1, d_max, std::min(table_cap, d_max));\n                        q4r_single = true;\n                    }\n                }\n            }\n        }\n        const int n_draft_limit"
+    },
+    {
+      "before": "if (slot.spec_sampling && n_gen == 1 && cap >= 2 && cap < n_draft_limit",
+      "after": "if (!q4r_single && slot.spec_sampling && n_gen == 1 && cap >= 2 && cap < n_draft_limit"
+    }
+  ]
+}

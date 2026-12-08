@@ -21,6 +21,10 @@
     "backend-patch.json": {
       "after_sha256": "f1ca07ba4e4a38e003ceb2b3cc5b57e342475b70f9a8de47929a1bd16378b26d",
       "spec_sha256": "c5d1c0c8e0b0409a8e398995bebff2b271b4926db44189a37ec3cc4f4e9b2c94"
+    },
+    "single-adapt-patch.json": {
+      "after_sha256": "7c75969a18ab1085b924829329737f4c3516c2c4d2e350792ba2f82e68bf8418",
+      "spec_sha256": "7da9c0e2c928f64d57a6bdeb683ce10c8ef8f0243dfe2aa5d7391d78d1d681a3"
     }
   },
   "reference_notices": {

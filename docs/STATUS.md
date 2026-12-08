@@ -1,6 +1,12 @@
 # Development status — 2026-12-08
 
-## Current snapshot (supersedes historical entries below)
+## Test03 experimental branch — current snapshot
+
+2026-12-08: CI 48092940493 PASS; operator reports Test02 starts in Unsloth, loads Qwen4 and generates plausible text at ~52 output t/s at low/unspecified occupied context. Hardware configuration, exact model/head/KV and repeatability unrecorded; 200K, correctness, Flash-Next and stability NOT_RUN. Portable artifact 16182581707 expires 2026-12-15. Preserve main/Test02 unchanged.
+
+Test03: opt-in single-slot adaptive scheduling source patch implemented; source SHA verified, unique anchors validated; new Windows CI and GPU validation pending. See [optimization roadmap](OPTIMIZATION.md). No performance claim. Prior snapshot below is historical.
+
+## Prior snapshot (historical)
 
 Phase P1: measurement infrastructure implemented and compiled; first engine-only diagnostic delivery verified. P0 full runtime distribution remains blocked; GPU evidence missing. Q8_0 target unchanged.
 

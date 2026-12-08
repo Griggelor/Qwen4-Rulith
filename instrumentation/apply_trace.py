@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu"))
+ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp"))
 
 
 def digest(data):
@@ -46,7 +46,7 @@ def main():
     a.report.write_text(json.dumps({"schema": 1, "source": spec["source"],
                                    "before_sha256": digest(data), "after_sha256": digest(patched),
                                    "spec_sha256": digest(raw), "edit_count": len(spec["edits"]),
-                                   "kind": "graph or host dispatch diagnostics only"}, indent=2), encoding="utf-8")
+                                   "kind": "opt-in single-slot scheduling" if spec["source"] == "tools/server/server-context.cpp" else "graph or host dispatch diagnostics only"}, indent=2), encoding="utf-8")
     print("Q4R trace patch applied; report generated")
 
 
