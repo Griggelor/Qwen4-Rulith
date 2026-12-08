@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "common/speculative.cpp",
+  "baseline_sha256": "e546fdbefb02c0f44f315f1c418500fe42a5d00d753b526361362b370bf67a51",
+  "edits": [
+    {
+      "before": "            GGML_ASSERT(!dp.drafting || dp.result->empty());",
+      "after": "            GGML_ASSERT(!dp.drafting || dp.result->empty());\n            // Null history is permitted only for the exact MTP-only implementation.\n            GGML_ASSERT(!dp.drafting || dp.prompt || (spec->impls.size() == 1 &&\n                        spec->impls.front()->type == COMMON_SPECULATIVE_TYPE_DRAFT_MTP));"
+    },
+    {
+      "before": "                    SPC_DBG(\"called impl %s, hist size = %zu, call_count = %zu, gen = %zu\\n\",\n                            common_speculative_type_to_str(impl.get()->type).c_str(), dp.prompt->size(),\n                            impl.get()->n_call_draft, result.size());",
+      "after": "                    SPC_DBG(\"called impl %s, hist size or position = %zu, history_copy = %d, call_count = %zu, gen = %zu\\n\",\n                            common_speculative_type_to_str(impl.get()->type).c_str(),\n                            dp.prompt ? dp.prompt->size() : (size_t) dp.pos0, int(dp.prompt != nullptr),\n                            impl.get()->n_call_draft, result.size());"
+    }
+  ]
+}

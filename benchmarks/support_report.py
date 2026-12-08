@@ -8,7 +8,9 @@ from pathlib import Path
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
 GRAPH = re.compile(r"Q4R_GRAPH (trunk|mtp|qsa) layer=(-?\d{1,6}) route=(selected|dense|dense_shortcut|dense_no_index|store_only|store_only_no_index|gather|direct_indices|masked) batch=(\d{1,9})(?: [a-z_]+=-?\d{1,12})*$")
-BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
+BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather|fused_gather_tile) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
+COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
+SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
 # Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
 GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width", "ratio", "min_batch", "k_type", "v_type", "gather_on", "gather_ok", "gather_max", "direct", "sparse_max", "fa", "offload", "v_trans", "head")
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
@@ -49,6 +51,20 @@ def summarize(lines):
             records.append({"kind": "cap", "cap": cap, "max": max_cap, "probe": probe,
                             "tok_ms": list(map(float, m.groups()[3:7])),
                             "samples": list(map(int, m.groups()[7:11])), "step": int(m[12])})
+            continue
+        m = COPY.fullmatch(s)
+        if m:
+            counts["mtp.history_copy_skipped"] += 1
+            last_shapes["mtp.history_copy_skipped"] = {"ctx": int(m[1])}
+            continue
+        m = SHARE.fullmatch(s)
+        if m:
+            area, layer, capture, batch, idx_cells = m.groups()
+            key = "graph." + area
+            counts[key] += 1
+            last_shapes[key] = {"layer": int(layer), "batch": int(batch), "idx_cells": int(idx_cells)}
+            if capture is not None:
+                last_shapes[key]["capture"] = int(capture)
             continue
         m = GRAPH.fullmatch(s)
         if m:

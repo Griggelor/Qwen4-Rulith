@@ -50,6 +50,7 @@ PHASES = {
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
     "no-mtp-qsa": {"LLAMA_MTP_QSA": "0", "LLAMA_MTP_INDEX_SHARE": "0"},
     "no-indexshare": {"LLAMA_MTP_INDEX_SHARE": "0"},
+    "mtp-no-history-copy": {"Q4R_MTP_NO_HISTORY_COPY": "1"},
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
@@ -254,11 +255,15 @@ def run(args):
                     stop_child(proc)
             with log.open(encoding="utf-8", errors="replace") as log_input:
                 support = summarize(log_input)
-            with (args.out / f"{mode}.support.json").open("x", encoding="utf-8") as f:
+            support_path = args.out / f"{mode}.support.json"
+            with support_path.open("x", encoding="utf-8") as f:
                 json.dump(support, f, indent=2, allow_nan=False)
             if mode == "adaptive" and not support["adaptive_observed"]:
                 raise RuntimeError("adaptive scheduler not observed; wrong engine or configuration")
-            manifest["runs"][mode].update(state="CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report))
+            if args.phase == "mtp-no-history-copy" and not support["marker_counts"].get("mtp.history_copy_skipped"):
+                raise RuntimeError("MTP history-copy fast path not observed")
+            manifest["runs"][mode].update(state="CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report),
+                                          support_sha256=sha(support_path))
             save()
         manifest["state"] = "CLIENT_PASS_REVIEW_LOGS"
     except BaseException:

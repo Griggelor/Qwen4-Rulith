@@ -36,10 +36,16 @@ def read_cell(directory, mode):
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
-    if mode == "adaptive":
-        support = json.loads((directory / (mode + ".support.json")).read_text(encoding="utf-8"))
-        require(support.get("schema") == 1 and support.get("adaptive_observed") is True,
-                "adaptive scheduler evidence missing")
+    if mode == "adaptive" or manifest["phase"] == "mtp-no-history-copy":
+        support_path = directory / (mode + ".support.json")
+        verify_sha(support_path, run["support_sha256"])
+        support = json.loads(support_path.read_text(encoding="utf-8"))
+        require(support.get("schema") == 1, "unsupported support evidence")
+        if mode == "adaptive":
+            require(support.get("adaptive_observed") is True, "adaptive scheduler evidence missing")
+        if manifest["phase"] == "mtp-no-history-copy":
+            require(support.get("marker_counts", {}).get("mtp.history_copy_skipped", 0) > 0,
+                    "MTP history-copy fast path evidence missing")
     path = directory / (mode + ".json")
     verify_sha(path, run["report_sha256"])
     report = json.loads(path.read_text(encoding="utf-8"))

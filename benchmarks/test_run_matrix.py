@@ -86,6 +86,13 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(profile["Q4R_TRACE_GRAPH"], "1")
         self.assertEqual(profile["Q4R_TRACE_BACKEND"], "1")
 
+    def test_copy_ablation_isolated(self):
+        env, baseline = child_env({"Q4R_MTP_NO_HISTORY_COPY":"1"}, "baseline", "fixed2")
+        self.assertNotIn("Q4R_MTP_NO_HISTORY_COPY", env)
+        _, c = child_env({}, "mtp-no-history-copy", "fixed2")
+        self.assertEqual(set(c) - set(baseline), {"Q4R_MTP_NO_HISTORY_COPY"})
+        self.assertEqual(c["Q4R_MTP_NO_HISTORY_COPY"], "1")
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"

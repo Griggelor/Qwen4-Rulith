@@ -50,6 +50,14 @@
     {
       "before": "if (slot.spec_sampling && n_gen == 1 && cap >= 2 && cap < n_draft_limit",
       "after": "if (!q4r_single && slot.spec_sampling && n_gen == 1 && cap >= 2 && cap < n_draft_limit"
+    },
+    {
+      "before": "                        slot.spec_prompt = slot.prompt.tokens.get_text_tokens();",
+      "after": "                        // Q4R: the pinned pure MTP implementation uses pos0/id_last and its own state,\n                        // not the full text history. Keep every other drafter and multimodal path unchanged.\n                        static const bool q4r_skip_mtp_history = [] {\n                            const char * e = getenv(\"Q4R_MTP_NO_HISTORY_COPY\");\n                            return e && strcmp(e, \"1\") == 0;\n                        }();\n                        const bool q4r_no_history_copy = q4r_skip_mtp_history && !slot.prompt.tokens.has_mtmd &&\n                            params_base.speculative.types.size() == 1 &&\n                            params_base.speculative.types.front() == COMMON_SPECULATIVE_TYPE_DRAFT_MTP;\n                        if (q4r_no_history_copy) {\n                            slot.spec_prompt.clear();\n                            static std::atomic<bool> announced{false};\n                            if (!announced.exchange(true, std::memory_order_relaxed)) {\n                                SRV_INF(\"Q4R_MTP_COPY skipped=1 ctx=%lld\\n\", (long long) slot.prompt.n_tokens());\n                            }\n                        } else {\n                            slot.spec_prompt = slot.prompt.tokens.get_text_tokens();\n                        }"
+    },
+    {
+      "before": "                            /* .prompt   = */ &slot.spec_prompt,",
+      "after": "                            /* .prompt   = */ q4r_no_history_copy ? nullptr : &slot.spec_prompt,"
     }
   ]
 }

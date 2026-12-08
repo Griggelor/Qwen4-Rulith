@@ -4,7 +4,7 @@
 
 2026-12-08: CI 48092940493 PASS; operator reports Test02 starts in Unsloth, loads Qwen4 and generates plausible text at ~52 output t/s at low/unspecified occupied context. Hardware configuration, exact model/head/KV and repeatability unrecorded; 200K, correctness, Flash-Next and stability NOT_RUN. Portable artifact 16182581707 expires 2026-12-15. Preserve main/Test02 unchanged.
 
-Test03: opt-in single-slot adaptive scheduling source patch implemented; source SHA verified, unique anchors validated; new Windows CI and GPU validation pending. Windows build [48095930345](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48095930345) started for 2e5a428; not yet PASS. Adaptive matrix mode and structured support summary added in subsequent client-only change; fixture CI pending. No new portable artifact. See [optimization roadmap](OPTIMIZATION.md). No performance claim. Prior snapshot below is historical.
+Test03: opt-in single-slot adaptive scheduling source patch implemented; source SHA verified, unique anchors validated; new Windows CI and GPU validation pending. Windows build [48095930345](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48095930345) started for 2e5a428; not yet PASS. Adaptive matrix mode and structured support summary added in subsequent client-only change; fixture CI pending. Client CI 48096376881 PASS on first adaptive matrix/support increment. Second engine optimization removes redundant text history scan for strictly MTP-only text drafts behind independent opt-in flag; pinned source anchors verified, combined build and extended client CI pending. No new portable artifact. See [optimization roadmap](OPTIMIZATION.md). No performance claim. Prior snapshot below is historical.
 
 ## Prior snapshot (historical)
 

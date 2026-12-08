@@ -23,6 +23,14 @@ class PatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transform(data, spec)
 
+    def test_optimization_source_allowlist(self):
+        for path in ('tools/server/server-context.cpp', 'common/speculative.cpp'):
+            spec = self.spec(b'abc', [{'before': 'abc', 'after': 'new'}])
+            spec['source'] = path
+            self.assertEqual(transform(b'abc', spec), b'new')
+            with self.assertRaises(ValueError):
+                transform(b'changed', spec)
+
     def test_source_drift(self):
         spec = self.spec(b"abc", [{"before": "abc", "after": "xyz"}])
         with self.assertRaises(ValueError):

@@ -22,6 +22,16 @@ class SupportReportTests(unittest.TestCase):
         self.assertNotIn("secret", json.dumps(r))
         self.assertNotIn("C:/", json.dumps(r))
 
+    def test_actual_fused_and_share_and_copy(self):
+        r = summarize(["Q4R_MTP_COPY skipped=1 ctx=200000", 
+                       "Q4R_GRAPH mtp_share layer=4 batch=1 idx_cells=200000",
+                       "Q4R_GRAPH mtp_catchup layer=4 capture=1 batch=4 idx_cells=200000",
+                       "Q4R_BACKEND fattn route=fused_gather_tile device=0 sample=2 q0=256 q1=1"])
+        self.assertEqual(r["marker_counts"]["mtp.history_copy_skipped"], 1)
+        self.assertEqual(r["last_shapes"]["graph.mtp_catchup"]["capture"], 1)
+        self.assertEqual(r["last_shapes"]["backend.fattn.fused_gather_tile"]["q0"], 256)
+        self.assertEqual(r["ignored_markers"], 0)
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"
