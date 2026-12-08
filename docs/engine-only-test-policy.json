@@ -23,8 +23,8 @@
       "spec_sha256": "c5d1c0c8e0b0409a8e398995bebff2b271b4926db44189a37ec3cc4f4e9b2c94"
     },
     "single-adapt-patch.json": {
-      "after_sha256": "fe749ccf1d704b75cceb15bc286c7f14e238eeeda34ab58ee2977ac4700fdcce",
-      "spec_sha256": "052baccb99c9e94ee01aa49bda6b7d07d718d2feb36b8afc6bf59c585d0ab297"
+      "after_sha256": "3f8c603c4e01119e009750961ba860c51539fbe109d90447dddb635be9f4569e",
+      "spec_sha256": "7c93543cb80c86f78cad7fa2a3c345c8082179194b4f67026d6fdd3912732fcc"
     },
     "mtp-history-patch.json": {
       "after_sha256": "60c0c7328bf9cb1f078c9fff756df3864bcc76d3421871ef14a21fb1643f5bc3",
@@ -69,6 +69,10 @@
     "dmtp-ownership-h-patch.json": {
       "after_sha256": "ab303fa5b2c8951c10e14ebc55abee313f0ca828ed80b8e2ba28c8b2bee86331",
       "spec_sha256": "5f9f59117872e37f3e8cdf274e2b908c6c65e1e94093984ad3c7e44ebc78e475"
+    },
+    "dmtp-server-cmake-patch.json": {
+      "after_sha256": "20a7257e0f1b9aa1d13f68ca6cbdbc480e133a150fcd02ae122575642f27ead3",
+      "spec_sha256": "50c9524b40cb4dc32bde363acb49a8f6241fd58ea048d8aa98915ec958b11eba"
     }
   },
   "reference_notices": {

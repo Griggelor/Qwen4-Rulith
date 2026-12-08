@@ -1,5 +1,5 @@
 #pragma once
-// Standalone greedy-only policy prototype. NOT linked to llama-server.
+// Greedy-only policy; exact namespace also embedded in the experimental server patch.
 // Target verification/rollback and drafter lifecycle remain engine responsibilities.
 #include <array>
 #include <cstdint>

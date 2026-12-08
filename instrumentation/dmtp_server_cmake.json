@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "tools/server/CMakeLists.txt",
+  "baseline_sha256": "c786719a24176b0ea90a4c7813c3d87bf4a41cfd83bac351caa1fae766181a46",
+  "edits": [
+    {
+      "before": "target_link_libraries(${TARGET} PUBLIC llama-common mtmd ${CMAKE_THREAD_LIBS_INIT})",
+      "after": "target_link_libraries(${TARGET} PUBLIC llama-common mtmd ${CMAKE_THREAD_LIBS_INIT} PRIVATE vendor::hash)"
+    }
+  ]
+}
