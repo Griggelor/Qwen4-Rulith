@@ -1,0 +1,30 @@
+import unittest
+from apply_trace import digest, transform
+
+
+class PatchTests(unittest.TestCase):
+    def spec(self, data, edits):
+        return {"schema": 1, "source": "src/models/qwen4exp.cpp",
+                "baseline_sha256": digest(data), "edits": edits}
+
+    def test_exact(self):
+        data = b"abc def"
+        spec = self.spec(data, [{"before": "abc", "after": "abc log"}])
+        self.assertEqual(transform(data, spec), b"abc log def")
+        with self.assertRaises(ValueError):
+            transform(b"abc log def", spec)
+
+    def test_source_drift(self):
+        spec = self.spec(b"abc", [{"before": "abc", "after": "xyz"}])
+        with self.assertRaises(ValueError):
+            transform(b"abcd", spec)
+
+    def test_ambiguous_or_missing(self):
+        for anchor in ("abc", "missing", ""):
+            data = b"abc abc"
+            with self.assertRaises(ValueError):
+                transform(data, self.spec(data, [{"before": anchor, "after": "x"}]))
+
+
+if __name__ == "__main__":
+    unittest.main()

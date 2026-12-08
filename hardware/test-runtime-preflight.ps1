@@ -48,3 +48,6 @@ try {
 } finally {
     if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
 }
+
+# Expected nonzero child exits were asserted above; report success only after all checks and cleanup.
+exit 0

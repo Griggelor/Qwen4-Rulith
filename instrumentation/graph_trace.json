@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "source": "src/models/qwen4exp.cpp",
+  "baseline_sha256": "eb14640cb43b5732739cd126ca4fb637d913178a95cd61a6efa36cf59a8e2553",
+  "edits": [
+    {
+      "before": "#include \"block-graph.inc\"\n",
+      "after": "#include \"block-graph.inc\"\n\n// Qwen4-Rulith: opt-in graph construction diagnostics, not a kernel launch trace.\nstatic bool q4r_trace_graph() {\n    static const bool enabled = [] {\n        const char * e = std::getenv(\"Q4R_TRACE_GRAPH\");\n        return e && std::strcmp(e, \"1\") == 0;\n    }();\n    return enabled;\n}\n"
+    },
+    {
+      "before": "            top_k = build_mtp_share_reuse(mctx_hyb);\n",
+      "after": "            top_k = build_mtp_share_reuse(mctx_hyb);\n            if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp_share layer=%d batch=%lld idx_cells=%lld\\n\", il, (long long)n_tokens, (long long)n_kv_idx); }\n"
+    },
+    {
+      "before": "            if (capture) {\n                ggml_tensor * sel = build_qsa_top_k",
+      "after": "            if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp_catchup layer=%d capture=%d batch=%lld idx_cells=%lld\\n\", il, int(capture), (long long)n_tokens, (long long)n_kv_idx); }\n            if (capture) {\n                ggml_tensor * sel = build_qsa_top_k"
+    },
+    {
+      "before": "        if (store_only) {\n            build_mtp_store_kv(inp_attn, Kcur, Vcur, il);\n        } else if (top_k) {",
+      "after": "        if (q4r_trace_graph()) {\n            LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=%s batch=%lld idx_cells=%lld width=%lld ratio=%lld min_batch=%lld\\n\",\n                il, store_only ? \"store_only\" : top_k ? \"selected\" : \"dense\", (long long)n_tokens,\n                (long long)n_kv_idx, (long long)width, (long long)r, (long long)mtp_min_t);\n        }\n        if (store_only) {\n            build_mtp_store_kv(inp_attn, Kcur, Vcur, il);\n        } else if (top_k) {"
+    },
+    {
+      "before": "    } else if (store_only) {\n        build_mtp_store_kv(inp_attn, Kcur, Vcur, il);\n    } else {\n    cur = build_attn(inp_attn,",
+      "after": "    } else if (store_only) {\n        if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=store_only_no_index batch=%lld\\n\", il, (long long)n_tokens); }\n        build_mtp_store_kv(inp_attn, Kcur, Vcur, il);\n    } else {\n    if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=dense_no_index batch=%lld\\n\", il, (long long)n_tokens); }\n    cur = build_attn(inp_attn,"
+    },
+    {
+      "before": "    if (top_k) {\n        cur = build_attn_qsa(inp, Qcur, Kcur, Vcur, top_k, kq_scale, il);\n    } else {",
+      "after": "    if (q4r_trace_graph()) {\n        LLAMA_LOG_INFO(\"Q4R_GRAPH trunk layer=%d route=%s batch=%lld idx_cells=%lld ratio=%lld\\n\", il,\n            top_k ? \"selected\" : qsa ? \"dense_shortcut\" : \"dense_no_index\", (long long)n_tokens,\n            (long long)(qsa ? mctx_hyb->get_idx()->get_n_kv() : 0), (long long)hparams.dsv4_compress_ratios[il]);\n    }\n    if (top_k) {\n        cur = build_attn_qsa(inp, Qcur, Kcur, Vcur, top_k, kq_scale, il);\n    } else {"
+    },
+    {
+      "before": "        ggml_tensor * cur;\n        if (gather) {\n            ggml_tensor * idx = ggml_is_contiguous(top_k)",
+      "after": "        if (q4r_trace_graph()) {\n            LLAMA_LOG_INFO(\"Q4R_GRAPH qsa layer=%d route=%s batch=%lld query=%lld streams=%lld kv_cells=%lld selected=%lld k_type=%d v_type=%d gather_on=%d gather_ok=%d gather_max=%lld direct=%d sparse_max=%lld fa=%d offload=%d v_trans=%d head=%lld\\n\",\n                il, gather ? \"gather\" : direct_indices ? \"direct_indices\" : \"masked\",\n                (long long)n_tps, (long long)n_query, (long long)n_stream, (long long)k->ne[2], (long long)top_k->ne[0],\n                int(k->type), int(v->type), int(gather_on), int(gather_ok), (long long)gather_max_t,\n                int(direct_indices), (long long)n_kv_max, int(cparams.flash_attn), int(cparams.offload_kqv),\n                int(v->nb[1] > v->nb[2]), (long long)q->ne[0]);\n        }\n        ggml_tensor * cur;\n        if (gather) {\n            ggml_tensor * idx = ggml_is_contiguous(top_k)"
+    }
+  ]
+}
