@@ -15,7 +15,8 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "q8-expert-reuse-patch.json":"q8_expert_reuse.json",
          "qsa-direct-prefill-patch.json":"qsa_direct_prefill.json",
          "qsa-direct-prefill-h-patch.json":"qsa_direct_prefill_h.json",
-         "qsa-direct-dispatch-patch.json":"qsa_direct_dispatch.json"}
+         "qsa-direct-dispatch-patch.json":"qsa_direct_dispatch.json",
+         "ple-keep-tail-patch.json":"ple_keep_tail.json"}
 
 
 def check(policy, spec_dir, reports=None):

@@ -24,7 +24,7 @@ class PatchTests(unittest.TestCase):
             transform(data, spec)
 
     def test_optimization_source_allowlist(self):
-        for path in ('tools/server/server-context.cpp', 'common/speculative.cpp', 'tools/server/CMakeLists.txt', 'ggml/src/ggml-cuda/mmq.cuh', 'ggml/src/ggml-cuda/mmvq.cu', 'ggml/src/ggml-cuda/idx-relu-sum.cu', 'ggml/src/ggml-cuda/idx-relu-sum.cuh', 'ggml/src/ggml-cuda/ggml-cuda.cu'):
+        for path in ('tools/server/server-context.cpp', 'common/speculative.cpp', 'tools/server/CMakeLists.txt', 'ggml/src/ggml-cuda/mmq.cuh', 'ggml/src/ggml-cuda/mmvq.cu', 'ggml/src/ggml-cuda/idx-relu-sum.cu', 'ggml/src/ggml-cuda/idx-relu-sum.cuh', 'ggml/src/ggml-cuda/ggml-cuda.cu', 'src/llama-lazy-reader.h'):
             spec = self.spec(b'abc', [{'before': 'abc', 'after': 'new'}])
             spec['source'] = path
             self.assertEqual(transform(b'abc', spec), b'new')

@@ -93,6 +93,10 @@
     "qsa-direct-dispatch-patch.json": {
       "after_sha256": "50607d2517490aea6c361d55d29c28b846a458ad30f69081fa511d70db63b9ec",
       "spec_sha256": "175b7e9f19164d899ffb944bdbb6aaddf39b3727cc6f28c50f8fa63fb964347e"
+    },
+    "ple-keep-tail-patch.json": {
+      "after_sha256": "041a3d497c4f1be3646d021bbb998f79d855134a35a73e1c86d0cffd97633fb2",
+      "spec_sha256": "8a68dbc000c68fdb7d6d5abac4b93837cc4f1d6568039e06138cda032de8bf38"
     }
   },
   "reference_notices": {

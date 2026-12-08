@@ -96,6 +96,8 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_direct_prefill_h.json --report work/trace-audit/qsa-direct-prefill-h-patch.json
       - name: Apply exact qsa_direct_dispatch patch
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_direct_dispatch.json --report work/trace-audit/qsa-direct-dispatch-patch.json
+      - name: Apply exact PLE prefetched suffix retention
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/ple_keep_tail.json --report work/trace-audit/ple-keep-tail-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

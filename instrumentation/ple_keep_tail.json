@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "source": "src/llama-lazy-reader.h",
+  "baseline_sha256": "b0d5c4364ac0f189d2f7b8601eaad2388c73983422c0116c3bbe9255efaf705c",
+  "edits": [
+    {
+      "before": "        bool     ready = true;          // ... and is not ready while it runs: a take of its rows waits for it",
+      "after": "        bool     ready = true;          // ... and is not ready while it runs: a take of its rows waits for it\n        size_t consumed = 0;            // logical prefix only; keep data at original offsets\n        size_t remaining() const { return rows.size() - consumed; }\n        const int32_t * first() const { return rows.data() + consumed; }"
+    },
+    {
+      "before": "    mutable std::mutex pre_mutex;",
+      "after": "    static bool q4r_ple_keep_tail() {\n        static const bool on = [] {\n            const char * e = getenv(\"Q4R_PLE_KEEP_TAIL\");\n            return e && e[0] == '1' && e[1] == '\\0';\n        }();\n        return on;\n    }\n    mutable std::mutex pre_mutex;"
+    },
+    {
+      "before": "                if (p.rows.size() >= rows.size() && std::equal(rows.begin(), rows.end(), p.rows.begin())) {",
+      "after": "                if (p.remaining() >= rows.size() && std::equal(rows.begin(), rows.end(), p.first())) {"
+    },
+    {
+      "before": "            if ((int64_t) it->rows.size() < n || memcmp(it->rows.data(), rows, (size_t) n * sizeof(int32_t)) != 0) {",
+      "after": "            if ((int64_t) it->remaining() < n || memcmp(it->first(), rows, (size_t) n * sizeof(int32_t)) != 0) {"
+    },
+    {
+      "before": "                if (it == pre.end()) {\n                    return false;\n                }\n            }\n            const size_t bytes = (size_t) n * head_dim * sizeof(float);\n            if (it->data.size() == bytes) {\n                out.swap(it->data);\n            } else {\n                out.resize(bytes);\n                memcpy(out.data(), it->data.data(), bytes);\n            }\n            pre.erase(it);\n            return true;",
+      "after": "                // Another taker may have consumed this entry while the\n                // condition-variable released the lock. Revalidate exact IDs.\n                if (it == pre.end() || it->remaining() < (size_t)n ||\n                        memcmp(it->first(),rows,(size_t)n*sizeof(int32_t)) != 0) {\n                    return false;\n                }\n            }\n            const size_t rb = head_dim * sizeof(float);\n            const size_t bytes = (size_t)n * rb;\n            if (it->consumed == 0 && it->data.size() == bytes) {\n                out.swap(it->data);\n            } else {\n                out.resize(bytes);\n                memcpy(out.data(),it->data.data()+it->consumed*rb,bytes);\n            }\n            if (q4r_ple_keep_tail() && (size_t)n < it->remaining()) {\n                it->consumed += (size_t)n;\n            } else {\n                pre.erase(it);\n            }\n            return true;"
+    },
+    {
+      "before": "            if (e.rows.empty()) { continue; }",
+      "after": "            if (e.remaining() == 0) { continue; }"
+    },
+    {
+      "before": "                if (rows[o] != e.rows[0]) { continue; }\n                const int64_t lim = std::min<int64_t>((int64_t) e.rows.size(), n - o);\n                int64_t len = 1;\n                while (len < lim && rows[o + len] == e.rows[len]) { ++len; }",
+      "after": "                if (rows[o] != e.first()[0]) { continue; }\n                const int64_t lim = std::min<int64_t>((int64_t) e.remaining(), n - o);\n                int64_t len = 1;\n                while (len < lim && rows[o + len] == e.first()[len]) { ++len; }"
+    },
+    {
+      "before": "        if (best < 0 || (best_len < 1024 && best_len < (int64_t) pre[best].rows.size())) {",
+      "after": "        if (best < 0 || (best_len < 1024 && best_len < (int64_t) pre[best].remaining())) {"
+    },
+    {
+      "before": "            if (it == pre.end()) {\n                return false;\n            }\n            best = it - pre.begin();\n        }\n        const size_t rb = head_dim * sizeof(float);\n        out.resize((size_t) n * rb);\n        memcpy(out.data() + (size_t) best_o * rb, pre[best].data.data(), (size_t) best_len * rb);\n        pre.erase(pre.begin() + best);",
+      "after": "            if (it == pre.end() || it->remaining() < (size_t)best_len ||\n                    memcmp(it->first(),rows+best_o,(size_t)best_len*sizeof(int32_t)) != 0) {\n                return false;\n            }\n            best = it - pre.begin();\n        }\n        const size_t rb = head_dim * sizeof(float);\n        out.resize((size_t) n * rb);\n        auto & entry = pre[best];\n        memcpy(out.data()+(size_t)best_o*rb,entry.data.data()+entry.consumed*rb,(size_t)best_len*rb);\n        if (q4r_ple_keep_tail() && (size_t)best_len < entry.remaining()) {\n            entry.consumed += (size_t)best_len;\n        } else {\n            pre.erase(pre.begin()+best);\n        }"
+    }
+  ]
+}

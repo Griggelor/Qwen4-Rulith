@@ -1,0 +1,81 @@
+    struct pregathered {
+        std::vector<int32_t> rows;
+        std::vector<uint8_t> data;      // rows.size() * head_dim floats
+        uint64_t id    = 0;             // strixllama: a pregather announced before it ran (pregather_now) has one ...
+        bool     ready = true;          // ... and is not ready while it runs: a take of its rows waits for it
+    };
+    mutable std::mutex pre_mutex;
+    mutable std::condition_variable pre_cv;
+    mutable uint64_t pre_next_id = 1;
+    mutable std::vector<pregathered> pre;
+
+    bool take_pregathered(const int32_t * rows, int64_t n, std::vector<uint8_t> & out) const {
+        std::unique_lock<std::mutex> lock(pre_mutex);
+        // a match still being gathered: wait for it (it is released whether or not its reads succeed)
+        auto wait_ready = [&](uint64_t id) {
+            pre_cv.wait(lock, [&]() {
+                auto it = std::find_if(pre.begin(), pre.end(), [id](const pregathered & p) { return p.id == id; });
+                return it == pre.end() || it->ready;
+            });
+            return std::find_if(pre.begin(), pre.end(), [id](const pregathered & p) { return p.id == id; });
+        };
+        for (auto it = pre.begin(); it != pre.end(); ++it) {
+            if ((int64_t) it->rows.size() < n || memcmp(it->rows.data(), rows, (size_t) n * sizeof(int32_t)) != 0) {
+                continue;
+            }
+            if (!it->ready) {
+                it = wait_ready(it->id);
+                if (it == pre.end()) {
+                    return false;
+                }
+            }
+            const size_t bytes = (size_t) n * head_dim * sizeof(float);
+            if (it->data.size() == bytes) {
+                out.swap(it->data);
+            } else {
+                out.resize(bytes);
+                memcpy(out.data(), it->data.data(), bytes);
+            }
+            pre.erase(it);
+            return true;
+        }
+        // strixllama: a prompt chunk that shares its pass with other conversations sits inside the batch, after their
+        // tokens (or its pregather ran short of it): take the longest run of pregathered rows found in the batch and
+        // read the rows around it. A row's data does not depend on where it sits, so any match is exact.
+        int64_t best = -1, best_o = 0, best_len = 0;
+        for (size_t k = 0; k < pre.size(); ++k) {
+            const auto & e = pre[k];
+            if (e.rows.empty()) { continue; }
+            for (int64_t o = 0; o < n && best_len < n - o; ++o) {
+                if (rows[o] != e.rows[0]) { continue; }
+                const int64_t lim = std::min<int64_t>((int64_t) e.rows.size(), n - o);
+                int64_t len = 1;
+                while (len < lim && rows[o + len] == e.rows[len]) { ++len; }
+                if (len > best_len) { best = (int64_t) k; best_o = o; best_len = len; }
+            }
+        }
+        // a short coincidental match must not use up the pregather of a later batch
+        if (best < 0 || (best_len < 1024 && best_len < (int64_t) pre[best].rows.size())) {
+            return false;
+        }
+        if (!pre[best].ready) {
+            const auto it = wait_ready(pre[best].id);
+            if (it == pre.end()) {
+                return false;
+            }
+            best = it - pre.begin();
+        }
+        const size_t rb = head_dim * sizeof(float);
+        out.resize((size_t) n * rb);
+        memcpy(out.data() + (size_t) best_o * rb, pre[best].data.data(), (size_t) best_len * rb);
+        pre.erase(pre.begin() + best);
+        lock.unlock();
+        if (best_o > 0) {
+            gather(rows, best_o, (float *) out.data());
+        }
+        if (best_o + best_len < n) {
+            gather(rows + best_o + best_len, n - best_o - best_len, (float *) (out.data() + (size_t) (best_o + best_len) * rb));
+        }
+        return true;
+    }
+
