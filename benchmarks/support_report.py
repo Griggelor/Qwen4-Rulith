@@ -17,7 +17,7 @@ PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "
 PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PROFILE_FIELDS) + "$")
 QSA_PROFILE = re.compile(r"Q4R_QSA_PROFILE eligible=([01]) automatic=([01]) mtp_qsa=([01]) indexshare=([01]) nextn=(\d{1,4})$")
 DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
-FEATURE_BATCH = re.compile(r"Q4R_DFLASH_FEATURE_BATCH rows=([1-9]\\d{0,8}) layers=5 chunks=([1-9]\\d{0,8})$")
+FEATURE_BATCH = re.compile(r"Q4R_DFLASH_FEATURE_BATCH rows=([1-9][0-9]{0,8}) layers=5 chunks=([1-9][0-9]{0,8})$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
