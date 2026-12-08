@@ -1,5 +1,28 @@
 # Development status — 2026-12-08
 
+## Current snapshot (supersedes historical entries below)
+
+Phase P1: measurement infrastructure implemented and compiled; GPU evidence missing. P0 baseline build and local staging pass; distribution remains blocked. Q8_0 target unchanged.
+
+| Gate | State / evidence |
+|---|---|
+| Pinned source and native HIP build | PASS — 48024309840, 48040549621 |
+| Baseline staging and engine-only candidate | PASS — 48040549621, 13 fixture tests |
+| Native PowerShell preflight fixture | PASS — 48060194391 |
+| Graph-only instrumented build | PASS — 48060194398 |
+| Graph + backend instrumented build | PASS — 48063122347, 4 patch tests and both patches applied |
+| Benchmark and GPU timeline parser | PASS — 48068491489, 12 fixture tests |
+| Instrumented engine packaging + license evidence | Implemented, new Windows run pending |
+| Binary redistribution / test ZIP | BLOCKED — exact SDK/compiler/static-link terms, dependency and notice review open |
+| Installed runtime identity and match | NOT_RUN — user hardware required |
+| Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
+
+Current active task: complete instrumented engine runtime contract and review license evidence, then provide engine-only hardware test candidate if justified. Use existing runtime read-only preflight and existing installed engine profiling if available. No user hardware measurements have been collected. No performance optimizations yet; no release or uploaded binaries.
+
+See [START_HERE](START_HERE.md) for handover and [PACKAGING](PACKAGING.md) for delivery gates. source-lock.json baseline_status/availability are historical initialization labels, not current CI result; immutable pins unchanged to avoid unrelated rebuilds.
+
+## Historical development log (chronological, statuses as observed at the time)
+
 Phase P0. Repository initialized. Distribution revision and engine release candidate pinned; upstream manifest, build instructions, bootstrap and Qwen4 graph inspected. Source replay and verification passed in Windows CI. HIP build passed in Windows CI. No GPU benchmark or engine modification yet.
 
 | Gate | State |
@@ -57,3 +80,7 @@ Preflight regression [48060194391](https://github.com/Griggelor/Qwen4-Rulith/act
 ## P1 existing GPU timeline integration
 
 Graph-only build [48060194398](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48060194398) completed PASS. Combined backend build [48063122347](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48063122347) in progress at inspection. Inspected pinned ggml-cuda.cu lines 2630–2781, 2874–3029, 4668–4677 and 7619–7769. Existing STRIX_GPU_TIMELINE includes timestamp kernels in HIP graphs and sampled readback; existing STRIX_NODE_TIMING synchronizes and needs disabled graphs. Reuse these instead of creating redundant GPU instrumentation. Added strict timeline parser, five fixture test cases and hardware profiling guide (benchmarks/PROFILING.md). Existing benchmark test workflow triggered. Tests not yet run at commit. No additional GPU source change, no GPU performance data, no binary publication. Hardware run requires matching installed engine functionality or test package. The actual engine-only distribution approval remains open.
+
+## Instrumented candidate delivery audit and documentation refresh
+
+[48063122347](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48063122347) job 147466055597: four patch tests passed (0.005 s), both source patches applied, SDK/build and metadata upload passed. [48068491489](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48068491489) job 147484713281: 12 tests passed (0.006 s), including five timeline parser fixtures. Job logs inspected. Added instrumented build staging, candidate dependency self-check, license evidence collection and five new fixture tests. No binary upload. Pinned upstream tree has additional jsonhpp, cpp-httplib and hash vendor licenses; HIP CMake links hip::device/hip::host/rocBLAS/hipBLAS and forbids GGML_STATIC, but compiled device code and static subcomponents still require provenance. AMD license overview distinguishes components, and legacy HIP deployment guidance is not blanket clearance for the exact TheRock nightly. Collector reads additional license texts and hash-verifies SDK notice candidates; no approval asserted. New CI pending. Consolidated README and docs/START_HERE.md; history retained below snapshot.

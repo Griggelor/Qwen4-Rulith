@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/windows-graph-trace.yml'
       - 'instrumentation/**'
+      - 'scripts/**'
       - 'source-lock.json'
   workflow_dispatch:
 permissions:
@@ -21,6 +22,8 @@ jobs:
           persist-credentials: false
       - name: Patch unit tests
         run: python -m unittest discover -s instrumentation -p 'test_*.py' -v
+      - name: Packaging and license evidence unit tests
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Fetch immutable upstream recipe
         run: |
           $ErrorActionPreference = 'Stop'
@@ -74,11 +77,23 @@ jobs:
         run: |
           $files = Get-ChildItem work/rulith/bin/hip -File
           $files | ForEach-Object { @{name=$_.Name; sha256=(Get-FileHash $_.FullName -Algorithm SHA256).Hash; bytes=$_.Length} } | ConvertTo-Json | Set-Content work/trace-audit/engine-hashes.json
+      - name: Stage instrumented backend and audit runtime dependencies
+        run: python scripts/stage_runtime.py --root work/rulith --stage work/staged-runtime --report work/runtime-audit --lock source-lock.json
+      - name: Prepare instrumented engine-only candidate locally
+        run: python scripts/engine_candidate.py create --staged work/staged-runtime --inventory work/runtime-audit/runtime-inventory.json --output work/engine-candidate --report work/runtime-audit/runtime-contract.json
+      - name: Check candidate against staged dependencies
+        run: python scripts/engine_candidate.py verify --runtime work/staged-runtime --contract work/runtime-audit/runtime-contract.json
+      - name: Collect source and SDK license evidence locally
+        run: python scripts/collect_license_evidence.py --root work/rulith --inventory work/runtime-audit/runtime-inventory.json --out work/runtime-audit/license-evidence.json
       - name: Upload trace metadata only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: graph-trace-build-metadata
-          path: work/trace-audit/*.json
+          path: |
+            work/trace-audit/*.json
+            work/runtime-audit/runtime-inventory.json
+            work/runtime-audit/runtime-contract.json
+            work/runtime-audit/license-evidence.json
           if-no-files-found: warn
           retention-days: 7

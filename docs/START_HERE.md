@@ -1,0 +1,33 @@
+# START HERE — Qwen4-Rulith handover
+
+This repository is the source of truth. Independent native Windows x64 HIP engine for AMD Strix Halo gfx1151, integrated into the existing Unsloth Studio custom llama.cpp backend. Original Rulith engine/Flash-Next and models must remain untouched. No new GUI, manager, training pipeline or agent framework.
+
+## Goal and constraints
+
+- Unsloth Qwen4-35B-A3B Q8_0 GGUF is the primary target (weight quantization); EXL3 deferred, not a gate. Preserve Flash-Next support including existing EXL3.
+- At least 50 output tokens/s at ~200,000 actually occupied context tokens, ideally 60–80, 262144 window. No silent sampling, context or weight-precision changes. Correct QSA/Indexer, compatible official MTP head, adaptive draft scheduling by net output/time, stable multi-hour coding.
+- Preserve verified direct-read loader behavior (--load-mode none --lazy-mode on-direct). Target native ZIP, no compiler/SDK on user's machine. Interim engine-only candidate may reuse verified local dependencies. Keep parallel directories/rollback.
+- Hardware acceptance: real gfx1151 with Q8 model. CI is Windows build/static/client evidence only. No private data, model weights, paths or prompts in public Git.
+
+## Read in this order
+
+1. [Current gate status and chronological evidence](STATUS.md)
+2. [Development contract](../AGENTS.md)
+3. [Source provenance and baseline](BASELINE.md) / [immutable source lock](../source-lock.json)
+4. [Packaging and license gates](PACKAGING.md) / [native runtime preflight](../hardware/README.md)
+5. [QSA/MTP findings and trace patches](QSA_DIAGNOSTICS.md)
+6. [Benchmark protocol](BENCHMARK_PROTOCOL.md) / [benchmark client](../benchmarks/README.md) / [GPU timeline profiling](../benchmarks/PROFILING.md)
+
+## Code and workflow layout
+
+- scripts/: dependency closure, staging, OpenMP source resolution, engine-only candidate and license evidence; tests alongside.
+- hardware/: read-only PowerShell runtime checker and native fixture tests.
+- instrumentation/: exact source-hash gated graph and backend trace specifications plus patch applicator/test. Apply only after immutable upstream source replay verification.
+- benchmarks/: direct benchmark using exact token IDs and cold cache contract; timeline parser preserving graph boundaries; no GPU claims.
+- .github/workflows/: baseline, packaging, instrumented HIP build, native preflight, client tests. All binary builds currently local to CI runner; artifacts are metadata only.
+
+## Resume here
+
+Inspect latest Actions run(s) and job logs before changes; do not infer a GPU PASS from a build PASS. Update STATUS snapshot and append evidence. Current next gate: instrumented runtime audit and exact license evidence, then gated engine-only candidate delivery; check user runtime match (native PowerShell) and clean GPU startup. Existing installed engine can be profiled without waiting for a candidate if it has STRIX_GPU_TIMELINE. Test off/fixed1/fixed2 at 8192/200000 with identical effective settings, at least three repeats for throughput; expand to 17K, 32K, 64K, 128K, 170K and 226K. Profile separately from throughput. Measure actual occupied context and MTP acceptance/net output. Only then change QSA or MTP behavior, one isolated patch at a time; correctness/rollback before promotion.
+
+Original baseline source is pinned release candidate, not identical to the user's earlier b11955-fa391c740 installation. Do not conflate. Current repo has no released ZIP, no hardware test results, no new MTP head or adaptive scheduler and no speedup claim. All acceptance targets remain open. No external background work is assumed; GitHub Actions are independently executing workflows.
