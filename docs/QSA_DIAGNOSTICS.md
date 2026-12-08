@@ -1,0 +1,16 @@
+# Qwen4 QSA dispatch investigation (P1 preparation)
+
+Source: immutable [qwen4exp.cpp](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d4c35743a88fe3278cea4937/src/models/qwen4exp.cpp). Findings are graph construction facts, not GPU timing or proof of a runtime fallback.
+
+- Trunk lines 2225–2244: requires index cache and positive layer compression ratio. Dense shortcut defaults on when index-cache length <= indexer_top_k + ratio - 1; otherwise computes top-k. Lines 2295 onward select sparse graph if top_k exists.
+- MTP lines 855–899: IndexShare reuse can supply selection; store-only catch-up may capture or only store index keys; otherwise sparse top-k requires positive ratio, index-cache length > width and batch token count >= LLAMA_MTP_QSA_MIN_T (default 128). Small draft batches without IndexShare reuse take build_attn (dense). Do not confuse batch token count with occupied context length.
+- Sparse graph lines 2139–2200: decode gather requires explicit LLAMA_QSA_DECODE_GATHER, eligible legacy or shared tail-index path, small batch, single stream, flash/offload KQV, compatible F16 or Q8_0 K/V, nontransposed V, head dimension 256, and padded selection at most half the KV cells. Otherwise direct indices or masked attention. LLAMA_QSA_SPARSE affects n_kv_max, not proof of sparse kernel selection. Direct indices has separate prerequisites.
+- Packed prefill (2036–2087) supports direct Q8_0/F16 packing via QSA_PACK; distinct from decode.
+
+## Controlled initial comparison
+
+Use the existing Q8_0 model with identical effective request settings, real occupied context and same server revision, 1 slot. Record actual environment from launcher (not inferred from source defaults). At 8K and 200K compare MTP off, then fixed draft 1 and 2, using the existing direct benchmark client. Repeat each case at least three times; collect actual prompt/decode counts, elapsed, acceptance and output correctness. Establish baseline before changing any flags. Keep original Rulith as fallback. No change to MTP_MIN_T or sparse/direct/gather flags until graph and actual backend dispatch are observed.
+
+Instrumentation plan: opt-in graph-build logs on trunk/MTP selection, store-only/capture/share, gather/direct/masked route, relevant booleans and tensor shapes; clearly distinguish graph creation from graph reuse and actual kernel launches. Then add backend kernel route and timing at appropriate dispatch boundaries, no per-token unconditional synchronization. Observe indexer scoring, top-k, gather, attention and verify cost; log no prompt or weight contents. Separate correctness reference from performance run. No source patch or GPU measurement yet.
+
+Next engineering gate: land pinned source patch application with checked source hashes, trace opt-in and compile test, then compare actual routes on user hardware. Engine-only delivery still pending.
