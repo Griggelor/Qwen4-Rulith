@@ -29,7 +29,7 @@ jobs:
           New-Item -ItemType Directory -Path work | Out-Null
           $p = Get-Content portable/policy.json -Raw | ConvertFrom-Json
           $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$($p.artifact_id)/zip"
-          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/engine.zip
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/engine.zip -MaximumRetryCount 4 -RetryIntervalSec 10
           if ((Get-FileHash work/engine.zip -Algorithm SHA256).Hash -ine $p.artifact_sha256) { throw 'Engine ZIP hash mismatch' }
           Expand-Archive -LiteralPath work/engine.zip -DestinationPath work/engine
       - name: Obtain exact ROCm wheel runtime on CI runner only (no engine rebuild)
@@ -53,10 +53,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $p = (Get-Content portable/policy.json -Raw | ConvertFrom-Json).openmp
-          $m = Invoke-RestMethod -Uri $p.metadata_url
+          $m = Invoke-RestMethod -Uri $p.metadata_url -MaximumRetryCount 3 -RetryIntervalSec 5
           $d = @($m.distributions | Where-Object { $_.basename -eq $p.basename })
           if ($d.Count -ne 1 -or $d[0].sha256 -ne $p.sha256) { throw 'Publisher checksum did not match pinned package' }
-          Invoke-WebRequest -Uri $p.url -OutFile work/llvm-openmp.conda
+          Invoke-WebRequest -Uri $p.url -OutFile work/llvm-openmp.conda -MaximumRetryCount 3 -RetryIntervalSec 5
           if ((Get-FileHash work/llvm-openmp.conda -Algorithm SHA256).Hash -ine $p.sha256) { throw 'OpenMP hash mismatch' }
           python -m pip install pefile==2024.8.26 zstandard==0.23.0
           if ($LASTEXITCODE -ne 0) { throw 'Audit tool install failed' }
