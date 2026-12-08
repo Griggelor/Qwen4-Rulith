@@ -43,7 +43,7 @@ class MatrixTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gguf_shards(p)
             q.write_bytes(b"two")
-            self.assertEqual(gguf_shards(p), [p, q])
+            self.assertEqual(gguf_shards(p), [p.resolve(), q.resolve()])
             with self.assertRaises(ValueError):
                 gguf_shards(q)
             original = identity([p,q])[0]

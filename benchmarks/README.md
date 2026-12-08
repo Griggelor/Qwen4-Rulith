@@ -34,3 +34,9 @@ Optional explicit experiments, after baseline and correctness review:
 Use distinct output dirs and same configuration/inputs. IndexShare uses approximate draft selection; target verification and greedy equivalence still required. Do not combine experiments until independent evidence. These switches exist in pinned source; no claim that any are faster, effective in older binaries, or correctness-approved. Do not compare profile t/s with unprofiled throughput.
 
 Fixture tests exercise command generation, env isolation, shard identity and profiling controls; no real server execution in CI.
+
+## Compare completed matrices
+
+    python benchmarks/compare_matrix.py --a local-evidence/baseline --b local-evidence/gather --mode-a fixed1 --mode-b fixed1 --out local-evidence/gather-vs-base.json
+
+Same tool compares baseline off/fixed1/fixed2 within one matrix (set a and b to the same directory). Rejects incomplete runs, profiling, changed input/report hashes, context/output/sampling differences and unexpected engine changes (explicit --allow-engine-change only for an intentional engine A/B). Requires identical head identity even in off runs; supply the same head path for comparable runs. Reports median/min/max t/s, prefill, request time, weighted draft acceptance and output hash agreement, not a release decision. A greedy mismatch flags review, not proof of a specific bug. Check effective settings in private logs and thermal/load drift separately. Never compare a profile run to an ordinary benchmark.

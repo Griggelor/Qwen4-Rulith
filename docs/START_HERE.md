@@ -23,7 +23,7 @@ This repository is the source of truth. Independent native Windows x64 HIP engin
 - scripts/: dependency closure, staging, OpenMP source resolution, engine-only candidate and license evidence; tests alongside.
 - hardware/: read-only PowerShell runtime checker, isolated local assembler and native fixture tests.
 - instrumentation/: exact source-hash gated graph and backend trace specifications plus patch applicator/test. Apply only after immutable upstream source replay verification.
-- benchmarks/: direct benchmark using exact token IDs and cold cache contract; timeline parser preserving graph boundaries; no GPU claims.
+- benchmarks/: direct benchmark using exact token IDs and cold cache contract; dedicated local matrix runner; controlled A/B comparison; timeline parser preserving graph boundaries; no GPU claims.
 - .github/workflows/: baseline, packaging, instrumented HIP build, native preflight, client tests. All binary builds currently local to CI runner; artifacts are metadata only.
 
 ## Resume here

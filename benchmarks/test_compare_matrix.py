@@ -1,0 +1,77 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from compare_matrix import compare
+
+
+class CompareTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.a, self.b = self.root / "a", self.root / "b"
+        self.a.mkdir()
+        self.b.mkdir()
+
+    def fixture(self, path, *, ms=20, output="same", prompt="prompt", profile=False,
+                engine="engine", corpus="corpus", mode="off"):
+        report = {"schema": 2, "mode": "raw_completion_greedy_cold",
+                  "model_identity_declared": "model", "engine_identity_declared": engine,
+                  "context_window_declared": 262144, "mtp_mode_declared": mode,
+                  "sampling_requested": {"temperature": 0}, "rows": []}
+        for i in range(3):
+            report["rows"].append({"prompt_tokens": 8192, "repeat": i, "output_tokens": 2,
+                                   "timings": {"cache_n": 0, "prompt_n": 8192, "predicted_n": 2,
+                                               "predicted_ms": ms, "prompt_ms": 100},
+                                   "request_seconds": 1, "prompt_token_hash": prompt,
+                                   "output_token_hash": output,
+                                   "speculation": {"drafted": 0, "accepted": 0}})
+        payload = json.dumps(report).encode()
+        (path / f"{mode}.json").write_bytes(payload)
+        manifest = {"schema": 1, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
+                    "profile": profile, "engine_id": engine, "model_id": "model", "head_id": "head",
+                    "corpus_sha256": corpus, "contexts": [8192], "batch": 2048, "ubatch": 512,
+                    "repeats": 3, "output_tokens": 2, "context_window": 262144,
+                    "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
+                    "runs": {mode: {"state": "CLIENT_PASS_REVIEW_LOGS", "controls": {},
+                                    "report_sha256": hashlib.sha256(payload).hexdigest()}}}
+        (path / "matrix.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def test_comparison(self):
+        self.fixture(self.a)
+        self.fixture(self.b, ms=10)
+        row = compare(self.a,self.b,"off","off")["contexts"][0]
+        self.assertEqual(row["speedup_decode"], 2)
+        self.assertTrue(row["greedy_output_hash_match_all"])
+
+    def test_output_mismatch_not_promoted(self):
+        self.fixture(self.a)
+        self.fixture(self.b, output="different")
+        row = compare(self.a,self.b,"off","off")["contexts"][0]
+        self.assertEqual(row["state"], "OUTPUT_DIVERGENCE_REVIEW_REQUIRED")
+
+    def test_uncontrolled_differences(self):
+        self.fixture(self.a)
+        for kwargs in ({"prompt":"different"},{"corpus":"different"},{"profile":True},{"engine":"other"}):
+            self.fixture(self.b, **kwargs)
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                compare(self.a,self.b,"off","off")
+
+    def test_explicit_engine_change(self):
+        self.fixture(self.a)
+        self.fixture(self.b, engine="other")
+        self.assertEqual(compare(self.a,self.b,"off","off",True)["state"], "DIAGNOSTIC_COMPARISON_ONLY")
+
+    def test_modified_report(self):
+        self.fixture(self.a)
+        self.fixture(self.b)
+        (self.b / "off.json").write_text("{}", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off")
+
+
+if __name__ == "__main__":
+    unittest.main()

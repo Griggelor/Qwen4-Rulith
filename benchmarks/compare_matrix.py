@@ -1,0 +1,135 @@
+"""Compare completed unprofiled matrix cells; reject uncontrolled comparisons."""
+import argparse
+import hashlib
+import json
+import math
+import statistics
+from pathlib import Path
+
+from run_matrix import PHASES
+
+COMPARE_KEYS = ("model_id", "head_id", "corpus_sha256", "contexts", "batch", "ubatch",
+                "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
+ALLOWED_MODE = ("off", "fixed1", "fixed2")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def verify_sha(path, expected):
+    with path.open("rb") as f:
+        actual = hashlib.file_digest(f, "sha256").hexdigest()
+    require(actual == expected, "measurement file digest mismatch")
+
+
+def read_cell(directory, mode):
+    require(mode in ALLOWED_MODE, "unsupported matrix mode")
+    manifest = json.loads((directory / "matrix.json").read_text(encoding="utf-8"))
+    require(manifest["schema"] == 1 and manifest["state"] == "CLIENT_PASS_REVIEW_LOGS",
+            "incomplete matrix")
+    require(manifest["profile"] is False, "profiled run is not a throughput benchmark")
+    require(manifest["phase"] in PHASES, "unsupported phase")
+    run = manifest["runs"][mode]
+    require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
+    path = directory / (mode + ".json")
+    verify_sha(path, run["report_sha256"])
+    report = json.loads(path.read_text(encoding="utf-8"))
+    require(report["schema"] == 2 and report["mode"] == "raw_completion_greedy_cold",
+            "unsupported benchmark report")
+    require(report["model_identity_declared"] == manifest["model_id"]
+            and report["engine_identity_declared"] == manifest["engine_id"]
+            and report["context_window_declared"] == manifest["context_window"]
+            and report["mtp_mode_declared"] == mode, "matrix/report identity mismatch")
+    rows = {}
+    for row in report["rows"]:
+        n, repeat = row["prompt_tokens"], row["repeat"]
+        require(type(n) is int and type(repeat) is int and n in manifest["contexts"],
+                "unexpected context/repeat")
+        if repeat == -1:
+            continue
+        require(0 <= repeat < manifest["repeats"] and (n, repeat) not in rows,
+                "duplicate or invalid repeat")
+        require(row["output_tokens"] == manifest["output_tokens"], "output budget mismatch")
+        t = row["timings"]
+        require(t["cache_n"] == 0 and t["prompt_n"] == n and t["predicted_n"] == row["output_tokens"],
+                "cold context or output counters inconsistent")
+        require(type(t["predicted_ms"]) in (int, float) and math.isfinite(t["predicted_ms"])
+                and t["predicted_ms"] > 0, "invalid decode timing")
+        require(type(t["prompt_ms"]) in (int, float) and math.isfinite(t["prompt_ms"])
+                and t["prompt_ms"] > 0, "invalid prefill timing")
+        require(type(row["request_seconds"]) in (int, float) and math.isfinite(row["request_seconds"])
+                and row["request_seconds"] > 0, "invalid total timing")
+        rows[(n, repeat)] = row
+    expected = {(n, i) for n in manifest["contexts"] for i in range(manifest["repeats"])}
+    require(set(rows) == expected, "missing measured rows")
+    return manifest, run, report, rows
+
+
+def compare(a, b, mode_a, mode_b, allow_engine_change=False):
+    ma, ra, ba, rows_a = read_cell(a, mode_a)
+    mb, rb, bb, rows_b = read_cell(b, mode_b)
+    for k in COMPARE_KEYS:
+        require(ma[k] == mb[k], "uncontrolled difference: " + k)
+    require(ba["sampling_requested"] == bb["sampling_requested"], "sampling mismatch")
+    if not allow_engine_change:
+        require(ma["engine_id"] == mb["engine_id"], "engine changed without explicit permission")
+    controls_a, controls_b = ra["controls"], rb["controls"]
+    changes = {k: {"a": controls_a.get(k), "b": controls_b.get(k)}
+               for k in sorted(controls_a.keys() | controls_b.keys()) if controls_a.get(k) != controls_b.get(k)}
+    require(set(rows_a) == set(rows_b), "measurement grid mismatch")
+    out = []
+    for n in ma["contexts"]:
+        samples_a, samples_b = [], []
+        for i in range(ma["repeats"]):
+            x, y = rows_a[(n,i)], rows_b[(n,i)]
+            require(x["prompt_token_hash"] == y["prompt_token_hash"], "prompt token hash mismatch")
+            samples_a.append(x)
+            samples_b.append(y)
+        def aggregate(samples):
+            rates = [r["output_tokens"] * 1000 / r["timings"]["predicted_ms"] for r in samples]
+            total = sum(r["speculation"]["drafted"] for r in samples)
+            accepted = sum(r["speculation"]["accepted"] for r in samples)
+            return {"median_decode_tps": statistics.median(rates), "min_decode_tps": min(rates),
+                    "max_decode_tps": max(rates), "median_prefill_tps": statistics.median(
+                        n * 1000 / r["timings"]["prompt_ms"] for r in samples),
+                    "median_request_seconds": statistics.median(r["request_seconds"] for r in samples),
+                    "drafted": total, "accepted": accepted,
+                    "draft_acceptance_fraction": accepted / total if total else None}
+        aa, ab = aggregate(samples_a), aggregate(samples_b)
+        hashes = {r["output_token_hash"] for r in samples_a + samples_b}
+        out.append({"context": n, "repeats": ma["repeats"], "a": aa, "b": ab,
+                    "speedup_decode": ab["median_decode_tps"] / aa["median_decode_tps"],
+                    "greedy_output_hash_match_all": len(hashes) == 1,
+                    "state": "COMPARE_REVIEW_REQUIRED" if len(hashes) == 1 else "OUTPUT_DIVERGENCE_REVIEW_REQUIRED"})
+    return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY",
+            "a": {"engine_id": ma["engine_id"], "phase": ma["phase"], "mode": mode_a},
+            "b": {"engine_id": mb["engine_id"], "phase": mb["phase"], "mode": mode_b},
+            "changed_controls": changes, "contexts": out,
+            "limitations": ["Effective settings and runtime identity require private startup log review",
+                            "Output hash equivalence is a limited greedy smoke check, not general correctness",
+                            "Serial runs are subject to thermal/load drift",
+                            "No promotion or release gate inferred from speedup"]}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--a", required=True, type=Path)
+    p.add_argument("--b", required=True, type=Path)
+    p.add_argument("--mode-a", required=True, choices=ALLOWED_MODE)
+    p.add_argument("--mode-b", required=True, choices=ALLOWED_MODE)
+    p.add_argument("--allow-engine-change", action="store_true")
+    p.add_argument("--out", required=True, type=Path)
+    a = p.parse_args()
+    result = compare(a.a, a.b, a.mode_a, a.mode_b, a.allow_engine_change)
+    with a.out.open("x", encoding="utf-8") as f:
+        json.dump(result, f, indent=2, allow_nan=False)
+        f.write("\n")
+    for row in result["contexts"]:
+        print(f"context={row['context']} A={row['a']['median_decode_tps']:.2f} B={row['b']['median_decode_tps']:.2f} "
+              f"ratio={row['speedup_decode']:.3f} {row['state']}")
+
+
+if __name__ == "__main__":
+    main()

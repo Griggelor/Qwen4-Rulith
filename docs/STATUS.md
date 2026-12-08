@@ -13,7 +13,7 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Graph + backend instrumented build | PASS — 48063122347, 4 patch tests and both patches applied |
 | Benchmark and GPU timeline parser + active MTP counters | PASS — 48074980599, 16 fixture tests |
 | Instrumented engine packaging + license evidence | CI running — 48071141625 |
-| Dedicated existing-engine benchmark matrix | Implemented, fixture tests pending |
+| Dedicated existing-engine benchmark matrix and comparison | First matrix CI 48077319510 failed one path assertion; fix and comparison tests pending |
 | Native isolated backend assembly | PASS — 48072446141 (8 scenarios) |
 | Binary redistribution / test ZIP | BLOCKED — exact SDK/compiler/static-link terms, dependency and notice review open |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
@@ -100,3 +100,7 @@ Both new packaging runs (48071141625 and 48071141549) observed in_progress. No n
 Baseline run [48071141549](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141549), job 147493991712, PASS: 18 tests (0.286 s), native build, staging audit-only, local candidate and exact runner dependency match. Downloaded and inspected metadata artifact [16172964237](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141549/artifacts/16172964237), SHA256 e9e60e3e7c5e5d0d28a50ddd8090b268e932354052cf3246a7495e6f46e9b349, expires 2026-12-15. Actual inventory 282 files, nine engine binaries, two gfx1151 kpacks (blas_lib, solver_lib), no normal unresolved imports, SDK wheels 10.2.0a20260925, 21 SDK notice candidates, GGML_OPENMP_ENABLED=ON, nonredistributable standalone libomp140.x86_64.dll from VS 14.44.35112; no binaries in archive. No GPU/ABI/license clearance. [48074980599](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48074980599), 16 client tests PASS (0.006 s). Combined build 48071141625 was still running during inspection; earlier tests/source/patch steps pass.
 
 Added benchmarks/run_matrix.py: content fingerprinting, dedicated local process per MTP mode, exact context/client checks, explicit pinned server flags and environment control, private logs, partial state, no model changes. Four fixture tests pending. Optional isolated environment experiments gather, MTP-QSA, threshold and IndexShare after baseline; none modifies engine sources or defaults. Pinned common/arg.cpp and common/speculative.cpp verify CLI spellings including draft-mtp and none. Historical installed engine may differ. No user hardware execution or speed claim. See benchmarks/README.md. Distribution remains blocked pending actual instrumented evidence.
+
+## Matrix comparison and Windows path regression
+
+Run 48077319510: 19/20 fixtures passed; test_shards_and_content_identity compared Windows 8.3 TEMP path RUNNER~1 to canonical runneradmin path. Fixed test to compare resolved paths; no shard discovery behavior changed. Added compare_matrix.py plus five fixture tests: report digest, complete measured grid, same model/head/corpus/settings and exact prompt hashes, unprofiled, explicit engine identity change, greedy divergence review. Recomputes rates from token counts and timing fields; no promotion. New CI pending. No new GPU measurements or binary delivery.
