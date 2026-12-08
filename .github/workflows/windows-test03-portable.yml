@@ -44,12 +44,12 @@ jobs:
             Start-Sleep -Seconds 45
           } while ($true)
           $a = Invoke-RestMethod -Uri "$base/actions/runs/$($p.engine_run)/artifacts?per_page=100" -Headers $headers -MaximumRetryCount 4 -RetryIntervalSec 5
-          $matches = @($a.artifacts | Where-Object { $_.name -eq $p.artifact_name -and -not $_.expired })
-          if ($matches.Count -ne 1 -or $matches[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or
-              $matches[0].workflow_run.head_sha -ne $p.engine_commit) { throw 'Expected one digest-bearing exact engine artifact' }
-          "artifact_id=$($matches[0].id)" >> $env:GITHUB_OUTPUT
-          "artifact_sha=$($matches[0].digest.Substring(7))" >> $env:GITHUB_OUTPUT
-          Write-Host "Source build passed; candidate artifact $($matches[0].id) selected"
+          $candidateArtifacts = @($a.artifacts | Where-Object { $_.name -eq $p.artifact_name -and -not $_.expired })
+          if ($candidateArtifacts.Count -ne 1 -or $candidateArtifacts[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or
+              $candidateArtifacts[0].workflow_run.head_sha -ne $p.engine_commit) { throw 'Expected one digest-bearing exact engine artifact' }
+          "artifact_id=$($candidateArtifacts[0].id)" >> $env:GITHUB_OUTPUT
+          "artifact_sha=$($candidateArtifacts[0].digest.Substring(7))" >> $env:GITHUB_OUTPUT
+          Write-Host "Source build passed; candidate artifact $($candidateArtifacts[0].id) selected"
   portable:
     needs: engine
     runs-on: windows-2022
