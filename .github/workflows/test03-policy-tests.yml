@@ -9,6 +9,7 @@ on:
       - 'tests/**'
       - 'research/dmtp/**'
       - 'research/q8/**'
+      - 'research/heterogeneous/**'
       - 'benchmarks/model_preflight.py'
       - '.gitattributes'
       - 'scripts/**'
@@ -40,6 +41,7 @@ jobs:
       - run: python tests/check_ple_keep_tail_cpp.py
       - run: python tests/check_ple_hash_prefix_cpp.py
       - run: python -m unittest discover -s research/q8 -p 'test_*.py' -v
+      - run: python -m unittest discover -s research/heterogeneous -p 'test_*.py' -v
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_controller.cpp -o /tmp/q4r-dmtp-test && /tmp/q4r-dmtp-test
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_dual_state.cpp -o /tmp/q4r-dmtp-state-test && /tmp/q4r-dmtp-state-test
       - run: python -m unittest discover -s instrumentation -p 'test_*.py' -v
