@@ -1,0 +1,12 @@
+/work/
+/build/
+/dist/
+/toolchain/
+/models/
+/local-evidence/
+*.gguf
+*.safetensors
+*.zip
+*.log
+.env
+__pycache__/

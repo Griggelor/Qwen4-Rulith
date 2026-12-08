@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "baseline_status": "candidate_not_built",
+  "distribution": {
+    "url": "https://github.com/rulith-dev/rulith-inference.git",
+    "tag": "v0.9.0",
+    "commit": "d878c07985f02e554767f16305b27e32f7e2035a",
+    "manifest_path": "bootstrap/UPSTREAM.json",
+    "manifest_git_blob": "f7bbc9b48c357511f3ad0263d9b2747f7fa2e4cc"
+  },
+  "engine": {
+    "url": "https://github.com/rulith-dev/llama.cpp.git",
+    "commit": "a789d30647934854d4c35743a88fe3278cea4937",
+    "upstream_commit": "19ab5a5e65736a35437e6b1c0ccd6562fed01b1b",
+    "patch_output_count": 183
+  },
+  "toolchain": {
+    "rocm_version": "10.2.0a20260925",
+    "availability": "unverified",
+    "target": "gfx1151",
+    "ninja": "1.13.1",
+    "compiler": "TheRock clang with MSVC and Windows SDK"
+  }
+}
