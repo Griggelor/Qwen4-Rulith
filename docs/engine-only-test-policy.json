@@ -73,6 +73,10 @@
     "dmtp-server-cmake-patch.json": {
       "after_sha256": "20a7257e0f1b9aa1d13f68ca6cbdbc480e133a150fcd02ae122575642f27ead3",
       "spec_sha256": "50c9524b40cb4dc32bde363acb49a8f6241fd58ea048d8aa98915ec958b11eba"
+    },
+    "q8-compact-moe-patch.json": {
+      "after_sha256": "3fbd78657ccdc66b5fac1b1f2c9bad3c6d469bbd45ab5a13da1dcfbd0fa6ca08",
+      "spec_sha256": "5656ea4ad7b8dd793fd63919177f7dfc22163baa75d38aa17b3501617130763a"
     }
   },
   "reference_notices": {

@@ -34,6 +34,7 @@ jobs:
       - run: python tests/check_dual_driver_cpp.py
       - run: python tests/check_dual_verify_cpp.py
       - run: python tests/check_dual_server_cpp.py
+      - run: python tests/check_q8_compact_moe_cpp.py
       - run: python -m unittest discover -s research/q8 -p 'test_*.py' -v
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_controller.cpp -o /tmp/q4r-dmtp-test && /tmp/q4r-dmtp-test
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_dual_state.cpp -o /tmp/q4r-dmtp-state-test && /tmp/q4r-dmtp-state-test
