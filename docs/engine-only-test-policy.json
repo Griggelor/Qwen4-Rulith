@@ -49,6 +49,10 @@
     "dflash-graph-h-patch.json": {
       "after_sha256": "33849f3298b1015044db60b5975a5d06956b5d5a2436dfcc48c46520f600f967",
       "spec_sha256": "6c91c6936ca327d4dbf0fb9bd2e6492e744578d69b76566defc4199a5accf8dc"
+    },
+    "dflash-anchor-patch.json": {
+      "after_sha256": "5fc15df96e4a2331587e5494e450e3a4c0648b3c1f07aa7d066d21d60528c679",
+      "spec_sha256": "2bf1d4258fb83202d23ff29b1a2c432553ce8327274fc27ecd395691fd737492"
     }
   },
   "reference_notices": {

@@ -8,7 +8,7 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "single-adapt-patch.json":"single_adapt.json", "mtp-history-patch.json":"mtp_history.json",
          "dflash-cparams-patch.json":"dflash_cparams.json", "dflash-context-h-patch.json":"dflash_context_h.json",
          "dflash-context-patch.json":"dflash_context.json", "dflash-ext-patch.json":"dflash_ext.json",
-         "dflash-graph-h-patch.json":"dflash_graph_h.json"}
+         "dflash-graph-h-patch.json":"dflash_graph_h.json", "dflash-anchor-patch.json":"dflash_anchor.json"}
 
 
 def check(policy, spec_dir, reports=None):

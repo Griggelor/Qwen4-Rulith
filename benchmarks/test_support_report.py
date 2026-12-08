@@ -45,6 +45,13 @@ class SupportReportTests(unittest.TestCase):
         self.assertFalse(summarize([line.replace("layers=5","layers=4")])["dflash2_mixed_observed"])
         self.assertFalse(summarize([line+" /private/path"])["dflash2_mixed_observed"])
 
+    def test_dflash_anchor_marker(self):
+        r = summarize(["Q4R_DFLASH_ANCHOR skipped=1 rows=8 projected=7",
+                       "Q4R_DFLASH_ANCHOR skipped=1 rows=8 projected=6"])
+        self.assertEqual(r["marker_counts"]["dflash.anchor_skipped"],1)
+        self.assertEqual(r["last_shapes"]["dflash.anchor_skipped"]["projected"],7)
+        self.assertEqual(r["ignored_markers"],1)
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

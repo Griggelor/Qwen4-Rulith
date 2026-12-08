@@ -121,6 +121,14 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual(argv[argv.index("--spec-draft-model")+1], "dflash.gguf")
             self.assertEqual(argv[argv.index("--spec-draft-n-max")+1], str(width))
 
+    def test_dflash_anchor_phase_isolation(self):
+        env, baseline = child_env({"Q4R_DFLASH_SKIP_ANCHOR":"1"}, "baseline", "dflash7")
+        self.assertNotIn("Q4R_DFLASH_SKIP_ANCHOR",env)
+        _, phase = child_env({}, "dflash-no-anchor", "dflash7")
+        self.assertEqual(set(phase)-set(baseline),{"Q4R_DFLASH_SKIP_ANCHOR"})
+        self.assertEqual(phase["Q4R_DFLASH_SKIP_ANCHOR"],"1")
+        self.assertEqual({k:phase[k] for k in baseline},baseline)
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"

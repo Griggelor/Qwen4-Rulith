@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp", "common/speculative.cpp", "src/llama-cparams.h", "src/llama-context.h", "src/llama-context.cpp", "src/llama-ext.h", "src/llama-graph.h"))
+ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp", "common/speculative.cpp", "src/llama-cparams.h", "src/llama-context.h", "src/llama-context.cpp", "src/llama-ext.h", "src/llama-graph.h", "src/models/dflash.cpp"))
 
 
 def digest(data):

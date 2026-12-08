@@ -191,3 +191,5 @@ Run 48097037847 compiled both experimental engine paths, staged dependencies and
 
 ## Test04 independent DFlash2 research branch
 Test03 raw patch and post-patch gates passed in run 48102399511; native build still active, portable pipeline 48102592547 waiting for success. GDN client CI 48102977675 PASS. Test04 corrects actual HC feature mismatch in pinned Rulith, seven source files, exact source and patch hashes verified. See DFLASH2.md. No GPU or new portable handoff. Test03 remains separate.
+
+Test03 native build 48102399511 and complete portable packaging 48102592547 PASS; portable artifact 16190466541 expires Dec 15, GPU NOT_RUN. Test04 mixed feature-only build 48110228427 in progress; patch/policy CI 48110228439 PASS, 50 client tests in 48110654153 PASS. New optional compact-anchor graph experiment implemented; compile/fixture CI pending. No new GPU evidence. See DFLASH2.md.

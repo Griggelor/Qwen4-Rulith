@@ -12,6 +12,7 @@ BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-
 PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "mmproj", "adapt", "history", "master", "ctx", "batch", "ubatch", "kv_k", "kv_v", "draft_k", "draft_v", "gpu_layers", "draft_max", "qsa_env", "gather_env", "share_env", "mtp_qsa_env")
 PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PROFILE_FIELDS) + "$")
 DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
+ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
 # Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
@@ -51,6 +52,13 @@ def summarize(lines):
             last_shapes["dflash.feature"] = dict(mixed=mixed, selector=selector, layers=layers, block=block, causal=causal)
             dflash2_mixed = (mixed, selector, layers, block, causal) == (1,16,5,8,1)
             continue
+        m = ANCHOR.fullmatch(s)
+        if m:
+            rows, projected = map(int,m.groups())
+            if projected == rows-1:
+                counts["dflash.anchor_skipped"] += 1
+                last_shapes["dflash.anchor_skipped"] = dict(rows=rows, projected=projected)
+                continue
         m = RESET.fullmatch(s)
         if m:
             ctx, band, sampled = map(int, m.groups())

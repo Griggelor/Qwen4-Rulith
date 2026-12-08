@@ -46,6 +46,9 @@ def read_cell(directory, mode):
         if mode in DFLASH_MODES:
             require(manifest["dflash_head_id"] and support.get("dflash2_mixed_observed") is True,
                     "DFlash2 feature evidence missing")
+        if manifest["phase"] == "dflash-no-anchor":
+            require(mode in DFLASH_MODES and support.get("marker_counts",{}).get("dflash.anchor_skipped",0)>0,
+                    "DFlash2 compact projection evidence missing")
         if manifest["phase"] == "mtp-no-history-copy":
             require(support.get("marker_counts", {}).get("mtp.history_copy_skipped", 0) > 0,
                     "MTP history-copy fast path evidence missing")

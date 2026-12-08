@@ -49,6 +49,7 @@ RULITH_QSA_GATES = {
 PHASES = {
     "baseline": {},
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
+    "dflash-no-anchor": {"Q4R_DFLASH_SKIP_ANCHOR": "1"},
     "gdn-no-lazy": {"STRIX_GDN_LAZY": "0"},
     "gdn-acc16": {"STRIX_GDN_ACC": "16"},
     "gdn-acc24": {"STRIX_GDN_ACC": "24"},
@@ -196,7 +197,10 @@ def run(args):
         raise ValueError("invalid measurement settings")
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
-    if args.phase not in GENERAL_PHASES and any(m == "off" or m in DFLASH_MODES for m in args.modes):
+    if args.phase == "dflash-no-anchor":
+        if any(m not in DFLASH_MODES for m in args.modes):
+            raise ValueError("anchor experiment requires DFlash2 modes only")
+    elif args.phase not in GENERAL_PHASES and any(m == "off" or m in DFLASH_MODES for m in args.modes):
         raise ValueError("MTP-specific experiment requires MTP-on modes only")
     if any(m != "off" and m not in DFLASH_MODES for m in args.modes) and args.head is None:
         raise ValueError("explicit compatible local MTP sidecar required")
@@ -279,6 +283,8 @@ def run(args):
                 json.dump(support, f, indent=2, allow_nan=False)
             if mode in DFLASH_MODES and not support["dflash2_mixed_observed"]:
                 raise RuntimeError("DFlash2 mixed feature activation not observed")
+            if args.phase == "dflash-no-anchor" and not support["marker_counts"].get("dflash.anchor_skipped"):
+                raise RuntimeError("DFlash2 compact projection not observed")
             if mode == "adaptive" and not support["adaptive_observed"]:
                 raise RuntimeError("adaptive scheduler not observed; wrong engine or configuration")
             if args.phase == "mtp-no-history-copy" and not support["marker_counts"].get("mtp.history_copy_skipped"):
