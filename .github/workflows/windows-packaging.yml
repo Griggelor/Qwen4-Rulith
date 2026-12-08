@@ -68,6 +68,10 @@ jobs:
           Write-Host 'Build only. Runtime closure, redistribution, GPU tests and Unsloth compatibility remain unverified.'
       - name: Stage backend only and write audit inventory
         run: python scripts/stage_runtime.py --root work/rulith --stage work/staged-runtime --report work/audit --lock source-lock.json
+      - name: Prepare local engine-only candidate and dependency contract
+        run: python scripts/engine_candidate.py create --staged work/staged-runtime --inventory work/audit/runtime-inventory.json --output work/engine-candidate --report work/audit/runtime-contract.json
+      - name: Verify candidate dependency contract against staged runtime
+        run: python scripts/engine_candidate.py verify --runtime work/staged-runtime --contract work/audit/runtime-contract.json
       - name: Upload metadata only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
