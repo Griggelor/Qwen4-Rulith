@@ -16,7 +16,7 @@ Phase P1: measurement infrastructure implemented and compiled; first engine-only
 | Dedicated existing-engine benchmark matrix and comparison | PASS — 48077674135, 25 fixture tests |
 | Native isolated backend assembly | PASS — 48080044145 (9 scenarios including supplemental notice) |
 | Engine-only diagnostic test artifact | PASS — 48080044176, artifact 16178029759 verified |
-| Portable HIP ZIP (no installation) | New independent packaging CI pending; LLVM OpenMP replacement and exact SDK runtime closure |
+| Portable HIP ZIP (no installation) | 48092081636: full staging and PE import validation PASS; Windows smoke wrapper FAIL (SYSTEMROOT casing); correction committed |
 | Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
 | Rulith launcher-faithful benchmark profile | PASS — 48084475335, 32 client tests |
 | Updated MTP sidecar and cap 3/4 | PASS — 48085963793, 34 client tests; GPU NOT_RUN |
@@ -152,3 +152,5 @@ First diagnostic engine-only artifact: [CI run 48080044176](https://github.com/G
 ## User requires portable package — Test02
 
 User confirmed raw engine-only candidate selected directly; hipblas.dll missing. Explicit delivery requirement: download/extract/select hip in Unsloth/load model, no installation or existing-runtime reuse. Retire Test01 as user delivery route. See [PORTABLE](PORTABLE.md). New portable workflow reuses exact already-built artifact, obtains exact audited SDK files on CI only and independently licensed LLVM OpenMP, includes .kpack sibling, validates hashes/PE imports and version smoke before single ZIP upload. No full HIP rebuild. Implementation pending actual CI; no portable binary yet.
+
+Portable CI 48092081636 job 147568135212: exact engine archive, SDK fetch, publisher metadata/LLVM OpenMP and package assembly/PE import validation succeeded. Audit artifact 16181474421. Failed before executable launch due to Python Windows environment dictionary KeyError SystemRoot (keys uppercase). Fixed smoke_environment() canonicalization and added fixture. No binary upload on failed gate. New packaging run only; no compile or change to engine/runtime bytes.

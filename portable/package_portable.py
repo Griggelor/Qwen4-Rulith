@@ -225,13 +225,20 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
                        "LLVM OpenMP replacement not performance-equivalent until measured"]},indent=2),encoding="utf-8")
 
 
+def smoke_environment(parent):
+    # Windows os.environ keys are uppercase, including SYSTEMROOT.
+    env={k.upper():v for k,v in parent.items()
+         if not k.upper().startswith(("LLAMA_","GGML_","STRIX_","Q4R_","ROCM_","HIP_"))}
+    system=Path(env["SYSTEMROOT"])
+    env["PATH"]=os.pathsep.join([str(system/"System32"),str(system)])
+    return env
+
+
 def finalize(output,report,archive):
     # Smoke from a different working directory, with no SDK or prior engine PATH.
     import tempfile
     data=json.loads(report.read_text(encoding="utf-8"))
-    env={k:v for k,v in os.environ.items() if not k.upper().startswith(("LLAMA_","GGML_","STRIX_","Q4R_","ROCM_","HIP_"))}
-    system=Path(env["SystemRoot"])
-    env["PATH"]=os.pathsep.join([str(system/"System32"),str(system)])
+    env=smoke_environment(os.environ)
     with tempfile.TemporaryDirectory() as cwd:
         r=subprocess.run([str((output/"hip/llama-server.exe").resolve()),"--version"],
                          cwd=cwd,env=env,capture_output=True,text=True,errors="replace",timeout=60)

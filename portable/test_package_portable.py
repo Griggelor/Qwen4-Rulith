@@ -1,7 +1,8 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
-from package_portable import layout, safe, source_for, verify, OMP
+from package_portable import layout, safe, source_for, verify, OMP, smoke_environment
 
 
 class PortableTests(unittest.TestCase):
@@ -26,6 +27,17 @@ class PortableTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             source_for("bin/hip/msvcp140.dll",{"origin":"VS redistributable"},Path("sdk"),
                        lambda *_:Path("debug_nonredist/msvcp140.dll"))
+
+    def test_smoke_environment_case_and_path(self):
+        for key in ("SYSTEMROOT","SystemRoot","systemroot"):
+            env=smoke_environment({key:"C:/Windows","Path":"old SDK","LLAMA_QSA_SPARSE":"1",
+                                   "GGML_CUDA_DISABLE_GRAPHS":"1","ROCM_PATH":"old","TEMP":"keep"})
+            self.assertEqual(env["SYSTEMROOT"],"C:/Windows")
+            self.assertEqual(env["PATH"],os.pathsep.join([str(Path("C:/Windows")/"System32"),str(Path("C:/Windows"))]))
+            self.assertEqual(env["TEMP"],"keep")
+            self.assertNotIn("LLAMA_QSA_SPARSE",env)
+            self.assertNotIn("ROCM_PATH",env)
+            self.assertNotIn("GGML_CUDA_DISABLE_GRAPHS",env)
 
     def test_hash_check(self):
         verify(b"",{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"})
