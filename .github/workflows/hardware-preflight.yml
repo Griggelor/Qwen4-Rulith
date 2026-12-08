@@ -19,3 +19,7 @@ jobs:
         shell: powershell
         run: |
           & ./hardware/test-runtime-preflight.ps1
+      - name: Native isolated backend assembly fixture tests
+        shell: powershell
+        run: |
+          & ./hardware/test-new-backend.ps1

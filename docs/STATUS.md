@@ -12,7 +12,8 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Graph-only instrumented build | PASS — 48060194398 |
 | Graph + backend instrumented build | PASS — 48063122347, 4 patch tests and both patches applied |
 | Benchmark and GPU timeline parser | PASS — 48068491489, 12 fixture tests |
-| Instrumented engine packaging + license evidence | Implemented, new Windows run pending |
+| Instrumented engine packaging + license evidence | CI running — 48071141625 |
+| Native isolated backend assembly | Implemented, fixture CI pending |
 | Binary redistribution / test ZIP | BLOCKED — exact SDK/compiler/static-link terms, dependency and notice review open |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
@@ -84,3 +85,7 @@ Graph-only build [48060194398](https://github.com/Griggelor/Qwen4-Rulith/actions
 ## Instrumented candidate delivery audit and documentation refresh
 
 [48063122347](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48063122347) job 147466055597: four patch tests passed (0.005 s), both source patches applied, SDK/build and metadata upload passed. [48068491489](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48068491489) job 147484713281: 12 tests passed (0.006 s), including five timeline parser fixtures. Job logs inspected. Added instrumented build staging, candidate dependency self-check, license evidence collection and five new fixture tests. No binary upload. Pinned upstream tree has additional jsonhpp, cpp-httplib and hash vendor licenses; HIP CMake links hip::device/hip::host/rocBLAS/hipBLAS and forbids GGML_STATIC, but compiled device code and static subcomponents still require provenance. AMD license overview distinguishes components, and legacy HIP deployment guidance is not blanket clearance for the exact TheRock nightly. Collector reads additional license texts and hash-verifies SDK notice candidates; no approval asserted. New CI pending. Consolidated README and docs/START_HERE.md; history retained below snapshot.
+
+## Native isolated hardware assembly
+
+Both new packaging runs (48071141625 and 48071141549) observed in_progress. No new build result or license approval. Implemented hardware/New-TestBackend.ps1 plus Windows fixture tests in hardware/test-new-backend.ps1, no Python/SDK required for local assembly. Exact schema-1 payload/dependency contract; verify sources before write, verify copies, use new sibling temporary directory and non-overwriting directory move, reject source overlap and reparse points. Only locally authorized dependencies and candidate; no binary uploaded, no install or launch. Added native assembly to short Windows preflight workflow. Tests pending. This is not yet a distributable candidate; the existing eight-notice allowlist must be updated for any additional required notices. No GPU or performance change.
