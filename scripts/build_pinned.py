@@ -53,7 +53,21 @@ def build(recipe):
             print("Q4R_HOST_PREFLIGHT begin", flush=True)
             original_run([str(ninja), "-C", module.BUILD, "-j", "2", *objects],
                          label="native host object compile", env=env)
-            print("Q4R_HOST_PREFLIGHT pass; starting unchanged full HIP build", flush=True)
+            print("Q4R_HOST_PREFLIGHT pass; starting isolated Q8 research compile", flush=True)
+            research = Path(__file__).resolve().parents[1] / "research" / "q8"
+            build_dir = root / "q8-research-build"
+            rocm = Path(env["ROCM_PATH"])
+            compiler = rocm / "lib" / "llvm" / "bin" / "clang++.exe"
+            devlib = "--rocm-device-lib-path=" + (rocm / "lib" / "llvm" / "amdgcn" / "bitcode").as_posix()
+            original_run(["cmake", "-S", str(research), "-B", str(build_dir), "-G", "Ninja",
+                          "-DCMAKE_MAKE_PROGRAM=" + str(ninja),
+                          "-DCMAKE_CXX_COMPILER=" + compiler.as_posix(),
+                          "-DCMAKE_PREFIX_PATH=" + (rocm / "lib" / "cmake").as_posix(),
+                          "-DCMAKE_CXX_FLAGS=" + devlib, "-DCMAKE_BUILD_TYPE=Release"],
+                         label="Q8 research configure", env=env)
+            original_run(["cmake", "--build", str(build_dir), "--target", "q4r-q8-lane-probe"],
+                         label="Q8 research compile", env=env)
+            print("Q4R_Q8_RESEARCH_COMPILE pass; starting unchanged full HIP build", flush=True)
         elif label == "ninja":
             raise RuntimeError("pinned full-build command drift")
         return original_run(cmd, cwd=cwd, label=label, env=env)

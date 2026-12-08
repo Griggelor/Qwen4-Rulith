@@ -5,6 +5,7 @@ on:
       - '.github/workflows/windows-graph-trace.yml'
       - 'instrumentation/**'
       - 'scripts/**'
+      - 'research/q8/**'
       - 'docs/engine-only-test-policy.json'
       - 'source-lock.json'
   workflow_dispatch:
@@ -118,6 +119,13 @@ jobs:
           if (-not (Test-Path bin/hip/llama-server.exe)) { throw 'Server missing' }
           Get-ChildItem bin/hip -File -Recurse | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize
           Write-Host 'Build only. Runtime closure, redistribution, GPU tests and Unsloth compatibility remain unverified.'
+      - name: Upload separate synthetic Q8 research executable
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-q8-lane-research-only
+          path: work/rulith/q8-research-build/q4r-q8-lane-probe.exe
+          if-no-files-found: error
+          retention-days: 7
       - name: Record compiled engine hashes
         run: |
           $files = Get-ChildItem work/rulith/bin/hip -File
