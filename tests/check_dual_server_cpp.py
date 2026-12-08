@@ -13,10 +13,15 @@ def exact(pattern):
     return hits[0]
 request=exact(r"static bool q4r_dual_request_ok\(.*?\n\}")
 allowed=exact(r"static bool q4r_dual_task_allowed\(.*?\n\}")
+reuse=exact(r"static size_t q4r_dual_reuse_position\(.*?\n\}")
 harness=r'''
 #include <cassert>
 #include <vector>
 #include <cstdio>
+#include <algorithm>
+#include <cstdint>
+using llama_pos=int32_t;
+using llama_tokens=std::vector<int>;
 enum {
     SERVER_TASK_TYPE_COMPLETION,SERVER_TASK_TYPE_INFILL,SERVER_TASK_TYPE_CANCEL,
     SERVER_TASK_TYPE_NEXT_RESPONSE,SERVER_TASK_TYPE_METRICS,SERVER_TASK_TYPE_SLOT_GET,
@@ -33,7 +38,7 @@ struct server_task {
     bool is_parent()const{return parent;}
     bool is_child()const{return child;}
 };
-'''+request+"\n"+allowed+r'''
+'''+request+"\n"+allowed+"\n"+reuse+r'''
 int main(){
     server_task t;assert(q4r_dual_request_ok(t));
     t.type=SERVER_TASK_TYPE_INFILL;assert(q4r_dual_request_ok(t));
@@ -53,7 +58,18 @@ int main(){
         assert(!q4r_dual_request_ok(s));
     }
     for(int i=0;i<=SERVER_TASK_TYPE_EMBEDDING;++i)assert(q4r_dual_task_allowed(i)==(i<=SERVER_TASK_TYPE_GET_LORA));
-    puts("Native dual server: request admission and task filter, canonical controller identity PASS (doubles)");
+    const llama_tokens old(200000,1);
+    auto next=old;next.push_back(2);
+    assert(q4r_dual_reuse_position(old,next,199999,true)==200000);
+    assert(q4r_dual_reuse_position(old,next,199999,false)==0);
+    assert(q4r_dual_reuse_position(old,old,199999,true)==199999);
+    assert(q4r_dual_reuse_position(old,old,-1,true)==0);
+    next[199999]=3;assert(q4r_dual_reuse_position(old,next,199999,true)==199999);
+    next[199998]=3;assert(q4r_dual_reuse_position(old,next,199999,true)==0);
+    next=old;next.resize(199999);assert(q4r_dual_reuse_position(old,next,199999,true)==0);
+    next.resize(190000);assert(q4r_dual_reuse_position(old,next,189999,true)==189999);
+    assert(q4r_dual_reuse_position({},next,1,true)==0);
+    puts("Native dual server: request admission, exact 200K prefix selection, canonical controller identity PASS (doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:

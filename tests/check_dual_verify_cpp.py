@@ -59,6 +59,7 @@ static llama_context *llama_get_memory(llama_context *c){return c;}
 static llama_pos llama_memory_seq_pos_max(llama_context *c,int seq){assert(seq==0);return c->max;}
 static bool llama_memory_seq_rm(llama_context *c,int seq,llama_pos first,llama_pos end){
     assert(seq==0 && end==-1);if(c->trim_fail)return false;
+    if(first==-1){c->max=c->dense=-1;return true;}
     c->max=std::min(c->max,first-1);c->dense=std::min(c->dense,first-1);return true;
 }
 struct Emb {const float *data=nullptr;};
@@ -399,7 +400,56 @@ int main(){
         }
         assert(pair.poisoned() && !pair.generation_ready());
     }
-    puts("Native dual verification: 108 acceptance, 35 SWA replay/cancel, 4 multi-chunk prefill, 4 proposal mode, 108 native target transaction, 48 poison cases (test doubles)");
+    for(int swa=0;swa<2;++swa){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,199999);target.dense=target.max=199998;
+        pair.dflash_context()->model.swa=swa?2048:0;
+        assert(pair.prefix_aligned(199999));assert(pair.save_resident_checkpoint(199999));
+        // Append prompt and generate an accepted block.
+        target.dense=target.max=199999;
+        assert(pair.process_target_prefill(batch(199999,0)));
+        assert(pair.begin_generation(llama_tokens(200000,1)));
+        assert(pair.begin_draft_cycle(1,200000));propose(pair,1,200000,3);
+        assert(pair.verify_selected_target(1));assert(pair.commit_selected_target(1,3));
+        assert(pair.prefix_aligned(200004));
+        // Exact prefix identity is checked in server; restore recurrent/SWA
+        // and trim the hidden dense suffix without copying the long KV.
+        assert(pair.restore_resident_checkpoint(200004));
+        assert(!pair.generation_ready() && pair.prefix_aligned(199999));
+        assert(target.dense==199998 && pair.mtp_context()->dense==199998 && pair.dflash_context()->dense==199998);
+        target.dense=target.max=199999;
+        assert(pair.process_target_prefill(batch(199999,0)));
+        assert(pair.begin_generation(llama_tokens(200000,1)));
+        assert(pair.begin_draft_cycle(2,200000));propose(pair,2,200000,0);
+        assert(pair.verify_selected_target(2));assert(pair.commit_selected_target(2,0));
+        assert(pair.reset_prefix() && pair.prefix_aligned(0));
+        assert(pair.resident_checkpoint_pos()==-1 && !pair.generation_ready());
+    }
+    {
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,10);target.dense=target.max=9;assert(pair.save_resident_checkpoint(10));
+        target.state_size=size_t(257)*1024*1024;
+        assert(!pair.save_resident_checkpoint(10)&&!pair.poisoned()&&pair.resident_checkpoint_pos()==10);
+    }
+    for(int fault=0;fault<5;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,20);target.dense=target.max=19;
+        pair.dflash_context()->model.swa=128;
+        if(fault==0){target.state_fail=true;assert(!pair.save_resident_checkpoint(20));}
+        else {
+            assert(pair.save_resident_checkpoint(20));
+            if(fault==1)target.state_fail=true;
+            if(fault==2)pair.dflash_context()->state_fail=true;
+            if(fault==3)pair.mtp_context()->trim_fail=true;
+            if(fault==4)pair.mtp_context()->max=18;
+            if(fault==3){
+                target.dense=target.max=20;assert(pair.process_target_prefill(batch(20,0)));
+                assert(!pair.restore_resident_checkpoint(21));
+            }else assert(!pair.restore_resident_checkpoint(20));
+        }
+        assert(pair.poisoned());
+    }
+    puts("Native dual verification and resident checkpoint/append/reset/restore with faults PASS (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:

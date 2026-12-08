@@ -194,6 +194,58 @@
     {
       "before": "                if (slot.can_speculate()) {\n                    common_speculative_begin(spec.get(), slot.id, slot.prompt.tokens.get_text_tokens());\n                }\n\n                // strixllama: where the answer starts",
       "after": "                if (q4r_dual) {\n                    if (!q4r_dual->begin_generation(slot.prompt.tokens.get_tokens())) {\n                        q4r_dual_failed = true;\n                        throw std::runtime_error(\"Q4R DMTP prompt identity/admission failed\");\n                    }\n                    SRV_INF(\"%s\", \"Q4R_DUAL_READY contexts=2 drivers=2 ready=1 cold=1\\n\");\n                } else if (slot.can_speculate()) {\n                    common_speculative_begin(spec.get(), slot.id, slot.prompt.tokens.get_text_tokens());\n                }\n\n                // strixllama: where the answer starts"
+    },
+    {
+      "before": "static bool q4r_dual_task_allowed(int type) {",
+      "after": "// Use a resident exact append or a checkpoint covered by the same token\n// prefix. At least one new target row is required to obtain fresh logits.\nstatic size_t q4r_dual_reuse_position(const llama_tokens & resident, const llama_tokens & incoming,\n        llama_pos checkpoint, bool allowed) {\n    if (!allowed || resident.empty() || incoming.empty()) return 0;\n    const size_t common = (size_t) (std::mismatch(resident.begin(), resident.end(),\n            incoming.begin(), incoming.end()).first - resident.begin());\n    if (common == resident.size() && common < incoming.size()) return common;\n    if (checkpoint > 0 && (size_t) checkpoint <= common && (size_t) checkpoint < incoming.size()) return checkpoint;\n    return 0;\n}\n\nstatic bool q4r_dual_task_allowed(int type) {"
+    },
+    {
+      "before": "    bool q4r_dual_failed = false;\n    std::string q4r_dual_path;",
+      "after": "    bool q4r_dual_failed = false;\n    bool q4r_dual_resident = false; // only an admitted, exact committed prefix\n    std::string q4r_dual_path;"
+    },
+    {
+      "before": "        q4r_dual_controller = {};\n        q4r_dual_failed = false;",
+      "after": "        q4r_dual_controller = {};\n        q4r_dual_failed = q4r_dual_resident = false;"
+    },
+    {
+      "before": "        q4r_dual_path.clear();\n        q4r_dual_failed = false;",
+      "after": "        q4r_dual_path.clear();\n        q4r_dual_failed = q4r_dual_resident = false;"
+    },
+    {
+      "before": "Q4R_DUAL_CONFIG experimental=1 cold_prompt=1 cache_restore=0 shift=0 greedy=1",
+      "after": "Q4R_DUAL_CONFIG experimental=1 resident_prefix=1 disk_restore=0 shift=0 greedy=1"
+    },
+    {
+      "before": "            slot.prompt_clear();\n            auto reset_draft = [](llama_context * ctx) {\n                auto mem = llama_get_memory(ctx);\n                return mem && llama_memory_seq_rm(mem, 0, -1, -1) &&\n                        llama_memory_seq_pos_max(mem, 0) == -1;\n            };\n            if (llama_memory_seq_pos_max(llama_get_memory(ctx_tgt), 0) != -1 ||\n                    !reset_draft(q4r_dual->mtp_context()) || !reset_draft(q4r_dual->dflash_context())) {\n                q4r_dual_failed = true;\n                send_error(task, \"Q4R DMTP: fresh prefix reset failed; reload required\", ERROR_TYPE_SERVER);\n                return false;\n            }\n            common_speculative_set_state(q4r_dual->mtp_driver(), 0, {});\n            common_speculative_set_state(q4r_dual->dflash_driver(), 0, {});\n            task.params.cache_prompt = false;",
+      "after": "            const llama_pos current = slot.prompt.tokens.pos_next();\n            const bool aligned = q4r_dual_resident && current > 0 &&\n                    (size_t) current == slot.prompt.tokens.size() && q4r_dual->prefix_aligned(current);\n            const size_t reuse = q4r_dual_reuse_position(slot.prompt.tokens.get_tokens(), task.tokens.get_tokens(),\n                    q4r_dual->resident_checkpoint_pos(), aligned && task.params.cache_prompt);\n            q4r_dual_resident = false; // only admit again after successful prefill\n            if (reuse == 0) {\n                if (!q4r_dual->reset_prefix()) {\n                    q4r_dual_failed = true;\n                    send_error(task, \"Q4R DMTP: fresh prefix reset failed; reload required\", ERROR_TYPE_SERVER);\n                    return false;\n                }\n                slot.prompt_clear();\n            } else if (reuse != (size_t) current) {\n                if (!q4r_dual->restore_resident_checkpoint(current)) {\n                    q4r_dual_failed = true;\n                    send_error(task, \"Q4R DMTP: resident checkpoint restore failed; reload required\", ERROR_TYPE_SERVER);\n                    return false;\n                }\n                slot.prompt.tokens.keep_first(reuse);\n                slot.n_prompt_end = 0;\n            }\n            SRV_INF(\"Q4R_DUAL_PREFIX reused=%zu incoming=%zu mode=%d\\n\", reuse, task.tokens.size(),\n                    reuse == 0 ? 0 : reuse == (size_t) current ? 1 : 2);\n            // Do not invoke the legacy one-drafter cache/splice path.\n            task.params.cache_prompt = false;"
+    },
+    {
+      "before": "                            if (slot.task->params.cache_prompt && !slot.task->is_stateless()) {",
+      "after": "                            if (q4r_dual) {\n                                // Already authenticated and restored at launch.\n                                n_past = slot.prompt.n_tokens();\n                                if (n_past >= slot.task->n_tokens() || !q4r_dual->prefix_aligned(n_past)) {\n                                    throw std::runtime_error(\"Q4R DMTP resident prefix changed before prefill\");\n                                }\n                            } else if (slot.task->params.cache_prompt && !slot.task->is_stateless()) {"
+    },
+    {
+      "before": "                    if (pool_guard_on() && params_base.kv_unified && slot.prompt.n_tokens() < slot.task->n_tokens()) {",
+      "after": "                    if (!q4r_dual && pool_guard_on() && params_base.kv_unified && slot.prompt.n_tokens() < slot.task->n_tokens()) {"
+    },
+    {
+      "before": "                    slot.mem.seq_rm(slot.id, p0, -1);\n\n                    // strixllama: the slot's tokens",
+      "after": "                    if (q4r_dual) {\n                        if (!q4r_dual->prefix_aligned(p0)) {\n                            throw std::runtime_error(\"Q4R DMTP prefill prefix no longer aligned\");\n                        }\n                        if (p0 > 0 && p0 + 1 == slot.task->n_tokens() &&\n                                q4r_dual->resident_checkpoint_pos() != p0) {\n                            const bool saved = q4r_dual->save_resident_checkpoint(p0);\n                            if (q4r_dual->poisoned()) throw std::runtime_error(\"Q4R DMTP resident checkpoint save failed\");\n                            SRV_INF(\"Q4R_DUAL_CHECKPOINT pos=%d saved=%d\\n\", p0, int(saved));\n                        }\n                    } else {\n                        slot.mem.seq_rm(slot.id, p0, -1);\n                    }\n\n                    // strixllama: the slot's tokens"
+    },
+    {
+      "before": "                            slot.prompt_clear();\n                        }\n                    }\n\n                    // strixllama: a regenerate restored where its answer started (above)",
+      "after": "                            if (q4r_dual) throw std::runtime_error(\"Q4R DMTP target cache bounds invalid\");\n                            slot.prompt_clear();\n                        }\n                    }\n\n                    // strixllama: a regenerate restored where its answer started (above)"
+    },
+    {
+      "before": "                        slot.prompt.tokens.push_back(cur_tok);\n\n                        // break at the last user message",
+      "after": "                        slot.prompt.tokens.push_back(cur_tok);\n\n                        // Save one resident checkpoint before the final\n                        // prompt row, allowing exact regeneration with fresh logits.\n                        if (q4r_dual && slot.prompt.n_tokens() + 1 == slot.task->n_tokens()) break;\n\n                        // break at the last user message"
+    },
+    {
+      "before": "                    SRV_INF(\"%s\", \"Q4R_DUAL_READY contexts=2 drivers=2 ready=1 cold=1\\n\");",
+      "after": "                    q4r_dual_resident = true;\n                    SRV_INF(\"%s\", \"Q4R_DUAL_READY contexts=2 drivers=2 ready=1 resident=1\\n\");"
+    },
+    {
+      "before": "        if (!keep) {\n            // May have committed more rows than were emitted before a stop\n            // string. Never cache or reuse this prefix: the next task is cold.",
+      "after": "        q4r_dual_resident = (size_t) emitted == ids.size() &&\n                q4r_dual->prefix_aligned(slot.prompt.tokens.pos_next());\n        if (!q4r_dual_resident && keep) throw std::runtime_error(\"Q4R DMTP committed prefix mismatch\");\n        if (!keep) {\n            // A stop inside a verified block can leave extra committed rows\n            // not represented by emitted tokens. Invalidate resident reuse."
     }
   ]
 }
