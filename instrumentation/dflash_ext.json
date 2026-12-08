@@ -10,6 +10,10 @@
     {
       "before": "LLAMA_API float * llama_get_embeddings_layer_inp(struct llama_context * ctx, uint32_t lid);",
       "after": "LLAMA_API float * llama_get_embeddings_layer_inp(struct llama_context * ctx, uint32_t lid);\n// Q4R: borrowed host views, valid until the next target mutation/reserve/decode.\n// Synchronize the target once for all requested layer inputs.\nLLAMA_API void llama_get_embeddings_layer_inp_batch(struct llama_context * ctx, const int32_t * lids, uint32_t count, const float ** rows);"
+    },
+    {
+      "before": "LLAMA_API int32_t llama_model_dflash_selector_top_k(const struct llama_model * model);",
+      "after": "LLAMA_API int32_t llama_model_dflash_selector_top_k(const struct llama_model * model);\n\n// Q4R: finite DFlash2 ring only when EVERY loaded layer is standard SWA.\n// Zero means the full prefill path is mandatory.\nLLAMA_API int32_t llama_model_q4r_dflash_ring_window(const struct llama_model * model);"
     }
   ]
 }

@@ -6,6 +6,10 @@
     {
       "before": "                static const bool mtp_qsa = getenv(\"LLAMA_MTP_QSA\") && atoi(getenv(\"LLAMA_MTP_QSA\")) != 0;",
       "after": "                const bool mtp_qsa = hparams.q4r_mtp_qsa;"
+    },
+    {
+      "before": "int32_t llama_model_n_swa(const llama_model * model) {",
+      "after": "int32_t llama_model_q4r_dflash_ring_window(const llama_model * model) {\n    if (!model || model->arch != LLM_ARCH_DFLASH) return 0;\n    const auto & h = model->hparams;\n    // The exact approved RadixArk head geometry; never infer all-SWA from\n    // n_swa alone. This is a runtime hparams check, not a model filename.\n    if (h.n_layer_all != 5 || h.n_layer() != 5 || h.n_swa != 2048 ||\n            h.swa_type != LLAMA_SWA_TYPE_STANDARD || h.dsv4_hc_mult != 0 ||\n            h.dflash_block_size != 8 || h.dflash_selector_top_k != 16 ||\n            h.dflash_conv_kernel_size != 2 || h.dflash_conv_group_size != 16 ||\n            h.lilicorr_hidden_size != 0) return 0;\n    for (uint32_t il = 0; il < h.n_layer_all; ++il) {\n        if (!h.is_swa(il)) return 0;\n    }\n    return (int32_t) h.n_swa;\n}\n\nint32_t llama_model_n_swa(const llama_model * model) {"
     }
   ]
 }

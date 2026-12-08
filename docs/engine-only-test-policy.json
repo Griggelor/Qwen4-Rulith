@@ -43,8 +43,8 @@
       "spec_sha256": "76aef1494501441c76657ffdaedcad4bb072758db5a455bb51b93c3eddd2a3bc"
     },
     "dflash-ext-patch.json": {
-      "after_sha256": "aa44ebadaa2a6b0a02995709cd807a3616b5e0a9ede01676c584d2d03be027b4",
-      "spec_sha256": "3bcf9bdd000991cf4df7ec963eb3ce39ba149fca83c74f0d31a6ce61e3f076f2"
+      "after_sha256": "e3f56bf304af69baf50e5f735282ba2a44c62a216a1470b20e63ceefa3b7be8c",
+      "spec_sha256": "3843c97a1593c82312935a803adabfeab143eb332156e6c56afab2d0243a9039"
     },
     "dflash-graph-h-patch.json": {
       "after_sha256": "33849f3298b1015044db60b5975a5d06956b5d5a2436dfcc48c46520f600f967",
@@ -59,8 +59,8 @@
       "spec_sha256": "92e2ad51289e7041f47df79a1e00d5df39dac0b46f5fe60426b7b3643ebd7167"
     },
     "qsa-model-patch.json": {
-      "after_sha256": "36bc20a0b27608aae4b19ff0235b39dac379583b335da8b224f132233977727b",
-      "spec_sha256": "121bcad408ac96e130b9d8e9db71f361e02d98d1ae9f04b484004b41efaf2dc9"
+      "after_sha256": "1391f31b42b1ec9cb48a6c7d0bbe30ee38bfbb90c1a2bf69fec3552ed780b252",
+      "spec_sha256": "ed852f06795861703d0ad6fc4f99186cca973c1a33db31d46e93ce5f6dba87cd"
     },
     "qsa-memory-patch.json": {
       "after_sha256": "5d1335f0a30f538defcff877c583c3ba6ec96f2d02273cef45005c36582419dc",
