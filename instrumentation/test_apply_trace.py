@@ -14,6 +14,15 @@ class PatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transform(b"abc log def", spec)
 
+    def test_backend_source_and_reject_other_paths(self):
+        data = b"abc"
+        spec = self.spec(data, [{"before": "abc", "after": "abc log"}])
+        spec["source"] = "ggml/src/ggml-cuda/fattn.cu"
+        self.assertEqual(transform(data, spec), b"abc log")
+        spec["source"] = "../other.cpp"
+        with self.assertRaises(ValueError):
+            transform(data, spec)
+
     def test_source_drift(self):
         spec = self.spec(b"abc", [{"before": "abc", "after": "xyz"}])
         with self.assertRaises(ValueError):

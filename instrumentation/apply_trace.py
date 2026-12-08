@@ -5,12 +5,15 @@ import json
 from pathlib import Path
 
 
+ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu"))
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
 def transform(data, spec):
-    if spec["schema"] != 1 or spec["source"] != "src/models/qwen4exp.cpp":
+    if spec["schema"] != 1 or spec["source"] not in ALLOWED_SOURCES:
         raise ValueError("unsupported patch specification")
     if digest(data) != spec["baseline_sha256"]:
         raise ValueError("baseline source digest mismatch")
@@ -31,9 +34,9 @@ def main():
     a = p.parse_args()
     raw = a.spec.read_bytes()
     spec = json.loads(raw)
-    target = a.tree / spec["source"]
-    if spec["source"] != "src/models/qwen4exp.cpp":
+    if spec["source"] not in ALLOWED_SOURCES:
         raise ValueError("unexpected source path")
+    target = a.tree / spec["source"]
     data = target.read_bytes()
     patched = transform(data, spec)
     if a.report.exists():
@@ -43,8 +46,8 @@ def main():
     a.report.write_text(json.dumps({"schema": 1, "source": spec["source"],
                                    "before_sha256": digest(data), "after_sha256": digest(patched),
                                    "spec_sha256": digest(raw), "edit_count": len(spec["edits"]),
-                                   "kind": "graph construction diagnostics only"}, indent=2), encoding="utf-8")
-    print("Q4R graph trace patch applied; report generated")
+                                   "kind": "graph or host dispatch diagnostics only"}, indent=2), encoding="utf-8")
+    print("Q4R trace patch applied; report generated")
 
 
 if __name__ == "__main__":

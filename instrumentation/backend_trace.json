@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "source": "ggml/src/ggml-cuda/fattn.cu",
+  "baseline_sha256": "ac8fef68e8633c27a1c8d4f597af88839595e6cecf59abcf0123dab8ede75a1c",
+  "edits": [
+    {
+      "before": "#include <cstring>\n",
+      "after": "#include <cstring>\n#include <atomic>\n#include <cstdio>\n#include <cstdlib>\n\n// Qwen4-Rulith: bounded host dispatch trace. No GPU synchronization or replay counters.\nstatic void q4r_trace_fattn(const char * route, const ggml_tensor * dst, int device, std::atomic<unsigned> & seen) {\n    static const bool enabled = [] {\n        const char * e = std::getenv(\"Q4R_TRACE_BACKEND\");\n        return e && std::strcmp(e, \"1\") == 0;\n    }();\n    if (!enabled) { return; }\n    unsigned n = seen.load(std::memory_order_relaxed);\n    while (n < 128 && !seen.compare_exchange_weak(n, n + 1, std::memory_order_relaxed)) {}\n    if (n >= 128) { return; }\n    const auto * q = dst->src[0];\n    const auto * k = dst->src[1];\n    const auto * v = dst->src[2];\n    std::fprintf(stderr, \"Q4R_BACKEND fattn route=%s device=%d sample=%u q0=%lld q1=%lld q2=%lld q3=%lld k1=%lld k2=%lld k_type=%d v_type=%d mask=%d indices=%d gather_rows=%d\\n\",\n        route, device, n + 1, (long long)q->ne[0], (long long)q->ne[1], (long long)q->ne[2], (long long)q->ne[3],\n        (long long)k->ne[1], (long long)k->ne[2], int(k->type), int(v->type), int(dst->src[3] != nullptr),\n        int(dst->src[5] != nullptr), int(dst->src[8] != nullptr));\n}\n"
+    },
+    {
+      "before": "    if (ggml_cuda_fattn_is_gather(dst)) {\n        ggml_cuda_flash_attn_ext_gather(ctx, dst);",
+      "after": "    if (ggml_cuda_fattn_is_gather(dst)) {\n        static std::atomic<unsigned> seen{0};\n        q4r_trace_fattn(\"fused_gather_tile\", dst, ctx.device, seen);\n        ggml_cuda_flash_attn_ext_gather(ctx, dst);"
+    },
+    {
+      "before": "    if (ggml_cuda_flash_attn_ext_qsa_supported(ctx, dst)) {\n        ggml_cuda_flash_attn_ext_qsa(ctx, dst);",
+      "after": "    if (ggml_cuda_flash_attn_ext_qsa_supported(ctx, dst)) {\n        static std::atomic<unsigned> seen{0};\n        q4r_trace_fattn(\"qsa\", dst, ctx.device, seen);\n        ggml_cuda_flash_attn_ext_qsa(ctx, dst);"
+    },
+    {
+      "before": "        case BEST_FATTN_KERNEL_TILE:\n            ggml_cuda_flash_attn_ext_tile(ctx, dst);\n            break;\n        case BEST_FATTN_KERNEL_VEC:\n            ggml_cuda_flash_attn_ext_vec(ctx, dst);\n            break;\n        case BEST_FATTN_KERNEL_MMA_F16:\n            ggml_cuda_flash_attn_ext_mma_f16(ctx, dst);\n            break;",
+      "after": "        case BEST_FATTN_KERNEL_TILE: {\n            static std::atomic<unsigned> seen{0};\n            q4r_trace_fattn(\"tile\", dst, ctx.device, seen);\n            ggml_cuda_flash_attn_ext_tile(ctx, dst);\n            break;\n        }\n        case BEST_FATTN_KERNEL_VEC: {\n            static std::atomic<unsigned> seen{0};\n            q4r_trace_fattn(\"vec\", dst, ctx.device, seen);\n            ggml_cuda_flash_attn_ext_vec(ctx, dst);\n            break;\n        }\n        case BEST_FATTN_KERNEL_MMA_F16: {\n            static std::atomic<unsigned> seen{0};\n            q4r_trace_fattn(\"mma_f16\", dst, ctx.device, seen);\n            ggml_cuda_flash_attn_ext_mma_f16(ctx, dst);\n            break;\n        }"
+    }
+  ]
+}
