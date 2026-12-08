@@ -13,3 +13,5 @@ Correctness: compare selected indices, causal masking, padding, quantized KV, ro
 Gates: build + packaging; measured bottleneck; QSA correctness and speed; updated MTP correctness and net speed; actual Unsloth integration and multi-hour stability. Target >=50 t/s at ~200K on Q8_0; 60–80 desired, feasibility not yet measured. Never substitute lower precision weights to pass this gate. Flash-Next regression and rollback must remain supported.
 
 Dedicated local matrix runner and opt-in existing-flag experiments: see [benchmark guide](../benchmarks/README.md). Baseline first, then gather, MTP QSA threshold and IndexShare in separate configurations. No performance inference from flags alone.
+
+Cache smoke: benchmarks/cache_smoke.py exercises same prompt, append and interior edit on dedicated slot 0, checking cache bounds and cold-vs-warm greedy output hashes. Start at 8K then 200K, MTP off/fixed1/fixed2. Correctness mismatch requires review; legitimate checkpoint reprocessing is distinguished from stale reuse. Not a substitute for real Unsloth integration or sampled rollback tests.

@@ -17,6 +17,7 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Native isolated backend assembly | PASS — 48080044145 (9 scenarios including supplemental notice) |
 | Engine-only diagnostic test artifact | Build/upload CI 48080044176 running; supplemental notice fixtures 48080044145 PASS |
 | Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
+| Cache reuse/invalidation smoke client | Implemented; fixture tests pending |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
 
@@ -117,3 +118,7 @@ Gated delivery workflow [48080044176](https://github.com/Griggelor/Qwen4-Rulith/
 ## Actual artifact re-verification and hardware preflight kit
 
 [48080044145](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044145) job 147525305134 PASS: native preflight and nine assembly checks including supplemental notice. Delivery CI 48080044176 job 147525306073: patch/export fixture tests, replay and patches passed; HIP build still in_progress when inspected. Re-read real audit ZIP 16175159200 locally: archive SHA and runtime contract SHA match recorded values, recomputed all seven policy fingerprints and both patch hashes, 265/265 dependency paths satisfy assembler grammar. Reference notice texts independently fetched from pinned upstream blobs; all three match policy text and Git blob identifiers. These are offline evidence checks, not a new binary or link/ABI/GPU test. Runtime required dependency bytes 261236467. Prepared downloadable read-only preflight kit in chat (exact Git blob 5c18c6b741e9c51e2402fa10b561ead8099e2af8, real contract, instructions and checksums; ZIP SHA-256 ade7867bd55a09bcf0910b10352a7fe0ed808528ee14816a0a23cb4a5dd211b7). No binary included. Official release v0.9.0 identified as possible independently obtained matching runtime; not yet tested and no installation requested. See hardware/README.md. User preflight result and real GPU measurement remain NOT_RUN. No new build workflow or source patch.
+
+## Cache correctness client
+
+Run 48082166311 PASS (native preflight regression). Delivery 48080044176 still building at inspection. Pinned server-context.cpp lines 6183–6235 and 6380–6464 show exact prefix selection, optional shifted cache reuse, checkpoint rollback/fallback, invalidated checkpoint erasure and cache counters; server-schema.cpp defines n_cache_reuse. Added cache_smoke.py and five mock-based fixtures: identical prompt, append and interior token edit, cold reference and warm output hash comparison, upper bound on cached prefix, counts and draft activity validation, distinguish legitimate no-reuse from output divergence. No productive server use, no token/prompt persistence. Actual hardware test NOT_RUN. New benchmark CI pending. No new HIP build or engine behavior change.
