@@ -27,8 +27,8 @@
       "spec_sha256": "052baccb99c9e94ee01aa49bda6b7d07d718d2feb36b8afc6bf59c585d0ab297"
     },
     "mtp-history-patch.json": {
-      "after_sha256": "6e3d022d555e4e772d287e5d7067a6f32642ba847155a8274afce346c32b6efb",
-      "spec_sha256": "97687dbd082b4027e1a067c97e31231ce4f3bf36acadbd9c59d773853740a230"
+      "after_sha256": "aa4bf820a522f9727784c68a778ed3e790b759faf153abab6d4cb99f66f2bf6e",
+      "spec_sha256": "61950f851ec1885122b144e093816d4814d5d87b25720fcd28a78e3e49e512ef"
     },
     "dflash-cparams-patch.json": {
       "after_sha256": "dee91bb51dc92ec03b2f67a3185a84e74bb0416cc12a9142f11dbfe3bcc62c0d",
@@ -39,12 +39,12 @@
       "spec_sha256": "dd48a1c37045080bf73d039398b95e49a9b72a5867abd709bfd570e806c32496"
     },
     "dflash-context-patch.json": {
-      "after_sha256": "a3b100bc5e6e100df5367f37fd577a23b5d503f7902e7f51c2bd77e6c5e03cb0",
-      "spec_sha256": "646044ed0adb5188f7fcce4a262ee7a73408f9a082e39d65db0fedf5aaf38ed5"
+      "after_sha256": "e3e78cbf738291acf9fb07140bcc5aecb4a8ec16dc405218a17790cddf48e0d2",
+      "spec_sha256": "76aef1494501441c76657ffdaedcad4bb072758db5a455bb51b93c3eddd2a3bc"
     },
     "dflash-ext-patch.json": {
-      "after_sha256": "f2e9aabdc2b756d175208b8fb4c105f133bfdf24c84ea86d4d5683d822111021",
-      "spec_sha256": "33e4e36388458c20ec53ac5cdc7552e9edf30af9911a7bd7b5a76d715aa74489"
+      "after_sha256": "aa44ebadaa2a6b0a02995709cd807a3616b5e0a9ede01676c584d2d03be027b4",
+      "spec_sha256": "3bcf9bdd000991cf4df7ec963eb3ce39ba149fca83c74f0d31a6ce61e3f076f2"
     },
     "dflash-graph-h-patch.json": {
       "after_sha256": "33849f3298b1015044db60b5975a5d06956b5d5a2436dfcc48c46520f600f967",

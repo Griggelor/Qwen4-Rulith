@@ -27,6 +27,7 @@ jobs:
       - run: python tests/check_dflash_index_cpp.py
       - run: python tests/check_dflash_width_cpp.py
       - run: python tests/check_qsa_profile_cpp.py
+      - run: python tests/check_dflash_feature_batch_cpp.py
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_controller.cpp -o /tmp/q4r-dmtp-test && /tmp/q4r-dmtp-test
       - run: python -m unittest discover -s instrumentation -p 'test_*.py' -v
       - run: python -m unittest discover -s portable -p 'test_*.py' -v

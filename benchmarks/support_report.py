@@ -17,6 +17,7 @@ PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "
 PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PROFILE_FIELDS) + "$")
 QSA_PROFILE = re.compile(r"Q4R_QSA_PROFILE eligible=([01]) automatic=([01]) mtp_qsa=([01]) indexshare=([01]) nextn=(\d{1,4})$")
 DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
+FEATURE_BATCH = re.compile(r"Q4R_DFLASH_FEATURE_BATCH rows=([1-9]\\d{0,8}) layers=5 chunks=([1-9]\\d{0,8})$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
@@ -68,6 +69,13 @@ def summarize(lines):
             last_shapes["dflash.feature"] = dict(mixed=mixed, selector=selector, layers=layers, block=block, causal=causal)
             dflash2_mixed = (mixed, selector, layers, block, causal) == (1,16,5,8,1)
             continue
+        m = FEATURE_BATCH.fullmatch(s)
+        if m:
+            rows,chunks = map(int,m.groups())
+            if chunks <= rows:
+                counts["dflash.feature_batch"] += 1
+                last_shapes["dflash.feature_batch"] = dict(rows=rows,layers=5,chunks=chunks)
+                continue
         m = ANCHOR.fullmatch(s)
         if m:
             rows, projected = map(int,m.groups())
@@ -167,6 +175,8 @@ def require_feature_evidence(support, mode, phase):
         raise ValueError("MTP adaptive scheduler not observed")
     if mode == "dflashadaptive" and support.get("dflash_adaptive_observed") is not True:
         raise ValueError("DFlash2 adaptive scheduler not observed")
+    if phase == "dflash-feature-batch" and not counts.get("dflash.feature_batch"):
+        raise ValueError("DFlash2 batched feature access not observed")
     if phase in ("dflash-no-anchor", "dflash-combined") and not counts.get("dflash.anchor_skipped"):
         raise ValueError("DFlash2 compact anchor projection not observed")
     if phase in ("dflash-short-block", "dflash-combined"):

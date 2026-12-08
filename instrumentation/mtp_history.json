@@ -38,6 +38,18 @@
     {
       "before": "        static const bool share_env = getenv(\"LLAMA_MTP_INDEX_SHARE\") && atoi(getenv(\"LLAMA_MTP_INDEX_SHARE\")) != 0;\n        bool share = share_env && !chain_heads && !is_mem_shared && n_drafting > 0;",
       "after": "        // Allocation and actual per-sequence readiness own this decision.\n        // No allocated share rows => llama_mtp_share_ready returns false.\n        bool share = !chain_heads && !is_mem_shared && n_drafting > 0;"
+    },
+    {
+      "before": "    uint32_t q4r_width_seen = 0;",
+      "after": "    uint32_t q4r_width_seen = 0;\n    bool q4r_feature_batch_logged = false;"
+    },
+    {
+      "before": "        const int32_t n_ubatch = (int32_t) llama_n_ubatch(ctx_dft);\n\n        for (llama_seq_id seq_id = 0; seq_id < (llama_seq_id) n_seq; ++seq_id) {",
+      "after": "        const int32_t n_ubatch = (int32_t) llama_n_ubatch(ctx_dft);\n\n        // Q4R: five target feature arrays remain borrowed while only the\n        // separate drafter context decodes. No target decode/reserve in this\n        // scope. Keep the original per-chunk getter for other architectures.\n        static const bool q4r_feature_batch_requested = [] {\n            const char * e = std::getenv(\"Q4R_DFLASH_FEATURE_BATCH\");\n            return e && std::strcmp(e, \"1\") == 0;\n        }();\n        const bool q4r_feature_batch = q4r_feature_batch_requested && q4r_short_block_eligible &&\n                has_tokens && !has_embeddings && ctx_tgt != ctx_dft &&\n                n_seq == 1 && target_layer_ids_n == 5 && n_ubatch > 0 &&\n                i_batch_beg[0] == 0 && i_batch_end[0] == n_tokens - 1;\n        const float * q4r_feature_rows[5] = {};\n        if (q4r_feature_batch) {\n            llama_get_embeddings_layer_inp_batch(ctx_tgt, target_layer_ids, target_layer_ids_n, q4r_feature_rows);\n            if (!q4r_feature_batch_logged) {\n                q4r_feature_batch_logged = true;\n                SPC_INF(\"Q4R_DFLASH_FEATURE_BATCH rows=%d layers=5 chunks=%d\\n\",\n                        n_tokens, 1 + (n_tokens - 1)/n_ubatch);\n            }\n        }\n\n        for (llama_seq_id seq_id = 0; seq_id < (llama_seq_id) n_seq; ++seq_id) {"
+    },
+    {
+      "before": "                    const float * layer = llama_get_embeddings_layer_inp(ctx_tgt, (uint32_t) target_layer_ids[k]);",
+      "after": "                    const float * layer = q4r_feature_batch ? q4r_feature_rows[k] :\n                            llama_get_embeddings_layer_inp(ctx_tgt, (uint32_t) target_layer_ids[k]);"
     }
   ]
 }

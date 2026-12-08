@@ -83,6 +83,17 @@ class SupportReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_feature_evidence(summarize([bad]),"fixed4","mtp-scoped-profile")
 
+    def test_feature_batch_evidence(self):
+        feature = "Q4R_DFLASH_FEATURE mixed=1 selector=16 layers=5 block=8 causal=1"
+        marker = "Q4R_DFLASH_FEATURE_BATCH rows=8192 layers=5 chunks=16"
+        r = summarize([feature,marker])
+        require_feature_evidence(r,"dflash7","dflash-feature-batch")
+        self.assertEqual(r["last_shapes"]["dflash.feature_batch"],dict(rows=8192,layers=5,chunks=16))
+        for bad in (marker+" private/path", marker.replace("chunks=16","chunks=9000"),
+                    marker.replace("layers=5","layers=4")):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize([feature,bad]),"dflash7","dflash-feature-batch")
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

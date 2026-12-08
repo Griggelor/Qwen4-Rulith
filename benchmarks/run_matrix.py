@@ -51,6 +51,7 @@ PHASES = {
     "baseline": {},
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
     "dflash-no-anchor": {"Q4R_DFLASH_SKIP_ANCHOR": "1"},
+    "dflash-feature-batch": {"Q4R_DFLASH_FEATURE_BATCH": "1"},
     "dflash-short-block": {"Q4R_DFLASH_SHORT_BLOCK": "1"},
     "dflash-combined": {"Q4R_DFLASH_SHORT_BLOCK": "1", "Q4R_DFLASH_SKIP_ANCHOR": "1"},
     "qsa-no-block-cache": {"LLAMA_QSA_BLOCK_KEY_CACHE": "0"},
@@ -73,7 +74,7 @@ PHASES = {
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
 GENERAL_PHASES = ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
-DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined")
+DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined", "dflash-feature-batch")
 
 
 def validate_cell(phase, mode, sampling):

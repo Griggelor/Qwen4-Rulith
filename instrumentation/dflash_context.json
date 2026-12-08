@@ -10,6 +10,10 @@
     {
       "before": "void llama_set_nextn_layer_offset(llama_context * ctx, int32_t offset) {",
       "after": "void llama_set_embeddings_layer_inp_hc_mixed(llama_context * ctx, bool enable) {\n    ctx->set_embeddings_layer_inp_hc_mixed(enable);\n}\n\nvoid llama_set_nextn_layer_offset(llama_context * ctx, int32_t offset) {"
+    },
+    {
+      "before": "float * llama_get_embeddings_layer_inp(llama_context * ctx, uint32_t lid) {\n    ctx->synchronize();\n\n    return ctx->get_embeddings_layer_inp(lid);\n}",
+      "after": "float * llama_get_embeddings_layer_inp(llama_context * ctx, uint32_t lid) {\n    ctx->synchronize();\n\n    return ctx->get_embeddings_layer_inp(lid);\n}\n\nvoid llama_get_embeddings_layer_inp_batch(llama_context * ctx, const int32_t * lids, uint32_t count, const float ** rows) {\n    GGML_ASSERT(ctx && lids && rows && count > 0);\n    ctx->synchronize();\n    for (uint32_t i = 0; i < count; ++i) {\n        GGML_ASSERT(lids[i] >= 0);\n        rows[i] = ctx->get_embeddings_layer_inp((uint32_t) lids[i]);\n    }\n}"
     }
   ]
 }
