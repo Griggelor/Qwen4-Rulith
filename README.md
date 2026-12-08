@@ -11,12 +11,12 @@ Build an independently distributable native Windows x64 HIP engine for AMD Strix
 - At least 50 output tokens/s, ideally 60–80, at approximately 200,000 actually occupied context tokens in a 262144-token window.
 - Correct sparse QSA/indexer execution, updated compatible MTP head and adaptive draft scheduling.
 - Primary model and acceptance target: Unsloth Qwen4-35B-A3B Q8_0 GGUF, without requantization. EXL3 is deferred and not a release requirement.
-- Native Windows ZIP with required redistributable runtime components and no compiler/SDK required on the target machine.
+- Portable Windows ZIP containing complete hip/ and sibling .kpack/ runtime. Extract and select hip in Unsloth; no installation, scripts, compiler, SDK or reuse of old backend files.
 - Stable multi-hour coding workloads and no functional regression of the existing Flash-Next path.
 
 ## Development status
 
-P1 — graph and HIP backend instrumentation implemented and compiled; baseline packaging and fixture tests pass. Instrumented packaging audit passed; gated engine-only diagnostic artifact build is being validated. Full runtime redistribution, real GPU measurements, Unsloth integration and performance acceptance remain open. No performance claims.
+P1 — graph and HIP backend instrumentation implemented and compiled; baseline packaging and fixture tests pass. Engine-only Test01 is not a suitable operator delivery (missing hipblas.dll when selected directly). Portable Test02 packaging is running independently of engine compilation. Real GPU measurements, Unsloth integration and performance acceptance remain open. No performance claims.
 
 Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.cpp/tree/a789d30647934854d4c35743a88fe3278cea4937), pinned by the [Rulith v0.9.0 patch manifest](https://github.com/rulith-dev/rulith-inference/blob/v0.9.0/bootstrap/UPSTREAM.json). This is a candidate reproducible baseline, not a verified match to an existing installation.
 
@@ -26,4 +26,4 @@ Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.
 
 This is an independent project, not an official Rulith or Unsloth product. Upstream code and third-party components retain their respective licenses and notices. No model weights or private production logs are distributed. Runtime redistribution and dependency licensing must be verified before binary releases.
 
-First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). See [hardware preflight](hardware/README.md). Local matching runtime and GPU tests still required.
+First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).

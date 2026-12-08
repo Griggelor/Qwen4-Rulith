@@ -6,4 +6,4 @@ New independent workflow reuses exact verified artifact 16178029759 (no engine r
 
 ZIP root hip/, .kpack/ sibling (rocBLAS/kpack relative lookup), licenses/, START_HIER.txt, portable-manifest.json. No compiler, runtime installer, package manager or setup script on target. Verify normal/delay imports and local exports, all staged SHA/size, version startup from unrelated cwd with minimal PATH and no SDK, archive contents/hash before upload. This does not establish GPU dynamic loads, OpenMP performance equivalence, or Unsloth integration. No performance changes. A failure prevents upload. Latest package must be downloaded only after CI passes; never call a pending artifact ready.
 
-Current state: implementation and test workflow committed; packaging CI pending.
+Current state: [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636) active, portable fixtures and exact engine download passed; ROCm runtime fetch running at inspection. No portable binary yet.

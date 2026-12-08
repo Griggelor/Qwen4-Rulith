@@ -1,4 +1,6 @@
-# Windows hardware preflight
+# Windows hardware preflight (historical engine-only route)
+
+**Superseded for user delivery:** use the complete [portable package](../docs/PORTABLE.md). The user must not assemble or install runtime files. Keep this page for developer diagnostics and historical evidence only.
 
 The CI metadata artifact contains runtime-contract.json; it does not contain binaries.
 Download [graph-trace-build-metadata](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141625/artifacts/16175159200) and extract runtime-audit/runtime-contract.json. Run from Windows PowerShell 5.1 or later:

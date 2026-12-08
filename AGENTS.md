@@ -3,6 +3,7 @@
 Maintain this repository as source of truth. Read docs/START_HERE.md, docs/STATUS.md, docs/BASELINE.md and docs/BENCHMARK_PROTOCOL.md before changing the engine. Keep changes small, reproducible and tied to evidence.
 
 - Target native Windows x64 HIP, gfx1151, existing Unsloth Studio custom-engine integration; no new GUI or agent harness.
+- Deliver complete portable ZIP (hip/ plus sibling .kpack/); download, extract, select hip in Unsloth and load model. No user-side installation, assembly, scripts or copying files from another engine. Engine-only artifacts are internal build inputs, not user delivery.
 - Protect existing Flash-Next paths and direct-read loader behavior. Never change the user's installed engine or models.
 - Pin source and toolchain revisions. Preserve all upstream licenses and notices; do not copy code with unresolved licensing.
 - Use Unsloth Qwen4-35B-A3B Q8_0 GGUF as the primary baseline, optimization and acceptance target throughout. Profile actual dispatch before optimizing QSA and MTP. EXL3 is deferred, not a release gate; do not introduce a new quantization path without a separate scope decision. No silent sampling, context semantics or quantization changes.
