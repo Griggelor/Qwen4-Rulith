@@ -64,7 +64,9 @@ class CandidatePolicyTests(unittest.TestCase):
         files[SUPPLEMENT] = obj(SUPPLEMENT,evidence)
         obj("delivery-manifest.json",{"schema":1,"scope":SCOPE,"project_commit":commit,
              "source_lock":lock,"reviewed_audit":22,"gpu_test":"NOT_RUN","patches":patches,"files":files})
-        build = {"schema":1,"test_id":"Test03","engine_commit":commit,"engine_run":11}
+        build = {"schema":1,"test_id":"Test03","engine_commit":commit,"engine_run":11,
+                 "engine_branch":"test03-optimization","workflow_path":".github/workflows/windows-graph-trace.yml",
+                 "artifact_name":"qwen4-rulith-engine-only-test"}
         return candidate, {"rocm_version":"test","artifact_id":99}, reviewed, build, lock
 
     def test_derive_and_keep_historical(self):
@@ -73,6 +75,17 @@ class CandidatePolicyTests(unittest.TestCase):
         self.assertEqual(p["artifact_id"],33)
         self.assertEqual(p["test_id"],"Test03")
         self.assertEqual(args[1]["artifact_id"],99)
+
+    def test_test04_policy_and_version_branch_guard(self):
+        args = self.fixture()
+        build = dict(args[3],test_id="Test04",engine_branch="test04-dflash2")
+        p = derive(*args[:3],build,args[4],33,"d"*64)
+        self.assertEqual(p["test_id"],"Test04")
+        self.assertIn("Test04",p["scope"])
+        for drift in ({"engine_branch":"test03-optimization"},{"test_id":"Test05"},
+                      {"workflow_path":"other.yml"},{"artifact_name":"other"}):
+            with self.subTest(drift=drift),self.assertRaises(ValueError):
+                derive(*args[:3],dict(build,**drift),args[4],33,"d"*64)
 
     def test_reject_wrong_commit_and_modified_file(self):
         args = self.fixture()

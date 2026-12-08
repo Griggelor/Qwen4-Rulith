@@ -1,4 +1,4 @@
-"""Derive a Test03 packaging policy from a reviewed, exact CI candidate.
+"""Derive a version-scoped packaging policy from a reviewed, exact CI candidate.
 
 The historical Test02 policy remains immutable. Never accept arbitrary runtime
 dependencies or relax the engine export gate for a new build.
@@ -22,6 +22,9 @@ SUPPLEMENT = "licenses/Q4R-LICENSE-EVIDENCE.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 EXPECTED = PAYLOAD | {"delivery-manifest.json", "runtime-contract.json", SUPPLEMENT}
+TEST_BRANCHES = {"Test03":"test03-optimization", "Test04":"test04-dflash2"}
+BUILD_WORKFLOW = ".github/workflows/windows-graph-trace.yml"
+ENGINE_ARTIFACT = "qwen4-rulith-engine-only-test"
 
 
 def read(path):
@@ -66,7 +69,10 @@ def extract_engine(archive, expected_sha, output):
 
 
 def derive(candidate, historical, reviewed, build, lock, artifact_id, artifact_sha):
-    if (build.get("schema") != 1 or build.get("test_id") != "Test03"
+    test_id = build.get("test_id")
+    if (build.get("schema") != 1 or test_id not in TEST_BRANCHES
+            or build.get("engine_branch") != TEST_BRANCHES.get(test_id)
+            or build.get("workflow_path") != BUILD_WORKFLOW or build.get("artifact_name") != ENGINE_ARTIFACT
             or not COMMIT.fullmatch(build["engine_commit"]) or type(build["engine_run"]) is not int
             or build["engine_run"] <= 0 or type(artifact_id) is not int or artifact_id <= 0
             or not HEX.fullmatch(artifact_sha)):
@@ -93,11 +99,11 @@ def derive(candidate, historical, reviewed, build, lock, artifact_id, artifact_s
     for rel, entry in manifest["files"].items():
         verify((candidate / safe(rel)).read_bytes(), entry)
     policy = dict(historical)
-    policy.update(test_id="Test03", artifact_id=artifact_id,
+    policy.update(test_id=test_id, artifact_id=artifact_id,
                   artifact_run=build["engine_run"], artifact_sha256=artifact_sha,
                   engine_commit=build["engine_commit"], manifest_sha256=sha(manifest_bytes),
                   contract_sha256=sha(contract_bytes),
-                  scope="Portable Test03 experimental diagnostic; reviewed exact dependencies, pinned patches, no GPU validation.")
+                  scope=f"Portable {test_id} experimental diagnostic; reviewed exact dependencies, pinned patches, no GPU validation.")
     return policy
 
 
@@ -114,7 +120,7 @@ def main():
     with a.out.open("x", encoding="utf-8") as f:
         json.dump(policy, f, indent=2)
         f.write("\n")
-    print("Reviewed exact Test03 candidate policy derived; GPU tests NOT_RUN")
+    print(f"Reviewed exact {policy['test_id']} candidate policy derived; GPU tests NOT_RUN")
 
 
 if __name__ == "__main__":

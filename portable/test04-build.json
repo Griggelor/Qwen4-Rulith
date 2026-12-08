@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "test_id": "Test04",
+  "engine_run": 48115446250,
+  "engine_commit": "1ab23456e27c46a96148edd5d340686577d4548c",
+  "engine_branch": "test04-dflash2",
+  "workflow_path": ".github/workflows/windows-graph-trace.yml",
+  "artifact_name": "qwen4-rulith-engine-only-test"
+}
