@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "common/speculative.h",
+  "baseline_sha256": "32d535b449c36a187f8940815da6e361bdbff30fefb03218bc855f5e5a1d5400",
+  "edits": [
+    {
+      "before": "common_speculative_init_result_ptr common_speculative_init_from_params(common_params & params, llama_model * model_tgt, llama_context * ctx_tgt);",
+      "after": "common_speculative_init_result_ptr common_speculative_init_from_params(common_params & params, llama_model * model_tgt, llama_context * ctx_tgt);\n\n// Q4R dual-drafter loading primitive; does NOT initialize proposal drivers or\n// authorize server generation. Target must outlive both owners. On failure\n// the partial pair is released and caller must abort the experimental load.\nstruct common_speculative_pair_init_result {\n    common_speculative_init_result_ptr mtp;\n    common_speculative_init_result_ptr dflash;\n};\nstd::unique_ptr<common_speculative_pair_init_result> common_speculative_init_pair_from_params(\n        const common_params & mtp_base, const common_params & dflash_base,\n        llama_model * model_tgt, llama_context * ctx_tgt);"
+    }
+  ]
+}
