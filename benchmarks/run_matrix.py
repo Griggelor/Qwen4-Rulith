@@ -61,6 +61,7 @@ PHASES = {
     "mtp-share-refresh64": {"LLAMA_MTP_INDEX_SHARE_REFRESH": "64"},
     "mtp-share-refresh128": {"LLAMA_MTP_INDEX_SHARE_REFRESH": "128"},
     "mtp-share-min16k": {"LLAMA_MTP_INDEX_SHARE_MIN_KV": "16384"},
+    "mtp-scoped-profile": {"Q4R_QSA_PROFILE": "1"},
     "gdn-no-lazy": {"STRIX_GDN_LAZY": "0"},
     "gdn-acc16": {"STRIX_GDN_ACC": "16"},
     "gdn-acc24": {"STRIX_GDN_ACC": "24"},
@@ -127,6 +128,10 @@ def child_env(parent, phase, mode, profile=False):
                     LLAMA_MTP_QSA_MIN_T="128", STRIX_SPEC_ADAPT="0",
                     Q4R_SINGLE_ADAPT="0", Q4R_MTP_NO_HISTORY_COPY="0")
     controls.update(PHASES[phase])
+    if phase == "mtp-scoped-profile":
+        # Test model-scope resolution rather than forcing the equivalent gates.
+        controls.pop("LLAMA_MTP_QSA",None)
+        controls.pop("LLAMA_MTP_INDEX_SHARE",None)
     if mode in DFLASH_MODES:
         controls = {k: v for k, v in controls.items() if not k.startswith("LLAMA_MTP_")}
     if mode == "off":

@@ -39,7 +39,7 @@ def read_cell(directory, mode):
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
     validate_cell(manifest["phase"], mode, manifest["sampling_profile"])
-    if mode == "adaptive" or mode in DFLASH_MODES or manifest["phase"] == "mtp-no-history-copy":
+    if mode == "adaptive" or mode in DFLASH_MODES or manifest["phase"] in ("mtp-no-history-copy", "mtp-scoped-profile"):
         support_path = directory / (mode + ".support.json")
         verify_sha(support_path, run["support_sha256"])
         support = json.loads(support_path.read_text(encoding="utf-8"))

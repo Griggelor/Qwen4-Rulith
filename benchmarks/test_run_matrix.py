@@ -165,6 +165,19 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual({k for k in c if c[k]!=base.get(k)}, {key})
             self.assertEqual(c[key],value)
 
+    def test_scoped_profile_without_global_forcing(self):
+        env, controls = child_env({"LLAMA_MTP_QSA":"0","LLAMA_MTP_INDEX_SHARE":"0","Q4R_QSA_PROFILE":"0"},
+                                  "mtp-scoped-profile","fixed4")
+        self.assertNotIn("LLAMA_MTP_QSA",env)
+        self.assertNotIn("LLAMA_MTP_INDEX_SHARE",env)
+        self.assertEqual(controls["Q4R_QSA_PROFILE"],"1")
+        _, base = child_env({},"baseline","fixed4")
+        self.assertEqual({k:v for k,v in base.items() if k not in ("LLAMA_MTP_QSA","LLAMA_MTP_INDEX_SHARE")},
+                         {k:v for k,v in controls.items() if k!="Q4R_QSA_PROFILE"})
+        for mode in ("off","dflash7"):
+            with self.assertRaises(ValueError):
+                validate_cell("mtp-scoped-profile",mode,"greedy")
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"

@@ -70,6 +70,19 @@ class SupportReportTests(unittest.TestCase):
             require_feature_evidence(summarize([feature,cap]),"dflashadaptive","baseline")
         self.assertEqual(r["ignored_markers"],1)
 
+    def test_scoped_qsa_profile_gate(self):
+        marker = "Q4R_QSA_PROFILE eligible=1 automatic=1 mtp_qsa=1 indexshare=1 nextn=1"
+        target = "Q4R_QSA_PROFILE eligible=0 automatic=0 mtp_qsa=0 indexshare=0 nextn=0"
+        report = summarize([marker,target])
+        self.assertTrue(report["qsa_scoped_observed"])
+        require_feature_evidence(report,"fixed4","mtp-scoped-profile")
+        for bad in (target,marker.replace("mtp_qsa=1","mtp_qsa=0"),
+                    marker.replace("automatic=1","automatic=0"),
+                    marker.replace("eligible=1","eligible=0"),
+                    marker+" private/path"):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize([bad]),"fixed4","mtp-scoped-profile")
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

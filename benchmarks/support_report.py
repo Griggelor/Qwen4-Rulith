@@ -15,6 +15,7 @@ GRAPH = re.compile(r"Q4R_GRAPH (trunk|mtp|qsa) layer=(-?\d{1,6}) route=(selected
 BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather|fused_gather_tile) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
 PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "mmproj", "adapt", "history", "master", "ctx", "batch", "ubatch", "kv_k", "kv_v", "draft_k", "draft_v", "gpu_layers", "draft_max", "qsa_env", "gather_env", "share_env", "mtp_qsa_env")
 PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PROFILE_FIELDS) + "$")
+QSA_PROFILE = re.compile(r"Q4R_QSA_PROFILE eligible=([01]) automatic=([01]) mtp_qsa=([01]) indexshare=([01]) nextn=(\d{1,4})$")
 DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
@@ -35,6 +36,7 @@ def summarize(lines):
     dflash2_mixed = False
     dflash_caps = 0
     widths = set()
+    qsa_scoped = False
     ignored_markers = 0
     for line in lines:
         # Logs may have logger prefixes; never return prefixes or any input substrings except parsed enums.
@@ -50,6 +52,14 @@ def summarize(lines):
             if profile["schema"] == 1:
                 counts["profile"] += 1
                 last_shapes["profile"] = profile
+                continue
+        m = QSA_PROFILE.fullmatch(s)
+        if m:
+            eligible, automatic, qsa, share, nextn = map(int,m.groups())
+            if automatic <= eligible and (not eligible or nextn > 0):
+                counts["qsa.profile"] += 1
+                last_shapes["qsa.profile"] = dict(eligible=eligible,automatic=automatic,mtp_qsa=qsa,indexshare=share,nextn=nextn)
+                qsa_scoped |= bool(eligible and automatic and qsa and share and nextn)
                 continue
         m = DFLASH.fullmatch(s)
         if m:
@@ -135,6 +145,7 @@ def summarize(lines):
         ignored_markers += 1
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
+            "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
@@ -166,6 +177,8 @@ def require_feature_evidence(support, mode, phase):
                 raise ValueError("requested reduced DFlash2 width not observed")
         elif mode != "dflashadaptive" or not any(len(w)==3 and w[0]==7 and w[1]==w[2] and 1<=w[2]<7 for w in widths):
             raise ValueError("DFlash2 adaptive short block not observed")
+    if phase == "mtp-scoped-profile" and support.get("qsa_scoped_observed") is not True:
+        raise ValueError("model-scoped QSA/IndexShare decisions not observed")
     if phase == "mtp-no-history-copy" and not counts.get("mtp.history_copy_skipped"):
         raise ValueError("MTP history-copy fast path not observed")
 
