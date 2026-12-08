@@ -23,12 +23,12 @@
       "spec_sha256": "c5d1c0c8e0b0409a8e398995bebff2b271b4926db44189a37ec3cc4f4e9b2c94"
     },
     "single-adapt-patch.json": {
-      "after_sha256": "9c1a954f90cc5ed18ca63f0965d7c2be76321ff7f2e6499c34ce1f9b8784080c",
-      "spec_sha256": "b5124edd4d1feb74049593c3997bdae3a7c7d90038a4e47ddfa0ed76dd01cd2f"
+      "after_sha256": "ee401c6e1ebbba9fb3210ec11a8f4fc4c0a41388bd686ad722a0f67d12a9b372",
+      "spec_sha256": "2d639123b8a70ddc5543f82e3d56897e3207ef0537847b075f6ea34240b21b89"
     },
     "mtp-history-patch.json": {
-      "after_sha256": "80c092910ab6d7171ebb57b21771562fda84d5de27ba90ecf6a3f9486a91f46d",
-      "spec_sha256": "70fa0f608a834888e34b5e4b8d38042d1afa37025bc8df32066f4cfba82070e2"
+      "after_sha256": "04acc85ed2e4f78de65bd5f7f4e1f93acfdae66f4128770007df5cda346ce37c",
+      "spec_sha256": "6f5a926a281d55ee9a62ae522b8d0c318013084a89fb99e466af7268eff0cb15"
     },
     "dflash-cparams-patch.json": {
       "after_sha256": "dee91bb51dc92ec03b2f67a3185a84e74bb0416cc12a9142f11dbfe3bcc62c0d",

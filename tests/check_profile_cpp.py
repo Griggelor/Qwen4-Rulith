@@ -15,6 +15,11 @@ matches = [e["after"] for e in spec["edits"] if "void q4r_configure_profile(bool
 if len(matches) != 1:
     raise RuntimeError("expected one exact profile implementation")
 code = matches[0]
+for edit in spec["edits"]:
+    if edit["before"] in code and edit["after"] not in code:
+        if code.count(edit["before"]) != 1:
+            raise RuntimeError("ambiguous profile fixture edit")
+        code = code.replace(edit["before"], edit["after"])
 if not code.startswith("    // Model-scoped Test03 profile."):
     raise RuntimeError("unexpected policy anchor")
 harness = r"""
@@ -29,12 +34,14 @@ harness = r"""
 struct llama_model {
     const char * arch = "qwen4exp";
     const char * ftype = "7";
+    const char * feature = "";
     int layers = 40, embd = 2048, heads = 16, kv_heads = 2, nextn = 1;
 };
 struct llama_context { const llama_model * model; };
 const llama_model * llama_get_model(llama_context * c) { return c->model; }
 int llama_model_meta_val_str(const llama_model * m, const char * key, char * buf, size_t n) {
-    const char * value = strcmp(key, "general.architecture") == 0 ? m->arch : m->ftype;
+    const char * value = strcmp(key, "general.architecture") == 0 ? m->arch :
+        strcmp(key, "dflash.target_feature") == 0 ? m->feature : m->ftype;
     return snprintf(buf, n, "%s", value);
 }
 int llama_model_n_layer(const llama_model * m) { return m->layers; }
@@ -46,6 +53,8 @@ uint32_t llama_n_ctx(llama_context *) { return 262144; }
 uint32_t llama_n_batch(llama_context *) { return 2048; }
 uint32_t llama_n_ubatch(llama_context *) { return 512; }
 constexpr int COMMON_SPECULATIVE_TYPE_DRAFT_MTP = 7;
+constexpr int COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH = 8;
+constexpr uint32_t LLAMA_DEFAULT_SEED = 0xffffffffu;
 struct spec_t { int n_max = 4; };
 struct spec_ptr {
     spec_t value;
@@ -76,7 +85,7 @@ struct ProfileHarness {
 """ + code + r"""
 };
 void reset_env() {
-    for (const char * name : {"Q4R_PROFILE", "Q4R_SINGLE_ADAPT", "Q4R_MTP_NO_HISTORY_COPY"}) {
+    for (const char * name : {"Q4R_PROFILE", "Q4R_SINGLE_ADAPT", "Q4R_MTP_NO_HISTORY_COPY", "Q4R_DFLASH_ADAPT"}) {
         unsetenv(name);
     }
 }
@@ -127,7 +136,22 @@ int main() {
     { ProfileHarness p; p.target.arch="flash-next"; check(p,false,false,false); }
     reset_env();
     { ProfileHarness p; check(p,true,true,true); p.head.nextn=0; check(p,false,false,false); }
-    puts("24 profile scenarios passed (C++ test doubles; no GPU)");
+    reset_env();
+    { ProfileHarness p; p.head.arch="dflash"; p.head.feature="hc_mixed";
+      p.params_base.speculative.types={COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH};
+      p.spec.value.n_max=7; check(p,false,false,false); assert(!p.q4r_dflash_adapt);
+      setenv("Q4R_DFLASH_ADAPT","1",1); check(p,false,false,false); assert(p.q4r_dflash_adapt);
+      p.head.feature="stream_mean"; check(p,false,false,false); assert(!p.q4r_dflash_adapt);
+      p.head.feature="hc_mixed"; check(p,false,false,false,true); assert(!p.q4r_dflash_adapt);
+      p.params_base.n_parallel=2; check(p,false,false,false); assert(!p.q4r_dflash_adapt);
+      p.params_base.n_parallel=1; setenv("Q4R_PROFILE","0",1);
+      check(p,false,false,false); assert(!p.q4r_dflash_adapt);
+    }
+    reset_env();
+    assert(ProfileHarness::q4r_timed_adapt_allowed(0.0f,42));
+    assert(!ProfileHarness::q4r_timed_adapt_allowed(0.7f,42));
+    assert(ProfileHarness::q4r_timed_adapt_allowed(0.7f,LLAMA_DEFAULT_SEED));
+    puts("24 original profile scenarios, 6 DFlash guards and 3 seed guards passed (C++ test doubles; no GPU)");
 }
 """
 with tempfile.TemporaryDirectory() as t:

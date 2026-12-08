@@ -18,6 +18,22 @@
     {
       "before": "        // turn on extraction of the target layers' input embeddings\n        for (uint32_t k = 0; k < target_layer_ids_n; ++k) {\n            llama_set_embeddings_layer_inp(ctx_tgt, (uint32_t) target_layer_ids[k], true);\n        }\n\n        // DFlash2 reads its selector lattice",
       "after": "        // turn on extraction of the target layers' input embeddings\n        if (qwen4_family) {\n            llama_set_embeddings_layer_inp_hc_mixed(ctx_tgt, mixed_feature);\n            SPC_INF(\"Q4R_DFLASH_FEATURE mixed=%d selector=%d layers=%u block=%d causal=%d\\n\",\n                    int(mixed_feature), selector_top_k, target_layer_ids_n, block_size, int(causal_attn));\n        }\n        for (uint32_t k = 0; k < target_layer_ids_n; ++k) {\n            llama_set_embeddings_layer_inp(ctx_tgt, (uint32_t) target_layer_ids[k], true);\n        }\n\n        // DFlash2 reads its selector lattice"
+    },
+    {
+      "before": "struct common_speculative_impl_draft_dflash : public common_speculative_impl {",
+      "after": "// Q4R: causal DFlash2 may omit unverified trailing mask rows. The\n// configured minimum is preserved and all unsupported paths use the full block.\nstatic int32_t q4r_dflash_width(int32_t configured, int32_t cap, int32_t minimum, bool eligible, bool requested, float temp) {\n    return eligible && requested && temp == 0.0f && cap > 0 && cap >= minimum\n            ? std::min(configured, cap) : configured;\n}\n\nstruct common_speculative_impl_draft_dflash : public common_speculative_impl {"
+    },
+    {
+      "before": "    bool    is_dflash2     = false;\n    bool    is_mrope",
+      "after": "    bool    is_dflash2     = false;\n    bool    q4r_short_block_eligible = false;\n    uint32_t q4r_width_seen = 0;\n    bool    is_mrope"
+    },
+    {
+      "before": "        is_lilicorr = lilicorr_top_k > 0;\n        if (is_lilicorr)",
+      "after": "        is_lilicorr = lilicorr_top_k > 0;\n        q4r_short_block_eligible = mixed_feature && causal_attn && is_dflash2 && !is_lilicorr && !is_dspark && n_seq == 1;\n        if (is_lilicorr)"
+    },
+    {
+      "before": "            const int32_t n_draft = params.n_max;\n            const int32_t n_block_tokens = is_lilicorr",
+      "after": "            static const bool q4r_short_requested = [] {\n                const char * e = std::getenv(\"Q4R_DFLASH_SHORT_BLOCK\");\n                return e && std::strcmp(e, \"1\") == 0;\n            }();\n            const int32_t n_draft = q4r_dflash_width(params.n_max, dp.n_max, params.n_min,\n                    q4r_short_block_eligible, q4r_short_requested, dp.temp);\n            if (n_draft < params.n_max && n_draft > 0 && n_draft <= 7) {\n                const uint32_t bit = 1u << (unsigned) n_draft;\n                if (!(q4r_width_seen & bit)) {\n                    q4r_width_seen |= bit;\n                    SPC_INF(\"Q4R_DFLASH_WIDTH configured=%d requested=%d actual=%d\\n\", params.n_max, dp.n_max, n_draft);\n                }\n            }\n            const int32_t n_block_tokens = is_lilicorr"
     }
   ]
 }
