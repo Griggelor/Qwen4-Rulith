@@ -1,0 +1,18 @@
+name: Benchmark client tests
+on:
+  push:
+    paths:
+      - 'benchmarks/**'
+      - '.github/workflows/benchmark-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s benchmarks -p "test_*.py" -v

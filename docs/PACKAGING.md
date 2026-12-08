@@ -1,0 +1,5 @@
+# Runtime packaging investigation (P0)
+
+Inspected upstream tools/make_runtime_bundle.py at d878c07985f02e554767f16305b27e32f7e2035a. The upstream full bundle includes app-specific manager, Brain components and embedded Python; do not package these. The backend subset needs more than bootstrap bin/hip: recursive PE import closure, ROCm DLLs, gfx1151 rocBLAS/hipBLASLt library assets, device .kpack files (relative to bin/hip as bin/.kpack), VC/OpenMP runtime and license/notice material. Keep required relative paths until verified against Unsloth. Upstream script's PE import closure does not by itself prove runtime-loaded assets are complete. Validate delayed/dynamic loading and actual GPU startup. Preserve upstream license notices; individual SDK and runtime redistribution rights pending. No installer, no manager and no model weights.
+
+Next: inspect actual compiled tree and copy only authorized backend runtime dependencies; smoke-test on clean Windows and gfx1151. The existing CI does not upload binaries. Add artifact packaging only with explicit provenance and license review. No ZIP ready yet.

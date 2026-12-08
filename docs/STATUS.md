@@ -21,3 +21,5 @@ Planned milestone versions (not released): v0.1.0-baseline, v0.2.0-qsa, v0.3.0-m
 Scope decision (2026-12-08, user): primary model for development, benchmarks and acceptance is Unsloth Qwen4-35B-A3B Q8_0 GGUF. EXL3 5.05 is not currently available according to user and is deferred; no EXL3 milestone or release gate. Keep existing Flash-Next EXL3 support intact. Q8 performance targets unchanged but unverified.
 
 Decision: use a pinned external upstream checkout plus isolated project patches initially rather than duplicating the whole engine tree. Revisit if the patch workflow becomes impractical. Source provenance stays explicit. Repository is public; no raw user handover/logs committed.
+
+P1 preparation: direct benchmark client, measurement-contract tests and Windows client-test CI added. No end-to-end benchmark run yet. Backend packaging dependencies inspected (docs/PACKAGING.md); actual DLL/asset closure and redistribution still open. Manual HIP run 48024309840 last observed in progress, source replay succeeded.
