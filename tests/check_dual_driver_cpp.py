@@ -11,12 +11,15 @@ cls=exact("dmtp_ownership_h.json",r"class common_speculative_pair_driver_result 
 ctor=exact("mtp_history.json",r"common_speculative_pair_driver_result::common_speculative_pair_driver_result\(.*?\n\}")
 harness=r'''
 #include <cassert>
+#include <cstdint>
 #include <memory>
 #include <stdexcept>
 #include <vector>
 #include <cstdio>
 #define SPC_INF(...) ((void)0)
 static int live_contexts=0,live_drivers=0,calls=0,fault=0;
+using llama_pos=int32_t;
+struct common_batch;
 struct llama_context { int kind; bool owned;
     explicit llama_context(int k,bool o=true):kind(k),owned(o){if(owned)++live_contexts;}
     ~llama_context(){if(owned){assert(live_drivers==0);--live_contexts;}}
