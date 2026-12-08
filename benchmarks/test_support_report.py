@@ -32,6 +32,12 @@ class SupportReportTests(unittest.TestCase):
         self.assertEqual(r["last_shapes"]["backend.fattn.fused_gather_tile"]["q0"], 256)
         self.assertEqual(r["ignored_markers"], 0)
 
+    def test_startup_profile(self):
+        r = summarize(["srv Q4R_PROFILE schema=1 eligible=1 target=1 head=1 mtp_only=1 slots=1 mmproj=0 adapt=1 history=1 master=-1 ctx=262144 batch=2048 ubatch=512 kv_k=8 kv_v=8 draft_k=1 draft_v=1 gpu_layers=999 draft_max=4 qsa_env=-1 gather_env=1 share_env=1 mtp_qsa_env=1"])
+        self.assertEqual(r["last_shapes"]["profile"]["ctx"], 262144)
+        self.assertEqual(r["last_shapes"]["profile"]["qsa_env"], -1)
+        self.assertEqual(r["last_shapes"]["profile"]["history"], 1)
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

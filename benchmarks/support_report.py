@@ -9,6 +9,8 @@ RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$"
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
 GRAPH = re.compile(r"Q4R_GRAPH (trunk|mtp|qsa) layer=(-?\d{1,6}) route=(selected|dense|dense_shortcut|dense_no_index|store_only|store_only_no_index|gather|direct_indices|masked) batch=(\d{1,9})(?: [a-z_]+=-?\d{1,12})*$")
 BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather|fused_gather_tile) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
+PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "mmproj", "adapt", "history", "master", "ctx", "batch", "ubatch", "kv_k", "kv_v", "draft_k", "draft_v", "gpu_layers", "draft_max", "qsa_env", "gather_env", "share_env", "mtp_qsa_env")
+PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PROFILE_FIELDS) + "$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
 # Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
@@ -33,6 +35,13 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        m = PROFILE.fullmatch(s)
+        if m:
+            profile = dict(zip(PROFILE_FIELDS, map(int, m.groups())))
+            if profile["schema"] == 1:
+                counts["profile"] += 1
+                last_shapes["profile"] = profile
+                continue
         m = RESET.fullmatch(s)
         if m:
             ctx, band, sampled = map(int, m.groups())

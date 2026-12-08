@@ -25,7 +25,8 @@ ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "ggml-cpu.dll", "ggml-hip.dll")
 # Values from pinned Rulith manager.py lines 38–78, 890–897, 1728–1789.
 # Configuration facts, not a dependency on the desktop manager.
-PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v2"
+PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v3"
+MATRIX_SCHEMA = 3
 RULITH_HIP_GATES = {
     "LLAMA_MMB": "1", "LLAMA_MMB_MIN_T": "512", "LLAMA_MMB_BF16W": "1",
     "LLAMA_MMB_GLU": "1", "LLAMA_MMB_TALL": "2", "LLAMA_MMB_CACHE": "4",
@@ -99,7 +100,8 @@ def child_env(parent, phase, mode, profile=False):
            if not k.upper().startswith(STRIP_PREFIXES)}
     controls = dict(RULITH_HIP_GATES, **RULITH_QSA_GATES)
     controls.update(LLAMA_QSA_QUERY_STRIP="512", LLAMA_TRUNK_DECODE_Q6K="0",
-                    LLAMA_MTP_QSA_MIN_T="128", STRIX_SPEC_ADAPT="0")
+                    LLAMA_MTP_QSA_MIN_T="128", STRIX_SPEC_ADAPT="0",
+                    Q4R_SINGLE_ADAPT="0", Q4R_MTP_NO_HISTORY_COPY="0")
     controls.update(PHASES[phase])
     if mode == "off":
         controls = {k: v for k, v in controls.items()
@@ -208,7 +210,7 @@ def run(args):
     head_id, heads = identity(gguf_shards(args.head)) if args.head else (None, [])
     corpus_hash = sha(args.corpus)
     args.out.mkdir(parents=True)
-    manifest = {"schema": 2, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
+    manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
                 "model_header_preflight": header_evidence,
                 "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,

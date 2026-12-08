@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from compare_matrix import compare
-from run_matrix import PROFILE_ID, child_env
+from run_matrix import PROFILE_ID, MATRIX_SCHEMA, child_env
 
 
 class CompareTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class CompareTests(unittest.TestCase):
                                    "speculation": {"drafted": 0 if mode == "off" else 3, "accepted": 0 if mode == "off" else 1}})
         payload = json.dumps(report).encode()
         (path / f"{mode}.json").write_bytes(payload)
-        manifest = {"schema": 2, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
+        manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
                     "profile": profile, "engine_id": engine, "model_id": "model", "head_id": head,
                     "corpus_sha256": corpus, "contexts": [8192], "batch": 2048, "ubatch": 512,
                     "repeats": 3, "output_tokens": 2, "context_window": 262144,
@@ -75,7 +75,7 @@ class CompareTests(unittest.TestCase):
         path.write_text(json.dumps(m), encoding="utf-8")
         with self.assertRaises(ValueError):
             compare(self.a,self.b,"off","off")
-        m["schema"] = 2
+        m["schema"] = MATRIX_SCHEMA
         m["runs"]["off"]["controls"]["LLAMA_QSA_DECODE_GATHER"] = "0"
         path.write_text(json.dumps(m), encoding="utf-8")
         with self.assertRaises(ValueError):

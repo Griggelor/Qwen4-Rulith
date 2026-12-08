@@ -6,7 +6,7 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, MODES, child_env
+from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, child_env
 
 COMPARE_KEYS = ("model_id", "head_id", "corpus_sha256", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
@@ -27,7 +27,7 @@ def verify_sha(path, expected):
 def read_cell(directory, mode):
     require(mode in ALLOWED_MODE, "unsupported matrix mode")
     manifest = json.loads((directory / "matrix.json").read_text(encoding="utf-8"))
-    require(manifest["schema"] == 2 and manifest.get("launch_profile") == PROFILE_ID
+    require(manifest["schema"] == MATRIX_SCHEMA and manifest.get("launch_profile") == PROFILE_ID
             and manifest["state"] == "CLIENT_PASS_REVIEW_LOGS",
             "incomplete matrix")
     require(manifest["profile"] is False, "profiled run is not a throughput benchmark")

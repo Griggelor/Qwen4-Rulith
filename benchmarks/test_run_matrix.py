@@ -72,7 +72,7 @@ class MatrixTests(unittest.TestCase):
                                head="head.gguf", port=19081, batch=2048, ubatch=2048)
         env, c = child_env({"q4r_single_adapt": "1"}, "baseline", "fixed2")
         self.assertNotIn("q4r_single_adapt", env)
-        self.assertNotIn("Q4R_SINGLE_ADAPT", c)
+        self.assertEqual(c["Q4R_SINGLE_ADAPT"], "0")
         self.assertEqual(c["STRIX_SPEC_ADAPT"], "0")
         _, c = child_env({}, "baseline", "adaptive")
         self.assertEqual(c["Q4R_SINGLE_ADAPT"], "1")
@@ -88,9 +88,9 @@ class MatrixTests(unittest.TestCase):
 
     def test_copy_ablation_isolated(self):
         env, baseline = child_env({"Q4R_MTP_NO_HISTORY_COPY":"1"}, "baseline", "fixed2")
-        self.assertNotIn("Q4R_MTP_NO_HISTORY_COPY", env)
+        self.assertEqual(env["Q4R_MTP_NO_HISTORY_COPY"], "0")
         _, c = child_env({}, "mtp-no-history-copy", "fixed2")
-        self.assertEqual(set(c) - set(baseline), {"Q4R_MTP_NO_HISTORY_COPY"})
+        self.assertEqual({k for k in c if c[k] != baseline[k]}, {"Q4R_MTP_NO_HISTORY_COPY"})
         self.assertEqual(c["Q4R_MTP_NO_HISTORY_COPY"], "1")
 
     def test_shards_and_content_identity(self):
