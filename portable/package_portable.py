@@ -1,0 +1,273 @@
+"""Assemble a portable hip/ + sibling .kpack/ package from an audited engine artifact.
+
+No engine recompilation. All ROCm/VC dependencies match the audited hashes.
+The separately published LLVM OpenMP replaces the non-distributable VS copy.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import runpy
+import shutil
+import stat
+import subprocess
+import tarfile
+import urllib.request
+import zipfile
+from pathlib import Path, PurePosixPath
+
+OMP = "bin/hip/libomp140.x86_64.dll"
+VC = {"msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"}
+ROCM_DLLS = {"amd_comgr.dll", "amdhip64_7.dll", "hipblas.dll", "libhipblaslt.dll",
+             "libtensilelite-host.dll", "origami.dll", "rocblas.dll", "rocm_kpack.dll", "rocsolver.dll"}
+SDK_ASSET = re.compile(r"bin/hip/(rocblas|hipblaslt)/library/[A-Za-z0-9_./+-]+")
+KPACK = re.compile(r"bin/\.kpack/(blas_lib|solver_lib)_gfx1151\.kpack")
+OS_DLLS = {"kernel32.dll", "kernelbase.dll", "ntdll.dll", "advapi32.dll", "psapi.dll",
+           "user32.dll", "shell32.dll", "ole32.dll", "version.dll", "msvcrt.dll", "ucrtbase.dll"}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def entry(path, origin):
+    with path.open("rb") as f:
+        return {"sha256": hashlib.file_digest(f, "sha256").hexdigest(),
+                "bytes": path.stat().st_size, "origin": origin}
+
+
+def verify(data, expected):
+    if len(data) != expected["bytes"] or sha(data) != expected["sha256"]:
+        raise ValueError("size/hash mismatch")
+
+
+def safe(rel):
+    p = PurePosixPath(rel)
+    if (p.as_posix() != rel or not p.parts or p.is_absolute()
+            or any(x in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.+-]+", x)
+                   or x.endswith(".") or re.match(r"(?i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)", x)
+                   for x in p.parts)):
+        raise ValueError("unsafe package path")
+    return p
+
+
+def layout(rel):
+    p = safe(rel)
+    if rel.startswith(("bin/hip/", "bin/.kpack/")):
+        return PurePosixPath(*p.parts[1:])
+    if rel.startswith("licenses/"):
+        return p
+    raise ValueError("unexpected payload path")
+
+
+def source_for(rel, e, sdk, redist):
+    p = safe(rel)
+    if rel == OMP:
+        raise ValueError("VS OpenMP must never be copied")
+    if len(p.parts) == 3 and p.parts[:2] == ("bin", "hip"):
+        if p.name in ROCM_DLLS and e["origin"] == "ROCm SDK":
+            return sdk / "bin" / p.name
+        if p.name in VC and e["origin"] == "VS redistributable":
+            src = redist(p.name, "Microsoft.VC143.CRT")
+            if src is None or "debug_nonredist" in str(src).lower():
+                raise ValueError("missing ordinary VS redistributable")
+            return Path(src)
+    if SDK_ASSET.fullmatch(rel) and e["origin"] == "ROCm SDK kernel library":
+        return sdk / "bin" / Path(*p.parts[2:])
+    if KPACK.fullmatch(rel) and e["origin"] == "ROCm SDK kernel pack":
+        return sdk / ".kpack" / p.name
+    raise ValueError("unreviewed runtime component: " + rel)
+
+
+def openmp(policy, package):
+    import zstandard
+    cfg = policy["openmp"]
+    verify(package.read_bytes(), cfg)
+    name = "llvm-openmp-22.1.8-h4fa8253_3"
+    with zipfile.ZipFile(package) as z:
+        def extract(archive, member, limit):
+            # Select exact regular member; never extract a third-party tree.
+            raw = zstandard.ZstdDecompressor().decompress(z.read(archive), max_output_size=32*1024**2)
+            with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as t:
+                selected = [m for m in t.getmembers() if m.name == member]
+                if len(selected) != 1 or not selected[0].isfile() or selected[0].size > limit:
+                    raise ValueError("unexpected OpenMP archive member")
+                return t.extractfile(selected[0]).read()
+        dll = extract("pkg-"+name+".tar.zst", "Library/bin/libomp.dll", 2*1024**2)
+        license = extract("info-"+name+".tar.zst", "info/licenses/openmp/LICENSE.TXT", 128*1024)
+    verify(dll, {"sha256":cfg["dll_sha256"],"bytes":cfg["dll_bytes"]})
+    verify(license, {"sha256":cfg["license_sha256"],"bytes":cfg["license_bytes"]})
+    return dll, license
+
+
+def check_pe(hip, external):
+    import pefile
+    files = {p.name.lower():p for p in hip.iterdir() if p.suffix.lower() in (".exe",".dll")}
+    imports, exports = {}, {}
+    for name,p in files.items():
+        pe = pefile.PE(str(p), fast_load=True)
+        try:
+            if pe.FILE_HEADER.Machine != 0x8664:
+                raise ValueError("non-x64 PE: " + name)
+            pe.parse_data_directories(directories=[0,1,13])
+            deps = []
+            for group in ("DIRECTORY_ENTRY_IMPORT","DIRECTORY_ENTRY_DELAY_IMPORT"):
+                for d in getattr(pe,group,[]):
+                    deps.append((d.dll.decode("ascii").lower(),
+                                 [(i.name, i.ordinal) for i in d.imports]))
+            imports[name] = deps
+            symbols = getattr(getattr(pe,"DIRECTORY_ENTRY_EXPORT",None),"symbols",[])
+            exports[name] = ({s.name for s in symbols if s.name},{s.ordinal for s in symbols})
+        finally:
+            pe.close()
+    checked, system = 0,set()
+    for name,deps in imports.items():
+        for dll,syms in deps:
+            if dll not in files:
+                if (dll not in external and dll not in OS_DLLS
+                        and not dll.startswith(("api-ms-win-","ext-ms-win-"))):
+                    raise ValueError("missing local DLL: " + name + " -> " + dll)
+                system.add(dll)
+                continue
+            names, ords = exports[dll]
+            for symbol,ordinal in syms:
+                if (symbol is not None and symbol not in names) or (symbol is None and ordinal not in ords):
+                    raise ValueError("missing imported symbol: " + name + " -> " + dll + " " + str(symbol or ordinal))
+                checked += 1
+    return {"x64_pe_files":len(files),"local_import_symbols_checked":checked,
+            "system_imports":sorted(system),"dynamic_loads":"NOT_FULLY_TESTED"}
+
+
+def assemble(candidate, sdk_root, omp_package, policy, output, report):
+    if output.exists() or report.exists():
+        raise FileExistsError("new output and report required")
+    manifest_bytes = (candidate/"delivery-manifest.json").read_bytes()
+    contract_bytes = (candidate/"runtime-contract.json").read_bytes()
+    if sha(manifest_bytes) != policy["manifest_sha256"] or sha(contract_bytes) != policy["contract_sha256"]:
+        raise ValueError("not the pinned engine artifact")
+    manifest, contract = json.loads(manifest_bytes), json.loads(contract_bytes)
+    deps = contract["local_dependencies"]
+    if len(deps)!=265 or OMP not in deps or set(manifest["files"]) != {p.relative_to(candidate).as_posix()
+            for p in candidate.rglob("*") if p.is_file()}-{"delivery-manifest.json"}:
+        raise ValueError("unexpected artifact inventory")
+    for rel,e in manifest["files"].items():
+        verify((candidate/safe(rel)).read_bytes(),e)
+    evidence = json.loads((candidate/"licenses/Q4R-LICENSE-EVIDENCE.json").read_bytes())
+    # Independently pin actual SDK notice contents via the existing verified artifact.
+    sdk = sdk_root/"toolchain/rocm-venv/Lib/site-packages/_rocm_sdk_devel"
+    for rel,e in evidence["sdk_notice_candidates"].items():
+        if entry(sdk.parent/safe(rel),"sdk")["sha256"] != e["sha256"]:
+            raise ValueError("SDK notice drift: "+rel)
+    redist = runpy.run_path(str(sdk_root/"tools/make_runtime_bundle.py"))["vs_redist"]
+    sources = {}
+    for rel,e in deps.items():
+        if rel == OMP:
+            if "debug_nonredist" not in e["origin"]:
+                raise ValueError("unexpected original OpenMP origin")
+            continue
+        p = source_for(rel,e,sdk,redist)
+        actual = entry(p,e["origin"])
+        if actual != e:
+            raise ValueError("audited dependency drift: "+rel)
+        sources[rel]=p
+    dll,license = openmp(policy,omp_package)
+    output.mkdir(parents=True)
+    records = {}
+    def write(rel,data,origin):
+        p = output/safe(rel)
+        if p.exists():
+            raise ValueError("duplicate output")
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_bytes(data)
+        records[rel]=entry(p,origin)
+    for rel in sorted(manifest["files"]):
+        if rel=="runtime-contract.json":
+            continue
+        dest=layout(rel).as_posix()
+        write(dest,(candidate/rel).read_bytes(),"audited engine artifact")
+    for rel,src in sources.items():
+        dest=layout(rel).as_posix()
+        write(dest,src.read_bytes(),deps[rel]["origin"])
+        if records[dest]["sha256"]!=deps[rel]["sha256"]:
+            raise ValueError("dependency changed during copy")
+    write(layout(OMP).as_posix(),dll,"conda-forge LLVM OpenMP 22.1.8, renamed for import compatibility")
+    write("licenses/LLVM-OpenMP-LICENSE.txt",license,"original conda-forge package notice")
+    for name,r in policy["extra_notices"].items():
+        data=r["text"].encode("utf-8")
+        if hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()!=r["blob"]:
+            raise ValueError("source notice identity mismatch")
+        write("licenses/LICENSE-"+name+".txt",data,"contemporaneous TheRock source reference")
+    write("licenses/portable-policy.json",json.dumps(policy,indent=2).encode(),"source and scope record")
+    write("licenses/original-engine-manifest.json",manifest_bytes,"original engine provenance")
+    write("licenses/original-runtime-contract.json",contract_bytes,"original CI dependency contract; OpenMP superseded")
+    write("licenses/VC-redistribution.txt",b"Standard app-local Microsoft VC143 CRT redistributables: msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll. See https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution . No debug_nonredist files included.\n","Microsoft VC redist scope")
+    write("START_HIER.txt",(
+        "Qwen4-Rulith - portabler Diagnose-Test, Windows x64 / gfx1151\n\n"
+        "ZIP komplett in einen neuen Ordner entpacken. In Unsloth Studio den Ordner hip "
+        "(mit llama-server.exe) als Custom Backend waehlen. .kpack muss als Geschwisterordner "
+        "neben hip erhalten bleiben. Keine Installation, kein SDK, keine Python-Skripte, "
+        "keine Dateien aus dem alten Backend erforderlich. AMD-Grafiktreiber und vorhandenes Modell "
+        "werden vorausgesetzt. Altes Backend unveraendert behalten.\n\n"
+        "Instrumentierte Referenzengine, keine Performanceoptimierung. Windows-Startpruefung im CI, "
+        "kein echter gfx1151-Modelllauf. OpenMP aus frei veroeffentlichtem LLVM-Paket statt VS-Kopie. "
+        "Siehe portable-manifest.json und licenses/.\n").encode(),"operator guide")
+    pe = check_pe(output/"hip",set(contract["external_imports"]))
+    report.parent.mkdir(parents=True,exist_ok=True)
+    report.write_text(json.dumps({"schema":1,"state":"STAGED_NOT_GPU_TESTED",
+        "engine_artifact":policy["artifact_id"],"engine_commit":contract["project_commit"],
+        "package_commit":os.environ.get("GITHUB_SHA"),"files":records,"pe":pe,
+        "openmp_replacement":policy["openmp"],"gpu_test":"NOT_RUN",
+        "limitations":["Normal and delay imports checked; dynamic loads not exhaustive",
+                       "Requires compatible Windows and AMD GPU driver",
+                       "Actual gfx1151 and Unsloth tests outstanding",
+                       "LLVM OpenMP replacement not performance-equivalent until measured"]},indent=2),encoding="utf-8")
+
+
+def finalize(output,report,archive):
+    # Smoke from a different working directory, with no SDK or prior engine PATH.
+    import tempfile
+    data=json.loads(report.read_text(encoding="utf-8"))
+    env={k:v for k,v in os.environ.items() if not k.upper().startswith(("LLAMA_","GGML_","STRIX_","Q4R_","ROCM_","HIP_"))}
+    system=Path(env["SystemRoot"])
+    env["PATH"]=os.pathsep.join([str(system/"System32"),str(system)])
+    with tempfile.TemporaryDirectory() as cwd:
+        r=subprocess.run([str((output/"hip/llama-server.exe").resolve()),"--version"],
+                         cwd=cwd,env=env,capture_output=True,text=True,errors="replace",timeout=60)
+    if r.returncode or "version:" not in r.stdout+r.stderr:
+        raise RuntimeError("portable version smoke failed: "+str(r.returncode))
+    data["version_smoke"]={"state":"PASS","output":(r.stdout+r.stderr).strip()}
+    data["state"]="PORTABLE_DIAGNOSTIC_WINDOWS_SMOKE_PASS"
+    (output/"portable-manifest.json").write_text(json.dumps(data,indent=2),encoding="utf-8")
+    if archive.exists():
+        raise FileExistsError("new ZIP required")
+    with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        for p in sorted(output.rglob("*")):
+            if p.is_file():
+                z.write(p,p.relative_to(output).as_posix())
+    with zipfile.ZipFile(archive) as z:
+        if z.testzip() is not None or set(z.namelist())!=set(data["files"])|{"portable-manifest.json"}:
+            raise ValueError("archive inventory mismatch")
+        for rel,e in data["files"].items():
+            verify(z.read(rel),e)
+    report.write_text(json.dumps(data,indent=2),encoding="utf-8")
+    print("Portable package verified:",entry(archive,"portable diagnostic"))
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--candidate",type=Path,required=True)
+    p.add_argument("--sdk-root",type=Path,required=True)
+    p.add_argument("--omp",type=Path,required=True)
+    p.add_argument("--policy",type=Path,required=True)
+    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--report",type=Path,required=True)
+    p.add_argument("--archive",type=Path,required=True)
+    a=p.parse_args()
+    assemble(a.candidate,a.sdk_root,a.omp,json.loads(a.policy.read_text(encoding="utf-8")),a.output,a.report)
+    finalize(a.output,a.report,a.archive)
+
+
+if __name__=="__main__":
+    main()

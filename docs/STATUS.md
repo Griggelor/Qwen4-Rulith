@@ -16,7 +16,7 @@ Phase P1: measurement infrastructure implemented and compiled; first engine-only
 | Dedicated existing-engine benchmark matrix and comparison | PASS — 48077674135, 25 fixture tests |
 | Native isolated backend assembly | PASS — 48080044145 (9 scenarios including supplemental notice) |
 | Engine-only diagnostic test artifact | PASS — 48080044176, artifact 16178029759 verified |
-| Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
+| Portable HIP ZIP (no installation) | New independent packaging CI pending; LLVM OpenMP replacement and exact SDK runtime closure |
 | Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
 | Rulith launcher-faithful benchmark profile | PASS — 48084475335, 32 client tests |
 | Updated MTP sidecar and cap 3/4 | PASS — 48085963793, 34 client tests; GPU NOT_RUN |
@@ -25,7 +25,7 @@ Phase P1: measurement infrastructure implemented and compiled; first engine-only
 | First Unsloth startup on user hardware | FAIL — Windows loader reports missing hipblas.dll; selected/assembled backend path not yet established |
 | Real GPU correctness, throughput, Flash-Next regression | NOT_RUN |
 
-Current active task: resolve first user startup failure (hipblas.dll missing), verify actual selected backend path, local dependency preflight and isolated assembly before model testing. No user hardware measurements have been collected. No performance optimizations yet; no standalone release.
+Current active task: produce portable hip ZIP with complete runtime, no user assembly, using verified engine artifact and independently licensed OpenMP replacement. No user hardware measurements have been collected. No performance optimizations yet; no standalone release.
 
 See [START_HERE](START_HERE.md) for handover and [PACKAGING](PACKAGING.md) for delivery gates. source-lock.json baseline_status/availability are historical initialization labels, not current CI result; immutable pins unchanged to avoid unrelated rebuilds.
 
@@ -148,3 +148,7 @@ First diagnostic engine-only artifact: [CI run 48080044176](https://github.com/G
 ## First real Unsloth startup failure
 
 2026-12-08: user screenshot shows Windows llama-server.exe system error: hipblas.dll not found. Inspected delivered Hardware-Test 01 ZIP: engine-only payload does not contain hipblas.dll by design; runtime-contract lists bin/hip/hipblas.dll, 809472 bytes, SHA-256 791e4212d6f1bc677722dae0e780ccbd5cbcb7c1f81c037db14f40a1ac5ac19f. No evidence yet whether user assembled runtime or selected raw candidate. Direct cause is missing/unresolvable HIP dependency, not established Qwen4/MTP failure. Required recovery: restore old backend selection, check existing working HIP folder against candidate contract using Test-Runtime.ps1; on 265/265 exact match assemble into NEW directory using New-TestBackend.ps1, run assembled bin/hip/llama-server.exe --version directly, then select assembled backend in Unsloth. If mismatch, obtain report and resolve dependencies explicitly; if direct version succeeds but Unsloth fails, inspect actual selected executable path and runtime placement. Do not copy isolated DLLs from arbitrary sources. Delivery design is not standalone and first user startup FAIL; no GPU measurements.
+
+## User requires portable package — Test02
+
+User confirmed raw engine-only candidate selected directly; hipblas.dll missing. Explicit delivery requirement: download/extract/select hip in Unsloth/load model, no installation or existing-runtime reuse. Retire Test01 as user delivery route. See [PORTABLE](PORTABLE.md). New portable workflow reuses exact already-built artifact, obtains exact audited SDK files on CI only and independently licensed LLVM OpenMP, includes .kpack sibling, validates hashes/PE imports and version smoke before single ZIP upload. No full HIP rebuild. Implementation pending actual CI; no portable binary yet.

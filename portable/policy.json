@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "artifact_id": 16178029759,
+  "artifact_run": 48080044176,
+  "artifact_sha256": "54260b83b6a08785e7656673b334e33962b92bbf478a7b4e129c37f28ee35eb7",
+  "manifest_sha256": "d1d33e44fa59cb2756b30ce45cfdbaa352e229cfff75703f3929ca3d48c5ded8",
+  "contract_sha256": "bf706b566e70164893bbf68a9db017f65040467b3a3beb0b26f5b2cbd0f3c853",
+  "rocm_version": "10.2.0a20260925",
+  "openmp": {
+    "url": "https://conda.anaconda.org/conda-forge/win-64/llvm-openmp-22.1.8-h4fa8253_3.conda",
+    "basename": "win-64/llvm-openmp-22.1.8-h4fa8253_3.conda",
+    "metadata_url": "https://api.anaconda.org/release/conda-forge/llvm-openmp/22.1.8",
+    "sha256": "36951e53e6e6f75d390d04bdd460ecd055ef7c4e2167bfdc12e310efe936378a",
+    "bytes": 348928,
+    "dll_sha256": "a64c9f8ab95efcad73679113425a6c8ae770ca77db89c87f4821db44415a76c4",
+    "dll_bytes": 671232,
+    "license_sha256": "fdad1758a9e1f9d5a81e18879b3406772115edc92c24bfa36b70c654f325e8e4",
+    "license_bytes": 19741,
+    "source": "https://github.com/llvm/llvm-project/tree/llvmorg-22.1.8/openmp",
+    "recipe": "https://github.com/conda-forge/openmp-feedstock/tree/7b529585913eb257eef73d51d201357f2562f9d6",
+    "pin_crosscheck": "https://github.com/Simpler-Systems/simpler-legal/blob/main/tools/fetch-deps.mjs"
+  },
+  "extra_notices": {
+    "rocm-kpack": {
+      "repo": "ROCm/rocm-systems",
+      "commit": "3d6e702e5d09925620f96f867b2862cf4c3db89d",
+      "path": "shared/kpack/LICENSE",
+      "blob": "0c29e7606e44cc4070b8aec95ab202a41b647deb",
+      "text": "MIT License\n\nCopyright Advanced Micro Devices, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "Origami": {
+      "repo": "ROCm/rocm-libraries",
+      "commit": "ecb3f35fe4b108d084722136ad604b22b7c4a898",
+      "path": "shared/origami/LICENSE.md",
+      "blob": "4d43ac8700191c7a688e99ca2a25685963a61bb2",
+      "text": "MIT License\n\nCopyright (C) Advanced Micro Devices, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    },
+    "Tensile": {
+      "repo": "ROCm/rocm-libraries",
+      "commit": "ecb3f35fe4b108d084722136ad604b22b7c4a898",
+      "path": "shared/tensile/LICENSE.md",
+      "blob": "4d43ac8700191c7a688e99ca2a25685963a61bb2",
+      "text": "MIT License\n\nCopyright (C) Advanced Micro Devices, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  },
+  "scope": "Portable diagnostic only; exact previously audited open-source ROCm wheel runtime files, standard VS CRT redist, independently published LLVM OpenMP. No SDK installer or debug_nonredist file. No GPU validation."
+}

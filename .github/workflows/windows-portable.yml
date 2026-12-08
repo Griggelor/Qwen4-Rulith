@@ -1,0 +1,79 @@
+name: Portable gfx1151 diagnostic backend
+on:
+  push:
+    paths:
+      - 'portable/**'
+      - '.github/workflows/windows-portable.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Portable packaging fixture tests
+        run: python -m unittest discover -s portable -p 'test_*.py' -v
+      - name: Fetch and verify exact previously built engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path work | Out-Null
+          $p = Get-Content portable/policy.json -Raw | ConvertFrom-Json
+          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$($p.artifact_id)/zip"
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/engine.zip
+          if ((Get-FileHash work/engine.zip -Algorithm SHA256).Hash -ine $p.artifact_sha256) { throw 'Engine ZIP hash mismatch' }
+          Expand-Archive -LiteralPath work/engine.zip -DestinationPath work/engine
+      - name: Obtain exact ROCm wheel runtime on CI runner only (no engine rebuild)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $l = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'init failed' }
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'checkout failed' }
+          if ((git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) { throw 'source mismatch' }
+          Push-Location work/rulith
+          try {
+            python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+            if ($LASTEXITCODE -ne 0) { throw 'SDK fetch failed' }
+          } finally { Pop-Location }
+      - name: Obtain independently published LLVM OpenMP (not Visual Studio debug copy)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = (Get-Content portable/policy.json -Raw | ConvertFrom-Json).openmp
+          $m = Invoke-RestMethod -Uri $p.metadata_url
+          $d = @($m.distributions | Where-Object { $_.basename -eq $p.basename })
+          if ($d.Count -ne 1 -or $d[0].sha256 -ne $p.sha256) { throw 'Publisher checksum did not match pinned package' }
+          Invoke-WebRequest -Uri $p.url -OutFile work/llvm-openmp.conda
+          if ((Get-FileHash work/llvm-openmp.conda -Algorithm SHA256).Hash -ine $p.sha256) { throw 'OpenMP hash mismatch' }
+          python -m pip install pefile==2024.8.26 zstandard==0.23.0
+          if ($LASTEXITCODE -ne 0) { throw 'Audit tool install failed' }
+      - name: Assemble portable runtime, check PE import symbols, isolated version smoke and ZIP
+        run: python portable/package_portable.py --candidate work/engine --sdk-root work/rulith --omp work/llvm-openmp.conda --policy portable/policy.json --output work/portable --report work/audit/portable-manifest.json --archive work/Qwen4-Rulith_Portable_gfx1151_Test02.zip
+      - name: Upload single extract-and-use ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test02
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test02.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload audit metadata
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portable-audit
+          path: work/audit/*.json
+          if-no-files-found: warn

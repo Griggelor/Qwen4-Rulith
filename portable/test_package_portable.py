@@ -1,0 +1,37 @@
+import tempfile
+import unittest
+from pathlib import Path
+from package_portable import layout, safe, source_for, verify, OMP
+
+
+class PortableTests(unittest.TestCase):
+    def test_layout(self):
+        self.assertEqual(layout("bin/hip/hipblas.dll").as_posix(),"hip/hipblas.dll")
+        self.assertEqual(layout("bin/.kpack/blas_lib_gfx1151.kpack").as_posix(),".kpack/blas_lib_gfx1151.kpack")
+
+    def test_invalid_paths(self):
+        for p in ("../x","bin/hip/../x","C:/x","bin/hip/CON.dll","bin/hip/a//b"):
+            with self.subTest(p=p),self.assertRaises(ValueError):
+                safe(p)
+
+    def test_sources(self):
+        sdk=Path("sdk")
+        self.assertEqual(source_for("bin/hip/hipblas.dll",{"origin":"ROCm SDK"},sdk,None),sdk/"bin/hipblas.dll")
+        self.assertEqual(source_for("bin/.kpack/blas_lib_gfx1151.kpack",{"origin":"ROCm SDK kernel pack"},sdk,None),sdk/".kpack/blas_lib_gfx1151.kpack")
+        for p in (OMP,"bin/hip/unknown.dll","bin/.kpack/blas_lib_gfx1100.kpack"):
+            with self.assertRaises(ValueError):
+                source_for(p,{"origin":"ROCm SDK"},sdk,None)
+
+    def test_debug_nonredist_rejected(self):
+        with self.assertRaises(ValueError):
+            source_for("bin/hip/msvcp140.dll",{"origin":"VS redistributable"},Path("sdk"),
+                       lambda *_:Path("debug_nonredist/msvcp140.dll"))
+
+    def test_hash_check(self):
+        verify(b"",{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"})
+        with self.assertRaises(ValueError):
+            verify(b"x",{"bytes":0,"sha256":"invalid"})
+
+
+if __name__=="__main__":
+    unittest.main()
