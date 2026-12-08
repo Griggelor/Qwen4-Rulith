@@ -9,6 +9,7 @@ harness=r'''
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <random>
 #include <vector>
 #include <algorithm>
@@ -17,7 +18,7 @@ harness=r'''
 enum ggml_type{GGML_TYPE_Q8_0,GGML_TYPE_Q4_0};
 enum ggml_glu_op{GGML_GLU_OP_SWIGLU,GGML_GLU_OP_SWIGLU_CLAMP,GGML_GLU_OP_GEGLU,GGML_GLU_OP_SWIGLU_OAI};
 #define GGML_CUDA_CC_IS_RDNA3_5(cc) ((cc)==1151)
-'''+extract(r"struct q4r_q8_reuse_job \{.*?\n\};")+"\n"+extract(r"static __host__ __device__ q4r_q8_reuse_job q4r_q8_reuse_plan_one\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_shape\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_fusion_ok\(.*?\n\}")+r'''
+'''+extract(r"struct q4r_q8_reuse_job \{.*?\n\};")+"\n"+extract(r"static __host__ __device__ q4r_q8_reuse_job q4r_q8_reuse_plan_one\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_shape\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_fusion_ok\(.*?\n\}")+"\n"+extract(r"static bool q4r_q8_reuse_equal\(.*?\n\}")+r'''
 int main(){
     std::mt19937 rng(44);
     int cases=0;
@@ -69,6 +70,13 @@ int main(){
         ++admission_cases;
     }
     assert(admission_cases==512);
+    uint32_t bits_a[]={0x00000000,0x7fc00001,0x3f800000};
+    uint32_t bits_b[]={0x00000000,0x7fc00001,0x3f800000};
+    float a[3],b[3];std::memcpy(a,bits_a,sizeof(a));std::memcpy(b,bits_b,sizeof(b));
+    assert(q4r_q8_reuse_equal(a,b,3));
+    bits_b[0]=0x80000000;std::memcpy(b,bits_b,sizeof(b));assert(!q4r_q8_reuse_equal(a,b,3));
+    bits_b[0]=0;bits_b[1]=0x7fc00002;std::memcpy(b,bits_b,sizeof(b));assert(!q4r_q8_reuse_equal(a,b,3));
+    bits_b[1]=bits_a[1];bits_b[2]=0x3f800001;std::memcpy(b,bits_b,sizeof(b));assert(!q4r_q8_reuse_equal(a,b,3));
     puts("Q8 expert reuse: 896 exact partitions, 16 fallbacks, 512 fused admission cases PASS (host planner)");
 }
 '''
