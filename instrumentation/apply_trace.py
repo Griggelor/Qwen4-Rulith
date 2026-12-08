@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp", "common/speculative.cpp", "src/llama-cparams.h", "src/llama-context.h", "src/llama-context.cpp", "src/llama-ext.h", "src/llama-graph.h", "src/models/dflash.cpp", "src/llama-hparams.h", "src/llama-model.cpp", "src/llama-memory-hybrid-idx.cpp", "common/speculative.h", "tools/server/CMakeLists.txt", "ggml/src/ggml-cuda/mmq.cuh"))
+ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp", "common/speculative.cpp", "src/llama-cparams.h", "src/llama-context.h", "src/llama-context.cpp", "src/llama-ext.h", "src/llama-graph.h", "src/models/dflash.cpp", "src/llama-hparams.h", "src/llama-model.cpp", "src/llama-memory-hybrid-idx.cpp", "common/speculative.h", "tools/server/CMakeLists.txt", "ggml/src/ggml-cuda/mmq.cuh", "ggml/src/ggml-cuda/mmvq.cu"))
 
 
 def digest(data):
@@ -46,7 +46,7 @@ def main():
     a.report.write_text(json.dumps({"schema": 1, "source": spec["source"],
                                    "before_sha256": digest(data), "after_sha256": digest(patched),
                                    "spec_sha256": digest(raw), "edit_count": len(spec["edits"]),
-                                   "kind": "opt-in server/MTP optimization" if spec["source"] in ("tools/server/server-context.cpp", "common/speculative.cpp", "tools/server/CMakeLists.txt", "ggml/src/ggml-cuda/mmq.cuh") else "graph or host dispatch diagnostics only"}, indent=2), encoding="utf-8")
+                                   "kind": "opt-in server/MTP optimization" if spec["source"] in ("tools/server/server-context.cpp", "common/speculative.cpp", "tools/server/CMakeLists.txt", "ggml/src/ggml-cuda/mmq.cuh", "ggml/src/ggml-cuda/mmvq.cu") else "graph or host dispatch diagnostics only"}, indent=2), encoding="utf-8")
     print("Q4R trace patch applied; report generated")
 
 

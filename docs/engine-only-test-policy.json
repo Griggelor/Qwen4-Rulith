@@ -77,6 +77,10 @@
     "q8-compact-moe-patch.json": {
       "after_sha256": "3fbd78657ccdc66b5fac1b1f2c9bad3c6d469bbd45ab5a13da1dcfbd0fa6ca08",
       "spec_sha256": "5656ea4ad7b8dd793fd63919177f7dfc22163baa75d38aa17b3501617130763a"
+    },
+    "q8-expert-reuse-patch.json": {
+      "after_sha256": "582268b1de453aab7dcd840aced422db45ae243fc60138f06243e73d3b73a302",
+      "spec_sha256": "048e5566af5b2ab43af9293d462c892a72ad01af99f10b749356ca0856d9e0cd"
     }
   },
   "reference_notices": {

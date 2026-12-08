@@ -11,7 +11,8 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "dflash-graph-h-patch.json":"dflash_graph_h.json", "dflash-anchor-patch.json":"dflash_anchor.json",
          "qsa-hparams-patch.json":"qsa_hparams.json", "qsa-model-patch.json":"qsa_model.json", "qsa-memory-patch.json":"qsa_memory.json", "dmtp-ownership-h-patch.json":"dmtp_ownership_h.json",
          "dmtp-server-cmake-patch.json":"dmtp_server_cmake.json",
-         "q8-compact-moe-patch.json":"q8_compact_moe.json"}
+         "q8-compact-moe-patch.json":"q8_compact_moe.json",
+         "q8-expert-reuse-patch.json":"q8_expert_reuse.json"}
 
 
 def check(policy, spec_dir, reports=None):
