@@ -20,6 +20,8 @@ harness=r'''
 static int live_contexts=0,live_drivers=0,calls=0,fault=0;
 using llama_pos=int32_t;
 using llama_tokens=std::vector<int>;
+using llama_token=int32_t;
+enum common_speculative_type {COMMON_SPECULATIVE_TYPE_NONE=0,COMMON_SPECULATIVE_TYPE_DRAFT_MTP=1,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH=2};
 struct common_batch;
 struct llama_context { int kind; bool owned;
     explicit llama_context(int k,bool o=true):kind(k),owned(o){if(owned)++live_contexts;}
