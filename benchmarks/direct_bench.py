@@ -50,7 +50,29 @@ def make_prompt(corpus, suffix, length):
     return corpus[:length - len(suffix)] + suffix
 
 
-def validate_response(result, length, output, elapsed):
+def validate_speculation(timings, mode):
+    """Pinned server emits both fields iff it generated draft tokens."""
+    has_draft = "draft_n" in timings
+    has_accepted = "draft_n_accepted" in timings
+    if has_draft != has_accepted:
+        raise ValueError("incomplete speculative counters")
+    if has_draft:
+        drafted, accepted = timings["draft_n"], timings["draft_n_accepted"]
+        if (type(drafted) is not int or type(accepted) is not int
+                or drafted <= 0 or not 0 <= accepted <= drafted):
+            raise ValueError("invalid speculative counters")
+        if mode == "off":
+            raise ValueError("draft tokens generated in declared MTP-off run")
+        return {"drafted": drafted, "accepted": accepted,
+                "acceptance_fraction": accepted / drafted,
+                "evidence": "DRAFT_COUNTERS_PRESENT"}
+    if mode != "off":
+        raise ValueError("no draft counters in declared MTP-on run; active draft not established")
+    return {"drafted": 0, "accepted": 0, "acceptance_fraction": None,
+            "evidence": "NO_DRAFT_COUNTERS_REPORTED"}
+
+
+def validate_response(result, length, output, elapsed, mtp_mode="off"):
     if result.get("truncated") is not False or result.get("tokens_evaluated") != length:
         raise ValueError("actual prompt length mismatch or context truncation")
     t = result["timings"]
@@ -69,7 +91,8 @@ def validate_response(result, length, output, elapsed):
             "prefill_tps": length * 1000 / t["prompt_ms"],
             "decode_tps": n * 1000 / t["predicted_ms"],
             "request_seconds": elapsed, "timings": t,
-            "output_token_hash": digest(tokens)}
+            "output_token_hash": digest(tokens),
+            "speculation": validate_speculation(t, mtp_mode)}
 
 
 def run(args):
@@ -97,18 +120,26 @@ def run(args):
     for n, repeat in [(min(prompts), -1)] + [(n, i) for n in prompts for i in range(args.repeats)]:
         start = time.monotonic()
         result = post(base, "/completion", dict(settings, prompt=prompts[n]), args.timeout)
-        row = validate_response(result, n, args.output_tokens, time.monotonic() - start)
+        row = validate_response(result, n, args.output_tokens, time.monotonic() - start, args.mtp)
         row.update(repeat=repeat, prompt_token_hash=digest(prompts[n]))
         rows.append(row)
         print(f"context={n} repeat={repeat} decode={row['decode_tps']:.2f} t/s", flush=True)
     summary = {}
     for n in prompts:
-        rates = [r["decode_tps"] for r in rows if r["prompt_tokens"] == n and r["repeat"] >= 0]
-        summary[str(n)] = {"median_decode_tps": statistics.median(rates), "min": min(rates), "max": max(rates)}
-    report = {"schema": 1, "mode": "raw_completion_greedy_cold", "run_label": args.label,
+        measured = [r for r in rows if r["prompt_tokens"] == n and r["repeat"] >= 0]
+        rates = [r["decode_tps"] for r in measured]
+        drafted = sum(r["speculation"]["drafted"] for r in measured)
+        accepted = sum(r["speculation"]["accepted"] for r in measured)
+        summary[str(n)] = {"median_decode_tps": statistics.median(rates), "min": min(rates), "max": max(rates),
+                           "draft_tokens_total": drafted, "draft_accepted_total": accepted,
+                           "weighted_draft_acceptance_fraction": accepted / drafted if drafted else None,
+                           "aggregate_decode_tps": sum(r["output_tokens"] for r in measured) * 1000 /
+                                                   sum(r["timings"]["predicted_ms"] for r in measured)}
+    report = {"schema": 2, "mode": "raw_completion_greedy_cold", "run_label": args.label,
               "context_window_declared": args.context_window,
               "model_identity_declared": args.model_identity, "engine_identity_declared": args.engine_identity,
               "mtp_mode_declared": args.mtp, "sampling_requested": settings,
+              "speculation_note": "Counters establish draft activity, not head identity or fixed cap; verify effective server flags and logs.",
               "rows": rows, "summary": summary}
     # Never overwrite existing evidence.
     with args.out.open("x", encoding="utf-8") as f:

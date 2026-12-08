@@ -13,7 +13,7 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Graph + backend instrumented build | PASS — 48063122347, 4 patch tests and both patches applied |
 | Benchmark and GPU timeline parser | PASS — 48068491489, 12 fixture tests |
 | Instrumented engine packaging + license evidence | CI running — 48071141625 |
-| Native isolated backend assembly | Implemented, fixture CI pending |
+| Native isolated backend assembly | PASS — 48072446141 (8 scenarios) |
 | Binary redistribution / test ZIP | BLOCKED — exact SDK/compiler/static-link terms, dependency and notice review open |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
@@ -89,3 +89,7 @@ Graph-only build [48060194398](https://github.com/Griggelor/Qwen4-Rulith/actions
 ## Native isolated hardware assembly
 
 Both new packaging runs (48071141625 and 48071141549) observed in_progress. No new build result or license approval. Implemented hardware/New-TestBackend.ps1 plus Windows fixture tests in hardware/test-new-backend.ps1, no Python/SDK required for local assembly. Exact schema-1 payload/dependency contract; verify sources before write, verify copies, use new sibling temporary directory and non-overwriting directory move, reject source overlap and reparse points. Only locally authorized dependencies and candidate; no binary uploaded, no install or launch. Added native assembly to short Windows preflight workflow. Tests pending. This is not yet a distributable candidate; the existing eight-notice allowlist must be updated for any additional required notices. No GPU or performance change.
+
+## Hardware assembly validation and first existing-engine baseline
+
+[48072446141](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48072446141) job 147498575036 PASS: original PowerShell preflight plus isolated assembly fixture tests, log explicitly confirms all eight assembly checks. CI packaging runs 48071141625 and 48071141549 still in progress at inspection. No new distribution clearance. Source inspected: pinned tools/server/server-common.cpp lines 138–158 emits timings.draft_n/draft_n_accepted iff draft tokens generated. Benchmark schema 2 checks presence, range and consistency with declared MTP mode; reports per-request and aggregate acceptance, aggregate actual output tokens per decode time. Four new client fixture tests pending. Counters do not prove head identity or fixed cap. Pinned server-context.cpp lines 1686–1765 already implements time/token adaptive draft cap for multiple active conversations, but skips single-slot in spec_adapt_done; do not assume STRIX_SPEC_ADAPT=1 adapts a single-slot workload. Reuse its ideas later only after measurements. External licensing references: AMD ROCm 10.1 component table and LLVM compiler-embedded object-code exception support the direction of engine-only delivery without distributing SDK/VC/OpenMP DLLs; exact artifact provenance and notice terms remain pending. No new binary workflow or GPU patch. Existing engine baseline can begin now without a new ZIP; operator must provide local runtime identity and dedicated server/corpus. No measured throughput.

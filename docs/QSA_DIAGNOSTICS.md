@@ -26,3 +26,7 @@ Pinned [fattn.cu](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d
 ## GPU cost measurements
 
 Use pinned existing STRIX_GPU_TIMELINE rather than new instrumentation, see [profiling protocol](../benchmarks/PROFILING.md). Reported dispatch times include inter-dispatch intervals and subtract estimated marker overhead; fused-chain attribution and graph grouping limit semantic precision. No hardware evidence yet.
+
+## Existing adaptive draft scheduler
+
+Pinned server-context.cpp lines 1686–1765: spec_adapt_t stores running step milliseconds and generated tokens by active slot count and draft cap, explores and uses hysteresis; spec_adapt_done returns when t_ng < 2. Thus existing adaptive multi-conversation policy is not proof of single-slot adaptation. The current Qwen4 acceptance target is one slot. Future P3 should reuse the concept where applicable, explicitly handle single-slot context changes and verify actual net t/s against fixed1/fixed2/off. No scheduler change yet. server-common.cpp lines 138–158 provide actual per-request draft counters, now checked in direct benchmark schema 2.

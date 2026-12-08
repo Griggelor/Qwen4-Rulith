@@ -33,3 +33,7 @@ The combined graph/backend trace build passed (48063122347). Its workflow now pe
 ## Local installation path
 
 See hardware/README.md. Native New-TestBackend.ps1 creates a separate test backend only from an already authorized schema-1 candidate and exact locally available runtime dependencies. Copies are checked before the new directory is moved into place; original installation untouched. No publication or redistribution clearance implied. Fixture CI pending; actual target execution not run.
+
+## Engine-only direction (external reference check)
+
+AMD component licenses: https://rocm.docs.amd.com/en/docs-10.1.0/about/license.html . HIP and several components are permissively licensed; exact device-libs/runtime terms must be matched to the nightly. LLVM policy https://www.llvm.org/docs/DeveloperPolicy.html includes a narrow exception for portions embedded during compilation; it is not blanket permission for third-party DLL copies or non-LLVM code. TheRock packaging description https://github.com/ROCm/TheRock/blob/main/docs/packaging/python_packaging.md distinguishes host/device packages. These support examining engine-only delivery first, excluding standalone Microsoft OpenMP, VC, ROCm DLLs and kernel packs. Actual linked/embedded components and additional notices need exact artifact evidence. No approval or release implied. Native assembly fixtures have passed (48072446141).

@@ -1,5 +1,5 @@
 import unittest
-from direct_bench import endpoint, make_prompt, token_ids, validate_response
+from direct_bench import endpoint, make_prompt, token_ids, validate_response, validate_speculation
 
 
 def fixture():
@@ -33,6 +33,32 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(row["decode_tps"], 100)
         self.assertEqual(row["prefill_tps"], 2000)
         self.assertNotIn("tokens", row)
+
+    def test_speculation_present(self):
+        result = fixture()
+        result["timings"].update(draft_n=3, draft_n_accepted=2)
+        row = validate_response(result, 8, 2, 0.05, "fixed2")
+        self.assertAlmostEqual(row["speculation"]["acceptance_fraction"], 2 / 3)
+        self.assertEqual(row["speculation"]["evidence"], "DRAFT_COUNTERS_PRESENT")
+
+    def test_speculation_off(self):
+        self.assertIsNone(validate_speculation({}, "off")["acceptance_fraction"])
+        with self.assertRaises(ValueError):
+            validate_speculation({"draft_n": 1, "draft_n_accepted": 0}, "off")
+
+    def test_missing_draft_not_active(self):
+        for mode in ("fixed1", "fixed2", "adaptive"):
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                validate_speculation({}, mode)
+
+    def test_invalid_speculation_counters(self):
+        for counters in ({"draft_n": 1}, {"draft_n_accepted": 0},
+                         {"draft_n": 0, "draft_n_accepted": 0},
+                         {"draft_n": 1, "draft_n_accepted": 2},
+                         {"draft_n": True, "draft_n_accepted": 0},
+                         {"draft_n": 2, "draft_n_accepted": -1}):
+            with self.subTest(counters=counters), self.assertRaises(ValueError):
+                validate_speculation(counters, "fixed1")
 
     def test_invalid_result(self):
         for key, value in [("truncated", True), ("tokens_evaluated", 7),
