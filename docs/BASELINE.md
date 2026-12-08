@@ -17,7 +17,7 @@ Build plan in a clean Windows environment:
 3. Install explicitly pinned SDK via --toolchain --rocm-version VERSION.
 4. Run --build. Record actual compiler, flags, binary hashes and logs.
 5. Inspect bin/hip and runtime bundling dependency closure. The upstream build copies only selected runtime files; it is not automatically a self-contained ZIP. Verify ROCm/VC/OpenMP redistributability and required GPU code objects. No GUI distribution.
-6. Verify executable help/version and test directly before Unsloth. Test Flash-Next and Qwen4 GGUF separately on real gfx1151.
+6. Verify executable help/version and test directly before Unsloth. Test Flash-Next regression and Unsloth Qwen4-35B-A3B Q8_0 GGUF separately on real gfx1151. Record model revisions and hashes locally; verify compatible official MTP sidecar before use. Q8_0 refers to model weights, not necessarily every auxiliary tensor or KV cache. EXL3 is outside current scope.
 
 ## Evidence and risk
 

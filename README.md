@@ -10,13 +10,13 @@ Build an independently distributable native Windows x64 HIP engine for AMD Strix
 
 - At least 50 output tokens/s, ideally 60–80, at approximately 200,000 actually occupied context tokens in a 262144-token window.
 - Correct sparse QSA/indexer execution, updated compatible MTP head and adaptive draft scheduling.
-- EXL3 5.05 bpw support without silent requantization, following a reproducible GGUF baseline.
+- Primary model and acceptance target: Unsloth Qwen4-35B-A3B Q8_0 GGUF, without requantization. EXL3 is deferred and not a release requirement.
 - Native Windows ZIP with required redistributable runtime components and no compiler/SDK required on the target machine.
 - Stable multi-hour coding workloads and no functional regression of the existing Flash-Next path.
 
 ## Development status
 
-P0 — source, licensing, build and integration baseline. No binaries, GPU test results or performance claims from this project yet.
+P0 — source, licensing, build and integration baseline. Source replay/verification succeeded in Windows CI; the manually dispatched HIP build is in progress at last inspection (see docs/STATUS.md). No GPU performance claims.
 
 Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.cpp/tree/a789d30647934854d4c35743a88fe3278cea4937), pinned by the [Rulith v0.9.0 patch manifest](https://github.com/rulith-dev/rulith-inference/blob/v0.9.0/bootstrap/UPSTREAM.json). This is a candidate reproducible baseline, not a verified match to an existing installation.
 
