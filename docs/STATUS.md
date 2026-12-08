@@ -7,12 +7,13 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Gate | State / evidence |
 |---|---|
 | Pinned source and native HIP build | PASS — 48024309840, 48040549621 |
-| Baseline staging and engine-only candidate | PASS — 48040549621, 13 fixture tests |
+| Baseline staging and engine-only candidate | PASS — 48071141549, 18 fixture tests |
 | Native PowerShell preflight fixture | PASS — 48060194391 |
 | Graph-only instrumented build | PASS — 48060194398 |
 | Graph + backend instrumented build | PASS — 48063122347, 4 patch tests and both patches applied |
-| Benchmark and GPU timeline parser | PASS — 48068491489, 12 fixture tests |
+| Benchmark and GPU timeline parser + active MTP counters | PASS — 48074980599, 16 fixture tests |
 | Instrumented engine packaging + license evidence | CI running — 48071141625 |
+| Dedicated existing-engine benchmark matrix | Implemented, fixture tests pending |
 | Native isolated backend assembly | PASS — 48072446141 (8 scenarios) |
 | Binary redistribution / test ZIP | BLOCKED — exact SDK/compiler/static-link terms, dependency and notice review open |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
@@ -93,3 +94,9 @@ Both new packaging runs (48071141625 and 48071141549) observed in_progress. No n
 ## Hardware assembly validation and first existing-engine baseline
 
 [48072446141](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48072446141) job 147498575036 PASS: original PowerShell preflight plus isolated assembly fixture tests, log explicitly confirms all eight assembly checks. CI packaging runs 48071141625 and 48071141549 still in progress at inspection. No new distribution clearance. Source inspected: pinned tools/server/server-common.cpp lines 138–158 emits timings.draft_n/draft_n_accepted iff draft tokens generated. Benchmark schema 2 checks presence, range and consistency with declared MTP mode; reports per-request and aggregate acceptance, aggregate actual output tokens per decode time. Four new client fixture tests pending. Counters do not prove head identity or fixed cap. Pinned server-context.cpp lines 1686–1765 already implements time/token adaptive draft cap for multiple active conversations, but skips single-slot in spec_adapt_done; do not assume STRIX_SPEC_ADAPT=1 adapts a single-slot workload. Reuse its ideas later only after measurements. External licensing references: AMD ROCm 10.1 component table and LLVM compiler-embedded object-code exception support the direction of engine-only delivery without distributing SDK/VC/OpenMP DLLs; exact artifact provenance and notice terms remain pending. No new binary workflow or GPU patch. Existing engine baseline can begin now without a new ZIP; operator must provide local runtime identity and dedicated server/corpus. No measured throughput.
+
+## Existing-engine hardware matrix and concrete artifact inspection
+
+Baseline run [48071141549](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141549), job 147493991712, PASS: 18 tests (0.286 s), native build, staging audit-only, local candidate and exact runner dependency match. Downloaded and inspected metadata artifact [16172964237](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141549/artifacts/16172964237), SHA256 e9e60e3e7c5e5d0d28a50ddd8090b268e932354052cf3246a7495e6f46e9b349, expires 2026-12-15. Actual inventory 282 files, nine engine binaries, two gfx1151 kpacks (blas_lib, solver_lib), no normal unresolved imports, SDK wheels 10.2.0a20260925, 21 SDK notice candidates, GGML_OPENMP_ENABLED=ON, nonredistributable standalone libomp140.x86_64.dll from VS 14.44.35112; no binaries in archive. No GPU/ABI/license clearance. [48074980599](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48074980599), 16 client tests PASS (0.006 s). Combined build 48071141625 was still running during inspection; earlier tests/source/patch steps pass.
+
+Added benchmarks/run_matrix.py: content fingerprinting, dedicated local process per MTP mode, exact context/client checks, explicit pinned server flags and environment control, private logs, partial state, no model changes. Four fixture tests pending. Optional isolated environment experiments gather, MTP-QSA, threshold and IndexShare after baseline; none modifies engine sources or defaults. Pinned common/arg.cpp and common/speculative.cpp verify CLI spellings including draft-mtp and none. Historical installed engine may differ. No user hardware execution or speed claim. See benchmarks/README.md. Distribution remains blocked pending actual instrumented evidence.

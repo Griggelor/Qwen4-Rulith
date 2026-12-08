@@ -1,0 +1,243 @@
+"""Run a controlled, local Q8 diagnostic matrix with a dedicated llama-server.
+
+Requires Python 3.11+. No download, installation or modification of existing binaries.
+Only runs the explicitly supplied executable and terminates its own child process.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from direct_bench import NoRedirect
+
+ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
+                "llama.dll", "mtmd.dll", "ggml.dll", "ggml-base.dll",
+                "ggml-cpu.dll", "ggml-hip.dll")
+PHASES = {
+    "baseline": {},
+    "gather": {"LLAMA_QSA_DECODE_GATHER": "1"},
+    "mtp-qsa": {"LLAMA_QSA_DECODE_GATHER": "1", "LLAMA_MTP_QSA": "1",
+                "LLAMA_MTP_QSA_MIN_T": "128"},
+    "mtp-small": {"LLAMA_QSA_DECODE_GATHER": "1", "LLAMA_MTP_QSA": "1",
+                  "LLAMA_MTP_QSA_MIN_T": "1"},
+    "indexshare": {"LLAMA_QSA_DECODE_GATHER": "1", "LLAMA_MTP_QSA": "1",
+                   "LLAMA_MTP_QSA_MIN_T": "128", "LLAMA_MTP_INDEX_SHARE": "1"},
+}
+STRIP_PREFIXES = ("LLAMA_ARG_", "LLAMA_QSA_", "LLAMA_MTP_", "STRIX_", "Q4R_TRACE_")
+STRIP_EXACT = {"GGML_CUDA_DISABLE_GRAPHS", "LLAMA_GRAPH_TRACE", "LLAMA_GRAPH_DIAG"}
+SHA_RE = re.compile(r"[0-9a-f]{64}")
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def gguf_shards(first):
+    """Require the first shard and every declared sibling. No download."""
+    first = first.resolve(strict=True)
+    if not first.is_file() or first.suffix.lower() != ".gguf":
+        raise ValueError("expected local GGUF")
+    m = re.fullmatch(r"(.+)-(\d{5})-of-(\d{5})\.gguf", first.name)
+    if not m:
+        return [first]
+    prefix, index, total = m.groups()
+    if int(index) != 1 or not 1 <= int(total) <= 1000:
+        raise ValueError("select first GGUF shard")
+    paths = [first.with_name(f"{prefix}-{i:05d}-of-{total}.gguf")
+             for i in range(1, int(total) + 1)]
+    if not all(p.is_file() for p in paths):
+        raise ValueError("GGUF shard missing")
+    return paths
+
+
+def identity(paths):
+    # Ordered content-only identity, not local names or paths.
+    entries = [{"bytes": p.stat().st_size, "sha256": sha(p)} for p in paths]
+    digest = hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return digest, entries
+
+
+def child_env(parent, phase, mode, profile=False):
+    env = {k: v for k, v in parent.items()
+           if not k.upper().startswith(STRIP_PREFIXES) and k.upper() not in STRIP_EXACT}
+    controls = dict(PHASES[phase])
+    if mode == "off":
+        controls = {k: v for k, v in controls.items() if not k.startswith("LLAMA_MTP_")}
+    controls["STRIX_SPEC_ADAPT"] = "0"
+    if mode != "off":
+        controls["STRIX_SPEC_DRAFT_BY_SLOTS"] = mode[-1]
+        controls["STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"] = mode[-1]
+    if profile:
+        controls.update(STRIX_GPU_TIMELINE="16", STRIX_GPU_TIMELINE_PRINT="8",
+                        STRIX_GPU_TIMELINE_ROWS="64", STRIX_GPU_TIMELINE_CHAINS="1",
+                        STRIX_GPU_TIMELINE_NAMES="1")
+    env.update(controls)
+    return env, controls
+
+
+def command(args, mode):
+    cmd = [str(args.server), "--model", str(args.model), "--host", "127.0.0.1",
+           "--port", str(args.port), "--ctx-size", "262144", "--parallel", "1",
+           "--n-gpu-layers", "999", "--flash-attn", "on", "--cache-type-k", "q8_0",
+           "--cache-type-v", "q8_0", "--load-mode", "none", "--lazy-mode", "on-direct",
+           "--batch-size", str(args.batch), "--ubatch-size", str(args.ubatch),
+           "--no-context-shift", "--no-webui"]
+    if mode == "off":
+        return cmd + ["--spec-type", "none"]
+    return cmd + ["--spec-type", "draft-mtp", "--spec-draft-model", str(args.head),
+                  "--spec-draft-n-max", mode[-1], "--spec-draft-n-min", "0",
+                  "--spec-draft-ngl", "999", "--spec-draft-type-k", "f16", "--spec-draft-type-v", "f16"]
+
+
+def port_free(port):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        if sys.platform == "win32":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        s.bind(("127.0.0.1", port))
+
+
+def wait_ready(proc, url, timeout):
+    deadline = time.monotonic() + timeout
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError("dedicated server exited before ready; inspect private log")
+        try:
+            with opener.open(url + "/health", timeout=2) as response:
+                if response.status == 200 and json.load(response).get("status") == "ok":
+                    if proc.poll() is None:
+                        return
+        except (OSError, ValueError, urllib.error.URLError):
+            pass
+        time.sleep(1)
+    raise TimeoutError("dedicated server did not become ready; inspect private log")
+
+
+def stop_child(proc):
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=15)
+
+
+def run(args):
+    if not 1024 <= args.port <= 65535 or not 1 <= args.ubatch <= args.batch:
+        raise ValueError("invalid port or batch settings")
+    if min(args.contexts) < 1 or max(args.contexts) + args.output_tokens >= 262144:
+        raise ValueError("context outside fixed window")
+    if len(set(args.contexts)) != len(args.contexts) or len(set(args.modes)) != len(args.modes):
+        raise ValueError("duplicate matrix cells")
+    if args.repeats < 1 or args.output_tokens < 1 or args.startup_timeout <= 0 or args.timeout <= 0:
+        raise ValueError("invalid measurement settings")
+    if args.profile and len(args.contexts) != 1:
+        raise ValueError("use one context per profiling invocation")
+    if any(m != "off" for m in args.modes) and args.head is None:
+        raise ValueError("explicit compatible local MTP sidecar required")
+    args.server = args.server.resolve(strict=True)
+    if args.server.name.lower() != "llama-server.exe":
+        raise ValueError("explicit local llama-server.exe required")
+    args.model = args.model.resolve(strict=True)
+    args.corpus = args.corpus.resolve(strict=True)
+    if args.head:
+        args.head = args.head.resolve(strict=True)
+    args.out = args.out.resolve()
+    if args.out.exists():
+        raise FileExistsError("new evidence directory required")
+    port_free(args.port)
+    # Pin all engine components, model shards, corpus and separately supplied head.
+    engine_id, engines = identity([args.server.parent / name for name in ENGINE_FILES])
+    model_id, models = identity(gguf_shards(args.model))
+    head_id, heads = identity(gguf_shards(args.head)) if args.head else (None, [])
+    corpus_hash = sha(args.corpus)
+    args.out.mkdir(parents=True)
+    manifest = {"schema": 1, "phase": args.phase, "profile": args.profile,
+                "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
+                "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
+                "corpus_sha256": corpus_hash, "contexts": args.contexts, "modes": args.modes,
+                "batch": args.batch, "ubatch": args.ubatch, "repeats": args.repeats,
+                "output_tokens": args.output_tokens, "context_window": 262144,
+                "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
+                "runs": {}, "state": "IN_PROGRESS",
+                "limitations": ["Engine files hashed, effective runtime and GPU settings require log review",
+                                "Inherited QSA/MTP/STRIX/LLAMA_ARG overrides cleared",
+                                "Only pinned CLI contract supported; older engine may reject flags",
+                                "Profiled measurements are diagnostic, not comparable to throughput runs"]}
+    manifest_path = args.out / "matrix.json"
+    def save():
+        temp = manifest_path.with_suffix(".tmp")
+        temp.write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        temp.replace(manifest_path)
+    save()
+    try:
+        for mode in args.modes:
+            port_free(args.port)
+            env, controls = child_env(os.environ, args.phase, mode, args.profile)
+            log = args.out / f"{mode}.private.log"
+            report = args.out / f"{mode}.json"
+            manifest["runs"][mode] = {"controls": controls, "state": "RUNNING"}
+            save()
+            print(f"Starting dedicated server: {args.phase}/{mode}", flush=True)
+            with log.open("xb") as f:
+                proc = subprocess.Popen(command(args, mode), cwd=args.server.parent, env=env,
+                                        stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT)
+                try:
+                    url = f"http://127.0.0.1:{args.port}"
+                    wait_ready(proc, url, args.startup_timeout)
+                    subprocess.run([sys.executable, str(Path(__file__).with_name("direct_bench.py")),
+                                    "--url", url, "--corpus", str(args.corpus), "--out", str(report),
+                                    "--label", args.phase + "-" + mode, "--model-identity", model_id,
+                                    "--engine-identity", engine_id, "--mtp", mode,
+                                    "--contexts", *map(str, args.contexts), "--repeats", str(args.repeats),
+                                    "--output-tokens", str(args.output_tokens), "--timeout", str(args.timeout)],
+                                   check=True)
+                    if proc.poll() is not None:
+                        raise RuntimeError("server exited during benchmark")
+                finally:
+                    stop_child(proc)
+            manifest["runs"][mode].update(state="CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report))
+            save()
+        manifest["state"] = "CLIENT_PASS_REVIEW_LOGS"
+    except BaseException:
+        manifest["state"] = "INCOMPLETE"
+        for run in manifest["runs"].values():
+            if run["state"] == "RUNNING":
+                run["state"] = "FAILED_OR_INTERRUPTED"
+        raise
+    finally:
+        save()
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ("server", "model", "corpus", "out"):
+        p.add_argument("--" + name, required=True, type=Path)
+    p.add_argument("--head", type=Path)
+    p.add_argument("--phase", choices=PHASES, default="baseline")
+    p.add_argument("--modes", nargs="+", choices=("off", "fixed1", "fixed2"), default=["off", "fixed1", "fixed2"])
+    p.add_argument("--contexts", nargs="+", type=int, default=[8192, 200000])
+    p.add_argument("--port", type=int, default=19081)
+    p.add_argument("--batch", type=int, default=2048)
+    p.add_argument("--ubatch", type=int, default=512)
+    p.add_argument("--repeats", type=int, default=3)
+    p.add_argument("--output-tokens", type=int, default=512)
+    p.add_argument("--startup-timeout", type=float, default=1200)
+    p.add_argument("--timeout", type=float, default=1800)
+    p.add_argument("--profile", action="store_true")
+    args = p.parse_args()
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

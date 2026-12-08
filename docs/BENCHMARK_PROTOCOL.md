@@ -11,3 +11,5 @@ Instrument QSA/indexer projection, scoring, top-k, gather, attention, draft, ver
 Correctness: compare selected indices, causal masking, padding, quantized KV, rollback, cache restore, greedy output and sampling verification; test retrieval and actual coding/tool tasks, not just repeated tokens. No silent context reduction or quantization changes. Test prefix reuse with exact unchanged prefix and correct invalidation after edits, direct server before Unsloth. Record CPU/GPU memory and file I/O.
 
 Gates: build + packaging; measured bottleneck; QSA correctness and speed; updated MTP correctness and net speed; actual Unsloth integration and multi-hour stability. Target >=50 t/s at ~200K on Q8_0; 60–80 desired, feasibility not yet measured. Never substitute lower precision weights to pass this gate. Flash-Next regression and rollback must remain supported.
+
+Dedicated local matrix runner and opt-in existing-flag experiments: see [benchmark guide](../benchmarks/README.md). Baseline first, then gather, MTP QSA threshold and IndexShare in separate configurations. No performance inference from flags alone.

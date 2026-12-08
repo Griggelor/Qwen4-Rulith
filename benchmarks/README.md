@@ -15,3 +15,22 @@ Primary model repository: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree
 ## Active MTP evidence (schema 2)
 
 Pinned server-common.cpp server_slot_stats::to_json emits draft_n and draft_n_accepted only when draft tokens were generated. The client now validates these counters: MTP-on without both counters fails, declared off with counters fails, accepted must be within generated. Reports weighted acceptance (total accepted / total drafted, excluding warmup), aggregate net decode t/s and median/spread. Absence of counters in an MTP-off run means no draft counters reported, not proof about an arbitrary older engine's implementation. A draft count alone cannot identify the head, confirm fixed cap, or prove adaptive scheduling. Check startup and effective configuration. For a first existing-engine baseline, use --contexts 8192 200000 --mtp off, then restart a dedicated instance with fixed1 and fixed2 after checking the actual supported flags. Same Q8 shards, corpus, cache and loader settings; 262144 window and one slot. Never use productive Unsloth server.
+
+## Dedicated local Q8 matrix runner
+
+Python 3.11+, no compiler/SDK; existing pinned-compatible server and explicitly verified local Q8 GGUF shards and MTP sidecar. Stop the productive model/server first to avoid sharing UMA/VRAM; this script never stops another process. Run on a free loopback port. Existing binaries and model files remain untouched. The example uses native Windows paths as placeholders, not actual user paths:
+
+    python benchmarks/run_matrix.py --server "C:\backend\llama-server.exe" --model "C:\models\Qwen4-Q8_0-00001-of-00002.gguf" --head "C:\models\compatible-mtp.gguf" --corpus "C:\test\corpus.txt" --out local-evidence/baseline
+
+The pinned CLI contract explicitly sets one slot, 262144 window, all GPU layers, Q8 target KV, F16 draft KV, flash attention, none/on-direct loader, no context shift, no web UI, 2048/512 default batch/ubatch (override explicitly if appropriate), greedy raw-completion requests. MTP cap 1 or 2, min 0, not guaranteed fixed realized length; verifies draft counters. Clears inherited LLAMA_ARG_/STRIX_/QSA/MTP overrides, not a reconstruction of the productive settings; review actual startup logs, GPU assignment and offloading. Older installed revisions may reject the pinned flags. No silent fallback. It hashes all nine engine files, GGUF shards, head and corpus, starts separate server for each mode, waits for health, runs the benchmark, records partial matrix state and terminates only its child process. Raw *.private.log files stay local. The port check cannot prevent another process binding in the short interval before server startup; reserve the port and do not start other instances during the run. No automatic Unsloth changes.
+
+First smoke: --modes off --contexts 8192 --repeats 1 --output-tokens 64 (new output directory). Then baseline 8K/200K off/fixed1/fixed2 with default 512 tokens and 3 measured repeats. Profiling run separately with --profile --contexts 200000 (or 8192). The warmup also appears in the logs. Client success is not a GPU correctness or release PASS. Review engine log, model/head hashes and actual effective flags.
+
+Optional explicit experiments, after baseline and correctness review:
+- --phase gather : only enable LLAMA_QSA_DECODE_GATHER.
+- --phase mtp-qsa --modes fixed1 fixed2 : gather plus MTP QSA (threshold 128).
+- --phase mtp-small --modes fixed1 fixed2 : same as mtp-qsa but threshold 1.
+- --phase indexshare --modes fixed1 fixed2 : same as mtp-qsa plus IndexShare.
+Use distinct output dirs and same configuration/inputs. IndexShare uses approximate draft selection; target verification and greedy equivalence still required. Do not combine experiments until independent evidence. These switches exist in pinned source; no claim that any are faster, effective in older binaries, or correctness-approved. Do not compare profile t/s with unprofiled throughput.
+
+Fixture tests exercise command generation, env isolation, shard identity and profiling controls; no real server execution in CI.
