@@ -19,7 +19,7 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
 | Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
 | Rulith launcher-faithful benchmark profile | PASS — 48084475335, 32 client tests |
-| Updated MTP sidecar and cap 3/4 | Client support implemented; new tests and GPU validation pending |
+| Updated MTP sidecar and cap 3/4 | PASS — 48085963793, 34 client tests; GPU NOT_RUN |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
 
@@ -132,3 +132,5 @@ Run 48082166311 PASS (native preflight regression). Delivery 48080044176 still b
 ## Official December 7 MTP update and controlled head-only A/B
 
 [48084475335](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48084475335), job 147541121716: 32 tests PASS (0.059 s), including full launch profile and rejection of legacy/control drift. Delivery run 48080044176 still compiling at inspection, no artifact. Checked official Qwen commit e45bb9529f2e6c3f4c2c91984926a3e1619f296d and Unsloth GGUF update 9bf175881f7277a5721b020e78d42b0983b07cb1 plus MTP README. Better later-position acceptance motivates explicit fixed3/fixed4 follow-up, not a new default or hardware result. Commit 9d460f76dc27288cc4ad43593614f6b58e5fce9c adds cap choices, controlled head-only comparison, output head identities and two new fixture methods. Keep same target bytes, do not graft model; separate updated sidecar preferred, exact hash/revision and runtime compatibility unverified. External B200 UD-Q4_K_XL 8K figures are not our acceptance evidence. No new HIP build or engine patch. See benchmarks/README.md.
+
+MTP extension regression [48085963793](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48085963793), job 147546403678: 34/34 tests PASS (0.077 s), explicit head-only A/B and longer caps confirmed by fixture logs. Delivery job 147525306073 still compiling at inspection, no artifact. No hardware run.
