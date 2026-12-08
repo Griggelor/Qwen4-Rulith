@@ -18,6 +18,7 @@ from pathlib import Path
 
 from direct_bench import NoRedirect
 from model_preflight import preflight
+from support_report import summarize
 
 ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "llama.dll", "mtmd.dll", "ggml.dll", "ggml-base.dll",
@@ -51,7 +52,14 @@ PHASES = {
     "no-indexshare": {"LLAMA_MTP_INDEX_SHARE": "0"},
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
-STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_TRACE_")
+STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
+MODES = ("off", "fixed1", "fixed2", "fixed3", "fixed4", "adaptive")
+
+
+def draft_limit(mode):
+    if mode not in MODES or mode == "off":
+        raise ValueError("invalid active speculation mode")
+    return "4" if mode == "adaptive" else mode[-1]
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -95,14 +103,21 @@ def child_env(parent, phase, mode, profile=False):
     if mode == "off":
         controls = {k: v for k, v in controls.items()
                     if not k.startswith("LLAMA_MTP_") and k != "STRIX_SPEC_DRAFT_UBATCH"}
+    elif mode == "adaptive":
+        controls.update(STRIX_SPEC_ADAPT="1", Q4R_SINGLE_ADAPT="1",
+                        STRIX_SPEC_DRAFT_CAP="4", STRIX_SPEC_DRAFT_BY_SLOTS="2",
+                        STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED="2")
     else:
-        controls["STRIX_SPEC_DRAFT_CAP"] = mode[-1]
-        controls["STRIX_SPEC_DRAFT_BY_SLOTS"] = mode[-1]
-        controls["STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"] = mode[-1]
+        cap = draft_limit(mode)
+        controls["STRIX_SPEC_DRAFT_CAP"] = cap
+        controls["STRIX_SPEC_DRAFT_BY_SLOTS"] = cap
+        controls["STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"] = cap
     if profile:
         controls.update(STRIX_GPU_TIMELINE="16", STRIX_GPU_TIMELINE_PRINT="8",
                         STRIX_GPU_TIMELINE_ROWS="64", STRIX_GPU_TIMELINE_CHAINS="1",
-                        STRIX_GPU_TIMELINE_NAMES="1")
+                        STRIX_GPU_TIMELINE_NAMES="1", Q4R_TRACE_GRAPH="1",
+                        Q4R_TRACE_BACKEND="1", STRIX_SPEC_TIMING="1",
+                        STRIX_SPEC_ADAPT_DEBUG="1")
     env.update(controls)
     return env, controls
 
@@ -120,7 +135,7 @@ def command(args, mode):
     if mode == "off":
         return cmd + ["--spec-type", "none"]
     return cmd + ["--spec-type", "draft-mtp", "--spec-draft-model", str(args.head),
-                  "--spec-draft-n-max", mode[-1], "--spec-draft-n-min", "0", "--spec-draft-p-min", "0",
+                  "--spec-draft-n-max", draft_limit(mode), "--spec-draft-n-min", "0", "--spec-draft-p-min", "0",
                   "--spec-draft-ngl", "999", "--spec-draft-type-k", "f16", "--spec-draft-type-v", "f16"]
 
 
@@ -237,6 +252,12 @@ def run(args):
                         raise RuntimeError("server exited during benchmark")
                 finally:
                     stop_child(proc)
+            with log.open(encoding="utf-8", errors="replace") as log_input:
+                support = summarize(log_input)
+            with (args.out / f"{mode}.support.json").open("x", encoding="utf-8") as f:
+                json.dump(support, f, indent=2, allow_nan=False)
+            if mode == "adaptive" and not support["adaptive_observed"]:
+                raise RuntimeError("adaptive scheduler not observed; wrong engine or configuration")
             manifest["runs"][mode].update(state="CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report))
             save()
         manifest["state"] = "CLIENT_PASS_REVIEW_LOGS"
@@ -256,7 +277,7 @@ def main():
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--head", type=Path)
     p.add_argument("--phase", choices=PHASES, default="baseline")
-    p.add_argument("--modes", nargs="+", choices=("off", "fixed1", "fixed2", "fixed3", "fixed4"), default=["off", "fixed1", "fixed2"])
+    p.add_argument("--modes", nargs="+", choices=MODES, default=["off", "fixed1", "fixed2"])
     p.add_argument("--contexts", nargs="+", type=int, default=[8192, 200000])
     p.add_argument("--port", type=int, default=19081)
     p.add_argument("--batch", type=int, default=2048)

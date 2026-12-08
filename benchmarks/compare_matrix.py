@@ -6,11 +6,11 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, child_env
+from run_matrix import PHASES, PROFILE_ID, MODES, child_env
 
 COMPARE_KEYS = ("model_id", "head_id", "corpus_sha256", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
-ALLOWED_MODE = ("off", "fixed1", "fixed2", "fixed3", "fixed4")
+ALLOWED_MODE = MODES
 
 
 def require(ok, message):
@@ -36,6 +36,10 @@ def read_cell(directory, mode):
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
+    if mode == "adaptive":
+        support = json.loads((directory / (mode + ".support.json")).read_text(encoding="utf-8"))
+        require(support.get("schema") == 1 and support.get("adaptive_observed") is True,
+                "adaptive scheduler evidence missing")
     path = directory / (mode + ".json")
     verify_sha(path, run["report_sha256"])
     report = json.loads(path.read_text(encoding="utf-8"))

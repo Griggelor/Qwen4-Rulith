@@ -1,0 +1,92 @@
+"""Summarize numeric Q4R markers from private logs; never copy raw lines."""
+import argparse
+import collections
+import json
+import re
+from pathlib import Path
+
+RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
+CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
+GRAPH = re.compile(r"Q4R_GRAPH (trunk|mtp|qsa) layer=(-?\d{1,6}) route=(selected|dense|dense_shortcut|dense_no_index|store_only|store_only_no_index|gather|direct_indices|masked) batch=(\d{1,9})(?: [a-z_]+=-?\d{1,12})*$")
+BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
+# Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
+GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width", "ratio", "min_batch", "k_type", "v_type", "gather_on", "gather_ok", "gather_max", "direct", "sparse_max", "fa", "offload", "v_trans", "head")
+BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
+NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
+MAX_SAMPLES = 128
+
+
+def summarize(lines):
+    counts = collections.Counter()
+    records = collections.deque(maxlen=MAX_SAMPLES)
+    last_shapes = {}
+    resets = 0
+    caps = 0
+    ignored_markers = 0
+    for line in lines:
+        # Logs may have logger prefixes; never return prefixes or any input substrings except parsed enums.
+        if len(line) > 8192:
+            continue
+        marker = line.find("Q4R_")
+        if marker < 0:
+            continue
+        s = line[marker:].strip()
+        m = RESET.fullmatch(s)
+        if m:
+            ctx, band, sampled = map(int, m.groups())
+            resets += 1
+            counts["adaptive.reset"] += 1
+            records.append({"kind": "reset", "ctx": ctx, "band": band, "sampled": sampled})
+            continue
+        m = CAP.fullmatch(s)
+        if m:
+            cap, max_cap, probe = map(int, m.groups()[:3])
+            if cap > max_cap:
+                ignored_markers += 1
+                continue
+            caps += 1
+            counts[f"adaptive.cap{cap}"] += 1
+            records.append({"kind": "cap", "cap": cap, "max": max_cap, "probe": probe,
+                            "tok_ms": list(map(float, m.groups()[3:7])),
+                            "samples": list(map(int, m.groups()[7:11])), "step": int(m[12])})
+            continue
+        m = GRAPH.fullmatch(s)
+        if m:
+            area, layer, route, batch = m.groups()
+            key = f"graph.{area}.{route}"
+            counts[key] += 1
+            fields = {k:int(v) for k,v in NUMBER.findall(s) if k in GRAPH_FIELDS}
+            last_shapes[key] = {"layer":int(layer), "batch":int(batch), **fields}
+            continue
+        m = BACKEND.fullmatch(s)
+        if m:
+            route, device, sample = m.groups()
+            key = f"backend.fattn.{route}"
+            counts[key] += 1
+            fields = {k:int(v) for k,v in NUMBER.findall(s) if k in BACKEND_FIELDS}
+            last_shapes[key] = {"device":int(device), "sample":int(sample), **fields}
+            continue
+        ignored_markers += 1
+    return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
+            "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
+            "recent_adaptive":list(records), "ignored_markers":ignored_markers,
+            "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
+                           "Graph/host dispatch markers are not GPU launch counts or timing.",
+                           "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
+                           "Adaptive markers indicate activation, not performance or correctness."]}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--log", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    a = p.parse_args()
+    with a.log.open(encoding="utf-8", errors="replace") as f:
+        report = summarize(f)
+    with a.out.open("x", encoding="utf-8") as f:
+        json.dump(report, f, indent=2, allow_nan=False)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    main()

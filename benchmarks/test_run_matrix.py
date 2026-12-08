@@ -67,6 +67,25 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual(controls["STRIX_SPEC_DRAFT_BY_SLOTS"], mode[-1])
             self.assertEqual(argv[argv.index("--spec-draft-n-max") + 1], mode[-1])
 
+    def test_adaptive_isolated_and_explicit(self):
+        args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
+                               head="head.gguf", port=19081, batch=2048, ubatch=2048)
+        env, c = child_env({"q4r_single_adapt": "1"}, "baseline", "fixed2")
+        self.assertNotIn("q4r_single_adapt", env)
+        self.assertNotIn("Q4R_SINGLE_ADAPT", c)
+        self.assertEqual(c["STRIX_SPEC_ADAPT"], "0")
+        _, c = child_env({}, "baseline", "adaptive")
+        self.assertEqual(c["Q4R_SINGLE_ADAPT"], "1")
+        self.assertEqual(c["STRIX_SPEC_ADAPT"], "1")
+        self.assertEqual(c["STRIX_SPEC_DRAFT_CAP"], "4")
+        self.assertEqual(c["STRIX_SPEC_DRAFT_BY_SLOTS"], "2")
+        self.assertNotIn("Q4R_TRACE_GRAPH", c)
+        argv = command(args, "adaptive")
+        self.assertEqual(argv[argv.index("--spec-draft-n-max") + 1], "4")
+        _, profile = child_env({}, "baseline", "adaptive", True)
+        self.assertEqual(profile["Q4R_TRACE_GRAPH"], "1")
+        self.assertEqual(profile["Q4R_TRACE_BACKEND"], "1")
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"
