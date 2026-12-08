@@ -1,0 +1,78 @@
+name: P0 Windows HIP packaging audit
+on:
+  push:
+    paths:
+      - '.github/workflows/windows-packaging.yml'
+      - 'scripts/**'
+      - 'source-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Packaging unit tests
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Fetch immutable upstream recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'recipe fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'recipe checkout failed' }
+          $actual = git -C work/rulith rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $lock.distribution.commit) { throw 'recipe revision mismatch' }
+          $blob = git -C work/rulith hash-object $lock.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $lock.distribution.manifest_git_blob) { throw 'manifest hash mismatch' }
+          $manifest = Get-Content (Join-Path work/rulith $lock.distribution.manifest_path) -Raw | ConvertFrom-Json
+          if ($manifest.fork_revision -ne $lock.engine.commit -or $manifest.revision -ne $lock.engine.upstream_commit -or @($manifest.produces.PSObject.Properties).Count -ne $lock.engine.patch_output_count) {
+            throw 'engine lock mismatch'
+          }
+      - name: Reproduce and verify source
+        working-directory: work/rulith
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python bootstrap/bootstrap.py --fetch --patch
+          if ($LASTEXITCODE -ne 0) { throw 'source replay failed' }
+          python bootstrap/bootstrap.py --verify
+          if ($LASTEXITCODE -ne 0) { throw 'source hash verification failed' }
+      - name: Attempt pinned SDK installation and build
+        working-directory: work/rulith
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version *> sdk-build.log
+          $rc = $LASTEXITCODE
+          Get-Content sdk-build.log -Tail 30
+          if ($rc -ne 0) { throw 'SDK installation failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned SDK unavailable or installation failed; no automatic fallback' }
+          python bootstrap/bootstrap.py --build *> compile.log
+          $rc = $LASTEXITCODE
+          Get-Content compile.log -Tail 40
+          if ($rc -ne 0) { throw 'HIP build failed' }
+          if (-not (Test-Path bin/hip/llama-server.exe)) { throw 'Server missing' }
+          Get-ChildItem bin/hip -File -Recurse | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize
+          Write-Host 'Build only. Runtime closure, redistribution, GPU tests and Unsloth compatibility remain unverified.'
+      - name: Stage backend only and write audit inventory
+        run: python scripts/stage_runtime.py --root work/rulith --stage work/staged-runtime --report work/audit --lock source-lock.json
+      - name: Upload metadata only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-audit-metadata
+          path: work/audit/*.json
+          if-no-files-found: warn
+          retention-days: 7
