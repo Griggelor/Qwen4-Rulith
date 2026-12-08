@@ -16,7 +16,7 @@ Build an independently distributable native Windows x64 HIP engine for AMD Strix
 
 ## Development status
 
-P1 — graph and HIP backend instrumentation implemented and compiled; baseline packaging and fixture tests pass. Instrumented packaging audit is being validated. Binary redistribution, real GPU measurements, Unsloth integration and performance acceptance remain open. No performance claims.
+P1 — graph and HIP backend instrumentation implemented and compiled; baseline packaging and fixture tests pass. Instrumented packaging audit passed; gated engine-only diagnostic artifact build is being validated. Full runtime redistribution, real GPU measurements, Unsloth integration and performance acceptance remain open. No performance claims.
 
 Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.cpp/tree/a789d30647934854d4c35743a88fe3278cea4937), pinned by the [Rulith v0.9.0 patch manifest](https://github.com/rulith-dev/rulith-inference/blob/v0.9.0/bootstrap/UPSTREAM.json). This is a candidate reproducible baseline, not a verified match to an existing installation.
 
