@@ -7,8 +7,9 @@ import statistics
 from pathlib import Path
 
 from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env
+from direct_bench import sampling_settings
 
-COMPARE_KEYS = ("model_id", "head_id", "dflash_head_id", "corpus_sha256", "contexts", "batch", "ubatch",
+COMPARE_KEYS = ("model_id", "head_id", "dflash_head_id", "corpus_sha256", "suffix_sha256", "sampling_profile", "seed", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
 ALLOWED_MODE = MODES
 
@@ -55,8 +56,12 @@ def read_cell(directory, mode):
     path = directory / (mode + ".json")
     verify_sha(path, run["report_sha256"])
     report = json.loads(path.read_text(encoding="utf-8"))
-    require(report["schema"] == 2 and report["mode"] == "raw_completion_greedy_cold",
-            "unsupported benchmark report")
+    profile, seed = manifest["sampling_profile"], manifest["seed"]
+    require(report["schema"] == 3 and report["mode"] == "raw_completion_" + profile + "_cold"
+            and report["sampling_profile"] == profile and report["seed"] == seed
+            and report["suffix_sha256"] == manifest["suffix_sha256"]
+            and report["sampling_requested"] == sampling_settings(profile, manifest["output_tokens"], seed),
+            "unsupported or uncontrolled benchmark report")
     require(report["model_identity_declared"] == manifest["model_id"]
             and report["engine_identity_declared"] == manifest["engine_id"]
             and report["context_window_declared"] == manifest["context_window"]
@@ -124,18 +129,32 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
                     "drafted": total, "accepted": accepted,
                     "draft_acceptance_fraction": accepted / total if total else None}
         aa, ab = aggregate(samples_a), aggregate(samples_b)
-        hashes = {r["output_token_hash"] for r in samples_a + samples_b}
+        hashes_a = {r["output_token_hash"] for r in samples_a}
+        hashes_b = {r["output_token_hash"] for r in samples_b}
+        match = len(hashes_a | hashes_b) == 1
+        greedy = ma["sampling_profile"] == "greedy"
+        if greedy:
+            state = "COMPARE_REVIEW_REQUIRED" if match else "OUTPUT_DIVERGENCE_REVIEW_REQUIRED"
+        elif len(hashes_a) != 1 or len(hashes_b) != 1:
+            state = "SAMPLED_REPLAY_DIVERGENCE_REVIEW_REQUIRED"
+        else:
+            state = "SAMPLED_COMPARISON_REVIEW_REQUIRED"
         out.append({"context": n, "repeats": ma["repeats"], "a": aa, "b": ab,
                     "speedup_decode": ab["median_decode_tps"] / aa["median_decode_tps"],
-                    "greedy_output_hash_match_all": len(hashes) == 1,
-                    "state": "COMPARE_REVIEW_REQUIRED" if len(hashes) == 1 else "OUTPUT_DIVERGENCE_REVIEW_REQUIRED"})
+                    "greedy_output_hash_match_all": match if greedy else None,
+                    "same_seed_repeat_match_a": len(hashes_a) == 1,
+                    "same_seed_repeat_match_b": len(hashes_b) == 1,
+                    "cross_cell_hash_match_all": match,
+                    "state": state})
     return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY",
             "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
             "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
             "head_change_intentional": allow_head_change,
+            "sampling_profile":ma["sampling_profile"], "seed":ma["seed"],
             "changed_controls": changes, "contexts": out,
             "limitations": ["Effective settings and runtime identity require private startup log review",
-                            "Output hash equivalence is a limited greedy smoke check, not general correctness",
+                            "Greedy hash equality is a limited smoke check; sampled cross-mode hashes may legitimately differ",
+                            "Same-seed sampled repeatability is diagnostic and does not establish sampling distribution equivalence",
                             "Serial runs are subject to thermal/load drift",
                             "No promotion or release gate inferred from speedup"]}
 

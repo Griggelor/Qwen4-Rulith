@@ -1,5 +1,7 @@
+import tempfile
 import unittest
-from direct_bench import endpoint, make_prompt, token_ids, validate_response, validate_speculation
+from pathlib import Path
+from direct_bench import endpoint, make_prompt, token_ids, validate_response, validate_speculation, sampling_settings, suffix_identity
 
 
 def fixture():
@@ -10,6 +12,20 @@ def fixture():
 
 
 class ContractTests(unittest.TestCase):
+    def test_sampling_profiles_and_suffix(self):
+        g, s = sampling_settings("greedy",512,42), sampling_settings("sampled",512,42)
+        self.assertEqual({k for k in g if g[k] != s[k]}, {"temperature","top_k","top_p"})
+        for seed in (-1,2**32-1,True):
+            with self.assertRaises(ValueError):
+                sampling_settings("sampled",512,seed)
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t)/"task.txt"
+            p.write_text("write code",encoding="utf-8")
+            self.assertNotEqual(suffix_identity(p),suffix_identity())
+            p.write_text("",encoding="utf-8")
+            with self.assertRaises(ValueError):
+                suffix_identity(p)
+
     def test_exact_context(self):
         self.assertEqual(make_prompt(list(range(10)), [30, 31], 8), [0, 1, 2, 3, 4, 5, 30, 31])
 
@@ -33,6 +49,9 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(row["decode_tps"], 100)
         self.assertEqual(row["prefill_tps"], 2000)
         self.assertNotIn("tokens", row)
+        result = fixture()
+        result["timings"]["private"] = "secret path"
+        self.assertNotIn("private", validate_response(result,8,2,0.05)["timings"])
 
     def test_speculation_present(self):
         result = fixture()

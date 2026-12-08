@@ -6,6 +6,7 @@ from pathlib import Path
 
 from compare_matrix import compare
 from run_matrix import PROFILE_ID, MATRIX_SCHEMA, child_env
+from direct_bench import sampling_settings
 
 
 class CompareTests(unittest.TestCase):
@@ -18,23 +19,25 @@ class CompareTests(unittest.TestCase):
         self.b.mkdir()
 
     def fixture(self, path, *, ms=20, output="same", prompt="prompt", profile=False,
-                engine="engine", corpus="corpus", mode="off", head="head"):
-        report = {"schema": 2, "mode": "raw_completion_greedy_cold",
+                engine="engine", corpus="corpus", mode="off", head="head", sampling="greedy", seed=42, suffix="suffix", divergent=False):
+        report = {"schema": 3, "mode": "raw_completion_" + sampling + "_cold",
+                  "sampling_profile":sampling, "seed":seed, "suffix_sha256":suffix,
                   "model_identity_declared": "model", "engine_identity_declared": engine,
                   "context_window_declared": 262144, "mtp_mode_declared": mode,
-                  "sampling_requested": {"temperature": 0}, "rows": []}
+                  "sampling_requested": sampling_settings(sampling,2,seed), "rows": []}
         for i in range(3):
             report["rows"].append({"prompt_tokens": 8192, "repeat": i, "output_tokens": 2,
                                    "timings": {"cache_n": 0, "prompt_n": 8192, "predicted_n": 2,
                                                "predicted_ms": ms, "prompt_ms": 100},
                                    "request_seconds": 1, "prompt_token_hash": prompt,
-                                   "output_token_hash": output,
+                                   "output_token_hash": output + str(i) if divergent else output,
                                    "speculation": {"drafted": 0 if mode == "off" else 3, "accepted": 0 if mode == "off" else 1}})
         payload = json.dumps(report).encode()
         (path / f"{mode}.json").write_bytes(payload)
         manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
                     "profile": profile, "engine_id": engine, "model_id": "model", "head_id": head, "dflash_head_id": None,
-                    "corpus_sha256": corpus, "contexts": [8192], "batch": 2048, "ubatch": 512,
+                    "corpus_sha256": corpus, "suffix_sha256":suffix, "sampling_profile":sampling, "seed":seed,
+                    "contexts": [8192], "batch": 2048, "ubatch": 512,
                     "repeats": 3, "output_tokens": 2, "context_window": 262144,
                     "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
                     "runs": {mode: {"state": "CLIENT_PASS_REVIEW_LOGS", "controls": child_env({}, "baseline", mode)[1],
@@ -118,6 +121,23 @@ class CompareTests(unittest.TestCase):
         (self.a/"dflash7.support.json").write_text("{}")
         with self.assertRaises(ValueError):
             compare(self.a,self.b,"dflash7","fixed4")
+
+    def test_sampled_comparison_and_replay(self):
+        self.fixture(self.a,sampling="sampled",output="a")
+        self.fixture(self.b,sampling="sampled",output="b")
+        r = compare(self.a,self.b,"off","off")["contexts"][0]
+        self.assertIsNone(r["greedy_output_hash_match_all"])
+        self.assertTrue(r["same_seed_repeat_match_a"])
+        self.assertFalse(r["cross_cell_hash_match_all"])
+        self.assertEqual(r["state"],"SAMPLED_COMPARISON_REVIEW_REQUIRED")
+        self.fixture(self.b,sampling="sampled",divergent=True)
+        self.assertEqual(compare(self.a,self.b,"off","off")["contexts"][0]["state"],
+                         "SAMPLED_REPLAY_DIVERGENCE_REVIEW_REQUIRED")
+        for kwargs in ({"sampling":"greedy"},{"sampling":"sampled","seed":123},
+                       {"sampling":"sampled","suffix":"different"}):
+            self.fixture(self.b,**kwargs)
+            with self.assertRaises(ValueError):
+                compare(self.a,self.b,"off","off")
 
     def test_modified_report(self):
         self.fixture(self.a)

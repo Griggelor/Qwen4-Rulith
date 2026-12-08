@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from direct_bench import NoRedirect
+from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
 from support_report import summarize
 
@@ -25,8 +25,8 @@ ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "ggml-cpu.dll", "ggml-hip.dll")
 # Values from pinned Rulith manager.py lines 38–78, 890–897, 1728–1789.
 # Configuration facts, not a dependency on the desktop manager.
-PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v4"
-MATRIX_SCHEMA = 4
+PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v5"
+MATRIX_SCHEMA = 5
 RULITH_HIP_GATES = {
     "LLAMA_MMB": "1", "LLAMA_MMB_MIN_T": "512", "LLAMA_MMB_BF16W": "1",
     "LLAMA_MMB_GLU": "1", "LLAMA_MMB_TALL": "2", "LLAMA_MMB_CACHE": "4",
@@ -195,6 +195,8 @@ def run(args):
         raise ValueError("duplicate matrix cells")
     if args.repeats < 1 or args.output_tokens < 1 or args.startup_timeout <= 0 or args.timeout <= 0:
         raise ValueError("invalid measurement settings")
+    sampling_settings(args.sampling_profile,args.output_tokens,args.seed)
+    task_sha = suffix_identity(args.suffix_file)
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
     if args.phase == "dflash-no-anchor":
@@ -211,6 +213,8 @@ def run(args):
         raise ValueError("explicit local llama-server.exe required")
     args.model = args.model.resolve(strict=True)
     args.corpus = args.corpus.resolve(strict=True)
+    if args.suffix_file:
+        args.suffix_file = args.suffix_file.resolve(strict=True)
     if args.head:
         args.head = args.head.resolve(strict=True)
     if args.dflash_head:
@@ -235,7 +239,8 @@ def run(args):
                 "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
                 "dflash_head_id": dflash_id, "dflash_head_files": dflash_files,
-                "corpus_sha256": corpus_hash, "contexts": args.contexts, "modes": args.modes,
+                "corpus_sha256": corpus_hash, "suffix_sha256":task_sha, "sampling_profile":args.sampling_profile,
+                "seed":args.seed, "contexts": args.contexts, "modes": args.modes,
                 "batch": args.batch, "ubatch": args.ubatch, "repeats": args.repeats,
                 "output_tokens": args.output_tokens, "context_window": 262144,
                 "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
@@ -270,12 +275,16 @@ def run(args):
                                     "--label", args.phase + "-" + mode, "--model-identity", model_id,
                                     "--engine-identity", engine_id, "--mtp", mode,
                                     "--contexts", *map(str, args.contexts), "--repeats", str(args.repeats),
-                                    "--output-tokens", str(args.output_tokens), "--timeout", str(args.timeout)],
+                                    "--output-tokens", str(args.output_tokens), "--timeout", str(args.timeout),
+                                    "--sampling-profile", args.sampling_profile, "--seed", str(args.seed)] +
+                                    (["--suffix-file", str(args.suffix_file)] if args.suffix_file else []),
                                    check=True)
                     if proc.poll() is not None:
                         raise RuntimeError("server exited during benchmark")
                 finally:
                     stop_child(proc)
+            if sha(args.corpus) != corpus_hash or suffix_identity(args.suffix_file) != task_sha:
+                raise RuntimeError("benchmark input changed during matrix")
             with log.open(encoding="utf-8", errors="replace") as log_input:
                 support = summarize(log_input)
             support_path = args.out / f"{mode}.support.json"
@@ -308,6 +317,9 @@ def main():
     for name in ("server", "model", "corpus", "out"):
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--head", type=Path)
+    p.add_argument("--suffix-file", type=Path)
+    p.add_argument("--sampling-profile", choices=SAMPLING_PROFILES, default="greedy")
+    p.add_argument("--seed", type=int, default=42)
     p.add_argument("--dflash-head", type=Path)
     p.add_argument("--phase", choices=PHASES, default="baseline")
     p.add_argument("--modes", nargs="+", choices=MODES, default=["off", "fixed1", "fixed2"])

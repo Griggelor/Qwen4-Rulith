@@ -10,6 +10,33 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+DEFAULT_SUFFIX = "\n\nContinue the preceding material with a detailed technical explanation.\n"
+SAMPLING_PROFILES = ("greedy", "sampled")
+
+
+def suffix_text(path=None):
+    text = DEFAULT_SUFFIX if path is None else path.read_text(encoding="utf-8")
+    if not text.strip() or len(text.encode("utf-8")) > 1024*1024:
+        raise ValueError("empty or oversized benchmark suffix")
+    return text
+
+
+def suffix_identity(path=None):
+    return hashlib.sha256(suffix_text(path).encode("utf-8")).hexdigest()
+
+
+def sampling_settings(profile, output_tokens, seed):
+    if profile not in SAMPLING_PROFILES or type(seed) is not int or not 0 <= seed < 2**32-1:
+        raise ValueError("invalid explicit sampling profile or seed")
+    if type(output_tokens) is not int or output_tokens <= 0:
+        raise ValueError("positive output budget required")
+    return {"temperature": 0.0 if profile == "greedy" else 0.7, "seed": seed,
+            "top_k": 1 if profile == "greedy" else 40, "top_p": 1.0 if profile == "greedy" else 0.95,
+            "min_p": 0.0, "repeat_penalty": 1.0, "presence_penalty": 0.0,
+            "frequency_penalty": 0.0, "ignore_eos": True, "cache_prompt": False,
+            "stream": False, "return_tokens": True, "id_slot": 0, "n_predict": output_tokens}
+
+
 def digest(value):
     return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest()
 
@@ -90,7 +117,7 @@ def validate_response(result, length, output, elapsed, mtp_mode="off"):
     return {"prompt_tokens": length, "output_tokens": n,
             "prefill_tps": length * 1000 / t["prompt_ms"],
             "decode_tps": n * 1000 / t["predicted_ms"],
-            "request_seconds": elapsed, "timings": t,
+            "request_seconds": elapsed, "timings": {k:t[k] for k in ("cache_n","prompt_n","predicted_n","prompt_ms","predicted_ms","draft_n","draft_n_accepted") if k in t},
             "output_token_hash": digest(tokens),
             "speculation": validate_speculation(t, mtp_mode)}
 
@@ -100,8 +127,10 @@ def run(args):
     corpus = token_ids(post(base, "/tokenize", {
         "content": args.corpus.read_text(encoding="utf-8"),
         "add_special": True, "parse_special": False}, args.timeout))
+    task_text = suffix_text(args.suffix_file)
+    suffix_hash = hashlib.sha256(task_text.encode("utf-8")).hexdigest()
     suffix = token_ids(post(base, "/tokenize", {
-        "content": "\n\nContinue the preceding material with a detailed technical explanation.\n",
+        "content": task_text,
         "add_special": False, "parse_special": False}, args.timeout))
     if args.repeats < 1 or args.output_tokens < 1 or args.timeout <= 0:
         raise ValueError("positive repeats, output budget and timeout required")
@@ -110,11 +139,7 @@ def run(args):
     prompts = {n: make_prompt(corpus, suffix, n) for n in args.contexts}
     if any(n + args.output_tokens >= args.context_window for n in prompts):
         raise ValueError("requested context and output do not fit")
-    settings = {"temperature": 0.0, "seed": 42, "top_k": 1, "top_p": 1.0,
-                "min_p": 0.0, "repeat_penalty": 1.0, "presence_penalty": 0.0,
-                "frequency_penalty": 0.0, "ignore_eos": True, "cache_prompt": False,
-                "stream": False, "return_tokens": True, "id_slot": 0,
-                "n_predict": args.output_tokens}
+    settings = sampling_settings(args.sampling_profile, args.output_tokens, args.seed)
     rows = []
     # Warmup at smallest context; excluded from statistics.
     for n, repeat in [(min(prompts), -1)] + [(n, i) for n in prompts for i in range(args.repeats)]:
@@ -135,7 +160,8 @@ def run(args):
                            "weighted_draft_acceptance_fraction": accepted / drafted if drafted else None,
                            "aggregate_decode_tps": sum(r["output_tokens"] for r in measured) * 1000 /
                                                    sum(r["timings"]["predicted_ms"] for r in measured)}
-    report = {"schema": 2, "mode": "raw_completion_greedy_cold", "run_label": args.label,
+    report = {"schema": 3, "mode": "raw_completion_" + args.sampling_profile + "_cold", "run_label": args.label,
+              "sampling_profile":args.sampling_profile, "seed":args.seed, "suffix_sha256":suffix_hash,
               "context_window_declared": args.context_window,
               "model_identity_declared": args.model_identity, "engine_identity_declared": args.engine_identity,
               "mtp_mode_declared": args.mtp, "sampling_requested": settings,
@@ -151,6 +177,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--url", default="http://127.0.0.1:8080")
     p.add_argument("--corpus", required=True, type=Path)
+    p.add_argument("--suffix-file", type=Path)
+    p.add_argument("--sampling-profile", choices=SAMPLING_PROFILES, default="greedy")
+    p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--label", required=True)
     p.add_argument("--model-identity", required=True, help="Local model hash manifest identifier")
