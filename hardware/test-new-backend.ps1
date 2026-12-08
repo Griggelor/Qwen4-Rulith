@@ -66,7 +66,17 @@ try {
     $null = Invoke-Assembly $bad 1 'ASSEMBLY_FAILED'
     if (Test-Path -LiteralPath $bad) { throw 'Invalid input produced destination' }
     if (@(Get-ChildItem -LiteralPath $tmp -Directory -Force -Filter '.q4r-stage-*').Count -ne 0) { throw 'Temporary directory left over' }
-    Write-Host 'PASS: isolated assembly, exact allowlist, original preservation, existing destination, nested path, dependency mismatch, traversal, payload mismatch'
+    $data.payload['bin/hip/llama-server.exe'] = New-Fixture (Join-Path $candidate 'bin/hip/llama-server.exe') 'restored candidate'
+    $data.supplemental_notices = @{}
+    $name = 'licenses/Q4R-LICENSE-EVIDENCE.json'
+    $data.supplemental_notices[$name] = New-Fixture (Join-Path $candidate $name) 'license evidence'
+    Save-Contract $data
+    $extraDest = Join-Path $tmp 'with-notices'
+    $r = Invoke-Assembly $extraDest 0 'ASSEMBLED_LOCAL_UNTESTED'
+    if ($r.supplemental_notices -ne 1 -or @(Get-ChildItem -LiteralPath $extraDest -Recurse -File).Count -ne 21) {
+        throw 'Supplemental notice not preserved'
+    }
+    Write-Host 'PASS: isolated assembly, exact allowlist, original preservation, existing destination, nested path, dependency mismatch, traversal, payload mismatch, supplemental notice'
 } finally {
     if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
 }

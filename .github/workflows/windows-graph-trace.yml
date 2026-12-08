@@ -5,6 +5,7 @@ on:
       - '.github/workflows/windows-graph-trace.yml'
       - 'instrumentation/**'
       - 'scripts/**'
+      - 'docs/engine-only-test-policy.json'
       - 'source-lock.json'
   workflow_dispatch:
 permissions:
@@ -85,6 +86,20 @@ jobs:
         run: python scripts/engine_candidate.py verify --runtime work/staged-runtime --contract work/runtime-audit/runtime-contract.json
       - name: Collect source and SDK license evidence locally
         run: python scripts/collect_license_evidence.py --root work/rulith --inventory work/runtime-audit/runtime-inventory.json --out work/runtime-audit/license-evidence.json
+      - name: Check executable startup without a model
+        working-directory: work/staged-runtime/bin/hip
+        run: |
+          & ./llama-server.exe --version
+          if ($LASTEXITCODE -ne 0) { throw 'Executable version smoke failed' }
+      - name: Gate and export engine-only diagnostic candidate
+        run: python scripts/export_engine_test.py --candidate work/engine-candidate --audit work/runtime-audit --trace work/trace-audit --build work/rulith/src/llama.cpp/build --policy docs/engine-only-test-policy.json --output work/engine-test-delivery
+      - name: Upload engine-only diagnostic test artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen4-rulith-engine-only-test
+          path: work/engine-test-delivery/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload trace metadata only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

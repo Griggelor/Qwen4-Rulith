@@ -12,14 +12,15 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Graph-only instrumented build | PASS — 48060194398 |
 | Graph + backend instrumented build | PASS — 48063122347, 4 patch tests and both patches applied |
 | Benchmark and GPU timeline parser + active MTP counters | PASS — 48074980599, 16 fixture tests |
-| Instrumented engine packaging + license evidence | CI running — 48071141625 |
-| Dedicated existing-engine benchmark matrix and comparison | First matrix CI 48077319510 failed one path assertion; fix and comparison tests pending |
+| Instrumented engine packaging + license evidence | PASS — 48071141625 |
+| Dedicated existing-engine benchmark matrix and comparison | PASS — 48077674135, 25 fixture tests |
 | Native isolated backend assembly | PASS — 48072446141 (8 scenarios) |
-| Binary redistribution / test ZIP | BLOCKED — exact SDK/compiler/static-link terms, dependency and notice review open |
+| Engine-only diagnostic test artifact | Gated export integrated; build/upload and supplemental notice fixtures pending |
+| Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
 
-Current active task: complete instrumented engine runtime contract and review license evidence, then provide engine-only hardware test candidate if justified. Use existing runtime read-only preflight and existing installed engine profiling if available. No user hardware measurements have been collected. No performance optimizations yet; no release or uploaded binaries.
+Current active task: verify new gated engine-only test artifact build and smoke; deliver for real hardware runtime preflight, local assembly and first Q8 benchmark. Use existing runtime read-only preflight and existing installed engine profiling if available. No user hardware measurements have been collected. No performance optimizations yet; no release or uploaded binaries.
 
 See [START_HERE](START_HERE.md) for handover and [PACKAGING](PACKAGING.md) for delivery gates. source-lock.json baseline_status/availability are historical initialization labels, not current CI result; immutable pins unchanged to avoid unrelated rebuilds.
 
@@ -104,3 +105,9 @@ Added benchmarks/run_matrix.py: content fingerprinting, dedicated local process 
 ## Matrix comparison and Windows path regression
 
 Run 48077319510: 19/20 fixtures passed; test_shards_and_content_identity compared Windows 8.3 TEMP path RUNNER~1 to canonical runneradmin path. Fixed test to compare resolved paths; no shard discovery behavior changed. Added compare_matrix.py plus five fixture tests: report digest, complete measured grid, same model/head/corpus/settings and exact prompt hashes, unprofiled, explicit engine identity change, greedy divergence review. Recomputes rates from token counts and timing fields; no promotion. New CI pending. No new GPU measurements or binary delivery.
+
+## Reviewed instrumented audit and limited engine-only delivery gate
+
+[48077674135](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48077674135) job 147516876035: 25 benchmark fixtures PASS (0.038 s). [48071141625](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141625) job 147493992760: 4 patch tests and 18 packaging tests PASS; source replay, both patches, HIP build, staging audit-only, candidate, dependency self-check, license collector and upload all PASS. Downloaded [artifact 16175159200](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48071141625/artifacts/16175159200), ZIP SHA-256 277da8b14ef740c20deedfcf72ce1299374ee75aa192751f1854977bd90d0c08 confirmed, expires Dec 15. 282 inventory files, 265 dependencies, no missing normal imports. All 265 dependency entries equal baseline audit (including origin, size, hash), all 21 SDK notice candidates decoded as text. Graph patch after SHA de1e99c1360dee92b084be8ca65bd327dd95f25391c4c2c1272aea7644abdb65 and backend f1ca07ba4e4a38e003ceb2b3cc5b57e342475b70f9a8de47929a1bd16378b26d. Actual instrumented contract SHA e74a2148567a3d307fff171862f89330214e902adb3fd8d7c3eefadeb1e2a260. No binary retained in these audits.
+
+Decision: narrowly scoped engine-only diagnostic test artifact, not release or full runtime distribution. Review of pinned MIT/Apache sources, additional actual upstream license texts, SDK notice candidates and contemporaneous TheRock 2026-09-25 source-license references for LLVM/AMD device libs/HIP CLR supports this limited direction; exact nightly source mapping not established. All standalone SDK/VC/OpenMP DLLs and kernel packs excluded. Policy binds source/patch, dependency, notice and SDK fingerprints to audited run; source notice reference texts checked by git blob SHA, TLS linkage excluded, linker library basename evidence recorded, version smoke with local runner runtime before upload. Source references included, supplemental license evidence preserved in candidate and local assembly. No silent policy bypass; if a gate fails, no binary artifact. No stable release tag, full runtime still blocked, GPU/ABI/Unsloth acceptance not run. Export fixture tests and additional native assembly scenario pending. New CI started by commit; no new artifact asserted yet.

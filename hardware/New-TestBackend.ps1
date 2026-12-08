@@ -100,6 +100,20 @@ try {
         Assert-Match $path $prop.Value
         $plan += [pscustomobject]@{name=$name;source=$path;entry=$prop.Value}
     }
+    # Optional fixed supplemental notice in a gated diagnostic delivery.
+    $supp = @()
+    if ($data.PSObject.Properties.Name -contains 'supplemental_notices') {
+        $supp = @($data.supplemental_notices.PSObject.Properties)
+        if ($supp.Count -ne 1) { throw 'Incomplete supplemental notices' }
+        foreach ($prop in $supp) {
+            $name = $prop.Name
+            if ($name -cne 'licenses/Q4R-LICENSE-EVIDENCE.json' -or $seen.ContainsKey($name)) { throw 'Unexpected supplemental notice' }
+            $seen[$name] = $true
+            $path = Join-Relative $source.FullName $name
+            Assert-Match $path $prop.Value
+            $plan += [pscustomobject]@{name=$name;source=$path;entry=$prop.Value}
+        }
+    }
     foreach ($prop in $deps) {
         $name = $prop.Name
         if ($seen.ContainsKey($name)) { throw 'Overlapping dependency' }
@@ -131,7 +145,7 @@ try {
     $stage = $null
     [ordered]@{
         schema=1;state='ASSEMBLED_LOCAL_UNTESTED';project_commit=$data.project_commit
-        contract_sha256=$contractHash;payload_files=$payload.Count;dependency_files=$deps.Count
+        contract_sha256=$contractHash;payload_files=$payload.Count;dependency_files=$deps.Count;supplemental_notices=$supp.Count
         gpu_test='NOT_RUN';redistribution='NOT_AUTHORIZED_BY_ASSEMBLY'
         note='New directory created; original unchanged. No ABI, GPU or Unsloth test performed.'
     } | ConvertTo-Json
