@@ -2,7 +2,7 @@
 
 ## Current snapshot (supersedes historical entries below)
 
-Phase P1: measurement infrastructure implemented and compiled; GPU evidence missing. P0 baseline build and local staging pass; distribution remains blocked. Q8_0 target unchanged.
+Phase P1: measurement infrastructure implemented and compiled; first engine-only diagnostic delivery verified. P0 full runtime distribution remains blocked; GPU evidence missing. Q8_0 target unchanged.
 
 | Gate | State / evidence |
 |---|---|
@@ -15,16 +15,16 @@ Phase P1: measurement infrastructure implemented and compiled; GPU evidence miss
 | Instrumented engine packaging + license evidence | PASS — 48071141625 |
 | Dedicated existing-engine benchmark matrix and comparison | PASS — 48077674135, 25 fixture tests |
 | Native isolated backend assembly | PASS — 48080044145 (9 scenarios including supplemental notice) |
-| Engine-only diagnostic test artifact | Build/upload CI 48080044176 running; supplemental notice fixtures 48080044145 PASS |
+| Engine-only diagnostic test artifact | PASS — 48080044176, artifact 16178029759 verified |
 | Full runtime redistribution / standalone ZIP | BLOCKED — standalone Microsoft OpenMP and exact SDK/runtime terms |
 | Cache reuse/invalidation smoke client | PASS — 48083252420, 30 total client tests |
 | Rulith launcher-faithful benchmark profile | PASS — 48084475335, 32 client tests |
 | Updated MTP sidecar and cap 3/4 | PASS — 48085963793, 34 client tests; GPU NOT_RUN |
-| GGUF model/head header preflight | Implemented; fixture tests pending |
+| GGUF model/head header preflight | PASS — 48087379588, 38 total client tests |
 | Installed runtime identity and match | NOT_RUN — user hardware required |
 | Real GPU correctness, throughput, Unsloth, Flash-Next regression | NOT_RUN |
 
-Current active task: verify new gated engine-only test artifact build and smoke; deliver for real hardware runtime preflight, local assembly and first Q8 benchmark. Use existing runtime read-only preflight and existing installed engine profiling if available. No user hardware measurements have been collected. No performance optimizations yet; no release or uploaded binaries.
+Current active task: operator hardware preflight, isolated assembly and first Q8 benchmark using verified engine-only diagnostic artifact 16178029759. No user hardware measurements have been collected. No performance optimizations yet; no standalone release.
 
 See [START_HERE](START_HERE.md) for handover and [PACKAGING](PACKAGING.md) for delivery gates. source-lock.json baseline_status/availability are historical initialization labels, not current CI result; immutable pins unchanged to avoid unrelated rebuilds.
 
@@ -139,3 +139,7 @@ MTP extension regression [48085963793](https://github.com/Griggelor/Qwen4-Rulith
 ## GGUF header gate and additional completed audits
 
 Runs 48079832696 (job 147524548665) and 48079832548 (job 147524548132) PASS: 23 packaging tests each, instrumented run also 4 patch tests, build/stage/candidate and exact CI dependency check, metadata only. Gated delivery 48080044176 still building at inspection. Rechecked actual bootstrap BUILD path = TREE/build, matches export workflow. Pinned upstream manager.py lines 788–865, 1243–1246 identifies Qwen4 by qwen4exp shape (40 trunk layers, 2048 embedding, 16/2 heads), sidecar needs appended prediction layers; pinned llama.h defines MOSTLY_Q8_0 = 7. Added bounded metadata-only model/head preflight and four fixture tests, integrated before large file hashing. Reject known incompatible architecture/shape/quantization declaration, identical model/head file, missing head layers and malformed metadata. Header evidence only, not actual tensor/weight verification or proof of official revision. Reconfirmed Unsloth official update discussion https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/discussions/66; MTP directory lists Q8_0 sidecar, but direct file metadata and exact revision/SHA unavailable at recheck. Do not equate name with compatibility. No HIP rebuild or GPU run. Next gate actual delivery and operator runtime preflight.
+
+## First diagnostic binary delivery verified
+
+First diagnostic engine-only artifact: [CI run 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [binary artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759), build commit 292279f312561db699b83606be1577571ea43e53. ZIP 39,505,989 bytes, SHA-256 54260b83b6a08785e7656673b334e33962b92bbf478a7b4e129c37f28ee35eb7; expires 2026-12-15 14:56 UTC. Metadata artifact 16180586096. Downloaded actual binary ZIP: SHA matches GitHub, CRC clean, all 19 manifest entries verified by SHA-256/size, exact 20 files including manifest, nine engine binaries, no runtime dependency payload; 265 dependencies (261236467 bytes) identical to reviewed audit. Runtime contract SHA bf706b566e70164893bbf68a9db017f65040467b3a3beb0b26f5b2cbd0f3c853. Job 147525306073 PASS: 4 patch tests, 23 packaging tests, version smoke with CI runtime (0.7.0-dev build 11825 upstream commit 19ab5a5e6), export gate and upload. Real GPU and ABI still NOT_RUN. [Client CI 48087379588](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48087379588), job 147551438641, 38 tests PASS (0.082s), four new GGUF fixtures. Prepared chat delivery Qwen4-Rulith_Hardware-Test_01_2026-12-08.zip (42,123,605 bytes, SHA-256 880bc20e5732ba58c72f1fc6cfb527be98b37e627e52102d59f151d6d63941f2), original ZIP contents preserved byte-for-byte under candidate/, native scripts verified Git blobs 5c18c6b741e9c51e2402fa10b561ead8099e2af8 and 9aab73136416e8db8a4275122fd5f0fdcf5e13a0, German guide and checksums. No additional runtime files. Wrapper checked for CRC, all hashes and original byte equality; not executed on Windows. Do not treat package as stand-alone or optimized release. Operator next: preflight actual local dependencies, assemble only on exact match, version smoke, dedicated Q8 tests then Unsloth. No further engine change or build warranted without hardware evidence.

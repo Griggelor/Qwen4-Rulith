@@ -25,3 +25,5 @@ Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.
 ## Independence and licensing
 
 This is an independent project, not an official Rulith or Unsloth product. Upstream code and third-party components retain their respective licenses and notices. No model weights or private production logs are distributed. Runtime redistribution and dependency licensing must be verified before binary releases.
+
+First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). See [hardware preflight](hardware/README.md). Local matching runtime and GPU tests still required.
