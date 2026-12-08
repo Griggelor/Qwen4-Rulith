@@ -49,6 +49,9 @@ RULITH_QSA_GATES = {
 PHASES = {
     "baseline": {},
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
+    "gdn-no-lazy": {"STRIX_GDN_LAZY": "0"},
+    "gdn-acc16": {"STRIX_GDN_ACC": "16"},
+    "gdn-acc24": {"STRIX_GDN_ACC": "24"},
     "no-mtp-qsa": {"LLAMA_MTP_QSA": "0", "LLAMA_MTP_INDEX_SHARE": "0"},
     "no-indexshare": {"LLAMA_MTP_INDEX_SHARE": "0"},
     "mtp-no-history-copy": {"Q4R_MTP_NO_HISTORY_COPY": "1"},
@@ -187,7 +190,7 @@ def run(args):
         raise ValueError("invalid measurement settings")
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
-    if args.phase not in ("baseline", "no-gather") and "off" in args.modes:
+    if args.phase not in ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24") and "off" in args.modes:
         raise ValueError("MTP-specific experiment requires MTP-on modes only")
     if any(m != "off" for m in args.modes) and args.head is None:
         raise ValueError("explicit compatible local MTP sidecar required")

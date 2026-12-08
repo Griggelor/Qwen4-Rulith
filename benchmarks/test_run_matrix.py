@@ -93,6 +93,19 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual({k for k in c if c[k] != baseline[k]}, {"Q4R_MTP_NO_HISTORY_COPY"})
         self.assertEqual(c["Q4R_MTP_NO_HISTORY_COPY"], "1")
 
+    def test_gdn_ablation_isolated(self):
+        for mode in ("off", "fixed4", "fixed7"):
+            env, baseline = child_env({"STRIX_GDN_ACC":"999","STRIX_GDN_LAZY":"0"}, "baseline", mode)
+            self.assertNotIn("STRIX_GDN_ACC", env)
+            self.assertNotIn("STRIX_GDN_LAZY", env)
+            for phase, key, value in (("gdn-no-lazy", "STRIX_GDN_LAZY", "0"),
+                                      ("gdn-acc16", "STRIX_GDN_ACC", "16"),
+                                      ("gdn-acc24", "STRIX_GDN_ACC", "24")):
+                _, c = child_env({}, phase, mode)
+                self.assertEqual(set(c) - set(baseline), {key})
+                self.assertEqual(c[key], value)
+                self.assertEqual({k:c[k] for k in baseline}, baseline)
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"
