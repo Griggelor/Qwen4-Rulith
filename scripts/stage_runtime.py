@@ -8,11 +8,11 @@ import runpy
 import shutil
 import subprocess
 from pathlib import Path
+from runtime_sources import OPENMP, resolve_openmp, staging_state
 
 OWN = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll", "llama.dll",
        "mtmd.dll", "ggml.dll", "ggml-base.dll", "ggml-cpu.dll", "ggml-hip.dll")
 VC = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
-OPENMP = "libomp140.x86_64.dll"
 GFX = "gfx1151"
 
 
@@ -79,9 +79,10 @@ def stage(root, out, report, lock):
         take(runtime / n, "bin/hip/" + n, "engine")
     sdk_dlls = {p.name.lower(): p for p in rocm.glob("*.dll")}
     vc = {n: vs_redist(n, "Microsoft.VC143.CRT") for n in VC}
-    vc[OPENMP] = vs_redist(OPENMP, "Microsoft.VC143.OpenMP.LLVM")
+    openmp, openmp_origin, audit_only = resolve_openmp(vs_redist)
+    vc[OPENMP] = openmp
     for n, p in vc.items():
-        take(p, "bin/hip/" + n, "VS redistributable")
+        take(p, "bin/hip/" + n, openmp_origin if n == OPENMP else "VS redistributable")
     search = {**sdk_dlls, **own, **{n: p for n, p in vc.items() if p}}
     found, unknown = discover_closure(OWN + tuple(vc), search, imports)
     for n, p in sorted(found.items()):
@@ -147,8 +148,10 @@ def stage(root, out, report, lock):
     flags = [l for l in cache.read_text(encoding="utf-8").splitlines()
              if l.startswith(("GGML_", "LLAMA_", "AMDGPU_TARGETS:", "GPU_TARGETS:", "CMAKE_BUILD_TYPE:"))
              and not l.startswith(("GGML_SOURCE_DIR:", "LLAMA_SOURCE_DIR:"))] if cache.is_file() else []
-    inventory = {"schema": 1, "state": "STAGED_NOT_RELEASED" if not problems else "INCOMPLETE",
-                 "redistribution": "PENDING", "gpu_test": "NOT_RUN",
+    inventory = {"schema": 1, "state": staging_state(problems, audit_only),
+                 "redistribution": "BLOCKED_NONREDIST_OPENMP" if audit_only else "PENDING",
+                 "nonredistributable_files": ["bin/hip/" + OPENMP] if audit_only else [],
+                 "gpu_test": "NOT_RUN",
                  "source_lock": lock, "project_commit": os.environ.get("GITHUB_SHA"),
                  "files": entries, "external_imports": external, "kpack_stems": sorted(stems),
                  "sdk_license_candidates": sdk_notices, "sdk_packages": packages,
@@ -163,6 +166,9 @@ def stage(root, out, report, lock):
     # Test the package shape locally only. No binary upload in this workflow.
     if problems:
         raise RuntimeError("; ".join(problems))
+    if audit_only:
+        print("local staging audit complete; debug_nonredist OpenMP present; ZIP creation blocked")
+        return
     archive = Path(shutil.make_archive(str(out), "zip", root_dir=out))
     (report / "archive-info.json").write_text(json.dumps(
         manifest_entry(archive, "local staging only"), indent=2), encoding="utf-8")
