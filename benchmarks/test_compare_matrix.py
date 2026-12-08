@@ -18,7 +18,7 @@ class CompareTests(unittest.TestCase):
         self.b.mkdir()
 
     def fixture(self, path, *, ms=20, output="same", prompt="prompt", profile=False,
-                engine="engine", corpus="corpus", mode="off"):
+                engine="engine", corpus="corpus", mode="off", head="head"):
         report = {"schema": 2, "mode": "raw_completion_greedy_cold",
                   "model_identity_declared": "model", "engine_identity_declared": engine,
                   "context_window_declared": 262144, "mtp_mode_declared": mode,
@@ -29,11 +29,11 @@ class CompareTests(unittest.TestCase):
                                                "predicted_ms": ms, "prompt_ms": 100},
                                    "request_seconds": 1, "prompt_token_hash": prompt,
                                    "output_token_hash": output,
-                                   "speculation": {"drafted": 0, "accepted": 0}})
+                                   "speculation": {"drafted": 0 if mode == "off" else 3, "accepted": 0 if mode == "off" else 1}})
         payload = json.dumps(report).encode()
         (path / f"{mode}.json").write_bytes(payload)
         manifest = {"schema": 2, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
-                    "profile": profile, "engine_id": engine, "model_id": "model", "head_id": "head",
+                    "profile": profile, "engine_id": engine, "model_id": "model", "head_id": head,
                     "corpus_sha256": corpus, "contexts": [8192], "batch": 2048, "ubatch": 512,
                     "repeats": 3, "output_tokens": 2, "context_window": 262144,
                     "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
@@ -80,6 +80,23 @@ class CompareTests(unittest.TestCase):
         path.write_text(json.dumps(m), encoding="utf-8")
         with self.assertRaises(ValueError):
             compare(self.a,self.b,"off","off")
+
+    def test_explicit_head_ab(self):
+        self.fixture(self.a, mode="fixed3", head="old")
+        self.fixture(self.b, mode="fixed3", head="new")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"fixed3","fixed3")
+        result = compare(self.a,self.b,"fixed3","fixed3",allow_head_change=True)
+        self.assertTrue(result["head_change_intentional"])
+        self.assertEqual(result["a"]["head_id"], "old")
+        self.assertEqual(result["b"]["head_id"], "new")
+        self.fixture(self.b, mode="fixed3", head="new", engine="other")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"fixed3","fixed3",allow_head_change=True)
+        self.fixture(self.a, mode="off", head="old")
+        self.fixture(self.b, mode="off", head="new")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off",allow_head_change=True)
 
     def test_modified_report(self):
         self.fixture(self.a)

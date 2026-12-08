@@ -10,7 +10,7 @@ from run_matrix import PHASES, PROFILE_ID, child_env
 
 COMPARE_KEYS = ("model_id", "head_id", "corpus_sha256", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
-ALLOWED_MODE = ("off", "fixed1", "fixed2")
+ALLOWED_MODE = ("off", "fixed1", "fixed2", "fixed3", "fixed4")
 
 
 def require(ok, message):
@@ -70,10 +70,17 @@ def read_cell(directory, mode):
     return manifest, run, report, rows
 
 
-def compare(a, b, mode_a, mode_b, allow_engine_change=False):
+def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=False):
     ma, ra, ba, rows_a = read_cell(a, mode_a)
     mb, rb, bb, rows_b = read_cell(b, mode_b)
+    if allow_head_change:
+        require(not allow_engine_change and ma["engine_id"] == mb["engine_id"]
+                and ma["phase"] == mb["phase"] and mode_a == mode_b and mode_a != "off"
+                and ma["head_id"] and mb["head_id"] and ma["head_id"] != mb["head_id"]
+                and ra["controls"] == rb["controls"], "head A/B requires only an explicit head change")
     for k in COMPARE_KEYS:
+        if k == "head_id" and allow_head_change:
+            continue
         require(ma[k] == mb[k], "uncontrolled difference: " + k)
     require(ba["sampling_requested"] == bb["sampling_requested"], "sampling mismatch")
     if not allow_engine_change:
@@ -107,8 +114,9 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False):
                     "greedy_output_hash_match_all": len(hashes) == 1,
                     "state": "COMPARE_REVIEW_REQUIRED" if len(hashes) == 1 else "OUTPUT_DIVERGENCE_REVIEW_REQUIRED"})
     return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY",
-            "a": {"engine_id": ma["engine_id"], "phase": ma["phase"], "mode": mode_a},
-            "b": {"engine_id": mb["engine_id"], "phase": mb["phase"], "mode": mode_b},
+            "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "phase": ma["phase"], "mode": mode_a},
+            "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "phase": mb["phase"], "mode": mode_b},
+            "head_change_intentional": allow_head_change,
             "changed_controls": changes, "contexts": out,
             "limitations": ["Effective settings and runtime identity require private startup log review",
                             "Output hash equivalence is a limited greedy smoke check, not general correctness",
@@ -123,9 +131,10 @@ def main():
     p.add_argument("--mode-a", required=True, choices=ALLOWED_MODE)
     p.add_argument("--mode-b", required=True, choices=ALLOWED_MODE)
     p.add_argument("--allow-engine-change", action="store_true")
+    p.add_argument("--allow-head-change", action="store_true", help="Isolate an intentional MTP sidecar A/B; same engine, phase and draft cap required")
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args()
-    result = compare(a.a, a.b, a.mode_a, a.mode_b, a.allow_engine_change)
+    result = compare(a.a, a.b, a.mode_a, a.mode_b, a.allow_engine_change, a.allow_head_change)
     with a.out.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2, allow_nan=False)
         f.write("\n")

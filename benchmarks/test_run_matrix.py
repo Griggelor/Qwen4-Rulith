@@ -57,6 +57,16 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(on[on.index("--spec-draft-p-min") + 1], "0")
         self.assertEqual(off[off.index("--fit") + 1], "off")
 
+    def test_longer_draft_caps(self):
+        args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
+                               head="head.gguf", port=19081, batch=2048, ubatch=2048)
+        for mode in ("fixed3", "fixed4"):
+            _, controls = child_env({}, "baseline", mode)
+            argv = command(args, mode)
+            self.assertEqual(controls["STRIX_SPEC_DRAFT_CAP"], mode[-1])
+            self.assertEqual(controls["STRIX_SPEC_DRAFT_BY_SLOTS"], mode[-1])
+            self.assertEqual(argv[argv.index("--spec-draft-n-max") + 1], mode[-1])
+
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "Q8-00001-of-00002.gguf"

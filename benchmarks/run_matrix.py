@@ -169,7 +169,7 @@ def run(args):
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
     if args.phase not in ("baseline", "no-gather") and "off" in args.modes:
-        raise ValueError("MTP-specific experiment requires fixed1/fixed2 only")
+        raise ValueError("MTP-specific experiment requires MTP-on modes only")
     if any(m != "off" for m in args.modes) and args.head is None:
         raise ValueError("explicit compatible local MTP sidecar required")
     args.server = args.server.resolve(strict=True)
@@ -252,7 +252,7 @@ def main():
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--head", type=Path)
     p.add_argument("--phase", choices=PHASES, default="baseline")
-    p.add_argument("--modes", nargs="+", choices=("off", "fixed1", "fixed2"), default=["off", "fixed1", "fixed2"])
+    p.add_argument("--modes", nargs="+", choices=("off", "fixed1", "fixed2", "fixed3", "fixed4"), default=["off", "fixed1", "fixed2"])
     p.add_argument("--contexts", nargs="+", type=int, default=[8192, 200000])
     p.add_argument("--port", type=int, default=19081)
     p.add_argument("--batch", type=int, default=2048)
