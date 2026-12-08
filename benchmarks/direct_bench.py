@@ -7,6 +7,7 @@ import statistics
 import time
 import urllib.request
 from pathlib import Path
+from benchmark_modes import MODES, validate_sampling_mode
 from urllib.parse import urlsplit
 
 
@@ -123,6 +124,7 @@ def validate_response(result, length, output, elapsed, mtp_mode="off"):
 
 
 def run(args):
+    validate_sampling_mode(args.mtp,args.sampling_profile)
     base = endpoint(args.url)
     corpus = token_ids(post(base, "/tokenize", {
         "content": args.corpus.read_text(encoding="utf-8"),
@@ -184,7 +186,7 @@ def main():
     p.add_argument("--label", required=True)
     p.add_argument("--model-identity", required=True, help="Local model hash manifest identifier")
     p.add_argument("--engine-identity", required=True, help="Local engine version/hash identifier")
-    p.add_argument("--mtp", required=True, choices=["off", "fixed1", "fixed2", "fixed3", "fixed4", "fixed5", "fixed6", "fixed7", "adaptive"] + [f"dflash{i}" for i in range(1,8)])
+    p.add_argument("--mtp", required=True, choices=MODES)
     p.add_argument("--contexts", type=int, nargs="+", default=[8192, 200000])
     p.add_argument("--context-window", type=int, default=262144)
     p.add_argument("--repeats", type=int, default=3)

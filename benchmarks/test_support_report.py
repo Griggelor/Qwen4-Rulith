@@ -1,6 +1,6 @@
 import json
 import unittest
-from support_report import summarize
+from support_report import summarize, require_feature_evidence
 
 
 class SupportReportTests(unittest.TestCase):
@@ -50,6 +50,24 @@ class SupportReportTests(unittest.TestCase):
                        "Q4R_DFLASH_ANCHOR skipped=1 rows=8 projected=6"])
         self.assertEqual(r["marker_counts"]["dflash.anchor_skipped"],1)
         self.assertEqual(r["last_shapes"]["dflash.anchor_skipped"]["projected"],7)
+        self.assertEqual(r["ignored_markers"],1)
+
+    def test_width_and_adaptation_evidence(self):
+        feature = "Q4R_DFLASH_FEATURE mixed=1 selector=16 layers=5 block=8 causal=1"
+        reset = "Q4R_ADAPT reset ctx=200000 band=4 sampled=0"
+        cap = ("Q4R_DFLASH_ADAPT cap=5 max=7 probe=1 tok_ms=" +
+               ",".join(["0.1000"]*7)+" samples="+",".join(["2"]*7)+" step=42")
+        r = summarize([feature,reset,cap,"Q4R_DFLASH_WIDTH configured=7 requested=3 actual=3",
+                       "Q4R_DFLASH_WIDTH configured=7 requested=2 actual=1",
+                       "Q4R_DFLASH_ANCHOR skipped=1 rows=4 projected=3"])
+        self.assertTrue(r["dflash_adaptive_observed"])
+        self.assertEqual(r["dflash_short_widths"],[[7,3,3]])
+        require_feature_evidence(r,"dflash7v3","dflash-combined")
+        require_feature_evidence(r,"dflashadaptive","dflash-short-block")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(r,"dflash7v2","dflash-short-block")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([feature,cap]),"dflashadaptive","baseline")
         self.assertEqual(r["ignored_markers"],1)
 
     def test_missing_and_bounded(self):

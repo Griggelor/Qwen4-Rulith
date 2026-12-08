@@ -4,9 +4,13 @@ import collections
 import json
 import re
 from pathlib import Path
+from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, verify_limit
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
+DFLASH_CAP = re.compile(r"Q4R_DFLASH_ADAPT cap=([1-7]) max=([2-7]) probe=([01]) tok_ms=" +
+    ",".join([r"(-?\d{1,6}\.\d{4})"]*7) + " samples=" + ",".join([r"(\d{1,3})"]*7) + r" step=(\d{1,16})$")
+WIDTH = re.compile(r"Q4R_DFLASH_WIDTH configured=([1-7]) requested=([1-7]) actual=([1-7])$")
 GRAPH = re.compile(r"Q4R_GRAPH (trunk|mtp|qsa) layer=(-?\d{1,6}) route=(selected|dense|dense_shortcut|dense_no_index|store_only|store_only_no_index|gather|direct_indices|masked) batch=(\d{1,9})(?: [a-z_]+=-?\d{1,12})*$")
 BACKEND = re.compile(r"Q4R_BACKEND fattn route=(gather|qsa|tile|vec|mma_f16|mma-f16|mma|vector|fused_gather|fused_gather_tile) device=(\d{1,6}) sample=(\d{1,3})(?: [a-z_0-9]+=-?\d{1,12})*$")
 PROFILE_FIELDS = ("schema", "eligible", "target", "head", "mtp_only", "slots", "mmproj", "adapt", "history", "master", "ctx", "batch", "ubatch", "kv_k", "kv_v", "draft_k", "draft_v", "gpu_layers", "draft_max", "qsa_env", "gather_env", "share_env", "mtp_qsa_env")
@@ -29,6 +33,8 @@ def summarize(lines):
     resets = 0
     caps = 0
     dflash2_mixed = False
+    dflash_caps = 0
+    widths = set()
     ignored_markers = 0
     for line in lines:
         # Logs may have logger prefixes; never return prefixes or any input substrings except parsed enums.
@@ -58,6 +64,24 @@ def summarize(lines):
             if projected == rows-1:
                 counts["dflash.anchor_skipped"] += 1
                 last_shapes["dflash.anchor_skipped"] = dict(rows=rows, projected=projected)
+                continue
+        m = DFLASH_CAP.fullmatch(s)
+        if m:
+            cap, max_cap, probe = map(int,m.groups()[:3])
+            if cap <= max_cap:
+                dflash_caps += 1
+                counts[f"dflash.adaptive_cap{cap}"] += 1
+                records.append({"kind":"dflash_cap","cap":cap,"max":max_cap,"probe":probe,
+                                "tok_ms":list(map(float,m.groups()[3:10])),
+                                "samples":list(map(int,m.groups()[10:17])), "step":int(m[18])})
+                continue
+        m = WIDTH.fullmatch(s)
+        if m:
+            configured, requested, actual = map(int,m.groups())
+            if actual == requested < configured:
+                counts["dflash.short_block"] += 1
+                widths.add((configured,requested,actual))
+                last_shapes["dflash.short_block"] = dict(configured=configured,requested=requested,actual=actual)
                 continue
         m = RESET.fullmatch(s)
         if m:
@@ -111,12 +135,39 @@ def summarize(lines):
         ignored_markers += 1
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
+            "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
+            "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
             "recent_adaptive":list(records), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
                            "Adaptive markers indicate activation, not performance or correctness."]}
+
+
+def require_feature_evidence(support, mode, phase):
+    """Use one validator in runner and comparison; never infer activation from flags."""
+    if support.get("schema") != 1:
+        raise ValueError("unsupported support evidence")
+    counts = support.get("marker_counts", {})
+    if mode in DFLASH_MODES and support.get("dflash2_mixed_observed") is not True:
+        raise ValueError("DFlash2 mixed feature activation not observed")
+    if mode == "adaptive" and support.get("adaptive_observed") is not True:
+        raise ValueError("MTP adaptive scheduler not observed")
+    if mode == "dflashadaptive" and support.get("dflash_adaptive_observed") is not True:
+        raise ValueError("DFlash2 adaptive scheduler not observed")
+    if phase in ("dflash-no-anchor", "dflash-combined") and not counts.get("dflash.anchor_skipped"):
+        raise ValueError("DFlash2 compact anchor projection not observed")
+    if phase in ("dflash-short-block", "dflash-combined"):
+        widths = support.get("dflash_short_widths", [])
+        if mode in DFLASH_SPLIT:
+            cap = int(verify_limit(mode))
+            if [7,cap,cap] not in widths:
+                raise ValueError("requested reduced DFlash2 width not observed")
+        elif mode != "dflashadaptive" or not any(len(w)==3 and w[0]==7 and w[1]==w[2] and 1<=w[2]<7 for w in widths):
+            raise ValueError("DFlash2 adaptive short block not observed")
+    if phase == "mtp-no-history-copy" and not counts.get("mtp.history_copy_skipped"):
+        raise ValueError("MTP history-copy fast path not observed")
 
 
 def main():

@@ -6,7 +6,8 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env
+from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell
+from support_report import require_feature_evidence
 from direct_bench import sampling_settings
 
 COMPARE_KEYS = ("model_id", "head_id", "dflash_head_id", "corpus_sha256", "suffix_sha256", "sampling_profile", "seed", "contexts", "batch", "ubatch",
@@ -37,22 +38,12 @@ def read_cell(directory, mode):
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
+    validate_cell(manifest["phase"], mode, manifest["sampling_profile"])
     if mode == "adaptive" or mode in DFLASH_MODES or manifest["phase"] == "mtp-no-history-copy":
         support_path = directory / (mode + ".support.json")
         verify_sha(support_path, run["support_sha256"])
         support = json.loads(support_path.read_text(encoding="utf-8"))
-        require(support.get("schema") == 1, "unsupported support evidence")
-        if mode == "adaptive":
-            require(support.get("adaptive_observed") is True, "adaptive scheduler evidence missing")
-        if mode in DFLASH_MODES:
-            require(manifest["dflash_head_id"] and support.get("dflash2_mixed_observed") is True,
-                    "DFlash2 feature evidence missing")
-        if manifest["phase"] == "dflash-no-anchor":
-            require(mode in DFLASH_MODES and support.get("marker_counts",{}).get("dflash.anchor_skipped",0)>0,
-                    "DFlash2 compact projection evidence missing")
-        if manifest["phase"] == "mtp-no-history-copy":
-            require(support.get("marker_counts", {}).get("mtp.history_copy_skipped", 0) > 0,
-                    "MTP history-copy fast path evidence missing")
+        require_feature_evidence(support, mode, manifest["phase"])
     path = directory / (mode + ".json")
     verify_sha(path, run["report_sha256"])
     report = json.loads(path.read_text(encoding="utf-8"))

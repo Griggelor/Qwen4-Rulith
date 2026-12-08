@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from run_matrix import child_env, command, gguf_shards, identity, RULITH_HIP_GATES, RULITH_QSA_GATES
+from run_matrix import child_env, command, gguf_shards, identity, RULITH_HIP_GATES, RULITH_QSA_GATES, validate_cell
 
 
 class MatrixTests(unittest.TestCase):
@@ -128,6 +128,42 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(set(phase)-set(baseline),{"Q4R_DFLASH_SKIP_ANCHOR"})
         self.assertEqual(phase["Q4R_DFLASH_SKIP_ANCHOR"],"1")
         self.assertEqual({k:phase[k] for k in baseline},baseline)
+
+    def test_split_width_and_adaptive_controls(self):
+        args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
+                               head="mtp.gguf", dflash_head="df.gguf", port=19081,batch=2048,ubatch=2048)
+        for width in range(1,7):
+            mode = f"dflash7v{width}"
+            _, c = child_env({}, "baseline", mode)
+            self.assertEqual(c["STRIX_SPEC_DRAFT_CAP"],str(width))
+            argv = command(args, mode)
+            self.assertEqual(argv[argv.index("--spec-draft-n-max")+1],"7")
+            validate_cell("dflash-short-block",mode,"greedy")
+            with self.assertRaises(ValueError):
+                validate_cell("dflash-short-block",mode,"sampled")
+        _, c = child_env({}, "dflash-combined", "dflashadaptive")
+        self.assertEqual(c["Q4R_DFLASH_ADAPT"],"1")
+        self.assertEqual(c["STRIX_SPEC_DRAFT_CAP"],"7")
+        self.assertEqual(c["Q4R_DFLASH_SHORT_BLOCK"],"1")
+        self.assertEqual(c["Q4R_DFLASH_SKIP_ANCHOR"],"1")
+        for mode in ("adaptive","dflashadaptive"):
+            with self.assertRaises(ValueError):
+                validate_cell("baseline",mode,"sampled")
+        for mode in ("off","fixed4","dflash7"):
+            with self.assertRaises(ValueError):
+                validate_cell("dflash-short-block",mode,"greedy")
+
+    def test_qsa_and_share_ablation_controls(self):
+        _, base = child_env({}, "baseline", "fixed4")
+        for phase,key,value in (("qsa-no-block-cache","LLAMA_QSA_BLOCK_KEY_CACHE","0"),
+                                ("qsa-no-fused-gather","STRIX_FA_GATHER","0"),
+                                ("qsa-strip256","LLAMA_QSA_QUERY_STRIP","256"),
+                                ("mtp-share-refresh64","LLAMA_MTP_INDEX_SHARE_REFRESH","64"),
+                                ("mtp-share-refresh128","LLAMA_MTP_INDEX_SHARE_REFRESH","128"),
+                                ("mtp-share-min16k","LLAMA_MTP_INDEX_SHARE_MIN_KV","16384")):
+            _, c = child_env({key:"invalid"},phase,"fixed4")
+            self.assertEqual({k for k in c if c[k]!=base.get(k)}, {key})
+            self.assertEqual(c[key],value)
 
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:

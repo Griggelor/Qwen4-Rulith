@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "instrumentation"
 spec = json.loads((ROOT / "single_adapt.json").read_text(encoding="utf-8"))
-matches = [e["after"] for e in spec["edits"] if "void q4r_configure_profile(bool has_mmproj)" in e["after"]]
+matches = [e["after"] for e in spec["edits"] if e["after"].startswith("    // Model-scoped Test03 profile.") and "void q4r_configure_profile(bool has_mmproj)" in e["after"]]
 if len(matches) != 1:
     raise RuntimeError("expected one exact profile implementation")
 code = matches[0]

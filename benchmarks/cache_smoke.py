@@ -8,6 +8,7 @@ import json
 import math
 import time
 from pathlib import Path
+from benchmark_modes import MODES
 
 from direct_bench import digest, endpoint, make_prompt, post, token_ids, validate_speculation
 
@@ -142,7 +143,7 @@ def main():
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--engine-identity", required=True)
     p.add_argument("--model-identity", required=True)
-    p.add_argument("--mtp", choices=("off", "fixed1", "fixed2", "fixed3", "fixed4"), required=True)
+    p.add_argument("--mtp", choices=MODES, required=True)
     p.add_argument("--context", type=int, default=8192)
     p.add_argument("--context-window", type=int, default=262144)
     p.add_argument("--output-tokens", type=int, default=64)

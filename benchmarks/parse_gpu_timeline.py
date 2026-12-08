@@ -6,6 +6,7 @@ import math
 import re
 from collections import defaultdict
 from pathlib import Path
+from benchmark_modes import MODES
 
 NUM = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
 HEADER = re.compile(
@@ -87,7 +88,7 @@ def main():
     p.add_argument("--log", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--context", required=True, type=int, help="Actual occupied prompt tokens, independently measured")
-    p.add_argument("--mtp", required=True, choices=["off", "fixed1", "fixed2", "fixed3", "fixed4", "adaptive"])
+    p.add_argument("--mtp", required=True, choices=MODES)
     p.add_argument("--engine", required=True, help="Engine hash or immutable revision")
     args = p.parse_args()
     if args.context < 1:

@@ -18,15 +18,16 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
-from support_report import summarize
+from support_report import summarize, require_feature_evidence
+from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
 
 ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "llama.dll", "mtmd.dll", "ggml.dll", "ggml-base.dll",
                 "ggml-cpu.dll", "ggml-hip.dll")
 # Values from pinned Rulith manager.py lines 38–78, 890–897, 1728–1789.
 # Configuration facts, not a dependency on the desktop manager.
-PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v5"
-MATRIX_SCHEMA = 5
+PROFILE_ID = "rulith-v0.9.0-qwen4-q8-diagnostic-v6"
+MATRIX_SCHEMA = 6
 RULITH_HIP_GATES = {
     "LLAMA_MMB": "1", "LLAMA_MMB_MIN_T": "512", "LLAMA_MMB_BF16W": "1",
     "LLAMA_MMB_GLU": "1", "LLAMA_MMB_TALL": "2", "LLAMA_MMB_CACHE": "4",
@@ -50,6 +51,16 @@ PHASES = {
     "baseline": {},
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
     "dflash-no-anchor": {"Q4R_DFLASH_SKIP_ANCHOR": "1"},
+    "dflash-short-block": {"Q4R_DFLASH_SHORT_BLOCK": "1"},
+    "dflash-combined": {"Q4R_DFLASH_SHORT_BLOCK": "1", "Q4R_DFLASH_SKIP_ANCHOR": "1"},
+    "qsa-no-block-cache": {"LLAMA_QSA_BLOCK_KEY_CACHE": "0"},
+    "qsa-no-fused-gather": {"STRIX_FA_GATHER": "0"},
+    "qsa-strip256": {"LLAMA_QSA_QUERY_STRIP": "256"},
+    "qsa-strip1024": {"LLAMA_QSA_QUERY_STRIP": "1024"},
+    "mtp-share-refresh16": {"LLAMA_MTP_INDEX_SHARE_REFRESH": "16"},
+    "mtp-share-refresh64": {"LLAMA_MTP_INDEX_SHARE_REFRESH": "64"},
+    "mtp-share-refresh128": {"LLAMA_MTP_INDEX_SHARE_REFRESH": "128"},
+    "mtp-share-min16k": {"LLAMA_MTP_INDEX_SHARE_MIN_KV": "16384"},
     "gdn-no-lazy": {"STRIX_GDN_LAZY": "0"},
     "gdn-acc16": {"STRIX_GDN_ACC": "16"},
     "gdn-acc24": {"STRIX_GDN_ACC": "24"},
@@ -59,15 +70,22 @@ PHASES = {
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
-DFLASH_MODES = tuple(f"dflash{i}" for i in range(1,8))
-MODES = ("off", "fixed1", "fixed2", "fixed3", "fixed4", "fixed5", "fixed6", "fixed7", "adaptive") + DFLASH_MODES
-GENERAL_PHASES = ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24")
+GENERAL_PHASES = ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
+                  "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
+DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined")
 
 
-def draft_limit(mode):
-    if mode not in MODES or mode == "off":
-        raise ValueError("invalid active speculation mode")
-    return "4" if mode == "adaptive" else mode[-1]
+def validate_cell(phase, mode, sampling):
+    validate_sampling_mode(mode, sampling)
+    if phase in DFLASH_PHASES:
+        if mode not in DFLASH_MODES:
+            raise ValueError("DFlash2 experiment requires DFlash2 modes only")
+        if phase in ("dflash-short-block", "dflash-combined"):
+            if sampling != "greedy" or (mode not in DFLASH_SPLIT and mode != "dflashadaptive"):
+                raise ValueError("short block requires greedy reduced-verification or adaptive mode")
+    elif phase not in GENERAL_PHASES and (mode == "off" or mode in DFLASH_MODES):
+        raise ValueError("MTP-specific experiment requires MTP-on modes only")
+
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -118,8 +136,12 @@ def child_env(parent, phase, mode, profile=False):
         controls.update(STRIX_SPEC_ADAPT="1", Q4R_SINGLE_ADAPT="1",
                         STRIX_SPEC_DRAFT_CAP="4", STRIX_SPEC_DRAFT_BY_SLOTS="2",
                         STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED="2")
+    elif mode == "dflashadaptive":
+        controls.update(STRIX_SPEC_ADAPT="1", Q4R_DFLASH_ADAPT="1",
+                        STRIX_SPEC_DRAFT_CAP="7", STRIX_SPEC_DRAFT_BY_SLOTS="3",
+                        STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED="3")
     else:
-        cap = draft_limit(mode)
+        cap = verify_limit(mode)
         controls["STRIX_SPEC_DRAFT_CAP"] = cap
         controls["STRIX_SPEC_DRAFT_BY_SLOTS"] = cap
         controls["STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"] = cap
@@ -199,11 +221,8 @@ def run(args):
     task_sha = suffix_identity(args.suffix_file)
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
-    if args.phase == "dflash-no-anchor":
-        if any(m not in DFLASH_MODES for m in args.modes):
-            raise ValueError("anchor experiment requires DFlash2 modes only")
-    elif args.phase not in GENERAL_PHASES and any(m == "off" or m in DFLASH_MODES for m in args.modes):
-        raise ValueError("MTP-specific experiment requires MTP-on modes only")
+    for mode in args.modes:
+        validate_cell(args.phase, mode, args.sampling_profile)
     if any(m != "off" and m not in DFLASH_MODES for m in args.modes) and args.head is None:
         raise ValueError("explicit compatible local MTP sidecar required")
     if any(m in DFLASH_MODES for m in args.modes) and args.dflash_head is None:
@@ -290,14 +309,7 @@ def run(args):
             support_path = args.out / f"{mode}.support.json"
             with support_path.open("x", encoding="utf-8") as f:
                 json.dump(support, f, indent=2, allow_nan=False)
-            if mode in DFLASH_MODES and not support["dflash2_mixed_observed"]:
-                raise RuntimeError("DFlash2 mixed feature activation not observed")
-            if args.phase == "dflash-no-anchor" and not support["marker_counts"].get("dflash.anchor_skipped"):
-                raise RuntimeError("DFlash2 compact projection not observed")
-            if mode == "adaptive" and not support["adaptive_observed"]:
-                raise RuntimeError("adaptive scheduler not observed; wrong engine or configuration")
-            if args.phase == "mtp-no-history-copy" and not support["marker_counts"].get("mtp.history_copy_skipped"):
-                raise RuntimeError("MTP history-copy fast path not observed")
+            require_feature_evidence(support, mode, args.phase)
             manifest["runs"][mode].update(state="CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report),
                                           support_sha256=sha(support_path))
             save()
