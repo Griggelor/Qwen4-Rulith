@@ -11,3 +11,6 @@ MTP and DFlash2 are independent modes in Test04, not a simultaneous neural draft
 
 ## Decision
 Do not label upstream priority-chain flags as DMTP. No actual dual context, adaptive cross-drafter runtime or joint proposal algorithm implemented yet. This branch is isolated from Test04 packaging.
+
+## Standalone adaptive selector prototype
+research/dmtp/controller.hpp is a C++17 prototype, NOT linked into llama-server. Explicit AR and 1–7 per-drafter arms, readiness and remaining-budget guards, full-cycle measured emitted tokens/us, initial 3 samples per legal arm, bounded periodic stale-arm probe, 3% hysteresis and 24-sample running window. Reset by task/context band, greedy-only. Ticket identifies epoch/owner/width; only a target-committed and rollback-complete cycle can update statistics, stale/foreign/double observations rejected, failure recorded only as abort after recovery. No token handling, no dual context loading, no GPU execution; tests use synthetic timing, not Gufo measurements. Integrate after both neural contexts have independent checkpoints and committed-prefix synchronization. Measurements must include inactive-drafter maintenance. Initial exploration of all legal widths can be expensive; tune probe strategy using actual data before live adoption.
