@@ -21,8 +21,8 @@ harness=r'''
 #include <cstdio>
 struct reader {
     const int64_t head_dim=2;
-    int64_t misses=0;
-    void gather(const int32_t * rows,int64_t n,float * dst){
+    mutable int64_t misses=0;
+    void gather(const int32_t * rows,int64_t n,float * dst) const {
         misses+=n;
         for(int64_t i=0;i<n;++i){dst[i*2]=float(rows[i]);dst[i*2+1]=-float(rows[i]);}
     }

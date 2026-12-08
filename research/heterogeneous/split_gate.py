@@ -23,10 +23,10 @@ def integer(v):
     return type(v) is int
 
 def positive(v):
-    return type(v) in (int,float) and math.isfinite(v) and v>0
+    return type(v) in (int,float) and 0<v<=1e9 and math.isfinite(v)
 
 def nonnegative(v):
-    return type(v) in (int,float) and math.isfinite(v) and v>=0
+    return type(v) in (int,float) and 0<=v<=1e9 and math.isfinite(v)
 
 def p90(values):
     return sorted(values)[math.ceil(.9*len(values))-1]
