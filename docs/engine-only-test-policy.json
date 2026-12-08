@@ -15,8 +15,8 @@
   },
   "patches": {
     "patch.json": {
-      "after_sha256": "de1e99c1360dee92b084be8ca65bd327dd95f25391c4c2c1272aea7644abdb65",
-      "spec_sha256": "4274bd3148ee81be737f59f1983a81e54f1e4be9eadbaf34fabc16d407bba45f"
+      "after_sha256": "2b18baf2256aa712643ac27ee62f4a5edae0435e0b63aa9a02d6b17fae967cd1",
+      "spec_sha256": "ca7cb10361ad63e2aabd65f0789b385f61b4856704e5677f418a9e43ac3c92e6"
     },
     "backend-patch.json": {
       "after_sha256": "f1ca07ba4e4a38e003ceb2b3cc5b57e342475b70f9a8de47929a1bd16378b26d",
@@ -27,8 +27,28 @@
       "spec_sha256": "b5124edd4d1feb74049593c3997bdae3a7c7d90038a4e47ddfa0ed76dd01cd2f"
     },
     "mtp-history-patch.json": {
-      "after_sha256": "09ccc81c60d4c27c6652ef7de24c6ce4fc0658f700b3303fabafc7b51760b4d2",
-      "spec_sha256": "e16f3129f25b74b1f791e026586e85da54b0837d0afc8aae65ac8adcd17792e4"
+      "after_sha256": "80c092910ab6d7171ebb57b21771562fda84d5de27ba90ecf6a3f9486a91f46d",
+      "spec_sha256": "70fa0f608a834888e34b5e4b8d38042d1afa37025bc8df32066f4cfba82070e2"
+    },
+    "dflash-cparams-patch.json": {
+      "after_sha256": "dee91bb51dc92ec03b2f67a3185a84e74bb0416cc12a9142f11dbfe3bcc62c0d",
+      "spec_sha256": "8a18fd05003a9d2449b82ddd31cd03d8b3ab2a677090f0f2ad9b92db57577271"
+    },
+    "dflash-context-h-patch.json": {
+      "after_sha256": "e94834c07e31464e99ff9613084a603be9bd07cb0608123323513c8cec54dad8",
+      "spec_sha256": "dd48a1c37045080bf73d039398b95e49a9b72a5867abd709bfd570e806c32496"
+    },
+    "dflash-context-patch.json": {
+      "after_sha256": "a3b100bc5e6e100df5367f37fd577a23b5d503f7902e7f51c2bd77e6c5e03cb0",
+      "spec_sha256": "646044ed0adb5188f7fcce4a262ee7a73408f9a082e39d65db0fedf5aaf38ed5"
+    },
+    "dflash-ext-patch.json": {
+      "after_sha256": "f2e9aabdc2b756d175208b8fb4c105f133bfdf24c84ea86d4d5683d822111021",
+      "spec_sha256": "33e4e36388458c20ec53ac5cdc7552e9edf30af9911a7bd7b5a76d715aa74489"
+    },
+    "dflash-graph-h-patch.json": {
+      "after_sha256": "33849f3298b1015044db60b5975a5d06956b5d5a2436dfcc48c46520f600f967",
+      "spec_sha256": "6c91c6936ca327d4dbf0fb9bd2e6492e744578d69b76566defc4199a5accf8dc"
     }
   },
   "reference_notices": {

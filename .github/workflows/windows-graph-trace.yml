@@ -63,6 +63,16 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/single_adapt.json --report work/trace-audit/single-adapt-patch.json
       - name: Apply exact pinned MTP history fast-path guard
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/mtp_history.json --report work/trace-audit/mtp-history-patch.json
+      - name: Apply exact dflash-cparams-patch.json
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_cparams.json --report work/trace-audit/dflash-cparams-patch.json
+      - name: Apply exact dflash-context-h-patch.json
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_context_h.json --report work/trace-audit/dflash-context-h-patch.json
+      - name: Apply exact dflash-context-patch.json
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_context.json --report work/trace-audit/dflash-context-patch.json
+      - name: Apply exact dflash-ext-patch.json
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_ext.json --report work/trace-audit/dflash-ext-patch.json
+      - name: Apply exact dflash-graph-h-patch.json
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dflash_graph_h.json --report work/trace-audit/dflash-graph-h-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

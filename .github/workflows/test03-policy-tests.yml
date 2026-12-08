@@ -1,7 +1,7 @@
-name: Test03 profile and portable policy fixtures
+name: Test04 profile and portable policy fixtures
 on:
   push:
-    branches: [test03-optimization]
+    branches: [test04-dflash2]
     paths:
       - '.github/workflows/test03-policy-tests.yml'
       - 'portable/**'

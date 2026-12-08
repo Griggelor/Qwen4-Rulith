@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "src/llama-graph.h",
+  "baseline_sha256": "40ffeb814208525e0a1a90b22e41bdc56295f2583318eedb233237b33b7856e7",
+  "edits": [
+    {
+      "before": "        if (cparams.mtp_share_reuse != other.cparams.mtp_share_reuse) {\n            return false;\n        }",
+      "after": "        if (cparams.mtp_share_reuse != other.cparams.mtp_share_reuse) {\n            return false;\n        }\n        if (cparams.embeddings_layer_inp_hc_mixed != other.cparams.embeddings_layer_inp_hc_mixed ||\n            cparams.embeddings_layer_inp != other.cparams.embeddings_layer_inp) {\n            return false;\n        }"
+    }
+  ]
+}

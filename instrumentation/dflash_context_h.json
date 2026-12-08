@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "src/llama-context.h",
+  "baseline_sha256": "0b92e4bb7b077af668ab6e45baa6ad2cb97d80130237a85efc697e2725011543",
+  "edits": [
+    {
+      "before": "    void set_embeddings_layer_inp(uint32_t lid, bool enable);",
+      "after": "    void set_embeddings_layer_inp(uint32_t lid, bool enable);\n    void set_embeddings_layer_inp_hc_mixed(bool enable);"
+    }
+  ]
+}

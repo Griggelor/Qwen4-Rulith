@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "src/llama-cparams.h",
+  "baseline_sha256": "8d5019c3bb5b1754917219ac1dfc20be289ae1a34ee2dca80f0a534d5a687367",
+  "edits": [
+    {
+      "before": "    std::vector<bool> embeddings_layer_inp; // [n_layer()] extract input embeddings for layer",
+      "after": "    std::vector<bool> embeddings_layer_inp; // [n_layer()] extract input embeddings for layer\n    bool embeddings_layer_inp_hc_mixed = false; // Q4R: DFlash2 requests mixed HC read instead of residual mean"
+    }
+  ]
+}
