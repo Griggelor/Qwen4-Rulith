@@ -26,6 +26,8 @@ ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])
 Q8_COMPACT = re.compile(r"Q4R_Q8_COMPACT_MOE J=([1-9][0-9]{0,3}) tokens=(\d{1,5}) K=(\d{1,5}) M=(\d{1,5}) experts=256 picks=8 rect_blocks=([1-9][0-9]{0,9}) compact_blocks=([1-9][0-9]{0,9})$")
 Q8_REUSE = re.compile(r"Q4R_Q8_EXPERT_REUSE active=1 tokens=([2-8]) K=(\d{1,5}) M=(\d{1,5}) experts=256 picks=8 fused=([01]) shared=([01])$")
 Q8_CHECK = re.compile(r"Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=([01]) shared=([01])$")
+Q8_NARROW = re.compile(r"Q4R_Q8_REUSE_NARROW active=1 tokens=([2-4]) capacity=([24]) fused=([01]) shared=([01])$")
+Q8_NARROW_CHECK = re.compile(r"Q4R_Q8_REUSE_NARROW_CHECK pass=1 capacity=([24]) fused=([01]) shared=([01])$")
 QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queries=(\d{1,4}) avoided_f32_gather_bytes=(\d{1,10})$")
 QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
 QSA_WAVE32 = re.compile(r"Q4R_QSA_WAVE32_DECODE active=1 blocks=(\d{1,5}) queries=([1-8]) waves_per_block=8$")
@@ -94,6 +96,22 @@ def summarize(lines):
                 counts["q8.check.fused" if fused else "q8.check.unfused"] += 1
                 if shared:
                     counts["q8.check.shared"] += 1
+                continue
+        m = Q8_NARROW.fullmatch(s)
+        if m:
+            tokens, capacity, fused, shared = map(int,m.groups())
+            if capacity == (2 if tokens == 2 else 4) and shared <= fused:
+                kind = "shared" if shared else "fused" if fused else "unfused"
+                key = f"q8.narrow.c{capacity}.{kind}"
+                counts[key] += 1
+                last_shapes[key] = dict(tokens=tokens,capacity=capacity,fused=fused,shared=shared)
+                continue
+        m = Q8_NARROW_CHECK.fullmatch(s)
+        if m:
+            capacity, fused, shared = map(int,m.groups())
+            if shared <= fused:
+                kind = "shared" if shared else "fused" if fused else "unfused"
+                counts[f"q8.narrow_check.c{capacity}.{kind}"] += 1
                 continue
         m = QSA_DIRECT.fullmatch(s)
         if m:
@@ -317,6 +335,26 @@ def require_feature_evidence(support, mode, phase):
         for key in set(ple_required["ple-combined"])-set(ple_required[phase]):
             if counts.get(key):
                 raise ValueError("unexpected additional PLE path: " + key)
+    narrow_phases = ("q8-expert-narrow", "q8-expert-narrow-fused",
+                     "q8-expert-narrow-check", "q8-expert-narrow-fused-check")
+    narrow = {k.removeprefix("q8.narrow.") for k,v in counts.items() if k.startswith("q8.narrow.") and v}
+    narrow_checks = {k.removeprefix("q8.narrow_check.") for k,v in counts.items() if k.startswith("q8.narrow_check.") and v}
+    if phase in narrow_phases:
+        fused_phase = "-fused" in phase
+        wanted = ("fused","shared") if fused_phase else ("unfused",)
+        if not any(k.split(".")[-1] in wanted for k in narrow):
+            raise ValueError("required narrow Q8 execution not observed")
+        if not counts.get("q8.reuse.fused" if fused_phase else "q8.reuse.unfused"):
+            raise ValueError("required original Q8 reuse dispatch not observed")
+        if not fused_phase and (counts.get("q8.reuse.fused") or any(k.split(".")[-1] != "unfused" for k in narrow)):
+            raise ValueError("unexpected fused path in unfused experiment")
+        if phase.endswith("-check"):
+            if not counts.get("q8.check.fused" if fused_phase else "q8.check.unfused") or narrow != narrow_checks:
+                raise ValueError("each observed narrow capacity/fusion must have bitwise check evidence")
+        elif narrow_checks or any(counts.get(k) for k in ("q8.check.fused","q8.check.unfused","q8.check.shared","qsa.direct_check","qsa.wave32_check")):
+            raise ValueError("parity instrumentation observed in throughput experiment")
+    elif narrow or narrow_checks:
+        raise ValueError("unexpected narrow Q8 path in isolated experiment")
     if phase in ("q8-expert-reuse", "q8-expert-reuse-check") and counts.get("q8.reuse.fused"):
         raise ValueError("unexpected fused path in unfused experiment")
     if phase in ("q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "q8-compact-moe", "qsa-wave32-decode") and any(

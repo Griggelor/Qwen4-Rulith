@@ -118,3 +118,7 @@ Use greedy for checks; no profiling with checks. Short-batch reuse requires spec
 ## Test07 experimental long-context QSA decode
 
 Use `--phase qsa-wave32-decode` for isolated comparison against baseline on the same binary and context; native dispatch must report at least 2048 and no more than 65536 block keys and 1–8 queries. `--phase qsa-wave32-decode-check` runs exact native-v3 score comparison, greedy and graphs disabled. Its timing is not admissible for throughput comparison. No GPU result is established by host fixtures. At small context the phase may fail evidence by design rather than silently claiming activation. Compare on 200K actually occupied tokens, not merely configured window. No user-side installation dependency.
+
+## Test08 Q8 short-batch narrow experiment
+
+Use `q8-expert-narrow` or `q8-expert-narrow-fused` against the existing corresponding reuse phase, not only AR baseline. Their `-check` variants compare actual outputs bitwise with native MMVQ and are excluded from throughput measurement. Requires actual 2–4-token routed products; width 5–8 falls back to existing capacity 8. Require matching per-capacity/fusion markers; actual activation can differ from requested draft cap. Host fixture checks routing only; no GPU register pressure, speed, or parity claim.

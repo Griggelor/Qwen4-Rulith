@@ -168,6 +168,31 @@ class SupportReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_feature_evidence(summarize(baseline[:-1]+[bad]),"dualadaptive","baseline")
 
+    def test_narrow_q8_capacity_and_fusion_evidence(self):
+        reuse="Q4R_Q8_EXPERT_REUSE active=1 tokens=2 K=2048 M=512 experts=256 picks=8 fused=0 shared=0"
+        check="Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=0 shared=0"
+        two="Q4R_Q8_REUSE_NARROW active=1 tokens=2 capacity=2 fused=0 shared=0"
+        four=two.replace("tokens=2 capacity=2","tokens=3 capacity=4")
+        c2="Q4R_Q8_REUSE_NARROW_CHECK pass=1 capacity=2 fused=0 shared=0"
+        c4=c2.replace("capacity=2","capacity=4")
+        require_feature_evidence(summarize([reuse,two]),"fixed1","q8-expert-narrow")
+        require_feature_evidence(summarize([reuse,check,two,four,c2,c4]),"fixed3","q8-expert-narrow-check")
+        for lines in ([reuse,check,two,four,c2], [reuse,check,two,c4],
+                      [reuse,check,two,c2,c4], [reuse,check,c2],
+                      [reuse,check,two.replace("tokens=2","tokens=3"),c2]):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(lines),"fixed3","q8-expert-narrow-check")
+        for lines,phase in (([reuse,two,c2],"q8-expert-narrow"),([reuse,two],"q8-expert-reuse"),
+                            ([reuse,two],"q8-expert-narrow-fused"),([reuse,two+" private/path"],"q8-expert-narrow")):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(lines),"fixed1",phase)
+        shared=lambda x:x.replace("fused=0 shared=0","fused=1 shared=1")
+        require_feature_evidence(summarize([reuse,two,shared(reuse),shared(four)]),"fixed3","q8-expert-narrow-fused")
+        require_feature_evidence(summarize([reuse,check,two,c2,shared(reuse),shared(check),shared(four),shared(c4)]),
+                                 "fixed3","q8-expert-narrow-fused-check")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([reuse,two,shared(reuse),shared(four)]),"fixed3","q8-expert-narrow")
+
     def test_wave32_actual_activation_and_bitwise_gate(self):
         marker="Q4R_QSA_WAVE32_DECODE active=1 blocks=6250 queries=5 waves_per_block=8"
         check="Q4R_QSA_WAVE32_DECODE_CHECK pass=1"

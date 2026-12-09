@@ -52,6 +52,13 @@ PHASES = {
     "q8-compact-moe": {"Q4R_Q8_COMPACT_MOE": "1"},
     "q8-expert-reuse": {"Q4R_Q8_EXPERT_REUSE": "1"},
     "q8-expert-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1"},
+    "q8-expert-narrow": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_REUSE_NARROW": "1"},
+    "q8-expert-narrow-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1", "Q4R_Q8_REUSE_NARROW": "1"},
+    "q8-expert-narrow-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_REUSE_NARROW": "1",
+                              "Q4R_Q8_EXPERT_REUSE_CHECK": "1", "GGML_CUDA_DISABLE_GRAPHS": "1"},
+    "q8-expert-narrow-fused-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1",
+                                    "Q4R_Q8_REUSE_NARROW": "1", "Q4R_Q8_EXPERT_REUSE_CHECK": "1",
+                                    "GGML_CUDA_DISABLE_GRAPHS": "1"},
     "qsa-direct-prefill": {"Q4R_QSA_DIRECT_PREFILL": "1"},
     "qsa-wave32-decode": {"Q4R_QSA_WAVE32_DECODE": "1"},
     "qsa-wave32-decode-check": {"Q4R_QSA_WAVE32_DECODE": "1", "Q4R_QSA_WAVE32_DECODE_CHECK": "1",
@@ -94,8 +101,10 @@ PHASES = {
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
-KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check", "qsa-wave32-decode-check")
-KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "qsa-wave32-decode") + KERNEL_CHECK_PHASES
+KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check", "qsa-wave32-decode-check",
+                       "q8-expert-narrow-check", "q8-expert-narrow-fused-check")
+KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "qsa-wave32-decode",
+                 "q8-expert-narrow", "q8-expert-narrow-fused") + KERNEL_CHECK_PHASES
 PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined")
 NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES
 GENERAL_PHASES = NATIVE_EVIDENCE_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
