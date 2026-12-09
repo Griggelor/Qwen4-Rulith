@@ -1,6 +1,8 @@
 // Separate Windows developer proof. Never links into or loads from llama-server.
 // Only run a locally built, trusted xclbin and its matching instruction stream.
 #include "dma_fixture.hpp"
+#include <boost/version.hpp>
+static_assert(BOOST_VERSION == 108700, "Pinned Boost 1.87.0 required");
 #include <xrt/xrt_device.h>
 #include <xrt/xrt_hw_context.h>
 #include <xrt/xrt_kernel.h>

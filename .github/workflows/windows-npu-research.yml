@@ -37,9 +37,23 @@ jobs:
           $tool = Get-ChildItem $root -Recurse -Filter xclbinutil.exe | Select-Object -First 1
           if (-not $tool) { throw 'xclbinutil missing' }
           "Q4R_XCLBINUTIL_DIR=$($tool.Directory.FullName)" >> $env:GITHUB_ENV
+      - name: Fetch and verify Boost build-only headers
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = "$env:RUNNER_TEMP\boost_1_87_0.tar.gz"
+          curl.exe --fail --location --retry 3 --no-progress-meter --output $archive https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.gz
+          if ($LASTEXITCODE -ne 0) { throw 'Boost fetch failed' }
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f55c340aa49763b1925ccf02b2e83f35fdcf634c9d5164a2acb87540173c741d') { throw 'Boost hash mismatch' }
+          # Only the public header tree; no library build or binary installation.
+          New-Item -ItemType Directory -Force work/boost | Out-Null
+          tar -xf $archive -C work/boost boost_1_87_0/boost
+          if ($LASTEXITCODE -ne 0) { throw 'Boost header extraction failed' }
+          $root = (Resolve-Path work/boost/boost_1_87_0).Path
+          if (-not (Test-Path "$root/boost/any.hpp")) { throw 'Boost any.hpp missing' }
+          "Q4R_BOOST_ROOT=$root" >> $env:GITHUB_ENV
       - name: Compile isolated XRT runner without a device
         run: |
-          cmake -S research/heterogeneous/aie -B work/npu-host -G "Visual Studio 17 2022" -A x64 "-DXRT_DIR=$env:XRT_DIR"
+          cmake -S research/heterogeneous/aie -B work/npu-host -G "Visual Studio 17 2022" -A x64 "-DXRT_DIR=$env:XRT_DIR" "-DQ4R_BOOST_ROOT=$env:Q4R_BOOST_ROOT"
           if ($LASTEXITCODE -ne 0) { throw 'XRT runner configure failed' }
           cmake --build work/npu-host --config Release
           if ($LASTEXITCODE -ne 0) { throw 'XRT runner compile failed' }
