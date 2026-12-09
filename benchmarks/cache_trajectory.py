@@ -14,6 +14,7 @@ from log_input import summarize_file
 from model_preflight import preflight
 from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env
 from support_report import summarize,require_feature_evidence
+from runtime_identity import verify_runtime
 
 PHASES=("baseline","auto-profile-lowbit")
 MODES=("off",)+MTP_MODES
@@ -140,6 +141,7 @@ def run(args):
     if args.head:args.head=args.head.resolve(strict=True)
     if args.mode!="off" and not args.head:raise ValueError("explicit local MTP sidecar required")
     if args.mode=="off" and args.head:raise ValueError("no sidecar in AR-only trajectory")
+    runtime=verify_runtime(args.server.parent,required=True)
     hdr=preflight(args.model,args.head)
     engine_id,engines=identity([args.server.parent/name for name in ENGINE_FILES])
     model_id,models=identity(gguf_shards(args.model))
@@ -153,7 +155,7 @@ def run(args):
     port_free(args.port);args.out.mkdir(parents=True,exist_ok=False)
     report_path=args.out/"cache-trajectory.json";log_path=args.out/"server.private.log"
     report=dict(schema=1,state="IN_PROGRESS",decode_rate_basis=DECODE_RATE_BASIS,phase=args.phase,mode=args.mode,
-                engine_id=engine_id,engine_files=dict(zip(ENGINE_FILES,engines)),model_id=model_id,model_shards=models,
+                engine_id=engine_id,engine_files=dict(zip(ENGINE_FILES,engines)),runtime_identity=runtime,model_id=model_id,model_shards=models,
                 head_id=head_id,head_shards=heads,header_preflight=hdr,corpus_sha256=corpus_sha,
                 initial_context=args.context,segment_tokens=args.segment,output_tokens=args.output_tokens,seed=args.seed,
                 batch=args.batch,ubatch=args.ubatch,context_window=CONTEXT_WINDOW,target_kv="q8_0/q8_0",draft_kv="f16/f16",
@@ -188,6 +190,7 @@ def run(args):
                 raise RuntimeError("child not healthy")
             stop_child(proc);proc=None
         if sha(args.corpus)!=corpus_sha:raise ValueError("corpus changed")
+        if verify_runtime(args.server.parent,required=True)!=runtime:raise ValueError("runtime changed during trajectory")
         support=summarize_file(log_path,summarize)
         report["support"]=support
         if not support["log_input"]["ingestion_no_observed_line_loss"]:raise ValueError("incomplete log ingestion; review private log")

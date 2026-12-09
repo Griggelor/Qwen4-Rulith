@@ -109,6 +109,17 @@ class CompareTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 compare(self.a,self.b,"off","off")
 
+    def test_runtime_identity_change_is_explicit(self):
+        self.fixture(self.a);self.fixture(self.b)
+        a=self.a/"matrix.json";b=self.b/"matrix.json"
+        ma=json.loads(a.read_text());mb=json.loads(b.read_text())
+        ma["runtime_identity"]={"runtime_sha256":"a"*64}
+        a.write_text(json.dumps(ma))
+        with self.assertRaises(ValueError):compare(self.a,self.b,"off","off",True)
+        mb["runtime_identity"]={"runtime_sha256":"b"*64}
+        b.write_text(json.dumps(mb))
+        with self.assertRaises(ValueError):compare(self.a,self.b,"off","off")
+        self.assertTrue(compare(self.a,self.b,"off","off",True)["runtime_identity_verified_both"])
     def test_explicit_engine_change(self):
         self.fixture(self.a)
         self.fixture(self.b, engine="other")

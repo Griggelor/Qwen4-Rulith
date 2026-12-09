@@ -18,6 +18,7 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
+from runtime_identity import verify_runtime
 from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, TOPK_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
 
@@ -394,6 +395,7 @@ def run(args):
     # Reject known incompatible headers before hashing large model files.
     header_evidence = preflight(args.model, args.head, args.dflash_head)
     # Pin all engine components, model shards, corpus and separately supplied head.
+    runtime=verify_runtime(args.server.parent)
     engine_id, engines = identity([args.server.parent / name for name in ENGINE_FILES])
     model_id, models = identity(gguf_shards(args.model))
     head_id, heads = identity(gguf_shards(args.head)) if args.head else (None, [])
@@ -405,7 +407,7 @@ def run(args):
     manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
                 "model_header_preflight": header_evidence,
                 "kernel_parity_diagnostic": args.phase in KERNEL_CHECK_PHASES,
-                "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
+                "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)), "runtime_identity":runtime,
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
                 "dflash_head_id": dflash_id, "dflash_head_files": dflash_files,
                 "corpus_sha256": corpus_hash, "suffix_sha256":task_sha, "sampling_profile":args.sampling_profile,
@@ -453,6 +455,8 @@ def run(args):
                         raise RuntimeError("server exited during benchmark")
                 finally:
                     stop_child(proc)
+            if verify_runtime(args.server.parent)!=runtime:
+                raise RuntimeError("local runtime changed during matrix")
             if sha(args.corpus) != corpus_hash or suffix_identity(args.suffix_file) != task_sha:
                 raise RuntimeError("benchmark input changed during matrix")
             with log.open(encoding="utf-8", errors="replace") as log_input:

@@ -115,6 +115,10 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
     require(ba["sampling_requested"] == bb["sampling_requested"], "sampling mismatch")
     if not allow_engine_change:
         require(ma["engine_id"] == mb["engine_id"], "engine changed without explicit permission")
+    runtime_a,runtime_b=ma.get("runtime_identity"),mb.get("runtime_identity")
+    require((runtime_a is None)==(runtime_b is None),"cannot mix verified and unverified runtime identities")
+    if not allow_engine_change:
+        require(runtime_a==runtime_b,"runtime changed without explicit permission")
     controls_a, controls_b = ra["controls"], rb["controls"]
     changes = {k: {"a": controls_a.get(k), "b": controls_b.get(k)}
                for k in sorted(controls_a.keys() | controls_b.keys()) if controls_a.get(k) != controls_b.get(k)}
@@ -160,6 +164,8 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
             "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
             "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
             "head_change_intentional": allow_head_change,
+            "runtime_identity_a":runtime_a,"runtime_identity_b":runtime_b,
+            "runtime_identity_verified_both":runtime_a is not None and runtime_b is not None,
             "sampling_profile":ma["sampling_profile"], "seed":ma["seed"],
             "changed_controls": changes, "contexts": out,
             "limitations": ["Effective settings and runtime identity require private startup log review",
