@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-09):** The active cumulative work is on [test12-decode-observability](https://github.com/Griggelor/Qwen4-Rulith/tree/test12-decode-observability). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test12-decode-observability/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test12-decode-observability/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
+> **Current development (2026-12-09):** The active cumulative work is on [test13-qsa-pair-decode](https://github.com/Griggelor/Qwen4-Rulith/tree/test13-qsa-pair-decode). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
 
 Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
 
