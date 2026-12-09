@@ -1,5 +1,7 @@
 # Development status — 2026-12-08
 
+> **Current development (2026-12-09):** The active cumulative work is on [test11-moe-compact](https://github.com/Griggelor/Qwen4-Rulith/tree/test11-moe-compact). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test11-moe-compact/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test11-moe-compact/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
+
 ## Current snapshot (supersedes historical entries below)
 
 Phase P1: measurement infrastructure implemented and compiled; first engine-only diagnostic delivery verified. P0 full runtime distribution remains blocked; GPU evidence missing. Q8_0 target unchanged.
