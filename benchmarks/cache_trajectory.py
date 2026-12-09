@@ -92,8 +92,8 @@ def summarize_pairs(rows):
             raise ValueError("unexpected trajectory order")
         for key in ("prompt_tokens","prompt_token_hash","output_tokens"):
             if w[key]!=c[key]:raise ValueError("cold replay stimulus differs")
-        if c["cached_tokens"]!=0 or c["max_unchanged_prefix"]!=0:
-            raise ValueError("cold replay reused cache")
+        if c["cached_tokens"]!=0 or c["max_unchanged_prefix"]!=0 or (i==0 and (w["cached_tokens"]!=0 or w["max_unchanged_prefix"]!=0)):
+            raise ValueError("cold or initial request reused cache")
         for row in (w,c):
             for key in ("prompt_token_hash","output_token_hash"):
                 v=row[key]
@@ -103,7 +103,7 @@ def summarize_pairs(rows):
                 raise ValueError("invalid token counters")
             if not (0<=row["cached_tokens"]<=row["max_unchanged_prefix"]<=row["prompt_tokens"] and
                     row["cached_tokens"]+row["processed_tokens"]==row["prompt_tokens"] and
-                    row["decode_steps"]==row["output_tokens"]-1>=1):
+                    row["prompt_tokens"]>0 and row["decode_steps"]==row["output_tokens"]-1>=1):
                 raise ValueError("inconsistent cache or decode geometry")
             for key in ("prompt_ms","decode_ms","request_seconds","decode_tps","end_to_end_output_tps"):
                 x=row[key]
@@ -112,9 +112,12 @@ def summarize_pairs(rows):
             if row["processed_tokens"] and row["prompt_ms"]<=0:raise ValueError("invalid prompt time")
             if not math.isclose(row["decode_tps"],decode_steps_tps(row["output_tokens"],{"predicted_ms":row["decode_ms"]}),rel_tol=1e-9):
                 raise ValueError("inconsistent derived decode rate")
+            if not math.isclose(row["end_to_end_output_tps"],row["output_tokens"]/row["request_seconds"],rel_tol=1e-9):
+                raise ValueError("inconsistent derived end-to-end rate")
         pairs.append(dict(step=name,prompt_tokens=w["prompt_tokens"],cached=w["cached_tokens"],
             unchanged_prefix=w["max_unchanged_prefix"],processed_warm=w["processed_tokens"],
             processed_cold=c["processed_tokens"],cache_fraction=w["cached_tokens"]/w["prompt_tokens"],
+            missing_prefix_tokens=w["max_unchanged_prefix"]-w["cached_tokens"],
             reused_prefix_fraction=w["cached_tokens"]/w["max_unchanged_prefix"] if w["max_unchanged_prefix"] else None,
             output_hash_match=w["output_token_hash"]==c["output_token_hash"],
             warm_decode_tps=w["decode_tps"],cold_decode_tps=c["decode_tps"],
@@ -125,6 +128,8 @@ def summarize_pairs(rows):
            else "GREEDY_MATCH_WITH_REUSE")
     return dict(state=state,pairs=pairs,post_initial_saved_request_seconds=sum(p["request_seconds_saved"] for p in pairs[1:]),
                 post_initial_saved_prefill_seconds=sum(p["prefill_seconds_saved"] for p in pairs[1:]),
+                post_initial_reused_prefix_fraction=sum(p["cached"] for p in pairs[1:])/sum(p["unchanged_prefix"] for p in pairs[1:]) if sum(p["unchanged_prefix"] for p in pairs[1:]) else None,
+                post_initial_missing_prefix_tokens=sum(p["missing_prefix_tokens"] for p in pairs[1:]),
                 median_warm_decode_tps=statistics.median(p["warm_decode_tps"] for p in pairs[1:]),
                 median_cold_decode_tps=statistics.median(p["cold_decode_tps"] for p in pairs[1:]))
 

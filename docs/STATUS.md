@@ -1,3 +1,9 @@
+# Current development — Test16 frozen engine, cache comparison follow-up
+
+Native and portable Test16 remain PASS at the immutable source/pin below. Physical GPU/Unsloth validation NOT_RUN. Last confirmed benchmark CI: 135 tests at 0bdf98ea ([48414079031](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48414079031)). New developer-only cache trajectory comparison, initial-cold invariant, recomputed end-to-end rate and partial prefix-reuse deficit added; new CI result pending. No new native source or portable build, no operator scripts, no model conversion. Compare one change at a time; suppress ratios on divergent history. See [benchmark protocol](BENCHMARK_PROTOCOL.md). Next physical evidence, then targeted native changes.
+
+---
+
 # Test16 — offline follow-up, 2026-12-09
 
 Latest complete [Test16 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499), native/portable CI PASS at immutable engine source d221daaaef1b059f027254f03c26a7182f1d3cfb and pin b396f417bfd34f26996d9944d109a79cdce15d14. Package unchanged; expires 2026-12-16 21:38:16 UTC. [Test15 rollback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470). No new native source or package; real gfx1151/Unsloth validation NOT_RUN.
