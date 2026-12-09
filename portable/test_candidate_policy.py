@@ -131,6 +131,18 @@ class CandidatePolicyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 derive(*args[:3],bad,args[4],33,"d"*64)
 
+    def test_test09_exact_artifact_and_branch(self):
+        args=self.fixture()
+        build=dict(args[3],test_id="Test09",engine_branch="test09-ple-direct",artifact_id=33,artifact_sha256="d"*64)
+        self.assertEqual(derive(*args[:3],build,args[4],33,"d"*64)["test_id"],"Test09")
+        for drift in ({"engine_branch":"test08-q8-narrow"},{"artifact_id":34},{"artifact_sha256":"e"*64}):
+            with self.assertRaises(ValueError):
+                derive(*args[:3],dict(build,**drift),args[4],33,"d"*64)
+        for key in ("artifact_id","artifact_sha256"):
+            bad=dict(build);del bad[key]
+            with self.assertRaises(ValueError):
+                derive(*args[:3],bad,args[4],33,"d"*64)
+
     def test_reject_wrong_commit_and_modified_file(self):
         args = self.fixture()
         wrong = dict(args[3],engine_commit="b"*40)
