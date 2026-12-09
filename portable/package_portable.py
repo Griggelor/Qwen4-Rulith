@@ -140,7 +140,10 @@ def check_pe(hip, external):
             "system_imports":sorted(system),"dynamic_loads":"NOT_FULLY_TESTED"}
 
 
-def assemble(candidate, sdk_root, omp_package, policy, output, report):
+def assemble(candidate, sdk_root, omp_package, policy, output, report, pathfix_archive=None):
+    test_id = policy.get("test_id","Test02")
+    if (test_id == "Test06") != (pathfix_archive is not None):
+        raise ValueError("Test06 requires exact PathFix archive; historical packages must not be modified")
     if output.exists() or report.exists():
         raise FileExistsError("new output and report required")
     manifest_bytes = (candidate/"delivery-manifest.json").read_bytes()
@@ -203,7 +206,14 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
     write("licenses/original-engine-manifest.json",manifest_bytes,"original engine provenance")
     write("licenses/original-runtime-contract.json",contract_bytes,"original CI dependency contract; OpenMP superseded")
     write("licenses/VC-redistribution.txt",b"Standard app-local Microsoft VC143 CRT redistributables: msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll. See https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution . No debug_nonredist files included.\n","Microsoft VC redist scope")
-    test_id = policy.get("test_id", "Test02")
+    pathfix = {}
+    if test_id == "Test06":
+        from pathfix_source import select_launcher
+        binary, pathfix = select_launcher(pathfix_archive,records)
+        rel = "hip/llama-server.exe"
+        pathfix["original_launcher"] = records[rel]
+        (output/rel).write_bytes(binary)
+        records[rel] = entry(output/rel,"exact Test02-PathFix native launcher")
     release_note = diagnostic_release_note(test_id)
     write("START_HIER.txt",(
         f"Qwen4-Rulith - portabler Diagnose-Test {test_id}, Windows x64 / gfx1151\n\n"
@@ -220,6 +230,7 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
     report.write_text(json.dumps({"schema":1,"state":"STAGED_NOT_GPU_TESTED",
         "test_id":test_id,"engine_artifact":policy["artifact_id"],"engine_commit":contract["project_commit"],
         "package_commit":os.environ.get("GITHUB_SHA"),"files":records,"pe":pe,
+        **({"pathfix":pathfix} if pathfix else {}),
         "openmp_replacement":policy["openmp"],"gpu_test":"NOT_RUN",
         "limitations":["Normal and delay imports checked; dynamic loads not exhaustive",
                        "Requires compatible Windows and AMD GPU driver",
@@ -229,14 +240,14 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
 
 def diagnostic_release_note(test_id):
     """Version-specific operator guide; no hardware or activation claims."""
-    if test_id not in ("Test02", "Test03", "Test04", "Test05"):
+    if test_id not in ("Test02", "Test03", "Test04", "Test05", "Test06"):
         raise ValueError("unsupported diagnostic delivery")
     release_note = (
         f"{test_id}: experimentelle MTP-Optimierungen werden nur bei passendem Qwen4-Q8-Modell "
         "und kompatiblem MTP-Kontext automatisch aktiviert. Standard-Serverlog enthaelt Q4R_PROFILE, "
         "Q4R_ADAPT und Q4R_MTP_COPY. Bei Problemen Test02 als Backend erneut auswaehlen. "
         "Keine Aussage zu Geschwindigkeit oder GPU-Stabilitaet.\n"
-        if test_id in ("Test03", "Test04", "Test05") else
+        if test_id in ("Test03", "Test04", "Test05", "Test06") else
         "Instrumentierte Referenzengine, keine Performanceoptimierung.\n")
     if test_id == "Test04":
         release_note += ("Test04 erweitert den Engine-Pfad fuer den separat bereitzustellenden RadixArk-Qwen4-DFlash2-Drafter. "
@@ -245,14 +256,20 @@ def diagnostic_release_note(test_id):
                          "Unsloth-DFlash2-Auswahl und echter Modelllauf nicht validiert. "
                          "Standard-Log: Q4R_DFLASH_FEATURE, bei explizit aktiviertem Versuch auch Q4R_DFLASH_ADAPT, "
                          "Q4R_DFLASH_WIDTH und Q4R_DFLASH_ANCHOR.\n")
-    if test_id == "Test05":
-        release_note += ("Test05 enthaelt experimentelle QSA-, Q8-, PLE- und Dual-Draft-Pfade. "
+    if test_id in ("Test05","Test06"):
+        release_note += (f"{test_id} enthaelt experimentelle QSA-, Q8-, PLE- und Dual-Draft-Pfade. "
                          "Zusaetzliche Schnellpfade und Dualadaptive sind standardmaessig aus. "
                          "Normales MTP bleibt nutzbar; DFlash2 erfordert einen separat passenden Drafter. "
                          "Dualadaptive ist ein Entwicklerexperiment fuer Text, einen Slot und Greedy; "
                          "kein automatisch kombinierter Draft und keine validierte Unsloth-Dual-Auswahl. "
                          "Keine Modell-, Drafter- oder NPU-Dateien enthalten. "
                          "Keine NPU-Runtime als Voraussetzung. GPU-Paritaet und Langkontextleistung offen.\n")
+    if test_id == "Test06":
+        release_note += ("Test06: exakter Test02-PathFix Launcher, lokaler Tensile-Katalog vor DLL-Laden. "
+                         "Beide ZIP-Ebenen entpacken; .kpack muss neben hip liegen. "
+                         "PLE I/O-Pufferwiederverwendung, Hash und Restdaten sind opt-in; "
+                         "Standardpfad aendert sich nur bei der sicheren Fehlerbereinigung. "
+                         "Echte Modellleistung und Vision-Regressionspruefung offen.\n")
     return release_note
 
 
@@ -270,13 +287,22 @@ def finalize(output,report,archive):
     import tempfile
     data=json.loads(report.read_text(encoding="utf-8"))
     env=smoke_environment(os.environ)
+    pathfix = data.get("test_id") == "Test06"
+    if pathfix:
+        if not data.get("pathfix"):
+            raise ValueError("Test06 missing pinned PathFix provenance")
+        env["ROCBLAS_TENSILE_LIBPATH"] = str(output.resolve()/"deliberately-invalid-external")
     with tempfile.TemporaryDirectory() as cwd:
         r=subprocess.run([str((output/"hip/llama-server.exe").resolve()),"--version"],
                          cwd=cwd,env=env,capture_output=True,text=True,errors="replace",timeout=60)
     if r.returncode or "version:" not in r.stdout+r.stderr:
         raise RuntimeError("portable version smoke failed: "+str(r.returncode))
+    if pathfix and "Q4R_ROCBLAS_PATH schema=1 local=1 replaced=1" not in r.stderr:
+        raise RuntimeError("Test06 hostile catalog override not corrected")
     data["version_smoke"]={"state":"PASS","output":(r.stdout+r.stderr).strip()}
-    data["state"]="PORTABLE_DIAGNOSTIC_WINDOWS_SMOKE_PASS"
+    if pathfix:
+        data["version_smoke"]["hostile_catalog_override"] = True
+    data["state"]="PATHFIX_WINDOWS_SMOKE_PASS_NOT_GPU_TESTED" if pathfix else "PORTABLE_DIAGNOSTIC_WINDOWS_SMOKE_PASS"
     (output/"portable-manifest.json").write_text(json.dumps(data,indent=2),encoding="utf-8")
     if archive.exists():
         raise FileExistsError("new ZIP required")
@@ -302,8 +328,9 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--report",type=Path,required=True)
     p.add_argument("--archive",type=Path,required=True)
+    p.add_argument("--pathfix-archive",type=Path)
     a=p.parse_args()
-    assemble(a.candidate,a.sdk_root,a.omp,json.loads(a.policy.read_text(encoding="utf-8")),a.output,a.report)
+    assemble(a.candidate,a.sdk_root,a.omp,json.loads(a.policy.read_text(encoding="utf-8")),a.output,a.report,a.pathfix_archive)
     finalize(a.output,a.report,a.archive)
 
 

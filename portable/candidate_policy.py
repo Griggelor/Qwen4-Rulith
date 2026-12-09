@@ -22,7 +22,7 @@ SUPPLEMENT = "licenses/Q4R-LICENSE-EVIDENCE.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 EXPECTED = PAYLOAD | {"delivery-manifest.json", "runtime-contract.json", SUPPLEMENT}
-TEST_BRANCHES = {"Test03":"test03-optimization", "Test04":"test04-dflash2", "Test05":"test05-qsa-dmtp"}
+TEST_BRANCHES = {"Test03":"test03-optimization", "Test04":"test04-dflash2", "Test05":"test05-qsa-dmtp", "Test06":"test06-ple"}
 BUILD_WORKFLOW = ".github/workflows/windows-graph-trace.yml"
 ENGINE_ARTIFACT = "qwen4-rulith-engine-only-test"
 
@@ -77,9 +77,9 @@ def derive(candidate, historical, reviewed, build, lock, artifact_id, artifact_s
             or build["engine_run"] <= 0 or type(artifact_id) is not int or artifact_id <= 0
             or not HEX.fullmatch(artifact_sha)):
         raise ValueError("invalid reviewed candidate identity")
-    if test_id == "Test05" and (type(build.get("artifact_id")) is not int
+    if test_id in ("Test05","Test06") and (type(build.get("artifact_id")) is not int
             or build["artifact_id"] != artifact_id or build.get("artifact_sha256") != artifact_sha):
-        raise ValueError("Test05 artifact differs from immutable build pin")
+        raise ValueError(f"{test_id} artifact differs from immutable build pin")
     manifest_bytes = (candidate / "delivery-manifest.json").read_bytes()
     contract_bytes = (candidate / "runtime-contract.json").read_bytes()
     manifest, contract = json.loads(manifest_bytes), json.loads(contract_bytes)

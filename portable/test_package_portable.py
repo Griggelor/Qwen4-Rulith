@@ -2,7 +2,8 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from package_portable import layout, safe, source_for, verify, OMP, smoke_environment, diagnostic_release_note
+from package_portable import layout, safe, source_for, verify, OMP, smoke_environment, diagnostic_release_note, assemble
+from pathfix_source import require_same_catalog
 
 
 class PortableTests(unittest.TestCase):
@@ -47,8 +48,31 @@ class PortableTests(unittest.TestCase):
         self.assertIn("RadixArk",diagnostic_release_note("Test04"))
         self.assertNotIn("Dualadaptive",diagnostic_release_note("Test03"))
         self.assertIn("keine Performanceoptimierung",diagnostic_release_note("Test02"))
+        note6=diagnostic_release_note("Test06")
+        for marker in ("Test06","PathFix",".kpack","opt-in","Greedy"):
+            self.assertIn(marker,note6)
         with self.assertRaises(ValueError):
-            diagnostic_release_note("Test06")
+            diagnostic_release_note("Test07")
+
+    def test_test06_mandatory_pathfix_historical_unchanged(self):
+        for version, archive in (("Test06",None),("Test05",Path("fake.zip"))):
+            with self.assertRaisesRegex(ValueError,"requires exact PathFix"):
+                assemble(None,None,None,{"test_id":version},None,None,archive)
+
+    def test_pathfix_requires_identical_catalog(self):
+        paths=("hip/rocblas.dll","hip/rocblas/library/gfx1151/TensileLibrary_lazy_gfx1151.dat",
+               ".kpack/blas_lib_gfx1151.kpack","hip/rocblas/library/gfx1151/sub.dat")
+        base={k:{"bytes":1,"sha256":"a"*64} for k in paths}
+        require_same_catalog(base,base)
+        for key in paths:
+            drift=dict(base)
+            del drift[key]
+            with self.assertRaises(ValueError):
+                require_same_catalog(base,drift)
+            drift=dict(base)
+            drift[key]={"bytes":1,"sha256":"b"*64}
+            with self.assertRaises(ValueError):
+                require_same_catalog(base,drift)
 
     def test_hash_check(self):
         verify(b"",{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"})
