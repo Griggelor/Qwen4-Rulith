@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "tools/server/server.cpp",
+  "baseline_sha256": "10156f0c96ee01abe196f3d4ed39aadba3915c89d658e9d28a656b48fd46dec8",
+  "edits": [
+    {
+      "before": "static bool q4r_perf_configure(const common_params & p) {",
+      "after": "// The pinned CLI starts with NONE and appends --spec-type. NONE does\n// not instantiate a proposer in common_speculative_init. Canonicalize\n// only the exact leading sentinel + one explicit supported local drafter;\n// do not collapse duplicates, other modes or mixed proposer lists.\nstatic bool q4r_normalize_local_spec(std::vector<common_speculative_type> & types) {\n    if (types.size()!=2 || types.front()!=COMMON_SPECULATIVE_TYPE_NONE ||\n            (types.back()!=COMMON_SPECULATIVE_TYPE_DRAFT_MTP && types.back()!=COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH)) return false;\n    types.erase(types.begin());\n    return true;\n}\nstatic bool q4r_perf_configure(const common_params & p) {"
+    },
+    {
+      "before": "    if (!q4r_perf_configure(params)) return 1;",
+      "after": "    if (q4r_perf_local(params.model) && q4r_perf_local(params.speculative.draft.mparams) &&\n            q4r_normalize_local_spec(params.speculative.types)) {\n        SRV_INF(\"Q4R_SPEC_NORMALIZED schema=1 old=2 new=1 kind=%d\\n\",\n                params.speculative.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP ? 1 : 2);\n    }\n    if (!q4r_perf_configure(params)) return 1;"
+    }
+  ]
+}

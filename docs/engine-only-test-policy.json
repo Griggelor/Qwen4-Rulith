@@ -141,6 +141,10 @@
     "runtime-default-profile-patch.json": {
       "after_sha256": "10156f0c96ee01abe196f3d4ed39aadba3915c89d658e9d28a656b48fd46dec8",
       "spec_sha256": "ab0ce0b2cf089dbe89abf34c2b3149e6c6c852398c79c7a7156e4a06ae6ccec7"
+    },
+    "spec-cli-normalize-patch.json": {
+      "after_sha256": "2178fcad57a7c655828a8dfe8822e52b6dc558ad9502c50b4a4cc812cb09a98d",
+      "spec_sha256": "180ec5ed26bade90154117515f829acda354cbd79b6b1c690999881f11bef900"
     }
   },
   "reference_notices": {

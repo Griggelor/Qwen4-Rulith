@@ -25,7 +25,7 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "flash-moe-compact-patch.json":"flash_moe_compact.json",
          "moe-default-profile-patch.json":"moe_default_profile.json",
          "decode-observability-patch.json":"decode_observability.json", "moe-tail-init-patch.json":"moe_tail_init.json",
-         "runtime-default-profile-patch.json":"runtime_default_profile.json"}
+         "runtime-default-profile-patch.json":"runtime_default_profile.json", "spec-cli-normalize-patch.json":"spec_cli_normalize.json"}
 
 
 def check(policy, spec_dir, reports=None):

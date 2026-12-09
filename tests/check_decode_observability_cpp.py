@@ -5,6 +5,9 @@ root=Path(__file__).resolve().parents[1]
 src="\n".join(e["after"] for e in json.loads((root/"instrumentation/decode_observability.json").read_bytes())["edits"])
 m=re.search(r"static bool q4r_need_sampler_clone\(.*?\n\}",src,re.S)
 if not m: raise ValueError("missing exact clone helper")
+normalize="\n".join(e["after"] for e in json.loads((root/"instrumentation/spec_cli_normalize.json").read_bytes())["edits"])
+n=re.search(r"static bool q4r_normalize_local_spec\(.*?\n\}",normalize,re.S)
+if not n: raise ValueError("missing exact CLI normalization helper")
 code=r'''
 #include <cassert>
 #include <cstddef>
@@ -14,8 +17,21 @@ code=r'''
 #include <vector>
 #include <random>
 enum common_context_seq_rm_type {COMMON_CONTEXT_SEQ_RM_TYPE_NO=0,COMMON_CONTEXT_SEQ_RM_TYPE_PART=1,COMMON_CONTEXT_SEQ_RM_TYPE_FULL=2,COMMON_CONTEXT_SEQ_RM_TYPE_RS=3};
-'''+m.group(0)+r'''
+enum common_speculative_type {COMMON_SPECULATIVE_TYPE_NONE,COMMON_SPECULATIVE_TYPE_DRAFT_MTP,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH,OTHER};
+'''+m.group(0)+"\n"+n.group(0)+r'''
 int main(){
+    for(auto types:std::vector<std::vector<common_speculative_type>>{
+            {},{COMMON_SPECULATIVE_TYPE_NONE},{COMMON_SPECULATIVE_TYPE_NONE,COMMON_SPECULATIVE_TYPE_NONE},
+            {COMMON_SPECULATIVE_TYPE_DRAFT_MTP},{COMMON_SPECULATIVE_TYPE_NONE,OTHER},
+            {COMMON_SPECULATIVE_TYPE_NONE,COMMON_SPECULATIVE_TYPE_DRAFT_MTP,OTHER},
+            {COMMON_SPECULATIVE_TYPE_NONE,COMMON_SPECULATIVE_TYPE_DRAFT_MTP,COMMON_SPECULATIVE_TYPE_DRAFT_MTP}}){
+        auto before=types;
+        assert(!q4r_normalize_local_spec(types)&&types==before);
+    }
+    for(auto t:{COMMON_SPECULATIVE_TYPE_DRAFT_MTP,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH}){
+        std::vector<common_speculative_type> types={COMMON_SPECULATIVE_TYPE_NONE,t};
+        assert(q4r_normalize_local_spec(types)&&types.size()==1&&types.front()==t);
+    }
     int cases=0;
     for(int t=0;t<4;++t) for(bool enabled:{false,true}) for(bool replay:{false,true})
     for(size_t n=1;n<=64;++n) for(size_t rs=0;rs<=64;++rs){
