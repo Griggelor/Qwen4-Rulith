@@ -13,6 +13,12 @@ def pattern(name, fields):
     return re.compile(name+r" schema=1 "+" ".join(k+"=("+ (MS if k.endswith("_ms") else N)+")" for k in fields)+r"$")
 
 RULES={
+    "Q4R_QSA_DPP_DEFAULT":("qsa.dpp_default",re.compile(r"Q4R_QSA_DPP_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
+    "Q4R_QSA_DPP":("qsa.dpp",re.compile(r"Q4R_QSA_DPP active=1 blocks=([0-9]{1,5}) queries=([1-8]) pair=([01])$"),("blocks","queries","pair")),
+    "Q4R_QSA_DPP_CHECK":("qsa.dpp_check",re.compile(r"Q4R_QSA_DPP_CHECK pass=1 queries=([1-8]) pair=([01])$"),("queries","pair")),
+    "Q4R_FLASH_Q8_DEFAULT":("flash.q8_default",re.compile(r"Q4R_FLASH_Q8_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
+    "Q4R_FLASH_Q8_REUSE":("flash.q8_reuse",re.compile(r"Q4R_FLASH_Q8_REUSE active=1 K=(640|2560) M=(640|2560) tokens=([2-8]) capacity=([248]) experts=512 picks=10$"),("K","M","tokens","capacity")),
+    "Q4R_FLASH_Q8_REUSE_CHECK":("flash.q8_check",re.compile(r"Q4R_FLASH_Q8_REUSE_CHECK pass=1 K=(640|2560) M=(640|2560) tokens=([2-8]) capacity=([248])$"),("K","M","tokens","capacity")),
     "Q4R_QSA_PAIR_DEFAULT":("qsa.pair_default",re.compile(r"Q4R_QSA_PAIR_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
     "Q4R_QSA_PAIR_DECODE":("qsa.pair",re.compile(r"Q4R_QSA_PAIR_DECODE active=1 blocks=([0-9]{1,5}) queries=([1-4]) keys_per_wave=2$"),("blocks","queries")),
     "Q4R_QSA_PAIR_DECODE_CHECK":("qsa.pair_check",re.compile(r"Q4R_QSA_PAIR_DECODE_CHECK pass=1 queries=([1-4])$"),("queries",)),
@@ -111,6 +117,17 @@ class RuntimeEvidence:
                 return "runtime.invalid",{}
             self.windows.append(row)
             self.window_totals.update(row)
+        elif key in ("qsa.dpp","qsa.dpp_check"):
+            if row["pair"] and row["queries"]>4:
+                return "runtime.invalid",{}
+            if key=="qsa.dpp" and not (8192 if row["pair"] else 2048)<=row["blocks"]<=65536:
+                return "runtime.invalid",{}
+            key+=f".{row['pair']}.{row['queries']}"
+        elif key in ("flash.q8_reuse","flash.q8_check"):
+            t=row["tokens"]
+            if row["K"]==row["M"] or row["capacity"]!=(2 if t==2 else 4 if t<=4 else 8):
+                return "runtime.invalid",{}
+            key+=f".{row['K']}.{row['tokens']}"
         elif key in ("qsa.pair","qsa.pair_check"):
             if key=="qsa.pair" and not 8192<=row["blocks"]<=65536:
                 return "runtime.invalid",{}

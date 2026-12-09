@@ -50,8 +50,12 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
-AUTO_PAIR_PHASES = ("auto-profile-pair","auto-profile-pair-check")
-PAIR_PHASES = ("qsa-pair-decode","qsa-pair-decode-check")
+AUTO_INTEGER_PHASES = ("auto-profile-integer","auto-profile-integer-check")
+DPP_PHASES = ("qsa-dpp-decode","qsa-dpp-decode-check","qsa-pair-dpp","qsa-pair-dpp-check")
+FLASH_Q8_PHASES = ("flash-q8-reuse","flash-q8-reuse-check")
+TEST14_PHASES = AUTO_INTEGER_PHASES + DPP_PHASES + FLASH_Q8_PHASES
+AUTO_PAIR_PHASES = ("auto-profile-pair","auto-profile-pair-check") + AUTO_INTEGER_PHASES
+PAIR_PHASES = ("qsa-pair-decode","qsa-pair-decode-check","qsa-pair-dpp","qsa-pair-dpp-check")
 TEST13_PHASES = AUTO_PAIR_PHASES + PAIR_PHASES
 AUTO_RUNTIME_PHASES = ("auto-profile-runtime","auto-profile-runtime-check") + AUTO_PAIR_PHASES
 TAIL_PHASES = ("q8-compact-tail","q8-compact-tail-check","flash-compact-tail","flash-compact-tail-check")
@@ -415,7 +419,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     auto_moe = phase in AUTO_MOE_PHASES
     auto_runtime=phase in AUTO_RUNTIME_PHASES
     auto_pair=phase in AUTO_PAIR_PHASES
-    auto_check = phase in ("auto-profile-check","auto-profile-moe-check","auto-profile-runtime-check","auto-profile-pair-check")
+    auto_integer=phase in AUTO_INTEGER_PHASES
+    auto_check = auto and phase.endswith("-check")
     tail_phase=phase in TAIL_PHASES
     scan_exec={k.removeprefix("moe.scan.") for k,v in counts.items() if k.startswith("moe.scan.") and v}
     scan_checks={k.removeprefix("moe.scan_check.") for k,v in counts.items() if k.startswith("moe.scan_check.") and v}
@@ -461,13 +466,50 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
             raise ValueError("isolated paired QSA decode not observed or prefill path contaminated")
         if pair_exec and not counts.get("qsa.wave32_decode"):
             raise ValueError("paired path missing parent wave32 evidence")
-        if auto_check or phase=="qsa-pair-decode-check":
+        if auto_check or (pair_phase and phase.endswith("-check")):
             if pair_exec!=pair_checks or (pair_checks and not counts.get("qsa.wave32_check")):
                 raise ValueError("paired decode/check widths differ")
         elif pair_checks or (pair_phase and counts.get("qsa.wave32_check")):
             raise ValueError("paired parity instrumentation contaminates timing")
     elif pair_exec or pair_checks or pair_defaults.get("enabled") or (auto and counts.get("qsa.pair_default")):
         raise ValueError("unexpected paired QSA optimization; use Test13 phase")
+    dpp_exec={k.removeprefix("qsa.dpp.") for k,v in counts.items() if k.startswith("qsa.dpp.") and v}
+    dpp_checks={k.removeprefix("qsa.dpp_check.") for k,v in counts.items() if k.startswith("qsa.dpp_check.") and v}
+    flash_q8_exec={k.removeprefix("flash.q8_reuse.") for k,v in counts.items() if k.startswith("flash.q8_reuse.") and v}
+    flash_q8_checks={k.removeprefix("flash.q8_check.") for k,v in counts.items() if k.startswith("flash.q8_check.") and v}
+    dpp_def=support.get("last_shapes",{}).get("qsa.dpp_default",{})
+    flash_q8_def=support.get("last_shapes",{}).get("flash.q8_default",{})
+    dpp_phase=phase in DPP_PHASES
+    flash_q8_phase=phase in FLASH_Q8_PHASES
+    if phase in TEST14_PHASES:
+        if counts.get("runtime.invalid") or counts.get("qsa.dpp_default")!=1 or counts.get("flash.q8_default")!=1:
+            raise ValueError("exact Test14 integer-path default markers required")
+        family=expected_family if auto_integer else 0
+        if dpp_def!=dict(family=family,enabled=int(auto_integer or dpp_phase)) or flash_q8_def!=dict(
+                family=family,enabled=int((auto_integer and expected_family==2) or flash_q8_phase)):
+            raise ValueError("Test14 integer-path defaults differ")
+        if dpp_phase and (not dpp_exec or counts.get("qsa.direct_prefill")):
+            raise ValueError("isolated QSA DPP path not observed")
+        if dpp_exec and (not (auto_integer or dpp_phase) or not counts.get("qsa.wave32_decode")):
+            raise ValueError("unexpected DPP path or missing parent wave32 evidence")
+        if any(k.startswith("1.") and k.split(".")[1] not in pair_exec for k in dpp_exec):
+            raise ValueError("DPP paired width has no matching pair marker")
+        if dpp_phase and not pair_phase and any(k.startswith("1.") for k in dpp_exec):
+            raise ValueError("paired DPP contaminates single-key experiment")
+        if dpp_phase and pair_phase and not any(k.startswith("1.") for k in dpp_exec):
+            raise ValueError("paired DPP not observed")
+        if flash_q8_phase and (expected_family!=2 or mode!="off" or not flash_q8_exec):
+            raise ValueError("actual Flash-Next Q8 reuse path required")
+        if flash_q8_exec and (expected_family!=2 or not (auto_integer or flash_q8_phase)):
+            raise ValueError("unexpected Flash-Next Q8 reuse path")
+        check14=auto_check or (dpp_phase or flash_q8_phase) and phase.endswith("-check")
+        if check14:
+            if dpp_exec!=dpp_checks or flash_q8_exec!=flash_q8_checks or (dpp_checks and not counts.get("qsa.wave32_check")):
+                raise ValueError("Test14 per-shape execution/check evidence differs")
+        elif dpp_checks or flash_q8_checks or (dpp_phase and counts.get("qsa.wave32_check")):
+            raise ValueError("Test14 parity diagnostics contaminate throughput")
+    elif dpp_exec or dpp_checks or flash_q8_exec or flash_q8_checks or dpp_def.get("enabled") or flash_q8_def.get("enabled") or (auto and (dpp_def or flash_q8_def)):
+        raise ValueError("unexpected Test14 integer path; use its own phase")
     runtime_defaults=support.get("last_shapes",{}).get("runtime.defaults",{})
     if phase in TEST12_PHASES:
         if counts.get("runtime.invalid") or counts.get("runtime.defaults")!=1:
@@ -525,7 +567,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         }
         narrow_exec={k.removeprefix("q8.narrow.") for k,v in counts.items() if k.startswith("q8.narrow.") and v}
         narrow_parity={k.removeprefix("q8.narrow_check.") for k,v in counts.items() if k.startswith("q8.narrow_check.") and v}
-        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity) or bool(scan_checks)
+        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity) or bool(scan_checks) or bool(flash_q8_checks) or bool(dpp_checks)
         if auto_check:
             if not checks:
                 raise ValueError("no actual GPU bitwise check observed in combined profile")
@@ -536,7 +578,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
                 raise ValueError("combined profile narrow capacity parity evidence mismatch")
         elif checks:
             raise ValueError("parity instrumentation observed in automatic profile timing")
-        if not (flash_compact or scan_exec) and not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
+        if not (flash_compact or scan_exec or flash_q8_exec or dpp_exec) and not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                                           "ple.small.direct","ple.small.scratch","qsa.direct_prefill",
                                           "qsa.wave32_decode","q8.compact_moe","q8.reuse.unfused","q8.reuse.fused")):
             raise ValueError("no actual automatic fast-path execution observed")
