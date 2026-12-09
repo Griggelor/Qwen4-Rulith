@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-09):** [Test16 complete portable diagnostic and INT4 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties); native/portable CI PASS, 122 benchmark client tests PASS, actual GPU NOT_RUN. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
+> **Current development (2026-12-09):** [Test16 complete portable diagnostic and INT4 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties); native/portable CI PASS, 135 benchmark client tests PASS, actual GPU NOT_RUN. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
 **Latest complete portable diagnostic:** [Test16 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) (native/portable CI PASS, expires 2026-12-16 21:38:16 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470).
 
@@ -18,13 +18,13 @@ Build an independently distributable native Windows x64 HIP engine for AMD Strix
 - Portable Windows ZIP containing complete hip/ and sibling .kpack/ runtime. Extract and select hip in Unsloth; no installation, scripts, compiler, SDK or reuse of old backend files.
 - Stable multi-hour coding workloads and no functional regression of the existing Flash-Next path.
 
-## Development status
+## Historical Test02 baseline status (not current)
 
 P1 — graph and HIP backend instrumentation implemented and compiled; baseline packaging and fixture tests pass. Engine-only Test01 is not a suitable operator delivery (missing hipblas.dll when selected directly). Portable Test02 packaging is running independently of engine compilation. Real GPU measurements, Unsloth integration and performance acceptance remain open. No performance claims.
 
 Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.cpp/tree/a789d30647934854d4c35743a88fe3278cea4937), pinned by the [Rulith v0.9.0 patch manifest](https://github.com/rulith-dev/rulith-inference/blob/v0.9.0/bootstrap/UPSTREAM.json). This is a candidate reproducible baseline, not a verified match to an existing installation.
 
-**Start with [the handover guide](docs/START_HERE.md)**, then [current development status](docs/STATUS.md) and [contributor instructions](AGENTS.md).
+**Start with [the active handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/START_HERE.md)**, then [current development status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md) and [active contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/AGENTS.md).
 
 ## Independence and licensing
 

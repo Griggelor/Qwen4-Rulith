@@ -1,6 +1,6 @@
 # Development status — 2026-12-08
 
-> **Current development (2026-12-09):** The active cumulative work is on [test13-qsa-pair-decode](https://github.com/Griggelor/Qwen4-Rulith/tree/test13-qsa-pair-decode). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
+> **Current development (2026-12-09):** The active cumulative work is on [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
 
 ## Current snapshot (supersedes historical entries below)
 
