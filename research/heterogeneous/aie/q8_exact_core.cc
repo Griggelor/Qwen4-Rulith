@@ -18,9 +18,19 @@ void q4r_q8_step(const int16_t * a,const int8_t * b,const uint16_t * weight_scal
     aie::store_v(tmp,dot.to_vector<int32>());
     q4r_aie::apply(s,tmp,weight_scale,activation_scale,profile);
 }
+// DMA record: 896 bytes, all vector operands start on 64-byte boundaries.
+void q4r_q8_record(const int32_t * record){
+    const auto * p=reinterpret_cast<const uint8_t *>(record);
+    q4r_q8_step(reinterpret_cast<const int16_t *>(p),
+                reinterpret_cast<const int8_t *>(p+512),
+                reinterpret_cast<const uint16_t *>(p+768),
+                reinterpret_cast<const uint32_t *>(p+800),
+                *reinterpret_cast<const int32_t *>(p+832));
+}
 void q4r_q8_store(uint32_t * out){
     // 64 binary32 words plus status and processed K blocks.
     for(int i=0;i<64;++i)out[i]=s.accum[i];
     out[64]=s.failed;out[65]=s.blocks;
+    for(int i=66;i<80;++i)out[i]=0;
 }
 }
