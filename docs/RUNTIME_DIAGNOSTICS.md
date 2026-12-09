@@ -1,3 +1,9 @@
+# Test16 follow-up: local runtime identity and warm cache evidence
+
+The developer tools now bind measured cells to actual hip and sibling .kpack content when a supported manifest is present; report numeric identities and counts, not private file paths. This detects accidental runtime/library substitutions, not external driver or actual loaded-module identity. New long-context cache trajectory reports safe reuse upper bound, measured processed tokens and cold/warm exact greedy output hashes for each step. No additional GPU logging overhead or synchronization, no change to default server settings. Real GPU tests NOT_RUN. See STATUS and BENCHMARK_PROTOCOL.
+
+---
+
 # Windows private log ingestion
 
 Developer-only support_report CLI uses log_input.py: detect UTF8 BOM and UTF16 LE/BE BOM, assume UTF8 otherwise, reject UTF32 and binary/BOM-less UTF16 when detected in initial bytes. Drain overlong records (8192-char limit) in bounded chunks; never parse suffix as a new record. Exclude replacement-character/NUL records and count them, flag final unterminated record. Summary includes numeric ingestion metadata, not source path/raw lines. Clean ingestion is not proof of complete or authentic capture or healthy process. Existing native/benchmark logs and no-user-script policy unchanged. One process/model per log.
