@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-09):** [Test14 integer reuse / QSA DPP](https://github.com/Griggelor/Qwen4-Rulith/tree/test14-integer-reuse); native cumulative build pending, latest complete portable remains Test13. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md).
+> **Current development (2026-12-09):** [Test15 native low-bit reuse and independent INT4 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test15-lowbit-reuse); native cumulative compile pending, research compile and 110 benchmark tests PASS. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/STATUS.md).
 
-**Latest complete portable diagnostic:** [Test13 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) (CI PASS, expires 2026-12-16 18:07:37 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test12 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973).
+**Latest complete portable diagnostic:** [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553) (native/portable CI PASS, expires 2026-12-16 20:24:05 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test13 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735).
 
 Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
 
