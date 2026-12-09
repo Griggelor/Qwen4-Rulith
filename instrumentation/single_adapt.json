@@ -266,6 +266,18 @@
     {
       "before": "if (!q4r_dual->prefix_aligned(p0)) {",
       "after": "if (!q4r_dual->prefill_prefix_aligned(p0)) {"
+    },
+    {
+      "before": "    q4r_dmtp::Controller q4r_dual_controller;",
+      "after": "    q4r_dmtp::Controller q4r_dual_controller;\n    std::array<unsigned,15> q4r_dual_log_counts{};"
+    },
+    {
+      "before": "            const llama_pos current = slot.prompt.tokens.pos_next();\n            const bool aligned = q4r_dual_resident",
+      "after": "            q4r_dual_log_counts = {};\n            const llama_pos current = slot.prompt.tokens.pos_next();\n            const bool aligned = q4r_dual_resident"
+    },
+    {
+      "before": "        q4r_dual_controller.observe(ticket,{(int)draft.size(),(int)accepted,emitted,us,true,true});",
+      "after": "        q4r_dual_controller.observe(ticket,{(int)draft.size(),(int)accepted,emitted,us,true,true});\n        // Bounded per-request evidence of actual committed cycles, not\n        // merely model loading. No token IDs, prompts, paths or task ID.\n        const int owner = static_cast<int>(ticket.arm.owner);\n        const int arm_index = owner == 0 ? 0 : owner == 1 ? ticket.arm.width : 7 + ticket.arm.width;\n        if (q4r_dual_log_counts[arm_index] < 3) {\n            ++q4r_dual_log_counts[arm_index];\n            SRV_INF(\"Q4R_DUAL_CYCLE owner=%d width=%d proposed=%zu accepted=%u emitted=%d ctx=%d us=%llu\\n\",\n                    owner,ticket.arm.width,draft.size(),(unsigned)accepted,emitted,first,(unsigned long long)us);\n        }"
     }
   ]
 }

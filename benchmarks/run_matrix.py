@@ -19,7 +19,7 @@ from pathlib import Path
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
 from support_report import summarize, require_feature_evidence
-from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
+from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
 
 ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
                 "llama.dll", "mtmd.dll", "ggml.dll", "ggml-base.dll",
@@ -52,6 +52,11 @@ PHASES = {
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
     "dflash-no-anchor": {"Q4R_DFLASH_SKIP_ANCHOR": "1"},
     "dflash-feature-batch": {"Q4R_DFLASH_FEATURE_BATCH": "1"},
+    "dual-swa-trim": {"Q4R_DFLASH_SWA_TRIM": "1"},
+    "dual-ring-prefill": {"Q4R_DFLASH_RING_PREFILL": "1"},
+    "dual-combined": {"Q4R_DFLASH_SWA_TRIM": "1", "Q4R_DFLASH_RING_PREFILL": "1",
+                      "Q4R_DFLASH_SHORT_BLOCK": "1", "Q4R_DFLASH_SKIP_ANCHOR": "1",
+                      "Q4R_DFLASH_FEATURE_BATCH": "1"},
     "dflash-short-block": {"Q4R_DFLASH_SHORT_BLOCK": "1"},
     "dflash-combined": {"Q4R_DFLASH_SHORT_BLOCK": "1", "Q4R_DFLASH_SKIP_ANCHOR": "1"},
     "qsa-no-block-cache": {"LLAMA_QSA_BLOCK_KEY_CACHE": "0"},
@@ -75,10 +80,17 @@ STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
 GENERAL_PHASES = ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
 DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined", "dflash-feature-batch")
+DUAL_PHASES = ("dual-swa-trim", "dual-ring-prefill", "dual-combined")
 
 
 def validate_cell(phase, mode, sampling):
     validate_sampling_mode(mode, sampling)
+    if mode == DUAL_MODE:
+        if phase not in GENERAL_PHASES and phase not in DUAL_PHASES:
+            raise ValueError("use a general or explicit dual experiment phase")
+        return
+    if phase in DUAL_PHASES:
+        raise ValueError("dual experiment requires dualadaptive")
     if phase in DFLASH_PHASES:
         if mode not in DFLASH_MODES:
             raise ValueError("DFlash2 experiment requires DFlash2 modes only")
@@ -142,6 +154,9 @@ def child_env(parent, phase, mode, profile=False):
         controls.update(STRIX_SPEC_ADAPT="1", Q4R_SINGLE_ADAPT="1",
                         STRIX_SPEC_DRAFT_CAP="4", STRIX_SPEC_DRAFT_BY_SLOTS="2",
                         STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED="2")
+    elif mode == DUAL_MODE:
+        controls.update(Q4R_DMTP_EXPERIMENT="1", STRIX_SPEC_DRAFT_CAP="7",
+                        STRIX_SPEC_DRAFT_BY_SLOTS="7", STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED="7")
     elif mode == "dflashadaptive":
         controls.update(STRIX_SPEC_ADAPT="1", Q4R_DFLASH_ADAPT="1",
                         STRIX_SPEC_DRAFT_CAP="7", STRIX_SPEC_DRAFT_BY_SLOTS="3",
@@ -161,6 +176,15 @@ def child_env(parent, phase, mode, profile=False):
     return env, controls
 
 
+def bind_private_sidecar(env, mode, dflash_head):
+    """Only subprocess env gets the resolved path; never serialize it in controls."""
+    if mode == DUAL_MODE:
+        if not dflash_head:
+            raise ValueError("explicit local DFlash2 sidecar required for dual mode")
+        env["Q4R_DMTP_DFLASH_MODEL"] = str(dflash_head)
+    return env
+
+
 def command(args, mode):
     cmd = [str(args.server), "--model", str(args.model), "--host", "127.0.0.1",
            "--port", str(args.port), "--ctx-size", "262144", "--parallel", "1",
@@ -173,6 +197,8 @@ def command(args, mode):
            "--no-context-shift", "--no-webui"]
     if mode == "off":
         return cmd + ["--spec-type", "none"]
+    if mode == DUAL_MODE:
+        cmd += ["--temp", "0", "--no-mmproj"]
     kind = "draft-dflash" if mode in DFLASH_MODES else "draft-mtp"
     head = args.dflash_head if mode in DFLASH_MODES else args.head
     return cmd + ["--spec-type", kind, "--spec-draft-model", str(head),
@@ -231,7 +257,7 @@ def run(args):
         validate_cell(args.phase, mode, args.sampling_profile)
     if any(m != "off" and m not in DFLASH_MODES for m in args.modes) and args.head is None:
         raise ValueError("explicit compatible local MTP sidecar required")
-    if any(m in DFLASH_MODES for m in args.modes) and args.dflash_head is None:
+    if any(m in DFLASH_MODES or m == DUAL_MODE for m in args.modes) and args.dflash_head is None:
         raise ValueError("explicit reviewed local DFlash2 drafter required")
     args.server = args.server.resolve(strict=True)
     if args.server.name.lower() != "llama-server.exe":
@@ -284,6 +310,7 @@ def run(args):
         for mode in args.modes:
             port_free(args.port)
             env, controls = child_env(os.environ, args.phase, mode, args.profile)
+            bind_private_sidecar(env, mode, args.dflash_head)
             log = args.out / f"{mode}.private.log"
             report = args.out / f"{mode}.json"
             manifest["runs"][mode] = {"controls": controls, "state": "RUNNING"}

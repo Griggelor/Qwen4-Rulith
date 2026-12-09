@@ -2,8 +2,9 @@
 MTP_MODES = tuple(f"fixed{i}" for i in range(1,8)) + ("adaptive",)
 DFLASH_SPLIT = tuple(f"dflash7v{i}" for i in range(1,7))
 DFLASH_MODES = tuple(f"dflash{i}" for i in range(1,8)) + DFLASH_SPLIT + ("dflashadaptive",)
-MODES = ("off",) + MTP_MODES + DFLASH_MODES
-TIMED_MODES = ("adaptive", "dflashadaptive")
+DUAL_MODE = "dualadaptive" # selects one of AR/MTP/DFlash2 per cycle, not joint speculation
+MODES = ("off",) + MTP_MODES + DFLASH_MODES + (DUAL_MODE,)
+TIMED_MODES = ("adaptive", "dflashadaptive", DUAL_MODE)
 
 
 def draft_limit(mode):
@@ -11,7 +12,7 @@ def draft_limit(mode):
         raise ValueError("invalid active speculation mode")
     if mode == "adaptive":
         return "4"
-    if mode == "dflashadaptive" or mode in DFLASH_SPLIT:
+    if mode in ("dflashadaptive", DUAL_MODE) or mode in DFLASH_SPLIT:
         return "7"
     return mode[-1]
 

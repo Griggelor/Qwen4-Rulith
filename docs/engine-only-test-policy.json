@@ -23,8 +23,8 @@
       "spec_sha256": "c5d1c0c8e0b0409a8e398995bebff2b271b4926db44189a37ec3cc4f4e9b2c94"
     },
     "single-adapt-patch.json": {
-      "after_sha256": "7f478cec478f6b440d111c54558cb21a98e00e70e206008e4f9ea6d5cf69dea8",
-      "spec_sha256": "13bdcfc1cfc67834d1bbed9d3640ae92a11fd19167552417e77274aa75ca0964"
+      "after_sha256": "34748de2e04b458c62c9ab7a536961db04881e0b12525e861b3d02b575e36877",
+      "spec_sha256": "ee8127a2bcf327e951ff0755360730c9e090ac290a2cf81c809d06b56584f942"
     },
     "mtp-history-patch.json": {
       "after_sha256": "331bdc072699fc293f8cc277ce11cbf351b3b3942c8b1d47e8951da494eaa4c9",

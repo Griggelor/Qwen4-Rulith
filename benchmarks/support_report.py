@@ -4,7 +4,7 @@ import collections
 import json
 import re
 from pathlib import Path
-from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, verify_limit
+from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, verify_limit
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -18,6 +18,9 @@ PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PRO
 QSA_PROFILE = re.compile(r"Q4R_QSA_PROFILE eligible=([01]) automatic=([01]) mtp_qsa=([01]) indexshare=([01]) nextn=(\d{1,4})$")
 DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
 FEATURE_BATCH = re.compile(r"Q4R_DFLASH_FEATURE_BATCH rows=([1-9][0-9]{0,8}) layers=5 chunks=([1-9][0-9]{0,8})$")
+DUAL_READY = re.compile(r"Q4R_DUAL_READY contexts=2 drivers=2 ready=1 resident=1$")
+DUAL_CYCLE = re.compile(r"Q4R_DUAL_CYCLE owner=([0-2]) width=([0-7]) proposed=([0-7]) accepted=([0-7]) emitted=([1-8]) ctx=([0-9]{1,9}) us=([1-9][0-9]{0,15})$")
+RING_PREFILL = re.compile(r"Q4R_DFLASH_RING_PREFILL requested=1 active=([01]) window=([0-9]{1,5}) floor=([0-9]{1,9}) prompt=([1-9][0-9]{0,8})$")
 SWA_TRIM = re.compile(r"Q4R_DFLASH_SWA_TRIM active=1 window=2048 prefix=([1-9][0-9]{0,8})$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
@@ -76,6 +79,30 @@ def summarize(lines):
             if chunks <= rows:
                 counts["dflash.feature_batch"] += 1
                 last_shapes["dflash.feature_batch"] = dict(rows=rows,layers=5,chunks=chunks)
+                continue
+        if DUAL_READY.fullmatch(s):
+            counts["dual.ready"] += 1
+            continue
+        m = DUAL_CYCLE.fullmatch(s)
+        if m:
+            owner,width,proposed,accepted,emitted,ctx,us=map(int,m.groups())
+            if ((owner==0 and width==0) or (owner!=0 and width>0)) and accepted<=proposed<=width and emitted<=accepted+1:
+                key=f"dual.owner{owner}"
+                counts[key] += 1
+                if proposed:
+                    counts[key+".proposed"] += 1
+                last_shapes[key] = dict(width=width,proposed=proposed,accepted=accepted,emitted=emitted,ctx=ctx,us=us)
+                records.append(dict(kind="dual_cycle",owner=owner,**last_shapes[key]))
+                continue
+        m = RING_PREFILL.fullmatch(s)
+        if m:
+            active,window,floor,prompt=map(int,m.groups())
+            if active==1 and window==2048 and floor>0 and floor==prompt-2112:
+                counts["dflash.ring_prefill"] += 1
+                last_shapes["dflash.ring_prefill"] = dict(window=window,floor=floor,prompt=prompt)
+                continue
+            if active==0 and floor==0:
+                counts["dflash.ring_inactive"] += 1
                 continue
         m = SWA_TRIM.fullmatch(s)
         if m:
@@ -175,6 +202,17 @@ def require_feature_evidence(support, mode, phase):
     if support.get("schema") != 1:
         raise ValueError("unsupported support evidence")
     counts = support.get("marker_counts", {})
+    if mode == DUAL_MODE:
+        if support.get("dflash2_mixed_observed") is not True or not all(counts.get(k) for k in (
+                "dual.ready", "dual.owner0", "dual.owner1.proposed", "dual.owner2.proposed")):
+            raise ValueError("both committed dual proposal owners and AR control not observed")
+        if phase in ("dual-swa-trim", "dual-combined") and not counts.get("dflash.swa_trim"):
+            raise ValueError("snapshot-free DFlash2 rewind not observed")
+        if phase in ("dual-ring-prefill", "dual-combined") and not counts.get("dflash.ring_prefill"):
+            raise ValueError("DFlash2 cold ring prefill not observed")
+        if phase == "dual-combined" and not all(counts.get(k) for k in (
+                "dflash.feature_batch", "dflash.anchor_skipped", "dflash.short_block")):
+            raise ValueError("not all combined dual fast paths observed")
     if mode in DFLASH_MODES and support.get("dflash2_mixed_observed") is not True:
         raise ValueError("DFlash2 mixed feature activation not observed")
     if mode == "adaptive" and support.get("adaptive_observed") is not True:

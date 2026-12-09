@@ -122,6 +122,26 @@ class CompareTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(self.a,self.b,"dflash7","fixed4")
 
+    def test_dual_comparison_requires_both_identities_and_committed_owners(self):
+        self.fixture(self.a,mode="dualadaptive")
+        self.fixture(self.b,mode="fixed4")
+        a=self.a/"matrix.json";b=self.b/"matrix.json"
+        ma=json.loads(a.read_text());mb=json.loads(b.read_text())
+        ma["dflash_head_id"]=mb["dflash_head_id"]="df"
+        b.write_text(json.dumps(mb))
+        p=self.a/"dualadaptive.support.json"
+        s={"schema":1,"dflash2_mixed_observed":True,"marker_counts":{
+            "dual.ready":1,"dual.owner0":1,"dual.owner1.proposed":1,"dual.owner2.proposed":1}}
+        p.write_text(json.dumps(s))
+        ma["runs"]["dualadaptive"]["support_sha256"]=hashlib.sha256(p.read_bytes()).hexdigest()
+        a.write_text(json.dumps(ma))
+        self.assertTrue(compare(self.a,self.b,"dualadaptive","fixed4")["contexts"][0]["greedy_output_hash_match_all"])
+        del s["marker_counts"]["dual.owner2.proposed"]
+        p.write_text(json.dumps(s))
+        ma["runs"]["dualadaptive"]["support_sha256"]=hashlib.sha256(p.read_bytes()).hexdigest()
+        a.write_text(json.dumps(ma))
+        with self.assertRaises(ValueError):compare(self.a,self.b,"dualadaptive","fixed4")
+
     def test_sampled_comparison_and_replay(self):
         self.fixture(self.a,sampling="sampled",output="a")
         self.fixture(self.b,sampling="sampled",output="b")

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from run_matrix import child_env, command, gguf_shards, identity, RULITH_HIP_GATES, RULITH_QSA_GATES, validate_cell
+from run_matrix import child_env, command, gguf_shards, identity, RULITH_HIP_GATES, RULITH_QSA_GATES, validate_cell, bind_private_sidecar
 
 
 class MatrixTests(unittest.TestCase):
@@ -177,6 +177,31 @@ class MatrixTests(unittest.TestCase):
         for mode in ("off","dflash7"):
             with self.assertRaises(ValueError):
                 validate_cell("mtp-scoped-profile",mode,"greedy")
+
+    def test_dual_command_controls_and_private_path(self):
+        args=SimpleNamespace(server="llama-server.exe", model="model.gguf", head="mtp.gguf",
+                             dflash_head="private df.gguf",port=19081,batch=2048,ubatch=2048)
+        env,c=child_env({"Q4R_DMTP_DFLASH_MODEL":"inherited"}, "dual-combined", "dualadaptive")
+        self.assertNotIn("Q4R_DMTP_DFLASH_MODEL",env)
+        self.assertEqual(c["Q4R_DMTP_EXPERIMENT"],"1")
+        self.assertEqual(c["STRIX_SPEC_ADAPT"],"0")
+        self.assertEqual(c["STRIX_SPEC_DRAFT_CAP"],"7")
+        bind_private_sidecar(env,"dualadaptive",args.dflash_head)
+        self.assertEqual(env["Q4R_DMTP_DFLASH_MODEL"],args.dflash_head)
+        self.assertNotIn("Q4R_DMTP_DFLASH_MODEL",c)
+        argv=command(args,"dualadaptive")
+        self.assertEqual(argv[argv.index("--spec-type")+1],"draft-mtp")
+        self.assertEqual(argv[argv.index("--spec-draft-model")+1],"mtp.gguf")
+        self.assertEqual(argv[argv.index("--spec-draft-n-max")+1],"7")
+        self.assertEqual(argv[argv.index("--temp")+1],"0")
+        self.assertIn("--no-mmproj",argv)
+        self.assertNotIn(args.dflash_head,argv)
+        validate_cell("dual-combined","dualadaptive","greedy")
+        for phase,mode,sampling in (("baseline","dualadaptive","sampled"),
+                                    ("dual-combined","fixed7","greedy"),
+                                    ("dflash-short-block","dualadaptive","greedy")):
+            with self.assertRaises(ValueError):validate_cell(phase,mode,sampling)
+        with self.assertRaises(ValueError):bind_private_sidecar({},"dualadaptive",None)
 
     def test_shards_and_content_identity(self):
         with tempfile.TemporaryDirectory() as t:

@@ -101,6 +101,33 @@ class SupportReportTests(unittest.TestCase):
         self.assertEqual(r["last_shapes"]["dflash.swa_trim"],dict(window=2048,prefix=200000))
         self.assertEqual(r["ignored_markers"],2)
 
+    def test_actual_dual_owners_and_fast_path_evidence(self):
+        ready="Q4R_DUAL_READY contexts=2 drivers=2 ready=1 resident=1"
+        feature="Q4R_DFLASH_FEATURE mixed=1 selector=16 layers=5 block=8 causal=1"
+        ar="Q4R_DUAL_CYCLE owner=0 width=0 proposed=0 accepted=0 emitted=1 ctx=200000 us=10000"
+        mtp="Q4R_DUAL_CYCLE owner=1 width=4 proposed=4 accepted=2 emitted=3 ctx=200001 us=15000"
+        df="Q4R_DUAL_CYCLE owner=2 width=7 proposed=7 accepted=5 emitted=6 ctx=200004 us=18000"
+        trim="Q4R_DFLASH_SWA_TRIM active=1 window=2048 prefix=200004"
+        ring="Q4R_DFLASH_RING_PREFILL requested=1 active=1 window=2048 floor=197888 prompt=200000"
+        baseline=[ready,feature,ar,mtp,df]
+        for i in range(len(baseline)):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(baseline[:i]+baseline[i+1:]),"dualadaptive","baseline")
+        r=summarize(baseline+[trim,ring])
+        require_feature_evidence(r,"dualadaptive","baseline")
+        require_feature_evidence(r,"dualadaptive","dual-swa-trim")
+        require_feature_evidence(r,"dualadaptive","dual-ring-prefill")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(r,"dualadaptive","dual-combined")
+        extras=["Q4R_DFLASH_FEATURE_BATCH rows=8192 layers=5 chunks=4",
+                "Q4R_DFLASH_ANCHOR skipped=1 rows=8 projected=7",
+                "Q4R_DFLASH_WIDTH configured=7 requested=3 actual=3"]
+        require_feature_evidence(summarize(baseline+[trim,ring]+extras),"dualadaptive","dual-combined")
+        for bad in (df.replace("accepted=5","accepted=8"),df+" private/path",
+                    df.replace("owner=2","owner=0"),df.replace("proposed=7","proposed=0").replace("accepted=5","accepted=0").replace("emitted=6","emitted=1")):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(baseline[:-1]+[bad]),"dualadaptive","baseline")
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"
