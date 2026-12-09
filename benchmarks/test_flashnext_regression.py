@@ -114,6 +114,7 @@ class FlashNextRegressionTests(unittest.TestCase):
         report={k:"id" for k in f.COMPARE_KEYS}
         report.update(schema=1,state="CLIENT_PASS_REVIEW_LOGS",phase="baseline",catalog_mode="local",
                       kernel_parity_diagnostic=False,engine_id="engine",controls=controls,support=summarize([]),
+                      timing_scope="traced_raw_completion_diagnostic",log_verbosity=4,
                       contexts=[72000],batch=8192,ubatch=8192,repeats=1,output_tokens=2,seed=42,context_window=262144)
         report["rows"]=[dict(context=72000,kind=k,repeat=0,prefix_tokens=72000,
                              prompt_tokens=73500 if k=="vision" else 72030,
@@ -132,7 +133,8 @@ class FlashNextRegressionTests(unittest.TestCase):
         b["rows"][1]["output_token_hash"]="e"*64
         self.assertFalse(f.compare(a,b)["all_greedy_hashes_match"])
         for key,val in (("model_id","other"),("projector_id","other"),("engine_id","other"),
-                        ("state","INCOMPLETE"),("catalog_mode","hostile-pathfix"),("kernel_parity_diagnostic",True)):
+                        ("state","INCOMPLETE"),("catalog_mode","hostile-pathfix"),("kernel_parity_diagnostic",True),
+                        ("timing_scope","production"),("log_verbosity",3)):
             bad=dict(a,**{key:val})
             with self.assertRaises(ValueError):
                 f.compare(a,bad)

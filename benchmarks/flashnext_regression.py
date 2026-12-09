@@ -231,6 +231,7 @@ def run(args):
     private_log=args.out/"server.private.log"
     report={"schema":1,"state":"IN_PROGRESS","phase":args.phase,
             "catalog_mode":args.catalog_mode,"kernel_parity_diagnostic":args.phase in KERNEL_CHECK_PHASES,
+            "timing_scope":"traced_raw_completion_diagnostic","log_verbosity":4,
             "model_header":hdr,"engine_id":engine_id,"engine_files":dict(zip(ENGINE_FILES,engines)),
             "model_id":model_id,"model_shards":models,"projector_id":projector_id,"projector_shards":projectors,
             "corpus_sha256":corpus_hash,"fixture_id":FIXTURE_ID,"image_sha256":hashlib.sha256(image).hexdigest(),
@@ -241,7 +242,8 @@ def run(args):
             "limitations":["Raw completion, synthetic image, no chat-template or semantic vision evaluation.",
                            "Header geometry and tensor type gate is not proof of exact published revision.",
                            "Review private logs for GPU/offload and effective runtime; no speculative modes.",
-                           "Long image encode index is measured server token-list index, not MRoPE position."]}
+                           "Long image encode index is measured server token-list index, not MRoPE position.",
+                           "Trace verbosity is required for actual image-encode evidence; rates are traced diagnostics, not production throughput."]}
     save_report(report_path,report)
     proc=None
     try:
@@ -315,6 +317,8 @@ def comparison_rows(report):
         raise ValueError("incomplete or parity-only report")
     if report.get("catalog_mode")!="local":
         raise ValueError("hostile path regression is not throughput evidence")
+    if report.get("timing_scope")!="traced_raw_completion_diagnostic" or report.get("log_verbosity")!=4:
+        raise ValueError("missing traced diagnostic timing scope")
     phase=report.get("phase")
     if phase not in SHARED_PHASES or phase in KERNEL_CHECK_PHASES:
         raise ValueError("unsupported throughput phase")
@@ -371,7 +375,8 @@ def compare(a,b,allow_engine_change=False):
                                request_median_a=statistics.median(p[0]["request_seconds"] for p in pairs),
                                request_median_b=statistics.median(p[1]["request_seconds"] for p in pairs),
                                greedy_token_hashes_match=all(p[0]["output_token_hash"]==p[1]["output_token_hash"] for p in pairs)))
-    return {"schema":1,"state":"COMPARISON_REVIEW_REQUIRED","phase_a":a["phase"],"phase_b":b["phase"],
+    return {"schema":1,"state":"TRACED_COMPARISON_REVIEW_REQUIRED","timing_scope":"traced_raw_completion_diagnostic",
+            "phase_a":a["phase"],"phase_b":b["phase"],
             "engine_changed":a["engine_id"]!=b["engine_id"],"rows":result,
             "all_greedy_hashes_match":all(x["greedy_token_hashes_match"] for x in result)}
 
