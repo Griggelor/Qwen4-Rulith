@@ -168,6 +168,25 @@ class SupportReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_feature_evidence(summarize(baseline[:-1]+[bad]),"dualadaptive","baseline")
 
+    def test_ple_actual_activation(self):
+        io = "Q4R_PLE_IO_POOL active=1 reused=1 slots=16 rows=32"
+        tail = "Q4R_PLE_TAIL reused=1 rows=1024 row_bytes=80"
+        hp = "Q4R_PLE_HASH_PREFIX active=1 stage=prefetch tokens=8192 heads=16"
+        hi = "Q4R_PLE_HASH_PREFIX active=1 stage=input tokens=1 heads=16"
+        good = [io,tail,hp,hi]
+        require_feature_evidence(summarize(good),"off","ple-combined")
+        for i in range(len(good)):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(good[:i]+good[i+1:]),"off","ple-combined")
+        for phase, lines in (("ple-io-pool",[io]),("ple-tail",[tail]),("ple-hash-prefix",[hp,hi])):
+            require_feature_evidence(summarize(lines),"fixed4",phase)
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(good),"fixed4",phase)
+        for bad in (io.replace("slots=16","slots=15"),io.replace("rows=32","rows=64"),
+                    tail.replace("row_bytes=80","row_bytes=81"),hp.replace("heads=16","heads=129"),
+                    hi+" private/path"):
+            self.assertEqual(summarize([bad])["ignored_markers"],1)
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

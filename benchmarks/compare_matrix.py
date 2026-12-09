@@ -6,7 +6,7 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, KERNEL_PHASES, KERNEL_CHECK_PHASES
+from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES
 from support_report import require_feature_evidence
 from benchmark_modes import DUAL_MODE
 from direct_bench import sampling_settings
@@ -42,7 +42,7 @@ def read_cell(directory, mode):
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
     validate_cell(manifest["phase"], mode, manifest["sampling_profile"])
-    if mode in ("adaptive", DUAL_MODE) or mode in DFLASH_MODES or manifest["phase"] in ("mtp-no-history-copy", "mtp-scoped-profile") + KERNEL_PHASES:
+    if mode in ("adaptive", DUAL_MODE) or mode in DFLASH_MODES or manifest["phase"] in ("mtp-no-history-copy", "mtp-scoped-profile") + NATIVE_EVIDENCE_PHASES:
         if mode == DUAL_MODE:
             require(manifest["head_id"] and manifest["dflash_head_id"], "both dual sidecar identities required")
         support_path = directory / (mode + ".support.json")

@@ -28,6 +28,9 @@ Q8_REUSE = re.compile(r"Q4R_Q8_EXPERT_REUSE active=1 tokens=([2-8]) K=(\d{1,5}) 
 Q8_CHECK = re.compile(r"Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=([01]) shared=([01])$")
 QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queries=(\d{1,4}) avoided_f32_gather_bytes=(\d{1,10})$")
 QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
+PLE_IO = re.compile(r"Q4R_PLE_IO_POOL active=1 reused=1 slots=([1-9][0-9]?) rows=([1-9][0-9]?)$")
+PLE_TAIL = re.compile(r"Q4R_PLE_TAIL reused=1 rows=([1-9][0-9]{0,8}) row_bytes=([1-9][0-9]{0,5})$")
+PLE_HASH = re.compile(r"Q4R_PLE_HASH_PREFIX active=1 stage=(prefetch|input) tokens=([1-9][0-9]{0,8}) heads=([1-9][0-9]{0,2})$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
 # Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
@@ -99,6 +102,28 @@ def summarize(lines):
         if QSA_CHECK.fullmatch(s):
             counts["qsa.direct_check"] += 1
             continue
+        m = PLE_IO.fullmatch(s)
+        if m:
+            slots, rows = map(int,m.groups())
+            if rows <= 63 and slots == min(rows,16):
+                counts["ple.io_reuse"] += 1
+                last_shapes["ple.io_reuse"] = dict(slots=slots,rows=rows)
+                continue
+        m = PLE_TAIL.fullmatch(s)
+        if m:
+            rows, rb = map(int,m.groups())
+            if rows <= 16777216 and 4 <= rb <= 65536 and rb % 4 == 0:
+                counts["ple.tail_reuse"] += 1
+                last_shapes["ple.tail_reuse"] = dict(rows=rows,row_bytes=rb)
+                continue
+        m = PLE_HASH.fullmatch(s)
+        if m:
+            stage, tokens, heads = m[1],int(m[2]),int(m[3])
+            if tokens <= 1048576 and heads <= 128:
+                key = "ple.hash."+stage
+                counts[key] += 1
+                last_shapes[key] = dict(tokens=tokens,heads=heads)
+                continue
         m = PROFILE.fullmatch(s)
         if m:
             profile = dict(zip(PROFILE_FIELDS, map(int, m.groups())))
@@ -264,6 +289,19 @@ def require_feature_evidence(support, mode, phase):
     for key in kernel_required.get(phase, ()):
         if type(counts.get(key)) is not int or counts[key] < 1:
             raise ValueError("required native kernel evidence not observed: " + key)
+    ple_required = {
+        "ple-io-pool": ("ple.io_reuse",),
+        "ple-tail": ("ple.tail_reuse",),
+        "ple-hash-prefix": ("ple.hash.input", "ple.hash.prefetch"),
+        "ple-combined": ("ple.io_reuse", "ple.tail_reuse", "ple.hash.input", "ple.hash.prefetch"),
+    }
+    if phase in ple_required:
+        for key in ple_required[phase]:
+            if type(counts.get(key)) is not int or counts[key] < 1:
+                raise ValueError("required actual PLE evidence not observed: " + key)
+        for key in set(ple_required["ple-combined"])-set(ple_required[phase]):
+            if counts.get(key):
+                raise ValueError("unexpected additional PLE path: " + key)
     if phase in ("q8-expert-reuse", "q8-expert-reuse-check") and counts.get("q8.reuse.fused"):
         raise ValueError("unexpected fused path in unfused experiment")
     if phase in ("q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "q8-compact-moe") and any(

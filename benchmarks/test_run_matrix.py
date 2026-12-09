@@ -73,6 +73,20 @@ class MatrixTests(unittest.TestCase):
             else:
                 validate_cell(phase,"off","greedy")
 
+    def test_ple_phase_isolation(self):
+        for phase, extra in (
+            ("ple-io-pool", {"Q4R_PLE_IO_POOL":"1"}),
+            ("ple-tail", {"Q4R_PLE_KEEP_TAIL":"1"}),
+            ("ple-hash-prefix", {"Q4R_PLE_HASH_PREFIX":"1"}),
+            ("ple-combined", {"Q4R_PLE_IO_POOL":"1","Q4R_PLE_KEEP_TAIL":"1","Q4R_PLE_HASH_PREFIX":"1"}),
+        ):
+            for mode in ("off","fixed4","dflash7","dualadaptive"):
+                validate_cell(phase,mode,"greedy")
+                _, baseline=child_env({}, "baseline", mode)
+                _, controls=child_env({"Q4R_PLE_IO_POOL":"bad","Q4R_PLE_HASH_PREFIX":"bad",
+                                      "Q4R_PLE_KEEP_TAIL":"bad"}, phase,mode)
+                self.assertEqual(controls,dict(baseline,**extra))
+
     def test_dedicated_command(self):
         args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
                                head="head.gguf", port=19081, batch=2048, ubatch=512)

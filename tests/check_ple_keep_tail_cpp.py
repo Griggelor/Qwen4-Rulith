@@ -4,13 +4,15 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 # Use exact fixture snapshots of the pinned function, then apply the same edits.
 source=(root/"tests/fixtures/ple_take_pregathered.txt").read_text()
-spec=json.loads((root/"instrumentation/ple_keep_tail.json").read_bytes())
-for e in spec["edits"]:
-    if e["before"] in source:
-        assert source.count(e["before"])==1
-        source=source.replace(e["before"],e["after"])
+for spec_name in ("ple_keep_tail.json","ple_io_pool.json"):
+    spec=json.loads((root/"instrumentation"/spec_name).read_bytes())
+    for e in spec["edits"]:
+        if e["before"] in source:
+            assert source.count(e["before"])==1
+            source=source.replace(e["before"],e["after"])
 harness=r'''
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <condition_variable>
 #include <cstdint>
@@ -70,5 +72,9 @@ with tempfile.TemporaryDirectory() as d:
     p.write_text(harness)
     subprocess.run(["g++","-std=c++17","-pthread","-Wall","-Wextra","-Werror",str(p),"-o",str(exe)],check=True)
     import os
-    subprocess.run([str(exe)],env={**os.environ,"Q4R_PLE_KEEP_TAIL":"0"},check=True)
-    subprocess.run([str(exe),"enabled"],env={**os.environ,"Q4R_PLE_KEEP_TAIL":"1"},check=True)
+    disabled=subprocess.run([str(exe)],env={**os.environ,"Q4R_PLE_KEEP_TAIL":"0"},check=True,capture_output=True,text=True)
+    enabled=subprocess.run([str(exe),"enabled"],env={**os.environ,"Q4R_PLE_KEEP_TAIL":"1"},check=True,capture_output=True,text=True)
+    assert "Q4R_PLE_TAIL" not in disabled.stderr
+    assert "Q4R_PLE_TAIL reused=1" in enabled.stderr
+    assert enabled.stderr.count("Q4R_PLE_TAIL") <= 16
+    print(enabled.stdout.strip())
