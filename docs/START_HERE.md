@@ -2,6 +2,10 @@
 
 This repository is the source of truth. Independent native Windows x64 HIP engine for AMD Strix Halo gfx1151, integrated into the existing Unsloth Studio custom llama.cpp backend. Original Rulith engine/Flash-Next and models must remain untouched. No new GUI, manager, training pipeline or agent framework.
 
+## Test05-PathFix checkpoint — 2026-12-09
+
+Operator confirmed model works after restoring sibling .kpack (initial missing bundle preflight explained by hip-only copy). No exact long-image replay/marker provided, keep regression gate open. [Test05-PathFix CI 48322039640](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039640) PASS: both exact parent archives verified; only original Test02-PathFix launcher and guide changed, original manifest added; PE and hostile-path real version smoke passed. Portable [artifact 16293664494](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039640/artifacts/16293664494), 148232824 bytes, outer SHA256 54ada5d9bf12f8ee9fe24c0918e429bbe8b909c6f6f4d3e2b622f49b5f40234c, expires 2026-12-16 14:18:16 UTC; audit 16294294283 SHA256 1c098bf72694127244c75138dc065c7f0744ac5e920fd8d13e833bc4a207947b. [Policy fixtures 48322039238](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039238) PASS. Test05 engine source and binary unchanged, no GPU test. Preserve exact Test05 original and PathFix derivative; new native PLE optimization proceeds on a distinct test06-ple branch with separate reviewed patch policy, do not repin old packages.
+
 ## Release blocker — Flash-Next vision regression (2026-12-09)
 
 See [FLASH_NEXT_ROCBLAS_REGRESSION.md](FLASH_NEXT_ROCBLAS_REGRESSION.md). Test02-era user crash in rocBLAS Tensile preload, exact shipped archive and binary inspected; all 74 placeholder references present, unchecked post-load dereference at reported RVA, initiating failure not confirmed. Physical GPU reproduction and exact local runtime identity outstanding. Preserve reference packages; no blind DLL swap, no stable release until Flash-Next long-context vision regression passes. Benchmark client CI [48294299527](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48294299527) PASS.

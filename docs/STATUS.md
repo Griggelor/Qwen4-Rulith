@@ -1,5 +1,9 @@
 # Development status — 2026-12-08
 
+## Test05-PathFix checkpoint — 2026-12-09
+
+Operator confirmed model works after restoring sibling .kpack (initial missing bundle preflight explained by hip-only copy). No exact long-image replay/marker provided, keep regression gate open. [Test05-PathFix CI 48322039640](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039640) PASS: both exact parent archives verified; only original Test02-PathFix launcher and guide changed, original manifest added; PE and hostile-path real version smoke passed. Portable [artifact 16293664494](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039640/artifacts/16293664494), 148232824 bytes, outer SHA256 54ada5d9bf12f8ee9fe24c0918e429bbe8b909c6f6f4d3e2b622f49b5f40234c, expires 2026-12-16 14:18:16 UTC; audit 16294294283 SHA256 1c098bf72694127244c75138dc065c7f0744ac5e920fd8d13e833bc4a207947b. [Policy fixtures 48322039238](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039238) PASS. Test05 engine source and binary unchanged, no GPU test. Preserve exact Test05 original and PathFix derivative; new native PLE optimization proceeds on a distinct test06-ple branch with separate reviewed patch policy, do not repin old packages.
+
 ## Release blocker — Flash-Next vision regression (2026-12-09)
 
 **Update:** exact original installer comparison and Test02-PathFix candidate PASS in CI; see [regression report](FLASH_NEXT_ROCBLAS_REGRESSION.md). Independent [PathFix ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48318586610/artifacts/16293656468), GPU NOT_RUN; no Test05 code change.
