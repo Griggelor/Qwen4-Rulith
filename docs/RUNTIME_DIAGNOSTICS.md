@@ -1,3 +1,11 @@
+# Test16 GPU timeline and exact Top-K evidence
+
+The existing upstream STRIX_GPU_TIMELINE instrumentation is sampled and synchronizes GPU readback; use only in separate profiling, not production throughput. `benchmarks/gpu_timeline.py` now parses exact pinned GPU_TIMELINE headers/rows, rejects malformed or incomplete windows by rounded count/time reconciliation, preserves negative overhead-corrected intervals, weights means by sampled graph count, and groups by first-node row band and A/B side. Fixed categories (TOP_K, MUL_MAT_ID, MUL_MAT, FLASH_ATTN_EXT, LIGHTNING_INDEXER, QSA_PACK, DSV4_HC_*, etc.); unknown grouped as other. No raw tensor names, paths, prompts, addresses or output are retained. The first op of a fused chain may be MUL_MAT even for an indexer operation; do not infer exact GPU kernel attribution. No graph identity/context mapping, may mix target/draft and prompt graphs, no individual kernel timing or production performance claims. Uninstrumented performance separately measured. No added GPU synchronization by the offline parser.
+
+Test16 top-k markers: `Q4R_TOPK_TIE_SCAN active=1` candidate dispatch; `Q4R_TOPK_TIE_SCAN_CHECK pass=1` actual exact ordered indices and count of active rows/ties. Default off; opt-in developer check, not normal operator requirement. See [TOPK_TIE_SCAN](TOPK_TIE_SCAN.md).
+
+---
+
 # Test15 low-bit evidence
 
 Q4R_FLASH_LOWBIT_DEFAULT is configuration only. Q4R_FLASH_LOWBIT_REUSE active=1 and Q4R_FLASH_LOWBIT_REUSE_CHECK pass=1 are per-kind K/M width/capacity host dispatch or actual bytewise check evidence, respectively. Kinds 1 Q4_0, 2 IQ4_NL, 3 Q5_1, 4 Q4_K. Only compatible unfused Flash geometry, widths 2–8. Exact parity mode inherits Q4R_Q8_EXPERT_REUSE_CHECK=1 with graph disabled; not used for timing. No native W4A4 quantization. Actual GPU NOT_RUN. See STATUS.

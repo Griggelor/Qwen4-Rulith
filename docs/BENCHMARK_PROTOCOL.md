@@ -1,3 +1,9 @@
+# Test16 evidence and profiling
+
+Run isolated topk-tie-scan and topk-tie-scan-check phases (single context per invocation, no dual proposer; check greedy and graph disable). Check requires at least one actual parallel tie branch, same per-width ordered index parity, and no mismatches. Timing candidate dispatch alone does not establish that the tie branch executed. Compare to the same-engine baseline, separately validate actual activation and speed. Dense early ties may regress. Experimental default remains off. Sanitized GPU_TIMELINE analysis reports weighted operation-class intervals; not production throughput, not per-kernel exclusive times, no actual context attribution. Use measured bottleneck data rather than assuming a source-level optimization is faster.
+
+---
+
 # Test15 short cached-suffix diagnostic
 
 In addition to full cold-prefill and long decode, developer-only `benchmarks/flashnext_short_reuse.py` tests isolated Flash-Next cached 2–8-token suffix: one local AR server, no spec/mmproj, exact same engine/model/corpus/settings and prefix/tail token hashes, exact cache_n/prompt_n/total prompt, no short reuse during prefix warmup, expected kind/K/width dispatch. Reject cache misses/hybrid checkpoint extra processing, missing/mixed dispatch or changed greedy outputs. Check mode separate from timing. 110 benchmark unit tests PASS, actual device NOT_RUN. No operator script required. INT4 calibration/microbench is independent research, not Q8 acceptance.
