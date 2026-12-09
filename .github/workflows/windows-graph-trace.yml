@@ -110,6 +110,10 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/ple_small_direct.json --report work/trace-audit/ple-small-direct-patch.json
       - name: Apply exact model-scoped default performance profile
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/perf_auto_profile.json --report work/trace-audit/perf-auto-profile-patch.json
+      - name: Apply exact Flash-Next compact MMQ and shared descriptor scan
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_moe_compact.json --report work/trace-audit/flash-moe-compact-patch.json
+      - name: Apply exact automatic MoE default profile extension
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/moe_default_profile.json --report work/trace-audit/moe-default-profile-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

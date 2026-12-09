@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "tools/server/server.cpp",
+  "baseline_sha256": "0f86000075855682d0ed80ac034017fbfcda7361915464963194956c4dc5bd0c",
+  "edits": [
+    {
+      "before": "    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO",
+      "after": "    // New independent default bits: keep the Test10 profile ABI stable.\n    // Unknown models, disabled master and explicit feature values untouched.\n    const auto set_default=[&](const char * name,bool enable) {\n        if (!enable || std::getenv(name)) return true;\n        return set(name,\"1\") && read(name,\"1\")==1;\n    };\n    if (!set_default(\"Q4R_FLASH_COMPACT_MOE\",mask && family==q4r_perf_family::flash_next) ||\n            !set_default(\"Q4R_MOE_DESCRIPTOR_SCAN\",mask!=0)) {\n        SRV_ERR(\"%s\",\"Q4R_MOE_DEFAULTS environment update failed\\n\");\n        return false;\n    }\n    SRV_INF(\"Q4R_MOE_DEFAULTS schema=1 family=%d compact=%d scan=%d\\n\",int(family),\n            q4r_perf_env_state(std::getenv(\"Q4R_FLASH_COMPACT_MOE\"))==1,\n            q4r_perf_env_state(std::getenv(\"Q4R_MOE_DESCRIPTOR_SCAN\"))==1);\n    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO"
+    }
+  ]
+}

@@ -21,7 +21,9 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "qsa-wave32-decode-patch.json":"qsa_wave32_decode.json",
          "q8-reuse-narrow-patch.json":"q8_reuse_narrow.json",
          "ple-small-direct-patch.json":"ple_small_direct.json",
-         "perf-auto-profile-patch.json":"perf_auto_profile.json"}
+         "perf-auto-profile-patch.json":"perf_auto_profile.json",
+         "flash-moe-compact-patch.json":"flash_moe_compact.json",
+         "moe-default-profile-patch.json":"moe_default_profile.json"}
 
 
 def check(policy, spec_dir, reports=None):

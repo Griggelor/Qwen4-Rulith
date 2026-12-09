@@ -121,6 +121,14 @@
     "perf-auto-profile-patch.json": {
       "after_sha256": "0f86000075855682d0ed80ac034017fbfcda7361915464963194956c4dc5bd0c",
       "spec_sha256": "39ebb5717cf56f00e88bd6092b8c5fdad2c3cd7a530408f53a28127923c7f934"
+    },
+    "flash-moe-compact-patch.json": {
+      "after_sha256": "a02270431d7f247dbd76a9ac6440c104a34e498cbc1d868dfd057148f30c5f01",
+      "spec_sha256": "cea05fa3a5733946cdc32948857e72ad11a535dce38dc107c3a68b588893fac9"
+    },
+    "moe-default-profile-patch.json": {
+      "after_sha256": "fc2482ac1bda2b03006307ee3b65d4dcab87085ffb9868609cec35b243d01264",
+      "spec_sha256": "4028dd7766590c9d4d71b01b510c55818e2bc3191dc879a023d0d41972d449d5"
     }
   },
   "reference_notices": {
