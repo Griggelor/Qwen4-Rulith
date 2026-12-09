@@ -61,11 +61,15 @@ class PortableTests(unittest.TestCase):
         for marker in ("Test10","PathFix",".kpack","Flash-Next","Q4R_PERF_AUTO=0","standardmaessig aktiviert","keine NPU"):
             self.assertIn(marker,note10)
         self.assertNotIn("Schnellpfade und Dualadaptive sind standardmaessig aus",note10)
+        note11=diagnostic_release_note("Test11")
+        for marker in ("Test11","PathFix",".kpack","Flash-Next","Q4R_PERF_AUTO=0","Q4R_MOE_DEFAULTS","EXL3-Kernel unveraendert"):
+            self.assertIn(marker,note11)
+        self.assertNotIn("Schnellpfade und Dualadaptive sind standardmaessig aus",note11)
         with self.assertRaises(ValueError):
             diagnostic_release_note("Test07")
 
     def test_test06_mandatory_pathfix_historical_unchanged(self):
-        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test05",Path("fake.zip"))):
+        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test05",Path("fake.zip"))):
             with self.assertRaisesRegex(ValueError,"requires exact PathFix"):
                 assemble(None,None,None,{"test_id":version},None,None,archive)
 

@@ -1,4 +1,4 @@
-"""CI-only header fixtures against the actual Test10 portable native server.
+"""CI-only header fixtures against the actual Test10/Test11 portable native server.
 
 No real model, weights, GPU allocation, HTTP server or user files. The explicit
 probe-only environment switch returns after actual server parameter parsing,
@@ -61,7 +61,22 @@ def parse(log):
         raise ValueError("exact native header probe evidence absent")
     return markers[0]
 
-def probe_native(executable, clean_env):
+MOE_PATTERN=re.compile(r"Q4R_MOE_DEFAULTS schema=1 family=([0-2]) compact=([01]) scan=([01])$")
+
+def parse_moe(log):
+    markers=[]
+    for line in log.splitlines():
+        idx=line.find("Q4R_MOE_DEFAULTS schema=")
+        if idx>=0:
+            m=MOE_PATTERN.fullmatch(line[idx:].strip())
+            if not m:
+                raise ValueError("invalid native MoE profile marker")
+            markers.append(dict(zip(("family","compact","scan"),map(int,m.groups()))))
+    if len(markers)!=1:
+        raise ValueError("exact native MoE profile evidence absent")
+    return markers[0]
+
+def probe_native(executable, clean_env, *, moe=False):
     executable=executable.resolve()
     rows=[]
     with tempfile.TemporaryDirectory(prefix="q4r-profile-") as t:
@@ -91,7 +106,20 @@ def probe_native(executable, clean_env):
             observed=parse(log)
             if observed!=expected:
                 raise ValueError(f"{label}: unexpected profile decision {observed}; expected {expected}")
-            rows.append({"case":label,**observed})
+            row={"case":label,**observed}
+            if moe:
+                # The two new bits are independent of the historical 32-bit mask.
+                # Explicit zero/invalid values suppress defaults; explicit one is
+                # preserved even with the automatic master off.
+                explicit=overrides or {}
+                expected_moe={"family":expected["family"],
+                    "compact":int(explicit.get("Q4R_FLASH_COMPACT_MOE","1" if expected["family"]==2 and expected["requested"] else "0")=="1"),
+                    "scan":int(explicit.get("Q4R_MOE_DESCRIPTOR_SCAN","1" if expected["requested"] else "0")=="1")}
+                observed_moe=parse_moe(log)
+                if observed_moe!=expected_moe:
+                    raise ValueError(f"{label}: unexpected MoE decision {observed_moe}; expected {expected_moe}")
+                row["moe_defaults"]=observed_moe
+            rows.append(row)
         def expect(family,requested,master=-1,mtp=0,dflash=0,explicit=0,effective=None):
             return dict(family=family,master=master,requested=requested,added=requested&~explicit,
                         effective=requested if effective is None else effective,
@@ -122,5 +150,13 @@ def probe_native(executable, clean_env):
         run("dflash_profile_off",target,expect(1,Q8),extra=dflash_args,overrides={"Q4R_PROFILE":"0"})
         run("dflash_multi_slot",target,expect(1,Q8),extra=dflash_args,parallel=2)
         run("flash_dflash_not_automatically_extended",flash4,expect(2,SHARED),extra=dflash_args)
+        if moe:
+            run("flash_moe_explicit_off",flash4,expect(2,SHARED),
+                overrides={"Q4R_FLASH_COMPACT_MOE":"0","Q4R_MOE_DESCRIPTOR_SCAN":"0"})
+            run("flash_moe_invalid_override",flash5,expect(2,SHARED),
+                overrides={"Q4R_FLASH_COMPACT_MOE":"invalid","Q4R_MOE_DESCRIPTOR_SCAN":"invalid"})
+            run("qwen4_scan_explicit_off",target,expect(1,Q8),overrides={"Q4R_MOE_DESCRIPTOR_SCAN":"0"})
+            run("master_off_preserves_explicit_moe",flash4,expect(0,0,0),
+                overrides={"Q4R_PERF_AUTO":"0","Q4R_FLASH_COMPACT_MOE":"1","Q4R_MOE_DESCRIPTOR_SCAN":"1"})
     return {"state":"NATIVE_HEADER_PROFILE_PROBE_PASS","gpu_test":"NOT_RUN","cases":rows,
             "limitations":"Synthetic GGUF header classification only; no actual model weights or GPU dispatch."}

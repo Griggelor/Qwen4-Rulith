@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import struct
-from profile_probe import gguf_fixture, parse, SHARED, Q8
+from profile_probe import gguf_fixture, parse, parse_moe, SHARED, Q8
 
 class ProfileProbeTests(unittest.TestCase):
     def test_header_fixture_is_bounded_and_aligned(self):
@@ -20,5 +20,12 @@ class ProfileProbeTests(unittest.TestCase):
         for bad in (marker,probe,marker+"\n"+marker+"\n"+probe,marker+" private/path\n"+probe):
             with self.assertRaises(ValueError):
                 parse(bad)
+    def test_moe_marker_is_exact_and_unique(self):
+        marker="Q4R_MOE_DEFAULTS schema=1 family=2 compact=1 scan=1"
+        self.assertEqual(parse_moe("prefix "+marker),{"family":2,"compact":1,"scan":1})
+        for bad in ("",marker+"\n"+marker,marker+" path",marker.replace("scan=1","scan=2"),
+                    marker.replace("family=2","family=3")):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                parse_moe(bad)
 if __name__=="__main__":
     unittest.main()
