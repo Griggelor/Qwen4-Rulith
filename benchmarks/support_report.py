@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, verify_limit
 from runtime_evidence import RuntimeEvidence
+from log_triage import LogTriage
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -67,6 +68,7 @@ def q8_geometry(k, m, alignment):
 def summarize(lines):
     counts = collections.Counter()
     runtime=RuntimeEvidence()
+    triage=LogTriage()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -80,6 +82,7 @@ def summarize(lines):
         # Logs may have logger prefixes; never return prefixes or any input substrings except parsed enums.
         if len(line) > 8192:
             continue
+        triage.observe_line(line)
         marker = line.find("Q4R_")
         if marker < 0:
             continue
@@ -87,6 +90,7 @@ def summarize(lines):
         event=runtime.consume(s)
         if event is not None:
             key,row=event
+            triage.observe_runtime(key,row)
             counts[key]+=1
             if row:
                 last_shapes[key]=row
@@ -368,7 +372,7 @@ def summarize(lines):
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "runtime":runtime.summary(), "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "runtime":runtime.summary(), "triage":triage.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
