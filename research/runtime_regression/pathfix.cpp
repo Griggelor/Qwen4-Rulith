@@ -7,6 +7,7 @@
 #include <cstring>
 #include <exception>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <vector>
 namespace fs = std::filesystem;
@@ -32,6 +33,16 @@ static bool narrow_exact(const std::wstring & w, std::string & result) {
     result.assign(b.data());
     return true;
 }
+static bool read_catalog(std::string & value, bool & present) {
+    char * raw = nullptr;
+    size_t size = 0;
+    const auto rc = _dupenv_s(&raw, &size, key);
+    std::unique_ptr<char, decltype(&std::free)> holder(raw, &std::free);
+    if (rc != 0) return false;
+    present = raw != nullptr;
+    value = present ? raw : "";
+    return true;
+}
 int main(int argc, char ** argv) {
     try {
         std::vector<wchar_t> name(32768);
@@ -48,12 +59,15 @@ int main(int argc, char ** argv) {
         if (!narrow_exact(lib.wstring(), narrow)) return fail("catalog_path_encoding");
         // Longest suffix in the exact Test02 archive is 95 bytes incl separator.
         if (narrow.size() + 95 >= MAX_PATH) return fail("catalog_path_too_long");
-        const char * old = std::getenv(key);
-        const bool changed = old && narrow != old;
+        std::string old;
+        bool present = false;
+        if (!read_catalog(old, present)) return fail("catalog_environment");
+        const bool changed = present && narrow != old;
         // Set shared dynamic UCRT and OS environment before loading server impl.
         if (_putenv_s(key, narrow.c_str()) != 0 ||
-            !SetEnvironmentVariableW(wkey, lib.c_str()) ||
-            !std::getenv(key) || narrow != std::getenv(key)) return fail("catalog_environment");
+            !SetEnvironmentVariableW(wkey, lib.c_str())) return fail("catalog_environment");
+        std::string actual;
+        if (!read_catalog(actual, present) || !present || actual != narrow) return fail("catalog_environment");
         std::vector<wchar_t> check(32768);
         DWORD m = GetEnvironmentVariableW(wkey, check.data(), static_cast<DWORD>(check.size()));
         if (!m || m >= check.size() || lib.wstring() != check.data()) return fail("catalog_environment");
