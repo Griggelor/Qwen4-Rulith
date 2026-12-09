@@ -355,7 +355,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         "ple-all": ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                     "ple.small.direct","ple.small.scratch"),
     }
-    auto = phase=="auto-profile"
+    auto = phase in ("auto-profile","auto-profile-check")
+    auto_check = phase=="auto-profile-check"
     if auto:
         marker=support.get("last_shapes",{}).get("perf.auto",{})
         if counts.get("perf.auto")!=1 or marker.get("family") != expected_family or marker.get("master") not in (-1,1):
@@ -364,9 +365,25 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
             raise ValueError("profile defaults not all effective; use isolated phase for overrides")
         if expected_family==2 and (mode!="off" or any(k.startswith("q8.") and v for k,v in counts.items())):
             raise ValueError("Flash-Next automatic profile only qualifies AR in this client")
-        if any(counts.get(k) for k in ("q8.check.fused","q8.check.unfused","q8.check.shared",
-                                       "qsa.direct_check","qsa.wave32_check")) or any(
-                k.startswith("q8.narrow_check.") and v for k,v in counts.items()):
+        pairs={
+            "q8.reuse.unfused":"q8.check.unfused",
+            "q8.reuse.fused":"q8.check.fused",
+            "q8.reuse.shared":"q8.check.shared",
+            "qsa.direct_prefill":"qsa.direct_check",
+            "qsa.wave32_decode":"qsa.wave32_check",
+        }
+        narrow_exec={k.removeprefix("q8.narrow.") for k,v in counts.items() if k.startswith("q8.narrow.") and v}
+        narrow_parity={k.removeprefix("q8.narrow_check.") for k,v in counts.items() if k.startswith("q8.narrow_check.") and v}
+        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity)
+        if auto_check:
+            if not checks:
+                raise ValueError("no actual GPU bitwise check observed in combined profile")
+            for execution,parity in pairs.items():
+                if bool(counts.get(execution))!=bool(counts.get(parity)):
+                    raise ValueError("missing or unpaired combined profile check: "+execution)
+            if narrow_exec!=narrow_parity:
+                raise ValueError("combined profile narrow capacity parity evidence mismatch")
+        elif checks:
             raise ValueError("parity instrumentation observed in automatic profile timing")
         if not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                                           "ple.small.direct","ple.small.scratch","qsa.direct_prefill",

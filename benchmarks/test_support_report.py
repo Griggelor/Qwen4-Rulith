@@ -232,6 +232,21 @@ class SupportReportTests(unittest.TestCase):
             ([q8,ple,"Q4R_QSA_WAVE32_DECODE_CHECK pass=1"],"off","auto-profile")):
             with self.assertRaises(ValueError):
                 require_feature_evidence(summarize(lines),mode,phase)
+        score="Q4R_QSA_WAVE32_DECODE active=1 blocks=6250 queries=1 waves_per_block=8"
+        score_check="Q4R_QSA_WAVE32_DECODE_CHECK pass=1"
+        reuse="Q4R_Q8_EXPERT_REUSE active=1 tokens=2 K=2048 M=512 experts=256 picks=8 fused=0 shared=0"
+        reuse_check="Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=0 shared=0"
+        narrow_check="Q4R_Q8_REUSE_NARROW_CHECK pass=1 capacity=2 fused=0 shared=0"
+        good=[q8,ple,score,score_check,reuse,reuse_check,narrow,narrow_check]
+        require_feature_evidence(summarize(good),"fixed4","auto-profile-check")
+        require_feature_evidence(summarize([flash,ple,score,score_check]),"off","auto-profile-check",expected_family=2)
+        for i in (0,2,3,4,5,6,7):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(good[:i]+good[i+1:]),"fixed4","auto-profile-check")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([q8,ple]),"off","auto-profile-check")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize(good),"fixed4","auto-profile")
         off="Q4R_PERF_AUTO schema=1 family=0 master=0 requested=0 added=0 effective=0 explicit=0 mtp=0 dflash=0"
         require_feature_evidence(summarize([off]),"off","baseline")
 

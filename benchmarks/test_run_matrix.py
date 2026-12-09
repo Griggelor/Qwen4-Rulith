@@ -17,6 +17,11 @@ class MatrixTests(unittest.TestCase):
             self.assertNotIn("Q4R_MTP_NO_HISTORY_COPY",auto)
             self.assertEqual(auto["STRIX_SPEC_ADAPT"],controls["STRIX_SPEC_ADAPT"])
             validate_cell("auto-profile",mode,"greedy")
+            _,check=child_env({},"auto-profile-check",mode)
+            self.assertEqual(check,dict(auto,Q4R_Q8_EXPERT_REUSE_CHECK="1",
+                                        Q4R_QSA_DIRECT_PREFILL_CHECK="1",Q4R_QSA_WAVE32_DECODE_CHECK="1",
+                                        GGML_CUDA_DISABLE_GRAPHS="1"))
+            validate_cell("auto-profile-check",mode,"greedy")
             if mode=="fixed4":
                 self.assertNotIn("LLAMA_MTP_QSA",auto)
                 self.assertNotIn("LLAMA_MTP_INDEX_SHARE",auto)
