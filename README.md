@@ -4,9 +4,10 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-09
 
-**Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test15 (CI PASS, real GPU NOT_RUN).**
+**Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test16 (CI PASS, real GPU NOT_RUN).**
 
-- [Download complete Test15 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470) (expires 2026-12-16 21:14:42 UTC)
+- [Download complete Test16 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) (expires 2026-12-16 21:38:16 UTC)
+- [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470)
 - [Test14 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)
 - [Test13 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735)
 - [Consolidated real-system test guide](docs/ECHTSYSTEM_TEST.md)
@@ -14,7 +15,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 - [Current status, exact hashes and provenance](docs/STATUS.md)
 - [Current handover](docs/START_HERE.md)
 
-Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test15 native/portable CI PASS; Test16 native CI PASS, independent portable qualification pending. Selective calibration CI PASS and dynamic pack native compile PASS; fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Preserve previous pins.
+Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test16 native/portable CI PASS; 122 benchmark client tests PASS, multi-domain research pending. Selective calibration CI PASS and dynamic pack native compile PASS; fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Preserve previous pins.
 
 ## Scope
 
