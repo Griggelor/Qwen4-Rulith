@@ -1,0 +1,58 @@
+name: Test02 PathFix native app-local ROCm diagnostic
+on:
+  push:
+    branches: [diagnostic-flashnext-runtime]
+    paths:
+      - '.github/workflows/flashnext-pathfix.yml'
+      - 'research/runtime_regression/pathfix*'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pathfix:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build native launcher and exact ABI mock
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path work | Out-Null
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'MSVC not found' }
+          $vcvars = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
+          $cmd = 'call "' + $vcvars + '" && cl /nologo /std:c++17 /EHsc /O2 /MD /W4 /WX /Fowork/launcher.obj /Fework/llama-server.exe research/runtime_regression/pathfix.cpp && cl /nologo /std:c++17 /EHsc /O2 /MD /LD /W4 /WX /Fowork/mock.obj /Fework/llama-server-impl.dll research/runtime_regression/pathfix_mock.cpp'
+          cmd.exe /d /c $cmd
+          if ($LASTEXITCODE -ne 0) { throw 'native launcher compile failed' }
+      - name: Download exact Test02 and install PE auditor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16182581707/zip" -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/test02.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) { throw 'PE auditor install failed' }
+      - name: Run native fixtures and exact derivative packaging
+        run: python research/runtime_regression/pathfix_package.py --launcher work/llama-server.exe --mock work/llama-server-impl.dll --test02 work/test02.zip --work work/parent --archive work/Qwen4-Rulith_Portable_gfx1151_Test02-PathFix.zip --report work/pathfix-audit.json
+      - name: Upload independent diagnostic ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test02-PathFix
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test02-PathFix.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload audit only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test02-pathfix-audit
+          path: work/pathfix-audit.json
+          if-no-files-found: error
+          retention-days: 7
