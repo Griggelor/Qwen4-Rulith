@@ -169,6 +169,14 @@
     "qsa-dpp-default-patch.json": {
       "after_sha256": "369df40e753a40d6d7f20a513f8c84075d7e95c3734c0b546c5b960e1d84a683",
       "spec_sha256": "4ea59e896250f476e4396b625d6a56bcc7b9780aff45044a98659cd444231fc7"
+    },
+    "flash-lowbit-reuse-patch.json": {
+      "after_sha256": "7dd14edf46b2175af532d9ca927710165ee3b038f336570a5bb7f712a861f224",
+      "spec_sha256": "7dfb7251c0a9d570ea5965fd8896409553fdc1ea09ceec98f90f79f27d2b1ad1"
+    },
+    "flash-lowbit-default-patch.json": {
+      "after_sha256": "006a46c20f2c449fb7ed3a4777e6582da157283e1327742d1f2cb0cba1ad9178",
+      "spec_sha256": "51e1460d7676b8340d5f1efd613adfb1cc9392f5d801864679ee1dcbe86a85fa"
     }
   },
   "reference_notices": {

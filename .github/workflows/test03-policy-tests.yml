@@ -1,7 +1,7 @@
 name: Test05 scoped QSA and policy fixtures
 on:
   push:
-    branches: [test05-qsa-dmtp, test06-ple, test07-qsa-decode, test08-q8-narrow, test09-ple-direct, test10-auto-profile, test11-moe-compact, test12-decode-observability, test13-qsa-pair-decode, test14-integer-reuse]
+    branches: [test05-qsa-dmtp, test06-ple, test07-qsa-decode, test08-q8-narrow, test09-ple-direct, test10-auto-profile, test11-moe-compact, test12-decode-observability, test13-qsa-pair-decode, test14-integer-reuse, test15-lowbit-reuse]
     paths:
       - '.github/workflows/test03-policy-tests.yml'
       - 'portable/**'
@@ -39,6 +39,7 @@ jobs:
       - run: python tests/check_q8_expert_reuse_cpp.py
       - run: python tests/check_q8_reuse_narrow_cpp.py
       - run: python tests/check_flash_q8_reuse_cpp.py
+      - run: python tests/check_flash_lowbit_cpp.py
       - run: python tests/check_perf_auto_profile_cpp.py
       - run: python tests/check_flash_moe_compact_cpp.py
       - run: python tests/check_decode_observability_cpp.py

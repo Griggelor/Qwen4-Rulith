@@ -134,6 +134,10 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_dpp.json --report work/trace-audit/qsa-dpp-patch.json
       - name: Apply scoped QSA DPP defaults
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_dpp_default.json --report work/trace-audit/qsa-dpp-default-patch.json
+      - name: Apply exact Flash-Next low-bit expert reuse
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_lowbit_reuse.json --report work/trace-audit/flash-lowbit-reuse-patch.json
+      - name: Apply scoped Flash-Next low-bit defaults
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_lowbit_default.json --report work/trace-audit/flash-lowbit-default-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build
