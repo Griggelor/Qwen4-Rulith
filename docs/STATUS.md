@@ -1,5 +1,9 @@
 # Development status — 2026-12-08
 
+## Release blocker — Flash-Next vision regression (2026-12-09)
+
+See [FLASH_NEXT_ROCBLAS_REGRESSION.md](FLASH_NEXT_ROCBLAS_REGRESSION.md). Test02-era user crash in rocBLAS Tensile preload, exact shipped archive and binary inspected; all 74 placeholder references present, unchecked post-load dereference at reported RVA, initiating failure not confirmed. Physical GPU reproduction and exact local runtime identity outstanding. Preserve reference packages; no blind DLL swap, no stable release until Flash-Next long-context vision regression passes. Benchmark client CI [48294299527](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48294299527) PASS.
+
 ## Test05 portable baseline and kernel qualification — 2026-12-09
 
 Portable [48285951979](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48285951979) PASS, all exact provenance, runtime, PE, isolated startup and archive upload steps verified. Artifact [16273532829](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48285951979/artifacts/16273532829), 148206153 bytes, outer ZIP SHA256 76f94ee49d4f2e398fe95581a69c623abcf9ba16eb31de0e3c4d937575a2909e. Audit 16275170072 SHA256 91532baa144ef63ea326d42a3a0c72b09738d3ea9867a7ae9f6cd240ba0d5e37. [Policy 48285951925](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48285951925) PASS. Metadata/jobs checked, ZIP not independently downloaded in this turn. No actual model/hardware run. Keep this exact package as Test05 baseline; engine and pinned reviewed policy unchanged.
