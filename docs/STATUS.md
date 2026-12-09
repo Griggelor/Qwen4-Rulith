@@ -1,6 +1,10 @@
 # Development status — 2026-12-08
 
 
+## Flash-Next quantization-independent qualification — 2026-12-09
+
+Operator explicitly permits standard GGUF variants (Q4/Q5/Unsloth Dynamic as available), not only EXL3. Keep Qwen4 Q8 primary. New schema 2 Flash-Next client uses pinned GGML type enum IDs and actual routed expert tensor directories across all shards: classify standard GGUF, EXL3, or mixed expert layouts, independent of file name and marketing label. Architecture/shape guards retained, reject unknown tensor types and missing expert evidence, verify requested family when explicit. First-shard token/merge fingerprints and consistent shard metadata; reject duplicate tensor names. No new quantization, downloads or native kernel changes. Existing EXL3 regression remains mandatory. Same-model A/B still requires exact model bytes and greedy parity; separate explicit quantization comparison requires different models, identical engine, phase, projector, tokenizer and actual prompt geometry, reports observed sizes and rates without requiring identical outputs or claiming quantization-only causality (underlying revisions may differ). Model quality and actual UMA fit remain separate gates. No assertion that a particular published quantization is available. Tests pending.
+
 ## Test08 full native export verified — 2026-12-09
 
 [Native CI 48327948353](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48327948353) COMPLETE SUCCESS, all steps including exact source replay, full HIP build, dependency and license audit, startup and export. Exact engine-only artifact 16298264801, SHA256 b44ca6910fc5f5fdb6dbf0a449358f78bd78da72894a550fb25586655e627d2d, source 856eb08ea2706beaaed9faaba649c7ef8363044b. Reviewed policy and source lock identical to the native build. Immutable portable build pin now committed; complete ZIP requires independent successful packaging, including exact PathFix and hostile catalog smoke. GPU NOT_RUN. Do not deliver engine-only archive. Cumulative candidate includes Test06/07/08 native changes.

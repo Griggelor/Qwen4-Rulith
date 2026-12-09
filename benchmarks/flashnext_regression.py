@@ -29,7 +29,12 @@ from support_report import summarize, require_feature_evidence
 SHARED_PHASES = ("baseline", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
                  "qsa-direct-prefill", "qsa-direct-prefill-check",
                  "qsa-wave32-decode", "qsa-wave32-decode-check")
+# Exact enum IDs from the pinned ggml/include/ggml.h; no filename inference.
 EXL3_TYPES = frozenset(range(256,267)) | frozenset(range(272,280)) | frozenset(range(288,296)) | frozenset(range(304,312))
+STANDARD_QUANTS = frozenset((2,3,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,29,34,35,39,40,41,42))
+KNOWN_TYPES = STANDARD_QUANTS | EXL3_TYPES | frozenset((0,1,24,25,26,27,28,30))
+EXPERT_WEIGHT = re.compile(r"blk\.\d+\.ffn_(?:gate_up|gate|up|down)_exps\.weight$")
+QUANT_FAMILIES = ("auto","gguf","exl3","mixed")
 SHAPE = (48,2560,24,2)
 CONTEXT_WINDOW = 262144
 PREFIX_TOLERANCE = 256
@@ -41,7 +46,7 @@ PATHFIX = re.compile(r"Q4R_ROCBLAS_PATH schema=([12]) local=1 replaced=([01])\s*
 OUTPUT_FIELDS = ["stop","stop_type","tokens","tokens_predicted","tokens_evaluated","truncated","timings"]
 FIXTURE_ID = "rgb-quadrants-v1"
 
-def verify_family(meta, types):
+def verify_family(meta, types, expert_types, requested="auto"):
     if meta.get("general.architecture") != "qwen4exp":
         raise ValueError("not qwen4exp Flash-Next family")
     key = "qwen4exp."
@@ -54,23 +59,49 @@ def verify_family(meta, types):
     if any(type(n) is not int for n in actual) or actual != SHAPE:
         raise ValueError("not the observed 48-layer / 2560 / 24 / 2 Flash-Next geometry")
     ft=meta.get("general.file_type")
-    if type(ft) is not int or ft < 0 or ft == 7 or not set(types)&EXL3_TYPES:
-        raise ValueError("EXL3 tensors not established")
+    types, expert_types = set(types), set(expert_types)
+    if (type(ft) is not int or ft < 0 or not types or not types <= KNOWN_TYPES
+            or not expert_types or not expert_types <= types):
+        raise ValueError("invalid or unrecognized tensor directory types")
+    standard, exl = expert_types & STANDARD_QUANTS, expert_types & EXL3_TYPES
+    if not standard and not exl:
+        raise ValueError("no quantized routed expert weights established")
+    family = "mixed" if standard and exl else "exl3" if exl else "gguf"
+    if requested not in QUANT_FAMILIES or requested not in ("auto",family):
+        raise ValueError("requested quantization family does not match actual expert tensors")
     return dict(architecture="qwen4exp",trunk_layers=actual[0],embedding_length=actual[1],
                 attention_heads=actual[2],kv_heads=actual[3],file_type=ft,nextn_layers=nextn,
-                exl3_tensor_types=sorted(set(types)&EXL3_TYPES))
+                quant_family=family,tensor_types=sorted(types),expert_tensor_types=sorted(expert_types),
+                exl3_tensor_types=sorted(types&EXL3_TYPES))
 
-def header_evidence(shards):
-    # Inspect tensor directory types rather than infer EXL3 from filenames.
-    # No payload bytes read here; identity() separately hashes all shards.
+def header_evidence(shards, requested="auto"):
+    # First shard has model metadata/vocab; later split shards can omit it.
+    # All tensor names must be distinct across shards.
     first=None
-    types=set()
+    types, experts, names=set(),set(),set()
     for path in shards:
-        parsed=metadata(path,tensor_directory=True)
+        parsed=metadata(path,tokenizer_hashes=first is None,tensor_directory=True)
         if first is None:
             first=parsed["metadata"]
-        types.update(t["type"] for t in parsed["tensors"])
-    return verify_family(first,types)
+        else:
+            for key,val in parsed["metadata"].items():
+                if key.startswith("qwen4exp.") or key in ("general.architecture","general.file_type"):
+                    if first.get(key)!=val:
+                        raise ValueError("inconsistent shard family metadata")
+        for t in parsed["tensors"]:
+            if t["name"] in names:
+                raise ValueError("duplicate tensor across shards")
+            names.add(t["name"])
+            types.add(t["type"])
+            if EXPERT_WEIGHT.fullmatch(t["name"]):
+                experts.add(t["type"])
+    result=verify_family(first,types,experts,requested)
+    for key in ("tokenizer.ggml.tokens","tokenizer.ggml.merges"):
+        value=first.get(key)
+        if not isinstance(value,dict) or not re.fullmatch(r"[a-f0-9]{64}",value.get("sha256","")) or value.get("count",0)<=0:
+            raise ValueError("missing tokenizer identity for comparison")
+        result[key]=value
+    return result
 
 def fixture_png(size=448):
     if type(size) is not int or not 32 <= size <= 1024:
@@ -218,7 +249,7 @@ def run(args):
         raise ValueError("empty corpus")
     # The projector is identified by its actual bytes, not just its name.
     shards=gguf_shards(args.model)
-    hdr=header_evidence(shards)
+    hdr=header_evidence(shards,args.quantization)
     engine_id,engines=identity([args.server.parent/name for name in ENGINE_FILES])
     model_id,models=identity(shards)
     projector_id,projectors=identity(gguf_shards(args.mmproj))
@@ -229,7 +260,7 @@ def run(args):
     args.out.mkdir(parents=True,exist_ok=False)
     report_path=args.out/"flashnext.json"
     private_log=args.out/"server.private.log"
-    report={"schema":1,"state":"IN_PROGRESS","phase":args.phase,
+    report={"schema":2,"state":"IN_PROGRESS","phase":args.phase,
             "catalog_mode":args.catalog_mode,"kernel_parity_diagnostic":args.phase in KERNEL_CHECK_PHASES,
             "timing_scope":"traced_raw_completion_diagnostic","log_verbosity":4,
             "model_header":hdr,"engine_id":engine_id,"engine_files":dict(zip(ENGINE_FILES,engines)),
@@ -313,7 +344,7 @@ COMPARE_KEYS=("model_id","projector_id","corpus_sha256","fixture_id","image_sha2
               "contexts","batch","ubatch","repeats","output_tokens","seed","context_window","target_kv","loader")
 
 def comparison_rows(report):
-    if report.get("schema")!=1 or report.get("state")!="CLIENT_PASS_REVIEW_LOGS" or report.get("kernel_parity_diagnostic"):
+    if report.get("schema")!=2 or report.get("state")!="CLIENT_PASS_REVIEW_LOGS" or report.get("kernel_parity_diagnostic"):
         raise ValueError("incomplete or parity-only report")
     if report.get("catalog_mode")!="local":
         raise ValueError("hostile path regression is not throughput evidence")
@@ -352,11 +383,24 @@ def comparison_rows(report):
         raise ValueError("incomplete test matrix")
     return rows
 
-def compare(a,b,allow_engine_change=False):
-    if any(a.get(k)!=b.get(k) for k in COMPARE_KEYS):
+def compare(a,b,allow_engine_change=False,quantization_comparison=False):
+    # Never use a quantization change as an engine speedup or a greedy parity test.
+    model_changed=a.get("model_id")!=b.get("model_id")
+    engine_changed=a.get("engine_id")!=b.get("engine_id")
+    keys=tuple(k for k in COMPARE_KEYS if not (quantization_comparison and k=="model_id"))
+    if any(a.get(k)!=b.get(k) for k in keys):
         raise ValueError("incomparable model/projector/corpus/settings")
-    if a.get("engine_id")!=b.get("engine_id") and not allow_engine_change:
+    if engine_changed and not allow_engine_change:
         raise ValueError("engine identity changed without explicit approval")
+    if quantization_comparison:
+        if not model_changed or engine_changed or allow_engine_change or a.get("phase")!=b.get("phase"):
+            raise ValueError("quantization comparison requires different models, same engine and phase")
+        for k in ("architecture","trunk_layers","embedding_length","attention_heads","kv_heads",
+                  "nextn_layers","tokenizer.ggml.tokens","tokenizer.ggml.merges"):
+            if a["model_header"].get(k) is None or a["model_header"].get(k)!=b["model_header"].get(k):
+                raise ValueError("family or tokenizer mismatch")
+    elif a.get("model_header")!=b.get("model_header"):
+        raise ValueError("model header evidence changed")
     left,right=comparison_rows(a),comparison_rows(b)
     result=[]
     for c in a["contexts"]:
@@ -375,9 +419,19 @@ def compare(a,b,allow_engine_change=False):
                                request_median_a=statistics.median(p[0]["request_seconds"] for p in pairs),
                                request_median_b=statistics.median(p[1]["request_seconds"] for p in pairs),
                                greedy_token_hashes_match=all(p[0]["output_token_hash"]==p[1]["output_token_hash"] for p in pairs)))
-    return {"schema":1,"state":"TRACED_COMPARISON_REVIEW_REQUIRED","timing_scope":"traced_raw_completion_diagnostic",
+    if quantization_comparison:
+        for row in result:
+            row["output_hashes_equal_observation"]=row.pop("greedy_token_hashes_match")
+        return {"schema":2,"state":"QUANTIZATION_TRADEOFF_REVIEW_REQUIRED",
+                "timing_scope":"traced_raw_completion_diagnostic","phase":a["phase"],
+                "model_a":a["model_header"],"model_b":b["model_header"],
+                "model_bytes_a":sum(x["bytes"] for x in a["model_shards"]),
+                "model_bytes_b":sum(x["bytes"] for x in b["model_shards"]),
+                "engine_changed":False,"rows":result,
+                "quality_gate":"NOT_RUN; distinct quantizations/revisions are not required to generate identical tokens"}
+    return {"schema":2,"state":"TRACED_COMPARISON_REVIEW_REQUIRED","timing_scope":"traced_raw_completion_diagnostic",
             "phase_a":a["phase"],"phase_b":b["phase"],
-            "engine_changed":a["engine_id"]!=b["engine_id"],"rows":result,
+            "engine_changed":engine_changed,"rows":result,
             "all_greedy_hashes_match":all(x["greedy_token_hashes_match"] for x in result)}
 
 def main():
@@ -387,6 +441,7 @@ def main():
     for name in ("server","model","mmproj","corpus","out"):
         s.add_argument("--"+name,type=Path,required=True)
     s.add_argument("--phase",choices=SHARED_PHASES,default="baseline")
+    s.add_argument("--quantization",choices=QUANT_FAMILIES,default="auto")
     s.add_argument("--catalog-mode",choices=("local","hostile-pathfix"),default="local")
     s.add_argument("--contexts",nargs="+",type=int,default=[8192,72000,200000])
     s.add_argument("--port",type=int,default=19082)
@@ -401,17 +456,18 @@ def main():
     for name in ("a","b","out"):
         c.add_argument("--"+name,type=Path,required=True)
     c.add_argument("--allow-engine-change",action="store_true")
+    c.add_argument("--quantization-comparison",action="store_true")
     args=p.parse_args()
     if args.action=="run":
         run(args)
     else:
         a,b=(json.loads(path.read_text(encoding="utf-8")) for path in (args.a,args.b))
-        result=compare(a,b,args.allow_engine_change)
+        result=compare(a,b,args.allow_engine_change,args.quantization_comparison)
         result["report_sha256_a"]=sha(args.a)
         result["report_sha256_b"]=sha(args.b)
         with args.out.open("x",encoding="utf-8") as f:
             json.dump(result,f,indent=2,allow_nan=False)
-        if not result["all_greedy_hashes_match"]:
+        if not args.quantization_comparison and not result["all_greedy_hashes_match"]:
             raise SystemExit(2)
 
 if __name__=="__main__":

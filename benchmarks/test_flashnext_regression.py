@@ -18,15 +18,41 @@ class FlashNextRegressionTests(unittest.TestCase):
                 "qwen4exp.attention.head_count":24,"qwen4exp.attention.head_count_kv":2}
 
     def test_exact_family_and_exl3_tensor_evidence(self):
-        self.assertEqual(f.verify_family(self.meta(),[8,259,304])["exl3_tensor_types"],[259,304])
-        for key,val in (("general.architecture","qwen4"),("general.file_type",7),
+        self.assertEqual(f.verify_family(self.meta(),[8,259,304],[259])["exl3_tensor_types"],[259,304])
+        for key,val in (("general.architecture","qwen4"),("general.file_type",-1),
                         ("qwen4exp.block_count",40),("qwen4exp.embedding_length",2048),
                         ("qwen4exp.attention.head_count",16),("qwen4exp.attention.head_count_kv",1)):
             with self.subTest(key=key),self.assertRaises(ValueError):
-                f.verify_family(dict(self.meta(),**{key:val}),[259])
-        for types in ([],[8],[267,280,296,312]):
+                f.verify_family(dict(self.meta(),**{key:val}),[259],[259])
+        for types in ([],[0,1],[267,280,296,312]):
             with self.assertRaises(ValueError):
-                f.verify_family(self.meta(),types)
+                f.verify_family(self.meta(),types,types)
+        for types,expert,family in (([0,12,13,14],[12,13],"gguf"),
+                                    ([1,8,23,304],[23],"gguf"),
+                                    ([1,8,259,304],[259],"exl3"),
+                                    ([1,12,259],[12,259],"mixed")):
+            self.assertEqual(f.verify_family(self.meta(),types,expert)["quant_family"],family)
+            self.assertEqual(f.verify_family(self.meta(),types,expert,family)["quant_family"],family)
+            with self.assertRaises(ValueError):
+                f.verify_family(self.meta(),types,expert,"gguf" if family!="gguf" else "exl3")
+        with self.assertRaises(ValueError):
+            f.verify_family(self.meta(),[8,12],[])
+        with self.assertRaises(ValueError):
+            f.verify_family(self.meta(),[8,12],[259])
+
+    def test_header_mixed_shards_quant_experts_and_tokenizer(self):
+        meta=dict(self.meta(),**{"tokenizer.ggml.tokens":{"count":100,"sha256":"a"*64},
+                                "tokenizer.ggml.merges":{"count":80,"sha256":"b"*64}})
+        a={"metadata":meta,"tensors":[{"name":"blk.0.ffn_gate_exps.weight","type":12}]}
+        b={"metadata":{},"tensors":[{"name":"blk.1.ffn_down_exps.weight","type":13}]}
+        with patch.object(f,"metadata",side_effect=[a,b]):
+            h=f.header_evidence(["first","second"],"gguf")
+            self.assertEqual(h["expert_tensor_types"],[12,13])
+            self.assertEqual(h["tokenizer.ggml.tokens"],meta["tokenizer.ggml.tokens"])
+        with patch.object(f,"metadata",side_effect=[a,a]),self.assertRaises(ValueError):
+            f.header_evidence(["first","second"])
+        with patch.object(f,"metadata",side_effect=[a,dict(b,metadata={"qwen4exp.block_count":40})]),self.assertRaises(ValueError):
+            f.header_evidence(["first","second"])
 
     def test_png_deterministic_valid_crc_and_dimensions(self):
         png=f.fixture_png(32)
@@ -112,10 +138,14 @@ class FlashNextRegressionTests(unittest.TestCase):
     def report(self):
         _,controls=child_env({},"baseline","off")
         report={k:"id" for k in f.COMPARE_KEYS}
-        report.update(schema=1,state="CLIENT_PASS_REVIEW_LOGS",phase="baseline",catalog_mode="local",
+        report.update(schema=2,state="CLIENT_PASS_REVIEW_LOGS",phase="baseline",catalog_mode="local",
                       kernel_parity_diagnostic=False,engine_id="engine",controls=controls,support=summarize([]),
                       timing_scope="traced_raw_completion_diagnostic",log_verbosity=4,
                       contexts=[72000],batch=8192,ubatch=8192,repeats=1,output_tokens=2,seed=42,context_window=262144)
+        report["model_header"]=f.verify_family(self.meta(),[12,14],[12])
+        report["model_header"].update({"tokenizer.ggml.tokens":{"count":100,"sha256":"a"*64},
+                                       "tokenizer.ggml.merges":{"count":80,"sha256":"b"*64}})
+        report["model_shards"]=[{"bytes":100000,"sha256":"a"*64}]
         report["rows"]=[dict(context=72000,kind=k,repeat=0,prefix_tokens=72000,
                              prompt_tokens=73500 if k=="vision" else 72030,
                              media_encode_index=72001 if k=="vision" else None,output_tokens=2,
@@ -123,6 +153,28 @@ class FlashNextRegressionTests(unittest.TestCase):
                              prefix_sha256="a"*64,prefix_token_hash="b"*64,text_prompt_token_hash="c"*64,
                              output_token_hash="d"*64) for k in ("text","vision")]
         return report
+
+    def test_quantization_tradeoff_separate_from_engine_parity(self):
+        a=self.report();b=copy.deepcopy(a)
+        b["model_id"]="another quant"
+        b["model_header"].update(quant_family="exl3",expert_tensor_types=[259])
+        b["model_shards"]=[{"bytes":90000,"sha256":"b"*64}]
+        b["rows"][0]["output_token_hash"]="f"*64
+        result=f.compare(a,b,quantization_comparison=True)
+        self.assertEqual(result["state"],"QUANTIZATION_TRADEOFF_REVIEW_REQUIRED")
+        self.assertFalse(result["rows"][0]["output_hashes_equal_observation"])
+        self.assertNotIn("all_greedy_hashes_match",result)
+        self.assertEqual(result["model_bytes_b"],90000)
+        with self.assertRaises(ValueError):
+            f.compare(a,b)
+        with self.assertRaises(ValueError):
+            f.compare(a,a,quantization_comparison=True)
+        for key,val in (("engine_id","other"),("phase","ple-io-pool"),("projector_id","other")):
+            with self.assertRaises(ValueError):
+                f.compare(a,dict(b,**{key:val}),quantization_comparison=True)
+        b["model_header"]["tokenizer.ggml.merges"]={"count":80,"sha256":"c"*64}
+        with self.assertRaises(ValueError):
+            f.compare(a,b,quantization_comparison=True)
 
     def test_comparison_rejects_drift_and_reports_divergence(self):
         a=self.report();b=copy.deepcopy(a)
