@@ -1,5 +1,11 @@
 # Current portable checkpoint — Test13, 2026-12-09
 
+**Test13 complete portable candidate [download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735)**, native [48359672488](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48359672488) and portable [48369541306](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306) PASS. 31 actual native synthetic header/CLI/profile probes (including positive MTP/DFlash), exact PathFix, runtime, PE, hostile-path startup, ZIP inventory, CRC and each manifested file hash verified. Test12 complete independent [fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973), native 48356615465 and portable 48369503962 PASS incl. 28 native probes. Exact inner/outer checksums, sizes, expiry and audit links in [STATUS](STATUS.md). No independent binary download this continuation; actual CI checks and API metadata inspected. GPU/Unsloth hardware test NOT_RUN. Test10/11 failed native MTP header probe and must not be used. Unpack both layers, keep sibling .kpack, select hip, no installer or scripts. See [ECHTSYSTEM_TEST](ECHTSYSTEM_TEST.md).
+
+---
+
+# Current portable checkpoint — Test13, 2026-12-09
+
 Read [STATUS](STATUS.md). Test12 corrected native run 48356615465 and Test13 native 48359672488 currently compiling; source gates PASS. Both exact pins pending actual full export. Test13 independent workflow windows-test13-portable.yml, exact immutable artifact ID+digest and matching reviewed policy/lock; 31 native synthetic GGUF probes incl. prior Test12 CLI normalization and new pair overrides, mandatory same exact PathFix, PE/startup/ZIP gates. No Test13 ZIP. Test10/11 packaging failed native MTP profile admission; preserve those failures. Latest complete Test09, operator-confirmed Test02-PathFix rollback. No intermediate operator test, no scripts/installation, extract both layers and select hip with sibling .kpack. Older entries below historical.
 
 ---

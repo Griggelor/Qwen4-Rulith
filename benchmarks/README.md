@@ -184,3 +184,7 @@ Use one occupied context per experimental process. Qwen4 `--phase auto-profile-r
 ## Test13 paired QSA decode
 
 Use `--phase auto-profile-pair --contexts 200000 --modes fixed2` (or appropriate pure/off mode); compare isolated `qsa-pair-decode` vs `qsa-wave32-decode` on same binary, exact model/head/settings and occupied context. Separate `qsa-pair-decode-check` / `auto-profile-pair-check` diagnostics, no throughput. Require actual paired width evidence for isolated phase and match check widths. Flash-Next dedicated regression accepts these phases with AR. Pair default marker is not actual dispatch. Weighted context-end progress and final summaries are in runtime_evidence.py; support_report.py extracts them offline from private logs. No user-side installation/scripts. No new GPU timings yet.
+
+## First real-system analysis
+
+Test13 complete portable candidate 16317600735 now available. See docs/ECHTSYSTEM_TEST.md and docs/STATUS.md. For developer analysis of a private single-process Studio log, support_report.py includes weighted context-end throughput and fault triage. Exact PathFix/local and numeric Win32 loader markers, heuristic GPU/API/OOM/Windows access violation/nearby Tensile signatures, last observed context and 16 recent faults. No raw log text. Missing signatures not proof of health; no root cause inferred. All 97 client tests passed in 48370019514. Do not ask the operator to install or run the Python tools. Actual GPU timing/parity NOT_RUN.

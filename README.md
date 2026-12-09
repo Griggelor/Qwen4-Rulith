@@ -4,7 +4,15 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-09
 
-Active branch [test13-qsa-pair-decode](https://github.com/Griggelor/Qwen4-Rulith/tree/test13-qsa-pair-decode). [START_HERE](docs/START_HERE.md) and [STATUS](docs/STATUS.md) are authoritative. Test13 adds paired-key QSA Wave32 decode, width-specialized LDS, strict per-width checks, and weighted long-run telemetry, cumulative over Test12. Both Test12 and Test13 corrected native builds are running at last inspection. Source gates PASS; Test13 host/client/portable probes pending. Test10/11 native builds PASS but their native MTP profile probes failed, preventing portable delivery. Test09 latest complete CI portable; Test02-PathFix operator-confirmed fallback. No new measured GPU speed or ready Test12/Test13 ZIP.
+**Test13 portable cumulative diagnostic candidate — CI PASS, real GPU NOT_RUN.**
+
+- [Download complete Test13 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) (expires 2026-12-16 18:07:37 UTC)
+- [Consolidated real-system test guide](docs/ECHTSYSTEM_TEST.md)
+- [Test12 independent portable fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973)
+- [Current status, exact hashes and provenance](docs/STATUS.md)
+- [Current handover](docs/START_HERE.md)
+
+Active branch [test13-qsa-pair-decode](https://github.com/Griggelor/Qwen4-Rulith/tree/test13-qsa-pair-decode). Test12 and Test13 native and portable gates PASS, including actual synthetic MTP/DFlash CLI/header probes. Test10/11 native builds passed but portable probes failed and were not delivered. Test13 extends Test12 with paired-key QSA Wave32 and width-specialized LDS. Default bounded telemetry, weighted long-context support summary and offline fault triage (97 tests PASS). No measured GPU speed yet. Test02-PathFix remains operator-confirmed fallback.
 
 ## Scope
 

@@ -2,6 +2,54 @@
 
 ## Current snapshot — authoritative over historical snapshots
 
+Active cumulative branch: `test13-qsa-pair-decode`. **Test13 complete portable diagnostic candidate is available for the consolidated real-system test.** No stable release or GPU performance claim. Preserve Test12 and older pins, original main baseline, installed backend and all private data. Do not distribute raw engine-only archives.
+
+| Gate | State / evidence |
+|---|---|
+| Actual Qwen4 and Flash-Next prior operation | Test02 operator reports ~52 output t/s short/unspecified occupied context; Test02-PathFix Flash-Next reported functional after complete sibling .kpack restored. Controlled 200K and exact original long-image replay NOT_RUN |
+| Test09 native / portable | PASS 48341397653 / 48346359727; historical complete ZIP 16306304760 |
+| Test10 / Test11 | Native PASS, portable FAIL at real compatible MTP header admission (mtp=0). Preserve original failures/pins; correction first delivered in Test12 |
+| Test12 corrected native | PASS [48356615465](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356615465), source 801179cef73ca67178d018b75be524b5a0c8c4cc, exact engine-only artifact 16314026723 SHA256 3f1fe2a6c8e30d16d3ee288d87f30b2f4387d87e8744e43f6a53e949f5595e25; pin 11a0a3b0f246fc1aafa17ef88d084c5e2cfd30c5 |
+| Test12 policy/client | PASS 48369503797 / 48357976130; 28 portable fixtures per platform, 91 client tests, 66,560 clone-bound and 150 descriptor host cases |
+| Test12 portable | PASS [48369503962](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962), provenance, exact runtime/OpenMP/PathFix, PE closure, hostile path/startup, all 28 real synthetic native profile/header probes incl. positive MTP and DFlash, ZIP hashes/inventory and upload. [ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973) / [audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16315659435) |
+| Test13 native | PASS [48359672488](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48359672488), source b3d51a66c208249f4c56b1c167be48d09a8837c1, engine-only artifact 16315266953 SHA256 923146b74b5a86eb7343079106fc326c19d046ffe0849c777689016ddddc377f; exact pin 275279c087a0b2c0358ed2cd52d3b0cba1e920ae |
+| Test13 policy/host | PASS [48360040591](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48360040591) and [48369541092](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541092); 30 portable tests per platform, 260 exact geometry/mapping and 10,000 host arithmetic cases |
+| Test13 portable | PASS [48369541306](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306), both jobs complete; exact native provenance and runtime, PE normal/delay imports and exports, hostile cwd/path, actual 31 native synthetic header probes, archive byte/CRC/inventory verification. [ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) / [audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317765590) |
+| Test13 benchmark and weighted summary | PASS [48360258834](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48360258834), 94 tests; log triage commit 3f5800b2644ce8db59ec72523892c342eeb550e2 and [48370019514](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48370019514) PASS, 97 client tests |
+| Actual GPU correctness, 200K throughput, vision, multi-hour stability | NOT_RUN for Test12/13; next discriminating evidence must come from real hardware |
+| XDNA2 research | Compile PASS 48283477433, real device NOT_RUN, independent |
+
+## Exact portable deliveries
+
+| Field | Test13 — preferred next candidate | Test12 — independent fallback |
+|---|---|---|
+| Outer Actions artifact | [16317600735](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) | [16316882973](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973) |
+| Outer bytes | 149501750 | 149491517 |
+| Outer SHA256 | 4828e044f40871f8b88616e2d408647e57a7b4e102440d571821cd7eeb6c3857 | 6af30a1773cc1b1ae58b82cc42b8f8d2c9ca0ceb248782ae806afa9b13da2298 |
+| Inner portable ZIP bytes | 149501556 | 149491323 |
+| Inner ZIP SHA256 (actual CI log) | e25e8354e7bf8f8550587c52e7cb48116351ef0746411af396b40c294caf4555 | a613b9ce1f2210bf5bad626e38d81dc8ee51fd88e1bf071c67e9f89f4a743e52 |
+| Artifact expiry UTC | 2026-12-16 18:07:37 | 2026-12-16 18:07:41 |
+| Audit ID | [16317765590](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317765590) | [16315659435](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16315659435) |
+| Audit SHA256 | b913ec1b9e1db2e748e4564905ba4099b98609d40719ecc409096e6eadab9c95 | 49103ab79d5e383b13e8853c6f8869657fa62ce6db50b3a4f2445a064947a7a5 |
+
+Actual successful job steps and CI inner ZIP SHA256/bytes, upload digest, API outer artifact metadata and exact source/policy lock equivalence inspected. Native profile probes are called unconditionally for these test IDs before ZIP finalization, with no exception bypass. They prove actual CLI/header/default policy, not tensor/model/GPU compatibility. No independent binary download or operator GPU run in this continuation. Audit files retained until March 9, 2027; ZIPs expire after seven days. No release asset published.
+
+## Further development completed without changing native binary
+
+Support report now includes bounded log fault triage (3f5800b): exact PathFix local marker, preflight and engine-load error classification, latest numeric Win32 code, model-load/listening signatures, HIP/CUDA error/OOM signatures, Windows C0000005 and nearby rocBLAS/Tensile preload signature combination, last observed context/generation, latest 16 fault observations and aggregate counts. No raw lines, paths, prompts, output, IDs or arbitrary exception messages retained. These signatures are observational, not a proven crash/root cause; multiple launches mix old aggregate context statistics, so use one process log per comparison. Marker absence cannot prove health. CI 48370019514 97/97 passed. Offline analysis only; packaged native binary identical to Test13 pin.
+
+## Next executable gate — consolidated real-system test
+
+Follow [ECHTSYSTEM_TEST.md](ECHTSYSTEM_TEST.md). Download the full Test13 ZIP before expiry, unpack both archive layers with sibling .kpack, select hip in existing Studio. No installer/script/SDK, no user-side environment changes. No intermediate Test12 required. Use same Qwen4 Q8 model and existing compatible head, settings and context as previous real use; retain original backend. First establish normal Qwen4 functionality and actual log markers, long occupied context and sustained coding, then Flash-Next text/vision including original long-prefix image regression. Record actual observed tokens/time, use the normal logs for weighted context-band and fault analysis. Baseline comparisons with fixed input/settings and isolated check/profiling modes only if needed. No new blind native changes before this hardware evidence unless a concrete defect is discovered. Goal remains >=50 output t/s at ~200K occupied in 262144 window, 60–80 desired; not yet measured. Prior short ~52 t/s is not acceptance at 200K.
+
+---
+
+# Prior Test13 and earlier evidence (historical; preserved)
+
+# Development status — 2026-12-09
+
+## Current snapshot — authoritative over historical snapshots
+
 Active cumulative branch: `test13-qsa-pair-decode` from Test12 checkpoint a719defd596a8f0a5de2cb714e50cfb02336e988. Test13 is a candidate, not an operator delivery. Preserve previous branches and pins; main is original source baseline with documentation pointer only.
 
 | Gate | State / evidence |
