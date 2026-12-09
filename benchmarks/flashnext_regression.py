@@ -26,7 +26,7 @@ from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, co
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
 from support_report import summarize, require_feature_evidence
 
-SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
+SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
                  "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all",
                  "qsa-direct-prefill", "qsa-direct-prefill-check",
                  "qsa-wave32-decode", "qsa-wave32-decode-check",
@@ -355,6 +355,8 @@ def comparison_rows(report):
     phase=report.get("phase")
     if phase not in SHARED_PHASES or phase in KERNEL_CHECK_PHASES:
         raise ValueError("unsupported throughput phase")
+    if phase!="baseline" and len(report["contexts"])!=1:
+        raise ValueError("experimental report must bind markers to one occupied context")
     _,controls=child_env({},phase,"off")
     if report.get("controls")!=controls:
         raise ValueError("effective phase declaration differs")

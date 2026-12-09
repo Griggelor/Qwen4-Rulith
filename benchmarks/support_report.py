@@ -48,6 +48,8 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
+AUTO_MOE_PHASES = ("auto-profile-moe", "auto-profile-moe-check")
+AUTO_PROFILE_PHASES = ("auto-profile", "auto-profile-check") + AUTO_MOE_PHASES
 
 
 def q8_geometry(k, m, alignment):
@@ -104,6 +106,10 @@ def summarize(lines):
             family,compact,scan=map(int,m.groups())
             counts["moe.defaults"]+=1
             last_shapes["moe.defaults"]=dict(family=family,compact=compact,scan=scan)
+            continue
+        if s.startswith("Q4R_MOE_DEFAULTS"):
+            counts["moe.defaults_invalid"]+=1
+            ignored_markers+=1
             continue
         m = Q8_COMPACT.fullmatch(s)
         if m:
@@ -386,8 +392,9 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         "ple-all": ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                     "ple.small.direct","ple.small.scratch"),
     }
-    auto = phase in ("auto-profile","auto-profile-check")
-    auto_check = phase=="auto-profile-check"
+    auto = phase in AUTO_PROFILE_PHASES
+    auto_moe = phase in AUTO_MOE_PHASES
+    auto_check = phase in ("auto-profile-check","auto-profile-moe-check")
     scan_exec={k.removeprefix("moe.scan.") for k,v in counts.items() if k.startswith("moe.scan.") and v}
     scan_checks={k.removeprefix("moe.scan_check.") for k,v in counts.items() if k.startswith("moe.scan_check.") and v}
     flash_compact=any(k.startswith("flash.compact.") and v for k,v in counts.items())
@@ -406,6 +413,12 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         raise ValueError("descriptor check contaminates throughput")
     if (auto_check or (scan_phase and phase.endswith("-check"))) and scan_exec!=scan_checks:
         raise ValueError("descriptor scan/check shape mismatch")
+    if counts.get("moe.defaults_invalid"):
+        raise ValueError("malformed MoE defaults evidence")
+    if auto_moe and counts.get("moe.defaults")!=1:
+        raise ValueError("exact Test11 MoE defaults marker required")
+    if auto and not auto_moe and (counts.get("moe.defaults") or flash_compact or scan_exec or scan_checks):
+        raise ValueError("use auto-profile-moe for the Test11 profile, not the historical Test10 phase")
     if counts.get("moe.defaults"):
         defaults=support.get("last_shapes",{}).get("moe.defaults",{})
         if counts["moe.defaults"]!=1:

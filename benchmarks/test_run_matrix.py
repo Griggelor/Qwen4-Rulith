@@ -22,6 +22,13 @@ class MatrixTests(unittest.TestCase):
                                         Q4R_QSA_DIRECT_PREFILL_CHECK="1",Q4R_QSA_WAVE32_DECODE_CHECK="1",
                                         Q4R_MOE_DESCRIPTOR_SCAN_CHECK="1",GGML_CUDA_DISABLE_GRAPHS="1"))
             validate_cell("auto-profile-check",mode,"greedy")
+            _,moe=child_env({"Q4R_MOE_DESCRIPTOR_SCAN":"0","Q4R_FLASH_COMPACT_MOE":"0"},"auto-profile-moe",mode)
+            self.assertEqual(moe,auto)
+            self.assertNotIn("Q4R_MOE_DESCRIPTOR_SCAN",moe)
+            self.assertNotIn("Q4R_FLASH_COMPACT_MOE",moe)
+            self.assertEqual(child_env({},"auto-profile-moe-check",mode)[1],check)
+            validate_cell("auto-profile-moe",mode,"greedy")
+            validate_cell("auto-profile-moe-check",mode,"greedy")
             if mode=="fixed4":
                 self.assertNotIn("LLAMA_MTP_QSA",auto)
                 self.assertNotIn("LLAMA_MTP_INDEX_SHARE",auto)

@@ -236,10 +236,29 @@ class SupportReportTests(unittest.TestCase):
             require_feature_evidence(summarize([q8,qscan]),"off","q8-compact-scan-check")
         auto="Q4R_PERF_AUTO schema=1 family=2 master=-1 requested=4294901887 added=4294901887 effective=4294901887 explicit=0 mtp=0 dflash=0"
         default="Q4R_MOE_DEFAULTS schema=1 family=2 compact=1 scan=1"
-        require_feature_evidence(summarize([auto,default,compact,scan]),"off","auto-profile",expected_family=2)
-        require_feature_evidence(summarize([auto,default,compact,scan,check]),"off","auto-profile-check",expected_family=2)
+        require_feature_evidence(summarize([auto,default,compact,scan]),"off","auto-profile-moe",expected_family=2)
+        require_feature_evidence(summarize([auto,default,compact,scan,check]),"off","auto-profile-moe-check",expected_family=2)
         with self.assertRaises(ValueError):
-            require_feature_evidence(summarize([auto,default.replace("scan=1","scan=0"),compact,scan]),"off","auto-profile",expected_family=2)
+            require_feature_evidence(summarize([auto,default.replace("scan=1","scan=0"),compact,scan]),"off","auto-profile-moe",expected_family=2)
+
+    def test_test11_profile_requires_exact_new_defaults_and_dispatch(self):
+        for family,mask,compact in ((1,4294903807,0),(2,4294901887,1)):
+            auto=f"Q4R_PERF_AUTO schema=1 family={family} master=1 requested={mask} added={mask} effective={mask} explicit=0 mtp=0 dflash=0"
+            default=f"Q4R_MOE_DEFAULTS schema=1 family={family} compact={compact} scan=1"
+            ple="Q4R_PLE_SMALL active=1 kind=direct rows=16 row_bytes=90"
+            score="Q4R_QSA_WAVE32_DECODE active=1 blocks=6250 queries=1 waves_per_block=8"
+            check="Q4R_QSA_WAVE32_DECODE_CHECK pass=1"
+            require_feature_evidence(summarize([auto,default,ple]),"off","auto-profile-moe",expected_family=family)
+            require_feature_evidence(summarize([auto,default,score,check]),"off","auto-profile-moe-check",expected_family=family)
+            for lines,phase in (([auto,ple],"auto-profile-moe"),([auto,default],"auto-profile-moe"),
+                ([auto,default,default,ple],"auto-profile-moe"),
+                ([auto,default,default+" private/path",ple],"auto-profile-moe"),
+                ([auto,default.replace("scan=1","scan=0"),ple],"auto-profile-moe"),
+                ([auto,default,ple],"auto-profile"),
+                ([auto,score,check],"auto-profile-moe-check"),
+                ([auto,default,score,check],"auto-profile-moe")):
+                with self.subTest(family=family,phase=phase),self.assertRaises(ValueError):
+                    require_feature_evidence(summarize(lines),"off",phase,expected_family=family)
 
     def test_auto_profile_actual_defaults_and_execution(self):
         q8="Q4R_PERF_AUTO schema=1 family=1 master=1 requested=4294903807 added=4294903807 effective=4294903807 explicit=0 mtp=0 dflash=0"
