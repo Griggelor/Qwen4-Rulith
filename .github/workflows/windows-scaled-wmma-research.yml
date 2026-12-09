@@ -1,0 +1,67 @@
+name: Windows scaled W4A4 WMMA research (not operator delivery)
+on:
+  push:
+    branches: [test15-lowbit-reuse]
+    paths:
+      - 'research/w4a4/**'
+      - '.github/workflows/windows-scaled-wmma-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m unittest discover -s research/w4a4 -p 'test_*.py' -v
+      - run: python research/w4a4/make_scaled_fixtures.py --out synthetic-fixtures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-scaled-wmma-synthetic-fixtures
+          path: synthetic-fixtures/
+          if-no-files-found: error
+          retention-days: 7
+  compile:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable SDK recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'fetch' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $lock.distribution.commit) { throw 'recipe drift' }
+      - name: Install pinned SDK
+        working-directory: work/rulith
+        run: |
+          $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
+      - name: Compile synthetic scaled probe, no physical GPU run
+        run: python research/w4a4/build_probe.py --recipe work/rulith --out work/scaled-wmma
+      - name: Upload research-only executable and sources
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-scaled-wmma-research-only
+          path: |
+            work/scaled-wmma/q4r-scaled-wmma-probe.exe
+            research/w4a4/README.md
+          if-no-files-found: error
+          retention-days: 7
