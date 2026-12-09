@@ -16,19 +16,7 @@ Q8=0xffff07ff
 PATTERN=re.compile(r"Q4R_PERF_AUTO schema=1 family=([0-2]) master=(-2|-1|0|1) requested=(\d+) added=(\d+) effective=(\d+) explicit=(\d+) mtp=([01]) dflash=([01])$")
 FIELDS=("family","master","requested","added","effective","explicit","mtp","dflash")
 
-def gguf_fixture(path, family, ftype, nextn=0, **overrides):
-    if family=="q8":
-        layers,embd,heads,kv,experts,picks=40,2048,16,2,256,8
-    elif family=="flash":
-        layers,embd,heads,kv,experts,picks=48,2560,24,2,512,10
-    else:
-        raise ValueError("fixture family")
-    meta={"general.architecture":"qwen4exp","general.file_type":ftype,
-          "qwen4exp.block_count":layers+nextn,"qwen4exp.nextn_predict_layers":nextn,
-          "qwen4exp.embedding_length":embd,"qwen4exp.attention.head_count":heads,
-          "qwen4exp.attention.head_count_kv":kv,"qwen4exp.expert_count":experts,
-          "qwen4exp.expert_used_count":picks}
-    meta.update(overrides)
+def write_fixture(path,meta):
     def string(s):
         b=s.encode("utf-8")
         return struct.pack("<Q",len(b))+b
@@ -44,6 +32,21 @@ def gguf_fixture(path, family, ftype, nextn=0, **overrides):
     data.extend(struct.pack("<f",0.0))
     path.write_bytes(data)
     return path
+
+def gguf_fixture(path, family, ftype, nextn=0, **overrides):
+    if family=="q8":
+        layers,embd,heads,kv,experts,picks=40,2048,16,2,256,8
+    elif family=="flash":
+        layers,embd,heads,kv,experts,picks=48,2560,24,2,512,10
+    else:
+        raise ValueError("fixture family")
+    meta={"general.architecture":"qwen4exp","general.file_type":ftype,
+          "qwen4exp.block_count":layers+nextn,"qwen4exp.nextn_predict_layers":nextn,
+          "qwen4exp.embedding_length":embd,"qwen4exp.attention.head_count":heads,
+          "qwen4exp.attention.head_count_kv":kv,"qwen4exp.expert_count":experts,
+          "qwen4exp.expert_used_count":picks}
+    meta.update(overrides)
+    return write_fixture(path,meta)
 
 def parse(log):
     markers=[]
@@ -70,11 +73,15 @@ def probe_native(executable, clean_env):
         flash_custom=gguf_fixture(root/"flash-custom.gguf","flash",123)
         unknown=gguf_fixture(root/"unknown.gguf","q8",7,**{"qwen4exp.expert_count":257})
         wrong_q=gguf_fixture(root/"wrong-q.gguf","q8",15)
-        def run(label,model,expected,extra=(),overrides=None):
+        flash_head=gguf_fixture(root/"flash-head.gguf","flash",15,1)
+        dflash_head=write_fixture(root/"dflash.gguf",{
+            "general.architecture":"dflash","general.file_type":15,
+            "dflash.target_feature":"hc_mixed","dflash.block_size":8,"dflash.selector_top_k":16})
+        def run(label,model,expected,extra=(),overrides=None,gpu_layers=1,parallel=1):
             env=dict(clean_env,Q4R_PERF_PROBE_ONLY="1")
             if overrides:
                 env.update(overrides)
-            cmd=[str(executable),"--model",str(model),"--n-gpu-layers","1","--parallel","1",*extra]
+            cmd=[str(executable),"--model",str(model),"--n-gpu-layers",str(gpu_layers),"--parallel",str(parallel),*extra]
             r=subprocess.run(cmd,cwd=root,env=env,capture_output=True,text=True,errors="replace",timeout=60)
             if r.returncode:
                 raise RuntimeError(f"actual native header probe failed: {label}, exit={r.returncode}")
@@ -106,5 +113,14 @@ def probe_native(executable, clean_env):
         run("mtp_profile_off",target,expect(1,Q8),extra=mtp_args,overrides={"Q4R_PROFILE":"0"})
         run("mtp_wrong_family",target,expect(1,Q8),
             extra=("--spec-type","draft-mtp","--spec-draft-model",str(flash4)))
+        run("cpu_only",target,expect(0,0),gpu_layers=0)
+        run("mtp_multi_slot",target,expect(1,Q8),extra=mtp_args,parallel=2)
+        run("flash_mtp_not_automatically_extended",flash4,expect(2,SHARED),
+            extra=("--spec-type","draft-mtp","--spec-draft-model",str(flash_head)))
+        dflash_args=("--spec-type","draft-dflash","--spec-draft-model",str(dflash_head))
+        run("selected_pure_dflash",target,expect(1,Q8|61440,dflash=1),extra=dflash_args)
+        run("dflash_profile_off",target,expect(1,Q8),extra=dflash_args,overrides={"Q4R_PROFILE":"0"})
+        run("dflash_multi_slot",target,expect(1,Q8),extra=dflash_args,parallel=2)
+        run("flash_dflash_not_automatically_extended",flash4,expect(2,SHARED),extra=dflash_args)
     return {"state":"NATIVE_HEADER_PROFILE_PROBE_PASS","gpu_test":"NOT_RUN","cases":rows,
             "limitations":"Synthetic GGUF header classification only; no actual model weights or GPU dispatch."}
