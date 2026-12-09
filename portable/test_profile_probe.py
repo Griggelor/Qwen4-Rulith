@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import struct
-from profile_probe import gguf_fixture, parse, parse_moe, SHARED, Q8
+from profile_probe import gguf_fixture, parse, parse_moe, parse_runtime, parse_normalized, SHARED, Q8
 
 class ProfileProbeTests(unittest.TestCase):
     def test_header_fixture_is_bounded_and_aligned(self):
@@ -27,5 +27,17 @@ class ProfileProbeTests(unittest.TestCase):
                     marker.replace("family=2","family=3")):
             with self.subTest(bad=bad),self.assertRaises(ValueError):
                 parse_moe(bad)
+    def test_runtime_and_cli_marker_contract(self):
+        marker="Q4R_RUNTIME_DEFAULTS schema=1 family=1 skip_clone=1 tail_init=1 log=1"
+        normalized="Q4R_SPEC_NORMALIZED schema=1 old=2 new=1 kind=1"
+        self.assertEqual(parse_runtime(marker),{"family":1,"skip_clone":1,"tail_init":1,"log":1})
+        self.assertEqual(parse_normalized(normalized),1)
+        self.assertEqual(parse_normalized(marker),0)
+        for bad in ("",marker+"\n"+marker,marker+" path",marker.replace("log=1","log=3")):
+            with self.assertRaises(ValueError):
+                parse_runtime(bad)
+        for bad in (normalized+"\n"+normalized,normalized+" path",normalized.replace("kind=1","kind=0")):
+            with self.assertRaises(ValueError):
+                parse_normalized(bad)
 if __name__=="__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-"""CI-only header fixtures against the actual Test10/Test11 portable native server.
+"""CI-only header fixtures against the actual Test10/Test11/Test12 portable native server.
 
 No real model, weights, GPU allocation, HTTP server or user files. The explicit
 probe-only environment switch returns after actual server parameter parsing,
@@ -76,7 +76,33 @@ def parse_moe(log):
         raise ValueError("exact native MoE profile evidence absent")
     return markers[0]
 
-def probe_native(executable, clean_env, *, moe=False):
+RUNTIME_PATTERN=re.compile(r"Q4R_RUNTIME_DEFAULTS schema=1 family=([0-2]) skip_clone=([01]) tail_init=([01]) log=([01])$")
+NORMALIZED_PATTERN=re.compile(r"Q4R_SPEC_NORMALIZED schema=1 old=2 new=1 kind=([12])$")
+
+def exact_markers(log, prefix, pattern):
+    rows=[]
+    for line in log.splitlines():
+        idx=line.find(prefix)
+        if idx>=0:
+            m=pattern.fullmatch(line[idx:].strip())
+            if not m:
+                raise ValueError("invalid native runtime evidence")
+            rows.append(tuple(map(int,m.groups())))
+    return rows
+
+def parse_runtime(log):
+    rows=exact_markers(log,"Q4R_RUNTIME_DEFAULTS",RUNTIME_PATTERN)
+    if len(rows)!=1:
+        raise ValueError("exact native runtime defaults absent")
+    return dict(zip(("family","skip_clone","tail_init","log"),rows[0]))
+
+def parse_normalized(log):
+    rows=exact_markers(log,"Q4R_SPEC_NORMALIZED",NORMALIZED_PATTERN)
+    if len(rows)>1:
+        raise ValueError("ambiguous CLI normalization")
+    return rows[0][0] if rows else 0
+
+def probe_native(executable, clean_env, *, moe=False, runtime=False):
     executable=executable.resolve()
     rows=[]
     with tempfile.TemporaryDirectory(prefix="q4r-profile-") as t:
@@ -119,6 +145,22 @@ def probe_native(executable, clean_env, *, moe=False):
                 if observed_moe!=expected_moe:
                     raise ValueError(f"{label}: unexpected MoE decision {observed_moe}; expected {expected_moe}")
                 row["moe_defaults"]=observed_moe
+            if runtime:
+                explicit=overrides or {}
+                default="1" if expected["requested"] else "0"
+                expected_runtime={"family":expected["family"],
+                    "skip_clone":int(explicit.get("Q4R_SKIP_SAMPLER_CLONE",default)=="1"),
+                    "tail_init":int(explicit.get("Q4R_MOE_TAIL_INIT",default)=="1"),
+                    "log":int(explicit.get("Q4R_RUNTIME_LOG","1")=="1")}
+                observed_runtime=parse_runtime(log)
+                if observed_runtime!=expected_runtime:
+                    raise ValueError(f"{label}: unexpected runtime defaults {observed_runtime}; expected {expected_runtime}")
+                spec_arg=extra[extra.index("--spec-type")+1] if "--spec-type" in extra else ""
+                normalized={"draft-mtp":1,"draft-dflash":2}.get(spec_arg,0) if extra.count("--spec-type")==1 else 0
+                if parse_normalized(log)!=normalized:
+                    raise ValueError(f"{label}: exact CLI normalization evidence differs")
+                row["runtime_defaults"]=observed_runtime
+                row["normalized_spec"]=normalized
             rows.append(row)
         def expect(family,requested,master=-1,mtp=0,dflash=0,explicit=0,effective=None):
             return dict(family=family,master=master,requested=requested,added=requested&~explicit,
@@ -158,5 +200,16 @@ def probe_native(executable, clean_env, *, moe=False):
             run("qwen4_scan_explicit_off",target,expect(1,Q8),overrides={"Q4R_MOE_DESCRIPTOR_SCAN":"0"})
             run("master_off_preserves_explicit_moe",flash4,expect(0,0,0),
                 overrides={"Q4R_PERF_AUTO":"0","Q4R_FLASH_COMPACT_MOE":"1","Q4R_MOE_DESCRIPTOR_SCAN":"1"})
+        if runtime:
+            run("runtime_explicit_off",target,expect(1,Q8),overrides={
+                "Q4R_SKIP_SAMPLER_CLONE":"0","Q4R_MOE_TAIL_INIT":"0","Q4R_RUNTIME_LOG":"0"})
+            run("runtime_invalid_override",flash4,expect(2,SHARED),overrides={
+                "Q4R_SKIP_SAMPLER_CLONE":"invalid","Q4R_MOE_TAIL_INIT":"invalid","Q4R_RUNTIME_LOG":"invalid"})
+            run("runtime_master_off_explicit",target,expect(0,0,0),overrides={
+                "Q4R_PERF_AUTO":"0","Q4R_SKIP_SAMPLER_CLONE":"1","Q4R_MOE_TAIL_INIT":"1"})
+            run("mixed_proposers_not_normalized",target,expect(1,Q8),extra=(
+                "--spec-type","draft-mtp,ngram-simple","--spec-draft-model",str(head)))
+            run("duplicate_proposer_not_normalized",target,expect(1,Q8),extra=(
+                "--spec-type","draft-mtp","--spec-type","draft-mtp","--spec-draft-model",str(head)))
     return {"state":"NATIVE_HEADER_PROFILE_PROBE_PASS","gpu_test":"NOT_RUN","cases":rows,
             "limitations":"Synthetic GGUF header classification only; no actual model weights or GPU dispatch."}
