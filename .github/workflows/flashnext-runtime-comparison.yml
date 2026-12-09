@@ -1,0 +1,50 @@
+name: Flash-Next official runtime comparison (static)
+on:
+  push:
+    branches: [diagnostic-flashnext-runtime]
+    paths:
+      - '.github/workflows/flashnext-runtime-comparison.yml'
+      - 'research/runtime_regression/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Static comparison fixtures
+        run: python -m unittest discover -s research/runtime_regression -p 'test_*.py' -v
+      - name: Download exact official installer and exact Test02 archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path work | Out-Null
+          Invoke-WebRequest -Uri 'https://github.com/rulith-dev/rulith-inference/releases/download/v0.9.0/Rulith-Inference_0.9.0_x64-setup.exe' -OutFile work/official.exe -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-FileHash work/official.exe -Algorithm SHA256).Hash -ine '722b767bd27ccd4fccadfc4c93ca99f388de83e69e7df49998850f9c85d000fd') { throw 'Official installer digest mismatch' }
+          Invoke-WebRequest -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16182581707/zip" -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/test02.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-FileHash work/test02.zip -Algorithm SHA256).Hash -ine 'd19540d7769042703063451ac53d0b1d48066f8b1566fbfbc743ab8dc6583a9b') { throw 'Test02 artifact digest mismatch' }
+      - name: Extract installer as data only (never launch it)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $seven = Join-Path $env:ProgramFiles '7-Zip/7z.exe'
+          if (-not (Test-Path -LiteralPath $seven)) { throw '7-Zip unavailable on runner' }
+          & $seven x work/official.exe -owork/official -y
+          if ($LASTEXITCODE -ne 0) { throw 'Installer archive extraction failed' }
+      - name: Compare exact runtime inventories
+        run: python research/runtime_regression/compare_runtime.py --official-installer work/official.exe --official-extracted work/official --test02-zip work/test02.zip --work work/test02 --out work/runtime-diff.json
+      - name: Publish hash-only comparison evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: flashnext-runtime-diff
+          path: work/runtime-diff.json
+          if-no-files-found: error
+          retention-days: 7
