@@ -130,6 +130,10 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_q8_reuse.json --report work/trace-audit/flash-q8-reuse-patch.json
       - name: Apply Flash-Next Q8 reuse scoped defaults
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_q8_default.json --report work/trace-audit/flash-q8-default-patch.json
+      - name: Apply exact RDNA3.5 QSA DPP reduction
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_dpp.json --report work/trace-audit/qsa-dpp-patch.json
+      - name: Apply scoped QSA DPP defaults
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_dpp_default.json --report work/trace-audit/qsa-dpp-default-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

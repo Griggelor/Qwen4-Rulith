@@ -161,6 +161,14 @@
     "flash-q8-default-patch.json": {
       "after_sha256": "4a4cbdc546f0dbaf502e650a9b4128835157c60f9a928eabce175dcc97769d9f",
       "spec_sha256": "a61239839740ba05f64c0a4b0601e0728c47f0d41a6784c708572ecc2f776d4f"
+    },
+    "qsa-dpp-patch.json": {
+      "after_sha256": "b2cf916a00e0b010e042841155680f86c5f83d25f2246412bc911ef3985d7192",
+      "spec_sha256": "ee427bce5c338a255255c80eded2b869e5886b3c4ca5daffa9337d6981f13f8e"
+    },
+    "qsa-dpp-default-patch.json": {
+      "after_sha256": "369df40e753a40d6d7f20a513f8c84075d7e95c3734c0b546c5b960e1d84a683",
+      "spec_sha256": "4ea59e896250f476e4396b625d6a56bcc7b9780aff45044a98659cd444231fc7"
     }
   },
   "reference_notices": {

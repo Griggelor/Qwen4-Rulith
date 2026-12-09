@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "tools/server/server.cpp",
+  "baseline_sha256": "4a4cbdc546f0dbaf502e650a9b4128835157c60f9a928eabce175dcc97769d9f",
+  "edits": [
+    {
+      "before": "    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO",
+      "after": "    if (!set_default(\"Q4R_QSA_DPP\",mask!=0)) {\n        SRV_ERR(\"%s\",\"Q4R_QSA_DPP_DEFAULT environment update failed\\n\");\n        return false;\n    }\n    SRV_INF(\"Q4R_QSA_DPP_DEFAULT schema=1 family=%d enabled=%d\\n\",int(family),\n            q4r_perf_env_state(std::getenv(\"Q4R_QSA_DPP\"))==1);\n    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO"
+    }
+  ]
+}

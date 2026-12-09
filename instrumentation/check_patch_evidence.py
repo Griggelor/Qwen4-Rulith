@@ -27,7 +27,8 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "decode-observability-patch.json":"decode_observability.json", "moe-tail-init-patch.json":"moe_tail_init.json",
          "runtime-default-profile-patch.json":"runtime_default_profile.json", "spec-cli-normalize-patch.json":"spec_cli_normalize.json",
          "qsa-pair-decode-patch.json":"qsa_pair_decode.json", "qsa-pair-default-patch.json":"qsa_pair_default.json",
-         "flash-q8-reuse-patch.json":"flash_q8_reuse.json", "flash-q8-default-patch.json":"flash_q8_default.json"}
+         "flash-q8-reuse-patch.json":"flash_q8_reuse.json", "flash-q8-default-patch.json":"flash_q8_default.json",
+         "qsa-dpp-patch.json":"qsa_dpp.json", "qsa-dpp-default-patch.json":"qsa_dpp_default.json"}
 
 
 def check(policy, spec_dir, reports=None):

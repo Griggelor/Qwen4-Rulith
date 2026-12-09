@@ -45,6 +45,7 @@ jobs:
       - run: python tests/check_qsa_direct_prefill_cpp.py
       - run: python tests/check_qsa_wave32_decode_cpp.py
       - run: python tests/check_qsa_pair_decode_cpp.py
+      - run: python tests/check_qsa_dpp_cpp.py
       - run: python tests/check_ple_keep_tail_cpp.py
       - run: python tests/check_ple_hash_prefix_cpp.py
       - run: python -m unittest discover -s research/q8 -p 'test_*.py' -v
