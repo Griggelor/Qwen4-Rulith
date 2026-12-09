@@ -1,0 +1,78 @@
+name: XDNA2 isolated research build (no device)
+on:
+  push:
+    branches: [test05-qsa-dmtp]
+    paths:
+      - 'research/heterogeneous/aie/**'
+      - '.github/workflows/windows-npu-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.10'
+      - name: Fetch and verify XRT SDK
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = "$env:RUNNER_TEMP\xrt.zip"
+          curl.exe --fail --location --retry 3 --no-progress-meter --output $archive https://github.com/Xilinx/XRT/releases/download/2.21.75/xrt_windows_sdk.zip
+          if ($LASTEXITCODE -ne 0) { throw 'XRT fetch failed' }
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'ccc244c2c423588972ade76142cdc01049477aaa39a35be97e782b97eb7c5295') { throw 'XRT hash mismatch' }
+          New-Item -ItemType Directory -Force work/xrt | Out-Null
+          tar -xf $archive -C work/xrt
+          if ($LASTEXITCODE -ne 0) { throw 'XRT extract failed' }
+          $root = (Resolve-Path work/xrt/xrt_sdk/xrt).Path
+          "XRT_DIR=$root/share/cmake/XRT" >> $env:GITHUB_ENV
+          $tool = Get-ChildItem $root -Recurse -Filter xclbinutil.exe | Select-Object -First 1
+          if (-not $tool) { throw 'xclbinutil missing' }
+          "Q4R_XCLBINUTIL_DIR=$($tool.Directory.FullName)" >> $env:GITHUB_ENV
+      - name: Compile isolated XRT runner without a device
+        run: |
+          cmake -S research/heterogeneous/aie -B work/npu-host -G "Visual Studio 17 2022" -A x64 "-DXRT_DIR=$env:XRT_DIR"
+          if ($LASTEXITCODE -ne 0) { throw 'XRT runner configure failed' }
+          cmake --build work/npu-host --config Release
+          if ($LASTEXITCODE -ne 0) { throw 'XRT runner compile failed' }
+      - name: Install pinned AIE compiler
+        run: |
+          python -m venv work/iron
+          if ($LASTEXITCODE -ne 0) { throw 'venv failed' }
+          work/iron/Scripts/python -m pip install -r research/heterogeneous/aie/iron-requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw 'IRON install failed' }
+      - name: Compile actual AIE core and IRON design
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = (Resolve-Path work/iron/Scripts/python.exe).Path
+          $site = & $python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
+          $env:PEANO_INSTALL_DIR = "$site/llvm-aie"
+          if (-not (Test-Path $env:PEANO_INSTALL_DIR)) { throw 'Peano missing' }
+          $env:PATH = "$env:Q4R_XCLBINUTIL_DIR;$env:PATH"
+          $env:NPU_CACHE_HOME = "$env:GITHUB_WORKSPACE/work/iron-cache"
+          # Compiler tooling only; no driver installation, no NPU access.
+          & $python research/heterogeneous/aie/exact_tile_iron.py work/npu-design
+          if ($LASTEXITCODE -ne 0) { throw 'AIE compilation failed' }
+          & $python research/heterogeneous/aie/export_instructions.py work/npu-design
+          if ($LASTEXITCODE -ne 0) { throw 'fixed dispatch ABI/export failed' }
+      - name: Stage compile evidence only
+        run: |
+          New-Item -ItemType Directory work/npu-evidence | Out-Null
+          Copy-Item work/npu-host/Release/q4r-npu-proof.exe work/npu-evidence/
+          Copy-Item work/npu-design/q4r_q8_exact.xclbin,work/npu-design/instructions.bin,work/npu-design/design-evidence.json work/npu-evidence/
+          Get-ChildItem work/npu-evidence -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content work/npu-evidence/SHA256SUMS.txt
+          Write-Host "COMPILE ONLY; no device run, no driver, no inference distribution."
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: xdna2-isolated-research-only
+          path: work/npu-evidence/
+          retention-days: 7
+          if-no-files-found: error

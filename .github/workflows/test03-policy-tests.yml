@@ -42,7 +42,8 @@ jobs:
       - run: python tests/check_ple_hash_prefix_cpp.py
       - run: python -m unittest discover -s research/q8 -p 'test_*.py' -v
       - run: python -m unittest discover -s research/heterogeneous -p 'test_*.py' -v
-      - run: python -m py_compile research/heterogeneous/aie/exact_tile_iron.py
+      - run: python -m py_compile research/heterogeneous/aie/exact_tile_iron.py research/heterogeneous/aie/export_instructions.py
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/heterogeneous/aie/test_dma_fixture.cpp -o /tmp/q4r-dma && /tmp/q4r-dma
       - run: g++ -std=c++17 -O2 -ffp-contract=off -Wall -Wextra -Werror research/heterogeneous/aie/test_exact_tile.cpp -o /tmp/q4r-aie-reference && /tmp/q4r-aie-reference
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_controller.cpp -o /tmp/q4r-dmtp-test && /tmp/q4r-dmtp-test
       - run: g++ -std=c++17 -Wall -Wextra -Werror research/dmtp/test_dual_state.cpp -o /tmp/q4r-dmtp-state-test && /tmp/q4r-dmtp-state-test
