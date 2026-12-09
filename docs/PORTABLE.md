@@ -1,3 +1,11 @@
+# Test15 portable checkpoint
+
+**Latest complete portable: [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, both native and portable CI PASS, 35 actual native synthetic header probes, exact PathFix/runtime/PE/ZIP gates. Native run 48380175313, engine source 40864cdff352c15a3df479fbf05ed9bd9d60e668, exact pin 4f7f26b79db681edc561eecb083f235588019238. Outer ZIP 149512253 bytes SHA256 `dddfeaafcbdae11d77d6976ded609e858fbe320370ec1e6d54b0c4ab6ee25aef`, expires 2026-12-16 20:24:05 UTC. Inner ZIP 149512059 bytes SHA256 `4e6afe1888844e665919f412b9a2a3738c8ffff3e46ab974d267f33edddb7f2b`. [Full archived Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md). [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). No real GPU results or independent download.
+
+Test15 native 48398084144 pending, no Test15 ZIP. Dedicated workflow prepared; exact successful pin required, 39 actual native synthetic header probes and all PathFix/runtime/PE/ZIP checks mandatory. Host portable 34 each platform PASS. No research artifact in portable. Prior notes historical.
+
+---
+
 # Test14 portable checkpoint
 
 Independent windows-test14-portable workflow prepared; 35 actual native probes including exact new default/override checks. Host policy 48381165368 PASS (32 fixtures/platform). Full cumulative native export 48380175313 pending; pin exact successful artifact ID/digest with matching reviewed source lock and policy before packaging. No Test14 ZIP yet. Test13 remains latest complete delivery below. Research executable never belongs in the user ZIP.

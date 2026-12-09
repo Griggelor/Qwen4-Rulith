@@ -4,15 +4,16 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-09
 
-**Test14 integer reuse / QSA DPP development; latest complete portable candidate remains Test13 (CI PASS, real GPU NOT_RUN).**
+**Test15 native low-bit reuse and separate INT4 research; latest complete portable candidate Test14 (CI PASS, real GPU NOT_RUN).**
 
-- [Download complete Test13 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) (expires 2026-12-16 18:07:37 UTC)
+- [Download complete Test14 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553) (expires 2026-12-16 20:24:05 UTC)
+- [Test13 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735)
 - [Consolidated real-system test guide](docs/ECHTSYSTEM_TEST.md)
 - [Test12 independent portable fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973)
 - [Current status, exact hashes and provenance](docs/STATUS.md)
 - [Current handover](docs/START_HERE.md)
 
-Active branch [test14-integer-reuse](https://github.com/Griggelor/Qwen4-Rulith/tree/test14-integer-reuse). Flash-Next Q8 routed reuse, RDNA3.5 QSA DPP reductions, exact INT4 research, compact tile-width sweep. [Hardware research and decisions](docs/HARDWARE_RESEARCH_2026-12-09.md). Native cumulative build pending; no Test14 ZIP yet. Test12/13 remain independently pinned.
+Active branch [test15-lowbit-reuse](https://github.com/Griggelor/Qwen4-Rulith/tree/test15-lowbit-reuse). Native low-bit expert reuse, exact cached short-suffix benchmark, independent [INT4 calibration and scaled WMMA research](docs/INT4_QUANTIZATION_RESEARCH.md). Test15 native compile pending; 110 benchmark tests and research compile PASS. No Test15 ZIP yet. Preserve previous pins.
 
 ## Scope
 

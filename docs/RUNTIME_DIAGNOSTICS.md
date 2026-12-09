@@ -1,3 +1,9 @@
+# Test15 low-bit evidence
+
+Q4R_FLASH_LOWBIT_DEFAULT is configuration only. Q4R_FLASH_LOWBIT_REUSE_ACTIVE/CHECK are per-kind K/M width/capacity host dispatch or actual bytewise check evidence; verify exact emitted spelling in source and benchmark parser. Kinds 1 Q4_0, 2 IQ4_NL, 3 Q5_1, 4 Q4_K. Only compatible unfused Flash geometry, widths 2–8. Exact parity mode inherits Q4R_Q8_EXPERT_REUSE_CHECK=1 with graph disabled; not used for timing. No native W4A4 quantization. Actual GPU NOT_RUN. See STATUS.
+
+---
+
 # Test12 runtime diagnostics
 
 ## Normal Unsloth operation

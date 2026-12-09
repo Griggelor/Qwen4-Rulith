@@ -1,3 +1,13 @@
+# Consolidated real-system test — current candidate
+
+**Latest complete portable: [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, both native and portable CI PASS, 35 actual native synthetic header probes, exact PathFix/runtime/PE/ZIP gates. Native run 48380175313, engine source 40864cdff352c15a3df479fbf05ed9bd9d60e668, exact pin 4f7f26b79db681edc561eecb083f235588019238. Outer ZIP 149512253 bytes SHA256 `dddfeaafcbdae11d77d6976ded609e858fbe320370ec1e6d54b0c4ab6ee25aef`, expires 2026-12-16 20:24:05 UTC. Inner ZIP 149512059 bytes SHA256 `4e6afe1888844e665919f412b9a2a3738c8ffff3e46ab974d267f33edddb7f2b`. [Full archived Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md). [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). No real GPU results or independent download.
+
+No intermediate test requested while cumulative Test15 pending. When requested, use the same procedure below but select the latest verified complete candidate from STATUS, not raw engine or research ZIP. Preserve original installed backend and exact model/settings; independent fallback. No model quantization change.
+
+---
+
+Historical Test13 procedure:
+
 # Konsolidierter Echtsystemtest — Test13
 
 **Status: native Windows/HIP- und Portable-CI vollständig bestanden; echter Strix-Halo-/Unsloth-Test steht aus.** Test13 ist ein Diagnosekandidat, kein stabiler Produktionsrelease.

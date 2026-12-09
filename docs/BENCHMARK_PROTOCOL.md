@@ -1,3 +1,9 @@
+# Test15 short cached-suffix diagnostic
+
+In addition to full cold-prefill and long decode, developer-only `benchmarks/flashnext_short_reuse.py` tests isolated Flash-Next cached 2–8-token suffix: one local AR server, no spec/mmproj, exact same engine/model/corpus/settings and prefix/tail token hashes, exact cache_n/prompt_n/total prompt, no short reuse during prefix warmup, expected kind/K/width dispatch. Reject cache misses/hybrid checkpoint extra processing, missing/mixed dispatch or changed greedy outputs. Check mode separate from timing. 110 benchmark unit tests PASS, actual device NOT_RUN. No operator script required. INT4 calibration/microbench is independent research, not Q8 acceptance.
+
+---
+
 # Benchmark and acceptance protocol
 
 Use the same model file hashes, effective request sampling, prompt/template, context size, KV types, offload, slots and output budget for A/B. Baseline A is the currently installed engine; B is the independently reproduced build. Distinguish their revisions.

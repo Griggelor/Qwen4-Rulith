@@ -1,3 +1,23 @@
+# Active development — Test15, 2026-12-09
+
+Branch `test15-lowbit-reuse`, forked from immutable Test14 pin. **Latest complete portable: [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, both native and portable CI PASS, 35 actual native synthetic header probes, exact PathFix/runtime/PE/ZIP gates. Native run 48380175313, engine source 40864cdff352c15a3df479fbf05ed9bd9d60e668, exact pin 4f7f26b79db681edc561eecb083f235588019238. Outer ZIP 149512253 bytes SHA256 `dddfeaafcbdae11d77d6976ded609e858fbe320370ec1e6d54b0c4ab6ee25aef`, expires 2026-12-16 20:24:05 UTC. Inner ZIP 149512059 bytes SHA256 `4e6afe1888844e665919f412b9a2a3738c8ffff3e46ab974d267f33edddb7f2b`. [Full archived Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md). [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). No real GPU results or independent download.
+
+| Gate | State / evidence |
+|---|---|
+| Native low-bit fragment reuse | Source commit 38b0a22cf6434a599fc24c894cd193a1d8febb4a, exact replay and policy. Flash-Next 512 experts/10 picks, wave32, unfused, no shared expert, exact contiguous native Q4_0, IQ4_NL, Q5_1 or Q4_K, K/M 640/2560 or 2560/640, Q4_K only K divisible by 256. Width 2–8, unchanged Q8_1 activation and native dot/reduction order. Other shapes/types fall back. Default only compatible Flash profile; explicit Q4R_FLASH_LOWBIT_REUSE control. |
+| Host proof | [48398083965](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48398083965) PASS: 746496 admission cases, 90112 fragment/dot host cases, not GPU parity. |
+| Native cumulative build | [48398084144](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48398084144) IN_PROGRESS at SDK/compile on last inspection; 49 preceding steps passed. No Test15 engine pin or portable ZIP yet. |
+| Portable policy | [48399185477](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48399185477) PASS 34 fixtures each Linux/Windows; dedicated Test15 workflow prepared, 39 native synthetic header probes required after exact engine pin. |
+| Benchmark/evidence | [48398746177](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48398746177) PASS 106 tests; [48399940300](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48399940300) PASS 110 incl. exact cached 2–8-token Flash suffix, no spec, prefix/cache/actual dispatch gates. No measured hardware throughput. |
+| W4A4 calibrated prototype | [48399648300](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48399648300) PASS six tests and synthetic independent-held-out error study. Artifact 16330913886 SHA256 `e7716a75b6df5c8b21460a5cecda003dc2f6d408134159e086ecf0bdd0dd1ba8`. Research only. |
+| Scaled WMMA research | [48399648178](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48399648178) both jobs PASS. gfx1151 Windows HIP compile, six generated packed synthetic fixtures, six tests. Executable artifact 16331922734 SHA256 `f2796d5c603a382d2513ab7420aa9cbc40449bab378696bb60f228715fccf768`; fixtures artifact 16331333444 SHA256 `9eaf6eca730b28521a9ba1ac1342e8f26aa22467fad41a58162db1fad988e7bd`. GPU execution NOT_RUN; exclude research files from operator package. |
+
+Next gate: inspect completed native run 48398084144, compare exact commit/source-lock/policy and pin only matching unique successful engine artifact digest; run independent Test15 portable CI. No intermediate operator test requested. Keep original Qwen4 Q8_0 and Flash-Next GGUF/mixed/EXL3 unchanged; no W4A4 model conversion or runtime default, no measured performance claim. Read [INT4 research](INT4_QUANTIZATION_RESEARCH.md) and [runtime diagnostics](RUNTIME_DIAGNOSTICS.md). Do not package a pending/failed build.
+
+---
+
+Earlier status entries below are historical and superseded by this checkpoint.
+
 # Development status — Test14, 2026-12-09
 
 Active branch `test14-integer-reuse`, based on immutable Test13 checkpoint 9f1fe0eb797f6de15e9e78ee09e583ee9e1a8b3c. No operator intermediate test requested. Latest complete portable remains Test13; no real GPU performance claim.

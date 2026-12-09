@@ -1,0 +1,35 @@
+# Native INT4 quantization research — 2026-12-09
+
+## Scope and evidence
+
+Independent research, not a shipping engine path. Existing Qwen4-35B-A3B Q8_0 model/precision and 262144 context are invariant. Existing low-bit GGUF formats need not imply native W4A4 multiplication. IQ4_NL nonlinear table and Q4_K scales/mins require their real semantics; no silent conversion to signed INT4. Test15 optimizes native low-bit fragments without changing their format or Q8_1 activation quantization. Keep EXL3 fallback unchanged. W4A4 is a separately qualified future model option, not mandatory for the Q8 objective.
+
+RDNA3/3.5 native INT4 and INT8 WMMA are distinct operations. For exact signed-byte decomposition into nibbles, W4A8 requires two IU4 operations and W8A8 four, versus one IU8; nominal cycles alone do not prove speed. Genuine W4A4 reduces operand precision and needs calibration and real model quality evaluation. [External gfx1151 Vulkan experiment, exact revision](https://github.com/Nathanw1014/strix-halo-llamacpp/blob/06e66d856ca925679f490aea53876ee9924f4ba8/EXPLORING.md): reported 108.6 INT4 TOPS versus 53.6 FP16 synthetic, 362.05 to 440.30 t/s (~21.6%) pp2048/ub256 on Qwen3.8-27B, plain W4A4 KLD 0.073. This is external, driver/workload-specific prefill evidence, not our HIP or 200K decode measurement. Source also reports quality tradeoffs with wider coverage. No direct transplant of Vulkan-specific code.
+
+## Implemented calibration prototype
+
+`research/w4a4/calibrate.py`: group sizes 16/32/64/128, symmetric signed 4/8-bit with FP16 scales; per-row calibration-weighted scale/clipping selection, per-group activation clipping, greedy group sensitivity ranking and protected W8A8 groups. Calibration and independent held-out activations strictly separate. Test report synthetic only, optional private NPZ inputs not uploaded. No source weights/activations available, no model quantized or converted. No model quality inference. [Run 48399648300](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48399648300) PASS six tests, report artifact 16330913886.
+
+Held-out relative MSE = sum squared output error / sum squared reference output. Example synthetic outlier fixture G32:
+
+| Mode | Effective weight bits (payload+scales) | Relative MSE (%) |
+|---|---:|---:|
+| W8A8 | 8.5 | 0.002579 |
+| W4A8 | 4.5 | 0.183740 |
+| Plain W4A4 | 4.5 | 0.635664 |
+| Calibrated W4A4 | 4.5 | 0.619141 |
+| 12.5% groups protected W8A8 | 5.0 | 0.509991 |
+| 25% protected | 5.5 | 0.433747 |
+| 50% protected | 6.5 | 0.302463 |
+
+25% protection nominally reduces weight payload+scales 35.29% vs the W8A8 prototype, excludes map/alignment and runtime activation cost. Not actual GGUF size or quality percentage. Calibration is heuristic: G128 outlier calibrated 1.859656% versus plain 1.854101% slightly worse. G32 normal calibrated 1.723432% vs plain 1.786235%; W8A8 0.005731%. Do not choose universal group size or protected fraction on these synthetic cases.
+
+## Native scaled WMMA experiment
+
+`make_scaled_fixtures.py` generates 6 fixtures: M640/N32/K2560 and M2560/N32/K640 G32, all4, 25% protected, all8. Common source identity per shape; Q4RWMMA1 compact signed nibble/byte payload, per-row/group FP16 scale, signed map. `scaled_probe.cu` native IU4/IU8 builtins, wave-uniform group branch, K16, FP32 accumulation with contraction disabled; checks exact CPU quantized integer-dot/scaled reference before event timing, six balanced rounds x20. Prepacked microbenchmark excludes quantization/packing and full inference. Native compile and generation PASS [48399648178](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48399648178); research-only artifact 16331922734 and fixtures 16331333444, both expire Dec 16. Device parity/performance NOT_RUN. Do not copy binaries into portable engine or require user scripts.
+
+## Future decision gates
+
+1. Run separate physical GPU parity and timing only when hardware available. Compare all4/mixed/all8 actual bytes, throughput, group sizes, tile sizes and end-to-end packing costs, register/LDS occupancy. Reject failures, no native default from compile alone.
+2. If beneficial, use exact original BF16/F16 weights (not repeated lossy Q8 requantization), representative calibration and genuinely disjoint held-out real layer activations; compare full model perplexity/KLD and coding/tool/vision/retrieval, MTP/DFlash compatibility and long-context quality. Preserve sensitive router, attention, embeddings, norm/output and other layers where required. No claim until measured.
+3. Only after quality/runtime evidence, design independently selectable supported format, loader and exact native fallback; evaluate end-to-end prefill/TTFT/decode at 8K/200K, memory and multi-hour stability. Keep existing Q8 acceptance unchanged.
