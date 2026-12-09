@@ -113,6 +113,10 @@
     "q8-reuse-narrow-patch.json": {
       "after_sha256": "6dbaf17b26413215190740cde37c579d40867bb66ec6cae2dd2e63e011111448",
       "spec_sha256": "35fdc8404642a46ea77ba60bd909adb27de4d83c82536a5b1c9bfa448df993d4"
+    },
+    "ple-small-direct-patch.json": {
+      "after_sha256": "61915fa692a63280c6c0afa2a19f2ee7cecbe59ff956d73eb2e64028233fd7c4",
+      "spec_sha256": "890e3dbe1d137d29454ce715106b81cd22448535c984950b9bf2baa0751a2408"
     }
   },
   "reference_notices": {

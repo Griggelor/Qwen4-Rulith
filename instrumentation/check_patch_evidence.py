@@ -19,7 +19,8 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "ple-keep-tail-patch.json":"ple_keep_tail.json",
          "ple-io-pool-patch.json":"ple_io_pool.json", "ple-hash-trace-patch.json":"ple_hash_trace.json",
          "qsa-wave32-decode-patch.json":"qsa_wave32_decode.json",
-         "q8-reuse-narrow-patch.json":"q8_reuse_narrow.json"}
+         "q8-reuse-narrow-patch.json":"q8_reuse_narrow.json",
+         "ple-small-direct-patch.json":"ple_small_direct.json"}
 
 
 def check(policy, spec_dir, reports=None):
