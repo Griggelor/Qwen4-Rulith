@@ -1,0 +1,39 @@
+name: W4A4 diagonal rescaling research (not operator delivery)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/w4a4/**'
+      - '.github/workflows/w4a4-rescale-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m unittest discover -s research/w4a4 -p 'test_*.py' -v
+      - run: python research/w4a4/rescale_study.py --out rescale-synthetic.json
+      - name: Print held-out metrics
+        run: |
+          python - <<'PY'
+          import json
+          r=json.load(open("rescale-synthetic.json"))
+          for case in ("normal","outlier"):
+              for g in r[case]["groups"]:
+                  print(case,g["group_size"],"held_out_relative_mse", {k: round(v["held_out"]["relative_mse"],8) for k,v in g["variants"].items()}, "scaled_groups",g["scaled_groups"],"scale_bytes",g["extra_channel_scale_bytes"])
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w4a4-rescale-synthetic-only
+          path: rescale-synthetic.json
+          if-no-files-found: error
+          retention-days: 30
