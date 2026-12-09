@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "test_id": "Test09",
+  "engine_run": 48341397653,
+  "engine_commit": "69ee468c22074ed4e796ce0513d8fdb495664954",
+  "engine_branch": "test09-ple-direct",
+  "workflow_path": ".github/workflows/windows-graph-trace.yml",
+  "artifact_name": "qwen4-rulith-engine-only-test",
+  "artifact_id": 16306157091,
+  "artifact_sha256": "0a39904be6744042beb76bb7bf1d14c80532e4a560e05beb14e31aa9b31f9dd2"
+}
