@@ -15,7 +15,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 - [Current status, exact hashes and provenance](docs/STATUS.md)
 - [Current handover](docs/START_HERE.md)
 
-Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test16 native/portable CI PASS; 141 benchmark client tests PASS, including cache trajectory A/B comparison, portable runtime identity and Q8 payload analysis; multi-domain research 17 tests PASS (all8 selected under strict synthetic gate). Selective calibration CI PASS and dynamic pack native compile PASS; fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Preserve previous pins.
+Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test16 native/portable CI PASS; 147 benchmark client tests PASS, including cache trajectory A/B comparison, portable runtime identity and Q8 payload analysis; multi-domain research 17 tests PASS (all8 selected under strict synthetic gate). Selective calibration CI PASS and dynamic pack native compile PASS; fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Preserve previous pins.
 
 ## Scope
 
