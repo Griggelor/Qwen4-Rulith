@@ -1,6 +1,6 @@
 # P0 — source and build baseline
 
-Source candidate: Rulith v0.9.0, immutable distribution and engine commits in source-lock.json. Manifest lists 183 output hashes. This identifies the release source, not a byte-identical installed executable. Installed engine identity remains unknown.
+Source candidate: Rulith v0.9.0, immutable distribution and engine commits in source-lock.json. Manifest lists 183 output hashes. This identifies the release source, not a byte-identical installed executable. Installed engine identity remains unknown. This document describes the original source baseline, not current build status; see [STATUS](STATUS.md). The source-lock initialization labels are historical and intentionally not changed.
 
 ## Verified source paths
 

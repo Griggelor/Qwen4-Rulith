@@ -1,5 +1,39 @@
-# Development status — 2026-12-08
+# Development status — 2026-12-09
 
+## Current snapshot — authoritative over historical entries
+
+Active cumulative branch: `test11-moe-compact`. Keep `main` as the original Test02 source baseline and older Test branches/pins as independent rollback references; main documentation points to this branch. No merge or stable release yet.
+
+| Gate | State / evidence |
+|---|---|
+| Test02 initial Qwen4 model operation | Operator reported ~52 output t/s at short/unspecified occupied context; no controlled 200K measurement |
+| Test02-PathFix model operation | Operator reported working Flash-Next after restoring sibling .kpack; exact original long-image replay NOT_RUN |
+| Test08 cumulative native / portable | PASS [48327948353](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48327948353) / [48340122887](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48340122887) |
+| Test09 cumulative native / portable | PASS [48341397653](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48341397653) / [48346359727](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727); latest complete ZIP [16306304760](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760) |
+| Test10 profile host / client | PASS [48347347706](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48347347706) / [48346756543](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346756543) |
+| Test10 native | IN_PROGRESS [48345781708](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48345781708), source 9b3d08e4bfacc16c9412bbf6abe7d18675f20e6c, all source gates PASS, pinned HIP build running |
+| Test10 portable | BLOCKED until successful native export and exact artifact pin on Test10 branch |
+| Test11 host policy / benchmark client | PASS [48349156954](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48349156954) / [48349157236](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48349157236) at 868505cda9dee88907a502c2f8fcd2e927050548 |
+| Test11 native | IN_PROGRESS [48348733600](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48348733600), source 9111b2a196e0ffd4ca7b4795d16d0887ae294e29, all source gates PASS, pinned HIP build running |
+| Test11 packaging implementation | Commit [d196a83](https://github.com/Griggelor/Qwen4-Rulith/commit/d196a83c94cbab7ac0a2f31c45632afc4a7cf09f): exact branch/run/commit/artifact ID/digest, PathFix, native header profile + MoE probe, new fixtures; policy CI pending inspection |
+| Test11 portable | BLOCKED until native export PASS, policy fixtures PASS and exact immutable build pin |
+| Actual GPU kernel parity, long-context performance, multi-hour stability | NOT_RUN for cumulative optimized candidates |
+| XDNA2 single-core and 32-core | Compile PASS [48283477433](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48283477433); physical device NOT_RUN, independent research |
+
+Test09 ZIP metadata rechecked: 148235078 bytes, outer SHA-256 `d07c960f8530fc4ce62d8ec584523ab715ef84c6899c7762a5fb604c9c45cb8b`, expires 2026-12-16 16:22:54 UTC. Latest check inspected actual Actions job steps and artifact metadata; no new archive download or GPU measurement. Do not request intermediate operator tests. Test02-PathFix remains the operator-confirmed rollback.
+
+Next executable gates: inspect Test10/11 native and Test11 policy CI; if successful, obtain each exact engine artifact ID/digest and check native provenance, lock and reviewed policy against the correct branch. Commit each version-specific `portable/testNN-build.json` only after successful native export, independently trigger packaging through the pin change, verify all portable steps and artifact metadata. The Test11 probe must require exactly one valid Q4R_MOE_DEFAULTS marker in all previous profile cases plus explicit-off/invalid/master-off cases. The native header probe is not a GPU test. On failure fix the specific cause without weakening gates. Once a cumulative candidate is ready, qualify actual Qwen4 Q8 and Flash-Next GGUF/mixed/EXL3, including long-context vision, actual fast-path markers, bitwise checks where available and greedy output parity, then throughput separately. No speedup claim before real device evidence.
+
+### Current scope decisions
+- Qwen4-35B-A3B Q8_0 GGUF is the primary target (>=50 output t/s at ~200K occupied, 60–80 desired, 262144 window). No requantization or silent context/sampling changes.
+- Flash-Next ordinary GGUF, mixed and existing EXL3 are supported regression targets. Shared safe candidates use actual geometry/tensor types. New Q8 kernels do not apply to EXL3.
+- Test10/11 default-on compatible performance profile is an **experimental candidate**, not production promotion. Explicit settings are authoritative, including when Q4R_PERF_AUTO=0. No automatic drafter, cap, dual, NPU, ring/rewind or diagnostic checks.
+- No local scripts, assembly, SDK or runtime reuse for the operator. Keep complete sibling hip/ and .kpack/; exact PathFix mandatory for new cumulative packages.
+- Source/CI/host/GPU evidence remain separate. Earlier statements below are historical observations at their original commits; do not treat them as present status.
+
+---
+
+# Historical development log (preserved)
 
 ## Test11 compact expert prefill and shared descriptor scan — 2026-12-09
 
@@ -464,3 +498,4 @@ At turn start the branch was already at 6045e86 with native experimental dual-se
 
 ## 32-core XDNA2 fixed output-column research candidate — 2026-12-09
 Added separate static 8-column x 4-row AIE worker design for one 8x256 output product at K2048. Sixteen input streams forward/multicast one paired 1280-byte block record each to two cores (one common activation/FP32 scale vector, two original weight/FP16 scale slices). All 32 cores own disjoint 8-column tiles, same activation bytes across all streams, local K-order FP32 epilogue, no split-K or cross-core float reduction. Four outputs join per column; explicit output words and status/padding verified by host runner's separate --synthetic-npu-array-proof mode. 1,310,720 input bytes per synthetic job versus 1,835,008 if sending 32 independent 896-byte records; no claim about model DDR bandwidth or actual throughput. Host fixture checks 96 output tiles, 6144 block records, every core ownership and common activation. Native CI compiles array only after uploading successful single-core artifact, separate research artifact. Both static designs require matching instruction/xclbin pair and explicit mode; never mix the two artifacts. Not production integration, no actual XDNA2 execution or evidence of DMA mapping/FP32 performance yet. Initial single-core compiler API fix eeec3659 native CI pending at implementation. Further optimize shared activation reuse across all streams only after physical qualification.
+

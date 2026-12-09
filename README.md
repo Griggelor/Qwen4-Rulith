@@ -1,29 +1,21 @@
 # Qwen4-Rulith
 
-Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
+Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo (gfx1151), compatible with existing Unsloth Studio.
 
-## Scope
+## Current development
 
-Build an independently distributable native Windows x64 HIP engine for AMD Strix Halo (gfx1151), initially focused on Qwen4-35B-A3B. Keep Unsloth Studio as the existing harness and preserve the original engine as an independently selectable fallback. No new GUI, model manager, training pipeline or agent platform.
+Active cumulative branch: [test11-moe-compact](https://github.com/Griggelor/Qwen4-Rulith/tree/test11-moe-compact). Read [START_HERE](docs/START_HERE.md) and [STATUS](docs/STATUS.md) first. Test09 is the latest complete CI-verified portable candidate; Test10/11 native builds are in progress at the 2026-12-09 checkpoint. Test11 portable gate and native MoE profile probe are prepared; no new package until exact native export and fixture gates pass. No optimized GPU performance claim.
 
-## Targets (not achieved benchmarks)
+## Scope and targets
 
-- At least 50 output tokens/s, ideally 60–80, at approximately 200,000 actually occupied context tokens in a 262144-token window.
-- Correct sparse QSA/indexer execution, updated compatible MTP head and adaptive draft scheduling.
-- Primary model and acceptance target: Unsloth Qwen4-35B-A3B Q8_0 GGUF, without requantization. EXL3 is deferred and not a release requirement.
-- Portable Windows ZIP containing complete hip/ and sibling .kpack/ runtime. Extract and select hip in Unsloth; no installation, scripts, compiler, SDK or reuse of old backend files.
-- Stable multi-hour coding workloads and no functional regression of the existing Flash-Next path.
+- Qwen4-35B-A3B Q8_0 GGUF: >=50 output tokens/s at ~200,000 actually occupied tokens in a 262144 window; 60–80 desired, not measured.
+- Keep existing Flash-Next standard GGUF, mixed and EXL3 paths intact; share applicable QSA, PLE and MoE optimizations using real model/tensor/geometry guards. Qwen4 EXL3 deferred.
+- Correct sparse QSA/indexer execution, updated compatible MTP head, net-throughput adaptive scheduling, DFlash2 and separately guarded dual experiments.
+- Portable ZIP: extract all, select hip in Unsloth, load model. Sibling .kpack required. No installation, scripts, SDK, old runtime files or new GUI/agent platform.
+- Stable multi-hour coding, exact cache/rollback correctness and Flash-Next long-context vision regression.
 
-## Development status
+## Evidence and independence
 
-P1 — graph and HIP backend instrumentation implemented and compiled; baseline packaging and fixture tests pass. Engine-only Test01 is not a suitable operator delivery (missing hipblas.dll when selected directly). Portable Test02 packaging is running independently of engine compilation. Real GPU measurements, Unsloth integration and performance acceptance remain open. No performance claims.
+Rulith v0.9.0, immutable [source lock](source-lock.json), reviewed patch specs and build/export evidence. This identifies the reproducible baseline, not a byte-identical installed engine. Prior versions and their exact pins are independent rollback references. Build and host fixtures are not GPU tests. Test02 is the operator-confirmed baseline; no controlled 200K result. No stable release tag, model weights or private production logs. Upstream and third-party licenses/notices retained; limited diagnostic redistribution is documented, not blanket license clearance.
 
-Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.cpp/tree/a789d30647934854d4c35743a88fe3278cea4937), pinned by the [Rulith v0.9.0 patch manifest](https://github.com/rulith-dev/rulith-inference/blob/v0.9.0/bootstrap/UPSTREAM.json). This is a candidate reproducible baseline, not a verified match to an existing installation.
-
-**Start with [the handover guide](docs/START_HERE.md)**, then [current development status](docs/STATUS.md) and [contributor instructions](AGENTS.md).
-
-## Independence and licensing
-
-This is an independent project, not an official Rulith or Unsloth product. Upstream code and third-party components retain their respective licenses and notices. No model weights or private production logs are distributed. Runtime redistribution and dependency licensing must be verified before binary releases.
-
-First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).
+[Latest complete Test09 artifact](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760) (expires 2026-12-16). Do not request intermediate operator tests. See [portable delivery](docs/PORTABLE.md), [development contract](AGENTS.md), [benchmark protocol](docs/BENCHMARK_PROTOCOL.md) and [Flash-Next PathFix](docs/FLASH_NEXT_ROCBLAS_REGRESSION.md).
