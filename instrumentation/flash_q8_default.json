@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "tools/server/server.cpp",
+  "baseline_sha256": "817da9d32b56a68ba1142250330d2cafd23f7c26e4f347cc9ed2128c9fc80370",
+  "edits": [
+    {
+      "before": "    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO",
+      "after": "    if (!set_default(\"Q4R_FLASH_Q8_REUSE\",mask!=0 && int(family)==2)) {\n        SRV_ERR(\"%s\",\"Q4R_FLASH_Q8_DEFAULT environment update failed\\n\");\n        return false;\n    }\n    SRV_INF(\"Q4R_FLASH_Q8_DEFAULT schema=1 family=%d enabled=%d\\n\",int(family),\n            q4r_perf_env_state(std::getenv(\"Q4R_FLASH_Q8_REUSE\"))==1);\n    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO"
+    }
+  ]
+}

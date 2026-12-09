@@ -153,6 +153,14 @@
     "qsa-pair-default-patch.json": {
       "after_sha256": "817da9d32b56a68ba1142250330d2cafd23f7c26e4f347cc9ed2128c9fc80370",
       "spec_sha256": "749ea87a1831f80553c4344d5e793cf298db9096f11b0ca20010e7e2ad370747"
+    },
+    "flash-q8-reuse-patch.json": {
+      "after_sha256": "257961ff3c6ad1e70daea8e03135d140a2a17e6697343432acba6ceac39e9b9d",
+      "spec_sha256": "a24c60ceb88a3cf1155359cab0313c8e5950aef586069cbf789a5a4ad51889ff"
+    },
+    "flash-q8-default-patch.json": {
+      "after_sha256": "4a4cbdc546f0dbaf502e650a9b4128835157c60f9a928eabce175dcc97769d9f",
+      "spec_sha256": "a61239839740ba05f64c0a4b0601e0728c47f0d41a6784c708572ecc2f776d4f"
     }
   },
   "reference_notices": {
