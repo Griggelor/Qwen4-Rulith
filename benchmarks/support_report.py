@@ -23,6 +23,10 @@ DUAL_CYCLE = re.compile(r"Q4R_DUAL_CYCLE owner=([0-2]) width=([0-7]) proposed=([
 RING_PREFILL = re.compile(r"Q4R_DFLASH_RING_PREFILL requested=1 active=([01]) window=([0-9]{1,5}) floor=([0-9]{1,9}) prompt=([1-9][0-9]{0,8})$")
 SWA_TRIM = re.compile(r"Q4R_DFLASH_SWA_TRIM active=1 window=2048 prefix=([1-9][0-9]{0,8})$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
+FLASH_COMPACT = re.compile(r"Q4R_FLASH_COMPACT_MOE type=(2|6|8|12|13|14) J=(16|32|48|64|128) tokens=(\d{1,5}) K=2560 M=640 experts=512 picks=10 rect_blocks=([1-9]\d{0,9}) compact_blocks=([1-9]\d{0,9})$")
+MOE_SCAN = re.compile(r"Q4R_MOE_DESCRIPTOR_SCAN active=1 experts=(256|512) J=(16|32|48|64|128) slots=([1-9]\d{0,6})$")
+MOE_SCAN_CHECK = re.compile(r"Q4R_MOE_DESCRIPTOR_SCAN_CHECK pass=1 experts=(256|512) J=(16|32|48|64|128)$")
+MOE_DEFAULTS = re.compile(r"Q4R_MOE_DEFAULTS schema=1 family=([0-2]) compact=([01]) scan=([01])$")
 Q8_COMPACT = re.compile(r"Q4R_Q8_COMPACT_MOE J=([1-9][0-9]{0,3}) tokens=(\d{1,5}) K=(\d{1,5}) M=(\d{1,5}) experts=256 picks=8 rect_blocks=([1-9][0-9]{0,9}) compact_blocks=([1-9][0-9]{0,9})$")
 Q8_REUSE = re.compile(r"Q4R_Q8_EXPERT_REUSE active=1 tokens=([2-8]) K=(\d{1,5}) M=(\d{1,5}) experts=256 picks=8 fused=([01]) shared=([01])$")
 Q8_CHECK = re.compile(r"Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=([01]) shared=([01])$")
@@ -71,8 +75,35 @@ def summarize(lines):
             continue
         s = line[marker:].strip()
         if s.startswith(("Q4R_Q8_EXPERT_REUSE_CHECK mismatch ", "Q4R_QSA_DIRECT_PREFILL_CHECK mismatch ",
-                         "Q4R_QSA_WAVE32_DECODE_CHECK mismatch ")):
+                         "Q4R_QSA_WAVE32_DECODE_CHECK mismatch ", "Q4R_MOE_DESCRIPTOR_SCAN_CHECK mismatch ")):
             counts["kernel.parity_failure"] += 1
+            continue
+        m=FLASH_COMPACT.fullmatch(s)
+        if m:
+            kind,j,tokens,rect,compact=map(int,m.groups())
+            if 16<=tokens<=32768:
+                key=f"flash.compact.{kind}"
+                counts[key]+=1
+                last_shapes[key]=dict(type=kind,J=j,tokens=tokens,K=2560,M=640,rect_blocks=rect,compact_blocks=compact)
+                continue
+        m=MOE_SCAN.fullmatch(s)
+        if m:
+            experts,j,slots=map(int,m.groups())
+            picks=8 if experts==256 else 10
+            if experts+(16*picks+j-1)//j<=slots<=experts+(32768*picks+j-1)//j:
+                key=f"moe.scan.{experts}.{j}"
+                counts[key]+=1
+                last_shapes[key]=dict(experts=experts,J=j,slots=slots)
+                continue
+        m=MOE_SCAN_CHECK.fullmatch(s)
+        if m:
+            counts[f"moe.scan_check.{m[1]}.{m[2]}"]+=1
+            continue
+        m=MOE_DEFAULTS.fullmatch(s)
+        if m:
+            family,compact,scan=map(int,m.groups())
+            counts["moe.defaults"]+=1
+            last_shapes["moe.defaults"]=dict(family=family,compact=compact,scan=scan)
             continue
         m = Q8_COMPACT.fullmatch(s)
         if m:
@@ -357,6 +388,33 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     }
     auto = phase in ("auto-profile","auto-profile-check")
     auto_check = phase=="auto-profile-check"
+    scan_exec={k.removeprefix("moe.scan.") for k,v in counts.items() if k.startswith("moe.scan.") and v}
+    scan_checks={k.removeprefix("moe.scan_check.") for k,v in counts.items() if k.startswith("moe.scan_check.") and v}
+    flash_compact=any(k.startswith("flash.compact.") and v for k,v in counts.items())
+    scan_phase=phase in ("q8-compact-scan","q8-compact-scan-check","flash-compact-scan","flash-compact-scan-check")
+    flash_phase=phase.startswith("flash-compact-")
+    if flash_phase and (expected_family!=2 or mode!="off" or not flash_compact):
+        raise ValueError("actual Flash-Next compact GGUF path not observed")
+    if flash_compact and (expected_family!=2 or not (auto or flash_phase)):
+        raise ValueError("unexpected Flash-Next compact path")
+    if scan_exec and (not (auto or scan_phase) or any(
+            x.split(".")[0]!=("512" if expected_family==2 else "256") for x in scan_exec)):
+        raise ValueError("unexpected descriptor scan geometry or phase")
+    if scan_phase and (not scan_exec or (expected_family==1 and not counts.get("q8.compact_moe"))):
+        raise ValueError("actual compact descriptor scan not observed")
+    if scan_checks and not (auto_check or (scan_phase and phase.endswith("-check"))):
+        raise ValueError("descriptor check contaminates throughput")
+    if (auto_check or (scan_phase and phase.endswith("-check"))) and scan_exec!=scan_checks:
+        raise ValueError("descriptor scan/check shape mismatch")
+    if counts.get("moe.defaults"):
+        defaults=support.get("last_shapes",{}).get("moe.defaults",{})
+        if counts["moe.defaults"]!=1:
+            raise ValueError("ambiguous MoE defaults")
+        if auto and defaults!=dict(family=expected_family,compact=int(expected_family==2),scan=1):
+            raise ValueError("automatic MoE defaults not observed")
+        if not auto and (defaults.get("family")!=0 or defaults.get("compact")!=int(flash_phase) or
+                         defaults.get("scan")!=int(scan_phase)):
+            raise ValueError("isolated MoE controls differ")
     if auto:
         marker=support.get("last_shapes",{}).get("perf.auto",{})
         if counts.get("perf.auto")!=1 or marker.get("family") != expected_family or marker.get("master") not in (-1,1):
@@ -374,7 +432,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         }
         narrow_exec={k.removeprefix("q8.narrow.") for k,v in counts.items() if k.startswith("q8.narrow.") and v}
         narrow_parity={k.removeprefix("q8.narrow_check.") for k,v in counts.items() if k.startswith("q8.narrow_check.") and v}
-        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity)
+        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity) or bool(scan_checks)
         if auto_check:
             if not checks:
                 raise ValueError("no actual GPU bitwise check observed in combined profile")
@@ -385,7 +443,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
                 raise ValueError("combined profile narrow capacity parity evidence mismatch")
         elif checks:
             raise ValueError("parity instrumentation observed in automatic profile timing")
-        if not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
+        if not (flash_compact or scan_exec) and not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                                           "ple.small.direct","ple.small.scratch","qsa.direct_prefill",
                                           "qsa.wave32_decode","q8.compact_moe","q8.reuse.unfused","q8.reuse.fused")):
             raise ValueError("no actual automatic fast-path execution observed")

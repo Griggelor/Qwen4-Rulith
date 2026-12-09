@@ -211,6 +211,36 @@ class SupportReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_feature_evidence(summarize([marker,"Q4R_QSA_DIRECT_PREFILL active=1 blocks=6250 queries=512 avoided_f32_gather_bytes=3200000"]),"fixed4","qsa-wave32-decode")
 
+    def test_flash_compact_and_descriptor_scan(self):
+        compact="Q4R_FLASH_COMPACT_MOE type=12 J=16 tokens=128 K=2560 M=640 experts=512 picks=10 rect_blocks=5120 compact_blocks=800"
+        scan="Q4R_MOE_DESCRIPTOR_SCAN active=1 experts=512 J=16 slots=592"
+        check="Q4R_MOE_DESCRIPTOR_SCAN_CHECK pass=1 experts=512 J=16"
+        require_feature_evidence(summarize([compact]),"off","flash-compact-moe",expected_family=2)
+        require_feature_evidence(summarize([compact,scan]),"off","flash-compact-scan",expected_family=2)
+        require_feature_evidence(summarize([compact,scan,check]),"off","flash-compact-scan-check",expected_family=2)
+        for lines,phase,family in (([compact],"flash-compact-moe",1),
+            ([compact,scan],"flash-compact-scan-check",2),
+            ([compact,scan,check.replace("J=16","J=32")],"flash-compact-scan-check",2),
+            ([compact,scan,check],"flash-compact-scan",2),
+            ([compact.replace("type=12","type=259")],"flash-compact-moe",2),
+            ([compact.replace("K=2560","K=640")],"flash-compact-moe",2),
+            ([compact,scan.replace("slots=592","slots=1")],"flash-compact-scan",2),
+            ([compact,scan,check,"Q4R_MOE_DESCRIPTOR_SCAN_CHECK mismatch experts=512 J=16"],"flash-compact-scan-check",2)):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(lines),"off",phase,expected_family=family)
+        q8="Q4R_Q8_COMPACT_MOE J=16 tokens=128 K=2048 M=512 experts=256 picks=8 rect_blocks=2048 compact_blocks=512"
+        qscan="Q4R_MOE_DESCRIPTOR_SCAN active=1 experts=256 J=16 slots=320"
+        qcheck="Q4R_MOE_DESCRIPTOR_SCAN_CHECK pass=1 experts=256 J=16"
+        require_feature_evidence(summarize([q8,qscan,qcheck]),"off","q8-compact-scan-check")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([q8,qscan]),"off","q8-compact-scan-check")
+        auto="Q4R_PERF_AUTO schema=1 family=2 master=-1 requested=4294901887 added=4294901887 effective=4294901887 explicit=0 mtp=0 dflash=0"
+        default="Q4R_MOE_DEFAULTS schema=1 family=2 compact=1 scan=1"
+        require_feature_evidence(summarize([auto,default,compact,scan]),"off","auto-profile",expected_family=2)
+        require_feature_evidence(summarize([auto,default,compact,scan,check]),"off","auto-profile-check",expected_family=2)
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([auto,default.replace("scan=1","scan=0"),compact,scan]),"off","auto-profile",expected_family=2)
+
     def test_auto_profile_actual_defaults_and_execution(self):
         q8="Q4R_PERF_AUTO schema=1 family=1 master=1 requested=4294903807 added=4294903807 effective=4294903807 explicit=0 mtp=0 dflash=0"
         flash="Q4R_PERF_AUTO schema=1 family=2 master=-1 requested=4294901887 added=4294901887 effective=4294901887 explicit=0 mtp=0 dflash=0"

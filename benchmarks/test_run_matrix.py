@@ -20,12 +20,27 @@ class MatrixTests(unittest.TestCase):
             _,check=child_env({},"auto-profile-check",mode)
             self.assertEqual(check,dict(auto,Q4R_Q8_EXPERT_REUSE_CHECK="1",
                                         Q4R_QSA_DIRECT_PREFILL_CHECK="1",Q4R_QSA_WAVE32_DECODE_CHECK="1",
-                                        GGML_CUDA_DISABLE_GRAPHS="1"))
+                                        Q4R_MOE_DESCRIPTOR_SCAN_CHECK="1",GGML_CUDA_DISABLE_GRAPHS="1"))
             validate_cell("auto-profile-check",mode,"greedy")
             if mode=="fixed4":
                 self.assertNotIn("LLAMA_MTP_QSA",auto)
                 self.assertNotIn("LLAMA_MTP_INDEX_SHARE",auto)
                 self.assertEqual(auto["STRIX_SPEC_DRAFT_CAP"],"4")
+
+    def test_new_compact_scan_isolation(self):
+        for phase in ("q8-compact-scan","q8-compact-scan-check"):
+            _,controls=child_env({"Q4R_FLASH_COMPACT_MOE":"1"} ,phase,"off")
+            self.assertEqual(controls["Q4R_PERF_AUTO"],"0")
+            self.assertEqual(controls["Q4R_Q8_COMPACT_MOE"],"1")
+            self.assertEqual(controls["Q4R_MOE_DESCRIPTOR_SCAN"],"1")
+            self.assertNotIn("Q4R_FLASH_COMPACT_MOE",controls)
+            validate_cell(phase,"off","greedy")
+        for phase in ("flash-compact-moe","flash-compact-scan","flash-compact-scan-check"):
+            with self.assertRaises(ValueError):
+                validate_cell(phase,"off","greedy")
+            _,controls=child_env({},phase,"off")
+            self.assertEqual(controls["Q4R_FLASH_COMPACT_MOE"],"1")
+            self.assertNotIn("Q4R_Q8_COMPACT_MOE",controls)
 
     def test_isolated_controls(self):
         env, c = child_env({"Path": "keep", "STRIX_SKIP_OPS": "MUL", "llama_arg_model": "bad",

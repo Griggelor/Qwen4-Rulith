@@ -52,7 +52,14 @@ PHASES = {
     "auto-profile": {"Q4R_PERF_AUTO":"1"},
     "auto-profile-check": {"Q4R_PERF_AUTO":"1","Q4R_Q8_EXPERT_REUSE_CHECK":"1",
                            "Q4R_QSA_DIRECT_PREFILL_CHECK":"1","Q4R_QSA_WAVE32_DECODE_CHECK":"1",
-                           "GGML_CUDA_DISABLE_GRAPHS":"1"},
+                           "Q4R_MOE_DESCRIPTOR_SCAN_CHECK":"1","GGML_CUDA_DISABLE_GRAPHS":"1"},
+    "flash-compact-moe": {"Q4R_FLASH_COMPACT_MOE":"1"},
+    "flash-compact-scan": {"Q4R_FLASH_COMPACT_MOE":"1","Q4R_MOE_DESCRIPTOR_SCAN":"1"},
+    "flash-compact-scan-check": {"Q4R_FLASH_COMPACT_MOE":"1","Q4R_MOE_DESCRIPTOR_SCAN":"1",
+                                  "Q4R_MOE_DESCRIPTOR_SCAN_CHECK":"1","GGML_CUDA_DISABLE_GRAPHS":"1"},
+    "q8-compact-scan": {"Q4R_Q8_COMPACT_MOE":"1","Q4R_MOE_DESCRIPTOR_SCAN":"1"},
+    "q8-compact-scan-check": {"Q4R_Q8_COMPACT_MOE":"1","Q4R_MOE_DESCRIPTOR_SCAN":"1",
+                               "Q4R_MOE_DESCRIPTOR_SCAN_CHECK":"1","GGML_CUDA_DISABLE_GRAPHS":"1"},
     "q8-compact-moe": {"Q4R_Q8_COMPACT_MOE": "1"},
     "q8-expert-reuse": {"Q4R_Q8_EXPERT_REUSE": "1"},
     "q8-expert-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1"},
@@ -111,9 +118,11 @@ PHASES = {
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
 KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check", "qsa-wave32-decode-check",
-                       "q8-expert-narrow-check", "q8-expert-narrow-fused-check", "auto-profile-check")
+                       "q8-expert-narrow-check", "q8-expert-narrow-fused-check", "auto-profile-check",
+                       "flash-compact-scan-check","q8-compact-scan-check")
 KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "qsa-wave32-decode",
-                 "q8-expert-narrow", "q8-expert-narrow-fused") + KERNEL_CHECK_PHASES
+                 "q8-expert-narrow", "q8-expert-narrow-fused", "q8-compact-scan",
+                 "flash-compact-moe","flash-compact-scan") + KERNEL_CHECK_PHASES
 PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
               "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all")
 NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES + ("auto-profile",)
@@ -125,6 +134,8 @@ DUAL_PHASES = ("dual-swa-trim", "dual-ring-prefill", "dual-combined")
 
 def validate_cell(phase, mode, sampling):
     validate_sampling_mode(mode, sampling)
+    if phase.startswith("flash-compact-"):
+        raise ValueError("use the dedicated Flash-Next client for Flash-Next compact MMQ")
     if phase in KERNEL_CHECK_PHASES and sampling != "greedy":
         raise ValueError("kernel parity diagnostics require greedy sampling")
     if phase.startswith("q8-expert-") and mode == "off":
