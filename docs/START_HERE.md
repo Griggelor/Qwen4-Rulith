@@ -3,6 +3,10 @@
 This repository is the source of truth. Independent native Windows x64 HIP engine for AMD Strix Halo gfx1151, integrated into the existing Unsloth Studio custom llama.cpp backend. Original Rulith engine/Flash-Next and models must remain untouched. No new GUI, manager, training pipeline or agent framework.
 
 
+## Test08 full native export verified — 2026-12-09
+
+[Native CI 48327948353](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48327948353) COMPLETE SUCCESS, all steps including exact source replay, full HIP build, dependency and license audit, startup and export. Exact engine-only artifact 16298264801, SHA256 b44ca6910fc5f5fdb6dbf0a449358f78bd78da72894a550fb25586655e627d2d, source 856eb08ea2706beaaed9faaba649c7ef8363044b. Reviewed policy and source lock identical to the native build. Immutable portable build pin now committed; complete ZIP requires independent successful packaging, including exact PathFix and hostile catalog smoke. GPU NOT_RUN. Do not deliver engine-only archive. Cumulative candidate includes Test06/07/08 native changes.
+
 ## Cross-model qualification — Flash-Next EXL3, 2026-12-09
 
 The shared architecture name alone is not an admission criterion for every optimization. Operator's working Flash-Next shape is qwen4exp 48 trunk layers / 2560 embedding / 24 heads / 2 KV heads, 512 routed experts / 10 picks, EXL3. Qwen4 target is 40/2048/16/2, Q8_0, 256 experts / 8 picks. Q8 reuse/compact/narrow kernel guards exclude Flash-Next EXL3 expert weights. Model-scoped MTP and hc_mixed DFlash2/dual deliberately require the Qwen4 Q8 shape and compatible head; do not broaden them on architectural similarity. PathFix and PLE error cleanup general; lazy-reader pool/tail/hash and F16 block-key QSA fast paths are shared candidates only if actual reader/geometry/dispatch guards match. No speed claim for either. Q8-specific NPU research not an EXL3 accelerator. Existing EXL3 kernels untouched.
