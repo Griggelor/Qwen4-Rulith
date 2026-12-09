@@ -25,6 +25,33 @@ RULES={
     "Q4R_MOE_TAIL_INIT_CHECK":("runtime.tail_check",re.compile(r"Q4R_MOE_TAIL_INIT_CHECK pass=1 experts=(256|512) J=(16|32|48|64|128)$"),("experts","J")),
 }
 
+# Buckets are assigned from the occupied context at the end of the event.
+# They are not start-context controlled benchmark cells.
+def context_band(ctx):
+    return next((str(b) for b in (16384,32768,65536,131072,170000,200000,226000,262144) if ctx<b),"262144+")
+
+def rate(n,elapsed,scale):
+    return scale*n/elapsed if elapsed>0 else None
+
+def add_final(bucket,row):
+    bucket["events"]+=1
+    for key in ("gen","pp","cached","drafted","accepted","verifies","clone_kept","clone_skipped","restores"):
+        bucket[key]+=row[key]
+    # Include only events with valid duration in the weighted rate's numerator.
+    if row["gen_ms"]>0:
+        bucket["decode_tokens_timed"]+=max(0,row["gen"]-1)
+        bucket["decode_us"]+=round(row["gen_ms"]*1000)
+    if row["pp_ms"]>0:
+        bucket["prefill_tokens_timed"]+=row["pp"]
+        bucket["prefill_us"]+=round(row["pp_ms"]*1000)
+
+def final_summary(bucket):
+    return dict(bucket,weighted_decode_tps=rate(bucket["decode_tokens_timed"],bucket["decode_us"],1e6),
+                weighted_prefill_tps=rate(bucket["prefill_tokens_timed"],bucket["prefill_us"],1e6),
+                weighted_draft_acceptance=rate(bucket["accepted"],bucket["drafted"],1),
+                prompt_cache_fraction=rate(bucket["cached"],bucket["cached"]+bucket["pp"],1),
+                mean_accepted_per_verify=rate(bucket["accepted"],bucket["verifies"],1))
+
 class RuntimeEvidence:
     def __init__(self):
         self.requests=collections.deque(maxlen=32)
@@ -33,6 +60,9 @@ class RuntimeEvidence:
         self.window_totals=collections.Counter()
         self.final_totals=collections.Counter()
         self.bands=collections.defaultdict(collections.Counter)
+        self.progress_bands=collections.defaultdict(collections.Counter)
+        self.progress_extrema={}
+        self.aggregate=collections.Counter()
 
     def consume(self, marker):
         rule=RULES.get(marker.split(" ",1)[0])
@@ -61,11 +91,21 @@ class RuntimeEvidence:
                 self.bands[band]["events"]+=1
                 self.bands[band]["generated"]+=row["gen"]
                 self.bands[band]["clone_skipped"]+=row["clone_skipped"]
+                add_final(self.aggregate,row)
+                # Separate finer-grained context distribution, retaining older summary keys.
+                add_final(self.progress_bands.setdefault("final:"+context_band(row["ctx"]),collections.Counter()),row)
             else:
                 if not row["window_us"] or row["window_tokens"]>row["gen"]:
                     return "runtime.invalid",{}
                 row["window_tps"]=1e6*row["window_tokens"]/row["window_us"]
                 self.progress.append(row)
+                band=context_band(row["ctx"])
+                bucket=self.progress_bands["progress:"+band]
+                bucket["events"]+=1
+                bucket["tokens"]+=row["window_tokens"]
+                bucket["wall_us"]+=row["window_us"]
+                old=self.progress_extrema.get(band,(row["window_tps"],row["window_tps"]))
+                self.progress_extrema[band]=(min(old[0],row["window_tps"]),max(old[1],row["window_tps"]))
         elif key=="runtime.window":
             if not 1<=row["passes"]<=64 or not row["wall_us"]:
                 return "runtime.invalid",{}
@@ -88,7 +128,14 @@ class RuntimeEvidence:
                 "recent_server_windows":list(self.windows),"server_window_totals":dict(self.window_totals),
                 "final_event_totals":dict(self.final_totals),
                 "final_context_upper_bound_bands":{k:dict(v) for k,v in self.bands.items()},
+                "weighted_final_events":final_summary(self.aggregate),
+                "weighted_final_by_context_end":{k[6:]:final_summary(v) for k,v in self.progress_bands.items() if k.startswith("final:")},
+                "weighted_progress_by_context_end":{k[9:]:dict(v,weighted_tps=rate(v["tokens"],v["wall_us"],1e6),
+                    min_window_tps=self.progress_extrema[k[9:]][0],max_window_tps=self.progress_extrema[k[9:]][1])
+                    for k,v in self.progress_bands.items() if k.startswith("progress:")},
                 "limitations":["Final log events, not independently identified requests. Context is final occupied token count, not allocated window.",
                     "Server windows are process-wide CPU wall-time observations, may span requests and idle gaps; categories are not disjoint GPU timings.",
                     "Decode excludes first token from the prompt logits; only nonzero valid time yields rate. Recent samples are bounded.",
+                    "Weighted rates sum token counts and elapsed time, not arithmetic means of rates. Final and progress events are separate and must not be added together.",
+                    "Context buckets use ending occupied token count, not the starting context or a synchronized GPU sample; a window can cross a boundary. Repeated/copied logs can duplicate events.",
                     "No raw lines, paths, request IDs, prompt text or generated text."]}

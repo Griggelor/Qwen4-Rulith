@@ -31,6 +31,26 @@ class RuntimeTests(unittest.TestCase):
                     PROGRESS.replace("window_us=3000000","window_us=0"),TAIL.replace("slots=2304","slots=2305")):
             self.assertEqual(summarize([bad])["marker_counts"]["runtime.invalid"],1)
 
+    def test_weighted_long_run_context_bands(self):
+        slow=PROGRESS.replace("window_tokens=150","window_tokens=60").replace("window_us=3000000","window_us=6000000")
+        early=PROGRESS.replace("ctx=200256","ctx=32000")
+        zero=REQ.replace("gen_ms=10000.000","gen_ms=0.000")
+        x=summarize([PROGRESS]*40+[slow,early,REQ,zero])["runtime"]
+        self.assertEqual(len(x["recent_progress"]),32)
+        band=x["weighted_progress_by_context_end"]["226000"]
+        self.assertEqual(band["events"],41)
+        self.assertAlmostEqual(band["weighted_tps"],6060/126)
+        self.assertEqual(band["min_window_tps"],10)
+        self.assertEqual(band["max_window_tps"],50)
+        self.assertEqual(x["weighted_progress_by_context_end"]["32768"]["events"],1)
+        final=x["weighted_final_events"]
+        self.assertEqual(final["events"],2)
+        self.assertEqual(final["decode_tokens_timed"],511)
+        self.assertAlmostEqual(final["weighted_decode_tps"],51.1)
+        self.assertEqual(final["weighted_draft_acceptance"],0.5)
+        self.assertEqual(x["weighted_final_by_context_end"]["226000"]["events"],2)
+        self.assertIsNone(summarize([])["runtime"]["weighted_final_events"]["weighted_decode_tps"])
+
     def test_profile_requires_actual_runtime_and_cli(self):
         lines=[AUTO,MOE,DEFAULT,MTP,REQ,PLE]
         require_feature_evidence(summarize(lines),"fixed4","auto-profile-runtime")
