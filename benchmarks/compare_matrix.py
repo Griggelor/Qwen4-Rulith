@@ -7,7 +7,7 @@ import statistics
 from pathlib import Path
 
 from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES
-from support_report import require_feature_evidence, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, COMPACT_TILE_PHASES
+from support_report import require_feature_evidence, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import DUAL_MODE
 from direct_bench import sampling_settings
 
@@ -37,7 +37,7 @@ def read_cell(directory, mode):
     require(manifest["phase"] in PHASES, "unsupported phase")
     require(manifest["phase"] not in KERNEL_CHECK_PHASES and not manifest.get("kernel_parity_diagnostic", False),
             "kernel parity diagnostics are not throughput benchmarks")
-    require(manifest["phase"] not in AUTO_MOE_PHASES + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES + COMPACT_TILE_PHASES or len(manifest["contexts"])==1,
+    require(manifest["phase"] not in AUTO_MOE_PHASES + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES + TEST15_PHASES + COMPACT_TILE_PHASES or len(manifest["contexts"])==1,
             "Native profile/optimization markers must bind to one occupied context")
     run = manifest["runs"][mode]
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")

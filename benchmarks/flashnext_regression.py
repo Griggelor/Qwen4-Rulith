@@ -26,11 +26,11 @@ from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, co
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
 from support_report import summarize, require_feature_evidence, COMPACT_TILE_PHASES
 
-SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "auto-profile-runtime", "auto-profile-runtime-check", "auto-profile-pair", "auto-profile-pair-check", "auto-profile-integer", "auto-profile-integer-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
+SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "auto-profile-runtime", "auto-profile-runtime-check", "auto-profile-pair", "auto-profile-pair-check", "auto-profile-integer", "auto-profile-integer-check", "auto-profile-lowbit", "auto-profile-lowbit-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
                  "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all",
                  "qsa-direct-prefill", "qsa-direct-prefill-check",
                  "qsa-wave32-decode", "qsa-wave32-decode-check", "qsa-pair-decode", "qsa-pair-decode-check", "qsa-dpp-decode", "qsa-dpp-decode-check", "qsa-pair-dpp", "qsa-pair-dpp-check",
-                 "flash-q8-reuse","flash-q8-reuse-check",
+                 "flash-q8-reuse","flash-q8-reuse-check","flash-lowbit-reuse","flash-lowbit-reuse-check",
                  "flash-compact-moe","flash-compact-scan","flash-compact-scan-check","flash-compact-tail","flash-compact-tail-check") + tuple(p for p in COMPACT_TILE_PHASES if p.startswith("flash-"))
 # Exact enum IDs from the pinned ggml/include/ggml.h; no filename inference.
 EXL3_TYPES = frozenset(range(256,267)) | frozenset(range(272,280)) | frozenset(range(288,296)) | frozenset(range(304,312))

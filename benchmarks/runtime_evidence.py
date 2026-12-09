@@ -13,6 +13,9 @@ def pattern(name, fields):
     return re.compile(name+r" schema=1 "+" ".join(k+"=("+ (MS if k.endswith("_ms") else N)+")" for k in fields)+r"$")
 
 RULES={
+    "Q4R_FLASH_LOWBIT_DEFAULT":("flash.lowbit_default",re.compile(r"Q4R_FLASH_LOWBIT_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
+    "Q4R_FLASH_LOWBIT_REUSE":("flash.lowbit_reuse",re.compile(r"Q4R_FLASH_LOWBIT_REUSE active=1 kind=([1-4]) K=(640|2560) M=(640|2560) tokens=([2-8]) capacity=([248]) experts=512 picks=10$"),("kind","K","M","tokens","capacity")),
+    "Q4R_FLASH_LOWBIT_REUSE_CHECK":("flash.lowbit_check",re.compile(r"Q4R_FLASH_LOWBIT_REUSE_CHECK pass=1 kind=([1-4]) K=(640|2560) M=(640|2560) tokens=([2-8]) capacity=([248])$"),("kind","K","M","tokens","capacity")),
     "Q4R_QSA_DPP_DEFAULT":("qsa.dpp_default",re.compile(r"Q4R_QSA_DPP_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
     "Q4R_QSA_DPP":("qsa.dpp",re.compile(r"Q4R_QSA_DPP active=1 blocks=([0-9]{1,5}) queries=([1-8]) pair=([01])$"),("blocks","queries","pair")),
     "Q4R_QSA_DPP_CHECK":("qsa.dpp_check",re.compile(r"Q4R_QSA_DPP_CHECK pass=1 queries=([1-8]) pair=([01])$"),("queries","pair")),
@@ -123,6 +126,11 @@ class RuntimeEvidence:
             if key=="qsa.dpp" and not (8192 if row["pair"] else 2048)<=row["blocks"]<=65536:
                 return "runtime.invalid",{}
             key+=f".{row['pair']}.{row['queries']}"
+        elif key in ("flash.lowbit_reuse","flash.lowbit_check"):
+            t=row["tokens"]
+            if row["K"]==row["M"] or (row["kind"]==4 and row["K"]!=2560) or row["capacity"]!=(2 if t==2 else 4 if t<=4 else 8):
+                return "runtime.invalid",{}
+            key+=f".{row['kind']}.{row['K']}.{row['tokens']}"
         elif key in ("flash.q8_reuse","flash.q8_check"):
             t=row["tokens"]
             if row["K"]==row["M"] or row["capacity"]!=(2 if t==2 else 4 if t<=4 else 8):

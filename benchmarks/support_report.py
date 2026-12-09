@@ -50,7 +50,10 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
-AUTO_INTEGER_PHASES = ("auto-profile-integer","auto-profile-integer-check")
+AUTO_LOWBIT_PHASES = ("auto-profile-lowbit","auto-profile-lowbit-check")
+FLASH_LOWBIT_PHASES = ("flash-lowbit-reuse","flash-lowbit-reuse-check")
+TEST15_PHASES = AUTO_LOWBIT_PHASES + FLASH_LOWBIT_PHASES
+AUTO_INTEGER_PHASES = ("auto-profile-integer","auto-profile-integer-check") + AUTO_LOWBIT_PHASES
 DPP_PHASES = ("qsa-dpp-decode","qsa-dpp-decode-check","qsa-pair-dpp","qsa-pair-dpp-check")
 FLASH_Q8_PHASES = ("flash-q8-reuse","flash-q8-reuse-check")
 TEST14_PHASES = AUTO_INTEGER_PHASES + DPP_PHASES + FLASH_Q8_PHASES
@@ -424,6 +427,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     auto_runtime=phase in AUTO_RUNTIME_PHASES
     auto_pair=phase in AUTO_PAIR_PHASES
     auto_integer=phase in AUTO_INTEGER_PHASES
+    auto_lowbit=phase in AUTO_LOWBIT_PHASES
     auto_check = auto and phase.endswith("-check")
     tail_phase=phase in TAIL_PHASES
     scan_exec={k.removeprefix("moe.scan.") for k,v in counts.items() if k.startswith("moe.scan.") and v}
@@ -520,6 +524,27 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
             raise ValueError("Test14 parity diagnostics contaminate throughput")
     elif dpp_exec or dpp_checks or flash_q8_exec or flash_q8_checks or dpp_def.get("enabled") or flash_q8_def.get("enabled") or (auto and (dpp_def or flash_q8_def)):
         raise ValueError("unexpected Test14 integer path; use its own phase")
+    lowbit_exec={k.removeprefix("flash.lowbit_reuse.") for k,v in counts.items() if k.startswith("flash.lowbit_reuse.") and v}
+    lowbit_checks={k.removeprefix("flash.lowbit_check.") for k,v in counts.items() if k.startswith("flash.lowbit_check.") and v}
+    lowbit_def=support.get("last_shapes",{}).get("flash.lowbit_default",{})
+    lowbit_phase=phase in FLASH_LOWBIT_PHASES
+    if phase in TEST15_PHASES:
+        if counts.get("runtime.invalid") or counts.get("flash.lowbit_default")!=1:
+            raise ValueError("exact Test15 lowbit default marker required")
+        if lowbit_def!=dict(family=expected_family if auto_lowbit else 0,
+                            enabled=int((auto_lowbit and expected_family==2) or lowbit_phase)):
+            raise ValueError("Test15 lowbit defaults differ")
+        if lowbit_phase and (expected_family!=2 or mode!="off" or not lowbit_exec):
+            raise ValueError("actual Flash-Next lowbit reuse path required")
+        if lowbit_exec and (expected_family!=2 or not (auto_lowbit or lowbit_phase)):
+            raise ValueError("unexpected Flash-Next lowbit reuse path")
+        if auto_check or (lowbit_phase and phase.endswith("-check")):
+            if lowbit_exec!=lowbit_checks:
+                raise ValueError("Test15 per-kind/shape execution/check evidence differs")
+        elif lowbit_checks:
+            raise ValueError("Test15 parity diagnostics contaminate throughput")
+    elif lowbit_exec or lowbit_checks or lowbit_def.get("enabled") or (auto and lowbit_def):
+        raise ValueError("unexpected Test15 lowbit path; use its own phase")
     runtime_defaults=support.get("last_shapes",{}).get("runtime.defaults",{})
     if phase in TEST12_PHASES:
         if counts.get("runtime.invalid") or counts.get("runtime.defaults")!=1:
@@ -577,7 +602,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         }
         narrow_exec={k.removeprefix("q8.narrow.") for k,v in counts.items() if k.startswith("q8.narrow.") and v}
         narrow_parity={k.removeprefix("q8.narrow_check.") for k,v in counts.items() if k.startswith("q8.narrow_check.") and v}
-        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity) or bool(scan_checks) or bool(flash_q8_checks) or bool(dpp_checks)
+        checks=any(counts.get(k) for k in pairs.values()) or bool(narrow_parity) or bool(scan_checks) or bool(flash_q8_checks) or bool(dpp_checks) or bool(lowbit_checks)
         if auto_check:
             if not checks:
                 raise ValueError("no actual GPU bitwise check observed in combined profile")
@@ -588,7 +613,7 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
                 raise ValueError("combined profile narrow capacity parity evidence mismatch")
         elif checks:
             raise ValueError("parity instrumentation observed in automatic profile timing")
-        if not (flash_compact or scan_exec or flash_q8_exec or dpp_exec) and not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
+        if not (flash_compact or scan_exec or flash_q8_exec or dpp_exec or lowbit_exec) and not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                                           "ple.small.direct","ple.small.scratch","qsa.direct_prefill",
                                           "qsa.wave32_decode","q8.compact_moe","q8.reuse.unfused","q8.reuse.fused")):
             raise ValueError("no actual automatic fast-path execution observed")
