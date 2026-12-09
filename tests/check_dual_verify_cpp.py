@@ -14,6 +14,7 @@ harness=r'''
 #include <cassert>
 #include <cstdint>
 #include <cstring>
+#include <cstdlib>
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -32,6 +33,7 @@ struct llama_context { int kind; llama_pos max=-1; bool trim_fail=false, process
     uint32_t batch_cap=8192, ubatch_cap=8192, ctx_cap=262144, rs=0;
     int decode_calls=0, snapshot_reads=0, snapshot_writes=0, process_rows=0;bool decode_fail=false;
     llama_pos first_feature_pos=-1;
+    llama_pos min=0;uint32_t seq_cap=1;
 };
 static const llama_model *llama_get_model(llama_context *c){return &c->model;}
 static const llama_model *llama_model_get_vocab(const llama_model *m){return m;}
@@ -39,6 +41,7 @@ static int32_t llama_vocab_n_tokens(const llama_model *){return 100;}
 static int llama_model_n_swa(const llama_model *m){return m->swa;}
 static int llama_model_q4r_dflash_ring_window(const llama_model *m){return m->all_swa && m->swa==2048 ? 2048:0;}
 static uint32_t llama_n_batch(llama_context *c){return c->batch_cap;}
+static uint32_t llama_n_seq_max(llama_context *c){return c->seq_cap;}
 static uint32_t llama_n_ubatch(llama_context *c){return c->ubatch_cap;}
 static uint32_t llama_n_ctx_seq(llama_context *c){return c->ctx_cap;}
 static uint32_t llama_n_rs_seq(llama_context *c){return c->rs;}
@@ -59,6 +62,7 @@ static size_t llama_state_seq_set_data_ext(llama_context *c,const uint8_t *src,s
 }
 static llama_context *llama_get_memory(llama_context *c){return c;}
 static llama_pos llama_memory_seq_pos_max(llama_context *c,int seq){assert(seq==0);return c->max;}
+static llama_pos llama_memory_seq_pos_min(llama_context *c,int seq){assert(seq==0);return c->max<0?-1:c->min;}
 static bool llama_memory_seq_rm(llama_context *c,int seq,llama_pos first,llama_pos end){
     assert(seq==0 && end==-1);if(c->trim_fail)return false;
     if(first==-1){c->max=c->dense=-1;return true;}
@@ -121,7 +125,7 @@ struct common_speculative_draft_params {
 };
 struct common_speculative {
     int begin_calls=0,draft_calls=0,accept_calls=0,last_accepted=-1;
-    bool empty_draft=false,bad_token=false,throw_draft=false;
+    bool empty_draft=false,bad_token=false,throw_draft=false,lose_tail=false,failed_noise=false;
     common_speculative_draft_params dp;
     std::vector<common_speculative_impl*> impl_last{nullptr};
     llama_context *ctx;int cap;std::vector<double>synth;std::vector<std::unique_ptr<common_speculative_impl>> impls;
@@ -142,7 +146,9 @@ static void common_speculative_draft(common_speculative *s){
     assert(dp.prompt->size()==(size_t)dp.pos0 && s->impl_last[0]==nullptr);++s->draft_calls;
     if(s->throw_draft)throw std::runtime_error("draft failure");
     if(!s->empty_draft){dp.result->assign(dp.n_max,s->bad_token?100:1);s->impl_last[0]=s->impls.front().get();}
+    if(s->failed_noise){dp.result->clear();return;}
     s->ctx->max=s->ctx->dense=dp.pos0+dp.n_max;
+    if(s->lose_tail)s->ctx->min=dp.pos0;
 }
 static void common_speculative_accept(common_speculative *s,int seq,uint16_t n){
     assert(seq==0 && s->impl_last[0] && n<=7);++s->accept_calls;s->last_accepted=n;
@@ -550,7 +556,66 @@ int main(){
         }
         assert(pair.poisoned());
     }
-    puts("Native dual verification/resident cache/deferred owner and 24 cold ring cases + faults PASS (test doubles)");
+    // Snapshot-free rewind is only for a complete one-ubatch all-SWA
+    // proposal whose visible original tail is still present.
+    setenv("Q4R_DFLASH_SWA_TRIM","1",1);
+    int trim_cases=0;
+    for(llama_pos first:{1,2047,2048,2049,200000})
+    for(int width=1;width<=7;++width)for(int accepted=0;accepted<=width;++accepted){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,first);target.max=target.dense=first-1;target.rs=7;
+        auto *df=pair.dflash_context();df->model.swa=2048;df->model.all_swa=true;
+        df->min=std::max(0,first-2047);
+        assert(pair.begin_generation(llama_tokens(first,1)));
+        assert(pair.begin_selected_cycle(1,first,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH));
+        propose(pair,1,first,width,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH);
+        assert(pair.verify_selected_target(1));
+        assert(pair.commit_selected_target(1,accepted));
+        assert(pair.prefix_aligned(first+accepted+1));
+        assert(df->snapshot_reads==0 && df->snapshot_writes==0);
+        ++trim_cases;
+    }
+    assert(trim_cases==175);
+    for(int fault=0;fault<8;++fault){
+        llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+        prefix(pair,3000);target.max=target.dense=2999;target.rs=7;
+        auto *df=pair.dflash_context();df->model.swa=2048;df->model.all_swa=true;df->min=953;
+        if(fault==0)df->model.all_swa=false;
+        if(fault==1)df->ubatch_cap=7;
+        if(fault==2)df->batch_cap=7;
+        if(fault==3)df->seq_cap=2;
+        if(fault==4)df->min=954;
+        assert(pair.begin_generation(llama_tokens(3000,1)));
+        assert(pair.begin_selected_cycle(1,3000,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH));
+        if(fault<5) {
+            assert(df->snapshot_reads==1);
+            propose(pair,1,3000,2,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH);
+            assert(pair.verify_selected_target(1)&&pair.commit_selected_target(1,1));
+            assert(df->snapshot_writes==1);
+        } else if(fault==5 || fault==6){
+            auto *driver=pair.dflash_driver();
+            driver->lose_tail=fault==5;driver->failed_noise=fault==6;
+            llama_tokens out;
+            assert(!pair.propose_selected(1,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH,2,1,llama_tokens(3000,1),out));
+            assert(pair.poisoned()&&df->snapshot_reads==0);
+        } else {
+            propose(pair,1,3000,2,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH);
+            df->min=954; // lost original visible tail after proposal
+            assert(!pair.verify_selected_target(1) && pair.poisoned());
+        }
+    }
+    // Cancel with a still-valid tail needs no host snapshot.
+    { llama_context target{0};common_speculative_pair_driver_result pair(m,d,&model,&target);
+      prefix(pair,3000);target.max=target.dense=2999;auto *df=pair.dflash_context();
+      df->model.swa=2048;df->model.all_swa=true;df->min=953;
+      assert(pair.begin_generation(llama_tokens(3000,1)));
+      assert(pair.begin_selected_cycle(1,3000,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH));
+      propose(pair,1,3000,7,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH);
+      assert(pair.rewind_draft_cycle(1,true)&&pair.prefix_aligned(3000));
+      assert(df->snapshot_reads==0&&df->snapshot_writes==0);
+    }
+    unsetenv("Q4R_DFLASH_SWA_TRIM");
+    puts("Native dual verification, resident cache, 24 ring cases, 175 snapshot-free SWA cases plus fallbacks/faults PASS (test doubles)");
 }
 '''
 with tempfile.TemporaryDirectory() as t:

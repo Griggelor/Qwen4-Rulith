@@ -94,6 +94,13 @@ class SupportReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_feature_evidence(summarize([feature,bad]),"dflash7","dflash-feature-batch")
 
+    def test_swa_trim_marker(self):
+        good="Q4R_DFLASH_SWA_TRIM active=1 window=2048 prefix=200000"
+        r=summarize([good,good+" private/path",good.replace("window=2048","window=1024")])
+        self.assertEqual(r["marker_counts"]["dflash.swa_trim"],1)
+        self.assertEqual(r["last_shapes"]["dflash.swa_trim"],dict(window=2048,prefix=200000))
+        self.assertEqual(r["ignored_markers"],2)
+
     def test_missing_and_bounded(self):
         self.assertFalse(summarize(["unrelated"])["adaptive_observed"])
         reset = "Q4R_ADAPT reset ctx=100 band=0 sampled=0"

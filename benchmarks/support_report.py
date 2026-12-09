@@ -18,6 +18,7 @@ PROFILE = re.compile(r"Q4R_PROFILE " + " ".join(k + r"=(-?\d{1,9})" for k in PRO
 QSA_PROFILE = re.compile(r"Q4R_QSA_PROFILE eligible=([01]) automatic=([01]) mtp_qsa=([01]) indexshare=([01]) nextn=(\d{1,4})$")
 DFLASH = re.compile(r"Q4R_DFLASH_FEATURE mixed=([01]) selector=(\d{1,5}) layers=(\d{1,5}) block=(\d{1,5}) causal=([01])$")
 FEATURE_BATCH = re.compile(r"Q4R_DFLASH_FEATURE_BATCH rows=([1-9][0-9]{0,8}) layers=5 chunks=([1-9][0-9]{0,8})$")
+SWA_TRIM = re.compile(r"Q4R_DFLASH_SWA_TRIM active=1 window=2048 prefix=([1-9][0-9]{0,8})$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
@@ -76,6 +77,11 @@ def summarize(lines):
                 counts["dflash.feature_batch"] += 1
                 last_shapes["dflash.feature_batch"] = dict(rows=rows,layers=5,chunks=chunks)
                 continue
+        m = SWA_TRIM.fullmatch(s)
+        if m:
+            counts["dflash.swa_trim"] += 1
+            last_shapes["dflash.swa_trim"] = dict(window=2048,prefix=int(m[1]))
+            continue
         m = ANCHOR.fullmatch(s)
         if m:
             rows, projected = map(int,m.groups())
