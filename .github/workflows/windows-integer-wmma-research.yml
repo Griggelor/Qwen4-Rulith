@@ -1,0 +1,55 @@
+name: Windows integer WMMA research (not operator delivery)
+on:
+  push:
+    branches: [test14-integer-reuse]
+    paths:
+      - 'research/integer_wmma/**'
+      - '.github/workflows/windows-integer-wmma-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/integer_wmma/test_exact_nibbles.cpp -o /tmp/q4r-integer && /tmp/q4r-integer
+  compile:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable SDK recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'fetch' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $lock.distribution.commit) { throw 'recipe drift' }
+      - name: Install pinned SDK
+        working-directory: work/rulith
+        run: |
+          $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
+      - name: Compile synthetic integer probe, no physical GPU run
+        run: python research/integer_wmma/build_probe.py --recipe work/rulith --out work/integer-wmma
+      - name: Upload research-only executable and sources
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-integer-wmma-research-only
+          path: |
+            work/integer-wmma/q4r-integer-wmma-probe.exe
+            research/integer_wmma/README.md
+          if-no-files-found: error
+          retention-days: 7
