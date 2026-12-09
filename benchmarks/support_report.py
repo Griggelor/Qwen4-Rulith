@@ -28,6 +28,8 @@ Q8_REUSE = re.compile(r"Q4R_Q8_EXPERT_REUSE active=1 tokens=([2-8]) K=(\d{1,5}) 
 Q8_CHECK = re.compile(r"Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=([01]) shared=([01])$")
 QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queries=(\d{1,4}) avoided_f32_gather_bytes=(\d{1,10})$")
 QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
+QSA_WAVE32 = re.compile(r"Q4R_QSA_WAVE32_DECODE active=1 blocks=(\d{1,5}) queries=([1-8]) waves_per_block=8$")
+QSA_WAVE32_CHECK = re.compile(r"Q4R_QSA_WAVE32_DECODE_CHECK pass=1$")
 PLE_IO = re.compile(r"Q4R_PLE_IO_POOL active=1 reused=1 slots=([1-9][0-9]?) rows=([1-9][0-9]?)$")
 PLE_TAIL = re.compile(r"Q4R_PLE_TAIL reused=1 rows=([1-9][0-9]{0,8}) row_bytes=([1-9][0-9]{0,5})$")
 PLE_HASH = re.compile(r"Q4R_PLE_HASH_PREFIX active=1 stage=(prefetch|input) tokens=([1-9][0-9]{0,8}) heads=([1-9][0-9]{0,2})$")
@@ -64,7 +66,8 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
-        if s.startswith(("Q4R_Q8_EXPERT_REUSE_CHECK mismatch ", "Q4R_QSA_DIRECT_PREFILL_CHECK mismatch ")):
+        if s.startswith(("Q4R_Q8_EXPERT_REUSE_CHECK mismatch ", "Q4R_QSA_DIRECT_PREFILL_CHECK mismatch ",
+                         "Q4R_QSA_WAVE32_DECODE_CHECK mismatch ")):
             counts["kernel.parity_failure"] += 1
             continue
         m = Q8_COMPACT.fullmatch(s)
@@ -101,6 +104,16 @@ def summarize(lines):
                 continue
         if QSA_CHECK.fullmatch(s):
             counts["qsa.direct_check"] += 1
+            continue
+        m = QSA_WAVE32.fullmatch(s)
+        if m:
+            blocks, queries = map(int,m.groups())
+            if 2048 <= blocks <= 65536:
+                counts["qsa.wave32_decode"] += 1
+                last_shapes["qsa.wave32_decode"] = dict(blocks=blocks,queries=queries,waves_per_block=8)
+                continue
+        if QSA_WAVE32_CHECK.fullmatch(s):
+            counts["qsa.wave32_check"] += 1
             continue
         m = PLE_IO.fullmatch(s)
         if m:
@@ -285,6 +298,8 @@ def require_feature_evidence(support, mode, phase):
         "q8-expert-reuse-check": ("q8.reuse.unfused", "q8.check.unfused"),
         "q8-expert-fused-check": ("q8.reuse.fused", "q8.check.fused"),
         "qsa-direct-prefill-check": ("qsa.direct_prefill", "qsa.direct_check"),
+        "qsa-wave32-decode": ("qsa.wave32_decode",),
+        "qsa-wave32-decode-check": ("qsa.wave32_decode", "qsa.wave32_check"),
     }
     for key in kernel_required.get(phase, ()):
         if type(counts.get(key)) is not int or counts[key] < 1:
@@ -304,9 +319,11 @@ def require_feature_evidence(support, mode, phase):
                 raise ValueError("unexpected additional PLE path: " + key)
     if phase in ("q8-expert-reuse", "q8-expert-reuse-check") and counts.get("q8.reuse.fused"):
         raise ValueError("unexpected fused path in unfused experiment")
-    if phase in ("q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "q8-compact-moe") and any(
-            counts.get(k) for k in ("q8.check.fused", "q8.check.unfused", "q8.check.shared", "qsa.direct_check")):
+    if phase in ("q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "q8-compact-moe", "qsa-wave32-decode") and any(
+            counts.get(k) for k in ("q8.check.fused", "q8.check.unfused", "q8.check.shared", "qsa.direct_check", "qsa.wave32_check")):
         raise ValueError("parity instrumentation observed in throughput experiment")
+    if phase in ("qsa-wave32-decode", "qsa-wave32-decode-check") and counts.get("qsa.direct_prefill"):
+        raise ValueError("unexpected prefill scorer in isolated decode experiment")
     if mode == DUAL_MODE:
         if support.get("dflash2_mixed_observed") is not True or not all(counts.get(k) for k in (
                 "dual.ready", "dual.owner0", "dual.owner1.proposed", "dual.owner2.proposed")):

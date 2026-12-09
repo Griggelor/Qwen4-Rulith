@@ -168,6 +168,24 @@ class SupportReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_feature_evidence(summarize(baseline[:-1]+[bad]),"dualadaptive","baseline")
 
+    def test_wave32_actual_activation_and_bitwise_gate(self):
+        marker="Q4R_QSA_WAVE32_DECODE active=1 blocks=6250 queries=5 waves_per_block=8"
+        check="Q4R_QSA_WAVE32_DECODE_CHECK pass=1"
+        require_feature_evidence(summarize([marker]),"fixed4","qsa-wave32-decode")
+        require_feature_evidence(summarize([marker,check]),"fixed4","qsa-wave32-decode-check")
+        for bad in (marker.replace("blocks=6250","blocks=2047"),
+                    marker.replace("queries=5","queries=9"),
+                    marker.replace("waves_per_block=8","waves_per_block=4"),marker+" /private/path"):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize([bad]),"fixed4","qsa-wave32-decode")
+        for lines in ([marker], [check], [marker,check,"Q4R_QSA_WAVE32_DECODE_CHECK mismatch blocks=6250 queries=5"]):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(lines),"fixed4","qsa-wave32-decode-check")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([marker,check]),"fixed4","qsa-wave32-decode")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([marker,"Q4R_QSA_DIRECT_PREFILL active=1 blocks=6250 queries=512 avoided_f32_gather_bytes=3200000"]),"fixed4","qsa-wave32-decode")
+
     def test_ple_actual_activation(self):
         io = "Q4R_PLE_IO_POOL active=1 reused=1 slots=16 rows=32"
         tail = "Q4R_PLE_TAIL reused=1 rows=1024 row_bytes=80"

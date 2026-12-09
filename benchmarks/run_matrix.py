@@ -53,6 +53,9 @@ PHASES = {
     "q8-expert-reuse": {"Q4R_Q8_EXPERT_REUSE": "1"},
     "q8-expert-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1"},
     "qsa-direct-prefill": {"Q4R_QSA_DIRECT_PREFILL": "1"},
+    "qsa-wave32-decode": {"Q4R_QSA_WAVE32_DECODE": "1"},
+    "qsa-wave32-decode-check": {"Q4R_QSA_WAVE32_DECODE": "1", "Q4R_QSA_WAVE32_DECODE_CHECK": "1",
+                                "GGML_CUDA_DISABLE_GRAPHS": "1"},
     "ple-io-pool": {"Q4R_PLE_IO_POOL": "1"},
     "ple-tail": {"Q4R_PLE_KEEP_TAIL": "1"},
     "ple-hash-prefix": {"Q4R_PLE_HASH_PREFIX": "1"},
@@ -91,8 +94,8 @@ PHASES = {
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
-KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check")
-KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill") + KERNEL_CHECK_PHASES
+KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check", "qsa-wave32-decode-check")
+KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "qsa-wave32-decode") + KERNEL_CHECK_PHASES
 PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined")
 NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES
 GENERAL_PHASES = NATIVE_EVIDENCE_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",

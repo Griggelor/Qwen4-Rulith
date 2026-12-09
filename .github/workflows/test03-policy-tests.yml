@@ -1,7 +1,7 @@
 name: Test05 scoped QSA and policy fixtures
 on:
   push:
-    branches: [test05-qsa-dmtp, test06-ple]
+    branches: [test05-qsa-dmtp, test06-ple, test07-qsa-decode]
     paths:
       - '.github/workflows/test03-policy-tests.yml'
       - 'portable/**'
@@ -38,6 +38,7 @@ jobs:
       - run: python tests/check_q8_compact_moe_cpp.py
       - run: python tests/check_q8_expert_reuse_cpp.py
       - run: python tests/check_qsa_direct_prefill_cpp.py
+      - run: python tests/check_qsa_wave32_decode_cpp.py
       - run: python tests/check_ple_keep_tail_cpp.py
       - run: python tests/check_ple_hash_prefix_cpp.py
       - run: python -m unittest discover -s research/q8 -p 'test_*.py' -v
