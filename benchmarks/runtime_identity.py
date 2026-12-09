@@ -31,6 +31,15 @@ def link(p):
     # Path.is_junction(). Check before resolve() discards the alias.
     return stat.S_ISLNK(info.st_mode) or bool(getattr(info,"st_file_attributes",0)&stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
+def resolve_server(path):
+    """Check selected executable and its immediate folder before resolving aliases."""
+    if link(path) or link(path.parent):
+        raise ValueError("linked server or runtime directory")
+    path=path.resolve(strict=True)
+    if path.name.lower()!="llama-server.exe" or not path.is_file():
+        raise ValueError("explicit local llama-server.exe required")
+    return path
+
 def verify_runtime(hip,*,required=False):
     if link(hip):raise ValueError("linked runtime directory")
     hip=hip.resolve(strict=True);root=hip.parent

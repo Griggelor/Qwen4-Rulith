@@ -26,7 +26,7 @@ def fixture():
         controls=child_env({},"baseline","off")[1],sampling=dict(sampling_settings("greedy",o,42),n_cache_reuse=0),
         runtime_identity=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",test_id="Test16",
             manifest_sha256="d"*64,runtime_sha256="e"*64,files=4,bytes=100),
-        support=dict(schema=1,marker_counts={},log_input=dict(ingestion_no_observed_line_loss=True)),
+        support=dict(schema=1,marker_counts={},log_input=dict(ingestion_no_observed_line_loss=True,encoding="utf8_assumed",lines_seen=1,lines_yielded=1,overlong_lines=0,invalid_text_lines=0,unterminated_final_line=False)),
         **{k:t[k] for k in ("rows","summary","edit_position","compact_removed_tokens")})
 
 class CacheComparisonTests(unittest.TestCase):

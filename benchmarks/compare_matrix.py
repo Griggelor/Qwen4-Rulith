@@ -11,6 +11,7 @@ from support_report import require_feature_evidence, AUTO_MOE_PHASES, TEST12_PHA
 from benchmark_modes import DUAL_MODE
 from direct_bench import sampling_settings, decode_steps_tps, DECODE_RATE_BASIS, validate_speculation
 from runtime_identity import compare_records
+from log_input import require_clean_ingestion
 
 COMPARE_KEYS = ("model_id", "head_id", "dflash_head_id", "corpus_sha256", "suffix_sha256", "sampling_profile", "seed", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
@@ -45,12 +46,13 @@ def read_cell(directory, mode):
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
     validate_cell(manifest["phase"], mode, manifest["sampling_profile"])
-    if mode in ("adaptive", DUAL_MODE) or mode in DFLASH_MODES or manifest["phase"] in ("mtp-no-history-copy", "mtp-scoped-profile") + NATIVE_EVIDENCE_PHASES:
+    if "support_sha256" in run or mode in ("adaptive", DUAL_MODE) or mode in DFLASH_MODES or manifest["phase"] in ("mtp-no-history-copy", "mtp-scoped-profile") + NATIVE_EVIDENCE_PHASES:
         if mode == DUAL_MODE:
             require(manifest["head_id"] and manifest["dflash_head_id"], "both dual sidecar identities required")
         support_path = directory / (mode + ".support.json")
         verify_sha(support_path, run["support_sha256"])
         support = json.loads(support_path.read_text(encoding="utf-8"))
+        require_clean_ingestion(support,allow_legacy=True)
         require_feature_evidence(support, mode, manifest["phase"])
     path = directory / (mode + ".json")
     verify_sha(path, run["report_sha256"])

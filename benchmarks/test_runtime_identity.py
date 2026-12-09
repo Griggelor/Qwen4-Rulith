@@ -5,7 +5,7 @@ from runtime_identity import verify_runtime,REQUIRED,compare_records
 class RuntimeIdentityTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
-        self.root=Path(self.temp.name);self.hip=self.root/"hip"
+        self.root=Path(self.temp.name).resolve();self.hip=self.root/"hip"
         self.files={}
         for rel in REQUIRED:
             p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True)
@@ -74,3 +74,13 @@ class RuntimeIdentityTests(unittest.TestCase):
         self.path.unlink()
         with patch("runtime_identity.link",side_effect=lambda p:p==self.path or link(p)):
             with self.assertRaises(ValueError):verify_runtime(self.hip)
+
+    def test_selected_server_checked_before_resolve(self):
+        from unittest.mock import patch
+        from runtime_identity import link,resolve_server
+        server=self.hip/"llama-server.exe"
+        self.assertEqual(resolve_server(server),server)
+        for rejected in (server,self.hip):
+            with patch("runtime_identity.link",side_effect=lambda p:p==rejected or link(p)):
+                with self.assertRaises(ValueError):resolve_server(server)
+        with self.assertRaises(ValueError):resolve_server(self.hip/"ggml-hip.dll")

@@ -1,3 +1,7 @@
+# Test16 unified final log evidence
+
+All dedicated runners use the same bounded UTF BOM-aware final log ingestion and require nonempty, internally consistent no-observed-loss metadata before successful completion. The matrix comparator checks any declared support digest even for baseline; legacy comparator paths allow missing historical ingestion fields but never an explicitly corrupt record. Selected executable/folder link checks run before resolution. This is not a proof of log completeness, actual DLL loading or GPU execution; per-request Flash-Next media/PathFix parsing remains separate. CI pending.
+
 # Test16 evidence hardening
 
 Windows client CI 141 tests PASS ([48417575309](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48417575309)); cache A/B comparator host fixtures qualified. New follow-up rejects malformed manifest roots/schema, Windows reparse attributes, linked manifest or runtime leaf prior to resolution; independently checks known trajectory prefix geometry. No authentication or race/ancestor-alias guarantees; no GPU or operator requirement. Follow-up CI pending.

@@ -10,6 +10,7 @@ from cache_trajectory import PHASES,MODES,STEPS,CONTEXT_WINDOW,summarize_pairs
 from direct_bench import DECODE_RATE_BASIS,sampling_settings,validate_speculation
 from run_matrix import child_env,ENGINE_FILES
 from runtime_identity import compare_records,validate_record,HEX
+from log_input import require_clean_ingestion
 from support_report import require_feature_evidence
 
 SAME=("model_id","head_id","corpus_sha256","initial_context","segment_tokens",
@@ -54,7 +55,7 @@ def validate(report):
     require(isinstance(report["corpus_sha256"],str) and HEX.fullmatch(report["corpus_sha256"]),"invalid corpus digest")
     require(validate_record(report["runtime_identity"]) is not None,"runtime identity required")
     support=report["support"]
-    require(support.get("log_input",{}).get("ingestion_no_observed_line_loss") is True,"incomplete log evidence")
+    require_clean_ingestion(support)
     require_feature_evidence(support,mode,phase)
     rows=report["rows"]
     summary=summarize_pairs(rows)

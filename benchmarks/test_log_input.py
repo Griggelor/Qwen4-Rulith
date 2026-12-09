@@ -42,3 +42,16 @@ class LogInputTests(unittest.TestCase):
         r=self.read(b"x"*(LINE_LIMIT+5))
         self.assertTrue(r["log_input"]["unterminated_final_line"])
         self.assertEqual(r["log_input"]["overlong_lines"],1)
+
+    def test_clean_ingestion_gate(self):
+        import copy
+        from log_input import require_clean_ingestion
+        good=self.read((REQ+"\n").encode())
+        require_clean_ingestion(good)
+        for field,value in (("lines_yielded",0),("lines_seen",True),("invalid_text_lines",1),
+                            ("overlong_lines",1),("unterminated_final_line",True),("encoding","unknown")):
+            r=copy.deepcopy(good);r["log_input"][field]=value
+            with self.assertRaises(ValueError):require_clean_ingestion(r,allow_legacy=True)
+        for report in ({},self.read(b""),self.read(REQ.encode()),self.read(b"\xff\n")):
+            with self.assertRaises(ValueError):require_clean_ingestion(report)
+        require_clean_ingestion({},allow_legacy=True)

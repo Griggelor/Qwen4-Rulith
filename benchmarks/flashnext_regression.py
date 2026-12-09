@@ -22,7 +22,8 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, digest, post, sampling_settings, token_ids, validate_response, decode_steps_tps, DECODE_RATE_BASIS
 from model_preflight import metadata
-from runtime_identity import verify_runtime,compare_records
+from runtime_identity import verify_runtime,compare_records,resolve_server
+from log_input import summarize_file,require_clean_ingestion
 from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, command,
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
 from support_report import summarize, require_feature_evidence, COMPACT_TILE_PHASES
@@ -242,7 +243,8 @@ def run(args):
         raise ValueError("use one context per experimental phase to attribute bounded native markers")
     if args.catalog_mode=="hostile-pathfix" and args.phase!="baseline":
         raise ValueError("hostile launcher regression is separate from kernel measurement")
-    for field in ("server","model","mmproj","corpus"):
+    args.server=resolve_server(args.server)
+    for field in ("model","mmproj","corpus"):
         setattr(args,field,getattr(args,field).resolve(strict=True))
     if args.server.name.lower()!="llama-server.exe" or args.model.samefile(args.mmproj):
         raise ValueError("explicit local server and separate projector required")
@@ -332,10 +334,10 @@ def run(args):
         if verify_runtime(args.server.parent)!=runtime:raise ValueError("runtime changed during Flash-Next regression")
         if sha(args.corpus)!=corpus_hash:
             raise RuntimeError("corpus changed during run")
-        with private_log.open(encoding="utf-8",errors="replace") as log:
-            support=summarize(log)
-        require_feature_evidence(support,"off",args.phase,expected_family=2)
+        support=summarize_file(private_log,summarize)
         report["support"]=support
+        require_clean_ingestion(support)
+        require_feature_evidence(support,"off",args.phase,expected_family=2)
         report["state"]="KERNEL_CHECK_PASS_REVIEW_LOGS" if report["kernel_parity_diagnostic"] else "CLIENT_PASS_REVIEW_LOGS"
     except BaseException:
         report["state"]="INCOMPLETE"
@@ -364,6 +366,7 @@ def comparison_rows(report):
     _,controls=child_env({},phase,"off")
     if report.get("controls")!=controls:
         raise ValueError("effective phase declaration differs")
+    require_clean_ingestion(report["support"],allow_legacy=True)
     require_feature_evidence(report["support"],"off",phase,expected_family=2)
     rows={}
     expected={(c,k,i) for c in report["contexts"] for k in ("text","vision") for i in range(report["repeats"])}

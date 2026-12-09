@@ -60,3 +60,20 @@ def summarize_file(path,summarizer):
                      "No source path, raw lines, or log text retained. UTF-8 without BOM is assumed, not guessed.",
                      "A final record without newline is parsed but flagged; it may be a truncated capture."])
     return report
+
+
+def require_clean_ingestion(report,*,allow_legacy=False):
+    """Reject missing or inconsistent ingestion metadata for new runs.
+
+    Legacy comparisons may explicitly accept missing metadata; a present
+    invalid record is never accepted. This is not a log authenticity check.
+    """
+    if "log_input" not in report and allow_legacy:return
+    m=report.get("log_input")
+    if not isinstance(m,dict) or m.get("ingestion_no_observed_line_loss") is not True:
+        raise ValueError("incomplete log ingestion; review private log")
+    if (m.get("encoding") not in ("utf8_assumed","utf8_bom","utf16_le_bom","utf16_be_bom")
+        or any(type(m.get(k)) is not int or m[k]<0 for k in ("lines_seen","lines_yielded","overlong_lines","invalid_text_lines"))
+        or m["lines_seen"]!=m["lines_yielded"] or m["lines_seen"]==0
+        or m["overlong_lines"]!=0 or m["invalid_text_lines"]!=0 or m.get("unterminated_final_line") is not False):
+        raise ValueError("inconsistent or empty log ingestion evidence")

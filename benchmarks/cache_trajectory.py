@@ -10,11 +10,11 @@ from benchmark_modes import MTP_MODES
 from cache_smoke import prefix_length,validate
 from direct_bench import digest,post,token_ids,sampling_settings,decode_steps_tps,DECODE_RATE_BASIS
 from flashnext_regression import get_json,save_report,catalog_env
-from log_input import summarize_file
+from log_input import summarize_file,require_clean_ingestion
 from model_preflight import preflight
 from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env
 from support_report import summarize,require_feature_evidence
-from runtime_identity import verify_runtime
+from runtime_identity import verify_runtime,resolve_server
 
 PHASES=("baseline","auto-profile-lowbit")
 MODES=("off",)+MTP_MODES
@@ -140,7 +140,8 @@ def run(args):
             or args.context+4*args.segment+5*args.output_tokens>=CONTEXT_WINDOW
             or args.timeout<=0 or args.startup_timeout<=0):
         raise ValueError("invalid bounded trajectory settings")
-    for name in ("server","model","corpus"):setattr(args,name,getattr(args,name).resolve(strict=True))
+    args.server=resolve_server(args.server)
+    for name in ("model","corpus"):setattr(args,name,getattr(args,name).resolve(strict=True))
     if args.server.name.lower()!="llama-server.exe" or args.corpus.stat().st_size>32*1024**2:
         raise ValueError("explicit local server and bounded public corpus required")
     if args.head:args.head=args.head.resolve(strict=True)
@@ -198,7 +199,7 @@ def run(args):
         if verify_runtime(args.server.parent,required=True)!=runtime:raise ValueError("runtime changed during trajectory")
         support=summarize_file(log_path,summarize)
         report["support"]=support
-        if not support["log_input"]["ingestion_no_observed_line_loss"]:raise ValueError("incomplete log ingestion; review private log")
+        require_clean_ingestion(support)
         require_feature_evidence(support,args.mode,args.phase)
         report["state"]=result["summary"]["state"]
     except BaseException:

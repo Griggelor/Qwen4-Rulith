@@ -16,7 +16,8 @@ from direct_bench import (digest,post,sampling_settings,token_ids,validate_respo
 from flashnext_regression import (header_evidence,catalog_env,get_json,save_report,OUTPUT_FIELDS)
 from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env
 from support_report import summarize,require_feature_evidence
-from runtime_identity import verify_runtime,compare_records
+from runtime_identity import verify_runtime,compare_records,resolve_server
+from log_input import summarize_file,require_clean_ingestion
 
 PHASES=("baseline","flash-q8-reuse","flash-q8-reuse-check","flash-lowbit-reuse","flash-lowbit-reuse-check")
 PREFIXES=("flash.q8_reuse.","flash.q8_check.","flash.lowbit_reuse.","flash.lowbit_check.")
@@ -69,7 +70,8 @@ def run(args):
         args.context<1024 or args.context%args.ubatch or args.context+args.tail+args.output_tokens>=262144 or
         args.startup_timeout<=0 or args.timeout<=0):
         raise ValueError("invalid settings; prefix must be a whole number of ubatches")
-    for name in ("server","model","corpus"):setattr(args,name,getattr(args,name).resolve(strict=True))
+    args.server=resolve_server(args.server)
+    for name in ("model","corpus"):setattr(args,name,getattr(args,name).resolve(strict=True))
     if args.server.name.lower()!="llama-server.exe" or args.corpus.stat().st_size>32*1024**2:
         raise ValueError("explicit local server and bounded public corpus required")
     corpus_hash=sha(args.corpus);corpus=args.corpus.read_text(encoding="utf-8")
@@ -120,9 +122,10 @@ def run(args):
             stop_child(proc);proc=None
         if verify_runtime(args.server.parent)!=runtime:raise ValueError("runtime changed during short reuse test")
         if sha(args.corpus)!=corpus_hash:raise ValueError("corpus changed")
-        with log_path.open(encoding="utf-8",errors="replace") as log:support=summarize(log)
-        require_short_dispatch(support,args.phase,args.tail)
+        support=summarize_file(log_path,summarize)
         report["support"]=support
+        require_clean_ingestion(support)
+        require_short_dispatch(support,args.phase,args.tail)
         report["state"]="KERNEL_CHECK_PASS_REVIEW_LOGS" if args.phase.endswith("-check") else "CLIENT_PASS_REVIEW_LOGS"
     except BaseException:
         report["state"]="INCOMPLETE";raise
@@ -139,6 +142,7 @@ def validated_rows(report):
         raise ValueError("complete timing-only short reuse report required")
     _,controls=child_env({},report["phase"],"off")
     if report.get("controls")!=controls:raise ValueError("control mismatch")
+    require_clean_ingestion(report["support"],allow_legacy=True)
     require_short_dispatch(report["support"],report["phase"],report["tail"])
     rows=report["rows"]
     if len(rows)!=report["repeats"] or [r["repeat"] for r in rows]!=list(range(report["repeats"])):

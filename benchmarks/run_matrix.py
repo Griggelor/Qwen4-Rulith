@@ -18,7 +18,8 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
-from runtime_identity import verify_runtime
+from runtime_identity import verify_runtime,resolve_server
+from log_input import summarize_file,require_clean_ingestion
 from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, TOPK_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
 
@@ -377,7 +378,7 @@ def run(args):
         raise ValueError("explicit compatible local MTP sidecar required")
     if any(m in DFLASH_MODES or m == DUAL_MODE for m in args.modes) and args.dflash_head is None:
         raise ValueError("explicit reviewed local DFlash2 drafter required")
-    args.server = args.server.resolve(strict=True)
+    args.server = resolve_server(args.server)
     if args.server.name.lower() != "llama-server.exe":
         raise ValueError("explicit local llama-server.exe required")
     args.model = args.model.resolve(strict=True)
@@ -459,11 +460,11 @@ def run(args):
                 raise RuntimeError("local runtime changed during matrix")
             if sha(args.corpus) != corpus_hash or suffix_identity(args.suffix_file) != task_sha:
                 raise RuntimeError("benchmark input changed during matrix")
-            with log.open(encoding="utf-8", errors="replace") as log_input:
-                support = summarize(log_input)
+            support = summarize_file(log,summarize)
             support_path = args.out / f"{mode}.support.json"
             with support_path.open("x", encoding="utf-8") as f:
                 json.dump(support, f, indent=2, allow_nan=False)
+            require_clean_ingestion(support)
             require_feature_evidence(support, mode, args.phase)
             manifest["runs"][mode].update(state="KERNEL_CHECK_PASS_REVIEW_LOGS" if args.phase in KERNEL_CHECK_PHASES else "CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report),
                                           support_sha256=sha(support_path))
