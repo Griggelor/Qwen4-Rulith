@@ -1,0 +1,45 @@
+name: W4A4 multi-domain robustness research (not operator delivery)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/w4a4/domain_robust.py'
+      - 'research/w4a4/test_domain_robust.py'
+      - '.github/workflows/w4a4-domain-robust-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m unittest discover -s research/w4a4 -p 'test_*.py' -v
+      - run: python research/w4a4/domain_robust.py --out domain-robust.json
+      - name: Print held-out metrics
+        run: |
+          python - <<'PY'
+          import json
+          r=json.load(open("domain-robust.json"))
+          for i,s in enumerate(r["studies"]):
+              for g in s["groups"]:
+                  for n,p in g["policies"].items():
+                      z=p["budgets"][p["selected_index"]]
+                      print("selected",i,g["group"],n,z["protected_fraction"],p["selection_pass"],{k:round(v["relative_mse"],8) for k,v in z["held_out"].items()})
+                      for b in p["budgets"]:
+                          if b["protected_fraction"] in (0.,.25,.5):
+                              print("budget",i,g["group"],n,b["protected_fraction"],{k:round(v["relative_mse"],8) for k,v in b["held_out"].items()})
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w4a4-domain-robust-synthetic-only
+          path: domain-robust.json
+          if-no-files-found: error
+          retention-days: 30
