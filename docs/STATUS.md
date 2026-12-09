@@ -2,6 +2,8 @@
 
 ## Release blocker — Flash-Next vision regression (2026-12-09)
 
+**Update:** exact original installer comparison and Test02-PathFix candidate PASS in CI; see [regression report](FLASH_NEXT_ROCBLAS_REGRESSION.md). Independent [PathFix ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48318586610/artifacts/16293656468), GPU NOT_RUN; no Test05 code change.
+
 See [FLASH_NEXT_ROCBLAS_REGRESSION.md](FLASH_NEXT_ROCBLAS_REGRESSION.md). Test02-era user crash in rocBLAS Tensile preload, exact shipped archive and binary inspected; all 74 placeholder references present, unchecked post-load dereference at reported RVA, initiating failure not confirmed. Physical GPU reproduction and exact local runtime identity outstanding. Preserve reference packages; no blind DLL swap, no stable release until Flash-Next long-context vision regression passes. Benchmark client CI [48294299527](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48294299527) PASS.
 
 ## Test05 portable baseline and kernel qualification — 2026-12-09
