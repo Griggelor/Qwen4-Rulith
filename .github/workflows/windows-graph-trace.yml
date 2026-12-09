@@ -122,6 +122,10 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/runtime_default_profile.json --report work/trace-audit/runtime-default-profile-patch.json
       - name: Apply exact local CLI speculative sentinel normalization
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/spec_cli_normalize.json --report work/trace-audit/spec-cli-normalize-patch.json
+      - name: Apply exact paired-key long-context QSA decode
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_pair_decode.json --report work/trace-audit/qsa-pair-decode-patch.json
+      - name: Apply exact paired-key default profile
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_pair_default.json --report work/trace-audit/qsa-pair-default-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

@@ -145,6 +145,14 @@
     "spec-cli-normalize-patch.json": {
       "after_sha256": "2178fcad57a7c655828a8dfe8822e52b6dc558ad9502c50b4a4cc812cb09a98d",
       "spec_sha256": "180ec5ed26bade90154117515f829acda354cbd79b6b1c690999881f11bef900"
+    },
+    "qsa-pair-decode-patch.json": {
+      "after_sha256": "06e0ac9c65332cd326b85fb78b29b875d0d186e77e2e25b906763bd451b1a3ef",
+      "spec_sha256": "a6ef35892b11371db355e6dc1b34b7ec1ca00c54745072cd55fb606a00efffea"
+    },
+    "qsa-pair-default-patch.json": {
+      "after_sha256": "817da9d32b56a68ba1142250330d2cafd23f7c26e4f347cc9ed2128c9fc80370",
+      "spec_sha256": "749ea87a1831f80553c4344d5e793cf298db9096f11b0ca20010e7e2ad370747"
     }
   },
   "reference_notices": {
