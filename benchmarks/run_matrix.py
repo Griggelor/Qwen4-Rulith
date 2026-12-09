@@ -18,7 +18,7 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
-from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES
+from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES
 from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
 
 ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
@@ -50,6 +50,13 @@ RULITH_QSA_GATES = {
 PHASES = {
     "baseline": {},
     "auto-profile": {"Q4R_PERF_AUTO":"1"},
+    "auto-profile-pair": {"Q4R_PERF_AUTO":"1","Q4R_RUNTIME_LOG":"1"},
+    "auto-profile-pair-check": {"Q4R_PERF_AUTO":"1","Q4R_RUNTIME_LOG":"1","Q4R_Q8_EXPERT_REUSE_CHECK":"1",
+                                "Q4R_QSA_DIRECT_PREFILL_CHECK":"1","Q4R_QSA_WAVE32_DECODE_CHECK":"1",
+                                "Q4R_MOE_DESCRIPTOR_SCAN_CHECK":"1","GGML_CUDA_DISABLE_GRAPHS":"1"},
+    "qsa-pair-decode": {"Q4R_QSA_WAVE32_DECODE":"1","Q4R_QSA_PAIR_DECODE":"1"},
+    "qsa-pair-decode-check": {"Q4R_QSA_WAVE32_DECODE":"1","Q4R_QSA_PAIR_DECODE":"1","Q4R_QSA_WAVE32_DECODE_CHECK":"1",
+                              "GGML_CUDA_DISABLE_GRAPHS":"1"},
     "auto-profile-runtime": {"Q4R_PERF_AUTO":"1","Q4R_RUNTIME_LOG":"1"},
     "auto-profile-runtime-check": {"Q4R_PERF_AUTO":"1","Q4R_RUNTIME_LOG":"1","Q4R_Q8_EXPERT_REUSE_CHECK":"1",
                                    "Q4R_QSA_DIRECT_PREFILL_CHECK":"1","Q4R_QSA_WAVE32_DECODE_CHECK":"1",
@@ -134,13 +141,13 @@ PHASES = {
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
 KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check", "qsa-wave32-decode-check",
                        "q8-expert-narrow-check", "q8-expert-narrow-fused-check", "auto-profile-check", "auto-profile-moe-check",
-                       "flash-compact-scan-check","q8-compact-scan-check","auto-profile-runtime-check","q8-compact-tail-check","flash-compact-tail-check")
+                       "flash-compact-scan-check","q8-compact-scan-check","auto-profile-runtime-check","q8-compact-tail-check","flash-compact-tail-check","auto-profile-pair-check","qsa-pair-decode-check")
 KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "qsa-wave32-decode",
                  "q8-expert-narrow", "q8-expert-narrow-fused", "q8-compact-scan",
                  "flash-compact-moe","flash-compact-scan") + KERNEL_CHECK_PHASES
 PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
               "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all")
-NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES + ("auto-profile","auto-profile-moe") + TEST12_PHASES
+NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES + ("auto-profile","auto-profile-moe") + TEST12_PHASES + TEST13_PHASES
 GENERAL_PHASES = NATIVE_EVIDENCE_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
 DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined", "dflash-feature-batch")
@@ -151,7 +158,7 @@ def validate_cell(phase, mode, sampling):
     validate_sampling_mode(mode, sampling)
     if phase=="sampler-clone-skip" and mode in ("off",DUAL_MODE):
         raise ValueError("sampler clone experiment requires a pure speculative verifier")
-    if phase.startswith("auto-profile-runtime") and mode==DUAL_MODE:
+    if (phase.startswith("auto-profile-runtime") or phase in TEST13_PHASES) and mode==DUAL_MODE:
         raise ValueError("use dedicated dual experiment")
     if phase.startswith("flash-compact-"):
         raise ValueError("use the dedicated Flash-Next client for Flash-Next compact MMQ")
@@ -336,7 +343,7 @@ def run(args):
         raise ValueError("kernel parity diagnostics must not be combined with timing instrumentation")
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
-    if args.phase in AUTO_MOE_PHASES + TEST12_PHASES and len(args.contexts)!=1:
+    if args.phase in AUTO_MOE_PHASES + TEST12_PHASES + TEST13_PHASES and len(args.contexts)!=1:
         raise ValueError("use one context per cumulative profile/optimization qualification invocation")
     for mode in args.modes:
         validate_cell(args.phase, mode, args.sampling_profile)

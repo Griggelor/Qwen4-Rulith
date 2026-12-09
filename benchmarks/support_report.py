@@ -49,7 +49,10 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
-AUTO_RUNTIME_PHASES = ("auto-profile-runtime","auto-profile-runtime-check")
+AUTO_PAIR_PHASES = ("auto-profile-pair","auto-profile-pair-check")
+PAIR_PHASES = ("qsa-pair-decode","qsa-pair-decode-check")
+TEST13_PHASES = AUTO_PAIR_PHASES + PAIR_PHASES
+AUTO_RUNTIME_PHASES = ("auto-profile-runtime","auto-profile-runtime-check") + AUTO_PAIR_PHASES
 TAIL_PHASES = ("q8-compact-tail","q8-compact-tail-check","flash-compact-tail","flash-compact-tail-check")
 TEST12_PHASES = AUTO_RUNTIME_PHASES + TAIL_PHASES + ("sampler-clone-skip",)
 AUTO_MOE_PHASES = ("auto-profile-moe", "auto-profile-moe-check") + AUTO_RUNTIME_PHASES
@@ -407,7 +410,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     auto = phase in AUTO_PROFILE_PHASES
     auto_moe = phase in AUTO_MOE_PHASES
     auto_runtime=phase in AUTO_RUNTIME_PHASES
-    auto_check = phase in ("auto-profile-check","auto-profile-moe-check","auto-profile-runtime-check")
+    auto_pair=phase in AUTO_PAIR_PHASES
+    auto_check = phase in ("auto-profile-check","auto-profile-moe-check","auto-profile-runtime-check","auto-profile-pair-check")
     tail_phase=phase in TAIL_PHASES
     scan_exec={k.removeprefix("moe.scan.") for k,v in counts.items() if k.startswith("moe.scan.") and v}
     scan_checks={k.removeprefix("moe.scan_check.") for k,v in counts.items() if k.startswith("moe.scan_check.") and v}
@@ -440,6 +444,26 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
             raise ValueError("tail descriptor check evidence differs")
     elif tail_checks:
         raise ValueError("tail parity instrumentation contaminates timing")
+    pair_exec={k.removeprefix("qsa.pair.") for k,v in counts.items() if k.startswith("qsa.pair.") and v}
+    pair_checks={k.removeprefix("qsa.pair_check.") for k,v in counts.items() if k.startswith("qsa.pair_check.") and v}
+    pair_defaults=support.get("last_shapes",{}).get("qsa.pair_default",{})
+    pair_phase=phase in PAIR_PHASES
+    if auto_pair or pair_phase:
+        if counts.get("runtime.invalid") or counts.get("qsa.pair_default")!=1:
+            raise ValueError("exact paired QSA default marker required")
+        if pair_defaults!=dict(family=expected_family if auto_pair else 0,enabled=1):
+            raise ValueError("paired QSA default differs")
+        if pair_phase and (not pair_exec or counts.get("qsa.direct_prefill")):
+            raise ValueError("isolated paired QSA decode not observed or prefill path contaminated")
+        if pair_exec and not counts.get("qsa.wave32_decode"):
+            raise ValueError("paired path missing parent wave32 evidence")
+        if auto_check or phase=="qsa-pair-decode-check":
+            if pair_exec!=pair_checks or (pair_checks and not counts.get("qsa.wave32_check")):
+                raise ValueError("paired decode/check widths differ")
+        elif pair_checks or (pair_phase and counts.get("qsa.wave32_check")):
+            raise ValueError("paired parity instrumentation contaminates timing")
+    elif pair_exec or pair_checks or pair_defaults.get("enabled") or (auto and counts.get("qsa.pair_default")):
+        raise ValueError("unexpected paired QSA optimization; use Test13 phase")
     runtime_defaults=support.get("last_shapes",{}).get("runtime.defaults",{})
     if phase in TEST12_PHASES:
         if counts.get("runtime.invalid") or counts.get("runtime.defaults")!=1:

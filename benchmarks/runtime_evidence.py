@@ -13,6 +13,9 @@ def pattern(name, fields):
     return re.compile(name+r" schema=1 "+" ".join(k+"=("+ (MS if k.endswith("_ms") else N)+")" for k in fields)+r"$")
 
 RULES={
+    "Q4R_QSA_PAIR_DEFAULT":("qsa.pair_default",re.compile(r"Q4R_QSA_PAIR_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
+    "Q4R_QSA_PAIR_DECODE":("qsa.pair",re.compile(r"Q4R_QSA_PAIR_DECODE active=1 blocks=([0-9]{1,5}) queries=([1-4]) keys_per_wave=2$"),("blocks","queries")),
+    "Q4R_QSA_PAIR_DECODE_CHECK":("qsa.pair_check",re.compile(r"Q4R_QSA_PAIR_DECODE_CHECK pass=1 queries=([1-4])$"),("queries",)),
     "Q4R_REQUEST":("runtime.request",pattern("Q4R_REQUEST",REQUEST),REQUEST),
     "Q4R_DECODE_PROGRESS":("runtime.progress",pattern("Q4R_DECODE_PROGRESS",PROGRESS),PROGRESS),
     "Q4R_SERVER_WINDOW":("runtime.window",pattern("Q4R_SERVER_WINDOW",WINDOW),WINDOW),
@@ -68,6 +71,10 @@ class RuntimeEvidence:
                 return "runtime.invalid",{}
             self.windows.append(row)
             self.window_totals.update(row)
+        elif key in ("qsa.pair","qsa.pair_check"):
+            if key=="qsa.pair" and not 8192<=row["blocks"]<=65536:
+                return "runtime.invalid",{}
+            key+=f".{row['queries']}"
         elif key.startswith("runtime.tail"):
             if key=="runtime.tail":
                 n,j,experts=row["tokens"],row["J"],row["experts"]
