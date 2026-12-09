@@ -117,6 +117,10 @@
     "ple-small-direct-patch.json": {
       "after_sha256": "61915fa692a63280c6c0afa2a19f2ee7cecbe59ff956d73eb2e64028233fd7c4",
       "spec_sha256": "890e3dbe1d137d29454ce715106b81cd22448535c984950b9bf2baa0751a2408"
+    },
+    "perf-auto-profile-patch.json": {
+      "after_sha256": "cc0f6b9ff1e3ec2ff15281eefedb86b12b580a6f38ad17f06019c1f0b799f0da",
+      "spec_sha256": "9a8c1049762dc4666e2ebc4550f7bedcd4e085414fd1902413fe125e35832702"
     }
   },
   "reference_notices": {
