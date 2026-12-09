@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "test_id": "Test12",
+  "engine_run": 48356615465,
+  "engine_commit": "801179cef73ca67178d018b75be524b5a0c8c4cc",
+  "engine_branch": "test12-decode-observability",
+  "workflow_path": ".github/workflows/windows-graph-trace.yml",
+  "artifact_name": "qwen4-rulith-engine-only-test",
+  "artifact_id": 16314026723,
+  "artifact_sha256": "3f1fe2a6c8e30d16d3ee288d87f30b2f4387d87e8744e43f6a53e949f5595e25"
+}
