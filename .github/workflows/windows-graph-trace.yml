@@ -104,6 +104,8 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/ple_hash_trace.json --report work/trace-audit/ple-hash-trace-patch.json
       - name: Apply exact long-context QSA wave32 decode kernel
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_wave32_decode.json --report work/trace-audit/qsa-wave32-decode-patch.json
+      - name: Apply exact short-batch Q8 narrow reuse kernels
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/q8_reuse_narrow.json --report work/trace-audit/q8-reuse-narrow-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

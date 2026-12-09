@@ -109,6 +109,10 @@
     "qsa-wave32-decode-patch.json": {
       "after_sha256": "d55bec0f1525b08d2f367363b8417b7ccb634a5b7b089f38925a4cf555ad3bee",
       "spec_sha256": "575e0c520b8713d9ab0aa0a38c796c476fbe07348197791335e7d9806a5816fb"
+    },
+    "q8-reuse-narrow-patch.json": {
+      "after_sha256": "6dbaf17b26413215190740cde37c579d40867bb66ec6cae2dd2e63e011111448",
+      "spec_sha256": "35fdc8404642a46ea77ba60bd909adb27de4d83c82536a5b1c9bfa448df993d4"
     }
   },
   "reference_notices": {
