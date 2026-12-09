@@ -68,11 +68,14 @@ class PortableTests(unittest.TestCase):
         note12=diagnostic_release_note("Test12")
         for marker in ("Test12","PathFix",".kpack","Q4R_RUNTIME_LOG=0","Q4R_REQUEST","Sampler-Kopien","Flash-Next"):
             self.assertIn(marker,note12)
+        note13=diagnostic_release_note("Test13")
+        for marker in ("Test13","PathFix",".kpack","Q4R_QSA_PAIR_DECODE=0","Q4R_RUNTIME_LOG=0"):
+            self.assertIn(marker,note13)
         with self.assertRaises(ValueError):
             diagnostic_release_note("Test07")
 
     def test_test06_mandatory_pathfix_historical_unchanged(self):
-        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test12",None),("Test05",Path("fake.zip"))):
+        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test12",None),("Test13",None),("Test05",Path("fake.zip"))):
             with self.assertRaisesRegex(ValueError,"requires exact PathFix"):
                 assemble(None,None,None,{"test_id":version},None,None,archive)
 

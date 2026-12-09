@@ -22,7 +22,7 @@ SUPPLEMENT = "licenses/Q4R-LICENSE-EVIDENCE.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 EXPECTED = PAYLOAD | {"delivery-manifest.json", "runtime-contract.json", SUPPLEMENT}
-TEST_BRANCHES = {"Test03":"test03-optimization", "Test04":"test04-dflash2", "Test05":"test05-qsa-dmtp", "Test06":"test06-ple", "Test08":"test08-q8-narrow", "Test09":"test09-ple-direct", "Test10":"test10-auto-profile", "Test11":"test11-moe-compact", "Test12":"test12-decode-observability"}
+TEST_BRANCHES = {"Test03":"test03-optimization", "Test04":"test04-dflash2", "Test05":"test05-qsa-dmtp", "Test06":"test06-ple", "Test08":"test08-q8-narrow", "Test09":"test09-ple-direct", "Test10":"test10-auto-profile", "Test11":"test11-moe-compact", "Test12":"test12-decode-observability", "Test13":"test13-qsa-pair-decode"}
 BUILD_WORKFLOW = ".github/workflows/windows-graph-trace.yml"
 ENGINE_ARTIFACT = "qwen4-rulith-engine-only-test"
 
@@ -77,7 +77,7 @@ def derive(candidate, historical, reviewed, build, lock, artifact_id, artifact_s
             or build["engine_run"] <= 0 or type(artifact_id) is not int or artifact_id <= 0
             or not HEX.fullmatch(artifact_sha)):
         raise ValueError("invalid reviewed candidate identity")
-    if test_id in ("Test05","Test06","Test08","Test09","Test10","Test11","Test12") and (type(build.get("artifact_id")) is not int
+    if test_id in ("Test05","Test06","Test08","Test09","Test10","Test11","Test12","Test13") and (type(build.get("artifact_id")) is not int
             or build["artifact_id"] != artifact_id or build.get("artifact_sha256") != artifact_sha):
         raise ValueError(f"{test_id} artifact differs from immutable build pin")
     manifest_bytes = (candidate / "delivery-manifest.json").read_bytes()

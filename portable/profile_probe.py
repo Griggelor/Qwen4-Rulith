@@ -102,7 +102,15 @@ def parse_normalized(log):
         raise ValueError("ambiguous CLI normalization")
     return rows[0][0] if rows else 0
 
-def probe_native(executable, clean_env, *, moe=False, runtime=False):
+PAIR_PATTERN=re.compile(r"Q4R_QSA_PAIR_DEFAULT schema=1 family=([0-2]) enabled=([01])$")
+
+def parse_pair(log):
+    rows=exact_markers(log,"Q4R_QSA_PAIR_DEFAULT",PAIR_PATTERN)
+    if len(rows)!=1:
+        raise ValueError("exact native QSA pair default absent")
+    return dict(zip(("family","enabled"),rows[0]))
+
+def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False):
     executable=executable.resolve()
     rows=[]
     with tempfile.TemporaryDirectory(prefix="q4r-profile-") as t:
@@ -161,6 +169,13 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False):
                     raise ValueError(f"{label}: exact CLI normalization evidence differs")
                 row["runtime_defaults"]=observed_runtime
                 row["normalized_spec"]=normalized
+            if pair:
+                explicit=overrides or {}
+                expected_pair=dict(family=expected["family"],enabled=int(explicit.get("Q4R_QSA_PAIR_DECODE","1" if expected["requested"] else "0")=="1"))
+                actual_pair=parse_pair(log)
+                if actual_pair!=expected_pair:
+                    raise ValueError(f"{label}: unexpected paired QSA default {actual_pair}; expected {expected_pair}")
+                row["pair_defaults"]=actual_pair
             rows.append(row)
         def expect(family,requested,master=-1,mtp=0,dflash=0,explicit=0,effective=None):
             return dict(family=family,master=master,requested=requested,added=requested&~explicit,
@@ -211,5 +226,9 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False):
                 "--spec-type","draft-mtp,ngram-simple","--spec-draft-model",str(head)))
             run("duplicate_proposer_not_normalized",target,expect(1,Q8),extra=(
                 "--spec-type","draft-mtp","--spec-type","draft-mtp","--spec-draft-model",str(head)))
+        if pair:
+            run("pair_explicit_off",target,expect(1,Q8),overrides={"Q4R_QSA_PAIR_DECODE":"0"})
+            run("pair_invalid_override",flash4,expect(2,SHARED),overrides={"Q4R_QSA_PAIR_DECODE":"invalid"})
+            run("pair_master_off_preserves_explicit",target,expect(0,0,0),overrides={"Q4R_PERF_AUTO":"0","Q4R_QSA_PAIR_DECODE":"1"})
     return {"state":"NATIVE_HEADER_PROFILE_PROBE_PASS","gpu_test":"NOT_RUN","cases":rows,
             "limitations":"Synthetic GGUF header classification only; no actual model weights or GPU dispatch."}
