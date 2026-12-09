@@ -16,7 +16,8 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "qsa-direct-prefill-patch.json":"qsa_direct_prefill.json",
          "qsa-direct-prefill-h-patch.json":"qsa_direct_prefill_h.json",
          "qsa-direct-dispatch-patch.json":"qsa_direct_dispatch.json",
-         "ple-keep-tail-patch.json":"ple_keep_tail.json"}
+         "ple-keep-tail-patch.json":"ple_keep_tail.json",
+         "ple-io-pool-patch.json":"ple_io_pool.json", "ple-hash-trace-patch.json":"ple_hash_trace.json"}
 
 
 def check(policy, spec_dir, reports=None):

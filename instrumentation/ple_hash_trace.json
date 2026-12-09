@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "source": "src/models/qwen4exp.cpp",
+  "baseline_sha256": "f95f3eb847bddbc486fc8b3b162455ad67f48749ad4b2aa1ea2d4a258556d900",
+  "edits": [
+    {
+      "before": "#include <cstdlib>\n",
+      "after": "#include <cstdlib>\n#include <atomic>\n#include <cstdio>\n"
+    },
+    {
+      "before": "static std::vector<int32_t> qwen4exp_ple_rows(const llama_hparams & hp, const std::vector<llama_token> & toks, int64_t n_skip) {",
+      "after": "static void q4r_ple_hash_observed(bool prefetch, int64_t tokens, int64_t heads) {\n    static std::atomic<unsigned> seen[2]{};\n    auto & counter = seen[prefetch ? 0 : 1];\n    unsigned n = counter.load(std::memory_order_relaxed);\n    while (n < 16 && !counter.compare_exchange_weak(n,n+1,std::memory_order_relaxed)) {}\n    if (n < 16) {\n        fprintf(stderr,\"Q4R_PLE_HASH_PREFIX active=1 stage=%s tokens=%lld heads=%lld\\n\",\n                prefetch ? \"prefetch\" : \"input\",(long long)tokens,(long long)heads);\n    }\n}\n\nstatic std::vector<int32_t> qwen4exp_ple_rows(const llama_hparams & hp, const std::vector<llama_token> & toks, int64_t n_skip) {"
+    },
+    {
+      "before": "            },idx.data()+(size_t)(i-n_skip)*n_heads);\n        }\n        return idx;",
+      "after": "            },idx.data()+(size_t)(i-n_skip)*n_heads);\n        }\n        if (n > n_skip) { q4r_ple_hash_observed(true,n-n_skip,n_heads); }\n        return idx;"
+    },
+    {
+      "before": "    if (pmodel.ple_reader) {\n        // strixllama: rows a caller had gathered while the previous batch was on the GPU (llama_strix_prefetch)",
+      "after": "    if (q4r_ple_hash_enabled() && n_tokens > 0) { q4r_ple_hash_observed(false,n_tokens,n_heads); }\n    if (pmodel.ple_reader) {\n        // strixllama: rows a caller had gathered while the previous batch was on the GPU (llama_strix_prefetch)"
+    }
+  ]
+}

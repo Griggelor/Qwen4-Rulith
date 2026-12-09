@@ -98,6 +98,10 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_direct_dispatch.json --report work/trace-audit/qsa-direct-dispatch-patch.json
       - name: Apply exact PLE prefetched suffix retention
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/ple_keep_tail.json --report work/trace-audit/ple-keep-tail-patch.json
+      - name: Apply exact PLE direct-read resource reuse and suffix activation evidence
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/ple_io_pool.json --report work/trace-audit/ple-io-pool-patch.json
+      - name: Apply exact PLE hash activation evidence
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/ple_hash_trace.json --report work/trace-audit/ple-hash-trace-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

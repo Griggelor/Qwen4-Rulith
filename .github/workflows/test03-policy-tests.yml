@@ -1,7 +1,7 @@
 name: Test05 scoped QSA and policy fixtures
 on:
   push:
-    branches: [test05-qsa-dmtp]
+    branches: [test05-qsa-dmtp, test06-ple]
     paths:
       - '.github/workflows/test03-policy-tests.yml'
       - 'portable/**'

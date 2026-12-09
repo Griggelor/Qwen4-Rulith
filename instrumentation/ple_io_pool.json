@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "source": "src/llama-lazy-reader.h",
+  "baseline_sha256": "041a3d497c4f1be3646d021bbb998f79d855134a35a73e1c86d0cffd97633fb2",
+  "edits": [
+    {
+      "before": "#include <algorithm>\n",
+      "after": "#include <algorithm>\n#include <atomic>\n#include <memory>\n"
+    },
+    {
+      "before": "    void run_range_unbuffered(const std::vector<std::pair<int32_t, int32_t>> & pairs,\n                              int64_t begin, int64_t end, float * dst, uint8_t * raw) const {",
+      "after": "    // Pool only the small single-worker path, where the same calling thread\n    // survives across decode steps. No shared mutable slots across threads.\n    static bool q4r_ple_io_pool() {\n        static const bool enabled = [] {\n            const char * e = getenv(\"Q4R_PLE_IO_POOL\");\n            return e && e[0] == '1' && e[1] == '\\0';\n        }();\n        return enabled;\n    }\n\n    void run_range_unbuffered(const std::vector<std::pair<int32_t, int32_t>> & pairs,\n                              int64_t begin, int64_t end, float * dst, uint8_t * raw,\n                              bool single_worker) const {"
+    },
+    {
+      "before": "        const int n_slots = (int) std::min<int64_t>(STRIX_IO_DEPTH, std::max<int64_t>(1, end - begin));\n        std::vector<slot> slots((size_t) n_slots);\n        std::vector<HANDLE> events((size_t) n_slots);\n        for (int k = 0; k < n_slots; ++k) {\n            slots[k].buf = (uint8_t *) _aligned_malloc(2 * UNBUF_PAGE, UNBUF_PAGE);\n            if (!slots[k].buf) {\n                throw std::bad_alloc();\n            }\n            events[k] = slots[k].io.event;\n        }",
+      "after": "        const int n_slots = (int) std::min<int64_t>(STRIX_IO_DEPTH, std::max<int64_t>(1, end - begin));\n        const bool pooled = single_worker && end - begin <= 63 && q4r_ple_io_pool();\n        static thread_local std::unique_ptr<slot[]> pool;\n        std::unique_ptr<slot[]> local;\n        bool reused = pooled && bool(pool);\n        if (pooled) {\n            if (!pool) { pool.reset(new slot[STRIX_IO_DEPTH]); }\n        } else {\n            local.reset(new slot[n_slots]);\n        }\n        slot * slots = pooled ? pool.get() : local.get();\n        // Cancel only this invocation's outstanding OVERLAPPED requests and\n        // wait for completion before any buffer/event is freed or reused.\n        // Required even on the ordinary non-pooled path if a read fails.\n        struct drain_on_exit {\n            HANDLE fd;\n            slot * slots;\n            int n;\n            ~drain_on_exit() {\n                for (int i = 0; i < n; ++i) {\n                    if (slots[i].pending) { CancelIoEx(fd, &slots[i].ov); }\n                }\n                for (int i = 0; i < n; ++i) {\n                    if (slots[i].pending) {\n                        DWORD got = 0;\n                        GetOverlappedResult(fd, &slots[i].ov, &got, TRUE);\n                        slots[i].pending = false;\n                    }\n                }\n            }\n        } drain{fd, slots, n_slots};\n        HANDLE events[STRIX_IO_DEPTH];\n        for (int k = 0; k < n_slots; ++k) {\n            if (!slots[k].buf) {\n                reused = false;\n                slots[k].buf = (uint8_t *) _aligned_malloc(2 * UNBUF_PAGE, UNBUF_PAGE);\n                if (!slots[k].buf) { throw std::bad_alloc(); }\n            }\n            ResetEvent(slots[k].io.event);\n            events[k] = slots[k].io.event;\n        }"
+    },
+    {
+      "before": "        for (auto & s : slots) { if (next >= end) { break; } issue(s); }\n        // whichever read completes first is finished and replaced, so all slots stay in flight\n        while (live > 0) {\n            const DWORD r = WaitForMultipleObjects((DWORD) n_slots, events.data(), FALSE, INFINITE);",
+      "after": "        for (int k = 0; k < n_slots && next < end; ++k) { issue(slots[k]); }\n        // whichever read completes first is finished and replaced, so all slots stay in flight\n        while (live > 0) {\n            const DWORD r = WaitForMultipleObjects((DWORD) n_slots, events, FALSE, INFINITE);"
+    },
+    {
+      "before": "            } else {\n                ResetEvent(s.io.event);\n            }\n        }\n    }\n\n#else\n    using file_handle = int;",
+      "after": "            } else {\n                ResetEvent(s.io.event);\n            }\n        }\n        if (reused) {\n            static std::atomic<unsigned> seen{0};\n            unsigned count = seen.load(std::memory_order_relaxed);\n            while (count < 16 && !seen.compare_exchange_weak(count, count+1, std::memory_order_relaxed)) {}\n            if (count < 16) {\n                fprintf(stderr, \"Q4R_PLE_IO_POOL active=1 reused=1 slots=%d rows=%lld\\n\",\n                        n_slots, (long long)(end-begin));\n            }\n        }\n    }\n\n#else\n    using file_handle = int;"
+    },
+    {
+      "before": "                    run_range(pairs, cut[(size_t) w], cut[(size_t) w + 1], dst, raw);",
+      "after": "                    run_range(pairs, cut[(size_t) w], cut[(size_t) w + 1], dst, raw, n_workers == 1);"
+    },
+    {
+      "before": "    void run_range(const std::vector<std::pair<int32_t, int32_t>> & pairs,\n                   int64_t begin, int64_t end, float * dst, uint8_t * raw = nullptr) const {\n#ifdef _WIN32\n        if (unbuffered) {\n            run_range_unbuffered(pairs, begin, end, dst, raw);",
+      "after": "    void run_range(const std::vector<std::pair<int32_t, int32_t>> & pairs,\n                   int64_t begin, int64_t end, float * dst, uint8_t * raw,\n                   [[maybe_unused]] bool single_worker) const {\n#ifdef _WIN32\n        if (unbuffered) {\n            run_range_unbuffered(pairs, begin, end, dst, raw, single_worker);"
+    },
+    {
+      "before": "    mutable std::mutex pre_mutex;",
+      "after": "    // Emit only after actually consuming a suffix retained by an earlier take.\n    static void q4r_ple_tail_reused(int64_t rows, size_t rb) {\n        static std::atomic<unsigned> seen{0};\n        unsigned n = seen.load(std::memory_order_relaxed);\n        while (n < 16 && !seen.compare_exchange_weak(n,n+1,std::memory_order_relaxed)) {}\n        if (n < 16) {\n            fprintf(stderr, \"Q4R_PLE_TAIL reused=1 rows=%lld row_bytes=%zu\\n\", (long long)rows, rb);\n        }\n    }\n    mutable std::mutex pre_mutex;"
+    },
+    {
+      "before": "            const size_t rb = head_dim * sizeof(float);\n            const size_t bytes = (size_t)n * rb;",
+      "after": "            const size_t rb = head_dim * sizeof(float);\n            const bool reused_tail = it->consumed > 0;\n            const size_t bytes = (size_t)n * rb;"
+    },
+    {
+      "before": "                it->consumed += (size_t)n;\n            } else {\n                pre.erase(it);\n            }\n            return true;",
+      "after": "                it->consumed += (size_t)n;\n            } else {\n                pre.erase(it);\n            }\n            if (reused_tail) { q4r_ple_tail_reused(n,rb); }\n            return true;"
+    },
+    {
+      "before": "        auto & entry = pre[best];\n        memcpy(out.data()+(size_t)best_o*rb,entry.data.data()+entry.consumed*rb,(size_t)best_len*rb);",
+      "after": "        auto & entry = pre[best];\n        const bool reused_tail = entry.consumed > 0;\n        memcpy(out.data()+(size_t)best_o*rb,entry.data.data()+entry.consumed*rb,(size_t)best_len*rb);"
+    },
+    {
+      "before": "            gather(rows + best_o + best_len, n - best_o - best_len, (float *) (out.data() + (size_t) (best_o + best_len) * rb));\n        }\n        return true;",
+      "after": "            gather(rows + best_o + best_len, n - best_o - best_len, (float *) (out.data() + (size_t) (best_o + best_len) * rb));\n        }\n        if (reused_tail) { q4r_ple_tail_reused(best_len,rb); }\n        return true;"
+    }
+  ]
+}

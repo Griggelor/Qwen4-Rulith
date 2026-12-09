@@ -97,6 +97,14 @@
     "ple-keep-tail-patch.json": {
       "after_sha256": "041a3d497c4f1be3646d021bbb998f79d855134a35a73e1c86d0cffd97633fb2",
       "spec_sha256": "8a68dbc000c68fdb7d6d5abac4b93837cc4f1d6568039e06138cda032de8bf38"
+    },
+    "ple-io-pool-patch.json": {
+      "after_sha256": "6da5e530624b6259aec87600f11d9e42a4cf51978b1dd22e899704ac74015069",
+      "spec_sha256": "4d7efc79519a787da12e62fe61ade81e5d08953b265a1ce62e28c735dd6ae67d"
+    },
+    "ple-hash-trace-patch.json": {
+      "after_sha256": "db3bfb974dc4e3bf780a22931d68acc94e3322705c649dcf40159b390dff8bd0",
+      "spec_sha256": "c2ced68473cc9b57f1d664e93c60d587bcc206e35fe0e533994d0e494a8df8bc"
     }
   },
   "reference_notices": {
