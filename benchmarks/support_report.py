@@ -713,8 +713,8 @@ def main():
     p.add_argument("--log", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args()
-    with a.log.open(encoding="utf-8", errors="replace") as f:
-        report = summarize(f)
+    from log_input import summarize_file
+    report = summarize_file(a.log,summarize)
     with a.out.open("x", encoding="utf-8") as f:
         json.dump(report, f, indent=2, allow_nan=False)
         f.write("\n")
