@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-09):** The active cumulative work is on [test13-qsa-pair-decode](https://github.com/Griggelor/Qwen4-Rulith/tree/test13-qsa-pair-decode). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
+> **Current development (2026-12-09):** [Test14 integer reuse / QSA DPP](https://github.com/Griggelor/Qwen4-Rulith/tree/test14-integer-reuse); native cumulative build pending, latest complete portable remains Test13. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md).
 
 **Latest complete portable diagnostic:** [Test13 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) (CI PASS, expires 2026-12-16 18:07:37 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test12 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973).
 
