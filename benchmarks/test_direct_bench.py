@@ -46,12 +46,24 @@ class ContractTests(unittest.TestCase):
 
     def test_rate(self):
         row = validate_response(fixture(), 8, 2, 0.05)
-        self.assertEqual(row["decode_tps"], 100)
+        self.assertEqual(row["decode_tps"], 50)
+        self.assertEqual(row["decode_steps"],1)
+        self.assertEqual(row["end_to_end_output_tps"],40)
         self.assertEqual(row["prefill_tps"], 2000)
         self.assertNotIn("tokens", row)
         result = fixture()
         result["timings"]["private"] = "secret path"
         self.assertNotIn("private", validate_response(result,8,2,0.05)["timings"])
+
+    def test_server_rate_and_first_token_contract(self):
+        r=fixture()
+        r["timings"]["predicted_per_second"]=50.
+        self.assertEqual(validate_response(r,8,2,.05)["decode_tps"],50.)
+        r["timings"]["predicted_per_second"]=100.
+        with self.assertRaises(ValueError):validate_response(r,8,2,.05)
+        r=fixture();r["tokens_predicted"]=1;r["tokens"]=[10];r["timings"]["predicted_n"]=1
+        with self.assertRaises(ValueError):validate_response(r,8,1,.05)
+        with self.assertRaises(ValueError):validate_response(fixture(),8,2,float("nan"))
 
     def test_speculation_present(self):
         result = fixture()

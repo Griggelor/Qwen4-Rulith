@@ -9,7 +9,7 @@ from pathlib import Path
 from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES
 from support_report import require_feature_evidence, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, TOPK_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import DUAL_MODE
-from direct_bench import sampling_settings
+from direct_bench import sampling_settings, decode_steps_tps, DECODE_RATE_BASIS, validate_speculation
 
 COMPARE_KEYS = ("model_id", "head_id", "dflash_head_id", "corpus_sha256", "suffix_sha256", "sampling_profile", "seed", "contexts", "batch", "ubatch",
                 "repeats", "output_tokens", "context_window", "target_kv", "draft_kv", "loader")
@@ -83,6 +83,17 @@ def read_cell(directory, mode):
                 and t["prompt_ms"] > 0, "invalid prefill timing")
         require(type(row["request_seconds"]) in (int, float) and math.isfinite(row["request_seconds"])
                 and row["request_seconds"] > 0, "invalid total timing")
+        # Recompute from raw timings, including legacy schema-3 reports
+        # whose stored decode_tps used all n output tokens.
+        basis=report.get("decode_rate_basis")
+        require(basis in (None,DECODE_RATE_BASIS),"unknown decode timing basis")
+        rate=decode_steps_tps(row["output_tokens"],t)
+        if basis==DECODE_RATE_BASIS:
+            require(row.get("decode_rate_basis")==basis and row.get("decode_steps")==row["output_tokens"]-1
+                    and type(row.get("decode_tps")) in (int,float) and math.isclose(row["decode_tps"],rate,rel_tol=1e-9),
+                    "derived decode counters inconsistent")
+        spec=validate_speculation(t,mode)
+        require(all(row["speculation"].get(k)==spec[k] for k in ("drafted","accepted")),"speculation counters inconsistent")
         rows[(n, repeat)] = row
     expected = {(n, i) for n in manifest["contexts"] for i in range(manifest["repeats"])}
     require(set(rows) == expected, "missing measured rows")
@@ -117,13 +128,14 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
             samples_a.append(x)
             samples_b.append(y)
         def aggregate(samples):
-            rates = [r["output_tokens"] * 1000 / r["timings"]["predicted_ms"] for r in samples]
+            rates = [decode_steps_tps(r["output_tokens"],r["timings"]) for r in samples]
             total = sum(r["speculation"]["drafted"] for r in samples)
             accepted = sum(r["speculation"]["accepted"] for r in samples)
             return {"median_decode_tps": statistics.median(rates), "min_decode_tps": min(rates),
                     "max_decode_tps": max(rates), "median_prefill_tps": statistics.median(
                         n * 1000 / r["timings"]["prompt_ms"] for r in samples),
                     "median_request_seconds": statistics.median(r["request_seconds"] for r in samples),
+                    "median_end_to_end_output_tps": statistics.median(r["output_tokens"]/r["request_seconds"] for r in samples),
                     "drafted": total, "accepted": accepted,
                     "draft_acceptance_fraction": accepted / total if total else None}
         aa, ab = aggregate(samples_a), aggregate(samples_b)
@@ -144,7 +156,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
                     "same_seed_repeat_match_b": len(hashes_b) == 1,
                     "cross_cell_hash_match_all": match,
                     "state": state})
-    return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY",
+    return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY", "decode_rate_basis": DECODE_RATE_BASIS,
             "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
             "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
             "head_change_intentional": allow_head_change,

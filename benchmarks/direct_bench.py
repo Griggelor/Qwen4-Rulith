@@ -100,6 +100,23 @@ def validate_speculation(timings, mode):
             "evidence": "NO_DRAFT_COUNTERS_REPORTED"}
 
 
+DECODE_RATE_BASIS = "pinned_server_gen_steps_exclude_first"
+
+def decode_steps_tps(output, timings):
+    # Pinned Rulith server-common.h n_gen_steps() = n_gen - 1:
+    # token 1 comes from the last prompt batch logits, not decode.
+    ms=timings.get("predicted_ms")
+    if type(output) is not int or output<2 or type(ms) not in (int,float) or not math.isfinite(ms) or ms<=0:
+        raise ValueError("decode throughput requires at least two output tokens and positive duration")
+    rate=(output-1)*1000/ms
+    if not math.isfinite(rate) or rate<=0:
+        raise ValueError("invalid derived decode throughput")
+    if "predicted_per_second" in timings:
+        reported=timings["predicted_per_second"]
+        if type(reported) not in (int,float) or not math.isfinite(reported) or not math.isclose(reported,rate,rel_tol=1e-6,abs_tol=1e-6):
+            raise ValueError("server decode rate differs from pinned timing contract")
+    return rate
+
 def validate_response(result, length, output, elapsed, mtp_mode="off"):
     if result.get("truncated") is not False or result.get("tokens_evaluated") != length:
         raise ValueError("actual prompt length mismatch or context truncation")
@@ -115,10 +132,14 @@ def validate_response(result, length, output, elapsed, mtp_mode="off"):
     for k in ("prompt_ms", "predicted_ms"):
         if type(t.get(k)) not in (int, float) or not math.isfinite(t[k]) or t[k] <= 0:
             raise ValueError("invalid timing: " + k)
-    return {"prompt_tokens": length, "output_tokens": n,
+    rate=decode_steps_tps(n,t)
+    if type(elapsed) not in (int,float) or not math.isfinite(elapsed) or elapsed<=0:
+        raise ValueError("invalid request duration")
+    return {"prompt_tokens": length, "output_tokens": n, "decode_steps": n-1,
             "prefill_tps": length * 1000 / t["prompt_ms"],
-            "decode_tps": n * 1000 / t["predicted_ms"],
-            "request_seconds": elapsed, "timings": {k:t[k] for k in ("cache_n","prompt_n","predicted_n","prompt_ms","predicted_ms","draft_n","draft_n_accepted") if k in t},
+            "decode_tps": rate, "decode_rate_basis": DECODE_RATE_BASIS,
+            "end_to_end_output_tps": n/elapsed,
+            "request_seconds": elapsed, "timings": {k:t[k] for k in ("cache_n","prompt_n","predicted_n","prompt_ms","predicted_ms","predicted_per_second","draft_n","draft_n_accepted") if k in t},
             "output_token_hash": digest(tokens),
             "speculation": validate_speculation(t, mtp_mode)}
 
@@ -134,7 +155,7 @@ def run(args):
     suffix = token_ids(post(base, "/tokenize", {
         "content": task_text,
         "add_special": False, "parse_special": False}, args.timeout))
-    if args.repeats < 1 or args.output_tokens < 1 or args.timeout <= 0:
+    if args.repeats < 1 or args.output_tokens < 2 or args.timeout <= 0:
         raise ValueError("positive repeats, output budget and timeout required")
     if len(set(args.contexts)) != len(args.contexts):
         raise ValueError("duplicate context lengths")
@@ -160,9 +181,9 @@ def run(args):
         summary[str(n)] = {"median_decode_tps": statistics.median(rates), "min": min(rates), "max": max(rates),
                            "draft_tokens_total": drafted, "draft_accepted_total": accepted,
                            "weighted_draft_acceptance_fraction": accepted / drafted if drafted else None,
-                           "aggregate_decode_tps": sum(r["output_tokens"] for r in measured) * 1000 /
+                           "aggregate_decode_tps": sum(r["decode_steps"] for r in measured) * 1000 /
                                                    sum(r["timings"]["predicted_ms"] for r in measured)}
-    report = {"schema": 3, "mode": "raw_completion_" + args.sampling_profile + "_cold", "run_label": args.label,
+    report = {"schema": 3, "decode_rate_basis": DECODE_RATE_BASIS, "mode": "raw_completion_" + args.sampling_profile + "_cold", "run_label": args.label,
               "sampling_profile":args.sampling_profile, "seed":args.seed, "suffix_sha256":suffix_hash,
               "context_window_declared": args.context_window,
               "model_identity_declared": args.model_identity, "engine_identity_declared": args.engine_identity,

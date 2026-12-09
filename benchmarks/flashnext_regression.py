@@ -20,7 +20,7 @@ import urllib.request
 import zlib
 from pathlib import Path
 
-from direct_bench import NoRedirect, digest, post, sampling_settings, token_ids, validate_response
+from direct_bench import NoRedirect, digest, post, sampling_settings, token_ids, validate_response, decode_steps_tps, DECODE_RATE_BASIS
 from model_preflight import metadata
 from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, command,
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
@@ -230,7 +230,7 @@ def save_report(path,report):
     tmp.replace(path)
 
 def run(args):
-    if args.phase not in SHARED_PHASES or args.repeats<1 or args.output_tokens<1:
+    if args.phase not in SHARED_PHASES or args.repeats<1 or args.output_tokens<2:
         raise ValueError("invalid Flash-Next phase or budget")
     if (not 1024<=args.port<=65535 or not 1<=args.ubatch<=args.batch
             or args.startup_timeout<=0 or args.timeout<=0 or len(set(args.contexts))!=len(args.contexts)
@@ -263,7 +263,7 @@ def run(args):
     args.out.mkdir(parents=True,exist_ok=False)
     report_path=args.out/"flashnext.json"
     private_log=args.out/"server.private.log"
-    report={"schema":2,"state":"IN_PROGRESS","phase":args.phase,
+    report={"schema":2,"decode_rate_basis":DECODE_RATE_BASIS,"state":"IN_PROGRESS","phase":args.phase,
             "catalog_mode":args.catalog_mode,"kernel_parity_diagnostic":args.phase in KERNEL_CHECK_PHASES,
             "timing_scope":"traced_raw_completion_diagnostic","log_verbosity":4,
             "model_header":hdr,"engine_id":engine_id,"engine_files":dict(zip(ENGINE_FILES,engines)),
@@ -383,7 +383,16 @@ def comparison_rows(report):
         for field in ("prefix_sha256","prefix_token_hash","text_prompt_token_hash","output_token_hash"):
             if not isinstance(row[field],str) or not re.fullmatch(r"[a-f0-9]{64}",row[field]):
                 raise ValueError("invalid numeric identity")
-        rows[key]=row
+        basis=report.get("decode_rate_basis")
+        if basis not in (None,DECODE_RATE_BASIS):raise ValueError("unknown decode timing basis")
+        t=row.get("timings",{})
+        if t.get("predicted_n")!=row["output_tokens"]:raise ValueError("missing raw decode counters")
+        rate=decode_steps_tps(row["output_tokens"],t)
+        if basis==DECODE_RATE_BASIS and (row.get("decode_rate_basis")!=basis or row.get("decode_steps")!=row["output_tokens"]-1
+                or not math.isclose(row["decode_tps"],rate,rel_tol=1e-9)):
+            raise ValueError("derived decode counters inconsistent")
+        # Never trust stored legacy rates. Raw durations are mandatory.
+        rows[key]=dict(row,decode_tps=rate)
     if set(rows)!=expected or not rows:
         raise ValueError("incomplete test matrix")
     return rows
@@ -427,14 +436,14 @@ def compare(a,b,allow_engine_change=False,quantization_comparison=False):
     if quantization_comparison:
         for row in result:
             row["output_hashes_equal_observation"]=row.pop("greedy_token_hashes_match")
-        return {"schema":2,"state":"QUANTIZATION_TRADEOFF_REVIEW_REQUIRED",
+        return {"schema":2,"state":"QUANTIZATION_TRADEOFF_REVIEW_REQUIRED","decode_rate_basis":DECODE_RATE_BASIS,
                 "timing_scope":"traced_raw_completion_diagnostic","phase":a["phase"],
                 "model_a":a["model_header"],"model_b":b["model_header"],
                 "model_bytes_a":sum(x["bytes"] for x in a["model_shards"]),
                 "model_bytes_b":sum(x["bytes"] for x in b["model_shards"]),
                 "engine_changed":False,"rows":result,
                 "quality_gate":"NOT_RUN; distinct quantizations/revisions are not required to generate identical tokens"}
-    return {"schema":2,"state":"TRACED_COMPARISON_REVIEW_REQUIRED","timing_scope":"traced_raw_completion_diagnostic",
+    return {"schema":2,"state":"TRACED_COMPARISON_REVIEW_REQUIRED","decode_rate_basis":DECODE_RATE_BASIS,"timing_scope":"traced_raw_completion_diagnostic",
             "phase_a":a["phase"],"phase_b":b["phase"],
             "engine_changed":engine_changed,"rows":result,
             "all_greedy_hashes_match":all(x["greedy_token_hashes_match"] for x in result)}

@@ -360,7 +360,7 @@ def run(args):
         raise ValueError("context outside fixed window")
     if len(set(args.contexts)) != len(args.contexts) or len(set(args.modes)) != len(args.modes):
         raise ValueError("duplicate matrix cells")
-    if args.repeats < 1 or args.output_tokens < 1 or args.startup_timeout <= 0 or args.timeout <= 0:
+    if args.repeats < 1 or args.output_tokens < 2 or args.startup_timeout <= 0 or args.timeout <= 0:
         raise ValueError("invalid measurement settings")
     sampling_settings(args.sampling_profile,args.output_tokens,args.seed)
     task_sha = suffix_identity(args.suffix_file)

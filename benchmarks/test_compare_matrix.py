@@ -32,6 +32,9 @@ class CompareTests(unittest.TestCase):
                                    "request_seconds": 1, "prompt_token_hash": prompt,
                                    "output_token_hash": output + str(i) if divergent else output,
                                    "speculation": {"drafted": 0 if mode == "off" else 3, "accepted": 0 if mode == "off" else 1}})
+        if mode!="off":
+            for row in report["rows"]:
+                row["timings"].update(draft_n=3,draft_n_accepted=1)
         payload = json.dumps(report).encode()
         (path / f"{mode}.json").write_bytes(payload)
         manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
@@ -76,7 +79,22 @@ class CompareTests(unittest.TestCase):
         self.fixture(self.b, ms=10)
         row = compare(self.a,self.b,"off","off")["contexts"][0]
         self.assertEqual(row["speedup_decode"], 2)
+        self.assertEqual(row["a"]["median_decode_tps"],50)
+        self.assertEqual(row["b"]["median_decode_tps"],100)
         self.assertTrue(row["greedy_output_hash_match_all"])
+
+    def test_legacy_recompute_and_inconsistent_draft_rejected(self):
+        self.fixture(self.a,mode="fixed2")
+        self.fixture(self.b,mode="fixed2")
+        result=compare(self.a,self.b,"fixed2","fixed2")
+        self.assertEqual(result["decode_rate_basis"],"pinned_server_gen_steps_exclude_first")
+        path=self.b/"fixed2.json";r=json.loads(path.read_text())
+        r["rows"][0]["speculation"]["accepted"]=2
+        payload=json.dumps(r).encode();path.write_bytes(payload)
+        manifest=self.b/"matrix.json";m=json.loads(manifest.read_text())
+        m["runs"]["fixed2"]["report_sha256"]=hashlib.sha256(payload).hexdigest()
+        manifest.write_text(json.dumps(m))
+        with self.assertRaises(ValueError):compare(self.a,self.b,"fixed2","fixed2")
 
     def test_output_mismatch_not_promoted(self):
         self.fixture(self.a)

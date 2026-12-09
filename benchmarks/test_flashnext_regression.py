@@ -109,7 +109,7 @@ class FlashNextRegressionTests(unittest.TestCase):
                 "stop_type":"limit","tokens":[1,2],"timings":{"cache_n":0,"prompt_n":73500,
                 "predicted_n":2,"prompt_ms":1000,"predicted_ms":40}}
         row=f.validate_case(result,"vision",72000,[(72001,1)],2,1.04)
-        self.assertEqual(row["decode_tps"],50)
+        self.assertEqual(row["decode_tps"],25)
         self.assertEqual(row["media_encode_index"],72001)
         for bad in (dict(result,truncated=True),dict(result,tokens_predicted=1),
                     dict(result,timings=dict(result["timings"],cache_n=1)),
@@ -150,6 +150,7 @@ class FlashNextRegressionTests(unittest.TestCase):
                              prompt_tokens=73500 if k=="vision" else 72030,
                              media_encode_index=72001 if k=="vision" else None,output_tokens=2,
                              prefill_tps=1000,decode_tps=50,request_seconds=75,
+                             timings=dict(predicted_n=2,predicted_ms=40.),
                              prefix_sha256="a"*64,prefix_token_hash="b"*64,text_prompt_token_hash="c"*64,
                              output_token_hash="d"*64) for k in ("text","vision")]
         return report
@@ -179,8 +180,10 @@ class FlashNextRegressionTests(unittest.TestCase):
     def test_comparison_rejects_drift_and_reports_divergence(self):
         a=self.report();b=copy.deepcopy(a)
         b["rows"][1]["decode_tps"]=55
+        b["rows"][1]["timings"]["predicted_ms"]=40/1.1
         result=f.compare(a,b)
         self.assertAlmostEqual(result["rows"][1]["decode_change_pct"],10)
+        self.assertEqual(result["rows"][1]["decode_median_a"],25)
         self.assertTrue(result["all_greedy_hashes_match"])
         b["rows"][1]["output_token_hash"]="e"*64
         self.assertFalse(f.compare(a,b)["all_greedy_hashes_match"])
