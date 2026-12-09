@@ -1,4 +1,4 @@
-name: Test02 PathFix native app-local ROCm diagnostic
+name: Test02 PathFix2 native app-local ROCm diagnostic
 on:
   push:
     branches: [diagnostic-flashnext-runtime]
@@ -40,19 +40,19 @@ jobs:
           python -m pip install pefile==2024.8.26
           if ($LASTEXITCODE -ne 0) { throw 'PE auditor install failed' }
       - name: Run native fixtures and exact derivative packaging
-        run: python research/runtime_regression/pathfix_package.py --launcher work/llama-server.exe --mock work/llama-server-impl.dll --test02 work/test02.zip --work work/parent --archive work/Qwen4-Rulith_Portable_gfx1151_Test02-PathFix.zip --report work/pathfix-audit.json
+        run: python research/runtime_regression/pathfix_package.py --launcher work/llama-server.exe --mock work/llama-server-impl.dll --test02 work/test02.zip --work work/parent --archive work/Qwen4-Rulith_Portable_gfx1151_Test02-PathFix2.zip --report work/pathfix-audit.json
       - name: Upload independent diagnostic ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Qwen4-Rulith_Portable_gfx1151_Test02-PathFix
-          path: work/Qwen4-Rulith_Portable_gfx1151_Test02-PathFix.zip
+          name: Qwen4-Rulith_Portable_gfx1151_Test02-PathFix2
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test02-PathFix2.zip
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
       - name: Upload audit only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: test02-pathfix-audit
+          name: test02-pathfix2-audit
           path: work/pathfix-audit.json
           if-no-files-found: error
           retention-days: 7

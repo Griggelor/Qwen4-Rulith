@@ -17,9 +17,18 @@ static int fail(const char * why) {
     std::fprintf(stderr, "Q4R_ROCBLAS_PATH error=%s\n", why);
     return 78;
 }
-static bool file_present(const fs::path & p) {
+static bool require_file(const fs::path & p, const char * component) {
     DWORD a = GetFileAttributesW(p.c_str());
-    return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+    if (a == INVALID_FILE_ATTRIBUTES) {
+        const DWORD error = GetLastError();
+        std::fprintf(stderr, "Q4R_ROCBLAS_PATH missing=%s win32_error=%lu\n", component, error);
+        return false;
+    }
+    if (a & FILE_ATTRIBUTE_DIRECTORY) {
+        std::fprintf(stderr, "Q4R_ROCBLAS_PATH not_file=%s\n", component);
+        return false;
+    }
+    return true;
 }
 static bool narrow_exact(const std::wstring & w, std::string & result) {
     UINT cp = GetACP();
@@ -51,10 +60,16 @@ int main(int argc, char ** argv) {
         const auto hip = fs::path(std::wstring(name.data(), n)).parent_path();
         const auto lib = hip / L"rocblas" / L"library";
         const auto impl = hip / L"llama-server-impl.dll";
-        if (!file_present(hip / L"rocblas.dll") ||
-            !file_present(lib / L"gfx1151" / L"TensileLibrary_lazy_gfx1151.dat") ||
-            !file_present(hip.parent_path() / L".kpack" / L"blas_lib_gfx1151.kpack") ||
-            !file_present(impl)) return fail("incomplete_local_bundle");
+        // Report every missing component, not only the first short-circuit.
+        // Paths are relative to the selected hip directory, never operator paths.
+        bool complete = true;
+        complete &= require_file(hip / L"rocblas.dll", "rocblas.dll");
+        complete &= require_file(lib / L"gfx1151" / L"TensileLibrary_lazy_gfx1151.dat",
+                                 "rocblas/library/gfx1151/TensileLibrary_lazy_gfx1151.dat");
+        complete &= require_file(hip.parent_path() / L".kpack" / L"blas_lib_gfx1151.kpack",
+                                 "../.kpack/blas_lib_gfx1151.kpack");
+        complete &= require_file(impl, "llama-server-impl.dll");
+        if (!complete) return fail("incomplete_local_bundle");
         std::string narrow;
         if (!narrow_exact(lib.wstring(), narrow)) return fail("catalog_path_encoding");
         // Longest suffix in the exact Test02 archive is 95 bytes incl separator.
@@ -71,7 +86,7 @@ int main(int argc, char ** argv) {
         std::vector<wchar_t> check(32768);
         DWORD m = GetEnvironmentVariableW(wkey, check.data(), static_cast<DWORD>(check.size()));
         if (!m || m >= check.size() || lib.wstring() != check.data()) return fail("catalog_environment");
-        std::fprintf(stderr, "Q4R_ROCBLAS_PATH schema=1 local=1 replaced=%d\n", int(changed));
+        std::fprintf(stderr, "Q4R_ROCBLAS_PATH schema=2 local=1 replaced=%d\n", int(changed));
         std::fflush(stderr);
         HMODULE module = LoadLibraryExW(impl.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
         if (!module) {

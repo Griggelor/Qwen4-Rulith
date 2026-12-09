@@ -39,11 +39,37 @@ def fixture(launcher, mock):
         b = subprocess.run(cmd, env=env, cwd=root, capture_output=True, text=True, timeout=30)
         if b.returncode != 37 or "replaced=0" not in b.stderr:
             raise RuntimeError("unset environment fixture failed")
+        required = [(db, "rocblas/library/gfx1151/TensileLibrary_lazy_gfx1151.dat"),
+                    (hip / "rocblas.dll", "rocblas.dll"),
+                    (hip.parent / ".kpack" / "blas_lib_gfx1151.kpack", "../.kpack/blas_lib_gfx1151.kpack"),
+                    (hip / "llama-server-impl.dll", "llama-server-impl.dll")]
+        for path, label in required:
+            original = path.read_bytes()
+            path.unlink()
+            c = subprocess.run(cmd, env=env, cwd=root, capture_output=True, text=True, timeout=30)
+            if (c.returncode != 78 or "incomplete_local_bundle" not in c.stderr
+                    or "missing="+label+" win32_error=" not in c.stderr or "Q4R_MOCK" in c.stdout):
+                raise RuntimeError("missing component must be identified before engine load: "+label)
+            path.mkdir()
+            d = subprocess.run(cmd, env=env, cwd=root, capture_output=True, text=True, timeout=30)
+            if d.returncode != 78 or "not_file="+label not in d.stderr or "Q4R_MOCK" in d.stdout:
+                raise RuntimeError("directory must not qualify as required file: "+label)
+            path.rmdir()
+            path.write_bytes(original)
+        # Reproduce copying only hip into a new backend folder.
+        copied = root / "only hip"
+        shutil.copytree(hip, copied)
+        e = subprocess.run([str(copied/"llama-server.exe"),str(copied/"rocblas"/"library"),"argument with spaces"],
+                           env=env, cwd=root, capture_output=True, text=True, timeout=30)
+        if e.returncode != 78 or "missing=../.kpack/blas_lib_gfx1151.kpack" not in e.stderr:
+            raise RuntimeError("hip-only copy regression")
+        # No short-circuit: missing multiple files lists each.
         db.unlink()
-        c = subprocess.run(cmd, env=env, cwd=root, capture_output=True, text=True, timeout=30)
-        if c.returncode != 78 or "incomplete_local_bundle" not in c.stderr or "Q4R_MOCK" in c.stdout:
-            raise RuntimeError("missing catalog must fail closed before engine load")
-    print("Native launcher fixtures PASS: conflicting/unset env, foreign cwd, argv, exit code, missing catalog")
+        (hip / "rocblas.dll").unlink()
+        f = subprocess.run(cmd, env=env, cwd=root, capture_output=True, text=True, timeout=30)
+        if f.returncode != 78 or any("missing="+label+" win32_error=" not in f.stderr for _,label in required[:2]):
+            raise RuntimeError("multiple missing component diagnostics")
+    print("Native launcher fixtures PASS: environment, cwd, argv, exit status, all missing/directory cases, hip-only copy")
 
 def package(launcher, test02, work, archive, report):
     root = extract_test02(test02, work)
@@ -60,9 +86,13 @@ def package(launcher, test02, work, archive, report):
         **entry(parent), "origin":"exact parent Test02 manifest"}
     guide = root / "START_HIER.txt"
     guide.write_text(
-        "Qwen4-Rulith Test02-PathFix - experimenteller Flash-Next-Diagnosetest\n\n"
+        "Qwen4-Rulith Test02-PathFix2 - experimenteller Flash-Next-Diagnosetest\n\n"
         "ZIP komplett in einen neuen kurzen Ordner entpacken; hip in Unsloth Studio als Custom Backend waehlen. "
-        ".kpack muss Geschwisterordner bleiben. Kein SDK, keine Installation, keine Aenderung des bisherigen Backends.\n"
+        ".kpack muss Geschwisterordner bleiben. Nicht nur hip kopieren! GitHub liefert ein aeusseres ZIP, "
+        "darin das eigentliche portable ZIP: beide Ebenen vollstaendig entpacken.\n"
+        "Erwartet: <Ordner>/hip/llama-server.exe und <Ordner>/.kpack/blas_lib_gfx1151.kpack. "
+        "Bei incomplete_local_bundle nennt der Log jede fehlende Datei relativ zu hip und den Windows-Fehlercode.\n"
+        "Kein SDK, keine Installation, keine Aenderung des bisherigen Backends.\n"
         "Einzige binaere Aenderung gegenueber Test02: der native llama-server.exe-Einstieg setzt vor DLL-Laden "
         "ROCBLAS_TENSILE_LIBPATH auf den mitgelieferten lokalen Katalog. "
         "Prozesslokal, keine Registry- oder Systemumgebungs-Aenderung. "
@@ -77,12 +107,12 @@ def package(launcher, test02, work, archive, report):
     with tempfile.TemporaryDirectory() as cwd:
         r = subprocess.run([str((root / rel).resolve()), "--version"], env=env, cwd=cwd,
                            capture_output=True, text=True, errors="replace", timeout=60)
-    if r.returncode or "version:" not in r.stdout+r.stderr or "local=1 replaced=1" not in r.stderr:
+    if r.returncode or "version:" not in r.stdout+r.stderr or "schema=2 local=1 replaced=1" not in r.stderr:
         raise RuntimeError("real server version smoke failed: " + repr((r.returncode,r.stdout,r.stderr)))
-    manifest.update(state="PATHFIX_WINDOWS_SMOKE_PASS_NOT_GPU_TESTED",test_id="Test02-PathFix",
+    manifest.update(state="PATHFIX_WINDOWS_SMOKE_PASS_NOT_GPU_TESTED",test_id="Test02-PathFix2",
                     gpu_test="NOT_RUN", package_commit=os.environ.get("GITHUB_SHA"),
                     parent_launcher=original,
-                    pathfix={"schema":1,"control":"ROCBLAS_TENSILE_LIBPATH","scope":"process_local",
+                    pathfix={"schema":2,"control":"ROCBLAS_TENSILE_LIBPATH","scope":"process_local",
                              "engine_dlls_changed":False,"openmp_changed":False,
                              "original_manifest_sha256":hashlib.sha256(original_bytes).hexdigest()},
                     version_smoke={"state":"PASS","hostile_catalog_override":True,
