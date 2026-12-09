@@ -138,6 +138,8 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_lowbit_reuse.json --report work/trace-audit/flash-lowbit-reuse-patch.json
       - name: Apply scoped Flash-Next low-bit defaults
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_lowbit_default.json --report work/trace-audit/flash-lowbit-default-patch.json
+      - name: Apply exact opt-in top-k parallel tie scan
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/topk_tie_scan.json --report work/trace-audit/topk-tie-scan-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

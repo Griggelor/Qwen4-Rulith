@@ -29,7 +29,7 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "qsa-pair-decode-patch.json":"qsa_pair_decode.json", "qsa-pair-default-patch.json":"qsa_pair_default.json",
          "flash-q8-reuse-patch.json":"flash_q8_reuse.json", "flash-q8-default-patch.json":"flash_q8_default.json",
          "qsa-dpp-patch.json":"qsa_dpp.json", "qsa-dpp-default-patch.json":"qsa_dpp_default.json",
-         "flash-lowbit-reuse-patch.json":"flash_lowbit_reuse.json", "flash-lowbit-default-patch.json":"flash_lowbit_default.json"}
+         "flash-lowbit-reuse-patch.json":"flash_lowbit_reuse.json", "flash-lowbit-default-patch.json":"flash_lowbit_default.json", "topk-tie-scan-patch.json":"topk_tie_scan.json"}
 
 
 def check(policy, spec_dir, reports=None):

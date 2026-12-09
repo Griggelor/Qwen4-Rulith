@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp", "common/speculative.cpp", "src/llama-cparams.h", "src/llama-context.h", "src/llama-context.cpp", "src/llama-ext.h", "src/llama-graph.h", "src/models/dflash.cpp", "src/llama-hparams.h", "src/llama-model.cpp", "src/llama-memory-hybrid-idx.cpp", "common/speculative.h", "tools/server/CMakeLists.txt", "ggml/src/ggml-cuda/mmq.cuh", "ggml/src/ggml-cuda/mmvq.cu", "ggml/src/ggml-cuda/idx-relu-sum.cu", "ggml/src/ggml-cuda/idx-relu-sum.cuh", "ggml/src/ggml-cuda/ggml-cuda.cu", "src/llama-lazy-reader.h", "tools/server/server.cpp"))
+ALLOWED_SOURCES = frozenset(("src/models/qwen4exp.cpp", "ggml/src/ggml-cuda/fattn.cu", "tools/server/server-context.cpp", "common/speculative.cpp", "src/llama-cparams.h", "src/llama-context.h", "src/llama-context.cpp", "src/llama-ext.h", "src/llama-graph.h", "src/models/dflash.cpp", "src/llama-hparams.h", "src/llama-model.cpp", "src/llama-memory-hybrid-idx.cpp", "common/speculative.h", "tools/server/CMakeLists.txt", "ggml/src/ggml-cuda/mmq.cuh", "ggml/src/ggml-cuda/mmvq.cu", "ggml/src/ggml-cuda/idx-relu-sum.cu", "ggml/src/ggml-cuda/idx-relu-sum.cuh", "ggml/src/ggml-cuda/ggml-cuda.cu", "src/llama-lazy-reader.h", "tools/server/server.cpp", "ggml/src/ggml-cuda/top-k.cu"))
 
 
 def digest(data):
