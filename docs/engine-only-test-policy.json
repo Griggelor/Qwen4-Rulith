@@ -105,6 +105,10 @@
     "ple-hash-trace-patch.json": {
       "after_sha256": "db3bfb974dc4e3bf780a22931d68acc94e3322705c649dcf40159b390dff8bd0",
       "spec_sha256": "c2ced68473cc9b57f1d664e93c60d587bcc206e35fe0e533994d0e494a8df8bc"
+    },
+    "qsa-wave32-decode-patch.json": {
+      "after_sha256": "d55bec0f1525b08d2f367363b8417b7ccb634a5b7b089f38925a4cf555ad3bee",
+      "spec_sha256": "575e0c520b8713d9ab0aa0a38c796c476fbe07348197791335e7d9806a5816fb"
     }
   },
   "reference_notices": {
