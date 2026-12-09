@@ -1,5 +1,9 @@
 # Development status — 2026-12-08
 
+## Test06 full native export verified — 2026-12-09
+
+[Native CI 48323046423](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48323046423) COMPLETE SUCCESS, all steps including exact source replay, full HIP build, dependency and license audit, startup and export. Exact engine-only artifact 16299326317, SHA256 8202617cd7e8714e7de800411cd6049b7a852909744feed99943ffe6c6c1a1d1, source 66241e56da9071546f7116358e15f73b1dcd6433. Reviewed policy and source lock identical to the native build. Immutable portable build pin now committed; complete ZIP requires independent successful packaging, including exact PathFix and hostile catalog smoke. GPU NOT_RUN. Do not deliver engine-only archive. 
+
 ## Test06 native PLE optimization checkpoint — 2026-12-09
 
 Active next native branch: test06-ple, forked from immutable Test05-PathFix checkpoint 497f691. Test05 complete portable derivative [48322039640](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48322039640) PASS. Independent downloaded audit matched parent audit: exactly llama-server.exe + guide changed, original manifest added, 22 x64 PE files / 4258 local import symbols, real hostile-path smoke local=1 replaced=1. Inner ZIP SHA256 1bb499dd6dd1b172cc01c65e82d93a105e9336acef14688c5614d7427095ba82. No new GPU claim.
