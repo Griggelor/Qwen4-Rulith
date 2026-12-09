@@ -46,7 +46,7 @@ class ProfileProbeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_pair(bad)
     def test_integer_markers_unique_exact(self):
-        for name in ("Q4R_FLASH_Q8_DEFAULT","Q4R_QSA_DPP_DEFAULT"):
+        for name in ("Q4R_FLASH_Q8_DEFAULT","Q4R_QSA_DPP_DEFAULT","Q4R_FLASH_LOWBIT_DEFAULT"):
             marker=name+" schema=1 family=2 enabled=1"
             self.assertEqual(parse_integer("prefix "+marker,name),{"family":2,"enabled":1})
             for bad in ("",marker+"\n"+marker,marker+" path",marker.replace("enabled=1","enabled=2")):
@@ -54,5 +54,8 @@ class ProfileProbeTests(unittest.TestCase):
                     parse_integer(bad,name)
         with self.assertRaises(ValueError):
             parse_integer("private","arbitrary")
+    def test_lowbit_default_rejects_non_numeric_family(self):
+        with self.assertRaises(ValueError):
+            parse_integer("Q4R_FLASH_LOWBIT_DEFAULT schema=1 family=3 enabled=1","Q4R_FLASH_LOWBIT_DEFAULT")
 if __name__=="__main__":
     unittest.main()

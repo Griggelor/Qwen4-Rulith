@@ -1,0 +1,132 @@
+name: Test15 portable gfx1151 candidate
+on:
+  push:
+    branches: [test15-lowbit-reuse]
+    paths:
+      - 'portable/test15-build.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    outputs:
+      artifact_id: ${{ steps.reviewed.outputs.artifact_id }}
+      artifact_sha: ${{ steps.reviewed.outputs.artifact_sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Wait for exact pinned source-build run and verify successful provenance
+        id: reviewed
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = Get-Content portable/test15-build.json -Raw | ConvertFrom-Json
+          $headers = @{ Authorization="Bearer $env:GH_TOKEN"; Accept="application/vnd.github+json" }
+          $base = "https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          $deadline = (Get-Date).AddMinutes(105)
+          do {
+            $r = Invoke-RestMethod -Uri "$base/actions/runs/$($p.engine_run)" -Headers $headers -MaximumRetryCount 4 -RetryIntervalSec 5
+            if ($r.head_sha -ne $p.engine_commit -or $r.head_branch -ne $p.engine_branch -or
+                $r.path -ne $p.workflow_path -or $r.repository.full_name -ne $env:GITHUB_REPOSITORY -or
+                $r.head_repository.full_name -ne $env:GITHUB_REPOSITORY) { throw 'Unexpected source-build provenance' }
+            if ($r.status -eq 'completed') {
+              if ($r.conclusion -ne 'success') { throw "Engine build failed: $($r.conclusion)" }
+              break
+            }
+            if ((Get-Date) -ge $deadline) { throw 'Source build did not complete within bounded CI wait' }
+            Start-Sleep -Seconds 45
+          } while ($true)
+          $a = Invoke-RestMethod -Uri "$base/actions/runs/$($p.engine_run)/artifacts?per_page=100" -Headers $headers -MaximumRetryCount 4 -RetryIntervalSec 5
+          $candidateArtifacts = @($a.artifacts | Where-Object { $_.name -eq $p.artifact_name -and -not $_.expired })
+          if ($candidateArtifacts.Count -ne 1 -or $candidateArtifacts[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$' -or
+              $candidateArtifacts[0].workflow_run.head_sha -ne $p.engine_commit) { throw 'Expected one digest-bearing exact engine artifact' }
+          if ($candidateArtifacts[0].id -ne $p.artifact_id -or $candidateArtifacts[0].digest -cne "sha256:$($p.artifact_sha256)") { throw 'Engine artifact differs from immutable Test15 pin' }
+          "artifact_id=$($candidateArtifacts[0].id)" >> $env:GITHUB_OUTPUT
+          "artifact_sha=$($candidateArtifacts[0].digest.Substring(7))" >> $env:GITHUB_OUTPUT
+          Write-Host "Source build passed; candidate artifact $($candidateArtifacts[0].id) selected"
+  portable:
+    needs: engine
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Portable packaging fixture tests
+        run: python -m unittest discover -s portable -p 'test_*.py' -v
+      - name: Download exact engine archive and reapply reviewed export gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_ARTIFACT_ID: ${{ needs.engine.outputs.artifact_id }}
+          ENGINE_ARTIFACT_SHA: ${{ needs.engine.outputs.artifact_sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ENGINE_ARTIFACT_ID -notmatch '^[0-9]+$' -or $env:ENGINE_ARTIFACT_SHA -cnotmatch '^[0-9a-f]{64}$') { throw 'Invalid engine artifact identity' }
+          New-Item -ItemType Directory -Path work | Out-Null
+          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$env:ENGINE_ARTIFACT_ID/zip"
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/engine.zip -MaximumRetryCount 4 -RetryIntervalSec 10
+          python portable/candidate_policy.py --archive work/engine.zip --candidate work/engine --historical portable/policy.json --reviewed docs/engine-only-test-policy.json --build portable/test15-build.json --lock source-lock.json --artifact-id $env:ENGINE_ARTIFACT_ID --artifact-sha $env:ENGINE_ARTIFACT_SHA --out work/test15-policy.json
+          if ($LASTEXITCODE -ne 0) { throw 'Reviewed Test15 candidate gate failed' }
+      - name: Obtain exact ROCm wheel runtime on CI runner only (no engine rebuild)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $l = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'init failed' }
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'checkout failed' }
+          if ((git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) { throw 'source mismatch' }
+          Push-Location work/rulith
+          try {
+            python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+            if ($LASTEXITCODE -ne 0) { throw 'SDK fetch failed' }
+          } finally { Pop-Location }
+      - name: Obtain independently published LLVM OpenMP (not Visual Studio debug copy)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = (Get-Content work/test15-policy.json -Raw | ConvertFrom-Json).openmp
+          $m = Invoke-RestMethod -Uri $p.metadata_url -MaximumRetryCount 3 -RetryIntervalSec 5
+          $d = @($m.distributions | Where-Object { $_.basename -eq $p.basename })
+          if ($d.Count -ne 1 -or $d[0].sha256 -ne $p.sha256) { throw 'Publisher checksum did not match pinned package' }
+          Invoke-WebRequest -Uri $p.url -OutFile work/llvm-openmp.conda -MaximumRetryCount 3 -RetryIntervalSec 5
+          if ((Get-FileHash work/llvm-openmp.conda -Algorithm SHA256).Hash -ine $p.sha256) { throw 'OpenMP hash mismatch' }
+          python -m pip install pefile==2024.8.26 zstandard==0.23.0
+          if ($LASTEXITCODE -ne 0) { throw 'Audit tool install failed' }
+      - name: Obtain exact previously tested native PathFix artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16293656468/zip"
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/pathfix-parent.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+      - name: Assemble exact portable Test15 with mandatory PathFix, PE and hostile-path smoke
+        run: python portable/package_portable.py --candidate work/engine --sdk-root work/rulith --omp work/llvm-openmp.conda --policy work/test15-policy.json --output work/portable --report work/audit/portable-manifest.json --archive work/Qwen4-Rulith_Portable_gfx1151_Test15.zip --pathfix-archive work/pathfix-parent.zip
+      - name: Upload extract-and-select Test15 diagnostic
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test15
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test15.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload portable audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test15-portable-audit
+          path: |
+            work/audit/*.json
+            work/test15-policy.json
+          if-no-files-found: warn
