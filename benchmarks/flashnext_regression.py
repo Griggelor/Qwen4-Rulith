@@ -26,7 +26,7 @@ from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, co
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
 from support_report import summarize, require_feature_evidence, COMPACT_TILE_PHASES
 
-SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "auto-profile-runtime", "auto-profile-runtime-check", "auto-profile-pair", "auto-profile-pair-check", "auto-profile-integer", "auto-profile-integer-check", "auto-profile-lowbit", "auto-profile-lowbit-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
+SHARED_PHASES = ("baseline","topk-tie-scan","topk-tie-scan-check", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "auto-profile-runtime", "auto-profile-runtime-check", "auto-profile-pair", "auto-profile-pair-check", "auto-profile-integer", "auto-profile-integer-check", "auto-profile-lowbit", "auto-profile-lowbit-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
                  "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all",
                  "qsa-direct-prefill", "qsa-direct-prefill-check",
                  "qsa-wave32-decode", "qsa-wave32-decode-check", "qsa-pair-decode", "qsa-pair-decode-check", "qsa-dpp-decode", "qsa-dpp-decode-check", "qsa-pair-dpp", "qsa-pair-dpp-check",

@@ -13,6 +13,8 @@ def pattern(name, fields):
     return re.compile(name+r" schema=1 "+" ".join(k+"=("+ (MS if k.endswith("_ms") else N)+")" for k in fields)+r"$")
 
 RULES={
+    "Q4R_TOPK_TIE_SCAN":("topk.tie_dispatch",re.compile(r"Q4R_TOPK_TIE_SCAN active=1 rows=([1-8]) cols=([0-9]{1,5}) k=512 block=1024$"),("rows","cols")),
+    "Q4R_TOPK_TIE_SCAN_CHECK":("topk.tie_check",re.compile(r"Q4R_TOPK_TIE_SCAN_CHECK pass=1 rows=([1-8]) cols=([0-9]{1,5}) k=512 active_rows=([0-8]) ties=([0-9]{1,4})$"),("rows","cols","active_rows","ties")),
     "Q4R_FLASH_LOWBIT_DEFAULT":("flash.lowbit_default",re.compile(r"Q4R_FLASH_LOWBIT_DEFAULT schema=1 family=([0-2]) enabled=([01])$"),("family","enabled")),
     "Q4R_FLASH_LOWBIT_REUSE":("flash.lowbit_reuse",re.compile(r"Q4R_FLASH_LOWBIT_REUSE active=1 kind=([1-4]) K=(640|2560) M=(640|2560) tokens=([2-8]) capacity=([248]) experts=512 picks=10$"),("kind","K","M","tokens","capacity")),
     "Q4R_FLASH_LOWBIT_REUSE_CHECK":("flash.lowbit_check",re.compile(r"Q4R_FLASH_LOWBIT_REUSE_CHECK pass=1 kind=([1-4]) K=(640|2560) M=(640|2560) tokens=([2-8]) capacity=([248])$"),("kind","K","M","tokens","capacity")),
@@ -120,6 +122,15 @@ class RuntimeEvidence:
                 return "runtime.invalid",{}
             self.windows.append(row)
             self.window_totals.update(row)
+        elif key in ("topk.tie_dispatch","topk.tie_check"):
+            if not 8192<=row["cols"]<=65536:
+                return "runtime.invalid",{}
+            if key=="topk.tie_check":
+                a,t=row["active_rows"],row["ties"]
+                if a>row["rows"] or not 128*a<=t<=512*a or (a and row["cols"]<=15360):
+                    return "runtime.invalid",{}
+                key+=f".{int(a>0)}"
+            key+=f".{row['rows']}"
         elif key in ("qsa.dpp","qsa.dpp_check"):
             if row["pair"] and row["queries"]>4:
                 return "runtime.invalid",{}

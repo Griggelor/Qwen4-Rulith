@@ -7,6 +7,7 @@ from pathlib import Path
 from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, verify_limit
 from runtime_evidence import RuntimeEvidence
 from log_triage import LogTriage
+from gpu_timeline import TimelineEvidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -50,6 +51,7 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
+TOPK_PHASES = ("topk-tie-scan","topk-tie-scan-check")
 AUTO_LOWBIT_PHASES = ("auto-profile-lowbit","auto-profile-lowbit-check")
 FLASH_LOWBIT_PHASES = ("flash-lowbit-reuse","flash-lowbit-reuse-check")
 TEST15_PHASES = AUTO_LOWBIT_PHASES + FLASH_LOWBIT_PHASES
@@ -78,6 +80,7 @@ def summarize(lines):
     counts = collections.Counter()
     runtime=RuntimeEvidence()
     triage=LogTriage()
+    timeline=TimelineEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -92,10 +95,14 @@ def summarize(lines):
         if len(line) > 8192:
             continue
         triage.observe_line(line)
+        timeline.consume(line)
         marker = line.find("Q4R_")
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if s.startswith("Q4R_TOPK_TIE_SCAN_CHECK mismatch "):
+            counts["kernel.parity_failure"]+=1
+            continue
         event=runtime.consume(s)
         if event is not None:
             key,row=event
@@ -383,7 +390,7 @@ def summarize(lines):
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "runtime":runtime.summary(), "triage":triage.summary(), "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
@@ -397,6 +404,19 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     counts = support.get("marker_counts", {})
     if counts.get("kernel.parity_failure"):
         raise ValueError("native kernel parity failure observed")
+    tk={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_dispatch.") and v}
+    tc={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.") and v}
+    ta={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.1.") and v}
+    if phase in TOPK_PHASES:
+        if counts.get("runtime.invalid") or not tk or expected_family not in (1,2) or mode==DUAL_MODE:
+            raise ValueError("isolated top-k candidate dispatch not established")
+        if phase.endswith("-check"):
+            if tc!=tk or not ta:
+                raise ValueError("exact index parity and at least one actual parallel tie gather required")
+        elif tc:
+            raise ValueError("top-k parity diagnostic contaminates timing")
+    elif tk or tc:
+        raise ValueError("unexpected top-k candidate dispatch")
     kernel_required = {
         "q8-compact-moe": ("q8.compact_moe",),
         "q8-expert-reuse": ("q8.reuse.unfused",),
