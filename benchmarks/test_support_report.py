@@ -4,6 +4,46 @@ from support_report import summarize, require_feature_evidence
 
 
 class SupportReportTests(unittest.TestCase):
+    def test_native_kernel_dispatch_and_parity_evidence(self):
+        compact = "Q4R_Q8_COMPACT_MOE J=64 tokens=512 K=2048 M=512 experts=256 picks=8 rect_blocks=200 compact_blocks=100"
+        reuse = "Q4R_Q8_EXPERT_REUSE active=1 tokens=4 K=2048 M=512 experts=256 picks=8 fused=0 shared=0"
+        fused = reuse.replace("fused=0 shared=0","fused=1 shared=1")
+        qsa = "Q4R_QSA_DIRECT_PREFILL active=1 blocks=50000 queries=512 avoided_f32_gather_bytes=25600000"
+        check = "Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=0 shared=0"
+        fused_check = check.replace("fused=0 shared=0","fused=1 shared=1")
+        qsa_check = "Q4R_QSA_DIRECT_PREFILL_CHECK pass=1"
+        for phase, lines in (
+            ("q8-compact-moe",[compact]), ("q8-expert-reuse",[reuse]), ("q8-expert-fused",[fused]),
+            ("qsa-direct-prefill",[qsa]), ("q8-expert-reuse-check",[reuse,check]),
+            ("q8-expert-fused-check",[fused,fused_check]), ("qsa-direct-prefill-check",[qsa,qsa_check])):
+            with self.subTest(phase=phase):
+                report=summarize(lines)
+                require_feature_evidence(report,"fixed4",phase)
+                for i in range(len(lines)):
+                    with self.assertRaises(ValueError):
+                        require_feature_evidence(summarize(lines[:i]+lines[i+1:]),"fixed4",phase)
+                with self.assertRaises(ValueError):
+                    require_feature_evidence(summarize(lines+["Q4R_Q8_EXPERT_REUSE_CHECK mismatch kind=routed tokens=4 K=2048 M=512"]),"fixed4",phase)
+        for phase,line in (
+            ("q8-compact-moe",compact.replace("tokens=512","tokens=8")),
+            ("q8-compact-moe",compact.replace("M=512","M=513")),
+            ("q8-expert-reuse",reuse.replace("fused=0 shared=0","fused=0 shared=1")),
+            ("q8-expert-fused",reuse),
+            ("qsa-direct-prefill",qsa.replace("25600000","25600001")),
+            ("qsa-direct-prefill",qsa+" /private/path")):
+            with self.subTest(line=line),self.assertRaises(ValueError):
+                require_feature_evidence(summarize([line]),"fixed4",phase)
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([reuse,fused]),"fixed4","q8-expert-reuse")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([reuse,check]),"fixed4","q8-expert-reuse")
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([fused,check]),"fixed4","q8-expert-fused-check")
+        report=summarize([fused,fused_check,qsa])
+        self.assertEqual(report["marker_counts"]["q8.reuse.shared"],1)
+        self.assertEqual(report["marker_counts"]["q8.check.shared"],1)
+        self.assertEqual(report["last_shapes"]["qsa.direct_prefill"]["avoided_f32_gather_bytes"],25600000)
+
     def test_markers_and_privacy(self):
         r = summarize([
             "private prompt with path C:/secret.txt",

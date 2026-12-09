@@ -44,6 +44,35 @@ class MatrixTests(unittest.TestCase):
         _, small = child_env({}, "mtp-min1-no-share", "fixed1")
         self.assertEqual({k for k in no_share if no_share[k] != small[k]}, {"LLAMA_MTP_QSA_MIN_T"})
 
+    def test_kernel_phase_isolation_and_check_controls(self):
+        cases = {
+            "q8-compact-moe": {"Q4R_Q8_COMPACT_MOE": "1"},
+            "q8-expert-reuse": {"Q4R_Q8_EXPERT_REUSE": "1"},
+            "q8-expert-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1"},
+            "qsa-direct-prefill": {"Q4R_QSA_DIRECT_PREFILL": "1"},
+            "q8-expert-reuse-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_CHECK": "1",
+                                      "GGML_CUDA_DISABLE_GRAPHS": "1"},
+            "q8-expert-fused-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1",
+                                      "Q4R_Q8_EXPERT_REUSE_CHECK": "1", "GGML_CUDA_DISABLE_GRAPHS": "1"},
+            "qsa-direct-prefill-check": {"Q4R_QSA_DIRECT_PREFILL": "1", "Q4R_QSA_DIRECT_PREFILL_CHECK": "1",
+                                         "GGML_CUDA_DISABLE_GRAPHS": "1"},
+        }
+        for phase, extra in cases.items():
+            for mode in ("fixed4", "dflash7", "dualadaptive"):
+                validate_cell(phase,mode,"greedy")
+                _, baseline=child_env({}, "baseline", mode)
+                env, actual=child_env({"Q4R_Q8_EXPERT_REUSE_FUSED":"bad", "GGML_CUDA_DISABLE_GRAPHS":"bad"},phase,mode)
+                self.assertEqual(actual,dict(baseline,**extra))
+                self.assertNotIn("bad",env.values())
+            if phase.endswith("-check"):
+                with self.assertRaises(ValueError):
+                    validate_cell(phase,"fixed4","sampled")
+            if phase.startswith("q8-expert-"):
+                with self.assertRaises(ValueError):
+                    validate_cell(phase,"off","greedy")
+            else:
+                validate_cell(phase,"off","greedy")
+
     def test_dedicated_command(self):
         args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
                                head="head.gguf", port=19081, batch=2048, ubatch=512)

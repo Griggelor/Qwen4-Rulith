@@ -98,3 +98,19 @@ Current branch already contains the native selected-owner AR/MTP/DFlash2 server,
 ## Dual-adaptive native benchmark and activation evidence — 2026-12-09
 Snapshot-free SWA host suite [48270097157](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48270097157) PASS (175 new width/acceptance cases plus guards/faults), [48270096147](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48270096147) PASS (61 client tests), native [48270096630](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48270096630) patch hashes PASS, HIP build pending at inspection.
 Added native bounded Q4R_DUAL_CYCLE numeric evidence after target commit/rollback and emitted-token observation (first three per arm per request), including owner, requested width, actual proposed/accepted/emitted, occupied context and whole-cycle wall time. No paths/prompts/token IDs. New benchmark mode dualadaptive launches exact local MTP via existing CLI and privately binds approved DFlash2 sidecar in subprocess environment; explicit temperature 0 and no mmproj. Same target/context/KV/head identities/corpus/suffix and greedy outputs as pure cells; both sidecar identities mandatory and path never persisted in manifest controls. New phases dual-swa-trim, dual-ring-prefill, dual-combined (trim, ring, compact anchor, short block, feature batch). Require actual dual ready marker, mixed feature marker, AR cycle and committed nonzero proposals from BOTH neural owners; experimental phases require their actual activation markers. Compare uses support hash and identical validation. The combined phase will fail if any fast path never activates, rather than mislabeling a benchmark. This is cold raw completion measurement; resident/chat-agent acceptance and sampling support still separate. This mode is adaptive single-proposer selection, not joint DMTP. No new GPU result. Native compile and new client fixtures pending.
+
+## Native Test05 Q8/QSA qualification
+
+Use the existing dedicated matrix on the exact portable Test05. Each phase modifies only its listed controls; use the same local model, head, corpus, cap, context and effective settings. No operator-side scripts are required for normal backend use; these are optional developer diagnostics.
+
+| Phase | Control | Required native evidence |
+|---|---|---|
+| q8-compact-moe | Q4R_Q8_COMPACT_MOE=1 | Compact Q8 dispatch |
+| q8-expert-reuse | Q4R_Q8_EXPERT_REUSE=1 | Unfused reuse dispatch |
+| q8-expert-fused | reuse + Q4R_Q8_EXPERT_REUSE_FUSED=1 | Fused dispatch; shared separately counted |
+| qsa-direct-prefill | Q4R_QSA_DIRECT_PREFILL=1 | Direct F16 block-key prefill with consistent avoided bytes |
+| q8-expert-reuse-check | reuse + CHECK + graphs disabled | Unfused dispatch and bitwise check success |
+| q8-expert-fused-check | fused + CHECK + graphs disabled | Fused dispatch and bitwise check success |
+| qsa-direct-prefill-check | direct prefill + CHECK + graphs disabled | Direct dispatch and bitwise check success |
+
+Use greedy for checks; no profiling with checks. Short-batch reuse requires speculative verification; fixed4 or an appropriate DFlash width is a starting point, not a guarantee of matching kernel geometry. The compact path may not activate if the actual MoE path bypasses MMQ. Run one context per qualification invocation because markers are bounded per process. A missing marker fails the cell, not a zero speedup. Native bitwise check timing must never enter throughput comparison; use separate normal phase after parity. Q8 compact has no equivalent native bitwise check marker yet; compare same-target greedy and later sampled quality separately. PLE flags still need activation evidence. No automatic promotion based on any single phase.

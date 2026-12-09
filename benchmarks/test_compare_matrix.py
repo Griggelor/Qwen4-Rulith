@@ -44,6 +44,33 @@ class CompareTests(unittest.TestCase):
                                     "report_sha256": hashlib.sha256(payload).hexdigest()}}}
         (path / "matrix.json").write_text(json.dumps(manifest), encoding="utf-8")
 
+    def test_native_kernel_comparison_requires_hashed_dispatch_and_rejects_check_mode(self):
+        self.fixture(self.a)
+        self.fixture(self.b)
+        path=self.b/"matrix.json"
+        m=json.loads(path.read_text(encoding="utf-8"))
+        m["phase"]="qsa-direct-prefill"
+        m["runs"]["off"]["controls"]=child_env({},m["phase"],"off")[1]
+        support=self.b/"off.support.json"
+        payload=json.dumps({"schema":1,"marker_counts":{}}).encode()
+        support.write_bytes(payload)
+        m["runs"]["off"]["support_sha256"]=hashlib.sha256(payload).hexdigest()
+        path.write_text(json.dumps(m),encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off")
+        payload=json.dumps({"schema":1,"marker_counts":{"qsa.direct_prefill":1}}).encode()
+        support.write_bytes(payload)
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off")
+        m["runs"]["off"]["support_sha256"]=hashlib.sha256(payload).hexdigest()
+        path.write_text(json.dumps(m),encoding="utf-8")
+        self.assertEqual(compare(self.a,self.b,"off","off")["state"],"DIAGNOSTIC_COMPARISON_ONLY")
+        m["phase"]="qsa-direct-prefill-check"
+        m["runs"]["off"]["controls"]=child_env({},m["phase"],"off")[1]
+        path.write_text(json.dumps(m),encoding="utf-8")
+        with self.assertRaises(ValueError):
+            compare(self.a,self.b,"off","off")
+
     def test_comparison(self):
         self.fixture(self.a)
         self.fixture(self.b, ms=10)

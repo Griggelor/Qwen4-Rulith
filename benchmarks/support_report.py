@@ -23,6 +23,11 @@ DUAL_CYCLE = re.compile(r"Q4R_DUAL_CYCLE owner=([0-2]) width=([0-7]) proposed=([
 RING_PREFILL = re.compile(r"Q4R_DFLASH_RING_PREFILL requested=1 active=([01]) window=([0-9]{1,5}) floor=([0-9]{1,9}) prompt=([1-9][0-9]{0,8})$")
 SWA_TRIM = re.compile(r"Q4R_DFLASH_SWA_TRIM active=1 window=2048 prefix=([1-9][0-9]{0,8})$")
 ANCHOR = re.compile(r"Q4R_DFLASH_ANCHOR skipped=1 rows=([2-8]) projected=([1-7])$")
+Q8_COMPACT = re.compile(r"Q4R_Q8_COMPACT_MOE J=([1-9][0-9]{0,3}) tokens=(\d{1,5}) K=(\d{1,5}) M=(\d{1,5}) experts=256 picks=8 rect_blocks=([1-9][0-9]{0,9}) compact_blocks=([1-9][0-9]{0,9})$")
+Q8_REUSE = re.compile(r"Q4R_Q8_EXPERT_REUSE active=1 tokens=([2-8]) K=(\d{1,5}) M=(\d{1,5}) experts=256 picks=8 fused=([01]) shared=([01])$")
+Q8_CHECK = re.compile(r"Q4R_Q8_EXPERT_REUSE_CHECK pass=1 fused=([01]) shared=([01])$")
+QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queries=(\d{1,4}) avoided_f32_gather_bytes=(\d{1,10})$")
+QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
 COPY = re.compile(r"Q4R_MTP_COPY skipped=1 ctx=(\d{1,9})$")
 SHARE = re.compile(r"Q4R_GRAPH (mtp_share|mtp_catchup) layer=(-?\d{1,6})(?: capture=([01]))? batch=(\d{1,9}) idx_cells=(\d{1,9})$")
 # Only known field names and numeric values are emitted. Prefixes and raw log text are discarded.
@@ -30,6 +35,11 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
+
+
+def q8_geometry(k, m, alignment):
+    inner = m if k == 2048 else k if m == 2048 else 0
+    return 256 <= inner <= 2048 and inner % alignment == 0
 
 
 def summarize(lines):
@@ -51,6 +61,44 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if s.startswith(("Q4R_Q8_EXPERT_REUSE_CHECK mismatch ", "Q4R_QSA_DIRECT_PREFILL_CHECK mismatch ")):
+            counts["kernel.parity_failure"] += 1
+            continue
+        m = Q8_COMPACT.fullmatch(s)
+        if m:
+            j, tokens, k, n, rect, compact = map(int,m.groups())
+            if 16 <= tokens <= 32768 and q8_geometry(k,n,256):
+                counts["q8.compact_moe"] += 1
+                last_shapes["q8.compact_moe"] = dict(J=j,tokens=tokens,K=k,M=n,rect_blocks=rect,compact_blocks=compact)
+                continue
+        m = Q8_REUSE.fullmatch(s)
+        if m:
+            tokens,k,n,fused,shared = map(int,m.groups())
+            if shared <= fused and q8_geometry(k,n,32):
+                key = "q8.reuse.fused" if fused else "q8.reuse.unfused"
+                counts[key] += 1
+                if shared:
+                    counts["q8.reuse.shared"] += 1
+                last_shapes[key] = dict(tokens=tokens,K=k,M=n,fused=fused,shared=shared)
+                continue
+        m = Q8_CHECK.fullmatch(s)
+        if m:
+            fused,shared = map(int,m.groups())
+            if shared <= fused:
+                counts["q8.check.fused" if fused else "q8.check.unfused"] += 1
+                if shared:
+                    counts["q8.check.shared"] += 1
+                continue
+        m = QSA_DIRECT.fullmatch(s)
+        if m:
+            blocks,queries,avoided = map(int,m.groups())
+            if 512 <= blocks <= 65536 and 64 <= queries <= 2048 and avoided == blocks*128*4:
+                counts["qsa.direct_prefill"] += 1
+                last_shapes["qsa.direct_prefill"] = dict(blocks=blocks,queries=queries,avoided_f32_gather_bytes=avoided)
+                continue
+        if QSA_CHECK.fullmatch(s):
+            counts["qsa.direct_check"] += 1
+            continue
         m = PROFILE.fullmatch(s)
         if m:
             profile = dict(zip(PROFILE_FIELDS, map(int, m.groups())))
@@ -202,6 +250,25 @@ def require_feature_evidence(support, mode, phase):
     if support.get("schema") != 1:
         raise ValueError("unsupported support evidence")
     counts = support.get("marker_counts", {})
+    if counts.get("kernel.parity_failure"):
+        raise ValueError("native kernel parity failure observed")
+    kernel_required = {
+        "q8-compact-moe": ("q8.compact_moe",),
+        "q8-expert-reuse": ("q8.reuse.unfused",),
+        "q8-expert-fused": ("q8.reuse.fused",),
+        "qsa-direct-prefill": ("qsa.direct_prefill",),
+        "q8-expert-reuse-check": ("q8.reuse.unfused", "q8.check.unfused"),
+        "q8-expert-fused-check": ("q8.reuse.fused", "q8.check.fused"),
+        "qsa-direct-prefill-check": ("qsa.direct_prefill", "qsa.direct_check"),
+    }
+    for key in kernel_required.get(phase, ()):
+        if type(counts.get(key)) is not int or counts[key] < 1:
+            raise ValueError("required native kernel evidence not observed: " + key)
+    if phase in ("q8-expert-reuse", "q8-expert-reuse-check") and counts.get("q8.reuse.fused"):
+        raise ValueError("unexpected fused path in unfused experiment")
+    if phase in ("q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "q8-compact-moe") and any(
+            counts.get(k) for k in ("q8.check.fused", "q8.check.unfused", "q8.check.shared", "qsa.direct_check")):
+        raise ValueError("parity instrumentation observed in throughput experiment")
     if mode == DUAL_MODE:
         if support.get("dflash2_mixed_observed") is not True or not all(counts.get(k) for k in (
                 "dual.ready", "dual.owner0", "dual.owner1.proposed", "dual.owner2.proposed")):

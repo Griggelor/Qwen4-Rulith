@@ -49,6 +49,16 @@ RULITH_QSA_GATES = {
 }
 PHASES = {
     "baseline": {},
+    "q8-compact-moe": {"Q4R_Q8_COMPACT_MOE": "1"},
+    "q8-expert-reuse": {"Q4R_Q8_EXPERT_REUSE": "1"},
+    "q8-expert-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1"},
+    "qsa-direct-prefill": {"Q4R_QSA_DIRECT_PREFILL": "1"},
+    "q8-expert-reuse-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_CHECK": "1",
+                              "GGML_CUDA_DISABLE_GRAPHS": "1"},
+    "q8-expert-fused-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1",
+                              "Q4R_Q8_EXPERT_REUSE_CHECK": "1", "GGML_CUDA_DISABLE_GRAPHS": "1"},
+    "qsa-direct-prefill-check": {"Q4R_QSA_DIRECT_PREFILL": "1", "Q4R_QSA_DIRECT_PREFILL_CHECK": "1",
+                                 "GGML_CUDA_DISABLE_GRAPHS": "1"},
     "no-gather": {"LLAMA_QSA_DECODE_GATHER": "0"},
     "dflash-no-anchor": {"Q4R_DFLASH_SKIP_ANCHOR": "1"},
     "dflash-feature-batch": {"Q4R_DFLASH_FEATURE_BATCH": "1"},
@@ -77,7 +87,9 @@ PHASES = {
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
 STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
-GENERAL_PHASES = ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
+KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check")
+KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill") + KERNEL_CHECK_PHASES
+GENERAL_PHASES = KERNEL_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
 DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined", "dflash-feature-batch")
 DUAL_PHASES = ("dual-swa-trim", "dual-ring-prefill", "dual-combined")
@@ -85,6 +97,10 @@ DUAL_PHASES = ("dual-swa-trim", "dual-ring-prefill", "dual-combined")
 
 def validate_cell(phase, mode, sampling):
     validate_sampling_mode(mode, sampling)
+    if phase in KERNEL_CHECK_PHASES and sampling != "greedy":
+        raise ValueError("kernel parity diagnostics require greedy sampling")
+    if phase.startswith("q8-expert-") and mode == "off":
+        raise ValueError("short-batch expert reuse requires speculative verification")
     if mode == DUAL_MODE:
         if phase not in GENERAL_PHASES and phase not in DUAL_PHASES:
             raise ValueError("use a general or explicit dual experiment phase")
@@ -251,6 +267,8 @@ def run(args):
         raise ValueError("invalid measurement settings")
     sampling_settings(args.sampling_profile,args.output_tokens,args.seed)
     task_sha = suffix_identity(args.suffix_file)
+    if args.phase in KERNEL_CHECK_PHASES and args.profile:
+        raise ValueError("kernel parity diagnostics must not be combined with timing instrumentation")
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
     for mode in args.modes:
@@ -287,6 +305,7 @@ def run(args):
     args.out.mkdir(parents=True)
     manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
                 "model_header_preflight": header_evidence,
+                "kernel_parity_diagnostic": args.phase in KERNEL_CHECK_PHASES,
                 "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)),
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
                 "dflash_head_id": dflash_id, "dflash_head_files": dflash_files,
@@ -343,10 +362,10 @@ def run(args):
             with support_path.open("x", encoding="utf-8") as f:
                 json.dump(support, f, indent=2, allow_nan=False)
             require_feature_evidence(support, mode, args.phase)
-            manifest["runs"][mode].update(state="CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report),
+            manifest["runs"][mode].update(state="KERNEL_CHECK_PASS_REVIEW_LOGS" if args.phase in KERNEL_CHECK_PHASES else "CLIENT_PASS_REVIEW_LOGS", report_sha256=sha(report),
                                           support_sha256=sha(support_path))
             save()
-        manifest["state"] = "CLIENT_PASS_REVIEW_LOGS"
+        manifest["state"] = "KERNEL_CHECK_PASS_REVIEW_LOGS" if args.phase in KERNEL_CHECK_PHASES else "CLIENT_PASS_REVIEW_LOGS"
     except BaseException:
         manifest["state"] = "INCOMPLETE"
         for run in manifest["runs"].values():
