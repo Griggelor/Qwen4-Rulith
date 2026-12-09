@@ -110,7 +110,15 @@ def parse_pair(log):
         raise ValueError("exact native QSA pair default absent")
     return dict(zip(("family","enabled"),rows[0]))
 
-def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False):
+def parse_integer(log,name):
+    if name not in ("Q4R_FLASH_Q8_DEFAULT","Q4R_QSA_DPP_DEFAULT"):
+        raise ValueError("unknown integer default marker")
+    rows=exact_markers(log,name,re.compile(name+r" schema=1 family=([0-2]) enabled=([01])$"))
+    if len(rows)!=1:
+        raise ValueError("exact native integer default absent")
+    return dict(zip(("family","enabled"),rows[0]))
+
+def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False, integer=False):
     executable=executable.resolve()
     rows=[]
     with tempfile.TemporaryDirectory(prefix="q4r-profile-") as t:
@@ -176,6 +184,16 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False)
                 if actual_pair!=expected_pair:
                     raise ValueError(f"{label}: unexpected paired QSA default {actual_pair}; expected {expected_pair}")
                 row["pair_defaults"]=actual_pair
+            if integer:
+                explicit=overrides or {}
+                for marker,env_name,default in (
+                        ("Q4R_QSA_DPP_DEFAULT","Q4R_QSA_DPP",bool(expected["requested"])),
+                        ("Q4R_FLASH_Q8_DEFAULT","Q4R_FLASH_Q8_REUSE",expected["family"]==2 and bool(expected["requested"]))):
+                    want=dict(family=expected["family"],enabled=int(explicit.get(env_name,"1" if default else "0")=="1"))
+                    actual=parse_integer(log,marker)
+                    if actual!=want:
+                        raise ValueError(f"{label}: unexpected integer path {marker} {actual}; expected {want}")
+                    row[marker.lower()]=actual
             rows.append(row)
         def expect(family,requested,master=-1,mtp=0,dflash=0,explicit=0,effective=None):
             return dict(family=family,master=master,requested=requested,added=requested&~explicit,
@@ -230,5 +248,10 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False)
             run("pair_explicit_off",target,expect(1,Q8),overrides={"Q4R_QSA_PAIR_DECODE":"0"})
             run("pair_invalid_override",flash4,expect(2,SHARED),overrides={"Q4R_QSA_PAIR_DECODE":"invalid"})
             run("pair_master_off_preserves_explicit",target,expect(0,0,0),overrides={"Q4R_PERF_AUTO":"0","Q4R_QSA_PAIR_DECODE":"1"})
+        if integer:
+            run("integer_explicit_off",flash4,expect(2,SHARED),overrides={"Q4R_QSA_DPP":"0","Q4R_FLASH_Q8_REUSE":"0"})
+            run("integer_invalid_overrides",flash5,expect(2,SHARED),overrides={"Q4R_QSA_DPP":"invalid","Q4R_FLASH_Q8_REUSE":"invalid"})
+            run("integer_master_off_explicit",flash4,expect(0,0,0),overrides={"Q4R_PERF_AUTO":"0","Q4R_QSA_DPP":"1","Q4R_FLASH_Q8_REUSE":"1"})
+            run("qwen_explicit_flash_flag_geometry_still_guarded",target,expect(1,Q8),overrides={"Q4R_FLASH_Q8_REUSE":"1"})
     return {"state":"NATIVE_HEADER_PROFILE_PROBE_PASS","gpu_test":"NOT_RUN","cases":rows,
             "limitations":"Synthetic GGUF header classification only; no actual model weights or GPU dispatch."}

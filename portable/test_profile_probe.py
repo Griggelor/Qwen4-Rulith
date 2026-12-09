@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import struct
-from profile_probe import gguf_fixture, parse, parse_moe, parse_runtime, parse_normalized, parse_pair, SHARED, Q8
+from profile_probe import gguf_fixture, parse, parse_moe, parse_runtime, parse_normalized, parse_pair, parse_integer, SHARED, Q8
 
 class ProfileProbeTests(unittest.TestCase):
     def test_header_fixture_is_bounded_and_aligned(self):
@@ -45,5 +45,14 @@ class ProfileProbeTests(unittest.TestCase):
         for bad in ("",marker+"\n"+marker,marker+" path",marker.replace("enabled=1","enabled=2")):
             with self.assertRaises(ValueError):
                 parse_pair(bad)
+    def test_integer_markers_unique_exact(self):
+        for name in ("Q4R_FLASH_Q8_DEFAULT","Q4R_QSA_DPP_DEFAULT"):
+            marker=name+" schema=1 family=2 enabled=1"
+            self.assertEqual(parse_integer("prefix "+marker,name),{"family":2,"enabled":1})
+            for bad in ("",marker+"\n"+marker,marker+" path",marker.replace("enabled=1","enabled=2")):
+                with self.assertRaises(ValueError):
+                    parse_integer(bad,name)
+        with self.assertRaises(ValueError):
+            parse_integer("private","arbitrary")
 if __name__=="__main__":
     unittest.main()
