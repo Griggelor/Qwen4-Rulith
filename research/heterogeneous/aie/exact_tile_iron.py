@@ -6,7 +6,6 @@ The design is intentionally not a throughput or full-NPU benchmark.
 """
 from pathlib import Path
 import sys
-import shutil
 import aie.iron as iron
 import numpy as np
 from aie.iron import ExternalFunction, In, InOut, Kernel, ObjectFifo, Program, Runtime, TaskGroup, Worker
@@ -58,8 +57,10 @@ def main(out):
     out.mkdir(parents=True,exist_ok=False)
     iron.set_current_device(from_name("npu2",n_cols=None))
     p=exact_tile.specialize()
-    p.compile(xclbin_path=str(out/"q4r_q8_exact.xclbin"))
-    shutil.copyfile(p.get_dispatch_lib_path(),out/"q4r_q8_exact_dispatch.so")
+    # Static IRON design (no DispatchTime parameters): v1.4.5 requires
+    # both paths, and emits binary uint32 instructions directly.
+    p.compile(xclbin_path=str(out/"q4r_q8_exact.xclbin"),
+              inst_path=str(out/"instructions.bin"))
 
 if __name__=="__main__":
     if len(sys.argv)!=2: raise SystemExit("usage: exact_tile_iron.py NEW_OUTPUT_DIRECTORY")

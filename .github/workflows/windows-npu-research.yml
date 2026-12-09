@@ -72,11 +72,12 @@ jobs:
           if (-not (Test-Path $env:PEANO_INSTALL_DIR)) { throw 'Peano missing' }
           $env:PATH = "$env:Q4R_XCLBINUTIL_DIR;$env:PATH"
           $env:NPU_CACHE_HOME = "$env:GITHUB_WORKSPACE/work/iron-cache"
+          $env:IRON_FULL_TRACEBACK = '1'
           # Compiler tooling only; no driver installation, no NPU access.
           & $python research/heterogeneous/aie/exact_tile_iron.py work/npu-design
           if ($LASTEXITCODE -ne 0) { throw 'AIE compilation failed' }
           & $python research/heterogeneous/aie/export_instructions.py work/npu-design
-          if ($LASTEXITCODE -ne 0) { throw 'fixed dispatch ABI/export failed' }
+          if ($LASTEXITCODE -ne 0) { throw 'static artifact validation failed' }
       - name: Stage compile evidence only
         run: |
           New-Item -ItemType Directory work/npu-evidence | Out-Null
