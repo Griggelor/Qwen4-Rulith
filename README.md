@@ -4,7 +4,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-09
 
-**Test13 portable cumulative diagnostic candidate — CI PASS, real GPU NOT_RUN.**
+**Test14 integer reuse / QSA DPP development; latest complete portable candidate remains Test13 (CI PASS, real GPU NOT_RUN).**
 
 - [Download complete Test13 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735) (expires 2026-12-16 18:07:37 UTC)
 - [Consolidated real-system test guide](docs/ECHTSYSTEM_TEST.md)
@@ -12,7 +12,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 - [Current status, exact hashes and provenance](docs/STATUS.md)
 - [Current handover](docs/START_HERE.md)
 
-Active branch [test13-qsa-pair-decode](https://github.com/Griggelor/Qwen4-Rulith/tree/test13-qsa-pair-decode). Test12 and Test13 native and portable gates PASS, including actual synthetic MTP/DFlash CLI/header probes. Test10/11 native builds passed but portable probes failed and were not delivered. Test13 extends Test12 with paired-key QSA Wave32 and width-specialized LDS. Default bounded telemetry, weighted long-context support summary and offline fault triage (97 tests PASS). No measured GPU speed yet. Test02-PathFix remains operator-confirmed fallback.
+Active branch [test14-integer-reuse](https://github.com/Griggelor/Qwen4-Rulith/tree/test14-integer-reuse). Flash-Next Q8 routed reuse, RDNA3.5 QSA DPP reductions, exact INT4 research, compact tile-width sweep. [Hardware research and decisions](docs/HARDWARE_RESEARCH_2026-12-09.md). Native cumulative build pending; no Test14 ZIP yet. Test12/13 remain independently pinned.
 
 ## Scope
 

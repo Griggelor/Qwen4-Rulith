@@ -188,3 +188,9 @@ Use `--phase auto-profile-pair --contexts 200000 --modes fixed2` (or appropriate
 ## First real-system analysis
 
 Test13 complete portable candidate 16317600735 now available. See docs/ECHTSYSTEM_TEST.md and docs/STATUS.md. For developer analysis of a private single-process Studio log, support_report.py includes weighted context-end throughput and fault triage. Exact PathFix/local and numeric Win32 loader markers, heuristic GPU/API/OOM/Windows access violation/nearby Tensile signatures, last observed context and 16 recent faults. No raw log text. Missing signatures not proof of health; no root cause inferred. All 97 client tests passed in 48370019514. Do not ask the operator to install or run the Python tools. Actual GPU timing/parity NOT_RUN.
+
+## Test14 isolated compact MMQ tuning
+
+Use one context per invocation, same model/settings and no drafter. Q8 matrix phases `q8-compact-j16`, j32, j48, j64, j128; dedicated Flash-Next regression phases `flash-compact-j16`, j32, j48, j64, j128. Compare each against existing compact auto width with identical identity, prompt hash, AR mode, batch and sampling. Only actual native dispatch marker for the selected family and width qualifies; reject mixed observed widths. Inherited FORK_* env controls are stripped. These are developer diagnostic phases, not operator commands or changed defaults. Prefer long-prefill comparison, retain decode/vision results as regression controls. Actual hardware throughput NOT_RUN.
+
+Test14 native integer phases: `auto-profile-integer` / `auto-profile-integer-check`, `qsa-dpp-decode` / check, `qsa-pair-dpp` / check, `flash-q8-reuse` / check. Check phases separate from timing. All require actual bounded native markers; Flash reuse only for compatible real Q8_0 unfused shape and short multi-token batch, otherwise fail qualification rather than claim activation.

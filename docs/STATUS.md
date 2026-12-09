@@ -1,3 +1,25 @@
+# Development status — Test14, 2026-12-09
+
+Active branch `test14-integer-reuse`, based on immutable Test13 checkpoint 9f1fe0eb797f6de15e9e78ee09e583ee9e1a8b3c. No operator intermediate test requested. Latest complete portable remains Test13; no real GPU performance claim.
+
+| Gate | State / evidence |
+|---|---|
+| Flash Q8 reuse source | 1980b69a33088b3a43e17fba0c5e2a07a9b8e563; 512 experts, 10 picks, native Q8_0, unfused, exact 2560/640 dimensions and widths 2–8, preserves accumulation and routing; default only for compatible Flash profile. |
+| QSA DPP source | 40864cdff352c15a3df479fbf05ed9bd9d60e668; exact RDNA3.5 DPP reduction, both wave32 variants, independent fallback, parity mode; compatible auto defaults. |
+| Native cumulative build | [48380175313](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48380175313) IN_PROGRESS, exact source replay gates passed; earlier 48379864099 is superseded, never pin for Test14. |
+| Host / portable policy fixtures | [48381165368](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48381165368) PASS Linux and Windows, 32 portable tests/platform; 8,960 Flash partitions, 248,832 admission cases, 100,000 modeled DPP reductions. Device parity NOT_RUN. |
+| Independent INT4 research | [48380543547](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48380543547) PASS host 65,536 signed byte products and 4,096 packed K16 dots; gfx1151 Windows HIP compile PASS. Artifact 16322374292 SHA256 75a436aed95bd43cbf0246ae580dcc281d7fae963cedcf96af3aa3a6de5b914e, synthetic research only. GPU execution NOT_RUN, no inference integration. |
+| Client evidence | [48380898746](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48380898746) PASS 100 tests; exact per-shape native dispatch/reference parity gates. |
+| Tile sweep | 0f019300bea0e5b429f6830c7c6c2f96120f6bac, ten isolated AR phases for Q8 / Flash compact J16/32/48/64/128, observed width required, inherited FORK_* stripped. [48381961025](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48381961025) pending at first check. |
+| Test14 portable | 583638bf92fb6dea03b08eb65ff89323d2272b4a: dedicated workflow and 35 real native synthetic probe cases, exact source/policy/artifact pin pending successful native export; no ZIP. |
+| Real GPU, 200K, long vision, stability | NOT_RUN. |
+
+Next: verify latest native export success, exact artifact ID/digest, source lock and policy at native commit vs current, write immutable Test14 pin only then, run dedicated portable gate and verify archive. Do not select earlier Flash-only build. Preserve Test13/Test12 complete candidates and operator-proven fallback. See [hardware research](HARDWARE_RESEARCH_2026-12-09.md).
+
+---
+
+## Historical Test13 snapshot
+
 # Development status — 2026-12-09
 
 ## Current snapshot — authoritative over historical snapshots

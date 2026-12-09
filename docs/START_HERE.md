@@ -1,3 +1,9 @@
+# Current handover — Test14
+
+Active development: `test14-integer-reuse`. Read [STATUS](STATUS.md) first, then [hardware research](HARDWARE_RESEARCH_2026-12-09.md). Test14 cumulative native 48380175313 must pass and be pinned before independent portable packaging. No new operator delivery yet; Test13 complete ZIP and Test12 fallback remain unchanged. No requantization, no operator installation/scripts, no intermediate test request.
+
+---
+
 # START HERE — current handover, 2026-12-09
 
 **Active branch: test13-qsa-pair-decode. Test13 complete portable candidate PASS.** Read [STATUS.md](STATUS.md) current snapshot first. [Real-system test guide](ECHTSYSTEM_TEST.md). Preserve original main source baseline and older independent branch pins. No stable release.

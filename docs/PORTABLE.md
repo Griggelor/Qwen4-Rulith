@@ -1,3 +1,9 @@
+# Test14 portable checkpoint
+
+Independent windows-test14-portable workflow prepared; 35 actual native probes including exact new default/override checks. Host policy 48381165368 PASS (32 fixtures/platform). Full cumulative native export 48380175313 pending; pin exact successful artifact ID/digest with matching reviewed source lock and policy before packaging. No Test14 ZIP yet. Test13 remains latest complete delivery below. Research executable never belongs in the user ZIP.
+
+---
+
 # Current portable checkpoint — Test13, 2026-12-09
 
 **Test13 complete portable candidate [download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735)**, native [48359672488](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48359672488) and portable [48369541306](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306) PASS. 31 actual native synthetic header/CLI/profile probes (including positive MTP/DFlash), exact PathFix, runtime, PE, hostile-path startup, ZIP inventory, CRC and each manifested file hash verified. Test12 complete independent [fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973), native 48356615465 and portable 48369503962 PASS incl. 28 native probes. Exact inner/outer checksums, sizes, expiry and audit links in [STATUS](STATUS.md). No independent binary download this continuation; actual CI checks and API metadata inspected. GPU/Unsloth hardware test NOT_RUN. Test10/11 failed native MTP header probe and must not be used. Unpack both layers, keep sibling .kpack, select hip, no installer or scripts. See [ECHTSYSTEM_TEST](ECHTSYSTEM_TEST.md).
