@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-09):** [Test16 experimental Top-K tie scan and W4A4 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties); Test15/16 native compile pending, Test16 host and benchmark gates PASS. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
+> **Current development (2026-12-09):** [Test16 experimental Top-K tie scan and selective W4A4 / dynamic activation pack research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties); Test15 native/portable CI PASS, Test16 native compile pending. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
-**Latest complete portable diagnostic:** [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553) (native/portable CI PASS, expires 2026-12-16 20:24:05 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test13 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735).
+**Latest complete portable diagnostic:** [Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470) (native/portable CI PASS, expires 2026-12-16 21:14:42 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test14 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553).
 
 Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
 
