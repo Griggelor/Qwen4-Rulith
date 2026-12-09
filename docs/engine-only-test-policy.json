@@ -129,6 +129,18 @@
     "moe-default-profile-patch.json": {
       "after_sha256": "fc2482ac1bda2b03006307ee3b65d4dcab87085ffb9868609cec35b243d01264",
       "spec_sha256": "4028dd7766590c9d4d71b01b510c55818e2bc3191dc879a023d0d41972d449d5"
+    },
+    "decode-observability-patch.json": {
+      "after_sha256": "e2e0b36ce0fe35ec2eea213a66912869c927e31fefb9027152d5ee8190a9d9fc",
+      "spec_sha256": "6c398ccddef6d6df2a49337e68a7bd136c853b4743da8c37638ebb2802a20936"
+    },
+    "moe-tail-init-patch.json": {
+      "after_sha256": "79163dd1c96ed366fa47227ea63c816d60e86a6ed49bc0b6bacc16332dda142f",
+      "spec_sha256": "6325963a71af01350f7016cfc37d8029018cdc9039529e75f3761a4049c13541"
+    },
+    "runtime-default-profile-patch.json": {
+      "after_sha256": "10156f0c96ee01abe196f3d4ed39aadba3915c89d658e9d28a656b48fd46dec8",
+      "spec_sha256": "ab0ce0b2cf089dbe89abf34c2b3149e6c6c852398c79c7a7156e4a06ae6ccec7"
     }
   },
   "reference_notices": {

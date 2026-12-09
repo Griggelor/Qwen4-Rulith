@@ -114,6 +114,12 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/flash_moe_compact.json --report work/trace-audit/flash-moe-compact-patch.json
       - name: Apply exact automatic MoE default profile extension
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/moe_default_profile.json --report work/trace-audit/moe-default-profile-patch.json
+      - name: Apply exact conditional sampler clone and bounded runtime diagnostics
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/decode_observability.json --report work/trace-audit/decode-observability-patch.json
+      - name: Apply exact large-prefill descriptor tail initialization
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/moe_tail_init.json --report work/trace-audit/moe-tail-init-patch.json
+      - name: Apply exact Test12 runtime defaults
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/runtime_default_profile.json --report work/trace-audit/runtime-default-profile-patch.json
       - name: Verify all reviewed patched source hashes before compilation
         run: python instrumentation/check_patch_evidence.py --policy docs/engine-only-test-policy.json --spec-dir instrumentation --reports work/trace-audit
       - name: Attempt pinned SDK installation and build

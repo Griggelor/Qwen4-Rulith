@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "source": "tools/server/server-context.cpp",
+  "baseline_sha256": "34748de2e04b458c62c9ab7a536961db04881e0b12525e861b3d02b575e36877",
+  "edits": [
+    {
+      "before": "    static bool enabled() { static const bool e = getenv(\"STRIX_SPEC_TIMING\") && atoi(getenv(\"STRIX_SPEC_TIMING\")); return e; }",
+      "after": "    static bool verbose() { static const bool e = getenv(\"STRIX_SPEC_TIMING\") && atoi(getenv(\"STRIX_SPEC_TIMING\")); return e; }\n    static bool runtime_log() {\n        static const bool e = [] { const char * v = getenv(\"Q4R_RUNTIME_LOG\"); return !v || strcmp(v,\"1\")==0; }();\n        return e;\n    }\n    static bool enabled() { return verbose() || runtime_log(); }\n    // CPU wall-clock observations, not GPU kernel timings. Keep raw verbose ST\n    // opt-in and aggregate normal logging without synchronizing any GPU stream.\n    uint64_t q4r_passes=0, q4r_rows=0;\n    int64_t q4r_wall=0, q4r_draft=0, q4r_decode=0, q4r_process=0, q4r_sample=0, q4r_gap=0;\n    void q4r_record(int64_t pass) {\n        if (!runtime_log() || pass<=0) return;\n        ++q4r_passes;\n        q4r_rows+=(uint64_t) std::max(0,n_batch_tokens);\n        q4r_wall+=pass; q4r_draft+=draft; q4r_decode+=decode;\n        q4r_process+=process; q4r_sample+=sample; q4r_gap+=gap;\n        if (q4r_passes>=64 || q4r_wall>=3000000) {\n            fprintf(stderr,\"Q4R_SERVER_WINDOW schema=1 passes=%llu rows=%llu wall_us=%lld draft_us=%lld decode_us=%lld catchup_us=%lld sample_us=%lld gap_us=%lld\\n\",\n                    (unsigned long long)q4r_passes,(unsigned long long)q4r_rows,(long long)q4r_wall,\n                    (long long)q4r_draft,(long long)q4r_decode,(long long)q4r_process,(long long)q4r_sample,(long long)q4r_gap);\n            q4r_passes=q4r_rows=0;\n            q4r_wall=q4r_draft=q4r_decode=q4r_process=q4r_sample=q4r_gap=0;\n        }\n    }"
+    },
+    {
+      "before": "            fprintf(stderr, \"ST pass=%.1fms",
+      "after": "            q4r_record(pass);\n            if (verbose()) fprintf(stderr, \"ST pass=%.1fms"
+    },
+    {
+      "before": "static strixllama_spec_timing g_spec_timing;",
+      "after": "static strixllama_spec_timing g_spec_timing;\n\n// Maximum rollback is n_draft because every valid verifier returns at least\n// one token. Only PART and bounded RS can prove a restore is impossible.\n// Unknown/NO/FULL and replay retain the original clone.\nstatic bool q4r_need_sampler_clone(bool enabled, bool replay, common_context_seq_rm_type type, size_t n_draft, size_t n_rs) {\n    return !enabled || replay || !(type==COMMON_CONTEXT_SEQ_RM_TYPE_PART ||\n            (type==COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_draft<=n_rs));\n}"
+    },
+    {
+      "before": "    int32_t n_gen_last = 0;\n\n    void reset() {",
+      "after": "    int32_t n_gen_last = 0;\n    uint64_t q4r_clone_kept=0, q4r_clone_skipped=0, q4r_restore_count=0;\n\n    void reset() {"
+    },
+    {
+      "before": "        stats = {};\n        n_accepted_per_pos.clear();",
+      "after": "        stats = {};\n        q4r_clone_kept=q4r_clone_skipped=q4r_restore_count=0;\n        n_accepted_per_pos.clear();"
+    },
+    {
+      "before": "        t_print_last = t_now;\n        n_gen_last = stats.n_gen;\n\n        SLT_INF(*this, \"n_gen =",
+      "after": "        if (strixllama_spec_timing::runtime_log()) {\n            SLT_INF(*this,\"Q4R_DECODE_PROGRESS schema=1 ctx=%d cached=%llu pp=%llu gen=%llu drafted=%llu accepted=%llu verifies=%llu window_tokens=%lld window_us=%lld clone_skipped=%llu restores=%llu\\n\",\n                    prompt.n_tokens(),(unsigned long long)stats.n_prompt_cached,(unsigned long long)stats.n_prompt_processed,\n                    (unsigned long long)stats.n_gen,(unsigned long long)stats.n_draft_tokens,(unsigned long long)stats.n_draft_accepted,\n                    (unsigned long long)stats.n_draft_verif_steps,(long long)stats.n_gen-(long long)n_gen_last,\n                    (long long)(t_now-t_print_last),(unsigned long long)q4r_clone_skipped,(unsigned long long)q4r_restore_count);\n        }\n        t_print_last = t_now;\n        n_gen_last = stats.n_gen;\n\n        SLT_INF(*this, \"n_gen ="
+    },
+    {
+      "before": "        common_speculative_print_stats(spec);\n    }",
+      "after": "        if (strixllama_spec_timing::runtime_log()) {\n            SLT_INF(*this,\"Q4R_REQUEST schema=1 ctx=%d cached=%llu pp=%llu gen=%llu drafted=%llu accepted=%llu verifies=%llu pp_ms=%.3f gen_ms=%.3f clone_kept=%llu clone_skipped=%llu restores=%llu\\n\",\n                    prompt.n_tokens(),(unsigned long long)stats.n_prompt_cached,(unsigned long long)stats.n_prompt_processed,\n                    (unsigned long long)stats.n_gen,(unsigned long long)stats.n_draft_tokens,(unsigned long long)stats.n_draft_accepted,\n                    (unsigned long long)stats.n_draft_verif_steps,t_prompt_total,t_gen_total,\n                    (unsigned long long)q4r_clone_kept,(unsigned long long)q4r_clone_skipped,(unsigned long long)q4r_restore_count);\n        }\n        common_speculative_print_stats(spec);\n    }"
+    },
+    {
+      "before": "                common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));",
+      "after": "                static const bool q4r_skip_clone=[] { const char * e=getenv(\"Q4R_SKIP_SAMPLER_CLONE\"); return e && strcmp(e,\"1\")==0; }();\n                const bool need_clone=q4r_need_sampler_clone(q4r_skip_clone,slot.spec_is_replay,ctx_tgt_seq_rm_type,n_draft,\n                        ctx_tgt_seq_rm_type==COMMON_CONTEXT_SEQ_RM_TYPE_RS ? llama_n_rs_seq(ctx_tgt) : 0);\n                common_sampler_ptr smpl_save(need_clone ? common_sampler_clone(slot.smpl.get()) : nullptr);\n                if (need_clone) ++slot.q4r_clone_kept;\n                else ++slot.q4r_clone_skipped;"
+    },
+    {
+      "before": "                        common_sampler_copy(smpl_save.get(), slot.smpl.get());",
+      "after": "                        GGML_ASSERT(smpl_save);\n                        ++slot.q4r_restore_count;\n                        common_sampler_copy(smpl_save.get(), slot.smpl.get());"
+    }
+  ]
+}

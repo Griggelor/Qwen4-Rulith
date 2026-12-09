@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "ggml/src/ggml-cuda/mmq.cuh",
+  "baseline_sha256": "a02270431d7f247dbd76a9ac6440c104a34e498cbc1d868dfd057148f30c5f01",
+  "edits": [
+    {
+      "before": "template <int J, bool grouped=false>\nstatic __global__ void build_mmq_routed_descriptors(",
+      "after": "template <int J, bool grouped=false, bool tail_only=false>\nstatic __global__ void build_mmq_routed_descriptors("
+    },
+    {
+      "before": "    for (int i = expert; i < max_descriptors; i += blockDim.x) {\n        descriptors[i] = UINT32_MAX;\n    }\n\n    if (expert < n_experts) {",
+      "after": "    static_assert(!tail_only || grouped,\"tail initialization requires grouped scan\");\n    if constexpr (!tail_only) {\n        for (int i = expert; i < max_descriptors; i += blockDim.x) {\n            descriptors[i] = UINT32_MAX;\n        }\n    }\n\n    if (expert < n_experts) {"
+    },
+    {
+      "before": "        __syncthreads();\n    }\n    if (expert < n_experts) {\n        int descriptor = 0;",
+      "after": "        __syncthreads();\n        if constexpr (tail_only) {\n            // Exact total from the same integer tile counts. Valid descriptors\n            // are written once by their owning experts; only the unused tail\n            // needs sentinel initialization. Ranges are disjoint, no extra barrier.\n            int valid=0;\n            for (int g=0;g<n_experts/32;++g) valid+=group_totals[g];\n            for (int i=valid+expert;i<max_descriptors;i+=blockDim.x) descriptors[i]=UINT32_MAX;\n        }\n    }\n    if (expert < n_experts) {\n        int descriptor = 0;"
+    },
+    {
+      "before": "        if (grouped) {\n            build_mmq_routed_descriptors<J,true><<<1, (unsigned)args.nchannels_y, 0, stream>>>\n                (args.expert_bounds, descriptors.get(), args.nchannels_y, max_descriptors);",
+      "after": "        if (grouped) {\n            static const bool tail_requested=[] { const char * e=getenv(\"Q4R_MOE_TAIL_INIT\"); return e && e[0]=='1' && e[1]=='\\0'; }();\n            // Large prefill only: avoid extra integer scan overhead on tiny grids.\n            const bool tail=tail_requested && args.ncols_max>=8192 && args.ncols_max<=32768;\n            if (tail) {\n                build_mmq_routed_descriptors<J,true,true><<<1, (unsigned)args.nchannels_y, 0, stream>>>\n                    (args.expert_bounds, descriptors.get(), args.nchannels_y, max_descriptors);\n            } else {\n                build_mmq_routed_descriptors<J,true><<<1, (unsigned)args.nchannels_y, 0, stream>>>\n                    (args.expert_bounds, descriptors.get(), args.nchannels_y, max_descriptors);\n            }"
+    },
+    {
+      "before": "            if (!seen[shape]) {\n                seen[shape]=true;\n                fprintf(stderr,\"Q4R_MOE_DESCRIPTOR_SCAN active=1 experts=%lld J=%d slots=%d\\n\",\n                        (long long)args.nchannels_y,J,max_descriptors);\n            }",
+      "after": "            if (!seen[shape]) {\n                seen[shape]=true;\n                fprintf(stderr,\"Q4R_MOE_DESCRIPTOR_SCAN active=1 experts=%lld J=%d slots=%d\\n\",\n                        (long long)args.nchannels_y,J,max_descriptors);\n            }\n            static bool tail_seen[2]={},tail_checked[2]={};\n            if (tail && !tail_seen[shape]) {\n                tail_seen[shape]=true;\n                fprintf(stderr,\"Q4R_MOE_TAIL_INIT active=1 experts=%lld J=%d tokens=%lld slots=%d\\n\",\n                        (long long)args.nchannels_y,J,(long long)args.ncols_max,max_descriptors);\n            }\n            if (tail && check && !tail_checked[shape]) {\n                tail_checked[shape]=true;\n                fprintf(stderr,\"Q4R_MOE_TAIL_INIT_CHECK pass=1 experts=%lld J=%d\\n\",(long long)args.nchannels_y,J);\n            }"
+    }
+  ]
+}

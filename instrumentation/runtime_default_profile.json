@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "tools/server/server.cpp",
+  "baseline_sha256": "fc2482ac1bda2b03006307ee3b65d4dcab87085ffb9868609cec35b243d01264",
+  "edits": [
+    {
+      "before": "    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO",
+      "after": "    if (!set_default(\"Q4R_SKIP_SAMPLER_CLONE\",mask!=0) ||\n            !set_default(\"Q4R_MOE_TAIL_INIT\",mask!=0)) {\n        SRV_ERR(\"%s\",\"Q4R_RUNTIME_DEFAULTS environment update failed\\n\");\n        return false;\n    }\n    const char * runtime_log=std::getenv(\"Q4R_RUNTIME_LOG\");\n    SRV_INF(\"Q4R_RUNTIME_DEFAULTS schema=1 family=%d skip_clone=%d tail_init=%d log=%d\\n\",int(family),\n            q4r_perf_env_state(std::getenv(\"Q4R_SKIP_SAMPLER_CLONE\"))==1,\n            q4r_perf_env_state(std::getenv(\"Q4R_MOE_TAIL_INIT\"))==1,\n            !runtime_log || q4r_perf_env_state(runtime_log)==1);\n    // No model path, metadata text, or arbitrary inherited values.\n    SRV_INF(\"Q4R_PERF_AUTO"
+    }
+  ]
+}
