@@ -1,5 +1,7 @@
 # Development status — 2026-12-09
 
+> **Archived delivery checkpoint (2026-12-09):** Test12 corrected native [48356615465](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356615465) and portable [48369503962](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962) PASS, all 28 actual synthetic header/CLI probes, exact PathFix and ZIP closure. [Complete Test12 fallback ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973), outer SHA256 6af30a1773cc1b1ae58b82cc42b8f8d2c9ca0ceb248782ae806afa9b13da2298, 149491517 bytes, expires 2026-12-16 18:07:41 UTC. Inner ZIP SHA256 a613b9ce1f2210bf5bad626e38d81dc8ee51fd88e1bf071c67e9f89f4a743e52. Exact pin 11a0a3b0f246fc1aafa17ef88d084c5e2cfd30c5 unchanged. Test13 is the current preferred cumulative [candidate](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735); see [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/STATUS.md) and [operator test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test13-qsa-pair-decode/docs/ECHTSYSTEM_TEST.md). Actual GPU test NOT_RUN. Historical observations below superseded.
+
 ## Current snapshot — authoritative over all historical entries
 
 Active cumulative branch: `test12-decode-observability`, forked from Test11 exact portable pin 1550de7. Original baseline on main and older candidate branches/pins are independent. Test12 is the next intended operator candidate, **not yet built/exported/packaged**. No intermediate operator test requested.
