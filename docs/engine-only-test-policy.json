@@ -119,8 +119,8 @@
       "spec_sha256": "890e3dbe1d137d29454ce715106b81cd22448535c984950b9bf2baa0751a2408"
     },
     "perf-auto-profile-patch.json": {
-      "after_sha256": "cc0f6b9ff1e3ec2ff15281eefedb86b12b580a6f38ad17f06019c1f0b799f0da",
-      "spec_sha256": "9a8c1049762dc4666e2ebc4550f7bedcd4e085414fd1902413fe125e35832702"
+      "after_sha256": "0f86000075855682d0ed80ac034017fbfcda7361915464963194956c4dc5bd0c",
+      "spec_sha256": "39ebb5717cf56f00e88bd6092b8c5fdad2c3cd7a530408f53a28127923c7f934"
     }
   },
   "reference_notices": {

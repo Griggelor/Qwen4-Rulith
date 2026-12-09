@@ -41,16 +41,16 @@ int main(){
     for(bool mtp:{false,true})for(bool dflash:{false,true}){
         uint32_t mask=q4r_perf_mask(fam,master,mtp,dflash);
         uint32_t want=master==0||master==-2||fam==family::none?0:
-                      fam==family::flash_next?127:2047|(mtp?2048:0)|(dflash?61440:0);
+                      fam==family::flash_next?0xffff007fu:0xffff07ffu|(mtp?2048u:0u)|(dflash?61440u:0u);
         assert(mask==want);
         for(int variant=0;variant<4;++variant){
             std::map<std::string,std::string> env;
             uint32_t initial=0,explicit_mask=0;
-            for(unsigned i=0;i<16;++i){
+            for(unsigned i=0;i<32;++i){
                 const uint32_t bit=1u<<i;
                 if((i+variant)%4==0)env[q4r_perf_flags[i]]="0";
                 if((i+variant)%4==1)env[q4r_perf_flags[i]]="invalid";
-                if((i+variant)%4==2){env[q4r_perf_flags[i]]="1";initial|=bit;}
+                if((i+variant)%4==2){env[q4r_perf_flags[i]]=q4r_perf_value(i);initial|=bit;}
                 if((i+variant)%4!=3)explicit_mask|=bit;
             }
             env["Q4R_DMTP_EXPERIMENT"]="0";
@@ -58,8 +58,8 @@ int main(){
             env["Q4R_Q8_EXPERT_REUSE_CHECK"]="0";
             env["Q4R_DFLASH_RING_PREFILL"]="0";
             const auto prior=env;
-            auto read=[&](const char * name){auto i=env.find(name);return q4r_perf_env_state(i==env.end()?nullptr:i->second.c_str());};
-            auto set=[&](const char * name){assert(!env.count(name));env[name]="1";return true;};
+            auto read=[&](const char * name,const char * value){auto i=env.find(name);return i==env.end()?-1:int(i->second==value);};
+            auto set=[&](const char * name,const char * value){assert(!env.count(name));env[name]=value;return true;};
             q4r_perf_decision d;
             assert(q4r_perf_apply(mask,read,set,d));
             assert(d.requested==mask&&d.explicit_mask==(mask&explicit_mask));
@@ -70,8 +70,8 @@ int main(){
         }
     }
     q4r_perf_decision d;
-    assert(!q4r_perf_apply(127,[](const char*){return -1;},[](const char*){return false;},d));
-    assert(!q4r_perf_apply(127,[](const char*){return -1;},[](const char*){return true;},d));
+    assert(!q4r_perf_apply(127,[](const char*,const char*){return -1;},[](const char*,const char*){return false;},d));
+    assert(!q4r_perf_apply(127,[](const char*,const char*){return -1;},[](const char*,const char*){return true;},d));
     assert(q4r_perf_env_state(nullptr)==-1&&q4r_perf_env_state("")==-2&&q4r_perf_env_state("yes")==-2);
     printf("Auto profile native policy: %d mask/override cases, exact family/quant guards, failure and idempotence PASS\n",cases);
 }

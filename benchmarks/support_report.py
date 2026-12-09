@@ -32,7 +32,7 @@ QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queri
 QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
 QSA_WAVE32 = re.compile(r"Q4R_QSA_WAVE32_DECODE active=1 blocks=(\d{1,5}) queries=([1-8]) waves_per_block=8$")
 QSA_WAVE32_CHECK = re.compile(r"Q4R_QSA_WAVE32_DECODE_CHECK pass=1$")
-PERF_AUTO = re.compile(r"Q4R_PERF_AUTO schema=1 family=([0-2]) master=(-2|-1|0|1) requested=([0-9]{1,5}) added=([0-9]{1,5}) effective=([0-9]{1,5}) explicit=([0-9]{1,5}) mtp=([01]) dflash=([01])$")
+PERF_AUTO = re.compile(r"Q4R_PERF_AUTO schema=1 family=([0-2]) master=(-2|-1|0|1) requested=([0-9]{1,10}) added=([0-9]{1,10}) effective=([0-9]{1,10}) explicit=([0-9]{1,10}) mtp=([01]) dflash=([01])$")
 PLE_SMALL = re.compile(r"Q4R_PLE_SMALL active=1 kind=(scratch|direct) rows=([1-9][0-9]?) row_bytes=([1-9][0-9]{0,3})$")
 PLE_IO = re.compile(r"Q4R_PLE_IO_POOL active=1 reused=1 slots=([1-9][0-9]?) rows=([1-9][0-9]?)$")
 PLE_TAIL = re.compile(r"Q4R_PLE_TAIL reused=1 rows=([1-9][0-9]{0,8}) row_bytes=([1-9][0-9]{0,5})$")
@@ -139,7 +139,7 @@ def summarize(lines):
         if m:
             family,master,requested,added,effective,explicit,mtp,dflash=map(int,m.groups())
             wanted=(0 if family==0 or master not in (-1,1) else
-                    127 if family==2 else 2047|(2048 if mtp else 0)|(61440 if dflash else 0))
+                    0xffff007f if family==2 else 0xffff07ff|(2048 if mtp else 0)|(61440 if dflash else 0))
             if (requested==wanted and not added&explicit and added|explicit==requested
                     and not effective&~requested and added&effective==added
                     and (family==1 or not(mtp or dflash)) and not(mtp and dflash)):
