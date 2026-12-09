@@ -49,6 +49,7 @@ RULITH_QSA_GATES = {
 }
 PHASES = {
     "baseline": {},
+    "auto-profile": {"Q4R_PERF_AUTO":"1"},
     "q8-compact-moe": {"Q4R_Q8_COMPACT_MOE": "1"},
     "q8-expert-reuse": {"Q4R_Q8_EXPERT_REUSE": "1"},
     "q8-expert-fused": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1"},
@@ -112,7 +113,7 @@ KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-di
                  "q8-expert-narrow", "q8-expert-narrow-fused") + KERNEL_CHECK_PHASES
 PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
               "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all")
-NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES
+NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES + ("auto-profile",)
 GENERAL_PHASES = NATIVE_EVIDENCE_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
 DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined", "dflash-feature-batch")
@@ -179,7 +180,7 @@ def child_env(parent, phase, mode, profile=False):
     controls = dict(RULITH_HIP_GATES, **RULITH_QSA_GATES)
     controls.update(LLAMA_QSA_QUERY_STRIP="512", LLAMA_TRUNK_DECODE_Q6K="0",
                     LLAMA_MTP_QSA_MIN_T="128", STRIX_SPEC_ADAPT="0",
-                    Q4R_SINGLE_ADAPT="0", Q4R_MTP_NO_HISTORY_COPY="0")
+                    Q4R_SINGLE_ADAPT="0", Q4R_MTP_NO_HISTORY_COPY="0", Q4R_PERF_AUTO="0")
     controls.update(PHASES[phase])
     if phase == "mtp-scoped-profile":
         # Test model-scope resolution rather than forcing the equivalent gates.
@@ -206,6 +207,13 @@ def child_env(parent, phase, mode, profile=False):
         controls["STRIX_SPEC_DRAFT_CAP"] = cap
         controls["STRIX_SPEC_DRAFT_BY_SLOTS"] = cap
         controls["STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"] = cap
+    if phase == "auto-profile":
+        # Native model detection supplies these defaults; fixed-width and
+        # sampled/adaptive policy remains explicitly controlled by mode.
+        controls.pop("Q4R_MTP_NO_HISTORY_COPY",None)
+        if mode not in DFLASH_MODES and mode not in ("off",DUAL_MODE):
+            controls.pop("LLAMA_MTP_QSA",None)
+            controls.pop("LLAMA_MTP_INDEX_SHARE",None)
     if profile:
         controls.update(STRIX_GPU_TIMELINE="16", STRIX_GPU_TIMELINE_PRINT="8",
                         STRIX_GPU_TIMELINE_ROWS="64", STRIX_GPU_TIMELINE_CHAINS="1",

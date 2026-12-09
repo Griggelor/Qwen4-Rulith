@@ -211,6 +211,25 @@ class SupportReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_feature_evidence(summarize([marker,"Q4R_QSA_DIRECT_PREFILL active=1 blocks=6250 queries=512 avoided_f32_gather_bytes=3200000"]),"fixed4","qsa-wave32-decode")
 
+    def test_auto_profile_actual_defaults_and_execution(self):
+        q8="Q4R_PERF_AUTO schema=1 family=1 master=1 requested=2047 added=2047 effective=2047 explicit=0 mtp=0 dflash=0"
+        flash="Q4R_PERF_AUTO schema=1 family=2 master=-1 requested=127 added=127 effective=127 explicit=0 mtp=0 dflash=0"
+        ple="Q4R_PLE_SMALL active=1 kind=direct rows=16 row_bytes=90"
+        narrow="Q4R_Q8_REUSE_NARROW active=1 tokens=2 capacity=2 fused=0 shared=0"
+        for marker in (q8,flash):
+            require_feature_evidence(summarize([marker,ple]),"off","auto-profile")
+        require_feature_evidence(summarize([q8,narrow,ple]),"fixed4","auto-profile")
+        for lines,mode,phase in (([q8],"off","auto-profile"),([ple],"off","auto-profile"),
+            ([q8,q8,ple],"off","auto-profile"),([flash,ple],"fixed4","auto-profile"),
+            ([flash.replace("effective=127","effective=126"),ple],"off","auto-profile"),
+            ([flash.replace("requested=127","requested=2047"),ple],"off","auto-profile"),
+            ([q8,ple],"off","ple-small-direct"),
+            ([q8,ple,"Q4R_QSA_WAVE32_DECODE_CHECK pass=1"],"off","auto-profile")):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize(lines),mode,phase)
+        off="Q4R_PERF_AUTO schema=1 family=0 master=0 requested=0 added=0 effective=0 explicit=0 mtp=0 dflash=0"
+        require_feature_evidence(summarize([off]),"off","baseline")
+
     def test_ple_small_actual_activation(self):
         direct="Q4R_PLE_SMALL active=1 kind=direct rows=16 row_bytes=90"
         scratch="Q4R_PLE_SMALL active=1 kind=scratch rows=32 row_bytes=96"

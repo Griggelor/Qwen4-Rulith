@@ -6,6 +6,22 @@ from run_matrix import child_env, command, gguf_shards, identity, RULITH_HIP_GAT
 
 
 class MatrixTests(unittest.TestCase):
+    def test_automatic_profile_controls_and_ablation(self):
+        for mode in ("off","fixed4","adaptive","dflashadaptive","dualadaptive"):
+            env,controls=child_env({"q4r_perf_auto":"1","Q4R_Q8_REUSE_NARROW":"1"},"baseline",mode)
+            self.assertEqual(controls["Q4R_PERF_AUTO"],"0")
+            self.assertNotIn("q4r_perf_auto",env)
+            self.assertNotIn("Q4R_Q8_REUSE_NARROW",env)
+            env,auto=child_env({},"auto-profile",mode)
+            self.assertEqual(auto["Q4R_PERF_AUTO"],"1")
+            self.assertNotIn("Q4R_MTP_NO_HISTORY_COPY",auto)
+            self.assertEqual(auto["STRIX_SPEC_ADAPT"],controls["STRIX_SPEC_ADAPT"])
+            validate_cell("auto-profile",mode,"greedy")
+            if mode=="fixed4":
+                self.assertNotIn("LLAMA_MTP_QSA",auto)
+                self.assertNotIn("LLAMA_MTP_INDEX_SHARE",auto)
+                self.assertEqual(auto["STRIX_SPEC_DRAFT_CAP"],"4")
+
     def test_isolated_controls(self):
         env, c = child_env({"Path": "keep", "STRIX_SKIP_OPS": "MUL", "llama_arg_model": "bad",
                             "LLAMA_MTP_INDEX_SHARE": "1", "GGML_CUDA_DISABLE_GRAPHS": "1"},

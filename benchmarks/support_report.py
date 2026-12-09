@@ -32,6 +32,7 @@ QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queri
 QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
 QSA_WAVE32 = re.compile(r"Q4R_QSA_WAVE32_DECODE active=1 blocks=(\d{1,5}) queries=([1-8]) waves_per_block=8$")
 QSA_WAVE32_CHECK = re.compile(r"Q4R_QSA_WAVE32_DECODE_CHECK pass=1$")
+PERF_AUTO = re.compile(r"Q4R_PERF_AUTO schema=1 family=([0-2]) master=(-2|-1|0|1) requested=([0-9]{1,5}) added=([0-9]{1,5}) effective=([0-9]{1,5}) explicit=([0-9]{1,5}) mtp=([01]) dflash=([01])$")
 PLE_SMALL = re.compile(r"Q4R_PLE_SMALL active=1 kind=(scratch|direct) rows=([1-9][0-9]?) row_bytes=([1-9][0-9]{0,3})$")
 PLE_IO = re.compile(r"Q4R_PLE_IO_POOL active=1 reused=1 slots=([1-9][0-9]?) rows=([1-9][0-9]?)$")
 PLE_TAIL = re.compile(r"Q4R_PLE_TAIL reused=1 rows=([1-9][0-9]{0,8}) row_bytes=([1-9][0-9]{0,5})$")
@@ -134,6 +135,18 @@ def summarize(lines):
         if QSA_WAVE32_CHECK.fullmatch(s):
             counts["qsa.wave32_check"] += 1
             continue
+        m = PERF_AUTO.fullmatch(s)
+        if m:
+            family,master,requested,added,effective,explicit,mtp,dflash=map(int,m.groups())
+            wanted=(0 if family==0 or master not in (-1,1) else
+                    127 if family==2 else 2047|(2048 if mtp else 0)|(61440 if dflash else 0))
+            if (requested==wanted and not added&explicit and added|explicit==requested
+                    and not effective&~requested and added&effective==added
+                    and (family==1 or not(mtp or dflash)) and not(mtp and dflash)):
+                counts["perf.auto"]+=1
+                last_shapes["perf.auto"]=dict(family=family,master=master,requested=requested,
+                                             added=added,effective=effective,explicit=explicit,mtp=mtp,dflash=dflash)
+                continue
         m = PLE_SMALL.fullmatch(s)
         if m:
             kind,rows,rb=m[1],int(m[2]),int(m[3])
@@ -342,12 +355,31 @@ def require_feature_evidence(support, mode, phase):
         "ple-all": ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
                     "ple.small.direct","ple.small.scratch"),
     }
+    auto = phase=="auto-profile"
+    if auto:
+        marker=support.get("last_shapes",{}).get("perf.auto",{})
+        if counts.get("perf.auto")!=1 or marker.get("family") not in (1,2) or marker.get("master") not in (-1,1):
+            raise ValueError("actual recognized automatic profile not observed")
+        if marker.get("requested")!=marker.get("effective"):
+            raise ValueError("profile defaults not all effective; use isolated phase for overrides")
+        if marker["family"]==2 and mode!="off":
+            raise ValueError("Flash-Next automatic profile only qualifies AR in this client")
+        if any(counts.get(k) for k in ("q8.check.fused","q8.check.unfused","q8.check.shared",
+                                       "qsa.direct_check","qsa.wave32_check")) or any(
+                k.startswith("q8.narrow_check.") and v for k,v in counts.items()):
+            raise ValueError("parity instrumentation observed in automatic profile timing")
+        if not any(counts.get(k) for k in ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
+                                          "ple.small.direct","ple.small.scratch","qsa.direct_prefill",
+                                          "qsa.wave32_decode","q8.compact_moe","q8.reuse.unfused","q8.reuse.fused")):
+            raise ValueError("no actual automatic fast-path execution observed")
+    elif counts.get("perf.auto") and support.get("last_shapes",{}).get("perf.auto",{}).get("requested"):
+        raise ValueError("automatic defaults contaminate isolated phase")
     required_ple=ple_required.get(phase,())
     for key in required_ple:
         if type(counts.get(key)) is not int or counts[key] < 1:
             raise ValueError("required actual PLE evidence not observed: " + key)
     for key in set(ple_required["ple-all"])-set(required_ple):
-        if counts.get(key):
+        if not auto and counts.get(key):
             raise ValueError("unexpected additional PLE path: " + key)
     narrow_phases = ("q8-expert-narrow", "q8-expert-narrow-fused",
                      "q8-expert-narrow-check", "q8-expert-narrow-fused-check")
@@ -367,7 +399,7 @@ def require_feature_evidence(support, mode, phase):
                 raise ValueError("each observed narrow capacity/fusion must have bitwise check evidence")
         elif narrow_checks or any(counts.get(k) for k in ("q8.check.fused","q8.check.unfused","q8.check.shared","qsa.direct_check","qsa.wave32_check")):
             raise ValueError("parity instrumentation observed in throughput experiment")
-    elif narrow or narrow_checks:
+    elif not auto and (narrow or narrow_checks):
         raise ValueError("unexpected narrow Q8 path in isolated experiment")
     if phase in ("q8-expert-reuse", "q8-expert-reuse-check") and counts.get("q8.reuse.fused"):
         raise ValueError("unexpected fused path in unfused experiment")
