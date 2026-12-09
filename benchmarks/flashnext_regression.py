@@ -26,11 +26,11 @@ from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, co
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
 from support_report import summarize, require_feature_evidence
 
-SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
+SHARED_PHASES = ("baseline", "auto-profile", "auto-profile-check", "auto-profile-moe", "auto-profile-moe-check", "auto-profile-runtime", "auto-profile-runtime-check", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
                  "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all",
                  "qsa-direct-prefill", "qsa-direct-prefill-check",
                  "qsa-wave32-decode", "qsa-wave32-decode-check",
-                 "flash-compact-moe","flash-compact-scan","flash-compact-scan-check")
+                 "flash-compact-moe","flash-compact-scan","flash-compact-scan-check","flash-compact-tail","flash-compact-tail-check")
 # Exact enum IDs from the pinned ggml/include/ggml.h; no filename inference.
 EXL3_TYPES = frozenset(range(256,267)) | frozenset(range(272,280)) | frozenset(range(288,296)) | frozenset(range(304,312))
 STANDARD_QUANTS = frozenset((2,3,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,29,34,35,39,40,41,42))

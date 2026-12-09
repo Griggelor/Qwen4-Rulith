@@ -34,6 +34,24 @@ class MatrixTests(unittest.TestCase):
                 self.assertNotIn("LLAMA_MTP_INDEX_SHARE",auto)
                 self.assertEqual(auto["STRIX_SPEC_DRAFT_CAP"],"4")
 
+    def test_test12_controls(self):
+        for phase in ("auto-profile-runtime","auto-profile-runtime-check","sampler-clone-skip","q8-compact-tail","q8-compact-tail-check"):
+            env,controls=child_env({"Q4R_RUNTIME_LOG":"0","Q4R_MOE_TAIL_INIT":"0"},phase,"fixed4")
+            self.assertEqual(env["Q4R_RUNTIME_LOG"],"1")
+            validate_cell(phase,"fixed4","greedy")
+            if phase.startswith("auto-profile-runtime"):
+                self.assertEqual(controls["Q4R_PERF_AUTO"],"1")
+                self.assertNotIn("Q4R_SKIP_SAMPLER_CLONE",controls)
+            else:
+                self.assertEqual(controls["Q4R_PERF_AUTO"],"0")
+        for mode in ("off","dualadaptive"):
+            with self.assertRaises(ValueError):
+                validate_cell("sampler-clone-skip",mode,"greedy")
+        with self.assertRaises(ValueError):
+            validate_cell("auto-profile-runtime","dualadaptive","greedy")
+        with self.assertRaises(ValueError):
+            validate_cell("q8-compact-tail-check","fixed4","sampled")
+
     def test_new_compact_scan_isolation(self):
         for phase in ("q8-compact-scan","q8-compact-scan-check"):
             _,controls=child_env({"Q4R_FLASH_COMPACT_MOE":"1"} ,phase,"off")

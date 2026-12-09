@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, verify_limit
+from runtime_evidence import RuntimeEvidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -48,7 +49,10 @@ GRAPH_FIELDS = ("query", "streams", "kv_cells", "selected", "idx_cells", "width"
 BACKEND_FIELDS = ("q0", "q1", "q2", "q3", "k1", "k2", "k_type", "v_type", "mask", "indices", "gather_rows")
 NUMBER = re.compile(r"\b([a-z_0-9]+)=(-?\d{1,12})(?= |$)")
 MAX_SAMPLES = 128
-AUTO_MOE_PHASES = ("auto-profile-moe", "auto-profile-moe-check")
+AUTO_RUNTIME_PHASES = ("auto-profile-runtime","auto-profile-runtime-check")
+TAIL_PHASES = ("q8-compact-tail","q8-compact-tail-check","flash-compact-tail","flash-compact-tail-check")
+TEST12_PHASES = AUTO_RUNTIME_PHASES + TAIL_PHASES + ("sampler-clone-skip",)
+AUTO_MOE_PHASES = ("auto-profile-moe", "auto-profile-moe-check") + AUTO_RUNTIME_PHASES
 AUTO_PROFILE_PHASES = ("auto-profile", "auto-profile-check") + AUTO_MOE_PHASES
 
 
@@ -59,6 +63,7 @@ def q8_geometry(k, m, alignment):
 
 def summarize(lines):
     counts = collections.Counter()
+    runtime=RuntimeEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -76,6 +81,13 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        event=runtime.consume(s)
+        if event is not None:
+            key,row=event
+            counts[key]+=1
+            if row:
+                last_shapes[key]=row
+            continue
         if s.startswith(("Q4R_Q8_EXPERT_REUSE_CHECK mismatch ", "Q4R_QSA_DIRECT_PREFILL_CHECK mismatch ",
                          "Q4R_QSA_WAVE32_DECODE_CHECK mismatch ", "Q4R_MOE_DESCRIPTOR_SCAN_CHECK mismatch ")):
             counts["kernel.parity_failure"] += 1
@@ -353,7 +365,7 @@ def summarize(lines):
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "runtime":runtime.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
@@ -394,11 +406,13 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     }
     auto = phase in AUTO_PROFILE_PHASES
     auto_moe = phase in AUTO_MOE_PHASES
-    auto_check = phase in ("auto-profile-check","auto-profile-moe-check")
+    auto_runtime=phase in AUTO_RUNTIME_PHASES
+    auto_check = phase in ("auto-profile-check","auto-profile-moe-check","auto-profile-runtime-check")
+    tail_phase=phase in TAIL_PHASES
     scan_exec={k.removeprefix("moe.scan.") for k,v in counts.items() if k.startswith("moe.scan.") and v}
     scan_checks={k.removeprefix("moe.scan_check.") for k,v in counts.items() if k.startswith("moe.scan_check.") and v}
     flash_compact=any(k.startswith("flash.compact.") and v for k,v in counts.items())
-    scan_phase=phase in ("q8-compact-scan","q8-compact-scan-check","flash-compact-scan","flash-compact-scan-check")
+    scan_phase=tail_phase or phase in ("q8-compact-scan","q8-compact-scan-check","flash-compact-scan","flash-compact-scan-check")
     flash_phase=phase.startswith("flash-compact-")
     if flash_phase and (expected_family!=2 or mode!="off" or not flash_compact):
         raise ValueError("actual Flash-Next compact GGUF path not observed")
@@ -413,6 +427,41 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         raise ValueError("descriptor check contaminates throughput")
     if (auto_check or (scan_phase and phase.endswith("-check"))) and scan_exec!=scan_checks:
         raise ValueError("descriptor scan/check shape mismatch")
+    tail_exec={k.removeprefix("runtime.tail.") for k,v in counts.items() if k.startswith("runtime.tail.") and v}
+    tail_checks={k.removeprefix("runtime.tail_check.") for k,v in counts.items() if k.startswith("runtime.tail_check.") and v}
+    if (tail_exec or tail_checks) and not (auto_runtime or tail_phase):
+        raise ValueError("unexpected descriptor tail path")
+    if not tail_exec<=scan_exec:
+        raise ValueError("tail path missing matching grouped scan")
+    if tail_phase and not tail_exec:
+        raise ValueError("actual large-prefill tail initialization not observed")
+    if auto_check or (tail_phase and phase.endswith("-check")):
+        if tail_exec!=tail_checks or not tail_checks<=scan_checks:
+            raise ValueError("tail descriptor check evidence differs")
+    elif tail_checks:
+        raise ValueError("tail parity instrumentation contaminates timing")
+    runtime_defaults=support.get("last_shapes",{}).get("runtime.defaults",{})
+    if phase in TEST12_PHASES:
+        if counts.get("runtime.invalid") or counts.get("runtime.defaults")!=1:
+            raise ValueError("exact Test12 runtime defaults evidence required")
+        expected=dict(family=expected_family if auto_runtime else 0,
+                      skip_clone=int(auto_runtime or phase=="sampler-clone-skip"),
+                      tail_init=int(auto_runtime or tail_phase),log=1)
+        if runtime_defaults!=expected or not counts.get("runtime.request"):
+            raise ValueError("runtime defaults or actual final request evidence differs")
+        if auto_runtime or phase=="sampler-clone-skip":
+            if mode==DUAL_MODE:
+                raise ValueError("use isolated dual experiment, not pure profile qualification")
+            kind=0 if mode=="off" else 2 if mode in DFLASH_MODES else 1
+            if (counts.get("runtime.normalized",0)!=int(kind!=0) or
+                    (kind and support.get("last_shapes",{}).get("runtime.normalized")!={"kind":kind})):
+                raise ValueError("actual local speculative CLI normalization not observed")
+        if phase=="sampler-clone-skip" and (mode=="off" or not support.get("runtime",{}).get("final_event_totals",{}).get("clone_skipped")):
+            raise ValueError("actual sampler clone avoidance not observed")
+    elif auto and counts.get("runtime.defaults"):
+        raise ValueError("use auto-profile-runtime for Test12, not an earlier profile phase")
+    elif runtime_defaults and (runtime_defaults.get("skip_clone") or runtime_defaults.get("tail_init")):
+        raise ValueError("unexpected Test12 optimization enabled in isolated phase")
     if counts.get("moe.defaults_invalid"):
         raise ValueError("malformed MoE defaults evidence")
     if auto_moe and counts.get("moe.defaults")!=1:
@@ -432,6 +481,9 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         marker=support.get("last_shapes",{}).get("perf.auto",{})
         if counts.get("perf.auto")!=1 or marker.get("family") != expected_family or marker.get("master") not in (-1,1):
             raise ValueError("actual recognized automatic profile not observed")
+        if auto_runtime and expected_family==1:
+            if marker.get("mtp")!=int(mode!="off" and mode not in DFLASH_MODES) or marker.get("dflash")!=int(mode in DFLASH_MODES):
+                raise ValueError("selected pure drafter profile was not admitted")
         if marker.get("requested")!=marker.get("effective"):
             raise ValueError("profile defaults not all effective; use isolated phase for overrides")
         if expected_family==2 and (mode!="off" or any(k.startswith("q8.") and v for k,v in counts.items())):
