@@ -113,13 +113,13 @@ class CompareTests(unittest.TestCase):
         self.fixture(self.a);self.fixture(self.b)
         a=self.a/"matrix.json";b=self.b/"matrix.json"
         ma=json.loads(a.read_text());mb=json.loads(b.read_text())
-        ma["runtime_identity"]={"runtime_sha256":"a"*64}
+        ma["runtime_identity"]=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",test_id="Test16",files=300,bytes=1000000,manifest_sha256="a"*64,runtime_sha256="a"*64)
         a.write_text(json.dumps(ma))
         with self.assertRaises(ValueError):compare(self.a,self.b,"off","off",True)
-        mb["runtime_identity"]={"runtime_sha256":"b"*64}
+        mb["runtime_identity"]=dict(ma["runtime_identity"],runtime_sha256="b"*64)
         b.write_text(json.dumps(mb))
         with self.assertRaises(ValueError):compare(self.a,self.b,"off","off")
-        self.assertTrue(compare(self.a,self.b,"off","off",True)["runtime_identity_verified_both"])
+        self.assertTrue(compare(self.a,self.b,"off","off",True)["runtime_identity_recorded_both"])
     def test_explicit_engine_change(self):
         self.fixture(self.a)
         self.fixture(self.b, engine="other")

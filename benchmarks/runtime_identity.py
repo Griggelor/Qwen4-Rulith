@@ -18,7 +18,7 @@ def safe_rel(rel):
     if not isinstance(rel,str) or not rel or "\\" in rel or ":" in rel or "\x00" in rel:
         raise ValueError("invalid portable manifest path")
     p=PurePosixPath(rel)
-    if p.is_absolute() or p.as_posix()!=rel or any(x in (".","..") for x in p.parts):
+    if not p.parts or p.is_absolute() or p.as_posix()!=rel or any(x in (".","..") for x in p.parts):
         raise ValueError("invalid portable manifest path")
     return p
 
@@ -77,3 +77,22 @@ def verify_runtime(hip,*,required=False):
                 manifest_sha256=hashlib.sha256(raw).hexdigest(),runtime_sha256=digest,
                 files=len(expected),bytes=sum(e["bytes"] for e in expected.values()),
                 limitation="Local content check only; no authentication of manifest or loaded DLLs, external driver or environment.")
+
+def validate_record(value):
+    """Validate recorded metadata, not the authenticity of a past run."""
+    if value is None:return None
+    if (not isinstance(value,dict) or value.get("schema")!=1 or value.get("state")!="LOCAL_RUNTIME_MATCHES_MANIFEST"
+            or not isinstance(value.get("test_id"),str) or not TEST.fullmatch(value["test_id"])
+            or type(value.get("files")) is not int or not len(REQUIRED)<=value["files"]<=10000
+            or type(value.get("bytes")) is not int or value["bytes"]<=0):
+        raise ValueError("invalid recorded runtime identity")
+    for k in ("manifest_sha256","runtime_sha256"):
+        if not isinstance(value.get(k),str) or not HEX.fullmatch(value[k]):
+            raise ValueError("invalid recorded runtime digest")
+    return value
+
+def compare_records(a,b,allow_engine_change=False):
+    a,b=validate_record(a),validate_record(b)
+    if (a is None)!=(b is None):raise ValueError("cannot mix recorded and unrecorded runtime identities")
+    if not allow_engine_change and a!=b:raise ValueError("runtime changed without explicit permission")
+    return a,b

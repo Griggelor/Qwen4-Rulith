@@ -22,6 +22,7 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, digest, post, sampling_settings, token_ids, validate_response, decode_steps_tps, DECODE_RATE_BASIS
 from model_preflight import metadata
+from runtime_identity import verify_runtime,compare_records
 from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, command,
                         gguf_shards, identity, port_free, sha, stop_child, wait_ready)
 from support_report import summarize, require_feature_evidence, COMPACT_TILE_PHASES
@@ -253,6 +254,7 @@ def run(args):
     # The projector is identified by its actual bytes, not just its name.
     shards=gguf_shards(args.model)
     hdr=header_evidence(shards,args.quantization)
+    runtime=verify_runtime(args.server.parent)
     engine_id,engines=identity([args.server.parent/name for name in ENGINE_FILES])
     model_id,models=identity(shards)
     projector_id,projectors=identity(gguf_shards(args.mmproj))
@@ -266,7 +268,7 @@ def run(args):
     report={"schema":2,"decode_rate_basis":DECODE_RATE_BASIS,"state":"IN_PROGRESS","phase":args.phase,
             "catalog_mode":args.catalog_mode,"kernel_parity_diagnostic":args.phase in KERNEL_CHECK_PHASES,
             "timing_scope":"traced_raw_completion_diagnostic","log_verbosity":4,
-            "model_header":hdr,"engine_id":engine_id,"engine_files":dict(zip(ENGINE_FILES,engines)),
+            "model_header":hdr,"engine_id":engine_id,"engine_files":dict(zip(ENGINE_FILES,engines)),"runtime_identity":runtime,
             "model_id":model_id,"model_shards":models,"projector_id":projector_id,"projector_shards":projectors,
             "corpus_sha256":corpus_hash,"fixture_id":FIXTURE_ID,"image_sha256":hashlib.sha256(image).hexdigest(),
             "suffix_sha256":digest([SUFFIX,VISION_SUFFIX]),"contexts":args.contexts,"batch":args.batch,
@@ -327,6 +329,7 @@ def run(args):
                 raise RuntimeError("child not healthy after regression")
             stop_child(proc)
             proc=None
+        if verify_runtime(args.server.parent)!=runtime:raise ValueError("runtime changed during Flash-Next regression")
         if sha(args.corpus)!=corpus_hash:
             raise RuntimeError("corpus changed during run")
         with private_log.open(encoding="utf-8",errors="replace") as log:
@@ -415,6 +418,7 @@ def compare(a,b,allow_engine_change=False,quantization_comparison=False):
                 raise ValueError("family or tokenizer mismatch")
     elif a.get("model_header")!=b.get("model_header"):
         raise ValueError("model header evidence changed")
+    runtime_a,runtime_b=compare_records(a.get("runtime_identity"),b.get("runtime_identity"),allow_engine_change)
     left,right=comparison_rows(a),comparison_rows(b)
     result=[]
     for c in a["contexts"]:
@@ -441,11 +445,11 @@ def compare(a,b,allow_engine_change=False,quantization_comparison=False):
                 "model_a":a["model_header"],"model_b":b["model_header"],
                 "model_bytes_a":sum(x["bytes"] for x in a["model_shards"]),
                 "model_bytes_b":sum(x["bytes"] for x in b["model_shards"]),
-                "engine_changed":False,"rows":result,
+                "engine_changed":False,"rows":result,"runtime_identity_a":runtime_a,"runtime_identity_b":runtime_b,
                 "quality_gate":"NOT_RUN; distinct quantizations/revisions are not required to generate identical tokens"}
     return {"schema":2,"state":"TRACED_COMPARISON_REVIEW_REQUIRED","decode_rate_basis":DECODE_RATE_BASIS,"timing_scope":"traced_raw_completion_diagnostic",
             "phase_a":a["phase"],"phase_b":b["phase"],
-            "engine_changed":engine_changed,"rows":result,
+            "engine_changed":engine_changed,"rows":result,"runtime_identity_a":runtime_a,"runtime_identity_b":runtime_b,
             "all_greedy_hashes_match":all(x["greedy_token_hashes_match"] for x in result)}
 
 def main():

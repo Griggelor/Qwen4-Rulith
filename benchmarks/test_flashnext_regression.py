@@ -155,6 +155,14 @@ class FlashNextRegressionTests(unittest.TestCase):
                              output_token_hash="d"*64) for k in ("text","vision")]
         return report
 
+    def test_runtime_identity_scope(self):
+        a=self.report();b=copy.deepcopy(a)
+        a["runtime_identity"]=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",test_id="Test16",files=300,bytes=1000000,manifest_sha256="a"*64,runtime_sha256="a"*64)
+        with self.assertRaises(ValueError):f.compare(a,b,allow_engine_change=True)
+        b["runtime_identity"]=dict(a["runtime_identity"],runtime_sha256="b"*64)
+        with self.assertRaises(ValueError):f.compare(a,b)
+        self.assertEqual(f.compare(a,b,allow_engine_change=True)["runtime_identity_a"],a["runtime_identity"])
+
     def test_quantization_tradeoff_separate_from_engine_parity(self):
         a=self.report();b=copy.deepcopy(a)
         b["model_id"]="another quant"

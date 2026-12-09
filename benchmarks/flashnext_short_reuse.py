@@ -16,6 +16,7 @@ from direct_bench import (digest,post,sampling_settings,token_ids,validate_respo
 from flashnext_regression import (header_evidence,catalog_env,get_json,save_report,OUTPUT_FIELDS)
 from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env
 from support_report import summarize,require_feature_evidence
+from runtime_identity import verify_runtime,compare_records
 
 PHASES=("baseline","flash-q8-reuse","flash-q8-reuse-check","flash-lowbit-reuse","flash-lowbit-reuse-check")
 PREFIXES=("flash.q8_reuse.","flash.q8_check.","flash.lowbit_reuse.","flash.lowbit_check.")
@@ -73,12 +74,13 @@ def run(args):
         raise ValueError("explicit local server and bounded public corpus required")
     corpus_hash=sha(args.corpus);corpus=args.corpus.read_text(encoding="utf-8")
     shards=gguf_shards(args.model);hdr=header_evidence(shards,"auto")
+    runtime=verify_runtime(args.server.parent)
     engine_id,engines=identity([args.server.parent/name for name in ENGINE_FILES]);model_id,models=identity(shards)
     env,controls=catalog_env(os.environ,args.phase,args.server.parent,"local")
     port_free(args.port);args.out.mkdir(parents=True,exist_ok=False)
     report_path=args.out/"short-reuse.json";log_path=args.out/"server.private.log"
     report=dict(schema=1,state="IN_PROGRESS",phase=args.phase,model_header=hdr,engine_id=engine_id,
-                engine_files=dict(zip(ENGINE_FILES,engines)),model_id=model_id,model_shards=models,
+                engine_files=dict(zip(ENGINE_FILES,engines)),runtime_identity=runtime,model_id=model_id,model_shards=models,
                 corpus_sha256=corpus_hash,context=args.context,tail=args.tail,output_tokens=args.output_tokens,
                 batch=args.batch,ubatch=args.ubatch,repeats=args.repeats,seed=args.seed,controls=controls,
                 target_kv="q8_0/q8_0",loader="none/on-direct",rows=[],
@@ -116,6 +118,7 @@ def run(args):
             if proc.poll() is not None or get_json(url,"/health",args.timeout).get("status")!="ok":
                 raise RuntimeError("child not healthy")
             stop_child(proc);proc=None
+        if verify_runtime(args.server.parent)!=runtime:raise ValueError("runtime changed during short reuse test")
         if sha(args.corpus)!=corpus_hash:raise ValueError("corpus changed")
         with log_path.open(encoding="utf-8",errors="replace") as log:support=summarize(log)
         require_short_dispatch(support,args.phase,args.tail)
@@ -152,12 +155,14 @@ def validated_rows(report):
 
 def compare(a,b):
     if any(a.get(k)!=b.get(k) for k in KEYS):raise ValueError("incomparable identity or settings")
+    runtime_a,runtime_b=compare_records(a.get("runtime_identity"),b.get("runtime_identity"))
     left,right=validated_rows(a),validated_rows(b)
     if any(x["tail_token_hash"]!=y["tail_token_hash"] for x,y in zip(left,right)):
         raise ValueError("actual suffix differs")
     base=statistics.median(r["prompt_ms"] for r in left);new=statistics.median(r["prompt_ms"] for r in right)
     return dict(schema=1,state="SHORT_SUFFIX_COMPARISON_REVIEW_REQUIRED",
                 phase_a=a["phase"],phase_b=b["phase"],context=a["context"],tail=a["tail"],
+                runtime_identity_a=runtime_a,runtime_identity_b=runtime_b,
                 prefill_ms_median_a=base,prefill_ms_median_b=new,prefill_speedup=base/new,
                 request_median_a=statistics.median(r["request_seconds"] for r in left),
                 request_median_b=statistics.median(r["request_seconds"] for r in right),
