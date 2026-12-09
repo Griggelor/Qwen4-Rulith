@@ -88,12 +88,18 @@ class MatrixTests(unittest.TestCase):
             ("ple-tail", {"Q4R_PLE_KEEP_TAIL":"1"}),
             ("ple-hash-prefix", {"Q4R_PLE_HASH_PREFIX":"1"}),
             ("ple-combined", {"Q4R_PLE_IO_POOL":"1","Q4R_PLE_KEEP_TAIL":"1","Q4R_PLE_HASH_PREFIX":"1"}),
+            ("ple-small-direct",{"Q4R_PLE_DIRECT_SINGLE":"1"}),
+            ("ple-gather-scratch",{"Q4R_PLE_GATHER_SCRATCH":"1"}),
+            ("ple-small-combined",{"Q4R_PLE_DIRECT_SINGLE":"1","Q4R_PLE_GATHER_SCRATCH":"1"}),
+            ("ple-all",{"Q4R_PLE_IO_POOL":"1","Q4R_PLE_KEEP_TAIL":"1","Q4R_PLE_HASH_PREFIX":"1",
+                        "Q4R_PLE_DIRECT_SINGLE":"1","Q4R_PLE_GATHER_SCRATCH":"1"}),
         ):
             for mode in ("off","fixed4","dflash7","dualadaptive"):
                 validate_cell(phase,mode,"greedy")
                 _, baseline=child_env({}, "baseline", mode)
                 _, controls=child_env({"Q4R_PLE_IO_POOL":"bad","Q4R_PLE_HASH_PREFIX":"bad",
-                                      "Q4R_PLE_KEEP_TAIL":"bad"}, phase,mode)
+                                      "Q4R_PLE_KEEP_TAIL":"bad","Q4R_PLE_DIRECT_SINGLE":"bad",
+                                      "Q4R_PLE_GATHER_SCRATCH":"bad"}, phase,mode)
                 self.assertEqual(controls,dict(baseline,**extra))
 
     def test_dedicated_command(self):

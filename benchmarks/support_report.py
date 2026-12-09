@@ -32,6 +32,7 @@ QSA_DIRECT = re.compile(r"Q4R_QSA_DIRECT_PREFILL active=1 blocks=(\d{1,5}) queri
 QSA_CHECK = re.compile(r"Q4R_QSA_DIRECT_PREFILL_CHECK pass=1$")
 QSA_WAVE32 = re.compile(r"Q4R_QSA_WAVE32_DECODE active=1 blocks=(\d{1,5}) queries=([1-8]) waves_per_block=8$")
 QSA_WAVE32_CHECK = re.compile(r"Q4R_QSA_WAVE32_DECODE_CHECK pass=1$")
+PLE_SMALL = re.compile(r"Q4R_PLE_SMALL active=1 kind=(scratch|direct) rows=([1-9][0-9]?) row_bytes=([1-9][0-9]{0,3})$")
 PLE_IO = re.compile(r"Q4R_PLE_IO_POOL active=1 reused=1 slots=([1-9][0-9]?) rows=([1-9][0-9]?)$")
 PLE_TAIL = re.compile(r"Q4R_PLE_TAIL reused=1 rows=([1-9][0-9]{0,8}) row_bytes=([1-9][0-9]{0,5})$")
 PLE_HASH = re.compile(r"Q4R_PLE_HASH_PREFIX active=1 stage=(prefetch|input) tokens=([1-9][0-9]{0,8}) heads=([1-9][0-9]{0,2})$")
@@ -133,6 +134,14 @@ def summarize(lines):
         if QSA_WAVE32_CHECK.fullmatch(s):
             counts["qsa.wave32_check"] += 1
             continue
+        m = PLE_SMALL.fullmatch(s)
+        if m:
+            kind,rows,rb=m[1],int(m[2]),int(m[3])
+            if 1<=rows<=63 and 1<=rb<=4096:
+                key="ple.small."+kind
+                counts[key]+=1
+                last_shapes[key]=dict(rows=rows,row_bytes=rb)
+                continue
         m = PLE_IO.fullmatch(s)
         if m:
             slots, rows = map(int,m.groups())
@@ -327,14 +336,19 @@ def require_feature_evidence(support, mode, phase):
         "ple-tail": ("ple.tail_reuse",),
         "ple-hash-prefix": ("ple.hash.input", "ple.hash.prefetch"),
         "ple-combined": ("ple.io_reuse", "ple.tail_reuse", "ple.hash.input", "ple.hash.prefetch"),
+        "ple-small-direct": ("ple.small.direct",),
+        "ple-gather-scratch": ("ple.small.scratch",),
+        "ple-small-combined": ("ple.small.direct","ple.small.scratch"),
+        "ple-all": ("ple.io_reuse","ple.tail_reuse","ple.hash.input","ple.hash.prefetch",
+                    "ple.small.direct","ple.small.scratch"),
     }
-    if phase in ple_required:
-        for key in ple_required[phase]:
-            if type(counts.get(key)) is not int or counts[key] < 1:
-                raise ValueError("required actual PLE evidence not observed: " + key)
-        for key in set(ple_required["ple-combined"])-set(ple_required[phase]):
-            if counts.get(key):
-                raise ValueError("unexpected additional PLE path: " + key)
+    required_ple=ple_required.get(phase,())
+    for key in required_ple:
+        if type(counts.get(key)) is not int or counts[key] < 1:
+            raise ValueError("required actual PLE evidence not observed: " + key)
+    for key in set(ple_required["ple-all"])-set(required_ple):
+        if counts.get(key):
+            raise ValueError("unexpected additional PLE path: " + key)
     narrow_phases = ("q8-expert-narrow", "q8-expert-narrow-fused",
                      "q8-expert-narrow-check", "q8-expert-narrow-fused-check")
     narrow = {k.removeprefix("q8.narrow.") for k,v in counts.items() if k.startswith("q8.narrow.") and v}

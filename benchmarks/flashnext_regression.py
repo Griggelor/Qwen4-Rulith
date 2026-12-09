@@ -27,6 +27,7 @@ from run_matrix import (ENGINE_FILES, KERNEL_CHECK_PHASES, PHASES, child_env, co
 from support_report import summarize, require_feature_evidence
 
 SHARED_PHASES = ("baseline", "ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
+                 "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all",
                  "qsa-direct-prefill", "qsa-direct-prefill-check",
                  "qsa-wave32-decode", "qsa-wave32-decode-check")
 # Exact enum IDs from the pinned ggml/include/ggml.h; no filename inference.

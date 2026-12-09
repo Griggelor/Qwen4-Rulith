@@ -1,10 +1,11 @@
 name: Test06 exact Windows PLE I/O fixture
 on:
   push:
-    branches: [test06-ple]
+    branches: [test06-ple, test09-ple-direct]
     paths:
       - '.github/workflows/windows-ple-fixture.yml'
       - 'tests/check_ple_io_pool_windows.py'
+      - 'tests/check_ple_small_windows.py'
       - 'instrumentation/ple*.json'
       - 'docs/engine-only-test-policy.json'
   workflow_dispatch:
@@ -34,3 +35,12 @@ jobs:
           $cmd = 'call "' + $vcvars + '" && python tests/check_ple_io_pool_windows.py --source work/llama-lazy-reader.h'
           cmd.exe /d /c $cmd
           if ($LASTEXITCODE -ne 0) { throw 'Exact-source Windows I/O fixture failed' }
+      - name: Test full patched reader, cache and buffered/direct I/O
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'MSVC not found' }
+          $vcvars = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
+          $cmd = 'call "' + $vcvars + '" && python tests/check_ple_small_windows.py --source work/llama-lazy-reader.h'
+          cmd.exe /d /c $cmd
+          if ($LASTEXITCODE -ne 0) { throw 'Full exact-source Windows PLE fixture failed' }

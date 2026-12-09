@@ -67,6 +67,11 @@ PHASES = {
     "ple-tail": {"Q4R_PLE_KEEP_TAIL": "1"},
     "ple-hash-prefix": {"Q4R_PLE_HASH_PREFIX": "1"},
     "ple-combined": {"Q4R_PLE_IO_POOL": "1", "Q4R_PLE_KEEP_TAIL": "1", "Q4R_PLE_HASH_PREFIX": "1"},
+    "ple-small-direct": {"Q4R_PLE_DIRECT_SINGLE":"1"},
+    "ple-gather-scratch": {"Q4R_PLE_GATHER_SCRATCH":"1"},
+    "ple-small-combined": {"Q4R_PLE_DIRECT_SINGLE":"1","Q4R_PLE_GATHER_SCRATCH":"1"},
+    "ple-all": {"Q4R_PLE_IO_POOL":"1","Q4R_PLE_KEEP_TAIL":"1","Q4R_PLE_HASH_PREFIX":"1",
+                "Q4R_PLE_DIRECT_SINGLE":"1","Q4R_PLE_GATHER_SCRATCH":"1"},
     "q8-expert-reuse-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_CHECK": "1",
                               "GGML_CUDA_DISABLE_GRAPHS": "1"},
     "q8-expert-fused-check": {"Q4R_Q8_EXPERT_REUSE": "1", "Q4R_Q8_EXPERT_REUSE_FUSED": "1",
@@ -105,7 +110,8 @@ KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-di
                        "q8-expert-narrow-check", "q8-expert-narrow-fused-check")
 KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-direct-prefill", "qsa-wave32-decode",
                  "q8-expert-narrow", "q8-expert-narrow-fused") + KERNEL_CHECK_PHASES
-PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined")
+PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
+              "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all")
 NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES
 GENERAL_PHASES = NATIVE_EVIDENCE_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
