@@ -10,7 +10,7 @@ Active branch `test14-integer-reuse`, based on immutable Test13 checkpoint 9f1fe
 | Host / portable policy fixtures | [48381165368](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48381165368) PASS Linux and Windows, 32 portable tests/platform; 8,960 Flash partitions, 248,832 admission cases, 100,000 modeled DPP reductions. Device parity NOT_RUN. |
 | Independent INT4 research | [48380543547](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48380543547) PASS host 65,536 signed byte products and 4,096 packed K16 dots; gfx1151 Windows HIP compile PASS. Artifact 16322374292 SHA256 75a436aed95bd43cbf0246ae580dcc281d7fae963cedcf96af3aa3a6de5b914e, synthetic research only. GPU execution NOT_RUN, no inference integration. |
 | Client evidence | [48380898746](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48380898746) PASS 100 tests; exact per-shape native dispatch/reference parity gates. |
-| Tile sweep | 0f019300bea0e5b429f6830c7c6c2f96120f6bac, ten isolated AR phases for Q8 / Flash compact J16/32/48/64/128, observed width required, inherited FORK_* stripped. [48381961025](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48381961025) pending at first check. |
+| Tile sweep | 0f019300bea0e5b429f6830c7c6c2f96120f6bac, ten isolated AR phases for Q8 / Flash compact J16/32/48/64/128, observed width required, inherited FORK_* stripped. [48381961025](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48381961025) PASS 103 client tests (actual CI log verified). |
 | Test14 portable | 583638bf92fb6dea03b08eb65ff89323d2272b4a: dedicated workflow and 35 real native synthetic probe cases, exact source/policy/artifact pin pending successful native export; no ZIP. |
 | Real GPU, 200K, long vision, stability | NOT_RUN. |
 
