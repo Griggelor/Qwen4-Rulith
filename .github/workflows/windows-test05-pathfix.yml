@@ -1,0 +1,54 @@
+name: Test05 PathFix exact portable derivative
+on:
+  push:
+    branches: [test05-qsa-dmtp]
+    paths:
+      - '.github/workflows/windows-test05-pathfix.yml'
+      - 'portable/test05_pathfix.py'
+      - 'portable/test_test05_pathfix.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Portable fixtures
+        run: python -m unittest discover -s portable -p 'test_*.py' -v
+      - name: Download exact immutable Test05 and Test02-PathFix artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path work | Out-Null
+          $headers = @{ Authorization="Bearer $env:GH_TOKEN"; Accept="application/vnd.github+json" }
+          $base = "https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          Invoke-WebRequest -Uri "$base/actions/artifacts/16273532829/zip" -Headers $headers -OutFile work/base.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          Invoke-WebRequest -Uri "$base/actions/artifacts/16293656468/zip" -Headers $headers -OutFile work/launcher.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) { throw 'PE auditor install failed' }
+      - name: Verify parents, replace only launcher, audit and smoke
+        run: python portable/test05_pathfix.py --base work/base.zip --launcher work/launcher.zip --work work/derived --archive work/Qwen4-Rulith_Portable_gfx1151_Test05-PathFix.zip --report work/pathfix-audit.json
+      - name: Upload distinct complete diagnostic package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test05-PathFix
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test05-PathFix.zip
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Upload audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test05-pathfix-audit
+          path: work/pathfix-audit.json
+          if-no-files-found: error
+          retention-days: 7
