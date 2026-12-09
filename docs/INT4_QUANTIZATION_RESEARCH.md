@@ -68,3 +68,8 @@ G32 normal: base 1.749174%, ungated 1.823313%, gated 1.747014%. G32 outlier: bas
 
 
 Dynamic activation CI 48407269085 both jobs PASS: 14 host unit tests, 8 generated synthetic files, native gfx1151 Windows compile. Fixture artifact 16333844443 SHA256 `8abb1af78653cfff709e2fc81aadbbae18931b6a99f9726cafda29919b8398a3`; executable artifact 16336740359 SHA256 `5e7904f4b0c34f06bf250cc0ea62cbe4b77d841666087aec3677342345bf7d26`. Device byte/scale parity and performance NOT_RUN. No actual model or operator delivery.
+
+
+### Multi-domain robustness experiment
+
+New `domain_robust.py` compares same-weight single-outlier-domain calibration with joint normal/outlier-A/outlier-B calibration, using independently generated fit/selection/held-out rows and a fourth unseen activation distribution excluded from decisions, three seeds. More calibration rows for multi-domain, not equal-data efficiency comparison. For each group, nontrivial rescaling requires >5% worst-selection-domain relative loss improvement and no individual selection domain >2% relative regression. Choose INT8 protection order greedily by minimax normalized full-output residual across selection domains. Evaluate the original FP32 K-group order to choose smallest passing budget (0/12.5/25/50/100% protected) against a fixed synthetic illustration limit of 0.1% relative MSE. All8 fallback and explicit failed status if none pass; no model-quality threshold implied. No held-out tuning. [CI 48410382701](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410382701) pending. No real model or native integration.

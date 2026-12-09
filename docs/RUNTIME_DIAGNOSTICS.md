@@ -1,3 +1,9 @@
+# Windows private log ingestion
+
+Developer-only support_report CLI uses log_input.py: detect UTF8 BOM and UTF16 LE/BE BOM, assume UTF8 otherwise, reject UTF32 and binary/BOM-less UTF16 when detected in initial bytes. Drain overlong records (8192-char limit) in bounded chunks; never parse suffix as a new record. Exclude replacement-character/NUL records and count them, flag final unterminated record. Summary includes numeric ingestion metadata, not source path/raw lines. Clean ingestion is not proof of complete or authentic capture or healthy process. Existing native/benchmark logs and no-user-script policy unchanged. One process/model per log.
+
+---
+
 # Test16 GPU timeline and exact Top-K evidence
 
 The existing upstream STRIX_GPU_TIMELINE instrumentation is sampled and synchronizes GPU readback; use only in separate profiling, not production throughput. `benchmarks/gpu_timeline.py` now parses exact pinned GPU_TIMELINE headers/rows, rejects malformed or incomplete windows by rounded count/time reconciliation, preserves negative overhead-corrected intervals, weights means by sampled graph count, and groups by first-node row band and A/B side. Fixed categories (TOP_K, MUL_MAT_ID, MUL_MAT, FLASH_ATTN_EXT, LIGHTNING_INDEXER, QSA_PACK, DSV4_HC_*, etc.); unknown grouped as other. No raw tensor names, paths, prompts, addresses or output are retained. The first op of a fused chain may be MUL_MAT even for an indexer operation; do not infer exact GPU kernel attribution. No graph identity/context mapping, may mix target/draft and prompt graphs, no individual kernel timing or production performance claims. Uninstrumented performance separately measured. No added GPU synchronization by the offline parser.

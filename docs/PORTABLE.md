@@ -1,3 +1,9 @@
+# Test16 qualification checkpoint
+
+Native build PASS, exact immutable pin b396f417bfd34f26996d9944d109a79cdce15d14. [Portable run 48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) pending. Latest complete [Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470). Full provenance, PE, runtime, PathFix, 39 native synthetic header probes and ZIP gates remain mandatory. No native changes after pin. No research files in package. See STATUS.
+
+---
+
 # Test16 packaging checkpoint — Test15 complete
 
 [Latest complete Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470), both native and portable CI PASS; exact digests and audit in [STATUS](STATUS.md) and [Test15 archived checkpoint](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/STATUS.md). [Test14 independent rollback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). Test16 native pending; no raw engine/research delivery. Keep 39 actual native header profile probe cases and exact mandatory PathFix/dependency/PE/ZIP gates. No model requantization, no user script or SDK.

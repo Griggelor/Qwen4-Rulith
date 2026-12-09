@@ -1,3 +1,23 @@
+# Active development — Test16 native PASS, portable qualification, 2026-12-09
+
+Latest complete [Test15 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470), native/portable CI PASS; expiry 2026-12-16 21:14:42 UTC. [Test15 exact provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/STATUS.md). Actual GPU parity, Unsloth stability and >=50 t/s at 200K NOT_RUN.
+
+| Gate | State / evidence |
+|---|---|
+| Test16 native | [48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478) PASS, exact source d221daaaef1b059f027254f03c26a7182f1d3cfb. Engine artifact 16335518310 SHA256 8ec4c4cf0aaa597038b9ea4e5583fa478759f584b941a5b69b3f8ee177f2272e, 41049662 bytes, expires 2026-12-16 21:20:26 UTC. Exact pin b396f417bfd34f26996d9944d109a79cdce15d14. Source-lock and policy byte-equality verified. |
+| Test16 portable | [48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) provenance job PASS; Windows packaging job IN_PROGRESS at last inspection. 39 native synthetic header probes mandatory. No Test16 ZIP yet. |
+| Test16 host | [48410035932](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410035932) PASS 35 portable fixtures/platform at exact pin; earlier top-k admission/ordered fixtures passed. Top-K remains experimental default OFF. |
+| W4A4 domain robustness | 4ad19d04269bb94f3c6a20a4673b748fb3ef1c53, [48410382701](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410382701) pending. Independent same-weight synthetic multi-domain fit/selection/holdout and unseen domain, minimax residual protection and explicit all8 fallback. No real model conversion. |
+| Windows log ingestion | 008963122d4d967cafbb6bb1ca1bd0d3ff4142b2, [48410751603](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410751603) PASS 120 client tests. UTF8/UTF16 BOM, bounded records, explicit dropped/corrupt/truncated counts. Offline only. |
+| Decode metric correction | 5286a403b0d9f15d115a03f842a8d2844451a69e, [48411258482](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48411258482) pending. Pinned upstream server-common.h:491-508 n_gen_steps()=n_gen-1, server-common.cpp:149-151 uses t_gen_ms() and n_gen_tps(). Direct/Flash comparisons recompute correct rate from raw duration; retain output token count, separate end-to-end rate. Old stored rates overcounted first token. No change to native engine. |
+| Dynamic activation research | Prior [48407269085](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48407269085) both jobs PASS (14 tests, eight generated files, native gfx1151 compile); actual device pack/WMMA parity and timing NOT_RUN. |
+
+Next: inspect Test16 portable result, exact package/audit IDs and SHA256; if PASS publish as latest complete diagnostic and retain Test15 fallback. Verify robustness and corrected benchmark CI, repair any actual failures before claiming PASS. No blind native tuning or new real quantization absent hardware evidence. No operator intermediate test requested; consolidate at newest verified complete candidate. No extra user scripts/SDK or raw research executable delivery.
+
+---
+
+Previous entries are historical and superseded where they report pending native builds.
+
 # Active development — Test16 checkpoint, 2026-12-09
 
 **Latest complete portable: [Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470)**, native/portable CI PASS; expiry 2026-12-16 21:14:42 UTC. [Exact Test15 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/STATUS.md); [Test14 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). Actual GPU parity, Unsloth stability and 200K throughput NOT_RUN. No intermediate operator test requested.

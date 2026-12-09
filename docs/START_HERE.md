@@ -1,3 +1,11 @@
+# Active handover — Test16 native PASS
+
+Read [STATUS](STATUS.md). Test16 native 48403709478 PASS, exact pin b396f417bfd34f26996d9944d109a79cdce15d14, portable 48410036181 pending. Latest complete [Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470). Corrected first-token decode rate and new bounded Windows log ingestion; 120 client tests PASS before rate correction, follow-up CI pending. Multi-domain W4A4 synthetic study pending. No new native change after pin, no model conversion, no physical GPU validation. Keep Test15 fallback, no intermediate operator test.
+
+---
+
+Historical handover:
+
 # Active handover — Test16 follow-up
 
 Latest complete [Test15 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470), native and portable CI PASS, expires 2026-12-16 21:14:42 UTC; [Test14 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). Read [STATUS](STATUS.md) first for exact identities and outstanding run IDs. Test16 native compile pending; 116 client tests and host fixtures PASS. Diagonal rescale study PASS (9 tests), helps outlier synthetic but worsens normal synthetic. Selective precision research PASS (13 tests), dynamic pack+WMMA native compile PASS, fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Distribution shift materially worsens W4A4 error; no production adoption. No physical GPU run, no model conversion, no interim operator test, no research payload in portable. Top-K candidate default OFF.
