@@ -2,7 +2,7 @@
 
 ## Current delivery — 2026-12-09
 
-See [STATUS](STATUS.md) for live checkpoint; historical observations below are not current state. Test09 latest complete [artifact 16306304760](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760). Test10/11 native builds pending at last check. Test11 workflow prepared at d196a83, requires exact native export pin, reviewed policy, mandatory exact PathFix and real native header profile probe including Q4R_MOE_DEFAULTS. Test10 probe retains its original contract. No Test11 pin or ZIP until native and host gates PASS. No operator-side installation/scripts. Existing packages remain immutable and rollback-selectable. No GPU qualification claimed.
+See [STATUS](STATUS.md) for live checkpoint; historical observations below are not current state. Test09 latest complete [artifact 16306304760](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760). Test10/11 native builds pending at last check. Test11 workflow prepared at d196a83, requires exact native export pin, reviewed policy, mandatory exact PathFix and real native header profile probe including Q4R_MOE_DEFAULTS. Test10 probe retains its original contract. Linux/Windows policy fixtures [48350580003](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48350580003) PASS (26 each). No Test11 pin or ZIP until native export PASS and exact artifact identity available. No operator-side installation/scripts. Existing packages remain immutable and rollback-selectable. No GPU qualification claimed.
 
 ## Historical packaging record
 

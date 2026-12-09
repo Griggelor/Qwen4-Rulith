@@ -4,7 +4,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo (gfx1151
 
 ## Current development
 
-Active cumulative branch: [test11-moe-compact](https://github.com/Griggelor/Qwen4-Rulith/tree/test11-moe-compact). Read [START_HERE](docs/START_HERE.md) and [STATUS](docs/STATUS.md) first. Test09 is the latest complete CI-verified portable candidate; Test10/11 native builds are in progress at the 2026-12-09 checkpoint. Test11 portable gate and native MoE profile probe are prepared; no new package until exact native export and fixture gates pass. No optimized GPU performance claim.
+Active cumulative branch: [test11-moe-compact](https://github.com/Griggelor/Qwen4-Rulith/tree/test11-moe-compact). Read [START_HERE](docs/START_HERE.md) and [STATUS](docs/STATUS.md) first. Test09 is the latest complete CI-verified portable candidate; Test10/11 native builds are in progress at the 2026-12-09 checkpoint. Test11 portable gate and native MoE profile probe are prepared; Linux/Windows portable fixtures and benchmark client tests PASS. No new package until exact native export and immutable pin. Test11 qualification uses explicit auto-profile-moe and auto-profile-moe-check phases. No optimized GPU performance claim.
 
 ## Scope and targets
 
