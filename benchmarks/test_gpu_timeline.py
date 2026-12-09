@@ -25,3 +25,8 @@ class GpuTimelineTests(unittest.TestCase):
         a=v["groups"]["2:A"]["categories"]
         self.assertEqual(a[-1]["weighted_us_per_graph"],-1)
         self.assertEqual(v["groups"]["2:B"]["graphs"],2)
+
+    def test_exact_pinned_qsa_classes(self):
+        from gpu_timeline import category
+        for key,want in (("LIGHTNING_INDEXER@50000/128","indexer"),("QSA_PACK@2051/512","qsa_pack"),("DSV4_HC_COMB@2048/2048","hyperconnection"),("MUL_MAT_HAD@512/2048","dense_matmul"),("MUL_MAT@50000/128 (fused)","dense_matmul")):
+            self.assertEqual(category(key),want)

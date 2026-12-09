@@ -19,7 +19,8 @@ OP_GROUPS={
     "FLASH_ATTN_EXT":"attention","GET_ROWS":"gather","SET_ROWS":"scatter","CPY":"copy","CONT":"copy",
     "GATED_DELTA_NET":"gdn","SSM_CONV":"ssm","SSM_SCAN":"ssm","ROPE":"rope","RMS_NORM":"norm",
     "NORM":"norm","GROUP_NORM":"norm","SOFT_MAX":"softmax","TOP_K_MASK":"attention_mask",
-    "IDX_RELU_SUM":"indexer","IDX_SCORE":"indexer","IDX_SCORE_DEC":"indexer",
+    "LIGHTNING_INDEXER":"indexer","QSA_PACK":"qsa_pack","MUL_MAT_HAD":"dense_matmul",
+    "DSV4_HC_COMB":"hyperconnection","DSV4_HC_PRE":"hyperconnection","DSV4_HC_POST":"hyperconnection",
 }
 def category(key):
     m=OP.match(key)
