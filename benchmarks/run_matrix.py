@@ -18,7 +18,7 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
-from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES
+from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
 
 ENGINE_FILES = ("llama-server.exe", "llama-server-impl.dll", "llama-common.dll",
@@ -148,7 +148,11 @@ PHASES = {
     "mtp-no-history-copy": {"Q4R_MTP_NO_HISTORY_COPY": "1"},
     "mtp-min1-no-share": {"LLAMA_MTP_INDEX_SHARE": "0", "LLAMA_MTP_QSA_MIN_T": "1"},
 }
-STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_")
+for _phase in COMPACT_TILE_PHASES:
+    _prefix, _, _width = _phase.split("-")
+    PHASES[_phase] = {"Q4R_FLASH_COMPACT_MOE" if _prefix=="flash" else "Q4R_Q8_COMPACT_MOE":"1",
+                      "FORK_COMPACT_J":_width[1:]}
+STRIP_PREFIXES = ("LLAMA_", "GGML_", "STRIX_", "Q4R_", "FORK_")
 KERNEL_CHECK_PHASES = ("q8-expert-reuse-check", "q8-expert-fused-check", "qsa-direct-prefill-check", "qsa-wave32-decode-check",
                        "q8-expert-narrow-check", "q8-expert-narrow-fused-check", "auto-profile-check", "auto-profile-moe-check",
                        "flash-compact-scan-check","q8-compact-scan-check","auto-profile-runtime-check","q8-compact-tail-check","flash-compact-tail-check","auto-profile-pair-check","qsa-pair-decode-check",
@@ -158,7 +162,7 @@ KERNEL_PHASES = ("q8-compact-moe", "q8-expert-reuse", "q8-expert-fused", "qsa-di
                  "flash-compact-moe","flash-compact-scan") + KERNEL_CHECK_PHASES
 PLE_PHASES = ("ple-io-pool", "ple-tail", "ple-hash-prefix", "ple-combined",
               "ple-small-direct","ple-gather-scratch","ple-small-combined","ple-all")
-NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES + ("auto-profile","auto-profile-moe") + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES
+NATIVE_EVIDENCE_PHASES = KERNEL_PHASES + PLE_PHASES + ("auto-profile","auto-profile-moe") + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES + COMPACT_TILE_PHASES
 GENERAL_PHASES = NATIVE_EVIDENCE_PHASES + ("baseline", "no-gather", "gdn-no-lazy", "gdn-acc16", "gdn-acc24",
                   "qsa-no-block-cache", "qsa-no-fused-gather", "qsa-strip256", "qsa-strip1024")
 DFLASH_PHASES = ("dflash-no-anchor", "dflash-short-block", "dflash-combined", "dflash-feature-batch")
@@ -167,6 +171,8 @@ DUAL_PHASES = ("dual-swa-trim", "dual-ring-prefill", "dual-combined")
 
 def validate_cell(phase, mode, sampling):
     validate_sampling_mode(mode, sampling)
+    if phase in COMPACT_TILE_PHASES and mode!="off":
+        raise ValueError("compact tile sweep requires AR prefill without a drafter")
     if phase=="sampler-clone-skip" and mode in ("off",DUAL_MODE):
         raise ValueError("sampler clone experiment requires a pure speculative verifier")
     if (phase.startswith("auto-profile-runtime") or phase in TEST13_PHASES + TEST14_PHASES) and mode==DUAL_MODE:
@@ -354,7 +360,7 @@ def run(args):
         raise ValueError("kernel parity diagnostics must not be combined with timing instrumentation")
     if args.profile and len(args.contexts) != 1:
         raise ValueError("use one context per profiling invocation")
-    if args.phase in AUTO_MOE_PHASES + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES and len(args.contexts)!=1:
+    if args.phase in AUTO_MOE_PHASES + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES + COMPACT_TILE_PHASES and len(args.contexts)!=1:
         raise ValueError("use one context per cumulative profile/optimization qualification invocation")
     for mode in args.modes:
         validate_cell(args.phase, mode, args.sampling_profile)

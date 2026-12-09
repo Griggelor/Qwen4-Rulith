@@ -54,6 +54,8 @@ AUTO_INTEGER_PHASES = ("auto-profile-integer","auto-profile-integer-check")
 DPP_PHASES = ("qsa-dpp-decode","qsa-dpp-decode-check","qsa-pair-dpp","qsa-pair-dpp-check")
 FLASH_Q8_PHASES = ("flash-q8-reuse","flash-q8-reuse-check")
 TEST14_PHASES = AUTO_INTEGER_PHASES + DPP_PHASES + FLASH_Q8_PHASES
+COMPACT_TILE_WIDTHS = (16,32,48,64,128)
+COMPACT_TILE_PHASES = tuple(f"{prefix}-compact-j{j}" for prefix in ("q8","flash") for j in COMPACT_TILE_WIDTHS)
 AUTO_PAIR_PHASES = ("auto-profile-pair","auto-profile-pair-check") + AUTO_INTEGER_PHASES
 PAIR_PHASES = ("qsa-pair-decode","qsa-pair-decode-check","qsa-pair-dpp","qsa-pair-dpp-check")
 TEST13_PHASES = AUTO_PAIR_PHASES + PAIR_PHASES
@@ -109,6 +111,7 @@ def summarize(lines):
             if 16<=tokens<=32768:
                 key=f"flash.compact.{kind}"
                 counts[key]+=1
+                counts[f"compact.tile.flash.{j}"]+=1
                 last_shapes[key]=dict(type=kind,J=j,tokens=tokens,K=2560,M=640,rect_blocks=rect,compact_blocks=compact)
                 continue
         m=MOE_SCAN.fullmatch(s)
@@ -139,6 +142,7 @@ def summarize(lines):
             j, tokens, k, n, rect, compact = map(int,m.groups())
             if 16 <= tokens <= 32768 and q8_geometry(k,n,256):
                 counts["q8.compact_moe"] += 1
+                counts[f"compact.tile.q8.{j}"]+=1
                 last_shapes["q8.compact_moe"] = dict(J=j,tokens=tokens,K=k,M=n,rect_blocks=rect,compact_blocks=compact)
                 continue
         m = Q8_REUSE.fullmatch(s)
@@ -427,6 +431,12 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     flash_compact=any(k.startswith("flash.compact.") and v for k,v in counts.items())
     scan_phase=tail_phase or phase in ("q8-compact-scan","q8-compact-scan-check","flash-compact-scan","flash-compact-scan-check")
     flash_phase=phase.startswith("flash-compact-")
+    if phase in COMPACT_TILE_PHASES:
+        prefix, _, width = phase.split("-")
+        wanted = f"compact.tile.{prefix}.{int(width[1:])}"
+        actual = {k for k,v in counts.items() if k.startswith("compact.tile.") and v}
+        if mode!="off" or expected_family!=(2 if prefix=="flash" else 1) or actual!={wanted}:
+            raise ValueError("compact tile sweep lacks exact observed width/family evidence")
     if flash_phase and (expected_family!=2 or mode!="off" or not flash_compact):
         raise ValueError("actual Flash-Next compact GGUF path not observed")
     if flash_compact and (expected_family!=2 or not (auto or flash_phase)):
