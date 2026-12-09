@@ -1,21 +1,17 @@
 # Qwen4-Rulith
 
-Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo (gfx1151), compatible with existing Unsloth Studio.
+Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 and existing Unsloth Studio.
 
-## Current development
+## Current development — 2026-12-09
 
-Active cumulative branch: [test11-moe-compact](https://github.com/Griggelor/Qwen4-Rulith/tree/test11-moe-compact). Read [START_HERE](docs/START_HERE.md) and [STATUS](docs/STATUS.md) first. Test09 is the latest complete CI-verified portable candidate; Test10/11 native builds are in progress at the 2026-12-09 checkpoint. Test11 portable gate and native MoE profile probe are prepared; Linux/Windows portable fixtures and benchmark client tests PASS. No new package until exact native export and immutable pin. Test11 qualification uses explicit auto-profile-moe and auto-profile-moe-check phases. No optimized GPU performance claim.
+Active cumulative branch [test12-decode-observability](https://github.com/Griggelor/Qwen4-Rulith/tree/test12-decode-observability). [START_HERE](docs/START_HERE.md) and [STATUS](docs/STATUS.md) are authoritative. Test10/11 native builds PASS but their native MTP profile probes failed, preventing portable delivery. Test12 corrects the local explicit CLI admission, optimizes sampler cloning and large-prefill MoE descriptor writes, and adds default bounded runtime logs. Latest corrected native build [48356615465](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356615465) running; host/portable fixtures PASS. Test09 is the latest complete CI portable candidate, Test02-PathFix operator-confirmed fallback. No new measured GPU speed or ready Test12 ZIP.
 
-## Scope and targets
+## Scope
 
-- Qwen4-35B-A3B Q8_0 GGUF: >=50 output tokens/s at ~200,000 actually occupied tokens in a 262144 window; 60–80 desired, not measured.
-- Keep existing Flash-Next standard GGUF, mixed and EXL3 paths intact; share applicable QSA, PLE and MoE optimizations using real model/tensor/geometry guards. Qwen4 EXL3 deferred.
-- Correct sparse QSA/indexer execution, updated compatible MTP head, net-throughput adaptive scheduling, DFlash2 and separately guarded dual experiments.
-- Portable ZIP: extract all, select hip in Unsloth, load model. Sibling .kpack required. No installation, scripts, SDK, old runtime files or new GUI/agent platform.
-- Stable multi-hour coding, exact cache/rollback correctness and Flash-Next long-context vision regression.
+- Qwen4-35B-A3B Q8_0 GGUF primary: >=50 output t/s at ~200K occupied in 262144 window, 60–80 desired, not measured.
+- Flash-Next standard GGUF, mixed and existing EXL3 regression; no Qwen4 EXL3 release requirement. Native guards on actual shape/type, no requantization/sampling/context change.
+- Complete ZIP: extract all, select hip in Unsloth, load model. Sibling .kpack required, mandatory PathFix. No install/scripts/SDK/old runtime/GUI replacement.
+- Stable multi-hour coding, QSA/PLE/MoE, compatible MTP/DFlash2 and separately guarded dual/NPU research.
+- Immutable Rulith v0.9.0 source lock, exact patched source and CI proof. Host/CI results are not GPU tests. Independent rollback packages; no stable release or private data published.
 
-## Evidence and independence
-
-Rulith v0.9.0, immutable [source lock](source-lock.json), reviewed patch specs and build/export evidence. This identifies the reproducible baseline, not a byte-identical installed engine. Prior versions and their exact pins are independent rollback references. Build and host fixtures are not GPU tests. Test02 is the operator-confirmed baseline; no controlled 200K result. No stable release tag, model weights or private production logs. Upstream and third-party licenses/notices retained; limited diagnostic redistribution is documented, not blanket license clearance.
-
-[Latest complete Test09 artifact](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760) (expires 2026-12-16). Do not request intermediate operator tests. See [portable delivery](docs/PORTABLE.md), [development contract](AGENTS.md), [benchmark protocol](docs/BENCHMARK_PROTOCOL.md) and [Flash-Next PathFix](docs/FLASH_NEXT_ROCBLAS_REGRESSION.md).
+[Runtime diagnostics](docs/RUNTIME_DIAGNOSTICS.md) · [Portable delivery](docs/PORTABLE.md) · [Development contract](AGENTS.md) · [Benchmark protocol](docs/BENCHMARK_PROTOCOL.md) · [Flash-Next PathFix](docs/FLASH_NEXT_ROCBLAS_REGRESSION.md).

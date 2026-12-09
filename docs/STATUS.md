@@ -1,5 +1,50 @@
 # Development status — 2026-12-09
 
+## Current snapshot — authoritative over all historical entries
+
+Active cumulative branch: `test12-decode-observability`, forked from Test11 exact portable pin 1550de7. Original baseline on main and older candidate branches/pins are independent. Test12 is the next intended operator candidate, **not yet built/exported/packaged**. No intermediate operator test requested.
+
+| Gate | State / evidence |
+|---|---|
+| Test02 / Test02-PathFix real model operation | Operator reported ~52 output t/s short/unspecified occupied context for Qwen4; Flash-Next works after full .kpack restored. Exact original long-image replay and controlled 200K NOT_RUN |
+| Test09 native / portable | PASS [48341397653](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48341397653) / [48346359727](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727), latest complete portable [16306304760](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760) |
+| Test10 native | PASS [48345781708](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48345781708), source 9b3d08e4bfacc16c9412bbf6abe7d18675f20e6c, engine-only artifact 16308837498 SHA256 96cc60ce6175ac3e454249835d43c5ea48e39ffab80ca02783df4700918805f9 |
+| Test10 portable | FAIL [48355258680](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48355258680): exact engine/runtime/PathFix gates passed through isolated version smoke; native synthetic compatible MTP header profile expected mtp=1 but got mtp=0; upload skipped |
+| Test11 native | PASS [48348733600](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48348733600), source 9111b2a196e0ffd4ca7b4795d16d0887ae294e29, engine-only artifact 16310485301 SHA256 7c0750d7fc64708921c49474fdabf859b1e3ccdea27f641cd3a1c65c6498576d |
+| Test11 portable | FAIL [48355266538](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48355266538), same real native MTP profile probe failure; upload skipped |
+| Test12 first native changes | [b31dc5e](https://github.com/Griggelor/Qwen4-Rulith/commit/b31dc5eeceb5396944a2d23d5a69897e78284308), superseded native run [48356081823](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356081823), IN_PROGRESS at inspection; do not pin for delivery |
+| Test12 CLI correction | [801179c](https://github.com/Griggelor/Qwen4-Rulith/commit/801179cef73ca67178d018b75be524b5a0c8c4cc), latest native [48356615465](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356615465) source/patch and reviewed post-source hashes PASS; SDK/HIP build IN_PROGRESS |
+| Test12 policy/host/portable fixtures | PASS [48356878948](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356878948), Linux and Windows, 28 portable tests per platform; exact clone guard 66,560 cases and 150 descriptor-tail host simulations, normalization guards PASS |
+| Test12 native profile/CLI probe | 28 synthetic native header cases prepared; not yet executed on Test12 binary. Must pass all, including original positive MTP/DFlash, mixed/duplicate negatives and explicit overrides. |
+| Test12 benchmark client | [473633d](https://github.com/Griggelor/Qwen4-Rulith/commit/473633de6736a836eb9e6cfa28664fe3adc0ddc1), [48357351826](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48357351826) queued at last inspection |
+| Test12 portable | BLOCKED until latest native PASS and exact artifact pin, then mandatory profile/PathFix/PE/ZIP validation |
+| GPU parity, long-context performance, multi-hour stability | NOT_RUN for cumulative optimized candidates |
+| XDNA2 research | Native single/32-core compile PASS [48283477433](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48283477433), physical device NOT_RUN; separate |
+
+Test09 ZIP metadata previously verified: 148235078 bytes, outer SHA-256 d07c960f8530fc4ce62d8ec584523ab715ef84c6899c7762a5fb604c9c45cb8b, expires 2026-12-16 16:22:54 UTC. Test02-PathFix is operator-confirmed fallback. Test10/11 engine-only archives are not operator deliveries. Both prior packaging failures are preserved; no weakened probe or re-pin.
+
+## Test12 implemented native changes
+
+- Conditional sampler clone avoidance: original server-context.cpp clones grammar/chain/history/candidate state before every speculative verify; only used by target checkpoint restore. Every accepted vector has at least one token, hence maximum rollback equals original draft size. Skip only with explicit enable, non-replay and native PART or RS whose capacity is >= draft size. NO/FULL/unknown/replay retain clone. Assertion before copy/restore; per-slot counts for kept/skipped/restores. No sampling, RNG, acceptance, checkpoint or verifier policy changes. Actual fixed-seed sampled and greedy parity and end-to-end speed remain open.
+- Large prefill MoE descriptor tail: exact grouped scan, 256/512 experts, 8192..32768 actual ncols_max, only existing compact path. Compute valid total from exact group sums, initialize only sentinel tail, write every valid descriptor once by owner; original order and padding, no extra barrier or GPU sync. Existing grouped/reference fallback remains; exact whole-descriptor comparison check required for physical GPU. Extra per-thread group sum can offset saved writes; no speed claim.
+- Default-on for recognized local Qwen4 Q8 and Flash-Next profiles through independent Q4R_SKIP_SAMPLER_CLONE and Q4R_MOE_TAIL_INIT switches; explicit overrides respected, master off disables auto defaults only. No new quantization, model files, drafter, cap, device or sampling changes.
+- Native runtime log default Q4R_RUNTIME_LOG=1: bounded window every 64 passes or 3 s accumulated CPU wall time, per-slot progress at existing 3 s/100 token gate, final request counters. Existing per-pass STRIX_SPEC_TIMING verbose opt-in unchanged. No new GPU stream sync, timer events or file writes. Window measurements are process-wide CPU observations and can include idle gaps/multiple requests, not GPU attribution. Overhead NOT_RUN. See [RUNTIME_DIAGNOSTICS](RUNTIME_DIAGNOSTICS.md).
+- Real Test10/11 probe root cause: pinned common/common.h types initialized with NONE; common/arg.cpp --spec-type appends; common/speculative.cpp common_speculative_init only instantiates active non-NONE configurations. Existing strict pure-type gates saw two entries. Test12 normalizes only exact leading NONE + one explicitly selected local MTP or DFlash before header profile/engine initialization; no duplicate, mixed, other, remote, implicit or empty selection normalization. Existing local drafter flags, subsequent model validation and sampling unchanged. New numeric Q4R_SPEC_NORMALIZED marker. This is a source-supported correction, native positive probe still mandatory. Other experimental dual constraints (including hf_file handling) are not qualified by this fix.
+- Test12 packaging extension [26d3c21](https://github.com/Griggelor/Qwen4-Rulith/commit/26d3c21cf761a0de10a85c68d379f1c83f2477e8): independent exact pin, required original PathFix, 28 real synthetic header cases and numeric runtime/CLI evidence; no new native artifact ID guessed.
+- Runtime report and isolated phases [473633d](https://github.com/Griggelor/Qwen4-Rulith/commit/473633de6736a836eb9e6cfa28664fe3adc0ddc1): strict numeric parsing, bounded recent events and aggregate counts, no raw lines or task IDs, actual defaults, actual normalization, actual final log evidence and observed tail/clone dispatch; new profile/isolated phases bind to one context, check timings excluded.
+
+## Next executable gates
+
+1. Inspect latest native run 48356615465 (not superseded 48356081823), and benchmark CI 48357351826. If any failure, correct narrowly and document. Do not change prior version-specific pins.
+2. On native full export PASS, fetch exact artifact ID/digest and verify source lock and reviewed policy against build commit. Commit portable/test12-build.json on this branch, trigger independent packaging, require all 28 real native header probes incl. positive MTP and DFlash and negative cases, PathFix/PE/ZIP checks. No new package before PASS.
+3. Consolidated operator test only after package ready. Actual normal Studio logs should expose profile and runtime default/CLI markers, context, prompt cache, generation, draft/acceptance, rollback and performance; numeric support report can be extracted from supplied private logs. No user-side installation/scripts. Start with Qwen4 Q8 and Flash-Next; include real long-context vision replay, actual parity and throughput at 8K/200K, then intermediate contexts and multi-hour coding.
+4. Isolated A/B on same Test12 binary: baseline vs sampler-clone-skip for pure MTP/DFlash when native guard admits, grouped scan vs q8-compact-tail / flash-compact-tail at batch and ubatch >=8192, bitwise tail check separately; compare greedy outputs, seeded sampled correctness separately, measure net output, prefill and total time. One context per experimental process. Do not infer acceleration from clone count or descriptor bytes. If guard never triggers, diagnose actual reason, do not mislabel phase.
+5. Next native optimization should use actual evidence for dominant remaining bottleneck; no requirement to enable experimental dual/NPU. Separate trace/profile runs from normal timing.
+
+---
+
+# Prior snapshots and chronological evidence (historical; preserved)
+
 ## Current snapshot — authoritative over historical entries
 
 Active cumulative branch: `test11-moe-compact`. Keep `main` as the original Test02 source baseline and older Test branches/pins as independent rollback references; main documentation points to this branch. No merge or stable release yet.
@@ -503,4 +548,5 @@ At turn start the branch was already at 6045e86 with native experimental dual-se
 
 ## 32-core XDNA2 fixed output-column research candidate — 2026-12-09
 Added separate static 8-column x 4-row AIE worker design for one 8x256 output product at K2048. Sixteen input streams forward/multicast one paired 1280-byte block record each to two cores (one common activation/FP32 scale vector, two original weight/FP16 scale slices). All 32 cores own disjoint 8-column tiles, same activation bytes across all streams, local K-order FP32 epilogue, no split-K or cross-core float reduction. Four outputs join per column; explicit output words and status/padding verified by host runner's separate --synthetic-npu-array-proof mode. 1,310,720 input bytes per synthetic job versus 1,835,008 if sending 32 independent 896-byte records; no claim about model DDR bandwidth or actual throughput. Host fixture checks 96 output tiles, 6144 block records, every core ownership and common activation. Native CI compiles array only after uploading successful single-core artifact, separate research artifact. Both static designs require matching instruction/xclbin pair and explicit mode; never mix the two artifacts. Not production integration, no actual XDNA2 execution or evidence of DMA mapping/FP32 performance yet. Initial single-core compiler API fix eeec3659 native CI pending at implementation. Further optimize shared activation reuse across all streams only after physical qualification.
+
 
