@@ -37,3 +37,18 @@ Held-out relative MSE = sum squared output error / sum squared reference output.
 ## Test16 follow-up: diagonal activation-aware rescaling
 
 `research/w4a4/rescale_study.py` adds per-input-channel positive FP16 scale s (range [1/16,16]) with W'=W*s and A'=A/s, selected independently per aligned group from no scaling and five alpha exponents using calibration-only loss. Same weight fit and clip grid as base calibrated W4A4. Evaluate independent synthetic holdout, prequant floating-point transform error, metadata bytes, worst-case extra activation divides. Group-local calibration objective cannot establish improvement of full layer or held-out output. No automatic folding across graph consumers/nonlinearities, no actual model weights, no inference integration. [Research CI](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48404768701) pending, synthetic-only. Existing scaled-WMMA research compiled, physical GPU still NOT_RUN. Do not convert Qwen4 Q8 or require user scripts.
+
+
+## Test16 follow-up — evidence and next experiments
+
+Diagonal rescale [CI 48404768701](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48404768701) PASS 9 tests, artifact 16336311154. Held-out relative MSE (percent, not model quality):
+| Group | normal calibrated | normal rescaled | outlier calibrated | outlier rescaled |
+|---|---:|---:|---:|---:|
+|16|1.361692|1.386821|0.246656|0.146663|
+|32|1.723432|1.743628|0.619141|0.539963|
+|64|2.021816|2.092878|1.147184|1.065204|
+|128|2.185978|2.264805|1.859656|1.642381|
+
+No universal rescale default. New `selective_precision.py` splits calibration rows into fit and selection (interleaved, caller must ensure corpus independence). Frozen per-group fit; choose nontrivial rescaling only if selection group loss improves by strictly >5%. Compare group-local W8A8 protection rank to greedy full-residual cross terms (FP64 selection surrogate). Final evaluate in original group FP32 order, holdout and shifted holdout cannot affect decisions. Same-fit baseline, not previous full-calibration baseline. Explicit scale metadata/runtime division costs; bounded workspace. [Selective CI 48406750764](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406750764) pending.
+
+New `make_activation_fixtures.py` and `activation_probe.cu` are independent synthetic research. Q4RACT01 sidecar binds raw finite FP32 activation, per-group clip and positive FP16 channel scales to same source/geometry as all4/mixed25/all8 compact Q4RWMMA1 fixtures. Includes all-zero row and tiny group. Two projection geometries M640/N32/K2560 G32 and M2560/N32/K640 G16. One wave per activation row/group, register extrema and signed min/max reduction, stored-scale rounding before nearest-even quantization, shuffle packing into disjoint words, no LDS or atomics. Uses native packed WMMA implementation unchanged. Require exact activation bytes/scales and CPU/device output parity before timing; test after timing too. Nine rotated timing arms (three precisions × pack-only/WMMA-only/pack+WMMA), 9 position-balanced rounds ×20 launches. Inputs resident, excludes host transfers, model IO and full inference. Native compile is not device execution; [CI 48407269085](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48407269085) pending. Research never goes in operator backend. No real model quantization, no measured hardware performance.

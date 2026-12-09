@@ -1,3 +1,9 @@
+# Latest complete real-system candidate: Test15
+
+[Complete Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470) — CI PASS, physical GPU NOT_RUN. [Test14 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). No intermediate test requested while Test16 cumulative native compile pending. When an operator test is explicitly requested, use the same procedure below but the newest complete candidate in STATUS; preserve original backend and exact model/settings. Never use raw engine or research ZIP. Extract complete package with hip and sibling .kpack.
+
+---
+
 # Current real-system candidate
 
 **Latest complete portable remains [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, native/portable CI PASS; expiry 2026-12-16 20:24:05 UTC. [Exact Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md); [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). Actual GPU, Unsloth stability and 200K throughput NOT_RUN. No intermediate operator test requested.

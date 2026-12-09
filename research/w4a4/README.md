@@ -17,3 +17,8 @@ Next native research: aligned compact signed-nibble payload and separate FP16 sc
 ## Test16 diagonal rescaling (independent research)
 
 `rescale_study.py` compares the original calibrated W4A4 with a diagonal W'=W*s, A'=A/s transformation chosen per K-group from no scaling and five alpha exponents. Scales are positive bounded FP16; only the calibration split selects clipping and scaling. Held-out error, prequant floating-point reparameterization error, metadata cost and worst-case extra activation divides are recorded. No assumption that scales can be folded through nonlinearities or shared graph consumers. Synthetic results are not model quality. Separate CI, no native engine change or operator payload.
+
+
+## Selective calibration and dynamic pack research
+
+The rescale study completed: improves synthetic outlier cases but worsens all four normal cases. See docs/INT4_QUANTIZATION_RESEARCH.md. `selective_precision.py` uses separate fit and selection rows, frozen group fit and strict >5% selection gain before rescaling. Compare local vs full-output-residual greedy protection and holdout shift with identical decisions. `make_activation_fixtures.py` binds raw activation sidecars to exact same-source packed fixtures; `activation_probe.cu` reuses existing WMMA and adds native wave32 dynamic quantization/packing. Require exact packed bytes/scales and device output before event timings of pack, WMMA, and both; no actual GPU result yet. Separate CI, no operator install/scripts or model changes.

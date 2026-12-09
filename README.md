@@ -4,16 +4,17 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-09
 
-**Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test14 (CI PASS, real GPU NOT_RUN).**
+**Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test15 (CI PASS, real GPU NOT_RUN).**
 
-- [Download complete Test14 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553) (expires 2026-12-16 20:24:05 UTC)
+- [Download complete Test15 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470) (expires 2026-12-16 21:14:42 UTC)
+- [Test14 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)
 - [Test13 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735)
 - [Consolidated real-system test guide](docs/ECHTSYSTEM_TEST.md)
 - [Test12 independent portable fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369503962/artifacts/16316882973)
 - [Current status, exact hashes and provenance](docs/STATUS.md)
 - [Current handover](docs/START_HERE.md)
 
-Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test15/16 native compile pending; preserve previous pins. No Test15/16 ZIP yet.
+Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test15 native/portable CI PASS; Test16 native compile pending. Selective calibration and dynamic pack research pending. Preserve previous pins.
 
 ## Scope
 

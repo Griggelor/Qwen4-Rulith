@@ -1,3 +1,9 @@
+# Test16 packaging checkpoint — Test15 complete
+
+[Latest complete Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470), both native and portable CI PASS; exact digests and audit in [STATUS](STATUS.md) and [Test15 archived checkpoint](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/STATUS.md). [Test14 independent rollback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). Test16 native pending; no raw engine/research delivery. Keep 39 actual native header profile probe cases and exact mandatory PathFix/dependency/PE/ZIP gates. No model requantization, no user script or SDK.
+
+---
+
 # Test16 packaging checkpoint
 
 **Latest complete portable remains [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, native/portable CI PASS; expiry 2026-12-16 20:24:05 UTC. [Exact Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md); [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). Actual GPU, Unsloth stability and 200K throughput NOT_RUN. No intermediate operator test requested.

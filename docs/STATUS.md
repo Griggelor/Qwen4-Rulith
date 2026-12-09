@@ -1,3 +1,23 @@
+# Active development — Test16 checkpoint, 2026-12-09
+
+**Latest complete portable: [Test15 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470)**, native/portable CI PASS; expiry 2026-12-16 21:14:42 UTC. [Exact Test15 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test15-lowbit-reuse/docs/STATUS.md); [Test14 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). Actual GPU parity, Unsloth stability and 200K throughput NOT_RUN. No intermediate operator test requested.
+
+| Gate | State / evidence |
+|---|---|
+| Test15 native | [48398084144](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48398084144) PASS, source 38b0a22cf6434a599fc24c894cd193a1d8febb4a, exact pin 081b1f2cac28c5b5feffc3c0a980de60cdeb7f68, engine 16334812479 SHA256 ab6dbd91279bb267b2e3eb46b0a702693d17ae016b6bb6319d8e73d7fcc88404. |
+| Test15 complete portable | [48406419169](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169) both jobs PASS, ZIP 16336023470 SHA256 ff1ce88315e3df8e1a08568b71434db239125b4cd4882f52bb6bb8ff1f3c3104, audit 16335963753. |
+| Test16 native | [48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478), source d221daaaef1b059f027254f03c26a7182f1d3cfb, IN_PROGRESS at SDK/compile at last inspection. Source replay passed. No Test16 pin or portable yet. |
+| Test16 host and benchmark | 3456 admission cases, 576 ordered tie fixtures (384 eligible) PASS; 35 portable fixtures/platform PASS; [48404907706](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48404907706) PASS 116 client tests. Top-K experiment remains default OFF until GPU evidence. |
+| W4A4 diagonal rescaling | [48404768701](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48404768701) PASS 9 tests and normal/outlier synthetic evaluation; artifact 16336311154 SHA256 c60c3bb309dac93e03bfa347a4081620e659917c0042c3305f498682330dd807. Outlier G16 relative MSE 0.246656% -> 0.146663%; normal G16 1.361692% -> 1.386821%, no general benefit established. |
+| Selective mixed precision | Source 8bc2c4ccd198ced49fe6c2113805d323aa6bbab6, [48406750764](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406750764) pending at last inspection. Fit/selection/holdout split, gated diagonal rescaling, group-local vs full-output-residual greedy protection, distribution-shift check. |
+| Dynamic activation pack + WMMA | Source ff3d4b32d168b43182b5465faf941746a159a739, [48407269085](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48407269085) fixtures and native compile pending. Standalone research only; same-source raw activation sidecars, exact packed bytes/FP16 scale and final device parity required before timing. Pack-only/WMMA-only/combined balanced event timing. |
+
+Next: inspect exact Test16 native completion; on PASS pin unique matching unexpired engine artifact and run full Test16 portable gate. On failure diagnose exact log and repair, no bypass. Check selective research and dynamic activation host/compile outcomes, record evidence, then no further speculative native tuning without concrete bottleneck or correctness evidence. Native INT4 research is not an operator delivery, never copy research executables into backend. No actual model converted, preserve existing Qwen4 Q8_0 and Flash-Next GGUF/mixed/EXL3. Physical GPU performance remains unknown.
+
+---
+
+Previous Test16 and earlier entries below are historical.
+
 # Active development — Test16, 2026-12-09
 
 Branch `test16-topk-ties`, based on Test15 source/host checkpoint 1b757a1e3ea6cb003a9bbc8740707a0e8f9f3f53. **Latest complete portable remains [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, native/portable CI PASS; expiry 2026-12-16 20:24:05 UTC. [Exact Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md); [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). Actual GPU, Unsloth stability and 200K throughput NOT_RUN. No intermediate operator test requested.

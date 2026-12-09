@@ -1,3 +1,11 @@
+# Active handover — Test16 follow-up
+
+Latest complete [Test15 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470), native and portable CI PASS, expires 2026-12-16 21:14:42 UTC; [Test14 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553). Read [STATUS](STATUS.md) first for exact identities and outstanding run IDs. Test16 native compile pending; 116 client tests and host fixtures PASS. Diagonal rescale study PASS (9 tests), helps outlier synthetic but worsens normal synthetic. New calibration-only selective precision and dynamic pack+WMMA research in CI. No physical GPU run, no model conversion, no interim operator test, no research payload in portable. Top-K candidate default OFF.
+
+---
+
+Historical handover follows.
+
 # Active handover — Test16
 
 **Latest complete portable remains [Test14 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)**, native/portable CI PASS; expiry 2026-12-16 20:24:05 UTC. [Exact Test14 provenance](https://github.com/Griggelor/Qwen4-Rulith/blob/test14-integer-reuse/docs/STATUS.md); [Test13 fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735). Actual GPU, Unsloth stability and 200K throughput NOT_RUN. No intermediate operator test requested.
