@@ -1,6 +1,13 @@
 # Development status — 2026-12-08
 
-## Test03 experimental branch — current snapshot
+## Current verified checkpoint — 2026-12-09
+
+- Active development branch test05-qsa-dmtp. Native Test05 [48270919281](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48270919281), source f128eb474a12085cb809f30f42023eba1eb5ac69, completed PASS: exact patch/source checks, pinned HIP build, dependency/license evidence, no-model startup and gated engine-only export. Artifact [16269786233](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48270919281/artifacts/16269786233), SHA-256 d4160eb6611bee778255842b677f46e9d60625229ccb90d8465ffd3ded1912e8, 39,659,683 bytes, expires 2026-12-16 09:55:14 UTC. Artifact metadata and job steps checked; bytes not independently downloaded in this turn. Not operator delivery.
+- Benchmark client [48270919492](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48270919492) PASS (64 tests per previous evidence). At source 07b07b91eedbea8afd884289951f6b32c704d376 full host/Windows policy [48283477569](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48283477569) PASS. No production GPU test.
+- Independent XDNA2 [48283477433](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48283477433) PASS: XRT host runner, single-core AIE and 32-core IRON design compiled, static pair checks and two uploads succeeded. Single-core artifact [16271534291](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48283477433/artifacts/16271534291), array [16273281363](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48283477433/artifacts/16273281363); no device execution, actual GPU arithmetic parity or timing. Never mix pairs or include NPU files in the portable engine.
+- Test05 portable pipeline added with exact engine run, branch, commit, artifact ID and digest pin, unchanged reviewed export policy and complete runtime/PE/isolated smoke gates; fixture and packaging execution pending at this commit. No Test05 portable result asserted. Test02/03/04 and main unchanged. Experimental dualadaptive and additional fast paths remain opt-in; no unvalidated automatic dual mode, no user-side assembly. Next check CI, confirm complete ZIP, then qualify actual GPU dispatch/parity and model-scoped activation. Test02 remains the only operator-confirmed baseline.
+
+## Test03 experimental branch — historical snapshot
 
 2026-12-08: CI 48092940493 PASS; operator reports Test02 starts in Unsloth, loads Qwen4 and generates plausible text at ~52 output t/s at low/unspecified occupied context. Hardware configuration, exact model/head/KV and repeatability unrecorded; 200K, correctness, Flash-Next and stability NOT_RUN. Portable artifact 16182581707 expires 2026-12-15. Preserve main/Test02 unchanged.
 

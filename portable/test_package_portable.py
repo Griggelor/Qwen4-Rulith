@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from package_portable import layout, safe, source_for, verify, OMP, smoke_environment
+from package_portable import layout, safe, source_for, verify, OMP, smoke_environment, diagnostic_release_note
 
 
 class PortableTests(unittest.TestCase):
@@ -38,6 +38,17 @@ class PortableTests(unittest.TestCase):
             self.assertNotIn("LLAMA_QSA_SPARSE",env)
             self.assertNotIn("ROCM_PATH",env)
             self.assertNotIn("GGML_CUDA_DISABLE_GRAPHS",env)
+
+    def test_test05_guide_preserves_experiment_boundary(self):
+        note=diagnostic_release_note("Test05")
+        for marker in ("Test05", "standardmaessig aus", "Greedy", "keine validierte Unsloth-Dual-Auswahl",
+                       "Keine Modell-, Drafter- oder NPU-Dateien", "Test02"):
+            self.assertIn(marker,note)
+        self.assertIn("RadixArk",diagnostic_release_note("Test04"))
+        self.assertNotIn("Dualadaptive",diagnostic_release_note("Test03"))
+        self.assertIn("keine Performanceoptimierung",diagnostic_release_note("Test02"))
+        with self.assertRaises(ValueError):
+            diagnostic_release_note("Test06")
 
     def test_hash_check(self):
         verify(b"",{"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"})

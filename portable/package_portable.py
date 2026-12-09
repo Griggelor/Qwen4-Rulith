@@ -204,22 +204,7 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
     write("licenses/original-runtime-contract.json",contract_bytes,"original CI dependency contract; OpenMP superseded")
     write("licenses/VC-redistribution.txt",b"Standard app-local Microsoft VC143 CRT redistributables: msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll. See https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution . No debug_nonredist files included.\n","Microsoft VC redist scope")
     test_id = policy.get("test_id", "Test02")
-    if test_id not in ("Test02", "Test03", "Test04"):
-        raise ValueError("unsupported diagnostic delivery")
-    release_note = (
-        f"{test_id}: experimentelle MTP-Optimierungen werden nur bei passendem Qwen4-Q8-Modell "
-        "und kompatiblem MTP-Kontext automatisch aktiviert. Standard-Serverlog enthaelt Q4R_PROFILE, "
-        "Q4R_ADAPT und Q4R_MTP_COPY. Bei Problemen Test02 als Backend erneut auswaehlen. "
-        "Keine Aussage zu Geschwindigkeit oder GPU-Stabilitaet.\n"
-        if test_id in ("Test03", "Test04") else
-        "Instrumentierte Referenzengine, keine Performanceoptimierung.\n")
-    if test_id == "Test04":
-        release_note += ("Test04 erweitert den Engine-Pfad fuer den separat bereitzustellenden RadixArk-Qwen4-DFlash2-Drafter. "
-                         "Keine Drafter-Datei enthalten, kein automatisches DFlash2 oder DMTP. "
-                         "Optionale DFlash2-Schnellpfade sind standardmaessig aus. "
-                         "Unsloth-DFlash2-Auswahl und echter Modelllauf nicht validiert. "
-                         "Standard-Log: Q4R_DFLASH_FEATURE, bei explizit aktiviertem Versuch auch Q4R_DFLASH_ADAPT, "
-                         "Q4R_DFLASH_WIDTH und Q4R_DFLASH_ANCHOR.\n")
+    release_note = diagnostic_release_note(test_id)
     write("START_HIER.txt",(
         f"Qwen4-Rulith - portabler Diagnose-Test {test_id}, Windows x64 / gfx1151\n\n"
         "ZIP komplett in einen neuen Ordner entpacken. In Unsloth Studio den Ordner hip "
@@ -240,6 +225,35 @@ def assemble(candidate, sdk_root, omp_package, policy, output, report):
                        "Requires compatible Windows and AMD GPU driver",
                        "Actual gfx1151 and Unsloth tests outstanding",
                        "LLVM OpenMP replacement not performance-equivalent until measured"]},indent=2),encoding="utf-8")
+
+
+def diagnostic_release_note(test_id):
+    """Version-specific operator guide; no hardware or activation claims."""
+    if test_id not in ("Test02", "Test03", "Test04", "Test05"):
+        raise ValueError("unsupported diagnostic delivery")
+    release_note = (
+        f"{test_id}: experimentelle MTP-Optimierungen werden nur bei passendem Qwen4-Q8-Modell "
+        "und kompatiblem MTP-Kontext automatisch aktiviert. Standard-Serverlog enthaelt Q4R_PROFILE, "
+        "Q4R_ADAPT und Q4R_MTP_COPY. Bei Problemen Test02 als Backend erneut auswaehlen. "
+        "Keine Aussage zu Geschwindigkeit oder GPU-Stabilitaet.\n"
+        if test_id in ("Test03", "Test04", "Test05") else
+        "Instrumentierte Referenzengine, keine Performanceoptimierung.\n")
+    if test_id == "Test04":
+        release_note += ("Test04 erweitert den Engine-Pfad fuer den separat bereitzustellenden RadixArk-Qwen4-DFlash2-Drafter. "
+                         "Keine Drafter-Datei enthalten, kein automatisches DFlash2 oder DMTP. "
+                         "Optionale DFlash2-Schnellpfade sind standardmaessig aus. "
+                         "Unsloth-DFlash2-Auswahl und echter Modelllauf nicht validiert. "
+                         "Standard-Log: Q4R_DFLASH_FEATURE, bei explizit aktiviertem Versuch auch Q4R_DFLASH_ADAPT, "
+                         "Q4R_DFLASH_WIDTH und Q4R_DFLASH_ANCHOR.\n")
+    if test_id == "Test05":
+        release_note += ("Test05 enthaelt experimentelle QSA-, Q8-, PLE- und Dual-Draft-Pfade. "
+                         "Zusaetzliche Schnellpfade und Dualadaptive sind standardmaessig aus. "
+                         "Normales MTP bleibt nutzbar; DFlash2 erfordert einen separat passenden Drafter. "
+                         "Dualadaptive ist ein Entwicklerexperiment fuer Text, einen Slot und Greedy; "
+                         "kein automatisch kombinierter Draft und keine validierte Unsloth-Dual-Auswahl. "
+                         "Keine Modell-, Drafter- oder NPU-Dateien enthalten. "
+                         "Keine NPU-Runtime als Voraussetzung. GPU-Paritaet und Langkontextleistung offen.\n")
+    return release_note
 
 
 def smoke_environment(parent):

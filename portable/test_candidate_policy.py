@@ -87,6 +87,26 @@ class CandidatePolicyTests(unittest.TestCase):
             with self.subTest(drift=drift),self.assertRaises(ValueError):
                 derive(*args[:3],dict(build,**drift),args[4],33,"d"*64)
 
+    def test_test05_requires_exact_pinned_artifact(self):
+        args = self.fixture()
+        build = dict(args[3], test_id="Test05", engine_branch="test05-qsa-dmtp",
+                     artifact_id=33, artifact_sha256="d"*64)
+        p = derive(*args[:3],build,args[4],33,"d"*64)
+        self.assertEqual(p["test_id"],"Test05")
+        self.assertEqual(p["artifact_sha256"],"d"*64)
+        for drift in ({"engine_branch":"test04-dflash2"}, {"artifact_id":34},
+                      {"artifact_sha256":"e"*64}, {"artifact_id":True}):
+            with self.subTest(drift=drift),self.assertRaises(ValueError):
+                derive(*args[:3],dict(build,**drift),args[4],33,"d"*64)
+        for key in ("artifact_id","artifact_sha256"):
+            bad = dict(build)
+            del bad[key]
+            with self.subTest(missing=key),self.assertRaises(ValueError):
+                derive(*args[:3],bad,args[4],33,"d"*64)
+        for aid, digest in ((34,"d"*64),(33,"e"*64)):
+            with self.assertRaises(ValueError):
+                derive(*args[:3],build,args[4],aid,digest)
+
     def test_reject_wrong_commit_and_modified_file(self):
         args = self.fixture()
         wrong = dict(args[3],engine_commit="b"*40)
