@@ -27,6 +27,18 @@ void q4r_q8_record(const int32_t * record){
                 reinterpret_cast<const uint32_t *>(p+800),
                 *reinterpret_cast<const int32_t *>(p+832));
 }
+// Pair record: identical A and D4 scales broadcast to two cores,
+// disjoint B matrices and weight scales. All vectors are aligned.
+static void q4r_q8_pair(const int32_t * record, bool odd){
+    const auto * p=reinterpret_cast<const uint8_t *>(record);
+    q4r_q8_step(reinterpret_cast<const int16_t *>(p),
+                reinterpret_cast<const int8_t *>(p+(odd?896:576)),
+                reinterpret_cast<const uint16_t *>(p+(odd?1152:832)),
+                reinterpret_cast<const uint32_t *>(p+512),
+                *reinterpret_cast<const int32_t *>(p+544));
+}
+void q4r_q8_pair_even(const int32_t * record){q4r_q8_pair(record,false);}
+void q4r_q8_pair_odd(const int32_t * record){q4r_q8_pair(record,true);}
 void q4r_q8_store(uint32_t * out){
     // 64 binary32 words plus status and processed K blocks.
     for(int i=0;i<64;++i)out[i]=s.accum[i];

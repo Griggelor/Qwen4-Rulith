@@ -91,3 +91,26 @@ jobs:
           path: work/npu-evidence/
           retention-days: 7
           if-no-files-found: error
+      - name: Compile separate 32-core candidate (after single-core artifact)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = (Resolve-Path work/iron/Scripts/python.exe).Path
+          $site = & $python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
+          $env:PEANO_INSTALL_DIR = "$site/llvm-aie"
+          $env:PATH = "$env:Q4R_XCLBINUTIL_DIR;$env:PATH"
+          $env:NPU_CACHE_HOME = "$env:GITHUB_WORKSPACE/work/iron-cache"
+          $env:IRON_FULL_TRACEBACK = '1'
+          & $python research/heterogeneous/aie/exact_array_iron.py work/npu-array
+          if ($LASTEXITCODE -ne 0) { throw '32-core IRON compilation failed' }
+          & $python research/heterogeneous/aie/export_instructions.py work/npu-array
+          if ($LASTEXITCODE -ne 0) { throw '32-core artifact validation failed' }
+          New-Item -ItemType Directory work/npu-array-evidence | Out-Null
+          Copy-Item work/npu-host/Release/q4r-npu-proof.exe work/npu-array-evidence/
+          Copy-Item work/npu-array/q4r_q8_exact.xclbin,work/npu-array/instructions.bin,work/npu-array/design-evidence.json work/npu-array-evidence/
+          Get-ChildItem work/npu-array-evidence -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content work/npu-array-evidence/SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: xdna2-array-research-only
+          path: work/npu-array-evidence/
+          retention-days: 7
+          if-no-files-found: error
