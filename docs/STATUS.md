@@ -1,5 +1,48 @@
 # Development status — 2026-12-09
 
+## Current snapshot — authoritative over historical snapshots
+
+Active cumulative branch: `test13-qsa-pair-decode` from Test12 checkpoint a719defd596a8f0a5de2cb714e50cfb02336e988. Test13 is a candidate, not an operator delivery. Preserve previous branches and pins; main is original source baseline with documentation pointer only.
+
+| Gate | State / evidence |
+|---|---|
+| Test02 / Test02-PathFix actual operation | Operator-reported Qwen4 ~52 t/s at short/unspecified occupied context; Flash-Next works after sibling .kpack restored. Controlled 200K and original long-image replay NOT_RUN |
+| Test09 native / portable | PASS [48341397653](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48341397653) / [48346359727](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727); latest complete ZIP [16306304760](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48346359727/artifacts/16306304760) |
+| Test10 / Test11 native exports | PASS [48345781708](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48345781708) / [48348733600](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48348733600) |
+| Test10 / Test11 portable | FAIL [48355258680](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48355258680) / [48355266538](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48355266538): real native synthetic MTP probe expected mtp=1, got 0; no operator ZIP, preserve original pins |
+| Test12 corrected native | [48356615465](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356615465), commit 801179cef73ca67178d018b75be524b5a0c8c4cc: 41 preceding steps PASS, SDK/HIP compile IN_PROGRESS at inspection; no exported artifact yet. First Test12 run 48356081823 superseded, never use for delivery |
+| Test12 host/portable fixtures and client | PASS [48356878948](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48356878948) / [48357976130](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48357976130): 28 portable tests per platform, 91 client tests. Native 28 synthetic header probes and portable ZIP NOT_RUN |
+| Test13 native pair decode | [b3d51a6](https://github.com/Griggelor/Qwen4-Rulith/commit/b3d51a66c208249f4c56b1c167be48d09a8837c1), run [48359672488](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48359672488); 43 preceding steps PASS incl. exact patch replay and source hashes; SDK/HIP compile IN_PROGRESS |
+| Test13 host and package policy | [48359672605](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48359672605) / [48360040591](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48360040591) QUEUED at inspection; exact extracted helpers, 260 shape/mapping and 10,000 two-key host arithmetic cases prepared, not yet observed PASS |
+| Test13 benchmark client | [48359938271](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48359938271) and latest [48360258834](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48360258834) QUEUED at inspection; new exact pair-width checks and weighted context summaries |
+| Test13 portable | Implementation [8b01e42](https://github.com/Griggelor/Qwen4-Rulith/commit/8b01e42a49711bbed25c277b3f80022a1459755c); exact native pin not yet available; 31 real synthetic header cases prepared, actual binary probe NOT_RUN |
+| Physical GPU parity, performance, long vision and multi-hour stability | NOT_RUN for cumulative optimized candidates |
+| XDNA2 research | Compile PASS 48283477433; real device NOT_RUN, separate |
+
+Test09 ZIP previously verified outer SHA256 d07c960f8530fc4ce62d8ec584523ab715ef84c6899c7762a5fb604c9c45cb8b, 148235078 bytes, expires 2026-12-16 16:22:54 UTC. Latest known operator-confirmed fallback is Test02-PathFix; no intermediate operator test requested.
+
+## Test13 native optimization
+
+Paired-key QSA decode in ggml/src/ggml-cuda/idx-relu-sum.cu, exact post-Test07 source patch. Existing Wave32 admission must pass: single-sequence membership-free F16 key/F32 query layout, gfx1151 RDNA3.5 wave32, variant 3, legacy benchmark off. New pair flag additionally requires 8192..65536 actual block keys and 1..4 queries. Two adjacent keys per wave; 16 keys per 256-thread group versus eight. Query data staged once per group, per-lane query components reused across both keys, F16 conversion reused across heads; LDS specialized to NQ*4*128 floats plus NQ tails, 2052..8208 bytes rather than 16416 bytes for prior wave32. At 50,000 blocks, theoretical groups 6250 -> 3125, not a measured runtime. Wave-uniform visibility, independent per-key accumulators, original two 64-dimensional partial butterfly reductions (16,8,4,2,1), zero additions, ReLU and head order retained. Odd final key and incomplete group guarded. No extra production scratch, stream sync or change to weights/sampling. Existing reference and single-key wave32 remain. Explicit Q4R_QSA_PAIR_DECODE=0 restores previous wave32. Compatible model profile default on via independent Q4R_QSA_PAIR_DEFAULT numeric marker; existing 32-bit mask unchanged. Individual flags and actual outer guards remain authoritative. Potential register pressure, occupancy and memory access changes may offset query staging benefit; not measured. No claim of exact GPU arithmetic until byte comparison against original v3 passes for observed query widths. Existing check mode (graphs disabled) compares complete output; pair-specific execution/check markers distinguish each width.
+
+## Test13 client / diagnostics
+
+- [bf2a005](https://github.com/Griggelor/Qwen4-Rulith/commit/bf2a00523c5cc607c32c71d39859ed7e5a9b0807): isolated qsa-pair-decode and -check, cumulative auto-profile-pair and -check. Isolated A/B on same binary against qsa-wave32-decode, exact dispatch marker required; check width sets must match. All parity-check phases rejected for throughput. Old cumulative phases reject new enabled/dispatch evidence. Flash-Next uses same phase names with existing dedicated client and expected family=2. Actual physical geometry may not admit.
+- [b5f91ff](https://github.com/Griggelor/Qwen4-Rulith/commit/b5f91ffda107189a473966ca0faeb05f70663501): bounded weighted final and progress summaries per ending occupied context (16K,32K,64K,128K,170K,200K,226K,262144+). Sum tokens/time, not mean of rates. Final decode excludes first token; zero-duration events excluded from timed numerators. Cache ratio, draft acceptance, mean accepted per verify, rollback/clone counts; progress window min/max. Recent events bounded to 32. Context end bins can straddle boundaries; logs cannot identify independent requests or de-duplicate repeated lines. No raw text, paths or token IDs retained; no additional native timing overhead. Final/progress are not additive. No GPU measurements.
+
+## Next executable gates
+
+1. Inspect latest corrected Test12 native 48356615465. If full export PASS, fetch exact artifact identity, compare lock and reviewed policy against source commit, pin on Test12 only. Run its independent portable workflow and verify all native positive/negative MTP/DFlash/header/profile gates. Test10/11 failures are not waived.
+2. Inspect Test13 native 48359672488, policy 48360040591, benchmark 48360258834. Fix real failures narrowly; if full export PASS and policy/client PASS, pin exact native artifact ID/digest and provenance in portable/test13-build.json on Test13 only. Run mandatory 31 synthetic native header cases, exact PathFix, PE/dependency and portable ZIP gates. Native Test13 source is b3d51a6; later commits client/package/docs only. No guessed artifact IDs or reuse of old DLLs.
+3. No intermediate operator request. Select latest fully qualified cumulative ZIP for actual Unsloth test. Qwen4 Q8 and Flash-Next GGUF/mixed/EXL3 unchanged scope. Actual long-image regression and parity, 8K/200K controlled throughput, then intermediate contexts and multi-hour logs. Compare paired QSA vs existing wave32 at same exact input/model/head, same binary and actual occupied context; separately bitwise check. At 200K, actual block-key count must be observed (do not equate occupied tokens with blocks). Use real GPU timeline separately if needed. No speed claim.
+4. Only after real bottleneck evidence promote further changes; continue to preserve independent fallbacks. For deeper GPU attribution use existing opt-in STRIX_GPU_TIMELINE, not normal timings. No need for NPU or joint DMTP in release.
+
+---
+
+# Prior Test12 and earlier evidence (historical; preserved)
+
+# Development status — 2026-12-09
+
 ## Current snapshot — authoritative over all historical entries
 
 Active cumulative branch: `test12-decode-observability`, forked from Test11 exact portable pin 1550de7. Original baseline on main and older candidate branches/pins are independent. Test12 is the next intended operator candidate, **not yet built/exported/packaged**. No intermediate operator test requested.

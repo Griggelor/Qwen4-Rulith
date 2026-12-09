@@ -1,3 +1,9 @@
+# Current portable checkpoint — Test13, 2026-12-09
+
+Read [STATUS](STATUS.md). Test12 corrected native run 48356615465 and Test13 native 48359672488 currently compiling; source gates PASS. Both exact pins pending actual full export. Test13 independent workflow windows-test13-portable.yml, exact immutable artifact ID+digest and matching reviewed policy/lock; 31 native synthetic GGUF probes incl. prior Test12 CLI normalization and new pair overrides, mandatory same exact PathFix, PE/startup/ZIP gates. No Test13 ZIP. Test10/11 packaging failed native MTP profile admission; preserve those failures. Latest complete Test09, operator-confirmed Test02-PathFix rollback. No intermediate operator test, no scripts/installation, extract both layers and select hip with sibling .kpack. Older entries below historical.
+
+---
+
 # Portable HIP test packages
 
 ## Current delivery — Test12, 2026-12-09
