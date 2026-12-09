@@ -216,8 +216,13 @@ class SupportReportTests(unittest.TestCase):
         flash="Q4R_PERF_AUTO schema=1 family=2 master=-1 requested=4294901887 added=4294901887 effective=4294901887 explicit=0 mtp=0 dflash=0"
         ple="Q4R_PLE_SMALL active=1 kind=direct rows=16 row_bytes=90"
         narrow="Q4R_Q8_REUSE_NARROW active=1 tokens=2 capacity=2 fused=0 shared=0"
-        for marker in (q8,flash):
-            require_feature_evidence(summarize([marker,ple]),"off","auto-profile")
+        for marker,family in ((q8,1),(flash,2)):
+            require_feature_evidence(summarize([marker,ple]),"off","auto-profile",expected_family=family)
+        for marker,family in ((q8,2),(flash,1)):
+            with self.assertRaises(ValueError):
+                require_feature_evidence(summarize([marker,ple]),"off","auto-profile",expected_family=family)
+        with self.assertRaises(ValueError):
+            require_feature_evidence(summarize([flash,ple,narrow]),"off","auto-profile",expected_family=2)
         require_feature_evidence(summarize([q8,narrow,ple]),"fixed4","auto-profile")
         for lines,mode,phase in (([q8],"off","auto-profile"),([ple],"off","auto-profile"),
             ([q8,q8,ple],"off","auto-profile"),([flash,ple],"fixed4","auto-profile"),

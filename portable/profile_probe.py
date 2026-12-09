@@ -1,0 +1,110 @@
+"""CI-only header fixtures against the actual Test10 portable native server.
+
+No real model, weights, GPU allocation, HTTP server or user files. The explicit
+probe-only environment switch returns after actual server parameter parsing,
+GGUF header read and profile configuration. It is never a runtime default.
+"""
+import json
+import re
+import struct
+import subprocess
+import tempfile
+from pathlib import Path
+
+SHARED=0xffff007f
+Q8=0xffff07ff
+PATTERN=re.compile(r"Q4R_PERF_AUTO schema=1 family=([0-2]) master=(-2|-1|0|1) requested=(\d+) added=(\d+) effective=(\d+) explicit=(\d+) mtp=([01]) dflash=([01])$")
+FIELDS=("family","master","requested","added","effective","explicit","mtp","dflash")
+
+def gguf_fixture(path, family, ftype, nextn=0, **overrides):
+    if family=="q8":
+        layers,embd,heads,kv,experts,picks=40,2048,16,2,256,8
+    elif family=="flash":
+        layers,embd,heads,kv,experts,picks=48,2560,24,2,512,10
+    else:
+        raise ValueError("fixture family")
+    meta={"general.architecture":"qwen4exp","general.file_type":ftype,
+          "qwen4exp.block_count":layers+nextn,"qwen4exp.nextn_predict_layers":nextn,
+          "qwen4exp.embedding_length":embd,"qwen4exp.attention.head_count":heads,
+          "qwen4exp.attention.head_count_kv":kv,"qwen4exp.expert_count":experts,
+          "qwen4exp.expert_used_count":picks}
+    meta.update(overrides)
+    def string(s):
+        b=s.encode("utf-8")
+        return struct.pack("<Q",len(b))+b
+    data=bytearray(b"GGUF"+struct.pack("<IQQ",3,1,len(meta)))
+    for k,v in meta.items():
+        data.extend(string(k))
+        if isinstance(v,str):
+            data.extend(struct.pack("<I",8)+string(v))
+        else:
+            data.extend(struct.pack("<II",4,v))
+    data.extend(string("fixture.weight")+struct.pack("<IQIQ",1,1,0,0))
+    data.extend(b"\0"*((-len(data))%32))
+    data.extend(struct.pack("<f",0.0))
+    path.write_bytes(data)
+    return path
+
+def parse(log):
+    markers=[]
+    for line in log.splitlines():
+        idx=line.find("Q4R_PERF_AUTO schema=")
+        if idx>=0:
+            m=PATTERN.fullmatch(line[idx:].strip())
+            if not m:
+                raise ValueError("invalid native profile marker")
+            markers.append(dict(zip(FIELDS,map(int,m.groups()))))
+    if len(markers)!=1 or log.count("Q4R_PERF_PROBE only=1")!=1:
+        raise ValueError("exact native header probe evidence absent")
+    return markers[0]
+
+def probe_native(executable, clean_env):
+    executable=executable.resolve()
+    rows=[]
+    with tempfile.TemporaryDirectory(prefix="q4r-profile-") as t:
+        root=Path(t)
+        target=gguf_fixture(root/"target.gguf","q8",7)
+        head=gguf_fixture(root/"head.gguf","q8",7,1)
+        flash4=gguf_fixture(root/"flash4.gguf","flash",15)
+        flash5=gguf_fixture(root/"flash5.gguf","flash",17)
+        flash_custom=gguf_fixture(root/"flash-custom.gguf","flash",123)
+        unknown=gguf_fixture(root/"unknown.gguf","q8",7,**{"qwen4exp.expert_count":257})
+        wrong_q=gguf_fixture(root/"wrong-q.gguf","q8",15)
+        def run(label,model,expected,extra=(),overrides=None):
+            env=dict(clean_env,Q4R_PERF_PROBE_ONLY="1")
+            if overrides:
+                env.update(overrides)
+            cmd=[str(executable),"--model",str(model),"--n-gpu-layers","1","--parallel","1",*extra]
+            r=subprocess.run(cmd,cwd=root,env=env,capture_output=True,text=True,errors="replace",timeout=60)
+            if r.returncode:
+                raise RuntimeError(f"actual native header probe failed: {label}, exit={r.returncode}")
+            log=r.stdout+r.stderr
+            if "Q4R_ROCBLAS_PATH schema=1 local=1" not in log:
+                raise ValueError("mandatory PathFix missing during native profile probe")
+            observed=parse(log)
+            if observed!=expected:
+                raise ValueError(f"{label}: unexpected profile decision {observed}; expected {expected}")
+            rows.append({"case":label,**observed})
+        def expect(family,requested,master=-1,mtp=0,dflash=0,explicit=0,effective=None):
+            return dict(family=family,master=master,requested=requested,added=requested&~explicit,
+                        effective=requested if effective is None else effective,
+                        explicit=explicit,mtp=mtp,dflash=dflash)
+        run("qwen4_default",target,expect(1,Q8))
+        for label,model in (("flash_q4_header",flash4),("flash_q5_header",flash5),("flash_custom_header",flash_custom)):
+            run(label,model,expect(2,SHARED))
+        run("unsupported_shape",unknown,expect(0,0))
+        run("unsupported_qwen4_quant",wrong_q,expect(0,0))
+        run("master_off",target,expect(0,0,0),overrides={"Q4R_PERF_AUTO":"0"})
+        run("master_invalid",target,expect(0,0,-2),overrides={"Q4R_PERF_AUTO":"invalid"})
+        explicit=(1<<8)|(1<<31)|(1<<5)
+        effective=Q8&~((1<<8)|(1<<31))
+        run("explicit_user_overrides",target,expect(1,Q8,1,explicit=explicit,effective=effective),
+            overrides={"Q4R_PERF_AUTO":"1","Q4R_Q8_EXPERT_REUSE":"0","LLAMA_QSA_QUERY_STRIP":"1024",
+                       "Q4R_QSA_DIRECT_PREFILL":"1"})
+        mtp_args=("--spec-type","draft-mtp","--spec-draft-model",str(head))
+        run("compatible_mtp_header",target,expect(1,Q8|2048,mtp=1),extra=mtp_args)
+        run("mtp_profile_off",target,expect(1,Q8),extra=mtp_args,overrides={"Q4R_PROFILE":"0"})
+        run("mtp_wrong_family",target,expect(1,Q8),
+            extra=("--spec-type","draft-mtp","--spec-draft-model",str(flash4)))
+    return {"state":"NATIVE_HEADER_PROFILE_PROBE_PASS","gpu_test":"NOT_RUN","cases":rows,
+            "limitations":"Synthetic GGUF header classification only; no actual model weights or GPU dispatch."}

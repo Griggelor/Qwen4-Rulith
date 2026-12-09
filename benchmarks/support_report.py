@@ -323,7 +323,7 @@ def summarize(lines):
                            "Adaptive markers indicate activation, not performance or correctness."]}
 
 
-def require_feature_evidence(support, mode, phase):
+def require_feature_evidence(support, mode, phase, expected_family=1):
     """Use one validator in runner and comparison; never infer activation from flags."""
     if support.get("schema") != 1:
         raise ValueError("unsupported support evidence")
@@ -358,11 +358,11 @@ def require_feature_evidence(support, mode, phase):
     auto = phase=="auto-profile"
     if auto:
         marker=support.get("last_shapes",{}).get("perf.auto",{})
-        if counts.get("perf.auto")!=1 or marker.get("family") not in (1,2) or marker.get("master") not in (-1,1):
+        if counts.get("perf.auto")!=1 or marker.get("family") != expected_family or marker.get("master") not in (-1,1):
             raise ValueError("actual recognized automatic profile not observed")
         if marker.get("requested")!=marker.get("effective"):
             raise ValueError("profile defaults not all effective; use isolated phase for overrides")
-        if marker["family"]==2 and mode!="off":
+        if expected_family==2 and (mode!="off" or any(k.startswith("q8.") and v for k,v in counts.items())):
             raise ValueError("Flash-Next automatic profile only qualifies AR in this client")
         if any(counts.get(k) for k in ("q8.check.fused","q8.check.unfused","q8.check.shared",
                                        "qsa.direct_check","qsa.wave32_check")) or any(

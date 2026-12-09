@@ -329,7 +329,7 @@ def run(args):
             raise RuntimeError("corpus changed during run")
         with private_log.open(encoding="utf-8",errors="replace") as log:
             support=summarize(log)
-        require_feature_evidence(support,"off",args.phase)
+        require_feature_evidence(support,"off",args.phase,expected_family=2)
         report["support"]=support
         report["state"]="KERNEL_CHECK_PASS_REVIEW_LOGS" if report["kernel_parity_diagnostic"] else "CLIENT_PASS_REVIEW_LOGS"
     except BaseException:
@@ -357,7 +357,7 @@ def comparison_rows(report):
     _,controls=child_env({},phase,"off")
     if report.get("controls")!=controls:
         raise ValueError("effective phase declaration differs")
-    require_feature_evidence(report["support"],"off",phase)
+    require_feature_evidence(report["support"],"off",phase,expected_family=2)
     rows={}
     expected={(c,k,i) for c in report["contexts"] for k in ("text","vision") for i in range(report["repeats"])}
     for row in report["rows"]:
