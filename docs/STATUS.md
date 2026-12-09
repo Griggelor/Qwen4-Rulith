@@ -1,3 +1,9 @@
+# Current development — Test16 frozen engine, evidence hardening
+
+[Benchmark CI 48417575309](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48417575309) PASS at d0f298ca55cbff27762ca0f69a05c060d5f6ac4b: actual Windows job log 148709749236 confirms 141 tests in 0.253 s. Cache A/B comparator qualified on host fixtures only. Main documentation pointers corrected at fbd48276b0f24d9f542bb5aec324a8143ea5e737. Follow-up: reject linked runtime leaf before resolve, any Windows reparse attribute including older Python, linked/dangling manifest even when optional, malformed JSON root/schema types; compare known append/edit/reappend prefix bound independently. Four new test methods pending CI. This is a local consistency check, not an authenticated snapshot, not protection against concurrent tampering or already-resolved ancestor aliases. No new native source or portable build. Physical GPU/Unsloth validation NOT_RUN.
+
+---
+
 # Current development — Test16 frozen engine, cache comparison follow-up
 
 Native and portable Test16 remain PASS at the immutable source/pin below. Physical GPU/Unsloth validation NOT_RUN. Last confirmed benchmark CI: 135 tests at 0bdf98ea ([48414079031](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48414079031)). New developer-only cache trajectory comparison, initial-cold invariant, recomputed end-to-end rate and partial prefix-reuse deficit added; new CI result pending. No new native source or portable build, no operator scripts, no model conversion. Compare one change at a time; suppress ratios on divergent history. See [benchmark protocol](BENCHMARK_PROTOCOL.md). Next physical evidence, then targeted native changes.

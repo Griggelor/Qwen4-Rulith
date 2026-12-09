@@ -44,3 +44,33 @@ class RuntimeIdentityTests(unittest.TestCase):
         for bad in ({"runtime_sha256":"a"*64},dict(a,files=0),dict(a,manifest_sha256="bad")):
             with self.assertRaises(ValueError):compare_records(a,bad,True)
         with self.assertRaises(ValueError):compare_records(None,a,True)
+
+    def test_manifest_type_and_schema(self):
+        for raw in ('[]','null',self.path.read_text().replace('"schema": 1','"schema": true')):
+            self.path.write_text(raw,encoding="utf-8")
+            with self.assertRaises(ValueError):verify_runtime(self.hip)
+        self.save()
+        with self.assertRaises(ValueError):compare_records(dict(verify_runtime(self.hip),schema=True),None)
+
+    def test_reparse_attribute_without_is_junction(self):
+        import stat
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from runtime_identity import link
+        p=Mock()
+        p.lstat.return_value=SimpleNamespace(st_mode=stat.S_IFDIR,st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)
+        self.assertTrue(link(p))
+        p.lstat.return_value=SimpleNamespace(st_mode=stat.S_IFDIR,st_file_attributes=0)
+        self.assertFalse(link(p))
+        p.lstat.return_value=SimpleNamespace(st_mode=stat.S_IFLNK,st_file_attributes=0)
+        self.assertTrue(link(p))
+
+    def test_link_checked_before_resolution_and_optional_manifest(self):
+        from unittest.mock import patch
+        from runtime_identity import link
+        for rejected in (self.hip,self.path):
+            with patch("runtime_identity.link",side_effect=lambda p:p==rejected or link(p)):
+                with self.assertRaises(ValueError):verify_runtime(self.hip)
+        self.path.unlink()
+        with patch("runtime_identity.link",side_effect=lambda p:p==self.path or link(p)):
+            with self.assertRaises(ValueError):verify_runtime(self.hip)

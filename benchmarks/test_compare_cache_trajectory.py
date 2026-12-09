@@ -69,3 +69,15 @@ class CacheComparisonTests(unittest.TestCase):
         s=validate(a)
         self.assertEqual(s["post_initial_missing_prefix_tokens"],1)
         self.assertLess(s["post_initial_reused_prefix_fraction"],1.)
+
+    def test_reject_inflated_known_prefix_bound(self):
+        a=fixture()
+        for index in (1,2,4):
+            b=copy.deepcopy(a)
+            b["rows"][index]["max_unchanged_prefix"]+=1
+            with self.assertRaises(ValueError):validate(b)
+        b=copy.deepcopy(a)
+        b["rows"][3]["max_unchanged_prefix"]=0
+        b["rows"][3]["cached_tokens"]=0
+        b["rows"][3]["processed_tokens"]=b["rows"][3]["prompt_tokens"]
+        with self.assertRaises(ValueError):validate(b)

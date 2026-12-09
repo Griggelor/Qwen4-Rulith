@@ -65,6 +65,14 @@ def validate(report):
     for i,row in enumerate(rows):
         require(row["prompt_tokens"]==lengths[i%len(STEPS)] and row["output_tokens"]==o,
                 "unexpected trajectory token geometry")
+        if i<len(STEPS):
+            upper=row["max_unchanged_prefix"]
+            if i in (0,1,2,4):
+                expected={0:0,1:lengths[0]+o,2:n*9//10,4:lengths[3]+o}[i]
+                require(upper==expected,"incorrect known unchanged-prefix bound")
+            else:
+                require(n//8<=upper<=min(lengths[2]+o,lengths[3]),
+                        "invalid compaction prefix bound")
         sp=row["speculation"]
         counters={} if mode=="off" else {"draft_n":sp["drafted"],"draft_n_accepted":sp["accepted"]}
         require(sp==validate_speculation(counters,mode),"invalid speculative evidence")

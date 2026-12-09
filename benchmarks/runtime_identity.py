@@ -3,7 +3,7 @@
 Content identity only, not signature or trusted provenance. No file paths,
 raw manifest fields, or file contents in returned report.
 """
-import hashlib,json,re
+import hashlib,json,re,stat
 from pathlib import PurePosixPath
 
 HEX=re.compile(r"[0-9a-f]{64}")
@@ -23,15 +23,23 @@ def safe_rel(rel):
     return p
 
 def link(p):
-    return p.is_symlink() or (hasattr(p,"is_junction") and p.is_junction())
+    try:
+        info=p.lstat()
+    except FileNotFoundError:
+        return False
+    # Covers junctions/reparse points even on Python versions without
+    # Path.is_junction(). Check before resolve() discards the alias.
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info,"st_file_attributes",0)&stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 def verify_runtime(hip,*,required=False):
+    if link(hip):raise ValueError("linked runtime directory")
     hip=hip.resolve(strict=True);root=hip.parent
     manifest=root/"portable-manifest.json"
+    if link(manifest):raise ValueError("linked portable manifest")
     if not manifest.exists():
         if required:raise ValueError("complete extracted portable manifest required")
         return None
-    if hip.name!="hip" or link(manifest) or manifest.stat().st_size>4*1024**2:
+    if hip.name!="hip" or not manifest.is_file() or manifest.stat().st_size>4*1024**2:
         raise ValueError("invalid portable manifest location or size")
     raw=manifest.read_bytes()
     def unique(pairs):
@@ -41,7 +49,7 @@ def verify_runtime(hip,*,required=False):
             d[k]=v
         return d
     m=json.loads(raw,object_pairs_hook=unique)
-    if (m.get("schema")!=1 or m.get("state")!="PATHFIX_WINDOWS_SMOKE_PASS_NOT_GPU_TESTED"
+    if (not isinstance(m,dict) or type(m.get("schema")) is not int or m.get("schema")!=1 or m.get("state")!="PATHFIX_WINDOWS_SMOKE_PASS_NOT_GPU_TESTED"
             or m.get("gpu_test")!="NOT_RUN" or not isinstance(m.get("test_id"),str)
             or not TEST.fullmatch(m["test_id"]) or not isinstance(m.get("files"),dict)
             or not 1<=len(m["files"])<=10000):
@@ -81,7 +89,7 @@ def verify_runtime(hip,*,required=False):
 def validate_record(value):
     """Validate recorded metadata, not the authenticity of a past run."""
     if value is None:return None
-    if (not isinstance(value,dict) or value.get("schema")!=1 or value.get("state")!="LOCAL_RUNTIME_MATCHES_MANIFEST"
+    if (not isinstance(value,dict) or type(value.get("schema")) is not int or value.get("schema")!=1 or value.get("state")!="LOCAL_RUNTIME_MATCHES_MANIFEST"
             or not isinstance(value.get("test_id"),str) or not TEST.fullmatch(value["test_id"])
             or type(value.get("files")) is not int or not len(REQUIRED)<=value["files"]<=10000
             or type(value.get("bytes")) is not int or value["bytes"]<=0):

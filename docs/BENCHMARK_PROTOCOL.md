@@ -1,3 +1,7 @@
+# Test16 evidence hardening
+
+Windows client CI 141 tests PASS ([48417575309](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48417575309)); cache A/B comparator host fixtures qualified. New follow-up rejects malformed manifest roots/schema, Windows reparse attributes, linked manifest or runtime leaf prior to resolution; independently checks known trajectory prefix geometry. No authentication or race/ancestor-alias guarantees; no GPU or operator requirement. Follow-up CI pending.
+
 # Test16 cache trajectory A/B follow-up
 
 Developer-only `compare_cache_trajectory.py --a A/cache-trajectory.json --b B/cache-trajectory.json --out NEW.json`: both complete schema-1 reports, fixed model/head/corpus/content IDs, exact settings and controls, runtime inventory identity, log evidence, actual prompt/output counts and recomputed timing. Explicit `--allow-engine-change` or `--allow-phase-change` for one changed dimension; same MTP mode. Compare warm and cold within each step and across arms. No ratios for divergent prompt/output hashes or later history. Report weighted retained-prefix fraction and missing prefix tokens, not just nonzero reuse; a deficit may be legitimate. One trajectory per arm is observational, not repeated/thermally balanced performance proof. No new operator requirement or native change. New client fixtures pending CI.
