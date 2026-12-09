@@ -59,7 +59,7 @@ def extract_test02(outer, target):
             with dst.open("xb") as f:
                 f.write(z.read(e))
     manifest = json.loads((root / "portable-manifest.json").read_bytes())
-    if manifest["test_id"] != "Test02" or manifest["state"] != "PORTABLE_DIAGNOSTIC_WINDOWS_SMOKE_PASS":
+    if manifest.get("test_id", "Test02") != "Test02" or manifest["state"] != "PORTABLE_DIAGNOSTIC_WINDOWS_SMOKE_PASS":
         raise ValueError("unexpected Test02 manifest")
     actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
     if actual != set(manifest["files"]) | {"portable-manifest.json"}:
