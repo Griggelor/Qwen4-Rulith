@@ -28,7 +28,7 @@ def safe(name):
     p = PurePosixPath(name)
     if p.as_posix() != name or not p.parts or p.is_absolute() or any(
             x in (".", "..") or not re.fullmatch(r"[A-Za-z0-9_.+-]+", x) or x.endswith(".")
-            or re.match(r"(?i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\.|$)", x) for x in p.parts):
+            or x.split(".", 1)[0].upper() in {"CON","PRN","AUX","NUL",*(f"COM{i}" for i in range(1,10)),*(f"LPT{i}" for i in range(1,10))} for x in p.parts):
         raise ValueError("unsafe archive entry")
     return p
 
