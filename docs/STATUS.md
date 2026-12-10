@@ -1,3 +1,9 @@
+# Current development — R1 actual original HC matcher and shared-tail graph guard (2026-12-11)
+
+Added [actual HC graph/allocator study](../research/hc_graph/README.md), source-extracted original matcher and original combine/norm/shared tail, 112 cases, strict lifetime and reader guards incl retained feature and preexisting fused-tail ownership flag. Host CI pending. No production dispatch integration. R5 linked Linux [48669806004](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48669806004) job 149592529093 PASS 1200 off + 1200 on, 74 intentional proposal differences vs simple, actual API linked. Windows HIP link running. GDN multi-batch native CI running. Test16 unchanged.
+
+---
+
 # Current development — R2 native multi-batch deferred replay (2026-12-11)
 
 Extended actual plain/lazy native probe with 16 multi-batch geometries and 96 verify batches, accumulated records >RB6, zero/partial accepts, in-place/alternate row materialization, record/state byte guards. Native CI pending, physical NOT_RUN. GDN actual graph [48669457421](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48669457421) PASS 336, normal 45/48 admitted (three gate/dt aliases mask16), all-root pins 48/48, 240/240 negative cases rejected; no production dependency change. i8 [48668507675](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668507675) both jobs PASS, actual compile marker, research artifact 16466067564. R5 full linked candidate CI in progress. Test16 unchanged.

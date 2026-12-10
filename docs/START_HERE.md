@@ -1,4 +1,4 @@
-> **Current research:** GDN graph 336 PASS, i8 native PASS, multi-batch actual replay extension pending native CI; linked suffix candidate CI in progress. No physical GPU result or Test16 change. See STATUS.
+> **Current research:** linked Linux suffix actual API off/on PASS; Windows HIP linking in progress; GDN multi-batch and HC actual graph CI pending. Prior i8 native/GDN graph PASS. Test16 unchanged. See STATUS.
 
 # START HERE — Test16 active handover
 
