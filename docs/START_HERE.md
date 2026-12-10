@@ -8,10 +8,10 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 
 ## Current candidate and evidence
 
-- [Test16 complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) expires 2026-12-16 21:38:16 UTC; SHA256 `020ebc4d04dd59ff27845d73f337d234d62e9c26f6594827712f65b5e7414543` (outer Actions archive).
+- [Current byte-identical Test16 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031) expires 2027-01-09 20:03:04 UTC; outer SHA256 `563ca237602649f4b2f08cc61c54ab2be3efd485ae74c417453ac5aacab21be5`, 149577992 bytes; inner SHA256 `5d92aab1d5ab7bae2b30a418ae624e267338289a66140c17b8947337e2514979`, 149577798 bytes. Original portable CI [48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) remains the canonical qualification. Preservation [48635296128](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128) PASS; no rebuild, no engine/runtime change or new release.
 - [Native CI 48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478) PASS, source d221daaaef1b059f027254f03c26a7182f1d3cfb; portable pin b396f417bfd34f26996d9944d109a79cdce15d14. [Portable CI 48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) PASS.
 - [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470). Original backend and Test02-PathFix remain independent. No stable release.
-- Last confirmed developer benchmark CI: 177 tests PASS ([48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741)). Actual device parity, long-context performance, Flash-Next long vision and stability NOT_RUN. Top-K remains experimental default OFF. W4A4 and XDNA2 research separate; no actual model conversion.
+- Last confirmed developer benchmark CI: 179 tests PASS ([48635295959](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635295959)). Actual device parity, long-context performance, Flash-Next long vision and stability NOT_RUN. Top-K remains experimental default OFF. W4A4 and XDNA2 research separate; no actual model conversion.
 
 ## Resume
 
@@ -31,10 +31,10 @@ No blind Test17, no operator intermediate tests. Consolidated real-system run wh
 
 - [Expert planner](../research/expert_plan/README.md): four-arm host/native CI PASS [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767), device NOT_RUN.
 - [QSA metadata, ordered block expansion and grouped combined pipeline](../research/qsa_metadata/README.md): host/source/native compile PASS [48550914521](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48550914521), device NOT_RUN; three probes preserve the shared ordered selection. [Integration gates](../research/qsa_metadata/INTEGRATION.md).
-- Developer-only QSA/speculation diagnostic models and complete-grid report parsers, client CI [48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741) PASS 177 tests.
+- Developer-only QSA/speculation diagnostic models and complete-grid report parsers, client CI [48635295959](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635295959) PASS 179 tests.
 
 - [Actual upstream host graph and allocator study](../research/qsa_graph/README.md): [48581498238](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581498238) PASS, 0/288 broad regions admissible by conservative host gates; 192/192 narrow three-op chains meet host gates only. Broad contiguous fusion blocked; device evidence required before native matcher work.
 
 - [Ordinary real-system intake](../benchmarks/test16_intake.py): qualified [48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741), target-end observations and review flags only, no controlled performance or stability claim.
 
-No production source/pin/ZIP changed. Do not copy research artifacts into backend. Consult top STATUS for exact artifacts, evidence and next physical qualification.
+No production source/pin/inner ZIP changed; exact inner re-export has a new Actions wrapper. Do not copy research artifacts into backend. Consult top STATUS for exact artifacts, evidence and next physical qualification.

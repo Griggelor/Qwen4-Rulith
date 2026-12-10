@@ -6,7 +6,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 **Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test16 (CI PASS, real GPU NOT_RUN).**
 
-- [Download complete Test16 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) (expires 2026-12-16 21:38:16 UTC)
+- [Download complete Test16 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031) (byte-identical inner ZIP, expires 2027-01-09 20:03:04 UTC)
 - [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470)
 - [Test14 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48396800340/artifacts/16333030553)
 - [Test13 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48369541306/artifacts/16317600735)
@@ -15,7 +15,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 - [Current status, exact hashes and provenance](docs/STATUS.md)
 - [Current handover](docs/START_HERE.md)
 
-Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test16 native/portable CI PASS; 177 benchmark client tests PASS, including cache trajectory A/B comparison, portable runtime identity and Q8 payload analysis; multi-domain research 17 tests PASS (all8 selected under strict synthetic gate). Selective calibration CI PASS and dynamic pack native compile PASS; fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Preserve previous pins.
+Active branch [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). [Experimental ordered tie scan](docs/TOPK_TIE_SCAN.md), sanitized GPU timeline analysis, independent [INT4 calibration research](docs/INT4_QUANTIZATION_RESEARCH.md). Test16 native/portable CI PASS; 179 benchmark client tests PASS, including cache trajectory A/B comparison, portable runtime identity and Q8 payload analysis; multi-domain research 17 tests PASS (all8 selected under strict synthetic gate). Selective calibration CI PASS and dynamic pack native compile PASS; fixture job PASS: 14 tests and 8 synthetic files (2 raw sidecars and 6 packed fixtures). Preserve previous pins.
 
 Additional isolated [four-arm expert planner research](research/expert_plan/README.md) and [QSA metadata/ordered expansion/combined pipeline research](research/qsa_metadata/README.md): host and pinned Windows compile PASS, physical GPU NOT_RUN; see current STATUS. [Actual host GGML graph study](research/qsa_graph/README.md): broad fusion blocked, narrow chains host-feasible only; actual HIP schedule/parity/timing NOT_RUN. Production Test16 unchanged.
 
