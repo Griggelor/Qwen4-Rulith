@@ -42,10 +42,10 @@ def main():
     right=unique(graph,"    // strixllama: the cache is read in place through the cell list")
     if left>=right:raise ValueError("metadata range")
     meta=graph[left:right]
-    code="static ggml_tensor *probe_sorted=nullptr,*probe_picked_score=nullptr;\n"+block+"\n"
+    code="static ggml_tensor *probe_sorted=nullptr,*probe_picked_score=nullptr,*probe_shifted=nullptr;\n"+block+"\n"
     code+="static void metadata(ggml_context *ctx0,ggml_tensor *top_k,int64_t n_query,ggml_tensor *&probe_idx,ggml_tensor *&probe_rows,ggml_tensor *&probe_mask) {\n"
     code+="    const int64_t width=top_k->ne[0],n_sel=(width+255)&~255;\n"+meta
-    code+="    probe_idx=idx;probe_rows=rows;probe_mask=mask;\n}\n"
+    code+="    probe_idx=idx;probe_rows=rows;probe_mask=mask;probe_shifted=shifted;\n}\n"
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:f.write(code)
     print("Q4R_QSA_GRAPH_SOURCE files=5 PASS")

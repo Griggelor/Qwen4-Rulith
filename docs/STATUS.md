@@ -1,3 +1,9 @@
+# Current development — narrow QSA graph paths after real host rejection (2026-12-10)
+
+Actual pinned GGML host graph/allocator [48580334762](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48580334762) PASS 96 cases/288 regions, zero broad host candidates. Expansion all 96: 7 nonregion nodes, closure rejected and input overlap. Metadata all 96: contiguous, closure rejected; 72 input overlaps. Combined all 96: 7/8 gaps, closure rejected, input overlaps; 72 output-pair overlaps. CPU allocator only; no actual HIP schedule or model execution. Host report artifact 16420064290 outer 1260 bytes SHA256 d621b85e3c7c3e55bb36d2d3d41cae813809c380ddefab82625fe81d3c3f2c7f, expires 2026-12-17 15:27:08 UTC. Client CI [48580571564](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48580571564) PASS 169 tests. Follow-up exact closure reasons, narrower three-op mask and row chains, strict actual original log parser in graph CI. CI pending; no relaxing upstream checks, no native source/portable change. Physical device NOT_RUN.
+
+---
+
 # Current development — host graph evidence parser (2026-12-10)
 
 New developer-only parser verifies all 288 host region records plus final completion, mandatory negative scenarios, individual blockers and helper node limit. Four client fixtures pending; latest confirmed 165 PASS. Actual pinned GGML host graph/allocator CI 48580334762 pending. Test16 production engine and portable unchanged, physical GPU NOT_RUN. No operator steps.
