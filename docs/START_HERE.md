@@ -1,3 +1,5 @@
+> **R1 follow-up:** original HC combine/norm and guarded F32 shared-tail candidate added; CI pending. See STATUS.
+
 > **R5 query follow-up:** bounded linear suffix-link query and compact committed adapter added; CI pending. See STATUS.
 
 > **Current:** compact SAM host PASS (372456 oracle, 18 A/B); R1/R4 and R7 source/host PASS, native corrections pending retry; R2 actual GDN native PASS. See STATUS.

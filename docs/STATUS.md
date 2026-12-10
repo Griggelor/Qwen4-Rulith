@@ -1,3 +1,9 @@
+# Current development — R1 actual HC combine/norm native comparison (2026-12-10)
+
+Added [actual HC 256-thread combine/norm probe](../research/hc_native/README.md), complete original kernel and source-anchored F32 shared-expert materialization candidate, retains residual/xn/optional injection partials/row scale, 64 device cells. Reference staged shared tail + original HC kernel, not already fused upstream MoE tail. Source/compile pending; device NOT_RUN. R5 linear query/lifecycle and Q8 native fixes CI pending. Test16 unchanged.
+
+---
+
 # Current development — R5 bounded linear query and compact commit adapter (2026-12-10)
 
 Compact SAM now traverses longest bounded suffix once, follows exact suffix-link length intervals and selects largest nonoverlapping suffix; removes repeated traversal, same proposed tokens. Template research commit adapter admits compact index with independent rebuilt original oracle; original alias unchanged. Full brute/18-cell A/B/900-cycle compact lifecycle CI pending. Prior compact arena PASS remains valid at earlier commit, not new query evidence. R1/R4 and R7 native corrections running; Test16 unchanged.
