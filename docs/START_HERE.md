@@ -1,3 +1,5 @@
+> **R2/R5 follow-up:** actual plain/lazy GDN kernel probe added; exact map/mod host comparison PASS 72 cells. See STATUS; no production change.
+
 > **R5 follow-up:** actual pinned map/mod comparison added, host CI pending; see top STATUS. No Test16 change.
 
 > **Current research follow-up:** [R1–R7 checkpoint](DEVELOPMENT_R1_R7.md): dense Q8 source/host/native compile PASS including extracted helpers; GDN scalar rollback 396 cases PASS; suffix lifecycle 900 and actual ngram-simple A/B PASS; fabric host and native compile PASS; 189 client tests PASS. Test16 unchanged, physical GPU NOT_RUN. Read top STATUS.

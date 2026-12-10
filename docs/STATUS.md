@@ -1,3 +1,9 @@
+# Current development — R2 exact native plain/lazy replay probe (2026-12-10)
+
+Added [actual pinned GDN kernel extraction](../research/gdn_native/README.md), complete plain/lazy/replay kernel bodies, 32 synthetic device cells and 352 accepted-prefix/column cases incl strided Q/K/V, distinct state rows, record and snapshot padding. Source/native CI pending; device NOT_RUN. R5 [48664066685](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48664066685) PASS, actual job 149572362504 six source/license blobs and 72 A/B cells. Near 200K random n4 SAM live process allocator delta ~64.2 MB vs map ~1.05 MB/mod ~16.8 MB, query 3.658 us vs map 1349 us/mod 838 us over 64 calls; constructor/build and maintenance separate, no representative acceptance or production timing. Test16 unchanged.
+
+---
+
 # Current development — R5 actual map and mod baseline expansion (2026-12-10)
 
 Added exact pinned N-Gram Map K/K4V and N-Gram Mod (original lifecycle methods) extraction and isolated 72-cell same-trace comparison against SAM; source and host CI pending. Includes process allocator delta, not exact per-proposer memory; synthetic prefix feedback, no production or actual acceptance. Existing Test16 frozen. Prior qualified R1–R7 work unchanged.
