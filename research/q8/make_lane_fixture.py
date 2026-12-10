@@ -9,7 +9,7 @@ import struct
 from q8_tile_probe import encode_tile, decode_tile, RAW, PALETTE4, HIGH3
 
 def make(path, rows, k, tile_blocks, pattern):
-    if not (1<=rows<=65536 and k in (512,1024,2048) and
+    if not (1<=rows<=65536 and k in (256,512,1024,2048,8192) and
             1<=tile_blocks<=1024 and rows*(k//32)<=4194304):
         raise ValueError("fixture bounds")
     rng=random.Random(12345)

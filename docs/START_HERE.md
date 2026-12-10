@@ -1,3 +1,5 @@
+> **R7 follow-up:** existing lossless tile decoder extended to multi-token verifier probe; CI pending. R2 actual kernel source/native PASS. See STATUS.
+
 > **R1/R4 follow-up:** full pinned dense Q8 kernel and quantizer extraction added; source/compile pending; no device result. See STATUS.
 
 > **R2/R5 follow-up:** actual plain/lazy GDN kernel probe added; exact map/mod host comparison PASS 72 cells. See STATUS; no production change.

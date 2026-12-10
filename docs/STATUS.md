@@ -1,3 +1,9 @@
+# Current development — R7 lossless Q8 multi-token verifier (2026-12-10)
+
+Added [lossless Q8 verifier](../research/q8/VERIFIER.md), existing format/decoder reused with Q8_1 activation geometry and 1/2/4/8 width register reuse, three arms and 12 cells/fixture. Shared validated fixture loader, synthetic K256/K8192 support; host/native CI pending. No new quantization, runtime or physical test. R2 native GDN [48664428244](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48664428244) both jobs completed success; R1/R4 complete native reference pending; R5 PASS. Test16 unchanged.
+
+---
+
 # Current development — R1/R4 complete pinned Q8 kernel and quantizer (2026-12-10)
 
 Added [full dense Q8 A/B](../research/dense_q8_full/README.md) with exact upstream generic/unroll body, quantize_q8_1 and original helpers under narrow single-channel/sample adapters, 96 cells including quantization timing, device byte/host quant parity. Source/compile pending; device NOT_RUN. R2 exact native replay CI pending; R5 72 host cells PASS. Test16 unchanged.
