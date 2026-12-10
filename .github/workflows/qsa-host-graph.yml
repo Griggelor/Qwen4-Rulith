@@ -1,0 +1,41 @@
+name: QSA actual upstream host graph and allocator research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/qsa_graph/**'
+      - '.github/workflows/qsa-host-graph.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine source
+        run: |
+          set -eu
+          git init work/upstream
+          git -C work/upstream -c core.autocrlf=false fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git a789d30647934854d4c35743a88fe3278cea4937
+          git -C work/upstream -c core.autocrlf=false checkout --detach FETCH_HEAD
+      - name: Extract exact graph functions
+        run: python research/qsa_graph/extract.py --upstream work/upstream --out work/generated/upstream_graph.inc
+      - name: Compile host GGML and probe
+        run: |
+          cmake -S research/qsa_graph -B work/graph-build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/upstream" -DGENERATED="$PWD/work/generated"
+          cmake --build work/graph-build --target q4r-qsa-graph -j 4
+      - name: Inspect graph and original host allocator
+        run: |
+          set -o pipefail
+          work/graph-build/q4r-qsa-graph | tee work/qsa-graph.log
+      - name: Upload graph report (synthetic only)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-qsa-host-graph-report
+          path: work/qsa-graph.log
+          if-no-files-found: error
+          retention-days: 7
