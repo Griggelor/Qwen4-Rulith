@@ -1,12 +1,4 @@
-> **R6 follow-up:** [isolated fabric probe](../research/fabric_probe/README.md) for allocation/locality, host/native CI pending; device NOT_RUN. See STATUS.
-
-> **Current follow-up:** initial R1/R4 native and R2 recurrent host PASS; new exact dot/DPP helper refinement, R6 resource reporting and R5 warning correction pending. See top STATUS.
-
-> **New R2/R5 follow-up:** scalar recurrent state/rollback host fixture and target-commit adapter with extracted actual ngram-simple comparison. See top STATUS; no native integration or physical result.
-
-> **New R1/R4 follow-up:** [dense Q8 wave32 research](../research/dense_q8/README.md) implements reconstructed generic lane arithmetic and two reuse/launch candidates; CI pending at implementation, device NOT_RUN. See top STATUS.
-
-> **Current R1–R7 implementation:** [qualification checkpoint](DEVELOPMENT_R1_R7.md). R1/R2 native epilogue compile PASS, R3 exact existing matcher and native A/B PASS on host/build, R5 372456 oracle tests PASS. Device NOT_RUN.
+> **Current research follow-up:** [R1–R7 checkpoint](DEVELOPMENT_R1_R7.md): dense Q8 source/host/native compile PASS including extracted helpers; GDN scalar rollback 396 cases PASS; suffix lifecycle 900 and actual ngram-simple A/B PASS; fabric host PASS, native pending at inspection. Test16 unchanged, physical GPU NOT_RUN. Read top STATUS.
 
 > **New 2026-12-10 research:** [performance survey and next work packages](PERFORMANCE_RESEARCH_2026-12-10.md). HC and GDN narrow paths, actual existing QSA matcher replay, dense verifier and suffix proposal are meaningful offline research. Test16 stays frozen; physical qualification remains mandatory before native promotion. Prior broad QSA host fixture is not the existing dedicated matcher.
 

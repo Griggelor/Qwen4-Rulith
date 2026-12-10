@@ -4,7 +4,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-10
 
-[Renewed Strix Halo performance research and ranked offline development](docs/PERFORMANCE_RESEARCH_2026-12-10.md) — HC/GDN, exact QSA baseline correction, dense verification, suffix proposals and hardware cache experiments. Test16 remains unchanged. [Current R1–R7 implementation checkpoint](docs/DEVELOPMENT_R1_R7.md): HC/GDN and native QSA A/B compile PASS, actual existing QSA matcher and suffix oracle host PASS; device NOT_RUN.
+[Renewed Strix Halo performance research and ranked offline development](docs/PERFORMANCE_RESEARCH_2026-12-10.md) — HC/GDN, exact QSA baseline correction, dense verification, suffix proposals and hardware cache experiments. Test16 remains unchanged. [Current R1–R7 implementation checkpoint](docs/DEVELOPMENT_R1_R7.md): HC/GDN, dense Q8 and native QSA A/B compile PASS; scalar GDN rollback, suffix lifecycle and actual ngram-simple A/B host PASS; fabric host PASS; device NOT_RUN.
 
 **Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test16 (CI PASS, real GPU NOT_RUN).**
 

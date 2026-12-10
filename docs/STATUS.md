@@ -1,3 +1,9 @@
+# Current development — R1/R2/R4/R5/R6 follow-up qualification (2026-12-10)
+
+[Current R1–R7 checkpoint](DEVELOPMENT_R1_R7.md) records exact CI, artifacts, scope, limitations and resume. Initial dense Q8 source/host 13,600 and native PASS, refined six extracted dot/DPP helpers and compile marker PASS; R2 396 rollback cases and native epilogue recheck PASS; R5 900 lifecycle and nine actual upstream ngram-simple synthetic A/B cells PASS after GCC warning correction; R6 48 host cells PASS, native build in progress at inspection. New strict dense/fabric report five fixtures pending. No device performance, actual production dispatch or stability evidence. Test16 source/pin/ZIP frozen. Only research, client and documentation changes; no new dependencies in portable engine, no user steps.
+
+---
+
 # Current development — R6 isolated locality and allocation probe (2026-12-10)
 
 Added [fabric probe](../research/fabric_probe/README.md) with 96 device cells, optional 96 explicit host-mapped cells, exact integer aggregate and sampled block parity, 1–128 MiB powers-of-two, odd strides, reused vs displacement proxy and alternating event timings. Host geometry/native compile pending; actual device NOT_RUN. Logical bytes/time not measured DRAM or MALL. No automatic tuning, concurrent NPU, production or operator changes. R1/R4 refined helper and R5 warning correction CI pending at implementation; existing Test16 frozen.
