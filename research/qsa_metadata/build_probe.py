@@ -23,7 +23,7 @@ def main():
                     "-DCMAKE_PREFIX_PATH="+(sdk/"lib/cmake").as_posix(),
                     "-DCMAKE_CXX_FLAGS=--rocm-device-lib-path="+(sdk/"lib/llvm/amdgcn/bitcode").as_posix(),
                     "-DCMAKE_BUILD_TYPE=Release"],env=env,check=True)
-    subprocess.run(["cmake","--build",str(out),"--target","q4r-qsa-metadata-probe","q4r-qsa-block-probe"],env=env,check=True)
+    subprocess.run(["cmake","--build",str(out),"--target","q4r-qsa-metadata-probe","q4r-qsa-block-probe","q4r-qsa-pipeline-probe"],env=env,check=True)
     print("Q4R_QSA_METADATA_COMPILE PASS physical_gpu=NOT_RUN")
 
 if __name__=="__main__":main()

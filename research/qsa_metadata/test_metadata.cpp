@@ -42,6 +42,12 @@ int main(){
         // Strictly ordered unique IDs, deliberately noncontiguous.
         for(int q=0;q<nq;++q)for(int b=0;b<block_budget;++b)
             blocks[q*block_budget+b]=b*(nb/block_budget)+int(rng()%(nb/block_budget));
+        for(int q=0;q<nq;++q)for(int j=0;j<block_budget;++j){
+            int32_t got[ratio];
+            grouped_block(blocks.data(),score.data(),cells.data(),nb,q,j,got);
+            int b=blocks[q*block_budget+j];
+            for(int k=0;k<ratio;++k)assert(got[k]==expand_reference(cells[b*ratio+k],score[q*nb+b]));
+        }
         for(int q=0;q<nq;++q)for(int i=0;i<width;++i){
             int32_t expected;
             if(i<block_budget*ratio){
@@ -52,6 +58,6 @@ int main(){
             ++full;
         }
     }
-    std::printf("Q4R_QSA_BLOCK_HOST selected_entries=%d PASS\\n",full);
+    std::printf("Q4R_QSA_BLOCK_HOST selected_entries=%d PASS\n",full);
     std::printf("Q4R_QSA_METADATA_HOST scalar=%d padded_entries=%d expansion=%d PASS\n",max_cells+1,rows,expanded);
 }

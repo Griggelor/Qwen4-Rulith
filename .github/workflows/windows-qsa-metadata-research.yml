@@ -52,6 +52,7 @@ jobs:
           path: |
             work/qsa-metadata/q4r-qsa-metadata-probe.exe
             work/qsa-metadata/q4r-qsa-block-probe.exe
+            work/qsa-metadata/q4r-qsa-pipeline-probe.exe
             research/qsa_metadata/README.md
           if-no-files-found: error
           retention-days: 7

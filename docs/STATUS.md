@@ -1,3 +1,9 @@
+# Current development — grouped QSA pipeline and replay research (2026-12-10)
+
+New three-arm combined pipeline probe, preserving ordered I32 selection, rows and FP16 mask; one worker per selected block, skip masked payload loads, optional one-launch dual-output preparation. Four mutable-input graph replay epochs and output poisoning, 576 declared timing cells, independent host parity. Extended exact source verification to both cache-relative cell producers, IndexShare capture/reuse and graph reuse anchors. Grouped host fixture and cosmetic log newline correction. New isolated native research CI pending; last verified client 161 PASS, prior QSA/expert native research PASS. No production engine/source/pin/ZIP change, physical device parity/timing NOT_RUN. See research/qsa_metadata/README.md.
+
+---
+
 # Current development — QSA metadata and block-expansion research qualified (2026-12-10)
 
 Production Test16 native source/pin/complete portable unchanged. Latest developer client CI [48488777023](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48488777023) PASS 161 tests at 6d620efeae6054b2a788e6e9aa60d32d5ea632a1, job 148954196047 actual log 0.460 s. Prior client 157 PASS [48486360182](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486360182). Four-arm expert planner [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767) both jobs PASS (39,424 partitions and 11,264 extracted reference comparisons), research-only artifact 16373365010 outer 33,442 bytes SHA256 e6156d5cda7cde1ac4d4e591a5722ca2a1701dd1ad98e0792a19c6c620164824 expiry 2026-12-17 06:21:21 UTC.

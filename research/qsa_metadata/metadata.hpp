@@ -49,5 +49,14 @@ Q4R_HD inline int32_t expanded_at(const int32_t *blocks,const float *score,const
     const int block=blocks[q*block_budget+i/ratio];
     return expand_cell(cells[block*ratio+i%ratio],score[q*nb+block]);
 }
+
+// One selected-block worker. Output remains in the exact original order.
+// A masked block does not read its cell payload at all.
+Q4R_HD inline void grouped_block(const int32_t *blocks,const float *score,const int32_t *cells,
+                                 int nb,int q,int j,int32_t *out) {
+    const int block=blocks[q*block_budget+j];
+    const bool keep=(score[q*nb+block]+1.0f)>0.0f;
+    for(int k=0;k<ratio;++k)out[k]=keep?cells[block*ratio+k]:-1;
+}
 }
 #undef Q4R_HD

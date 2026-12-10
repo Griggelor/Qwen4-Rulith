@@ -1,6 +1,6 @@
 """Verify the exact upstream source contracts inspected for this research.
 
-No upstream code copied into this repository; fetch six small immutable
+No upstream code copied into this repository; fetch seven immutable
 source files, check Git blob SHA-1 and essential operation anchors.
 """
 import hashlib,json,urllib.request
@@ -8,13 +8,25 @@ from pathlib import Path
 COMMIT="a789d30647934854d4c35743a88fe3278cea4937"
 REPO="rulith-dev/llama.cpp"
 FILES={
+ "src/llama-memory-hybrid-idx.cpp":("e5580a8e8353d6a118bfeac4d2d8a8d9fc07f524",[
+  "R.c0 < kv_off || (int64_t) R.c1 >= (int64_t) kv_off + n_kv",
+  "(int64_t) R.c0 - kv_off + (p - R.p0)",
+  "out.blk_cells.assign(r*n_blocks, 0)",
+  "out.tail.assign((r - 1)*n_tokens, -1)",
+  "std::fill(cur_blk_cells, cur_blk_cells + r*n_blocks, 0)",
+  "cur_blk_cells[blk_of[j]*r + (idx%r)] = (int32_t) j",
+  "std::fill(dst_tail, dst_tail + ggml_nelements(tail_idxs), -1)"]),
  "src/models/qwen4exp.cpp":("ccb615ceec9d5eda22a8b8d5418f95a52edcf013",[
   "ggml_pad(ctx0, ggml_scale_bias(ctx0, ggml_cast(ctx0, idx, GGML_TYPE_F32), 1.0f, 1.0f)",
   "ggml_step(ctx0, shifted)",
   "ggml_relu(ctx0, ggml_scale_bias(ctx0, shifted, 1.0f, -1.0f))",
   "ggml_cast(ctx0, ggml_log(ctx0, valid), GGML_TYPE_F16)",
   "ggml_flash_attn_ext_gather(ctx0, q4, k, v, mask, rows, kq_scale)",
-  "n_kv<=16777216"]),
+  "n_kv<=16777216",
+  "build_mtp_share_capture(mctx_hyb, sel)",
+  "top_k = build_mtp_share_reuse(mctx_hyb)",
+  "res &= score_key_limits==next_limits",
+  "res &= kb_dup == mctx->kb_pos_dup()"]),
  "src/models/block-graph.inc":("34964633faab396052ba7e19e4702c35fbf0f5c2",[
   "ggml_argsort(ctx0,ggml_cast(ctx0,blocks,GGML_TYPE_F32),GGML_SORT_ORDER_ASC)",
   "ggml_get_rows(ctx0,score_view,blocks)",
