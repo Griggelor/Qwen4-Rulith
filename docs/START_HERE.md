@@ -1,4 +1,4 @@
-> **Current research:** full linked suffix API qualification added (Linux + pinned Windows HIP server), CI pending; GDN physical allocator pin correction and i8 retry pending. Test16 unchanged. See top STATUS.
+> **Current research:** GDN graph 336 PASS, i8 native PASS, multi-batch actual replay extension pending native CI; linked suffix candidate CI in progress. No physical GPU result or Test16 change. See STATUS.
 
 # START HERE — Test16 active handover
 

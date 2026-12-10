@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <type_traits>
 using namespace q4r_gdn_upstream;
 static void check(hipError_t e){if(e!=hipSuccess)throw std::runtime_error(hipGetErrorString(e));}
 template<class T> struct Dev {
@@ -108,6 +109,104 @@ static void run(const Geometry&x){
     std::cout<<"Q4R_GDN_NATIVE_CELL T="<<x.T<<" H="<<x.H<<" Hk="<<x.Hk<<" N="<<x.N<<" Nq="<<x.Nq
              <<" pad="<<x.pad<<" prefix_cases="<<2*(x.T+1)<<" parity=PASS\n";
 }
+// Real multi-batch deferred replay. Separate reference state from actual
+// lazy state rows; never use rejected records to advance authoritative state.
+static void chain(int H,int Hk,int Nq,int pad,int cols){
+    constexpr int N=2, region=64;
+    const int64_t D=int64_t(H)*S*S;
+    const int64_t rf=int64_t(H+Hk)*S+H,R=N*region+2;
+    uint32_t seed=0x9fe7a317;
+    const float sentinel=-1234.5f;
+    std::vector<float> initial(2*N*D),committed(N*D);
+    for(auto&z:initial)z=value(seed);
+    for(int s=0;s<N;++s)std::copy_n(initial.data()+s*D,D,committed.data()+s*D);
+    Dev<float> actual(initial.size()),records(R*rf),ref_state(committed.size());
+    Dev<int32_t> rows(N),info(N*5);
+    actual.put(initial);
+    const std::vector<float> empty_records(records.n,sentinel);
+    records.put(empty_records);
+    std::vector<int> active{0,1},pending(N,0);
+    std::vector<int32_t> ri{0,1},in(N*5);
+    rows.put(ri);
+    // Materialization is checked against full plain state. Row-out==row-in
+    // with no pending records must be a strict no-op. Alternate state rows
+    // deliberately remain caller-owned until the explicit replay.
+    auto materialize=[&](bool alternate){
+        auto old=actual.get(),old_records=records.get();
+        for(int s=0;s<N;++s){
+            int out=alternate?(active[s]+N)%(2*N):active[s];
+            in[5*s]=active[s];in[5*s+1]=out;in[5*s+2]=pending[s];in[5*s+3]=1+s*region;in[5*s+4]=1+s*region;
+        }
+        info.put(in);
+        auto replay=[&](auto c){
+            constexpr int C=decltype(c)::value;
+            hipLaunchKernelGGL((gated_delta_net_lazy_cuda<S,true,C>),dim3(H,N,S/(4*C)),dim3(32,4),0,0,
+               nullptr,nullptr,nullptr,nullptr,nullptr,actual.p,records.p,info.p,nullptr,
+               int64_t(H),int64_t(Hk),int64_t(0),int64_t(0),int64_t(0),int64_t(0),
+               int64_t(0),int64_t(0),int64_t(0),int64_t(0),int64_t(0),int64_t(0),
+               make_uint3(0,0,1),1.0f,rf,R);
+            check(hipGetLastError());
+        };
+        if(cols==1)replay(std::integral_constant<int,1>{});else replay(std::integral_constant<int,2>{});
+        auto got=actual.get(),now_records=records.get();
+        if(!eq(old_records.data(),now_records.data(),now_records.size()))throw std::runtime_error("chain replay mutated records");
+        for(int row=0;row<2*N;++row){
+            const float*want=old.data()+row*D;
+            for(int s=0;s<N;++s)if(in[5*s+1]==row)want=committed.data()+s*D;
+            if(!eq(want,got.data()+row*D,D))throw std::runtime_error("chain replay state");
+        }
+        for(int s=0;s<N;++s){active[s]=in[5*s+1];pending[s]=0;}
+    };
+    materialize(false);
+    const int widths[]={8,8,3,5,1,8};
+    const int accepted0[]={8,7,0,4,1,8};
+    const int accepted1[]={5,8,2,0,0,6};
+    int max_pending=0;
+    for(int step=0;step<6;++step){
+        Geometry x(widths[step],H,Hk,N,Nq,pad);
+        x.R=R;x.rf=rf;
+        std::vector<float> q(Nq*x.qs3),k(q.size()),v(N*x.vs3),g(N*x.bs3),b(g.size());
+        for(auto&z:q)z=value(seed);for(auto&z:k)z=value(seed)/16;
+        for(auto&z:v)z=value(seed);for(auto&z:g)z=-std::abs(value(seed));for(auto&z:b)z=std::abs(value(seed));
+        Dev<float> dq(q.size()),dk(k.size()),dv(v.size()),dg(g.size()),db(b.size());
+        Dev<float> out(size_t(N)*x.T*H*S),snap(size_t(x.T+2)*x.slot_stride);
+        dq.put(q);dk.put(k);dv.put(v);dg.put(g);db.put(b);
+        ref_state.put(committed);
+        plain<2>(x,dq,dk,dv,dg,db,ref_state,out,snap,rows);
+        auto want_out=out.get(),snapshots=snap.get();
+        auto old_state=actual.get(),old_records=records.get();
+        for(int s=0;s<N;++s){
+            int off=1+s*region;
+            if(pending[s]+x.T>region)throw std::runtime_error("record capacity");
+            in[5*s]=active[s];in[5*s+1]=-1;in[5*s+2]=pending[s];in[5*s+3]=off;in[5*s+4]=off+pending[s];
+        }
+        info.put(in);
+        if(cols==1)lazy<1,false>(x,dq,dk,dv,dg,db,actual,records,info,out);
+        else lazy<2,false>(x,dq,dk,dv,dg,db,actual,records,info,out);
+        auto got=out.get(),got_state=actual.get(),got_records=records.get();
+        if(!eq(want_out.data(),got.data(),got.size())||!eq(old_state.data(),got_state.data(),got_state.size()))
+            throw std::runtime_error("chain verify parity");
+        for(int ri=0;ri<R;++ri){
+            bool written=false;for(int s=0;s<N;++s)if(ri>=in[5*s+4]&&ri<in[5*s+4]+x.T)written=true;
+            if(!written&&!eq(got_records.data()+ri*rf,old_records.data()+ri*rf,rf))
+                throw std::runtime_error("chain record lifetime");
+        }
+        for(int s=0;s<N;++s){
+            int accepted=s==0?accepted0[step]:accepted1[step];
+            if(accepted>0)std::copy_n(snapshots.data()+size_t(x.T-accepted)*x.slot_stride+s*D,D,committed.data()+s*D);
+            pending[s]+=accepted;max_pending=std::max(max_pending,pending[s]);
+        }
+        // First materialization exceeds original replay RB=6 load grouping.
+        // Second tests alternate rows, next batch sees the moved state.
+        if(step==2)materialize(false);
+        if(step==4)materialize(true);
+    }
+    materialize(true);materialize(false);
+    if(max_pending<=6)throw std::runtime_error("insufficient replay depth");
+    std::cout<<"Q4R_GDN_CHAIN_CELL H="<<H<<" Hk="<<Hk<<" Nq="<<Nq<<" pad="<<pad<<" cols="<<cols
+             <<" batches=6 max_pending="<<max_pending<<" parity=PASS\n";
+}
+
 int main(int argc,char**argv){
     try{
         if(argc!=2||std::string(argv[1])!="--synthetic-device-proof")throw std::runtime_error("explicit developer mode");
@@ -115,6 +214,9 @@ int main(int argc,char**argv){
         if(std::string(p.gcnArchName).find("gfx1151")!=0||p.warpSize!=32)throw std::runtime_error("gfx1151 wave32 required");
         for(int t=1;t<=8;++t)for(int pad:{0,7})for(int nq:{1,2})
             run(Geometry(t,4,2,2,nq,pad));
-        std::cout<<"Q4R_GDN_NATIVE_COMPLETE cells=32 prefix_cases=352\n";return 0;
+        std::cout<<"Q4R_GDN_NATIVE_COMPLETE cells=32 prefix_cases=352\n";
+        for(auto heads:{std::pair<int,int>{4,2},{48,16}})for(int nq:{1,2})for(int pad:{0,7})for(int cols:{1,2})
+            chain(heads.first,heads.second,nq,pad,cols);
+        std::cout<<"Q4R_GDN_CHAIN_COMPLETE cells=16 batches=96\n";return 0;
     }catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}
 }

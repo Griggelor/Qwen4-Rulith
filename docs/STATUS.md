@@ -1,3 +1,9 @@
+# Current development — R2 native multi-batch deferred replay (2026-12-11)
+
+Extended actual plain/lazy native probe with 16 multi-batch geometries and 96 verify batches, accumulated records >RB6, zero/partial accepts, in-place/alternate row materialization, record/state byte guards. Native CI pending, physical NOT_RUN. GDN actual graph [48669457421](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48669457421) PASS 336, normal 45/48 admitted (three gate/dt aliases mask16), all-root pins 48/48, 240/240 negative cases rejected; no production dependency change. i8 [48668507675](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668507675) both jobs PASS, actual compile marker, research artifact 16466067564. R5 full linked candidate CI in progress. Test16 unchanged.
+
+---
+
 # Current development — R5 full linked candidate qualification (2026-12-11)
 
 Added [linked actual speculative API smoke](../research/suffix_proposer/linked_smoke.cpp) with real llama-common, off/on independent model-free oracle, 1200 cases per mode, two sequences and fallback. Separate Linux link and pinned Windows HIP server/linked smoke CI, no delivery, source lock unchanged. Actual fork checkout (not Test16 patches). Pending; no physical GPU. GDN pin correction CI pending, i8 retry building.
