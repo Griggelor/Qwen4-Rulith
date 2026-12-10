@@ -1,3 +1,9 @@
+# Current development — R5 actual upstream default-off TU candidate (2026-12-10)
+
+Added separate [candidate staging](../research/suffix_proposer/stage_candidate.py) for exact clean disposable Rulith source. Opt-in compact variant in existing ngram-simple class, actual prompt/position/cap/sample/result_q contract, original fallback, begin reset, no new enum or production build. Dedicated CPU-only CI compiles original and modified full speculative.cpp object; pending. No runtime/native model evidence, Test16 unchanged. Previous cache/boundary CI pending.
+
+---
+
 # Current development — R5 authoritative draft boundary and cache comparison (2026-12-10)
 
 Added exact prompt+id_last synchronization (prefix check/rebuild), per-sequence adapter and 1200 independent boundary cases; actual pinned context-only ngram-cache wrapper and 18 comparison cells. Host CI pending. Prior R1 HC [48666339225](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48666339225), R4 full [48665849502](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48665849502), R7 verifier [48665849614](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48665849614) both jobs PASS; R5 linear compact [48666029571](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48666029571) PASS 372456 oracle, 18 A/B and 900 compact lifecycle. Native physical NOT_RUN. Test16 unchanged.

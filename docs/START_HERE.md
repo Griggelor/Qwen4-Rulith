@@ -1,4 +1,4 @@
-> **Current research:** authoritative draft boundary/cache baseline pending CI; prior full Q8, HC, GDN and lossless native compile PASS, compact linear host PASS. See STATUS.
+> **Current research:** actual upstream default-off compact suffix TU candidate and authoritative boundary/cache baseline in qualification; prior Q8/HC/GDN native and compact host PASS. See STATUS.
 
 # START HERE — Test16 active handover
 

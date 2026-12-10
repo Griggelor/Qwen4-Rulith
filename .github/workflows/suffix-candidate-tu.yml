@@ -1,0 +1,43 @@
+name: Compact suffix candidate actual upstream TU (research only)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/suffix_proposer/**'
+      - '.github/workflows/suffix-candidate-tu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-tu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine
+        run: |
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          assert subprocess.check_output(["git","-C","work/engine","rev-parse","HEAD"],text=True).strip()==p["commit"]
+          PY
+      - name: Configure pinned CPU-only common target
+        run: cmake -S work/engine -B work/build -G Ninja -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DBUILD_SHARED_LIBS=OFF
+      - name: Compile original full speculative translation unit
+        run: |
+          cmake --build work/build --target common/CMakeFiles/llama-common.dir/speculative.cpp.o
+          echo "Q4R_SUFFIX_ORIGINAL_TU PASS"
+      - name: Stage default-off candidate in disposable checkout
+        run: |
+          python research/suffix_proposer/stage_candidate.py --disposable-engine-checkout work/engine
+          git -C work/engine diff --check
+          git -C work/engine diff --stat
+      - name: Compile actual modified full speculative translation unit
+        run: |
+          cmake --build work/build --target common/CMakeFiles/llama-common.dir/speculative.cpp.o
+          echo "Q4R_SUFFIX_CANDIDATE_TU PASS physical_gpu=NOT_RUN"
