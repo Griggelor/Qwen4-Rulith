@@ -19,3 +19,5 @@ jobs:
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/suffix_proposer/test_committed.cpp -o /tmp/q4r-committed && /tmp/q4r-committed
       - run: python research/suffix_proposer/extract_ngram.py /tmp/q4r-ngram-source
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/q4r-ngram-source research/suffix_proposer/compare_simple.cpp -o /tmp/q4r-ngram-ab && /tmp/q4r-ngram-ab
+      - run: python research/suffix_proposer/extract_other_ngram.py /tmp/q4r-ngram-other
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/q4r-ngram-other research/suffix_proposer/compare_other.cpp -o /tmp/q4r-ngram-other-ab && /tmp/q4r-ngram-other-ab

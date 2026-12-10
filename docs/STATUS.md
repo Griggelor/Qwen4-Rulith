@@ -1,3 +1,9 @@
+# Current development — R5 actual map and mod baseline expansion (2026-12-10)
+
+Added exact pinned N-Gram Map K/K4V and N-Gram Mod (original lifecycle methods) extraction and isolated 72-cell same-trace comparison against SAM; source and host CI pending. Includes process allocator delta, not exact per-proposer memory; synthetic prefix feedback, no production or actual acceptance. Existing Test16 frozen. Prior qualified R1–R7 work unchanged.
+
+---
+
 # Current development — R1/R2/R4/R5/R6 research qualification complete, 189 client tests (2026-12-10)
 
 [Current checkpoint](DEVELOPMENT_R1_R7.md) has exact CI, artifact hashes, expiry and scope. R1/R4 [48658305051](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658305051) both jobs PASS, six exact dot/DPP helpers, reconstructed outer loop; native artifact 16461212631. R2 [48658026605](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658026605) both jobs PASS, 396 host rollback cases. R5 [48658305054](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658305054) PASS 900 committed lifecycle, actual ngram-simple nine cells, earlier GCC warning fixed. R6 [48658533980](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658533980) both jobs PASS, 48 host geometry cells, actual native compile marker and artifact 16462152452. [Client 48658979262](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658979262) PASS 189 tests in 0.597s, five new strict dense/fabric fixtures. No actual GPU execution, no real model acceptance, no production changes; Test16 source/pin/inner ZIP frozen. Resume according to checkpoint; no blind Test17, no operator research scripts.
