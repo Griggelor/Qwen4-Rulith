@@ -1,4 +1,4 @@
-> **Current research:** [R1–R7 checkpoint](DEVELOPMENT_R1_R7.md): actual i8 and multi-batch GDN native PASS; HC/GDN graph host PASS; linked Linux suffix actual API 2400 cases PASS, full boundary 81 measurements PASS. Windows HIP linked job and actual allocation-copy dependency follow-ups running at inspection. No physical result or Test16 change. See STATUS.
+> **Current research:** [R1–R7 checkpoint](DEVELOPMENT_R1_R7.md): actual i8 and multi-batch GDN native PASS; HC/GDN graph host PASS; linked Linux suffix actual API 2400 cases PASS, full boundary 81 measurements PASS. Actual allocation-copy GDN/HC host PASS (432/144); Windows HIP linked job running at inspection. No physical result or Test16 change. See STATUS.
 
 # START HERE — Test16 active handover
 
