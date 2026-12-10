@@ -30,14 +30,18 @@ def assess(report,expected):
         n=counts.get(marker,0)
         if n!=1:issues.append(("MISSING_" if n==0 else "REPEATED_")+marker.upper().replace(".","_"))
     expected_family=FAMILIES[expected]
-    observed_family=shapes.get("perf.auto",{}).get("family")
+    auto=shapes.get("perf.auto",{})
+    observed_family=auto.get("family")
     if observed_family!=expected_family:issues.append("AUTOMATIC_PROFILE_FAMILY_NOT_ESTABLISHED")
+    if auto and auto.get("master") not in (-1,1):issues.append("AUTOMATIC_PROFILE_NOT_ACTIVE")
+    if auto and auto.get("requested")!=auto.get("effective"):issues.append("AUTOMATIC_PROFILE_EFFECTIVE_DIFFERS")
     for marker in ("runtime.defaults","moe.defaults"):
         f=shapes.get(marker,{}).get("family")
         # Disabled/isolated profile uses family 0. Do not equate this with a
         # model mismatch; flag as different profile evidence.
         if f!=expected_family:issues.append(marker.upper().replace(".","_")+"_FAMILY_DIFFERS")
-    if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid"):issues.append("MALFORMED_KNOWN_MARKERS")
+    if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
+        issues.append("MALFORMED_KNOWN_MARKERS")
     if counts.get("kernel.parity_failure"):issues.append("NATIVE_PARITY_FAILURE_OBSERVED")
     flags={k:triage["signature_counts"][k] for k in FAULTS if triage["signature_counts"].get(k)}
     if flags:issues.append("FAULT_SIGNATURES_REQUIRE_PRIVATE_REVIEW")

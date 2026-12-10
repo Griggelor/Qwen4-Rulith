@@ -1,0 +1,52 @@
+name: Test16 exact diagnostic archive preservation
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - '.github/workflows/test16-preserve.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test exact-byte copy and fail-closed archive handling
+        run: python -m unittest discover -s portable -p 'test_reexport_test16.py' -v
+      - name: Verify original successful diagnostic run and exact available artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir work
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48410036181" > work/run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48410036181/artifacts?per_page=100" > work/artifacts.json
+          python - <<'PY'
+          import json,os
+          r=json.load(open("work/run.json"))
+          if not (r["id"]==48410036181 and r["head_sha"]=="b396f417bfd34f26996d9944d109a79cdce15d14"
+                  and r["head_branch"]=="test16-topk-ties" and r["conclusion"]=="success"
+                  and r["repository"]["full_name"]==os.environ["GITHUB_REPOSITORY"]
+                  and r["path"]==".github/workflows/windows-test16-portable.yml"):
+              raise SystemExit("original portable run provenance mismatch")
+          a=[x for x in json.load(open("work/artifacts.json"))["artifacts"] if x["id"]==16335954499]
+          if len(a)!=1 or a[0]["expired"] or a[0]["digest"]!="sha256:020ebc4d04dd59ff27845d73f337d234d62e9c26f6594827712f65b5e7414543" or a[0]["size_in_bytes"]!=149577992:
+              raise SystemExit("original exact artifact unavailable or changed")
+          print("Q4R_TEST16_ORIGINAL_PROVENANCE PASS")
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16335954499/zip" > work/original.zip
+      - name: Verify original archive and copy exact inner bytes
+        run: python portable/reexport_test16.py --source work/original.zip --out work/Qwen4-Rulith_Portable_gfx1151_Test16.zip
+      - name: Retain already-qualified diagnostic ZIP, not a new engine or release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test16
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test16.zip
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

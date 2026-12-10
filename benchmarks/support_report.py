@@ -224,6 +224,10 @@ def summarize(lines):
                 last_shapes["perf.auto"]=dict(family=family,master=master,requested=requested,
                                              added=added,effective=effective,explicit=explicit,mtp=mtp,dflash=dflash)
                 continue
+        if s.split(None,1)[0]=="Q4R_PERF_AUTO":
+            counts["perf.auto_invalid"]+=1
+            ignored_markers+=1
+            continue
         m = PLE_SMALL.fullmatch(s)
         if m:
             kind,rows,rb=m[1],int(m[2]),int(m[3])
@@ -410,6 +414,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     counts = support.get("marker_counts", {})
     if counts.get("kernel.parity_failure"):
         raise ValueError("native kernel parity failure observed")
+    if counts.get("perf.auto_invalid"):
+        raise ValueError("malformed automatic profile marker")
     tk={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_dispatch.") and v}
     tc={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.") and v}
     ta={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.1.") and v}

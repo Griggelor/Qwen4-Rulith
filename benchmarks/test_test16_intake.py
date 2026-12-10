@@ -63,3 +63,21 @@ class IntakeTests(unittest.TestCase):
         r=assess(report(rows()+["Q4R_QSA_PAIR_DECODE_CHECK pass=1 queries=1"]),"qwen4")
         self.assertIn("PARITY_CHECK_MARKERS_PRESENT",r["issues"])
         self.assertNotIn("qsa.pair_check.1",r["observed_dispatch_markers"])
+
+    def test_extra_bad_startup_is_not_hidden_by_valid_marker(self):
+        for bad in (AUTO.replace("schema=1","schema=2"),AUTO.replace("requested=4294905855","requested=1"),LAUNCH.replace("schema=2","schema=99")):
+            r=assess(report(rows()+[bad]),"qwen4")
+            self.assertIn("MALFORMED_KNOWN_MARKERS",r["issues"])
+            self.assertEqual(r["target_context_state"],"REVIEW_REQUIRED")
+        from support_report import require_feature_evidence
+        from test_runtime_evidence import MTP
+        with self.assertRaisesRegex(ValueError,"malformed automatic profile"):
+            require_feature_evidence(summarize(rows()+[MTP,AUTO+" invalid"]),"fixed4","auto-profile-runtime")
+    def test_disabled_and_overridden_profile_remain_review_observations(self):
+        disabled=AUTO.replace("master=1","master=0").replace("requested=4294905855 added=4294905855 effective=4294905855","requested=0 added=0 effective=0")
+        overridden=AUTO.replace("added=4294905855 effective=4294905855 explicit=0","added=4294905854 effective=4294905854 explicit=1")
+        for marker,issue in ((disabled,"AUTOMATIC_PROFILE_NOT_ACTIVE"),(overridden,"AUTOMATIC_PROFILE_EFFECTIVE_DIFFERS")):
+            r=assess(report([marker if x==AUTO else x for x in rows()]),"qwen4")
+            self.assertIn(issue,r["issues"])
+            self.assertEqual(r["target_context_state"],"REVIEW_REQUIRED")
+            self.assertEqual(r["target_context_end_observations"]["progress"]["events"],1)
