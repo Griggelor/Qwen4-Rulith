@@ -1,3 +1,9 @@
+# Current development — R5 full authoritative boundary overhead comparison (2026-12-11)
+
+Added [81-cell full boundary comparison](../research/suffix_proposer/compare_boundary.cpp), original simple vs compact sync/query vs actual DraftBoundary, first-call and 63 steady calls, 3 rotating orders. Host CI pending. GDN multi-batch [48670174697](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48670174697) both jobs completed success; actual device NOT_RUN. R5 linked Linux PASS, Windows server linked build in progress; HC actual matcher CI pending. Test16 unchanged.
+
+---
+
 # Current development — R1 actual original HC matcher and shared-tail graph guard (2026-12-11)
 
 Added [actual HC graph/allocator study](../research/hc_graph/README.md), source-extracted original matcher and original combine/norm/shared tail, 112 cases, strict lifetime and reader guards incl retained feature and preexisting fused-tail ownership flag. Host CI pending. No production dispatch integration. R5 linked Linux [48669806004](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48669806004) job 149592529093 PASS 1200 off + 1200 on, 74 intentional proposal differences vs simple, actual API linked. Windows HIP link running. GDN multi-batch native CI running. Test16 unchanged.

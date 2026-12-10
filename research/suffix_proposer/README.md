@@ -29,3 +29,7 @@ Separate developer-only staging script checks exact clean engine commit and orig
 ## Full linked API qualification
 
 Dedicated Linux CPU and pinned Windows HIP research jobs link actual upstream llama-common and a model-free test using the real public speculative init/begin/draft/accept API. 1200 cases per off/on process, two sequences, skipped draft calls, context edits/shifts/reset, cap, pos0 mismatch, sampled and result_q fallback; compares off/fallback to actual simple and opt-in to independent original SAM. Windows builds actual llama-server with exact recipe configure flags and runs --version; no portable export or Test16 changes. Uses exact upstream fork checkout, not Test16 patched source. No model weights, target logits, acceptance or GPU. Windows link and smoke may be blocked by SDK/runner runtime; CI pending. No new runtime defaults.
+
+## Full synchronization cost
+
+81 synthetic comparison records: 3 context capacities, 3 trace profiles, 3 rotated arm orders, 3 arms. Original simple exact source, compact direct sync+query with split timings, actual DraftBoundary path including full exact prefix comparison. First call includes index construction; next 63 authoritative one-token advances timed separately. Index/query measurements without boundary are not sufficient for end-to-end proposal cost. No prompt-copy cost outside supplied vector, no target logits, no actual acceptance, no representative real coding trace, no Windows latency claim. No hash-based shortcut or weakened invalidation. Host CI pending.

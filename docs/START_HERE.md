@@ -1,4 +1,4 @@
-> **Current research:** linked Linux suffix actual API off/on PASS; Windows HIP linking in progress; GDN multi-batch and HC actual graph CI pending. Prior i8 native/GDN graph PASS. Test16 unchanged. See STATUS.
+> **Current research:** linked Linux suffix PASS, Windows native link pending; full synchronization cost CI pending; GDN multi-batch native compile PASS; HC original graph study pending. Test16 unchanged, physical NOT_RUN. See STATUS.
 
 # START HERE — Test16 active handover
 
