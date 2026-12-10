@@ -2,9 +2,9 @@
 
 Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 and existing Unsloth Studio.
 
-## Current development — 2026-12-10
+## Current development — 2026-12-11
 
-[Renewed Strix Halo performance research and ranked offline development](docs/PERFORMANCE_RESEARCH_2026-12-10.md) — HC/GDN, exact QSA baseline correction, dense verification, suffix proposals and hardware cache experiments. Test16 remains unchanged. [Current R1–R7 implementation checkpoint](docs/DEVELOPMENT_R1_R7.md): Actual HC/GDN, full dense Q8/quantizer, lossless Q8 and native QSA A/B compile PASS; compact linear suffix and all N-Gram host baseline variants (cache context-only) PASS; default-off actual upstream suffix TU compile PASS; fabric host/native compile PASS; new GDN merged graph and i8 retry queued; device NOT_RUN.
+[Renewed Strix Halo performance research and ranked offline development](docs/PERFORMANCE_RESEARCH_2026-12-10.md) — HC/GDN, exact QSA baseline correction, dense verification, suffix proposals and hardware cache experiments. Test16 remains unchanged. [Current R1–R7 implementation checkpoint](docs/DEVELOPMENT_R1_R7.md): Actual HC/GDN, full dense Q8/quantizer, lossless i8 Q8 and native QSA A/B compile PASS; HC/GDN actual graph host PASS; linked Linux suffix actual API 2400 cases and full boundary 81 measurements PASS; Windows HIP linked job and allocation-copy dependency follow-ups running at inspection; device NOT_RUN.
 
 **Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test16 (CI PASS, real GPU NOT_RUN).**
 
