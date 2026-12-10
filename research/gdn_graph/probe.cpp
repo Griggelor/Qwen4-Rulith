@@ -19,7 +19,8 @@ static bool run(int h,int t,int n,int scenario){
     if(scenario==6){beta=ggml_mul_mat(ctx,input(64,h),x);alpha=ggml_mul_mat(ctx,input(64,h),x);}
     auto out=actual_gates(ctx,beta,alpha,dt,a,h,t,n);
     ggml_set_output(out.beta);ggml_set_output(out.gate);
-    if(scenario==1)ggml_set_output(ba); // explicit lifetime control, NOT normal model graph
+    // Scenario 1 protects all actual input/output physical roots using the
+    // original allocator pin API; a view OUTPUT flag alone is insufficient.
     if(scenario==2)ggml_set_output(out.biased);
     ggml_build_forward_expand(g,out.beta);
     if(scenario==4){auto*gap=ggml_scale(ctx,input(h),0.5f);ggml_set_output(gap);ggml_build_forward_expand(g,gap);}
@@ -29,18 +30,20 @@ static bool run(int h,int t,int n,int scenario){
     require(before.semantic==(scenario!=5&&scenario!=6),"semantic guard");
     require(!before.admitted(),"unallocated plan");
     auto*alloc=ggml_gallocr_new(ggml_backend_cpu_buffer_type());
-    require(alloc&&ggml_gallocr_alloc_graph(alloc,g),"allocator");
+    require(alloc,"allocator");
+    if(scenario==1)for(T*v:{ba,dt,a,out.beta,out.gate->src[0]})ggml_gallocr_pin_tensor(alloc,v);
+    require(ggml_gallocr_alloc_graph(alloc,g),"allocation");
     auto p=inspect(g,out.beta,out.gate);
     require(p.semantic==before.semantic,"allocation changed semantics");
     if(p.semantic){
         require(p.allocated,"allocated ranges");
         require(p.closed==(scenario!=2&&scenario!=3),"reader/output closure");
         require(p.contiguous==(scenario!=4),"interleaved guard");
-        if(scenario==1)require(!p.alias&&p.admitted(),"forced lifetime should allow safe plan");
+        if(scenario==1)require(!p.alias&&p.admitted(),"explicit physical pins should allow safe plan");
     }
     if(scenario>=2)require(!p.admitted(),"unsafe region admitted");
-    std::printf("Q4R_GDN_GRAPH_CELL H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d admitted=%d gaps=%d\n",
-        h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),int(p.admitted()),p.gaps);
+    std::printf("Q4R_GDN_GRAPH_CELL H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d alias_mask=%u admitted=%d gaps=%d\n",
+        h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),p.alias_mask,int(p.admitted()),p.gaps);
     bool ok=p.admitted();
     ggml_gallocr_free(alloc);ggml_free(ctx);return ok;
 }

@@ -1,3 +1,9 @@
+# Current development — GDN actual allocator lifetime correction (2026-12-11)
+
+First GDN graph [48668398624](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668398624) compiled and source extraction PASS; runtime normal H32 T1 N1 correctly rejected aliasing, but fixture assumption that marking only projection OUTPUT was sufficient failed. Added actual gallocr pins for all three input and both physical output roots, and per-pair alias mask. Guard not weakened. Retry pending. i8 correction still building at inspection. Test16 unchanged.
+
+---
+
 # Current development — actual TU candidate and exact lane/graph follow-up (2026-12-10)
 
 [Current checkpoint](DEVELOPMENT_R1_R7.md) is authoritative: R1 actual HC, R2 actual plain/lazy, R4 complete MMVQ+quantizer, R7 lossless verifier all native compile PASS; R5 compact linear 372456 oracle/18 A/B/900 lifecycle PASS, 1200 authoritative boundary/18 cache A/B PASS, original and default-off staged actual upstream speculative.cpp full TU compile PASS [48667481881](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667481881). New R2 actual merged graph [48668398624](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668398624) and corrected R4/R7 width5–8 i8 [48668507675](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668507675) queued at inspection. No link/runtime or physical GPU evidence. Exact artifact metadata and limitations in checkpoint. Test16 unchanged, no Test17 or user actions.

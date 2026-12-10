@@ -13,6 +13,7 @@ struct Plan {
     std::set<T*> internal;
     int first=-1,last=-1,gaps=0;
     bool semantic=false,closed=false,contiguous=false,allocated=false,alias=false;
+    unsigned alias_mask=0; // beta/gate against projection, dt, a; bit6 output/output
     bool admitted()const{return semantic&&closed&&contiguous&&allocated&&!alias;}
 };
 inline bool shape(T*t,int64_t a,int64_t b=1,int64_t c=1,int64_t d=1){
@@ -82,8 +83,10 @@ inline Plan inspect(ggml_cgraph*g,T*beta,T*gate_view){
             if(!na||!nb||na>std::numeric_limits<uintptr_t>::max()-a||nb>std::numeric_limits<uintptr_t>::max()-b)return true;
             return a<b+nb&&b<a+na;
         };
-        p.alias=overlap(beta,gm);
-        for(T*o:outputs)for(T*i:inputs)p.alias|=overlap(o,i);
+        p.alias_mask=overlap(beta,gm)?64u:0u;
+        for(size_t oi=0;oi<outputs.size();++oi)for(size_t ii=0;ii<inputs.size();++ii)
+            if(overlap(outputs[oi],inputs[ii]))p.alias_mask|=1u<<(oi*3+ii);
+        p.alias=p.alias_mask!=0;
     }
     return p;
 }
