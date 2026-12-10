@@ -1,3 +1,16 @@
+# Current development — research and client evidence checkpoint (2026-12-10)
+
+Frozen production candidate remains Test16. Initial bitmask planner research host and Windows compile [48485516795](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795) PASS; 39,424 exact host partitions + 11,264 extracted native planner comparisons. Artifact 16372022086 (research only), no device execution. Follow-up four-arm production-style planner reference, QSA logical work, conditional speculation budget and bounded dual-cycle aggregation, full research report parser committed. Latest client and research CI states at inspection:
+
+- [48485919401](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485919401) QUEUED at f223cff5.
+- [48486138752](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138752) QUEUED at 32f3df2e.
+- [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767) QUEUED at 32f3df2e.
+- [48486360182](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486360182) QUEUED at 5473c8c8.
+
+Last confirmed full client suite remains 147 tests PASS; do not promote new source or infer a GPU result from queued CI. QSA fixture arithmetic corrected before observing first run (204,800,000 bytes for the all-visible LDS read-expression difference). Current new client suite expects 157 tests, not yet verified. Local container could not resolve github.com for independent checkout; GitHub connector read/write and Actions available. Next verify exact run logs, fix actual failures if any; confirm four-arm native compile/artifact, then physical evidence. No new user-side tests, production binary, model or settings changes. No blind Test17.
+
+---
+
 # Current development — complete research evidence parsing (2026-12-10)
 
 Added developer-only four-arm expert planner report parser with complete exact 448-cell grid, family/width/capacity/thread/reference checks, timing intervals and no partial/duplicate evidence; compare against matching production-style reference only, separate batch scales. Integrate QSA logical model with last observed valid paired shape markers (all-visible hypothesis, not measured visibility or runtime work). Four new client tests pending. Research and client CI for previous checkpoint pending; first native research/host run PASS. Test16 engine/source/pin/package unchanged, physical GPU and long-context acceptance NOT_RUN.

@@ -26,3 +26,7 @@ No blind Test17, no operator intermediate tests. Consolidated real-system run wh
 - .github/workflows/: native Windows build, portable qualification and client/host evidence.
 
 [Runtime diagnostics](RUNTIME_DIAGNOSTICS.md) · [Portable](PORTABLE.md) · [QSA](QSA_DIAGNOSTICS.md) · [DMTP](DMTP.md) · [INT4](INT4_QUANTIZATION_RESEARCH.md) · [Historical handover at previous commit](https://github.com/Griggelor/Qwen4-Rulith/blob/c01ea887988bc84b344da669892af0d2c1eee2e1/docs/START_HERE.md).
+
+## Current research follow-up (2026-12-10)
+
+[Expert planner](../research/expert_plan/README.md): first host/native research run PASS [48485516795](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795); four-arm follow-up [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767), latest client [48486360182](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486360182), consult top STATUS for exact states. QSA logical work and speculative cycle budgets/telemetry are developer-only. No production source/pin/ZIP changed. Do not copy research artifacts into backend.
