@@ -108,15 +108,27 @@ public:
     Proposal propose(int min_match=2,int max_match=32,int max_draft=7)const{
         if(min_match<1||max_match<min_match||max_match>64||max_draft<1||max_draft>8)
             throw std::invalid_argument("bounded proposal geometry");
-        int n=size();
-        for(int length=std::min(n,max_match);length>=min_match;--length){
-            int start=n-length,state=0;
-            for(int i=start;i<n;++i){
-                state=transition(state,history_[i]);
-                if(state<0)throw std::logic_error("indexed suffix absent");
+        const int n=size();
+        int length=std::min(n,max_match),state=0;
+        if(length<min_match)return {};
+        // Traverse the longest bounded suffix once. Every suffix link covers
+        // a strictly shorter interval of lengths sharing the same earliest end.
+        // For each interval, nonoverlap+one continuation means
+        // length <= n - first_end - 2. Choose the largest admissible length.
+        for(int i=n-length;i<n;++i){
+            state=transition(state,history_[i]);
+            if(state<0)throw std::logic_error("indexed suffix absent");
+        }
+        while(state>0&&length>=min_match){
+            const auto& s=states_[state];
+            const int lower=states_[s.link].length+1;
+            const int chosen=std::min(length,n-s.first_end-2);
+            if(chosen>=std::max(lower,min_match)){
+                const int count=std::min(max_draft,n-chosen-s.first_end-1);
+                return {chosen,s.first_end,{history_.begin()+s.first_end+1,history_.begin()+s.first_end+1+count}};
             }
-            int end=states_[state].first_end,count=std::min(max_draft,start-end-1);
-            if(count>0)return {length,end,{history_.begin()+end+1,history_.begin()+end+1+count}};
+            state=s.link;
+            length=lower-1;
         }
         return {};
     }

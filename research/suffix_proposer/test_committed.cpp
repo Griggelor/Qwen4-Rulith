@@ -1,12 +1,19 @@
 #include "committed_adapter.hpp"
 #include <iostream>
 using namespace q4r;
+#ifdef Q4R_COMPACT
+using AdapterUnderTest=CompactCommittedAdapter;
+#define Q4R_COMMIT_MARKER "Q4R_SUFFIX_COMPACT_COMMITTED"
+#else
+using AdapterUnderTest=CommittedAdapter;
+#define Q4R_COMMIT_MARKER "Q4R_SUFFIX_COMMITTED"
+#endif
 template<class F> void reject(F f){bool bad=false;try{f();}catch(const std::exception&){bad=true;}if(!bad)throw std::runtime_error("expected rejection");}
 int main(){
     size_t checks=0;
     // Compare every boundary to independently rebuilt index from committed history.
     for(int accepted_mode=0;accepted_mode<=8;++accepted_mode){
-        CommittedAdapter a(4096);
+        AdapterUnderTest a(4096);
         std::vector<int32_t> h;
         for(int i=0;i<100;++i)h.push_back(i%11);
         a.rebuild(h);
@@ -34,7 +41,7 @@ int main(){
             ++checks;
         }
     }
-    CommittedAdapter a(4),b(4);
+    AdapterUnderTest a(4),b(4);
     a.rebuild({1,2,1,2});b.rebuild({1,2,1,2});
     auto ta=a.propose();auto tb=b.propose();
     reject([&]{a.cancel(tb);});reject([&]{a.commit_target(ta,0,{1});});
@@ -42,5 +49,5 @@ int main(){
     a.rebuild({1,2});reject([&]{a.cancel(ta);});
     a.observe_target_ar(3);if(a.size()!=3)return 1;
     auto tc=a.propose();reject([&]{a.commit_target(tc,0,{-1});});a.cancel(tc);
-    std::cout<<"Q4R_SUFFIX_COMMITTED PASS cycles="<<checks<<"\n";
+    std::cout<<Q4R_COMMIT_MARKER " PASS cycles="<<checks<<"\n";
 }
