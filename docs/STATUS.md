@@ -1,3 +1,9 @@
+# Current development — host diagnostic compile correction (2026-12-10)
+
+Intermediate graph CI [48581081645](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581081645) FAIL: ggml_is_constant is private static in pinned ggml.c, not visible through ggml-impl.h. Correct by extracting the exact verified original helper from the already Git-blob-checked source into the generated observation include; no change to closure semantics. Previous broad graph 288 PASS and 169 client tests PASS unchanged. Detailed parser/graph CI pending. No production changes.
+
+---
+
 # Current development — detailed host graph evidence gate (2026-12-10)
 
 Added strict complete report parser for 288 actual broad region closure reasons and 192 narrow three-op chains, with mandatory paired completion and consistency, three new client tests. Updated graph workflow to validate actual output, not only fixture logs. Previous client 169 PASS. Follow-up source/host CI 48581081645 running at inspection; parser and combined follow-up CI pending. No production/native change. Physical device NOT_RUN.
