@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-10):** [Test16 complete portable diagnostic and INT4 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties); native/portable CI PASS, 179 benchmark client tests PASS, actual GPU NOT_RUN. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
+> **Current development (2026-12-10):** [Test16 complete portable diagnostic and INT4 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties); native/portable CI PASS, 184 benchmark client tests PASS, actual GPU NOT_RUN. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
 **Latest complete portable diagnostic:** [Test16 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031) (native/portable CI PASS, byte-identical inner ZIP, expires 2027-01-09 20:03:04 UTC). [Real-system test guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/ECHTSYSTEM_TEST.md). Actual GPU performance, parity and stability NOT_RUN. [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470).
 
@@ -31,3 +31,5 @@ Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.
 This is an independent project, not an official Rulith or Unsloth product. Upstream code and third-party components retain their respective licenses and notices. No model weights or private production logs are distributed. Runtime redistribution and dependency licensing must be verified before binary releases.
 
 First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).
+
+Current research progress: [R1–R7 implementation and verified evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/DEVELOPMENT_R1_R7.md). Production Test16 unchanged.
