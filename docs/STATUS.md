@@ -1,3 +1,9 @@
+# Current development — combined QSA pipeline evidence parser (2026-12-10)
+
+Added developer-only complete 576-cell parser for three-arm pipeline with mandatory declared four mutation epochs, exact timing geometry and separate direct/replay comparisons. Logical byte counts all-visible/all-masked; no actual visibility or GPU timing inferred. Four new client tests pending; last confirmed client 161 PASS. Combined pipeline native/source/host CI 48550914521 pending at inspection. No production native change; Test16 portable frozen. Physical GPU NOT_RUN.
+
+---
+
 # Current development — grouped QSA pipeline and replay research (2026-12-10)
 
 New three-arm combined pipeline probe, preserving ordered I32 selection, rows and FP16 mask; one worker per selected block, skip masked payload loads, optional one-launch dual-output preparation. Four mutable-input graph replay epochs and output poisoning, 576 declared timing cells, independent host parity. Extended exact source verification to both cache-relative cell producers, IndexShare capture/reuse and graph reuse anchors. Grouped host fixture and cosmetic log newline correction. New isolated native research CI pending; last verified client 161 PASS, prior QSA/expert native research PASS. No production engine/source/pin/ZIP change, physical device parity/timing NOT_RUN. See research/qsa_metadata/README.md.

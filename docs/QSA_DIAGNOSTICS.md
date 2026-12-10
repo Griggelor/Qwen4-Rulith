@@ -42,3 +42,8 @@ Next production research: post-sort complete-block expansion could avoid interme
 ## Current research qualification
 
 [48488566714](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48488566714) both jobs PASS: pinned source anchors, host reference including complete ordered cell lists, and separate native gfx1151 metadata/block-expansion executables. Device parity/timing NOT_RUN. New parser fixtures [48488777023](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48488777023) PASS (161 total client tests). No production source changes. The two candidate kernels preserve sorted selection and separate metadata interfaces; production integration still requires exact guards, fallback and evidence. See [research README](../research/qsa_metadata/README.md).
+
+# Combined QSA pipeline research evidence (2026-12-10)
+
+Developer-only `qsa_pipeline_report.py --log PRIVATE.log --out NEW.json`: validates complete 576-cell three-arm grid including four declared input mutation epochs, exact geometry, paired timing ranges, direct versus graph replay. Reference is the prior two *direct* prototypes, not original staged GGML. Source-level logical data expressions per query with all blocks visible: 54,820 (per-cell+metadata), 42,532 (grouped+metadata), 34,328 bytes (grouped combined). All masked: 54,820 / 34,340 / 26,136 bytes. No physical memory traffic or model throughput inference. No device evidence yet.
+

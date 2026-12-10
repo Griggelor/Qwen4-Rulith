@@ -1,3 +1,7 @@
+# Combined QSA pipeline research evidence (2026-12-10)
+
+Developer-only `qsa_pipeline_report.py --log PRIVATE.log --out NEW.json`: validates complete 576-cell three-arm grid including four declared input mutation epochs, exact geometry, paired timing ranges, direct versus graph replay. Reference is the prior two *direct* prototypes, not original staged GGML. Source-level logical data expressions per query with all blocks visible: 54,820 (per-cell+metadata), 42,532 (grouped+metadata), 34,328 bytes (grouped combined). All masked: 54,820 / 34,340 / 26,136 bytes. No physical memory traffic or model throughput inference. No device evidence yet.
+
 # QSA metadata and post-sort expansion research evidence (2026-12-10)
 
 Developer-only `qsa_metadata_report.py --kind metadata|expansion --log PRIVATE.log --out NEW.json`: separate complete 128/384-cell grids, paired reference/candidate, exact widths, query/key shapes, timing intervals and no partial/duplicate/wrong-kind markers. Graph replay vs direct execution separately. Source-level logical read/write estimates count staged arithmetic and repeated input expressions, not DRAM or actual GGML dispatches. For one query, metadata reference 156,220 vs candidate 22,028 logical bytes; expansion reference 145,432 vs candidate 32,792 logical bytes. No performance inference from these counts. No operator steps or native inference change.
