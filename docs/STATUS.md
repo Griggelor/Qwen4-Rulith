@@ -1,3 +1,9 @@
+# Current development — R5 full linked candidate qualification (2026-12-11)
+
+Added [linked actual speculative API smoke](../research/suffix_proposer/linked_smoke.cpp) with real llama-common, off/on independent model-free oracle, 1200 cases per mode, two sequences and fallback. Separate Linux link and pinned Windows HIP server/linked smoke CI, no delivery, source lock unchanged. Actual fork checkout (not Test16 patches). Pending; no physical GPU. GDN pin correction CI pending, i8 retry building.
+
+---
+
 # Current development — GDN actual allocator lifetime correction (2026-12-11)
 
 First GDN graph [48668398624](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668398624) compiled and source extraction PASS; runtime normal H32 T1 N1 correctly rejected aliasing, but fixture assumption that marking only projection OUTPUT was sufficient failed. Added actual gallocr pins for all three input and both physical output roots, and per-pair alias mask. Guard not weakened. Retry pending. i8 correction still building at inspection. Test16 unchanged.

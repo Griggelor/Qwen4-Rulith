@@ -1,4 +1,4 @@
-> **Current research:** [R1–R7 qualification and resume](DEVELOPMENT_R1_R7.md): actual HC/GDN/dense Q8/lossless verifier native compile PASS; compact linear suffix and all N-Gram host baselines (cache context-only) PASS; default-off actual upstream TU candidate PASS. New merged GDN graph and corrected i8 native CI queued at inspection. Test16 unchanged, no physical result. See top STATUS.
+> **Current research:** full linked suffix API qualification added (Linux + pinned Windows HIP server), CI pending; GDN physical allocator pin correction and i8 retry pending. Test16 unchanged. See top STATUS.
 
 # START HERE — Test16 active handover
 

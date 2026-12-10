@@ -1,0 +1,76 @@
+name: Compact suffix linked upstream research (not delivery)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/suffix_proposer/linked_smoke.cpp'
+      - 'research/suffix_proposer/stage_linked.py'
+      - 'research/suffix_proposer/build_linked_windows.py'
+      - '.github/workflows/suffix-linked-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linked-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and stage research
+        run: |
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/suffix_proposer/stage_candidate.py --disposable-engine-checkout work/engine
+          python research/suffix_proposer/stage_linked.py --engine work/engine
+          git -C work/engine diff --check
+      - name: Build and link original engine library and staged research target
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DBUILD_SHARED_LIBS=OFF
+          cmake --build work/build --target q4r-suffix-linked -j 4
+      - name: Model-free linked API exercise default and opt-in
+        run: |
+          Q4R_EXPERIMENTAL_COMPACT_SUFFIX=0 work/build/bin/q4r-suffix-linked off
+          Q4R_EXPERIMENTAL_COMPACT_SUFFIX=1 work/build/bin/q4r-suffix-linked on
+  linked-windows-hip:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact recipe and native engine
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git -c core.autocrlf=false init work/rulith
+          git -C work/rulith -c core.autocrlf=false fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          git -c core.autocrlf=false init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp -c core.autocrlf=false fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/suffix_proposer/stage_candidate.py --disposable-engine-checkout work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'stage candidate'}
+          python research/suffix_proposer/stage_linked.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'stage linked'}
+      - name: Install exact SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Link actual native server and model-free candidate API smoke
+        run: python research/suffix_proposer/build_linked_windows.py --recipe work/rulith
