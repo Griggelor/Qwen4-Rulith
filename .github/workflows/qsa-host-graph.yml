@@ -32,8 +32,8 @@ jobs:
         run: |
           set -o pipefail
           work/graph-build/q4r-qsa-graph | tee work/qsa-graph.log
-      - name: Validate complete original region report
-        run: python benchmarks/qsa_graph_report.py --log work/qsa-graph.log --out work/qsa-graph.json
+      - name: Validate complete original and narrow region report
+        run: python benchmarks/qsa_graph_detail_report.py --log work/qsa-graph.log --out work/qsa-graph.json
       - name: Upload graph report (synthetic only)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

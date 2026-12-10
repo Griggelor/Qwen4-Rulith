@@ -1,3 +1,7 @@
+# Host GGML closure reasons and narrow chains (2026-12-10)
+
+Developer-only `qsa_graph_detail_report.py --log PRIVATE.log --out NEW.json`: validates original 288-region grid plus 288 closure-reason records and 192 narrow-chain records, both final completion markers. Cross-checks exact upstream closure result against observed self-reference/other use/view/flag reasons and counts; single-output narrow chains cannot have output pair aliases. Separately retains input alias and contiguous gaps; no automatic production admission. CI applies parser to actual synthetic host output.
+
 # Host GGML graph feasibility report (2026-12-10)
 
 Developer-only `qsa_graph_report.py --log PRIVATE.log --out NEW.json`: validates complete 288-region grid and final host completion marker. Keeps contiguous span gaps, original upstream closure, conservative external-input and output-pair alias independently; marks a host candidate only if all pass, including the contiguous helper node limit. Mandatory negative interposed and external-intermediate scenarios. No production admission, no GPU scheduling, no execution or timing. Uses exact isolated upstream graph/CPU allocator fixture under research/qsa_graph.
