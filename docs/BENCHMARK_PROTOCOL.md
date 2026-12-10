@@ -1,6 +1,6 @@
 # Existing matcher and new epilogue research reports (2026-12-10)
 
-Developer-only `research_epilogue_report.py --kind match|qsa|hc_gdn --log PRIVATE.log --out NEW.json`: strict grid plus completion markers for 144 existing matcher host observations, 384 actual-native-reference QSA synthetic timing cells and 128 HC/GDN recreated staged timing cells. Distinguishes exact matcher/alias observation, observed timing ranges, and actual production device evidence. Host workflow validates actual existing matcher report; five new client tests pending. No device performance or production qualification from fixture logs. No operator steps.
+Developer-only `research_epilogue_report.py --kind match|qsa|hc_gdn --log PRIVATE.log --out NEW.json`: strict grid plus completion markers for 144 existing matcher host observations, 384 actual-native-reference QSA synthetic timing cells and 128 HC/GDN recreated staged timing cells. Distinguishes exact matcher/alias observation, observed timing ranges, and actual production device evidence. Host workflow validates actual existing matcher report; five new client tests PASS in [48649397607](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48649397607) (184 total); actual host report parser PASS [48649397599](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48649397599). No device performance or production qualification from fixture logs. No operator steps.
 
 # Test16 ordinary real-system intake (2026-12-10)
 

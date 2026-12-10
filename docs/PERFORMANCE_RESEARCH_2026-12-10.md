@@ -1,3 +1,5 @@
+> **Implementation follow-up:** [R1–R7 qualification checkpoint](DEVELOPMENT_R1_R7.md) contains exact current code, CI and artifacts. The survey below is retained as the original research basis.
+
 # Strix Halo / Qwen4-Rulith: renewed performance research, 2026-12-10
 
 Status: source/document/literature survey and design backlog; NO new native build, NO physical measurement, NO default or model change. Test16 remains immutable. This supersedes any overly broad interpretation that further offline development is exhausted. Actual device evidence remains required for promotion. Related: [hardware review](HARDWARE_RESEARCH_2026-12-09.md), [heterogeneous roadmap](HETEROGENEOUS_ROADMAP.md), [QSA diagnostics](QSA_DIAGNOSTICS.md), [benchmark protocol](BENCHMARK_PROTOCOL.md).

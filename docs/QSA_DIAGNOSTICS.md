@@ -1,3 +1,5 @@
+> **Verified actual existing matcher replay:** [R3 checkpoint](DEVELOPMENT_R1_R7.md) — 48/48 normal shapes match, 48/48 plain CPU allocator aliases, 0/48 with seven exact lifetime dependencies, 48/48 exposed intermediate rejects. Exact extracted native A/B compiled; device NOT_RUN. Earlier generic fixture is not the actual matcher.
+
 ## 2026-12-10 correction — existing native expansion baseline
 
 The locked engine already contains a dedicated QSA expansion kernel and matcher (expand.cu, match.inc and RDNA3.5 dispatch in ggml-cuda.cu); LLAMA_QSA_FUSE_EXPAND is requested by the automatic profile, subject to overrides. Actual dispatch remains unverified. The isolated generic post-sort host fixture and its 0/288 broad feasibility findings do not establish failure of this specialized matcher, whose boundary begins at unsorted Top-K and explicitly retains intermediate outputs and allocator dependencies. Do not compare staged synthetic savings to the already-fused production path. Replay the exact existing matcher/allocator and compare actual device routes before integration. See [renewed performance research](PERFORMANCE_RESEARCH_2026-12-10.md).
