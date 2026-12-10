@@ -1,3 +1,9 @@
+# Current development — isolated expert planner research (2026-12-10)
+
+Test16 native source/pin/portable unchanged; last confirmed client CI 147 tests PASS. New standalone expert routing planner study: exact byte-level job equivalence, per-expert three-word slot mask, original capacity/chunk order and all slots retained, separate host and Windows gfx1151 compile workflow. No inference integration, no new user-side tests or model changes. Native compile and host fixtures pending; physical GPU NOT_RUN. Two barriers, mask initialization/atomic contention and missing narrow-LDS reference mean speed benefit is unknown. See [research/expert_plan](../research/expert_plan/README.md). Physical Test16 evidence remains the next production gate.
+
+---
+
 # Current development — Test16 frozen engine, offline evidence tools qualified
 
 [CI 48418399278](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48418399278) PASS: actual Windows job 148712651728 log confirms 147 tests in 0.364 s at d34cd79f32d36306ea3a27a5c80a112e1af023d1. Prior 145-test run failed one new Windows fixture; normalized temporary root, retained stricter checks. New cache trajectory A/B, prefix geometry/deficit, runtime reparse/manifest guards, shared bounded final-log ingestion and comparator checks are host-qualified. Echtsystem guide consolidated at f58d544d70a20a47cf9f6afee04231991d5a0cd5. Native Test16 source/pin/package unchanged. No model or operator scripts changed. Physical GPU parity, actual 200K throughput, multi-hour stability and Flash-Next long-context vision still NOT_RUN; next physical evidence, then targeted native optimization. No blind Test17.
