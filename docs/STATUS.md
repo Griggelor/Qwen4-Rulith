@@ -1,3 +1,9 @@
+# Current development — R3 existing QSA matcher replay (2026-12-10)
+
+Added separate CPU-host test using original dedicated matcher and alias helper from pinned source, original graph builder and CPU allocator. 144 configurations, original allocation versus recreated exact seven allocation dependencies in allocation-only graph copy versus exposed intermediate; off and negative checks. Verify nine source blobs. CI pending, no speed or device claims. Previous 179 client tests and Test16 complete preserved ZIP unchanged. R1/R2/R4/R5/R6/R7 roadmap remains open.
+
+---
+
 # Current development — renewed Strix Halo performance survey, 2026-12-10
 
 [Full research and ranked work packages](PERFORMANCE_RESEARCH_2026-12-10.md). Source/document/literature research only; native Test16 and its verified preserved ZIP unchanged. No physical logs supplied or new speed claim. Previous CI 179 client / 38 portable per platform remains latest qualified test evidence. Current complete portable [16450289031](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031), expiry 2027-01-09 20:03:04 UTC.

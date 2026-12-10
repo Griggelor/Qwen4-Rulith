@@ -8,6 +8,10 @@ FILES={
     "ggml/src/ggml.c":"3fe549a29581906cabd08f2878bd1526c5a829e3",
     "ggml/src/ggml-impl.h":"ae26e0c23b461b716ed5f91977a419e10556087b",
     "ggml/src/ggml-cuda/ggml-cuda.cu":"86a03d6d5cad9df802d00ce836f7959b2c38fbd9",
+    "ggml/src/ggml-cuda/match.inc":"f85fe4e6eaebe7db9fd85380f3048d994edd731f",
+    "ggml/src/ggml-cuda/expand.cuh":"37a1ef7e78c9b5f2401a54d0ab5b03ebf105b78b",
+    "ggml/src/ggml-cuda/expand.cu":"2a2657007404eec80f91f2811b4d0564c3f57a04",
+    "ggml/src/ggml-backend.cpp":"2bc98024cebafc7d03912f73eaeecfe1589dbe81",
 }
 def unique(s,anchor):
     if s.count(anchor)!=1:raise ValueError("nonunique source anchor: "+anchor)
@@ -53,5 +57,19 @@ def main():
     code+="    probe_idx=idx;probe_rows=rows;probe_mask=mask;probe_shifted=shifted;\n}\n"
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:f.write(code)
-    print("Q4R_QSA_GRAPH_SOURCE files=5 PASS")
+    backend=texts["ggml/src/ggml-cuda/ggml-cuda.cu"]
+    start=unique(backend,"static bool ggml_cuda_mean4_ranges_overlap(")
+    stop=backend.index("\n}",start)+2
+    range_fn=backend[start:stop]
+    for anchor in ("args.blocks,args.scores,args.cells,args.tail,",
+                   "(const ggml_tensor *)args.cast_blocks,(const ggml_tensor *)args.cast_cells,(const ggml_tensor *)args.expanded",
+                   "params->add_alloc_dep(params->user_data,const_cast<ggml_tensor *>(input),args.output);"):
+        unique(backend,anchor)
+    scheduler=texts["ggml/src/ggml-backend.cpp"]
+    for anchor in ("struct ggml_tensor * dep = ggml_view_tensor(sched->ctx, keep[k]);",
+                   "dep->src[s] = keep[k + s];"):
+        unique(scheduler,anchor)
+    with a.out.with_name("upstream_match.inc").open("x",encoding="utf-8") as f:
+        f.write(range_fn+"\n"+texts["ggml/src/ggml-cuda/match.inc"])
+    print("Q4R_QSA_GRAPH_SOURCE files=9 PASS")
 if __name__=="__main__":main()

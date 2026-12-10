@@ -27,11 +27,15 @@ jobs:
       - name: Compile host GGML and probe
         run: |
           cmake -S research/qsa_graph -B work/graph-build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/upstream" -DGENERATED="$PWD/work/generated"
-          cmake --build work/graph-build --target q4r-qsa-graph -j 4
+          cmake --build work/graph-build --target q4r-qsa-graph q4r-qsa-existing -j 4
       - name: Inspect graph and original host allocator
         run: |
           set -o pipefail
           work/graph-build/q4r-qsa-graph | tee work/qsa-graph.log
+      - name: Replay existing native matcher and allocation dependencies on host
+        run: |
+          set -o pipefail
+          work/graph-build/q4r-qsa-existing | tee work/qsa-existing.log
       - name: Validate complete original and narrow region report
         run: python benchmarks/qsa_graph_detail_report.py --log work/qsa-graph.log --out work/qsa-graph.json
       - name: Upload graph report (synthetic only)
@@ -41,5 +45,6 @@ jobs:
           path: |
             work/qsa-graph.log
             work/qsa-graph.json
+            work/qsa-existing.log
           if-no-files-found: error
           retention-days: 7

@@ -17,3 +17,8 @@ add_executable(q4r-qsa-graph graph_probe.cpp)
 target_compile_features(q4r-qsa-graph PRIVATE cxx_std_17)
 target_include_directories(q4r-qsa-graph PRIVATE "${UPSTREAM}/ggml/src" "${GENERATED}")
 target_link_libraries(q4r-qsa-graph PRIVATE ggml)
+
+add_executable(q4r-qsa-existing existing_probe.cpp)
+target_compile_features(q4r-qsa-existing PRIVATE cxx_std_17)
+target_include_directories(q4r-qsa-existing PRIVATE "${UPSTREAM}/ggml/src" "${UPSTREAM}/ggml/src/ggml-cuda" "${GENERATED}")
+target_link_libraries(q4r-qsa-existing PRIVATE ggml)
