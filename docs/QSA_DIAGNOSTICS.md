@@ -47,3 +47,5 @@ Next production research: post-sort complete-block expansion could avoid interme
 
 Developer-only `qsa_pipeline_report.py --log PRIVATE.log --out NEW.json`: validates complete 576-cell three-arm grid including four declared input mutation epochs, exact geometry, paired timing ranges, direct versus graph replay. Reference is the prior two *direct* prototypes, not original staged GGML. Source-level logical data expressions per query with all blocks visible: 54,820 (per-cell+metadata), 42,532 (grouped+metadata), 34,328 bytes (grouped combined). All masked: 54,820 / 34,340 / 26,136 bytes. No physical memory traffic or model throughput inference. No device evidence yet.
 
+
+Combined grouped pipeline host/source/native build [48550914521](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48550914521) PASS; actual device NOT_RUN. Current developer CI [48551151310](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48551151310) PASS 165 tests. See [integration gates](../research/qsa_metadata/INTEGRATION.md) for conditional backend-only fusion approach and exact unresolved safety conditions.
