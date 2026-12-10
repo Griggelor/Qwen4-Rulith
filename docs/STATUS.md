@@ -1,3 +1,9 @@
+# Current development — R3 host harness compile correction (2026-12-10)
+
+First existing-matcher CI 48647654008 verified nine source blobs but failed compiling extracted matcher because INT_MAX's header was missing in standalone harness. Add <climits>, no matcher/source semantics change. HC/GDN host/source CI 48648167874 arithmetic job 149515961526 PASS six source blobs, 663552 HC values and 20736 GDN values; native compile pending. R3 retry pending. Test16 unchanged, physical GPU NOT_RUN.
+
+---
+
 # Current development — R1/R2 post-projection epilogue research (2026-12-10)
 
 Implemented two isolated arithmetic and native HIP probe candidates: shared-expert gate plus four HC residual streams, and merged GDN beta/alpha dual-output epilogue. Six pinned source blobs/anchors. Host reference comparisons including signed zero and GDN exceptional values; native direct 128-cell timing matrix, four mutations and staged device parity implemented. No weight product, recurrent state or RMSNorm change; not entire HC/GDN fusion or actual production timing. Source/host/native compile CI pending. R3 actual matcher host replay CI 48647654008 pending at inspection. Test16 unchanged, physical GPU NOT_RUN. R1 rank256 projection and R2 recurrent/graph integration remain open.

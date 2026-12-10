@@ -5,6 +5,7 @@
 #include "ggml-impl.h"
 #include "expand.cuh"
 #include <array>
+#include <climits>
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
