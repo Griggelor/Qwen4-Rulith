@@ -1,3 +1,5 @@
+> **New R1/R4 follow-up:** [dense Q8 wave32 research](../research/dense_q8/README.md) implements reconstructed generic lane arithmetic and two reuse/launch candidates; CI pending at implementation, device NOT_RUN. See top STATUS.
+
 > **Current R1–R7 implementation:** [qualification checkpoint](DEVELOPMENT_R1_R7.md). R1/R2 native epilogue compile PASS, R3 exact existing matcher and native A/B PASS on host/build, R5 372456 oracle tests PASS. Device NOT_RUN.
 
 > **New 2026-12-10 research:** [performance survey and next work packages](PERFORMANCE_RESEARCH_2026-12-10.md). HC and GDN narrow paths, actual existing QSA matcher replay, dense verifier and suffix proposal are meaningful offline research. Test16 stays frozen; physical qualification remains mandatory before native promotion. Prior broad QSA host fixture is not the existing dedicated matcher.
