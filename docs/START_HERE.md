@@ -1,3 +1,5 @@
+> **Current:** compact SAM host PASS (372456 oracle, 18 A/B); R1/R4 and R7 source/host PASS, native corrections pending retry; R2 actual GDN native PASS. See STATUS.
+
 > **R5 compact follow-up:** shared transition arena and independent oracle comparison added, CI pending. See STATUS.
 
 > **R7 follow-up:** existing lossless tile decoder extended to multi-token verifier probe; CI pending. R2 actual kernel source/native PASS. See STATUS.

@@ -8,6 +8,12 @@ from extract_helpers import get, function, COMMIT, REPO
 def main():
     out=Path(sys.argv[1])
     subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/"dense_q8/extract_helpers.py"),str(out)],check=True)
+    # Extend only the synthetic type adapter; no upstream kernel edits.
+    helper=out/"upstream_helpers.hpp"
+    shim=helper.read_text(encoding="utf-8")
+    old="enum ggml_type { GGML_TYPE_Q8_0 };"
+    if shim.count(old)!=1:raise ValueError("type adapter drift")
+    helper.write_text(shim.replace(old,"enum ggml_type { GGML_TYPE_Q8_0, GGML_TYPE_NVFP4 };"),encoding="utf-8")
     mm=get("ggml/src/ggml-cuda/mmvq.cu","1176c6c2fac169d81c8320b0ee5423ed99883ba5")
     quant=get("ggml/src/ggml-cuda/quantize.cu","ea089a8c62490c1b8a716fe4dd97f0da5c19dc14")
     qh=get("ggml/src/ggml-cuda/quantize.cuh","5f08dcbfe331ac176a0321a62cd911125e2e1252")
@@ -24,7 +30,6 @@ namespace q4r_upstream {
 // These adapters intentionally only admit Q8_0, single sample/channel,
 // no fusion, no IDs and widths 1-4, one wave and one row per workgroup.
 // Unsupported functions are traps even if mistakenly instantiated.
-static constexpr ggml_type GGML_TYPE_NVFP4=static_cast<ggml_type>(999);
 enum ggml_glu_op {GGML_GLU_OP_SWIGLU,GGML_GLU_OP_GEGLU,GGML_GLU_OP_SWIGLU_OAI,GGML_GLU_OP_SWIGLU_CLAMP};
 struct ggml_cuda_mm_fusion_args_device {
     const void* shared_up=nullptr;float* shared_dst=nullptr;uint32_t shared_stride_col_dst=0;

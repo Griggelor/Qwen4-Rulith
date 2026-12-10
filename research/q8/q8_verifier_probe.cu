@@ -1,7 +1,7 @@
-#include "q8_fixture.hpp"
-#include "upstream_helpers.hpp"
 #include <hip/hip_runtime.h>
 #include <hip/hip_fp16.h>
+#include "q8_fixture.hpp"
+#include "upstream_helpers.hpp"
 #include <array>
 #include <cmath>
 #include <iostream>
