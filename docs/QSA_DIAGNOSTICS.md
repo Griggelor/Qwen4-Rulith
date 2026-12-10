@@ -49,3 +49,7 @@ Developer-only `qsa_pipeline_report.py --log PRIVATE.log --out NEW.json`: valida
 
 
 Combined grouped pipeline host/source/native build [48550914521](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48550914521) PASS; actual device NOT_RUN. Current developer CI [48551151310](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48551151310) PASS 165 tests. See [integration gates](../research/qsa_metadata/INTEGRATION.md) for conditional backend-only fusion approach and exact unresolved safety conditions.
+
+## Actual upstream host graph feasibility, 2026-12-10
+
+[48581498238](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581498238) PASS actual pinned GGML host graph/allocator and detailed parser. Broad contiguous expansion/metadata/combined 0/288 host candidates; do not bypass closure and aliases. Narrow row and mask three-op chains 192/192 host candidates, no actual device inference or admission. See [study](../research/qsa_graph/README.md) and [revised integration decision](../research/qsa_metadata/INTEGRATION.md). Client [48581363721](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581363721) PASS 172 tests. Frozen Test16 unchanged; device evidence needed.
