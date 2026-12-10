@@ -34,3 +34,10 @@ class PairTests(unittest.TestCase):
             require_feature_evidence(summarize(lines+[WAVECHECK]),"fixed4","auto-profile-pair-check")
         with self.assertRaises(ValueError):
             require_feature_evidence(summarize(lines),"fixed4","auto-profile-runtime")
+
+    def test_work_model_bound_to_observed_pair_shapes(self):
+        r=summarize([WAVE,PAIR,PAIR.replace("queries=2","queries=4").replace("blocks=50000","blocks=8193")])
+        models=r["qsa_last_pair_shapes_all_visible_hypothesis"]
+        self.assertEqual([(x["block_keys"],x["query_rows"]) for x in models],[(50000,2),(8193,4)])
+        self.assertTrue(all(x["scenario"]=="ALL_VISIBLE_HYPOTHESIS" for x in models))
+        self.assertEqual(summarize([WAVE,DEF])["qsa_last_pair_shapes_all_visible_hypothesis"],[])

@@ -7,6 +7,7 @@ from pathlib import Path
 from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, verify_limit
 from runtime_evidence import RuntimeEvidence
 from speculation_budget import DualCycleEvidence
+from qsa_work_model import estimate as estimate_qsa_work
 from log_triage import LogTriage
 from gpu_timeline import TimelineEvidence
 
@@ -387,13 +388,15 @@ def summarize(lines):
             last_shapes[key] = {"device":int(device), "sample":int(sample), **fields}
             continue
         ignored_markers += 1
+    qsa_work=[estimate_qsa_work(row["blocks"],row["queries"]) for key,row in sorted(last_shapes.items())
+              if re.fullmatch(r"qsa\.pair\.[1-4]",key)]
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
             "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",

@@ -1,3 +1,9 @@
+# Current development — complete research evidence parsing (2026-12-10)
+
+Added developer-only four-arm expert planner report parser with complete exact 448-cell grid, family/width/capacity/thread/reference checks, timing intervals and no partial/duplicate evidence; compare against matching production-style reference only, separate batch scales. Integrate QSA logical model with last observed valid paired shape markers (all-visible hypothesis, not measured visibility or runtime work). Four new client tests pending. Research and client CI for previous checkpoint pending; first native research/host run PASS. Test16 engine/source/pin/package unchanged, physical GPU and long-context acceptance NOT_RUN.
+
+---
+
 # Current development — expert planner reference expansion (2026-12-10)
 
 Initial isolated research [48485516795](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795) both jobs PASS: 39,424 exact host partitions, 11,264 comparisons with extracted native planner; Windows HIP compile job 148943282836 logs link and compile PASS. Research-only artifact 16372022086 SHA256 eda96b140bdeb0cbc836b1e2f0c993c85cf9082c5c100ec40bf948ed95485eca, 20,598 bytes, expiry 2026-12-17 06:14:52 UTC; no GPU execution or binary download. Follow-up adds production-equivalent staged LDS scan arm, width-specialized 1/2/3-word mask, exact launch widths, all token widths 2..8 and counterbalanced timings; source/host and Windows research CI pending. Corrected QSA all-visible fixture expectation (204,800,000 query LDS read expression bytes saved for 50,000 keys x4; prior fixture double-counted). New client CI pending; no native inference change. Test16 engine and package frozen. No physical GPU qualification.

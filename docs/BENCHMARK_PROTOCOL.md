@@ -1,3 +1,7 @@
+# Test16 research evidence follow-up
+
+`expert_plan_report.py --log PRIVATE.log --out NEW.json` validates the complete four-arm probe grid: two families x seven widths x four routing patterns x two batch sizes x four arms = 448 cells, reference and geometry exact, no partial/duplicate/invalid markers. Reports ratios and observed min/max interval relations against corresponding global/LDS reference only; no significance, inference performance or actual device authenticity claim. `support_report.py` adds all-visible logical QSA work estimates for last valid paired dispatch shapes only; no extrapolation from context, no frequency/visibility inference, no throughput. Developer-only. No operator steps, no production engine change.
+
 # Test16 performance work accounting (2026-12-10)
 
 Developer-only `qsa_work_model.py --keys 50000 --queries 4 --out NEW.json`: source-level logical stage/score/key payload and arithmetic counts for actual paired geometry (not occupied context). Counts full-visibility hypothesis by default; pure function can count exact supplied starts/tails, including odd final key and masked pairs. Pair reduces query staging and shared query read expressions; scores and valid per-key arithmetic unchanged. Top-K interface counts a single logical score input and selected indices only. No DRAM, cache, launch, timing or throughput inference.
