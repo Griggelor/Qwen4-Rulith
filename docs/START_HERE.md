@@ -11,11 +11,11 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 - [Test16 complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) expires 2026-12-16 21:38:16 UTC; SHA256 `020ebc4d04dd59ff27845d73f337d234d62e9c26f6594827712f65b5e7414543` (outer Actions archive).
 - [Native CI 48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478) PASS, source d221daaaef1b059f027254f03c26a7182f1d3cfb; portable pin b396f417bfd34f26996d9944d109a79cdce15d14. [Portable CI 48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) PASS.
 - [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470). Original backend and Test02-PathFix remain independent. No stable release.
-- Last confirmed developer benchmark CI: 172 tests PASS ([48581363721](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581363721)). Actual device parity, long-context performance, Flash-Next long vision and stability NOT_RUN. Top-K remains experimental default OFF. W4A4 and XDNA2 research separate; no actual model conversion.
+- Last confirmed developer benchmark CI: 177 tests PASS ([48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741)). Actual device parity, long-context performance, Flash-Next long vision and stability NOT_RUN. Top-K remains experimental default OFF. W4A4 and XDNA2 research separate; no actual model conversion.
 
 ## Resume
 
-No blind Test17, no operator intermediate tests. Consolidated real-system run when operator requests using [ECHTSYSTEM_TEST](ECHTSYSTEM_TEST.md); collect ordinary Studio logs privately. Inspect actual occupied context, QSA/MoE/PLE/draft dispatch, cache behavior, output quality and weighted throughput; then isolate bottleneck and compare exact controlled conditions. Check mode and profiling separate from throughput. Experimental dual is one proposer per cycle, not joint DMTP. Do not equate host model, CI or external benchmarks with measured GPU performance.
+No blind Test17, no operator intermediate tests. Consolidated real-system run when operator requests using [ECHTSYSTEM_TEST](ECHTSYSTEM_TEST.md); collect ordinary Studio logs privately. Developer-only initial intake via benchmarks/test16_intake.py, then inspect actual occupied context, QSA/MoE/PLE/draft dispatch, cache behavior, output quality and weighted throughput; then isolate bottleneck and compare exact controlled conditions. Check mode and profiling separate from throughput. Experimental dual is one proposer per cycle, not joint DMTP. Do not equate host model, CI or external benchmarks with measured GPU performance.
 
 ## Code map
 
@@ -31,8 +31,10 @@ No blind Test17, no operator intermediate tests. Consolidated real-system run wh
 
 - [Expert planner](../research/expert_plan/README.md): four-arm host/native CI PASS [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767), device NOT_RUN.
 - [QSA metadata, ordered block expansion and grouped combined pipeline](../research/qsa_metadata/README.md): host/source/native compile PASS [48550914521](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48550914521), device NOT_RUN; three probes preserve the shared ordered selection. [Integration gates](../research/qsa_metadata/INTEGRATION.md).
-- Developer-only QSA/speculation diagnostic models and complete-grid report parsers, client CI [48581363721](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581363721) PASS 172 tests.
+- Developer-only QSA/speculation diagnostic models and complete-grid report parsers, client CI [48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741) PASS 177 tests.
 
 - [Actual upstream host graph and allocator study](../research/qsa_graph/README.md): [48581498238](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48581498238) PASS, 0/288 broad regions admissible by conservative host gates; 192/192 narrow three-op chains meet host gates only. Broad contiguous fusion blocked; device evidence required before native matcher work.
+
+- [Ordinary real-system intake](../benchmarks/test16_intake.py): qualified [48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741), target-end observations and review flags only, no controlled performance or stability claim.
 
 No production source/pin/ZIP changed. Do not copy research artifacts into backend. Consult top STATUS for exact artifacts, evidence and next physical qualification.

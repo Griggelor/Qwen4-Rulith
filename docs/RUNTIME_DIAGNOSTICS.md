@@ -1,3 +1,7 @@
+# Test16 ordinary real-system intake (2026-12-10)
+
+Developer-only `test16_intake.py`: separate normal model process logs, bounded ingestion and conservative profile/launch/fault/check review flags. Exact descriptive 190K–210K context-end observations, all window/token/time counts >=50/60/80 t/s, weighted rate and extrema. Separate final events, no controlled 200K or stability/vision/parity PASS. Client [48632336741](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48632336741) PASS 177. No production change. See BENCHMARK_PROTOCOL.md.
+
 # QSA metadata and post-sort expansion research evidence (2026-12-10)
 
 Developer-only `qsa_metadata_report.py --kind metadata|expansion --log PRIVATE.log --out NEW.json`: separate complete 128/384-cell grids, paired reference/candidate, exact widths, query/key shapes, timing intervals and no partial/duplicate/wrong-kind markers. Graph replay vs direct execution separately. Source-level logical read/write estimates count staged arithmetic and repeated input expressions, not DRAM or actual GGML dispatches. For one query, metadata reference 156,220 vs candidate 22,028 logical bytes; expansion reference 145,432 vs candidate 32,792 logical bytes. No performance inference from these counts. No operator steps or native inference change.
