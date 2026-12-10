@@ -1,4 +1,4 @@
-> **Current research:** linked Linux suffix PASS, Windows native link pending; full synchronization cost CI pending; GDN multi-batch native compile PASS; HC original graph study pending. Test16 unchanged, physical NOT_RUN. See STATUS.
+> **Current research:** HC graph PASS (normal 0/16, pinned 16/16), allocation-copy dependency follow-up R1/R2 pending; GDN multi-batch native PASS; linked Linux suffix PASS, Windows linked and boundary timing pending. No Test16 change. See STATUS.
 
 # START HERE — Test16 active handover
 

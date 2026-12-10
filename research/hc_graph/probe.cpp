@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <vector>
 #include "upstream_hc_graph.inc"
+#include "../graph_lifetime.hpp"
 using T=ggml_tensor;
 static void require(bool b,const char*why){if(!b)throw std::runtime_error(why);}
 static T* root(T*t){while(t&&t->view_src)t=t->view_src;return t;}
@@ -84,19 +85,35 @@ static bool run(int E,int N,int scenario){
     // require separate proof. Include reference block_out to preserve baseline.
     if(scenario==1||scenario==5||scenario==6)
         for(T*v:{routed,shared,gate,res,inj,gamma,tail,add,xn})ggml_gallocr_pin_tensor(alloc,root(v));
-    require(ggml_gallocr_alloc_graph(alloc,g),"allocate");
+    Q4rAllocationCopy allocation(g);
+    // Original backend adds block_out and inject to out_xn. Replay the
+    // actual block view, not an arbitrary tensor pin. Candidate adds the
+    // six live physical inputs to the same endpoint.
+    if(scenario==7||scenario==8){
+        ggml_cuda_hc_combine_norm_args ca{};
+        bool found=false;
+        for(int i=0;i<ggml_graph_n_nodes(g);++i){
+            if(ggml_cuda_match_hc_combine_norm(g,i,32,ca)>0&&ca.out_xn==xn){found=true;break;}
+        }
+        require(found,"original dependency matcher");
+        std::vector<T*> keep{const_cast<T*>(ca.block_out),inj};
+        if(scenario==8)for(T*v:{routed,shared,gate,res,gamma})keep.push_back(v);
+        allocation.keep_until(ctx,xn,keep);
+    }
+    require(ggml_gallocr_alloc_graph(alloc,allocation.graph()),"allocate");
+    size_t arena=ggml_gallocr_get_buffer_size(alloc,0);
     Plan p=inspect(g,add,xn,scenario==6);
     bool ok=admitted(p);
-    if(scenario==1||scenario==5)require(ok,"protected reference/candidate graph not admitted");
+    if(scenario==1||scenario==5||scenario==8)require(ok,"protected reference/candidate graph not admitted");
     if(scenario==2||scenario==3||scenario==4||scenario==6)require(!ok,"unsafe candidate admitted");
-    std::printf("Q4R_HC_GRAPH_CELL E=%d T=%d scenario=%d original=%d original_alias=%d semantic=%d closed=%d alias=%d existing_tail=%d nodes=%d admitted=%d\n",
-        E,N,scenario,int(p.original),int(p.original_alias),int(p.semantic),int(p.closed),int(p.alias),int(p.existing_tail),p.count,int(ok));
+    std::printf("Q4R_HC_GRAPH_CELL E=%d T=%d scenario=%d original=%d original_alias=%d semantic=%d closed=%d alias=%d existing_tail=%d nodes=%d admitted=%d arena_bytes=%zu\n",
+        E,N,scenario,int(p.original),int(p.original_alias),int(p.semantic),int(p.closed),int(p.alias),int(p.existing_tail),p.count,int(ok),arena);
     ggml_gallocr_free(alloc);ggml_free(ctx);return ok;
 }
 int main(){
     try{
-        int admitted[7]{};
-        for(int e:{2048,2560})for(int t=1;t<=8;++t)for(int s=0;s<7;++s)admitted[s]+=run(e,t,s);
-        std::printf("Q4R_HC_GRAPH_COMPLETE cells=112 normal=%d pinned=%d feature=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1],admitted[5]);return 0;
+        int admitted[9]{};
+        for(int e:{2048,2560})for(int t=1;t<=8;++t)for(int s=0;s<9;++s)admitted[s]+=run(e,t,s);
+        std::printf("Q4R_HC_GRAPH_COMPLETE cells=144 normal=%d pinned=%d feature=%d original_deps=%d candidate_deps=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1],admitted[5],admitted[7],admitted[8]);return 0;
     }catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}
 }

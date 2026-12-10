@@ -21,6 +21,9 @@ def main():
         raw=(a.upstream/path).read_bytes()
         if blob(raw)!=sha:raise ValueError("blob drift "+path)
         return raw.decode()
+    sched=get("ggml/src/ggml-backend.cpp","2bc98024cebafc7d03912f73eaeecfe1589dbe81")
+    if "dep->src[s] = keep[k + s];" not in sched:
+        raise ValueError("scheduler allocation dependency drift")
     model=get("src/models/qwen4exp.cpp","ccb615ceec9d5eda22a8b8d5418f95a52edcf013")
     cuda=get("ggml/src/ggml-cuda/ggml-cuda.cu","86a03d6d5cad9df802d00ce836f7959b2c38fbd9")
     hc=get("ggml/src/ggml-cuda/hc-cn.cu","a836ddccb7a987cf5873fbe2edf47b4531f33e69")
@@ -52,5 +55,5 @@ def main():
     ]
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:f.write("/*\n"+lic+"\n*/\n"+"\n\n".join(parts)+"\n")
-    print("Q4R_HC_GRAPH_SOURCE PASS blobs=5")
+    print("Q4R_HC_GRAPH_SOURCE PASS blobs=6")
 if __name__=="__main__":main()

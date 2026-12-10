@@ -1,3 +1,9 @@
+# Current development — actual allocation-copy dependency replay R1/R2 (2026-12-11)
+
+HC graph [48670665700](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48670665700) PASS 112 cells, normal 0/16, explicit pins and feature 16/16 each, unsafe 64 rejected. Added actual scheduler dependency-view replay instead of blanket pins, 432 GDN and 144 HC cells incl baseline vs candidate deps and arena bytes. Original graph intact, no actual production scheduler change; CI pending. GDN multi-batch native PASS. R5 full boundary CI and Windows linked candidate pending. Test16 unchanged.
+
+---
+
 # Current development — R5 full authoritative boundary overhead comparison (2026-12-11)
 
 Added [81-cell full boundary comparison](../research/suffix_proposer/compare_boundary.cpp), original simple vs compact sync/query vs actual DraftBoundary, first-call and 63 steady calls, 3 rotating orders. Host CI pending. GDN multi-batch [48670174697](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48670174697) both jobs completed success; actual device NOT_RUN. R5 linked Linux PASS, Windows server linked build in progress; HC actual matcher CI pending. Test16 unchanged.

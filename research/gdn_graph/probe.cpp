@@ -3,6 +3,7 @@
 #include "ggml-backend.h"
 #include "ggml-impl.h"
 #include "matcher.hpp"
+#include "../graph_lifetime.hpp"
 #include "upstream_gate.inc"
 #include <cstdio>
 #include <stdexcept>
@@ -32,7 +33,11 @@ static bool run(int h,int t,int n,int scenario){
     auto*alloc=ggml_gallocr_new(ggml_backend_cpu_buffer_type());
     require(alloc,"allocator");
     if(scenario==1)for(T*v:{ba,dt,a,out.beta,out.gate->src[0]})ggml_gallocr_pin_tensor(alloc,v);
-    require(ggml_gallocr_alloc_graph(alloc,g),"allocation");
+    Q4rAllocationCopy allocation(g);
+    if(scenario==7)allocation.keep_until(ctx,out.gate->src[0],{ba,dt,a});
+    if(scenario==8)allocation.keep_until(ctx,out.gate->src[0],{dt});
+    require(ggml_gallocr_alloc_graph(alloc,allocation.graph()),"allocation");
+    size_t arena=ggml_gallocr_get_buffer_size(alloc,0);
     auto p=inspect(g,out.beta,out.gate);
     require(p.semantic==before.semantic,"allocation changed semantics");
     if(p.semantic){
@@ -41,18 +46,19 @@ static bool run(int h,int t,int n,int scenario){
         require(p.contiguous==(scenario!=4),"interleaved guard");
         if(scenario==1)require(!p.alias&&p.admitted(),"explicit physical pins should allow safe plan");
     }
-    if(scenario>=2)require(!p.admitted(),"unsafe region admitted");
-    std::printf("Q4R_GDN_GRAPH_CELL H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d alias_mask=%u admitted=%d gaps=%d\n",
-        h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),p.alias_mask,int(p.admitted()),p.gaps);
+    if(scenario>=2&&scenario<=6)require(!p.admitted(),"unsafe region admitted");
+    if(scenario==7)require(p.admitted(),"all three dependency roots not admitted");
+    std::printf("Q4R_GDN_GRAPH_CELL H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d alias_mask=%u admitted=%d gaps=%d arena_bytes=%zu\n",
+        h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),p.alias_mask,int(p.admitted()),p.gaps,arena);
     bool ok=p.admitted();
     ggml_gallocr_free(alloc);ggml_free(ctx);return ok;
 }
 int main(){
     try{
-        int admitted[7]{};
-        for(int h:{32,48,64})for(int t=1;t<=8;++t)for(int n:{1,2})for(int scenario=0;scenario<7;++scenario)
+        int admitted[9]{};
+        for(int h:{32,48,64})for(int t=1;t<=8;++t)for(int n:{1,2})for(int scenario=0;scenario<9;++scenario)
             admitted[scenario]+=run(h,t,n,scenario);
-        std::printf("Q4R_GDN_GRAPH_COMPLETE cells=336 normal_admitted=%d lifetime_admitted=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1]);
+        std::printf("Q4R_GDN_GRAPH_COMPLETE cells=432 normal_admitted=%d lifetime_admitted=%d all_deps=%d dt_dep=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1],admitted[7],admitted[8]);
         return 0;
     }catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}
 }

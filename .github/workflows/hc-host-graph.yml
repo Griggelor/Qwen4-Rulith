@@ -4,6 +4,7 @@ on:
     branches: [test16-topk-ties]
     paths:
       - 'research/hc_graph/**'
+      - 'research/graph_lifetime.hpp'
       - '.github/workflows/hc-host-graph.yml'
   workflow_dispatch:
 permissions:

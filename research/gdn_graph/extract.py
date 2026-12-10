@@ -14,6 +14,9 @@ def main():
     lock=json.loads((Path(__file__).resolve().parents[2]/"source-lock.json").read_text())
     if subprocess.check_output(["git","-C",str(a.upstream),"rev-parse","HEAD"],text=True).strip()!=lock["engine"]["commit"]:
         raise ValueError("engine commit drift")
+    sched=(a.upstream/"ggml/src/ggml-backend.cpp").read_bytes()
+    if blob(sched)!="2bc98024cebafc7d03912f73eaeecfe1589dbe81" or b"dep->src[s] = keep[k + s];" not in sched:
+        raise ValueError("scheduler allocation dependency drift")
     raw=(a.upstream/"src/models/qwen4exp.cpp").read_bytes()
     lic=(a.upstream/"LICENSE").read_bytes()
     if blob(raw)!="ccb615ceec9d5eda22a8b8d5418f95a52edcf013" or blob(lic)!="286907c5bae532cf7d3ca0e57888c7bdbde56eb8":
@@ -43,5 +46,5 @@ struct GateOutputs {ggml_tensor* beta;ggml_tensor* gate;ggml_tensor* biased;ggml
     with a.out.open("x",encoding="utf-8") as f:
         f.write("/*\n"+lic.decode()+"\n*/\n"+prefix+split+"\n"+fn+body+
                 "\nreturn {beta,gate,alpha_biased,alpha_softplus};\n}\n")
-    print("Q4R_GDN_GRAPH_SOURCE PASS blobs=2")
+    print("Q4R_GDN_GRAPH_SOURCE PASS blobs=3")
 if __name__=="__main__":main()
