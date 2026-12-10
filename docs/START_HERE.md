@@ -1,3 +1,5 @@
+> **New R2/R5 follow-up:** scalar recurrent state/rollback host fixture and target-commit adapter with extracted actual ngram-simple comparison. See top STATUS; no native integration or physical result.
+
 > **New R1/R4 follow-up:** [dense Q8 wave32 research](../research/dense_q8/README.md) implements reconstructed generic lane arithmetic and two reuse/launch candidates; CI pending at implementation, device NOT_RUN. See top STATUS.
 
 > **Current R1–R7 implementation:** [qualification checkpoint](DEVELOPMENT_R1_R7.md). R1/R2 native epilogue compile PASS, R3 exact existing matcher and native A/B PASS on host/build, R5 372456 oracle tests PASS. Device NOT_RUN.

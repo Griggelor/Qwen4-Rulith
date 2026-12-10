@@ -1,3 +1,9 @@
+# Current development — R2 scalar state and R5 target-commit research (2026-12-10)
+
+Added [R2 full-state host boundary](../research/hc_gdn/README.md) (reconstructed scalar generic wave arithmetic, paired columns, newest-first slots and accepted-prefix rollback) and [R5 single-sequence commit adapter and pinned actual ngram-simple A/B](../research/suffix_proposer/README.md). Synthetic host tests and CI pending; no sampler/server or native GDN integration, no actual device performance. R1/R4 [52b24a5](https://github.com/Griggelor/Qwen4-Rulith/commit/52b24a5017248974432ab7fb4c4139ef2d008792) arithmetic/source job [149549037087](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48657453575/job/149549037087) PASS; Windows compile in progress at inspection. Test16 frozen. R2 actual graph/stride/device, R5 map/mod/cache and actual adapter, R1/R4 actual kernel baseline and resource census remain open.
+
+---
+
 # Current development — R1/R4 dense Q8 wave32 research (2026-12-10)
 
 Added separate [dense Q8 research](../research/dense_q8/README.md): actual pinned one-wave/one-row generic lane geometry, reconstructed Q8_0/Q8_1 arithmetic and explicit weight-register reuse, four-wave workgroup arm, host oracle and native 96-cell synthetic A/B. Four exact source blobs, no change to production. CI pending; device NOT_RUN. Baseline is reconstructed, not extracted actual engine kernel/codegen; existing width 5–8 lane layout untouched. Test16 remains frozen, no GPU performance claim. Prior R1–R7 evidence below remains valid. R2 full state, R5 lifecycle/actual ngram A/B, R6/R7 open.
