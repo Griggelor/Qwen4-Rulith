@@ -6,7 +6,7 @@ class QsaWorkModelTests(unittest.TestCase):
         r=estimate(50000,4);a,b=r["wave32"],r["pair"]
         self.assertEqual((a["workgroups"],b["workgroups"]),(6250,3125))
         self.assertEqual(r["query_stage_bytes_saved"],25600000)
-        self.assertEqual(r["query_lds_read_expression_bytes_saved"],409600000)
+        self.assertEqual(r["query_lds_read_expression_bytes_saved"],204800000)
         for k in ("key_payload_unique_bytes","score_output_bytes","lane_madd_expressions","wave_butterfly_stage_expressions"):
             self.assertEqual(a[k],b[k])
         self.assertEqual(r["topk_logical_interface"]["selected_index_output_bytes"],8192)

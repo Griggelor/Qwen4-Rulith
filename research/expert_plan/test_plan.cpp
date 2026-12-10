@@ -26,6 +26,10 @@ int main(){
             auto a=scan(ids.data(),stride,tokens,i,capacity,picks);
             auto b=from_mask(masks[expert].data(),expert,i,capacity);
             assert(std::memcmp(&a,&b,sizeof(Job))==0);
+            const int n=tokens*picks;
+            auto narrow=n<=32?from_mask<1>(masks[expert].data(),expert,i,capacity):
+                n<=64?from_mask<2>(masks[expert].data(),expert,i,capacity):from_mask<3>(masks[expert].data(),expert,i,capacity);
+            assert(std::memcmp(&a,&narrow,sizeof(Job))==0);
             if(b.count){++jobs;assert(b.count<=capacity&&b.slot[0]==i);
                 for(int j=0;j<b.count;++j){int k=b.slot[j];assert(k>=i&&k<tokens*picks);
                     assert(ids[(k/picks)*stride+k%picks]==expert&&covered[k]++==0);}

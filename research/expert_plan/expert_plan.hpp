@@ -37,7 +37,9 @@ Q4R_HD inline Job scan(const int32_t *ids,int stride,int tokens,int slot,int cap
 }
 // All words must be initialized and populated before reading. A bit is
 // assigned to the original flattened slot, never to a reordered pick.
+template<int W=words>
 Q4R_HD inline Job from_mask(const uint32_t *mask,int expert,int slot,int capacity) {
+    static_assert(W>=1&&W<=words,"mask word count");
     Job out{};
     const int w=slot/32,b=slot%32;
     const uint32_t lower=(uint32_t(1)<<b)-1;
@@ -46,7 +48,7 @@ Q4R_HD inline Job from_mask(const uint32_t *mask,int expert,int slot,int capacit
     earlier+=pop(mask[w]&lower);
     if(earlier%capacity)return out;
     out.expert=expert;
-    for(int k=w;k<words&&out.count<capacity;++k){
+    for(int k=w;k<W&&out.count<capacity;++k){
         uint32_t bits=mask[k];
         if(k==w)bits&=~lower;
         while(bits&&out.count<capacity){

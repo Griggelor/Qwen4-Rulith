@@ -1,3 +1,9 @@
+# Current development — expert planner reference expansion (2026-12-10)
+
+Initial isolated research [48485516795](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795) both jobs PASS: 39,424 exact host partitions, 11,264 comparisons with extracted native planner; Windows HIP compile job 148943282836 logs link and compile PASS. Research-only artifact 16372022086 SHA256 eda96b140bdeb0cbc836b1e2f0c993c85cf9082c5c100ec40bf948ed95485eca, 20,598 bytes, expiry 2026-12-17 06:14:52 UTC; no GPU execution or binary download. Follow-up adds production-equivalent staged LDS scan arm, width-specialized 1/2/3-word mask, exact launch widths, all token widths 2..8 and counterbalanced timings; source/host and Windows research CI pending. Corrected QSA all-visible fixture expectation (204,800,000 query LDS read expression bytes saved for 50,000 keys x4; prior fixture double-counted). New client CI pending; no native inference change. Test16 engine and package frozen. No physical GPU qualification.
+
+---
+
 # Current development — QSA logical work and speculative cycle evidence (2026-12-10)
 
 Expert planner host job [148943282351](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795/job/148943282351) PASS at e4fd7bd03c504480dea601c994ac27debb9c1207; actual log: 39,424 exact host partitions, 11,264 comparisons against extracted native planner. Windows research compile still installing SDK at inspection, no device execution. New developer-only QSA logical stage/score work accounting, hypothetical prefix-acceptance cycle budget, and weighted bounded dual-cycle log aggregation. Six new client tests pending CI. No native engine source/pin/package changed; last confirmed client CI 147 PASS. Production GPU parity/performance/stability remain NOT_RUN. Research data synthetic only. See [benchmark protocol](BENCHMARK_PROTOCOL.md).
