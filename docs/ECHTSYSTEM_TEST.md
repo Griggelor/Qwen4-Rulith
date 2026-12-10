@@ -30,6 +30,8 @@ Normale Unsloth-/llama-server-Logs reichen zunächst; keine zusätzliche Einstel
 
 Entwicklerauswertung (nicht durch Operator):
 
+Erste private Auswertung über `benchmarks/test16_intake.py`; getrennte Logs je Modellprozess, vollständige Beobachtungen nahe 200K (190K–210K Kontextende) und Hinweise auf mögliche Logvermischung, Fehler oder Diagnoseinstrumentierung. Kein automatischer Leistungs-, Paritäts- oder Stabilitätsnachweis.
+
 - Q4R_ROCBLAS_PATH local=1, Q4R_PERF_AUTO, Q4R_MOE_DEFAULTS, Q4R_RUNTIME_DEFAULTS, Q4R_QSA_PAIR_DEFAULT, Q4R_PROFILE, ggf. Q4R_SPEC_NORMALIZED; Headerprofil/CLI-Auswahl sind Konfiguration, nicht automatisch echte Kernel-Aktivierung.
 - Q4R_QSA_PAIR_DECODE, Q4R_QSA_WAVE32_DECODE, PLE-/Q8-/MoE-/MTP-Dispatch, adaptive Marker; bei QSA Pair tatsächliche Blockkey-Anzahl und Query-Breite. Nicht aus Kontextlänge ableiten.
 - Q4R_REQUEST, Q4R_DECODE_PROGRESS, Q4R_SERVER_WINDOW: gewichteter Prefill/Decode, Akzeptanz, Cache, Klon/Restore-Zähler, Kontextendbereiche. CPU-Zeitanteile sind keine GPU-Kernelzeiten. Fault triage: konkrete Marker und Signaturen, keine automatische Ursachenzuschreibung.

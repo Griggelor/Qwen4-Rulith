@@ -74,6 +74,10 @@ class RuntimeEvidence:
         self.progress_bands=collections.defaultdict(collections.Counter)
         self.progress_extrema={}
         self.aggregate=collections.Counter()
+        self.target_progress=collections.Counter()
+        self.target_progress_extrema=None
+        self.target_final=collections.Counter()
+        self.target_final_context_extrema=None
 
     def consume(self, marker):
         rule=RULES.get(marker.split(" ",1)[0])
@@ -103,6 +107,10 @@ class RuntimeEvidence:
                 self.bands[band]["generated"]+=row["gen"]
                 self.bands[band]["clone_skipped"]+=row["clone_skipped"]
                 add_final(self.aggregate,row)
+                if 190000<=row["ctx"]<=210000:
+                    add_final(self.target_final,row)
+                    old=self.target_final_context_extrema or (row["ctx"],row["ctx"])
+                    self.target_final_context_extrema=(min(old[0],row["ctx"]),max(old[1],row["ctx"]))
                 # Separate finer-grained context distribution, retaining older summary keys.
                 add_final(self.progress_bands.setdefault("final:"+context_band(row["ctx"]),collections.Counter()),row)
             else:
@@ -117,6 +125,17 @@ class RuntimeEvidence:
                 bucket["wall_us"]+=row["window_us"]
                 old=self.progress_extrema.get(band,(row["window_tps"],row["window_tps"]))
                 self.progress_extrema[band]=(min(old[0],row["window_tps"]),max(old[1],row["window_tps"]))
+                if 190000<=row["ctx"]<=210000:
+                    b=self.target_progress
+                    b["events"]+=1;b["tokens"]+=row["window_tokens"];b["wall_us"]+=row["window_us"]
+                    # Compare exact integer counts against target rate, not rounded floating display.
+                    for goal in (50,60,80):
+                        if row["window_tokens"]*1000000>=goal*row["window_us"]:
+                            b["windows_at_least_"+str(goal)]+=1
+                            b["tokens_at_least_"+str(goal)]+=row["window_tokens"]
+                            b["wall_us_at_least_"+str(goal)]+=row["window_us"]
+                    x=self.target_progress_extrema or (row["ctx"],row["ctx"],row["window_tps"],row["window_tps"])
+                    self.target_progress_extrema=(min(x[0],row["ctx"]),max(x[1],row["ctx"]),min(x[2],row["window_tps"]),max(x[3],row["window_tps"]))
         elif key=="runtime.window":
             if not 1<=row["passes"]<=64 or not row["wall_us"]:
                 return "runtime.invalid",{}
@@ -159,12 +178,30 @@ class RuntimeEvidence:
             key+=f".{row['experts']}.{row['J']}"
         return key,row
 
+    def target_summary(self):
+        b=self.target_progress
+        x=self.target_progress_extrema
+        f=self.target_final_context_extrema
+        return dict(context_end_min_inclusive=190000,context_end_max_inclusive=210000,
+            progress=dict(events=b["events"],tokens=b["tokens"],wall_us=b["wall_us"],
+                weighted_tps=rate(b["tokens"],b["wall_us"],1e6),
+                min_context_end=x[0] if x else None,max_context_end=x[1] if x else None,
+                min_window_tps=x[2] if x else None,max_window_tps=x[3] if x else None,
+                thresholds={str(goal):dict(windows=b["windows_at_least_"+str(goal)],
+                    tokens=b["tokens_at_least_"+str(goal)],wall_us=b["wall_us_at_least_"+str(goal)])
+                    for goal in (50,60,80)}),
+            final_events=dict(final_summary(self.target_final),
+                min_context_end=f[0] if f else None,max_context_end=f[1] if f else None),
+            limitations=["Selection by ending occupied context only, not a controlled 200K interval.",
+                         "Separate progress windows and full final events; do not sum or equate them.",
+                         "Threshold counts describe observed windows, not uninterrupted speed or stability."])
     def summary(self):
         return {"recent_request_events":list(self.requests),"recent_progress":list(self.progress),
                 "recent_server_windows":list(self.windows),"server_window_totals":dict(self.window_totals),
                 "final_event_totals":dict(self.final_totals),
                 "final_context_upper_bound_bands":{k:dict(v) for k,v in self.bands.items()},
                 "weighted_final_events":final_summary(self.aggregate),
+                "target_context_end_observations":self.target_summary(),
                 "weighted_final_by_context_end":{k[6:]:final_summary(v) for k,v in self.progress_bands.items() if k.startswith("final:")},
                 "weighted_progress_by_context_end":{k[9:]:dict(v,weighted_tps=rate(v["tokens"],v["wall_us"],1e6),
                     min_window_tps=self.progress_extrema[k[9:]][0],max_window_tps=self.progress_extrema[k[9:]][1])
