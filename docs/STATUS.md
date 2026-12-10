@@ -1,3 +1,9 @@
+# Current development — R1/R4 complete pinned Q8 kernel and quantizer (2026-12-10)
+
+Added [full dense Q8 A/B](../research/dense_q8_full/README.md) with exact upstream generic/unroll body, quantize_q8_1 and original helpers under narrow single-channel/sample adapters, 96 cells including quantization timing, device byte/host quant parity. Source/compile pending; device NOT_RUN. R2 exact native replay CI pending; R5 72 host cells PASS. Test16 unchanged.
+
+---
+
 # Current development — R2 exact native plain/lazy replay probe (2026-12-10)
 
 Added [actual pinned GDN kernel extraction](../research/gdn_native/README.md), complete plain/lazy/replay kernel bodies, 32 synthetic device cells and 352 accepted-prefix/column cases incl strided Q/K/V, distinct state rows, record and snapshot padding. Source/native CI pending; device NOT_RUN. R5 [48664066685](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48664066685) PASS, actual job 149572362504 six source/license blobs and 72 A/B cells. Near 200K random n4 SAM live process allocator delta ~64.2 MB vs map ~1.05 MB/mod ~16.8 MB, query 3.658 us vs map 1349 us/mod 838 us over 64 calls; constructor/build and maintenance separate, no representative acceptance or production timing. Test16 unchanged.

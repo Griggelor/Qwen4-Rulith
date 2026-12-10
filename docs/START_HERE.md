@@ -1,3 +1,5 @@
+> **R1/R4 follow-up:** full pinned dense Q8 kernel and quantizer extraction added; source/compile pending; no device result. See STATUS.
+
 > **R2/R5 follow-up:** actual plain/lazy GDN kernel probe added; exact map/mod host comparison PASS 72 cells. See STATUS; no production change.
 
 > **R5 follow-up:** actual pinned map/mod comparison added, host CI pending; see top STATUS. No Test16 change.
