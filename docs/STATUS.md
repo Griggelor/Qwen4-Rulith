@@ -1,3 +1,9 @@
+# Current development — R4/R7 actual lane-ordered width5–8 lossless verifier (2026-12-10)
+
+Added [actual i8 lane path](../research/q8_i8/README.md) with pinned original quantizer and matvec, source-anchored lossless tile-load candidate, raw/packed 2/4-wave A/B, 32 cells per validated fixture. No math/quantization change, physical NOT_RUN, source/native pending. R5 authoritative boundary/cache [48667194418](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667194418) PASS 1200 cases and 18 cache cells; default-off actual TU candidate CI pending. Test16 unchanged.
+
+---
+
 # Current development — R5 actual upstream default-off TU candidate (2026-12-10)
 
 Added separate [candidate staging](../research/suffix_proposer/stage_candidate.py) for exact clean disposable Rulith source. Opt-in compact variant in existing ngram-simple class, actual prompt/position/cap/sample/result_q contract, original fallback, begin reset, no new enum or production build. Dedicated CPU-only CI compiles original and modified full speculative.cpp object; pending. No runtime/native model evidence, Test16 unchanged. Previous cache/boundary CI pending.

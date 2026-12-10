@@ -1,4 +1,4 @@
-> **Current research:** actual upstream default-off compact suffix TU candidate and authoritative boundary/cache baseline in qualification; prior Q8/HC/GDN native and compact host PASS. See STATUS.
+> **Current research:** actual width5–8 lane path lossless verifier added; R5 boundary/cache PASS, actual TU candidate pending. See STATUS.
 
 # START HERE — Test16 active handover
 
