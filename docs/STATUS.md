@@ -1,3 +1,9 @@
+# Current development — QSA research evidence parser (2026-12-10)
+
+Initial QSA metadata [48488260066](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48488260066) host and pinned Windows HIP compile PASS; actual job 148952462682 reports Q4R_QSA_METADATA_COMPILE PASS, physical_gpu=NOT_RUN, artifact 16373254942 size 19,768 bytes SHA256 de090a1944c9277910c6503f0cd58ecbab2732711ec039d2d8facdde49ede57f (research only). Follow-up post-sort expansion compile/source/host run [48488566714](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48488566714) pending at inspection. Added strict complete-grid parser for both probes (128/384 cells), exact shapes, positive finite intervals, paired arm comparisons, separate graph replay/direct groups and logical load/store expression model. Four new client tests pending; last confirmed 157 PASS. No model or native inference change. No physical GPU execution.
+
+---
+
 # Current development — post-sort block expansion research (2026-12-10)
 
 Initial QSA metadata host job [148952462452](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48488260066/job/148952462452) PASS: 16,777,217 admitted scalar indices, 10,616,832 padded entries, 54 expansion scalar cases; initial native compile pending at inspection. Follow-up adds full post-sort expansion host/reference and separate HIP staged-vs-direct probe, 384 timing cells, retains sorted IDs and original I32 shared selection for IndexShare; six pinned upstream Git blob hashes and operation anchors checked in CI. No sorting/routing/attention change, no production engine change. Physical GPU parity/timing NOT_RUN. Follow-up CI pending; last full client 157 PASS, four-arm expert plan native/host PASS.

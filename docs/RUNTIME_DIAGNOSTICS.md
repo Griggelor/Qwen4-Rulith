@@ -1,3 +1,7 @@
+# QSA metadata and post-sort expansion research evidence (2026-12-10)
+
+Developer-only `qsa_metadata_report.py --kind metadata|expansion --log PRIVATE.log --out NEW.json`: separate complete 128/384-cell grids, paired reference/candidate, exact widths, query/key shapes, timing intervals and no partial/duplicate/wrong-kind markers. Graph replay vs direct execution separately. Source-level logical read/write estimates count staged arithmetic and repeated input expressions, not DRAM or actual GGML dispatches. For one query, metadata reference 156,220 vs candidate 22,028 logical bytes; expansion reference 145,432 vs candidate 32,792 logical bytes. No performance inference from these counts. No operator steps or native inference change.
+
 # Test16 research evidence follow-up
 
 `expert_plan_report.py --log PRIVATE.log --out NEW.json` validates the complete four-arm probe grid: two families x seven widths x four routing patterns x two batch sizes x four arms = 448 cells, reference and geometry exact, no partial/duplicate/invalid markers. Reports ratios and observed min/max interval relations against corresponding global/LDS reference only; no significance, inference performance or actual device authenticity claim. `support_report.py` adds all-visible logical QSA work estimates for last valid paired dispatch shapes only; no extrapolation from context, no frequency/visibility inference, no throughput. Developer-only. No operator steps, no production engine change.
