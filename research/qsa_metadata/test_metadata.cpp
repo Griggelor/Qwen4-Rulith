@@ -32,5 +32,26 @@ int main(){
             assert(a.row==b.row&&a.mask==b.mask);++rows;
         }
     }
+    int full=0;
+    for(int nb:{8192,50000,65536})for(int nq=1;nq<=8;++nq)for(int rep=0;rep<4;++rep){
+        std::vector<int32_t> blocks(nq*block_budget),cells(nb*ratio),tail(nq*(ratio-1));
+        std::vector<float> score(nq*nb);
+        for(auto &x:cells)x=rng()%5==0?-1:int(rng()%max_cells);
+        for(auto &x:tail)x=rng()%3==0?-1:int(rng()%max_cells);
+        for(auto &x:score)x=scores[rng()%(sizeof(scores)/sizeof(scores[0]))];
+        // Strictly ordered unique IDs, deliberately noncontiguous.
+        for(int q=0;q<nq;++q)for(int b=0;b<block_budget;++b)
+            blocks[q*block_budget+b]=b*(nb/block_budget)+int(rng()%(nb/block_budget));
+        for(int q=0;q<nq;++q)for(int i=0;i<width;++i){
+            int32_t expected;
+            if(i<block_budget*ratio){
+                int b=blocks[q*block_budget+i/ratio];
+                expected=expand_reference(cells[b*ratio+i%ratio],score[q*nb+b]);
+            }else expected=tail[q*(ratio-1)+i-block_budget*ratio];
+            assert(expanded_at(blocks.data(),score.data(),cells.data(),tail.data(),nb,q,i)==expected);
+            ++full;
+        }
+    }
+    std::printf("Q4R_QSA_BLOCK_HOST selected_entries=%d PASS\\n",full);
     std::printf("Q4R_QSA_METADATA_HOST scalar=%d padded_entries=%d expansion=%d PASS\n",max_cells+1,rows,expanded);
 }

@@ -39,5 +39,15 @@ inline int32_t expand_reference(int32_t cell,float score) {
     const float valid=(score+1.0f)>0.0f?1.0f:0.0f;
     return int32_t((float(cell)+1.0f)*valid-1.0f);
 }
+
+// Map a sorted block slot to the original cell list without changing its order.
+// No top-k or sorting substitution; this is only the consumer of sorted IDs.
+// Input contract: every block ID in [0,nb), cells/tail -1 or admitted index.
+Q4R_HD inline int32_t expanded_at(const int32_t *blocks,const float *score,const int32_t *cells,
+                                 const int32_t *tail,int nb,int q,int i) {
+    if(i>=block_budget*ratio)return tail[q*(ratio-1)+i-block_budget*ratio];
+    const int block=blocks[q*block_budget+i/ratio];
+    return expand_cell(cells[block*ratio+i%ratio],score[q*nb+block]);
+}
 }
 #undef Q4R_HD

@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: python research/qsa_metadata/verify_source.py
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/qsa_metadata/test_metadata.cpp -o /tmp/q4r-qsa-metadata && /tmp/q4r-qsa-metadata
   compile:
     runs-on: windows-2022
@@ -50,6 +51,7 @@ jobs:
           name: q4r-qsa-metadata-research-only
           path: |
             work/qsa-metadata/q4r-qsa-metadata-probe.exe
+            work/qsa-metadata/q4r-qsa-block-probe.exe
             research/qsa_metadata/README.md
           if-no-files-found: error
           retention-days: 7
