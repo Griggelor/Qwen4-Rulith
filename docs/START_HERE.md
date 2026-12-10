@@ -1,3 +1,5 @@
+> **New 2026-12-10 research:** [performance survey and next work packages](PERFORMANCE_RESEARCH_2026-12-10.md). HC and GDN narrow paths, actual existing QSA matcher replay, dense verifier and suffix proposal are meaningful offline research. Test16 stays frozen; physical qualification remains mandatory before native promotion. Prior broad QSA host fixture is not the existing dedicated matcher.
+
 # START HERE — Test16 active handover
 
 Active branch: `test16-topk-ties`. Native Test16 engine and portable package are frozen; offline developer tools can improve independently. Read [STATUS](STATUS.md) (top snapshot is authoritative), [AGENTS](../AGENTS.md), [BASELINE](BASELINE.md) and [BENCHMARK_PROTOCOL](BENCHMARK_PROTOCOL.md) before any engine changes.

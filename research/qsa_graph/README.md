@@ -1,3 +1,9 @@
+## 2026-12-10 correction — existing native expansion baseline
+
+The locked engine already contains a dedicated QSA expansion kernel and matcher (expand.cu, match.inc and RDNA3.5 dispatch in ggml-cuda.cu); LLAMA_QSA_FUSE_EXPAND is requested by the automatic profile, subject to overrides. Actual dispatch remains unverified. The isolated generic post-sort host fixture and its 0/288 broad feasibility findings do not establish failure of this specialized matcher, whose boundary begins at unsorted Top-K and explicitly retains intermediate outputs and allocator dependencies. Do not compare staged synthetic savings to the already-fused production path. Replay the exact existing matcher/allocator and compare actual device routes before integration. See [renewed performance research](../../docs/PERFORMANCE_RESEARCH_2026-12-10.md).
+
+---
+
 # QSA actual GGML graph and allocator feasibility
 
 This is a CPU-host graph research fixture, not model inference or a backend patch. Fetch the exact upstream engine commit from source-lock, verify five Git blobs, extract the real complete-block selection function and metadata statement slice, insert only two observation pointers. Compile original GGML. Construct its actual gather op and allocate using its own CPU buffer allocator (no GPU or CPU attention computation). Inspect graph ancestry, gaps in scheduled-by-builder node order, original ggml_can_fuse_subgraph_ext, and conservative physical output/input and output/output byte overlap including view roots and NONE inputs. No assumptions that the generic upstream predicate alone guarantees all lifetime constraints.

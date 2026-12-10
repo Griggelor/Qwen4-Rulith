@@ -1,3 +1,5 @@
+> Updated source/literature survey and ranked remaining work: [2026-12-10 performance research](PERFORMANCE_RESEARCH_2026-12-10.md). Earlier evidence below is retained.
+
 # Strix Halo heterogeneous inference roadmap — 2026-12-08
 Status: source study, hypotheses and experiment gates, **not measured on operator hardware**. Keep exact Q8_0 GGUF, existing Rulith native Windows HIP/gfx1151 path, Unsloth Studio and portable ZIP. No automatic changes to precision, dependencies, clocks, firmware, drivers or environment. Existing Flash-Next support remains protected.
 

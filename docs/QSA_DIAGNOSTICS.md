@@ -1,3 +1,9 @@
+## 2026-12-10 correction — existing native expansion baseline
+
+The locked engine already contains a dedicated QSA expansion kernel and matcher (expand.cu, match.inc and RDNA3.5 dispatch in ggml-cuda.cu); LLAMA_QSA_FUSE_EXPAND is requested by the automatic profile, subject to overrides. Actual dispatch remains unverified. The isolated generic post-sort host fixture and its 0/288 broad feasibility findings do not establish failure of this specialized matcher, whose boundary begins at unsorted Top-K and explicitly retains intermediate outputs and allocator dependencies. Do not compare staged synthetic savings to the already-fused production path. Replay the exact existing matcher/allocator and compare actual device routes before integration. See [renewed performance research](PERFORMANCE_RESEARCH_2026-12-10.md).
+
+---
+
 # Qwen4 QSA dispatch investigation (P1 preparation)
 
 Source: immutable [qwen4exp.cpp](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d4c35743a88fe3278cea4937/src/models/qwen4exp.cpp). Findings are graph construction facts, not GPU timing or proof of a runtime fallback.
