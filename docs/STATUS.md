@@ -1,3 +1,9 @@
+# Current development — actual TU candidate and exact lane/graph follow-up (2026-12-10)
+
+[Current checkpoint](DEVELOPMENT_R1_R7.md) is authoritative: R1 actual HC, R2 actual plain/lazy, R4 complete MMVQ+quantizer, R7 lossless verifier all native compile PASS; R5 compact linear 372456 oracle/18 A/B/900 lifecycle PASS, 1200 authoritative boundary/18 cache A/B PASS, original and default-off staged actual upstream speculative.cpp full TU compile PASS [48667481881](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667481881). New R2 actual merged graph [48668398624](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668398624) and corrected R4/R7 width5–8 i8 [48668507675](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668507675) queued at inspection. No link/runtime or physical GPU evidence. Exact artifact metadata and limitations in checkpoint. Test16 unchanged, no Test17 or user actions.
+
+---
+
 # Current development — i8 research compile correction (2026-12-10)
 
 R4/R7 i8 [48667874767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667874767) source extraction PASS; native compile FAIL due to test harness mixed auto declarators and ambiguous host half helper. Split declarations, qualify q4r_dense::half, explicitly discard destructor hipFree status. No kernel changes. Retry pending. R2 GDN graph host CI [48668398624](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668398624) pending. R5 full TU candidate PASS. Test16 unchanged.
