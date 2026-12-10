@@ -1,3 +1,9 @@
+# Current development — host graph evidence parser (2026-12-10)
+
+New developer-only parser verifies all 288 host region records plus final completion, mandatory negative scenarios, individual blockers and helper node limit. Four client fixtures pending; latest confirmed 165 PASS. Actual pinned GGML host graph/allocator CI 48580334762 pending. Test16 production engine and portable unchanged, physical GPU NOT_RUN. No operator steps.
+
+---
+
 # Current development — actual GGML host graph/allocator study (2026-12-10)
 
 Added separate host-only study compiling exact pinned upstream GGML, extracting original selection and metadata graph construction with two observation pointers, real gather op and original CPU allocator; 96 synthetic graph cases/288 region observations. Check actual contiguous region, upstream closure, conservative external-input and output-pair range aliases; negative interleaved-work and external intermediate cases. Not full patched Test16 graph or GPU scheduling, no model execution. CI pending. Previous 165 client tests and three HIP research builds PASS. Production Test16 unchanged, physical GPU still NOT_RUN.

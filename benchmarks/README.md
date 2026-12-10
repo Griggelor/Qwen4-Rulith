@@ -1,3 +1,7 @@
+# Host GGML graph feasibility report (2026-12-10)
+
+Developer-only `qsa_graph_report.py --log PRIVATE.log --out NEW.json`: validates complete 288-region grid and final host completion marker. Keeps contiguous span gaps, original upstream closure, conservative external-input and output-pair alias independently; marks a host candidate only if all pass, including the contiguous helper node limit. Mandatory negative interposed and external-intermediate scenarios. No production admission, no GPU scheduling, no execution or timing. Uses exact isolated upstream graph/CPU allocator fixture under research/qsa_graph.
+
 # Combined QSA pipeline research evidence (2026-12-10)
 
 Developer-only `qsa_pipeline_report.py --log PRIVATE.log --out NEW.json`: validates complete 576-cell three-arm grid including four declared input mutation epochs, exact geometry, paired timing ranges, direct versus graph replay. Reference is the prior two *direct* prototypes, not original staged GGML. Source-level logical data expressions per query with all blocks visible: 54,820 (per-cell+metadata), 42,532 (grouped+metadata), 34,328 bytes (grouped combined). All masked: 54,820 / 34,340 / 26,136 bytes. No physical memory traffic or model throughput inference. No device evidence yet.
