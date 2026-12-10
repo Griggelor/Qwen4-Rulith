@@ -1,3 +1,9 @@
+# Current development — R1/R2 post-projection epilogue research (2026-12-10)
+
+Implemented two isolated arithmetic and native HIP probe candidates: shared-expert gate plus four HC residual streams, and merged GDN beta/alpha dual-output epilogue. Six pinned source blobs/anchors. Host reference comparisons including signed zero and GDN exceptional values; native direct 128-cell timing matrix, four mutations and staged device parity implemented. No weight product, recurrent state or RMSNorm change; not entire HC/GDN fusion or actual production timing. Source/host/native compile CI pending. R3 actual matcher host replay CI 48647654008 pending at inspection. Test16 unchanged, physical GPU NOT_RUN. R1 rank256 projection and R2 recurrent/graph integration remain open.
+
+---
+
 # Current development — R3 existing QSA matcher replay (2026-12-10)
 
 Added separate CPU-host test using original dedicated matcher and alias helper from pinned source, original graph builder and CPU allocator. 144 configurations, original allocation versus recreated exact seven allocation dependencies in allocation-only graph copy versus exposed intermediate; off and negative checks. Verify nine source blobs. CI pending, no speed or device claims. Previous 179 client tests and Test16 complete preserved ZIP unchanged. R1/R2/R4/R5/R6/R7 roadmap remains open.
