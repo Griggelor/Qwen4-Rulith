@@ -1,3 +1,9 @@
+# Current development — QSA logical work and speculative cycle evidence (2026-12-10)
+
+Expert planner host job [148943282351](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795/job/148943282351) PASS at e4fd7bd03c504480dea601c994ac27debb9c1207; actual log: 39,424 exact host partitions, 11,264 comparisons against extracted native planner. Windows research compile still installing SDK at inspection, no device execution. New developer-only QSA logical stage/score work accounting, hypothetical prefix-acceptance cycle budget, and weighted bounded dual-cycle log aggregation. Six new client tests pending CI. No native engine source/pin/package changed; last confirmed client CI 147 PASS. Production GPU parity/performance/stability remain NOT_RUN. Research data synthetic only. See [benchmark protocol](BENCHMARK_PROTOCOL.md).
+
+---
+
 # Current development — isolated expert planner research (2026-12-10)
 
 Test16 native source/pin/portable unchanged; last confirmed client CI 147 tests PASS. New standalone expert routing planner study: exact byte-level job equivalence, per-expert three-word slot mask, original capacity/chunk order and all slots retained, separate host and Windows gfx1151 compile workflow. No inference integration, no new user-side tests or model changes. Native compile and host fixtures pending; physical GPU NOT_RUN. Two barriers, mask initialization/atomic contention and missing narrow-LDS reference mean speed benefit is unknown. See [research/expert_plan](../research/expert_plan/README.md). Physical Test16 evidence remains the next production gate.

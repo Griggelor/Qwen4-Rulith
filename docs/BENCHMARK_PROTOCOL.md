@@ -1,3 +1,9 @@
+# Test16 performance work accounting (2026-12-10)
+
+Developer-only `qsa_work_model.py --keys 50000 --queries 4 --out NEW.json`: source-level logical stage/score/key payload and arithmetic counts for actual paired geometry (not occupied context). Counts full-visibility hypothesis by default; pure function can count exact supplied starts/tails, including odd final key and masked pairs. Pair reduces query staging and shared query read expressions; scores and valid per-key arithmetic unchanged. Top-K interface counts a single logical score input and selected indices only. No DRAM, cache, launch, timing or throughput inference.
+
+`speculation_budget.budget` calculates full nonterminal fixed-width expected accepted prefix from conditional per-position probabilities, one target token, break-even cycle duration against supplied AR duration and 50/60/80 t/s budgets. All inputs hypothetical, never infer from aggregate acceptance. `support_report.py` now aggregates observed bounded committed dual-cycle samples by cycle-start context band, owner and requested width, sums emitted/proposed/accepted/wall time, exposes weighted sampled throughput and empty/short proposals. First three per arm/request sampling is not a representative session benchmark; no automatic mode ranking. No native changes or operator requirements. New host fixtures pending CI.
+
 # Test16 unified final log evidence
 
 All dedicated runners use the same bounded UTF BOM-aware final log ingestion and require nonempty, internally consistent no-observed-loss metadata before successful completion. The matrix comparator checks any declared support digest even for baseline; legacy comparator paths allow missing historical ingestion fields but never an explicitly corrupt record. Selected executable/folder link checks run before resolution. This is not a proof of log completeness, actual DLL loading or GPU execution; per-request Flash-Next media/PathFix parsing remains separate.

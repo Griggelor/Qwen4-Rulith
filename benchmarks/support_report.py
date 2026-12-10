@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from benchmark_modes import DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, verify_limit
 from runtime_evidence import RuntimeEvidence
+from speculation_budget import DualCycleEvidence
 from log_triage import LogTriage
 from gpu_timeline import TimelineEvidence
 
@@ -79,6 +80,7 @@ def q8_geometry(k, m, alignment):
 def summarize(lines):
     counts = collections.Counter()
     runtime=RuntimeEvidence()
+    dual_cycles=DualCycleEvidence()
     triage=LogTriage()
     timeline=TimelineEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
@@ -293,6 +295,7 @@ def summarize(lines):
                     counts[key+".proposed"] += 1
                 last_shapes[key] = dict(width=width,proposed=proposed,accepted=accepted,emitted=emitted,ctx=ctx,us=us)
                 records.append(dict(kind="dual_cycle",owner=owner,**last_shapes[key]))
+                dual_cycles.consume(owner,width,proposed,accepted,emitted,ctx,us)
                 continue
         m = RING_PREFILL.fullmatch(s)
         if m:
@@ -390,7 +393,7 @@ def summarize(lines):
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
