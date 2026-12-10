@@ -1,3 +1,5 @@
+> **Current follow-up:** initial R1/R4 native and R2 recurrent host PASS; new exact dot/DPP helper refinement, R6 resource reporting and R5 warning correction pending. See top STATUS.
+
 > **New R2/R5 follow-up:** scalar recurrent state/rollback host fixture and target-commit adapter with extracted actual ngram-simple comparison. See top STATUS; no native integration or physical result.
 
 > **New R1/R4 follow-up:** [dense Q8 wave32 research](../research/dense_q8/README.md) implements reconstructed generic lane arithmetic and two reuse/launch candidates; CI pending at implementation, device NOT_RUN. See top STATUS.

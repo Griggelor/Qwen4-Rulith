@@ -11,3 +11,8 @@ target_compile_features(q4r-dense-q8-probe PRIVATE cxx_std_17)
 target_compile_options(q4r-dense-q8-probe PRIVATE -O3 -ffp-contract=off --offload-arch=gfx1151)
 target_link_options(q4r-dense-q8-probe PRIVATE --offload-arch=gfx1151)
 target_link_libraries(q4r-dense-q8-probe PRIVATE hip::device hip::host)
+
+if(NOT EXISTS "${Q4R_GENERATED_DIR}/upstream_helpers.hpp")
+    message(FATAL_ERROR "Pinned generated helpers required")
+endif()
+target_include_directories(q4r-dense-q8-probe PRIVATE "${Q4R_GENERATED_DIR}")

@@ -2,7 +2,6 @@
 #include "suffix_index.hpp"
 #include <limits>
 #include <memory>
-#include <optional>
 
 namespace q4r {
 // Isolated single-thread/single-sequence boundary model. No sampler or KV state.
@@ -14,7 +13,7 @@ private:
     int limit_;
     uint64_t serial_=0;
     std::unique_ptr<SuffixIndex> index_;
-    std::optional<Ticket> pending_;
+    std::unique_ptr<Ticket> pending_;
     void require_ready() const {if(!index_)throw std::logic_error("authoritative rebuild required");}
     void require_ticket(const Ticket& t) const {
         require_ready();
@@ -53,7 +52,7 @@ public:
         if(pending_)throw std::logic_error("unresolved proposal");
         if(serial_==std::numeric_limits<uint64_t>::max())throw std::overflow_error("ticket serial exhausted");
         Ticket t{this,++serial_,index_->propose(min_match,max_match,max_draft)};
-        pending_=t;
+        pending_=std::make_unique<Ticket>(t);
         return t;
     }
     void cancel(const Ticket&t){require_ticket(t);pending_.reset();}

@@ -3,6 +3,7 @@ import argparse
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -18,11 +19,12 @@ def main():
     compiler=sdk/"lib/llvm/bin/clang++.exe"
     out=a.out.resolve()
     if out.exists():raise FileExistsError("new research build directory required")
+    subprocess.run([sys.executable,str(Path(__file__).resolve().parent/"extract_helpers.py"),str(out/"generated")],check=True)
     subprocess.run(["cmake","-S",str(Path(__file__).resolve().parent),"-B",str(out),"-G","Ninja",
                     "-DCMAKE_MAKE_PROGRAM="+str(ninja),"-DCMAKE_CXX_COMPILER="+compiler.as_posix(),
                     "-DCMAKE_PREFIX_PATH="+(sdk/"lib/cmake").as_posix(),
                     "-DCMAKE_CXX_FLAGS=--rocm-device-lib-path="+(sdk/"lib/llvm/amdgcn/bitcode").as_posix(),
-                    "-DCMAKE_BUILD_TYPE=Release"],env=env,check=True)
+                    "-DCMAKE_BUILD_TYPE=Release","-DQ4R_GENERATED_DIR="+(out/"generated").as_posix()],env=env,check=True)
     subprocess.run(["cmake","--build",str(out),"--target","q4r-dense-q8-probe"],env=env,check=True)
     print("Q4R_DENSE_Q8_COMPILE PASS physical_gpu=NOT_RUN")
 

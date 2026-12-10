@@ -1,4 +1,5 @@
 #include "lane.hpp"
+#include "upstream_helpers.hpp"
 #include <hip/hip_runtime.h>
 #include <hip/hip_fp16.h>
 #include <algorithm>
@@ -33,7 +34,7 @@ template<int C,int Arm> __global__ void product(const Weight* w,const Activation
     for(int b=lane/4;b<nb;b+=8){
         if constexpr(Arm==0){
             #pragma unroll
-            for(int c=0;c<C;++c)sum[c]+=accum(pack(wr[b].q+k),pack(wr[b].q+k+4),fp16(wr[b].d),y[c*ys+b],k);
+            for(int c=0;c<C;++c)sum[c]+=q4r_upstream::vec_dot_q8_0_q8_1(wr, reinterpret_cast<const q4r_upstream::block_q8_1*>(y+c*ys+b),b,2*(lane%4));
         }else{
             const int v0=pack(wr[b].q+k),v1=pack(wr[b].q+k+4);
             const float dx=fp16(wr[b].d);
@@ -43,9 +44,7 @@ template<int C,int Arm> __global__ void product(const Weight* w,const Activation
     }
     #pragma unroll
     for(int c=0;c<C;++c){
-        // Same XOR tree order as pinned Q8 RDNA3.5 DPP reduction, not same ISA.
-        #pragma unroll
-        for(int mask=16;mask;mask/=2)sum[c]+=__shfl_xor(sum[c],mask,32);
+        sum[c]=q4r_upstream::mmvq_warp_reduce_sum<q4r_upstream::GGML_TYPE_Q8_0,32>(sum[c]);
         if(lane==0)out[size_t(c)*m+row]=sum[c];
     }
 }
@@ -53,6 +52,16 @@ template<int C,int Arm> void launch(const Dev<Weight>&w,const Dev<Activation>&y,
     constexpr int waves=Arm==2?4:1;
     hipLaunchKernelGGL((product<C,Arm>),dim3((m+waves-1)/waves),dim3(32*waves),0,0,w.p,y.p,o.p,nb,m,ws,ys);
     check(hipGetLastError());
+}
+template<int C,int Arm> void resources(){
+    constexpr int threads=Arm==2?128:32;
+    hipFuncAttributes a{};
+    check(hipFuncGetAttributes(&a,reinterpret_cast<const void*>(product<C,Arm>)));
+    int active=0;
+    check(hipOccupancyMaxActiveBlocksPerMultiprocessor(&active,product<C,Arm>,threads,0));
+    std::cout<<"Q4R_DENSE_Q8_RESOURCE C="<<C<<" arm="<<Arm<<" threads="<<threads<<" regs="<<a.numRegs
+             <<" lds_bytes="<<a.sharedSizeBytes<<" local_bytes="<<a.localSizeBytes
+             <<" max_threads="<<a.maxThreadsPerBlock<<" occupancy_blocks="<<active<<"\n";
 }
 template<int C> void run(int nb,int m,int pad){
     const int ws=nb+pad,ys=nb+pad;
@@ -92,6 +101,10 @@ int main(int argc,char**argv){
         if(argc!=2||std::string(argv[1])!="--synthetic-device-proof")throw std::runtime_error("explicit developer-only synthetic mode required");
         hipDeviceProp_t p{};check(hipGetDeviceProperties(&p,0));
         if(std::string(p.gcnArchName).find("gfx1151")!=0||p.warpSize!=32)throw std::runtime_error("gfx1151 wave32 required");
+        resources<1,0>();resources<1,1>();resources<1,2>();
+        resources<2,0>();resources<2,1>();resources<2,2>();
+        resources<3,0>();resources<3,1>();resources<3,2>();
+        resources<4,0>();resources<4,1>();resources<4,2>();
         for(int pad:{0,3})for(auto shape:{std::pair<int,int>{8,8192},{256,256},{64,248320},{9,129}}){
             run<1>(shape.first,shape.second,pad);run<2>(shape.first,shape.second,pad);run<3>(shape.first,shape.second,pad);run<4>(shape.first,shape.second,pad);
         }
