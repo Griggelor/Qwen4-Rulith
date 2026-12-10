@@ -38,6 +38,8 @@ jobs:
           work/graph-build/q4r-qsa-existing | tee work/qsa-existing.log
       - name: Validate complete original and narrow region report
         run: python benchmarks/qsa_graph_detail_report.py --log work/qsa-graph.log --out work/qsa-graph.json
+      - name: Validate actual existing matcher report
+        run: python benchmarks/research_epilogue_report.py --kind match --log work/qsa-existing.log --out work/qsa-existing.json
       - name: Upload graph report (synthetic only)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -46,5 +48,6 @@ jobs:
             work/qsa-graph.log
             work/qsa-graph.json
             work/qsa-existing.log
+            work/qsa-existing.json
           if-no-files-found: error
           retention-days: 7

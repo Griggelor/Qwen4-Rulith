@@ -1,3 +1,9 @@
+# Current development — R1/R2/R3 strict evidence reports (2026-12-10)
+
+Added complete-grid parsers for actual 144-case existing matcher host log, 384-cell exact-native-reference QSA probe, and 128-cell HC/GDN epilogue probe; require completion, valid paired geometry/timings, no duplicate, malformed or partial evidence. Five client fixtures pending; host CI now applies parser to actual log. No physical GPU execution. Previous confirmed 179 client tests. Native Test16 unchanged.
+
+---
+
 # Current development — actual native QSA expansion A/B (2026-12-10)
 
 Existing matcher host CI 48648275523 PASS: 48/48 base shapes match, without deps 48/48 alias, with seven allocator dependency representations 0/48 alias, 48/48 exposed intermediate rejects, disabled rejects. Added exact native baseline extraction and standalone grouped 4-cell candidate preserving all four outputs and same bitonic sort; graph replay/direct parity and 384 timing cells implemented. CI pending. HC/GDN source/host/native CI 48648167874 PASS; suffix oracle CI 48648538414 PASS 372456, stress 262144 tokens. Test16 unchanged, no physical measurements.
