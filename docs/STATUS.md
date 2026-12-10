@@ -1,3 +1,9 @@
+# Current development — R2 merged GDN actual graph/allocator plan (2026-12-10)
+
+Added [actual merged graph probe](../research/gdn_graph/README.md), 336 original GGML graph/allocation cases, narrow exact merged beta/alpha guard, rejects extra readers, outputs, gaps and input/output overlaps. Fixture lifetime control not production dependency change. Host CI pending. R5 full original and staged default-off speculative.cpp TU compile [48667481881](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667481881) PASS actual original, stage and candidate markers; no link or runtime. R4/R7 i8 source PASS, native pending. Test16 unchanged.
+
+---
+
 # Current development — R4/R7 actual lane-ordered width5–8 lossless verifier (2026-12-10)
 
 Added [actual i8 lane path](../research/q8_i8/README.md) with pinned original quantizer and matvec, source-anchored lossless tile-load candidate, raw/packed 2/4-wave A/B, 32 cells per validated fixture. No math/quantization change, physical NOT_RUN, source/native pending. R5 authoritative boundary/cache [48667194418](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667194418) PASS 1200 cases and 18 cache cells; default-off actual TU candidate CI pending. Test16 unchanged.

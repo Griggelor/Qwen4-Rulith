@@ -1,0 +1,55 @@
+#include "ggml.h"
+#include "ggml-alloc.h"
+#include "ggml-backend.h"
+#include "ggml-impl.h"
+#include "matcher.hpp"
+#include "upstream_gate.inc"
+#include <cstdio>
+#include <stdexcept>
+using namespace q4r_gdn_graph;
+static void require(bool v,const char*why){if(!v)throw std::runtime_error(why);}
+static bool run(int h,int t,int n,int scenario){
+    auto*ctx=ggml_init({8*1024*1024,nullptr,true});require(ctx,"ctx");
+    auto*g=ggml_new_graph_custom(ctx,512,false);
+    auto input=[&](int64_t a,int64_t b=1){auto*v=ggml_new_tensor_2d(ctx,GGML_TYPE_F32,a,b);ggml_set_input(v);return v;};
+    T* w=input(64,2*h),*x=input(64,t*n),*dt=input(h),*a=input(h);
+    T* ba=ggml_mul_mat(ctx,w,x),*beta=nullptr,*alpha=nullptr;
+    qwen4exp_split_projection(ctx,ba,h,beta,alpha);
+    if(scenario==5)std::swap(beta,alpha);
+    if(scenario==6){beta=ggml_mul_mat(ctx,input(64,h),x);alpha=ggml_mul_mat(ctx,input(64,h),x);}
+    auto out=actual_gates(ctx,beta,alpha,dt,a,h,t,n);
+    ggml_set_output(out.beta);ggml_set_output(out.gate);
+    if(scenario==1)ggml_set_output(ba); // explicit lifetime control, NOT normal model graph
+    if(scenario==2)ggml_set_output(out.biased);
+    ggml_build_forward_expand(g,out.beta);
+    if(scenario==4){auto*gap=ggml_scale(ctx,input(h),0.5f);ggml_set_output(gap);ggml_build_forward_expand(g,gap);}
+    ggml_build_forward_expand(g,out.gate);
+    if(scenario==3){auto*extra=ggml_scale(ctx,out.soft,0.5f);ggml_set_output(extra);ggml_build_forward_expand(g,extra);}
+    auto before=inspect(g,out.beta,out.gate);
+    require(before.semantic==(scenario!=5&&scenario!=6),"semantic guard");
+    require(!before.admitted(),"unallocated plan");
+    auto*alloc=ggml_gallocr_new(ggml_backend_cpu_buffer_type());
+    require(alloc&&ggml_gallocr_alloc_graph(alloc,g),"allocator");
+    auto p=inspect(g,out.beta,out.gate);
+    require(p.semantic==before.semantic,"allocation changed semantics");
+    if(p.semantic){
+        require(p.allocated,"allocated ranges");
+        require(p.closed==(scenario!=2&&scenario!=3),"reader/output closure");
+        require(p.contiguous==(scenario!=4),"interleaved guard");
+        if(scenario==1)require(!p.alias&&p.admitted(),"forced lifetime should allow safe plan");
+    }
+    if(scenario>=2)require(!p.admitted(),"unsafe region admitted");
+    std::printf("Q4R_GDN_GRAPH_CELL H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d admitted=%d gaps=%d\n",
+        h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),int(p.admitted()),p.gaps);
+    bool ok=p.admitted();
+    ggml_gallocr_free(alloc);ggml_free(ctx);return ok;
+}
+int main(){
+    try{
+        int admitted[7]{};
+        for(int h:{32,48,64})for(int t=1;t<=8;++t)for(int n:{1,2})for(int scenario=0;scenario<7;++scenario)
+            admitted[scenario]+=run(h,t,n,scenario);
+        std::printf("Q4R_GDN_GRAPH_COMPLETE cells=336 normal_admitted=%d lifetime_admitted=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1]);
+        return 0;
+    }catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}
+}

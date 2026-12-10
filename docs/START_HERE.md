@@ -1,4 +1,4 @@
-> **Current research:** actual width5–8 lane path lossless verifier added; R5 boundary/cache PASS, actual TU candidate pending. See STATUS.
+> **Current research:** actual merged GDN graph/allocator guard added; R5 full default-off candidate TU compile PASS; R4/R7 original i8 candidate native pending. See STATUS.
 
 # START HERE — Test16 active handover
 
