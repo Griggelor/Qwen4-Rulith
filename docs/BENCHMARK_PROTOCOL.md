@@ -1,6 +1,6 @@
 # Dense Q8 and fabric research reports (2026-12-10)
 
-Developer-only `dense_fabric_report.py --kind dense|fabric --log PRIVATE.log --out NEW.json`: strict 96 dense timing cells and 12 resource records, or 96 device fabric cells and complete optional mapped sizes, explicit BLOCKED/NOT_RUN status, derived logical bytes/time, rejects missing/duplicate/invalid cells and late markers. Targets refined dense probe, not initial artifact. Resource attributes are not observed occupancy, displacement not cache flush, synthetic comparisons not model throughput. Five client fixtures pending. No operator steps.
+Developer-only `dense_fabric_report.py --kind dense|fabric --log PRIVATE.log --out NEW.json`: strict 96 dense timing cells and 12 resource records, or 96 device fabric cells and complete optional mapped sizes, explicit BLOCKED/NOT_RUN status, derived logical bytes/time, rejects missing/duplicate/invalid cells and late markers. Targets refined dense probe, not initial artifact. Resource attributes are not observed occupancy, displacement not cache flush, synthetic comparisons not model throughput. Five client fixtures PASS; [48658979262](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658979262) 189 tests in 0.597 s. No actual device log. No operator steps.
 
 # Existing matcher and new epilogue research reports (2026-12-10)
 
