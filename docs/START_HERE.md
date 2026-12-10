@@ -1,3 +1,5 @@
+> **R5 compact follow-up:** shared transition arena and independent oracle comparison added, CI pending. See STATUS.
+
 > **R7 follow-up:** existing lossless tile decoder extended to multi-token verifier probe; CI pending. R2 actual kernel source/native PASS. See STATUS.
 
 > **R1/R4 follow-up:** full pinned dense Q8 kernel and quantizer extraction added; source/compile pending; no device result. See STATUS.

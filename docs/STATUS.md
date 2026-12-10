@@ -1,3 +1,9 @@
+# Current development — R5 compact SAM memory improvement (2026-12-10)
+
+Implemented [compact SAM](../research/suffix_proposer/compact_index.hpp) shared state/edge arena and open-addressed transition index, same proposal semantics, independent brute oracle suite and 18 A/B cells incl allocator/capacity observations. CI pending. Actual map/mod 72 cells PASS; old adapter retained. R1/R4 full source extraction PASS; native first attempt SDK HTTP504 before compile, failed job rerun requested without pin change. R2 full native source/compile PASS, R7 verifier CI pending. No device or production changes.
+
+---
+
 # Current development — R7 lossless Q8 multi-token verifier (2026-12-10)
 
 Added [lossless Q8 verifier](../research/q8/VERIFIER.md), existing format/decoder reused with Q8_1 activation geometry and 1/2/4/8 width register reuse, three arms and 12 cells/fixture. Shared validated fixture loader, synthetic K256/K8192 support; host/native CI pending. No new quantization, runtime or physical test. R2 native GDN [48664428244](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48664428244) both jobs completed success; R1/R4 complete native reference pending; R5 PASS. Test16 unchanged.
