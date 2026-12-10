@@ -1,3 +1,9 @@
+# Current development — R5 bounded suffix index (2026-12-10)
+
+Added separate C++17 suffix automaton research: incremental authoritative committed prefix, longest bounded suffix and earliest prior nonoverlapping continuation, max 262144 context/64 match/8 draft, rebuild on edit/shift/reset. Independent brute-force oracle, exhaustive small histories, incremental and full-context stress. No native proposer integration or timing claims. Host CI pending. R1/R2 source/host PASS, Windows native pending; R3 corrected harness pending. Test16 unchanged, physical GPU NOT_RUN.
+
+---
+
 # Current development — R3 host harness compile correction (2026-12-10)
 
 First existing-matcher CI 48647654008 verified nine source blobs but failed compiling extracted matcher because INT_MAX's header was missing in standalone harness. Add <climits>, no matcher/source semantics change. HC/GDN host/source CI 48648167874 arithmetic job 149515961526 PASS six source blobs, 663552 HC values and 20736 GDN values; native compile pending. R3 retry pending. Test16 unchanged, physical GPU NOT_RUN.

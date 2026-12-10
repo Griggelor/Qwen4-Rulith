@@ -1,0 +1,18 @@
+name: Bounded suffix proposer host research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/suffix_proposer/**'
+      - '.github/workflows/suffix-proposer-host.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/suffix_proposer/test_suffix.cpp -o /tmp/q4r-suffix && /tmp/q4r-suffix
