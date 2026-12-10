@@ -1,3 +1,5 @@
+> **R6 follow-up:** [isolated fabric probe](../research/fabric_probe/README.md) for allocation/locality, host/native CI pending; device NOT_RUN. See STATUS.
+
 > **Current follow-up:** initial R1/R4 native and R2 recurrent host PASS; new exact dot/DPP helper refinement, R6 resource reporting and R5 warning correction pending. See top STATUS.
 
 > **New R2/R5 follow-up:** scalar recurrent state/rollback host fixture and target-commit adapter with extracted actual ngram-simple comparison. See top STATUS; no native integration or physical result.
