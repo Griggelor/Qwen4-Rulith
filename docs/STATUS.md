@@ -1,3 +1,9 @@
+# Current development — actual native QSA expansion A/B (2026-12-10)
+
+Existing matcher host CI 48648275523 PASS: 48/48 base shapes match, without deps 48/48 alias, with seven allocator dependency representations 0/48 alias, 48/48 exposed intermediate rejects, disabled rejects. Added exact native baseline extraction and standalone grouped 4-cell candidate preserving all four outputs and same bitonic sort; graph replay/direct parity and 384 timing cells implemented. CI pending. HC/GDN source/host/native CI 48648167874 PASS; suffix oracle CI 48648538414 PASS 372456, stress 262144 tokens. Test16 unchanged, no physical measurements.
+
+---
+
 # Current development — R5 bounded suffix index (2026-12-10)
 
 Added separate C++17 suffix automaton research: incremental authoritative committed prefix, longest bounded suffix and earliest prior nonoverlapping continuation, max 262144 context/64 match/8 draft, rebuild on edit/shift/reset. Independent brute-force oracle, exhaustive small histories, incremental and full-context stress. No native proposer integration or timing claims. Host CI pending. R1/R2 source/host PASS, Windows native pending; R3 corrected harness pending. Test16 unchanged, physical GPU NOT_RUN.
