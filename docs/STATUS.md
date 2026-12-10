@@ -1,3 +1,9 @@
+# Current development — QSA metadata fusion research (2026-12-10)
+
+Previous open CI verified: [48486360182](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486360182) PASS 157 Windows client tests (actual log job 148946127137); [48486138752](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138752) PASS 153 tests; [48485919401](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485919401) FAIL the already corrected QSA fixture expectation. Four-arm expert planner [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767) host and Windows compile PASS, 39,424 partitions + 11,264 extracted reference comparisons; artifact 16373365010 outer 33,442 bytes SHA256 e6156d5cda7cde1ac4d4e591a5722ca2a1701dd1ad98e0792a19c6c620164824. No device execution. New independent QSA metadata preparation candidate based on directly inspected pinned qwen4exp.cpp and block-graph.inc: replace nine source arithmetic operations with one integer selection-to-row/mask kernel under strict domain, preserve order and actual attention. Exhaustive host scalar parity, padded rows, separate post-sort expansion feasibility, native staged/direct and HIP graph-replay synthetic microbench; CI pending. No production source, model, Test16 pin or portable change. Physical GPU qualification NOT_RUN.
+
+---
+
 # Current development — research and client evidence checkpoint (2026-12-10)
 
 Frozen production candidate remains Test16. Initial bitmask planner research host and Windows compile [48485516795](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795) PASS; 39,424 exact host partitions + 11,264 extracted native planner comparisons. Artifact 16372022086 (research only), no device execution. Follow-up four-arm production-style planner reference, QSA logical work, conditional speculation budget and bounded dual-cycle aggregation, full research report parser committed. Latest client and research CI states at inspection:

@@ -11,7 +11,7 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 - [Test16 complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) expires 2026-12-16 21:38:16 UTC; SHA256 `020ebc4d04dd59ff27845d73f337d234d62e9c26f6594827712f65b5e7414543` (outer Actions archive).
 - [Native CI 48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478) PASS, source d221daaaef1b059f027254f03c26a7182f1d3cfb; portable pin b396f417bfd34f26996d9944d109a79cdce15d14. [Portable CI 48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) PASS.
 - [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470). Original backend and Test02-PathFix remain independent. No stable release.
-- Last confirmed developer benchmark CI: 147 tests PASS ([CI 48418399278](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48418399278)). Actual device parity, long-context performance, Flash-Next long vision and stability NOT_RUN. Top-K remains experimental default OFF. W4A4 and XDNA2 research separate; no actual model conversion.
+- Last confirmed developer benchmark CI: 157 tests PASS ([CI 48486360182](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486360182)). Actual device parity, long-context performance, Flash-Next long vision and stability NOT_RUN. Top-K remains experimental default OFF. W4A4 and XDNA2 research separate; no actual model conversion.
 
 ## Resume
 
@@ -30,3 +30,5 @@ No blind Test17, no operator intermediate tests. Consolidated real-system run wh
 ## Current research follow-up (2026-12-10)
 
 [Expert planner](../research/expert_plan/README.md): first host/native research run PASS [48485516795](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48485516795); four-arm follow-up [48486138767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486138767), latest client [48486360182](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48486360182), consult top STATUS for exact states. QSA logical work and speculative cycle budgets/telemetry are developer-only. No production source/pin/ZIP changed. Do not copy research artifacts into backend.
+
+Four-arm expert planner host/native CI PASS 48486138767. New isolated [QSA metadata fusion](../research/qsa_metadata/README.md) pending CI; no native inference change.
