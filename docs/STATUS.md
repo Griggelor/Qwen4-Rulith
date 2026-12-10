@@ -1,3 +1,9 @@
+# Current development — R5 authoritative draft boundary and cache comparison (2026-12-10)
+
+Added exact prompt+id_last synchronization (prefix check/rebuild), per-sequence adapter and 1200 independent boundary cases; actual pinned context-only ngram-cache wrapper and 18 comparison cells. Host CI pending. Prior R1 HC [48666339225](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48666339225), R4 full [48665849502](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48665849502), R7 verifier [48665849614](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48665849614) both jobs PASS; R5 linear compact [48666029571](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48666029571) PASS 372456 oracle, 18 A/B and 900 compact lifecycle. Native physical NOT_RUN. Test16 unchanged.
+
+---
+
 # Current development — R1 actual HC combine/norm native comparison (2026-12-10)
 
 Added [actual HC 256-thread combine/norm probe](../research/hc_native/README.md), complete original kernel and source-anchored F32 shared-expert materialization candidate, retains residual/xn/optional injection partials/row scale, 64 device cells. Reference staged shared tail + original HC kernel, not already fused upstream MoE tail. Source/compile pending; device NOT_RUN. R5 linear query/lifecycle and Q8 native fixes CI pending. Test16 unchanged.

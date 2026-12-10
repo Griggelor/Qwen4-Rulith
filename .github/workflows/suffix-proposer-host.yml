@@ -24,3 +24,6 @@ jobs:
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -DQ4R_COMPACT research/suffix_proposer/test_suffix.cpp -o /tmp/q4r-compact && /tmp/q4r-compact
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/suffix_proposer/compare_compact.cpp -o /tmp/q4r-compact-ab && /tmp/q4r-compact-ab
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -DQ4R_COMPACT research/suffix_proposer/test_committed.cpp -o /tmp/q4r-compact-committed && /tmp/q4r-compact-committed
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/suffix_proposer/test_draft_boundary.cpp -o /tmp/q4r-draft-boundary && /tmp/q4r-draft-boundary
+      - run: python research/suffix_proposer/extract_cache.py /tmp/q4r-ngram-cache
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/q4r-ngram-cache research/suffix_proposer/compare_cache.cpp -o /tmp/q4r-cache-ab && /tmp/q4r-cache-ab

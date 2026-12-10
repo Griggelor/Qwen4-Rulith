@@ -1,22 +1,4 @@
-> **R1 follow-up:** original HC combine/norm and guarded F32 shared-tail candidate added; CI pending. See STATUS.
-
-> **R5 query follow-up:** bounded linear suffix-link query and compact committed adapter added; CI pending. See STATUS.
-
-> **Current:** compact SAM host PASS (372456 oracle, 18 A/B); R1/R4 and R7 source/host PASS, native corrections pending retry; R2 actual GDN native PASS. See STATUS.
-
-> **R5 compact follow-up:** shared transition arena and independent oracle comparison added, CI pending. See STATUS.
-
-> **R7 follow-up:** existing lossless tile decoder extended to multi-token verifier probe; CI pending. R2 actual kernel source/native PASS. See STATUS.
-
-> **R1/R4 follow-up:** full pinned dense Q8 kernel and quantizer extraction added; source/compile pending; no device result. See STATUS.
-
-> **R2/R5 follow-up:** actual plain/lazy GDN kernel probe added; exact map/mod host comparison PASS 72 cells. See STATUS; no production change.
-
-> **R5 follow-up:** actual pinned map/mod comparison added, host CI pending; see top STATUS. No Test16 change.
-
-> **Current research follow-up:** [R1–R7 checkpoint](DEVELOPMENT_R1_R7.md): dense Q8 source/host/native compile PASS including extracted helpers; GDN scalar rollback 396 cases PASS; suffix lifecycle 900 and actual ngram-simple A/B PASS; fabric host and native compile PASS; 189 client tests PASS. Test16 unchanged, physical GPU NOT_RUN. Read top STATUS.
-
-> **New 2026-12-10 research:** [performance survey and next work packages](PERFORMANCE_RESEARCH_2026-12-10.md). HC and GDN narrow paths, actual existing QSA matcher replay, dense verifier and suffix proposal are meaningful offline research. Test16 stays frozen; physical qualification remains mandatory before native promotion. Prior broad QSA host fixture is not the existing dedicated matcher.
+> **Current research:** authoritative draft boundary/cache baseline pending CI; prior full Q8, HC, GDN and lossless native compile PASS, compact linear host PASS. See STATUS.
 
 # START HERE — Test16 active handover
 

@@ -105,6 +105,25 @@ public:
         for(auto t:prefix)fresh.append_committed(t);
         *this=std::move(fresh);
     }
+    // Authoritative server boundary: prompt excludes the last sampled token.
+    // Compare the entire already-indexed prefix, including the previous last
+    // token. No probabilistic fingerprint, no assumption about context edits.
+    // Return true for a full rebuild, false for incremental/no-op sync.
+    bool synchronize(const std::vector<int32_t>&prompt,int32_t last){
+        if(last<0||prompt.size()>=size_t(limit_))throw std::invalid_argument("authoritative text geometry");
+        const size_t wanted=prompt.size()+1,old=history_.size();
+        const size_t common=std::min(old,prompt.size());
+        bool same=old<=wanted&&std::equal(history_.begin(),history_.begin()+common,prompt.begin());
+        if(same&&old==wanted)same=history_.back()==last;
+        if(!same){
+            std::vector<int32_t> fresh=prompt;fresh.push_back(last);rebuild(fresh);return true;
+        }
+        // Validate new tokens before any mutation.
+        for(size_t i=old;i<prompt.size();++i)if(prompt[i]<0)throw std::invalid_argument("text token required");
+        for(size_t i=old;i<prompt.size();++i)append_committed(prompt[i]);
+        if(old<wanted)append_committed(last);
+        return false;
+    }
     Proposal propose(int min_match=2,int max_match=32,int max_draft=7)const{
         if(min_match<1||max_match<min_match||max_match>64||max_draft<1||max_draft>8)
             throw std::invalid_argument("bounded proposal geometry");
