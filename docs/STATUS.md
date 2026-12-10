@@ -1,3 +1,9 @@
+# Current development — i8 research compile correction (2026-12-10)
+
+R4/R7 i8 [48667874767](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667874767) source extraction PASS; native compile FAIL due to test harness mixed auto declarators and ambiguous host half helper. Split declarations, qualify q4r_dense::half, explicitly discard destructor hipFree status. No kernel changes. Retry pending. R2 GDN graph host CI [48668398624](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48668398624) pending. R5 full TU candidate PASS. Test16 unchanged.
+
+---
+
 # Current development — R2 merged GDN actual graph/allocator plan (2026-12-10)
 
 Added [actual merged graph probe](../research/gdn_graph/README.md), 336 original GGML graph/allocation cases, narrow exact merged beta/alpha guard, rejects extra readers, outputs, gaps and input/output overlaps. Fixture lifetime control not production dependency change. Host CI pending. R5 full original and staged default-off speculative.cpp TU compile [48667481881](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48667481881) PASS actual original, stage and candidate markers; no link or runtime. R4/R7 i8 source PASS, native pending. Test16 unchanged.

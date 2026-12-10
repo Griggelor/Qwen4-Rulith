@@ -10,7 +10,7 @@ static void check(hipError_t e){if(e!=hipSuccess)throw std::runtime_error(hipGet
 template<class T> struct Dev {
     T* p=nullptr;size_t n;
     explicit Dev(size_t count):n(count){check(hipMalloc(reinterpret_cast<void**>(&p),n*sizeof(T)));}
-    ~Dev(){if(p)hipFree(p);}
+    ~Dev(){if(p)(void)hipFree(p);}
     Dev(const Dev&)=delete;Dev&operator=(const Dev&)=delete;
     void put(const std::vector<T>&v){if(v.size()!=n)throw std::runtime_error("upload size");check(hipMemcpy(p,v.data(),n*sizeof(T),hipMemcpyHostToDevice));}
     std::vector<T> get(){std::vector<T>v(n);check(hipMemcpy(v.data(),p,n*sizeof(T),hipMemcpyDeviceToHost));return v;}
@@ -45,7 +45,7 @@ template<int C> static void run(const fixture&f,Dev<uint8_t>&raw,Dev<uint8_t>&pa
     };
     for(int epoch=0;epoch<4;++epoch){
         if(epoch){x[(epoch%C)*xs+k-1]=float(epoch)/7;dx.put(x);}
-        out.put(empty);call(0);auto base=out.get(),yy=y.get();
+        out.put(empty);call(0);auto base=out.get();auto yy=y.get();
         std::vector<Activation>activations(C*kb);
         // Verify all logical quantized codes and widened half scales against
         // independent finite CPU quantizer. Unused padded lanes must stay zero.
@@ -63,7 +63,7 @@ template<int C> static void run(const fixture&f,Dev<uint8_t>&raw,Dev<uint8_t>&pa
         }
         for(int b=0;b<kb;++b)for(int c=0;c<nd;++c){
             float got=0;std::memcpy(&got,yy.data()+size_t(kb)*32*nq+4*(b*nd+c),4);
-            float want=c<C?half(activations[c*kb+b].d):0;
+            float want=c<C?q4r_dense::half(activations[c*kb+b].d):0.0f;
             if(bits(got)!=bits(want))throw std::runtime_error("lane quant scale parity");
         }
         for(int c=0;c<C;++c)for(int row:{0,m/2,m-1}){
