@@ -37,7 +37,7 @@ Compiler resource remarks confirmed in both native compile jobs, unexpected plan
 
 R1/R4 [exact original planner vs direct scan/mask](../research/expert_plan/README.md) prepared: Qwen and Flash incl fixed-capacity fallback, 408 timing cells, [host/native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48881964699), direct scan LDS 0–320 B, scratch/spills zero; [234-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48882096061), research only.
 
-[Actual Test18 MMVQ direct-scan integration](../research/expert_plan_integration/README.md) prepared as default-off disposable TU experiment; [49-patch replay/source stage PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48881796755), actual native TU pending, no packaging or runtime activation.
+[Actual Test18 MMVQ direct-scan integration](../research/expert_plan_integration/README.md) prepared as default-off disposable TU experiment; [49-patch replay/source stage PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48881796755), original + candidate full native Windows MMVQ TU PASS (same CI), no link/packaging/runtime activation. Next: exact geometry/channel dispatch evidence, full link and real parity gate; no automatic enable.
 
 ## Code map
 
