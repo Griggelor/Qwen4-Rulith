@@ -89,11 +89,12 @@ int main(){
     const auto orig=header;
     header.layers=40;header.nextn=0;assert(!q4r_embedded_mtp_header_ok(p));
     header=orig;header.file_type=15;assert(!q4r_embedded_mtp_header_ok(p));
+    header=orig;header.layers=42;header.nextn=2;assert(!q4r_embedded_mtp_header_ok(p));
     header=orig;header.layers=49;header.nextn=9;assert(!q4r_embedded_mtp_header_ok(p));
     header=orig;header.experts=512;assert(!q4r_embedded_mtp_header_ok(p));
     header=orig;reader_failure=true;assert(!q4r_embedded_mtp_header_ok(p));
     reader_failure=false;assert(q4r_embedded_mtp_header_ok(p));
-    printf("Q4R embedded MTP native predicate: %d negative configuration cases, 5 header failures PASS\\n",rejects);
+    printf("Q4R embedded MTP native predicate: %d negative configuration cases, 6 header failures PASS\\n",rejects);
 }
 '''
 with tempfile.TemporaryDirectory() as d:
