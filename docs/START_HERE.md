@@ -37,6 +37,8 @@ Compiler resource remarks confirmed in both native compile jobs, unexpected plan
 
 R1/R4 [exact original planner vs direct scan/mask](../research/expert_plan/README.md) prepared: Qwen and Flash incl fixed-capacity fallback, 408 timing cells, CI pending, research only.
 
+[Actual Test18 MMVQ direct-scan integration](../research/expert_plan_integration/README.md) prepared as default-off disposable TU experiment; source/native qualification pending, no packaging or runtime activation.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.

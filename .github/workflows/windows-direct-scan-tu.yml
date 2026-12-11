@@ -1,0 +1,79 @@
+name: Actual Test18 Q8 direct-scan candidate TU (research only)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/expert_plan_integration/**'
+      - '.github/workflows/windows-direct-scan-tu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Replay Test18 on exact pinned engine source
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          assert subprocess.check_output(["git","-C","work/engine","rev-parse","HEAD"],text=True).strip()==p["commit"]
+          PY
+          python research/expert_plan_integration/stage.py --disposable-engine-tree work/engine --replay-test18
+          python research/expert_plan_integration/stage.py --disposable-engine-tree work/engine --stage-candidate
+  compile:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable upstream recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'recipe fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'recipe checkout failed' }
+          $actual = git -C work/rulith rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $lock.distribution.commit) { throw 'recipe revision mismatch' }
+          $blob = git -C work/rulith hash-object $lock.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $lock.distribution.manifest_git_blob) { throw 'manifest hash mismatch' }
+          $manifest = Get-Content (Join-Path work/rulith $lock.distribution.manifest_path) -Raw | ConvertFrom-Json
+          if ($manifest.fork_revision -ne $lock.engine.commit -or $manifest.revision -ne $lock.engine.upstream_commit -or @($manifest.produces.PSObject.Properties).Count -ne $lock.engine.patch_output_count) {
+            throw 'engine lock mismatch'
+          }
+      - name: Reproduce and verify source
+        working-directory: work/rulith
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python bootstrap/bootstrap.py --fetch --patch
+          if ($LASTEXITCODE -ne 0) { throw 'source replay failed' }
+          python bootstrap/bootstrap.py --verify
+          if ($LASTEXITCODE -ne 0) { throw 'source hash verification failed' }
+      - name: Replay exact reviewed Test18 patches
+        run: python research/expert_plan_integration/stage.py --disposable-engine-tree work/rulith/src/llama.cpp --replay-test18
+      - name: Install immutable SDK
+        working-directory: work/rulith
+        run: |
+          $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
+      - name: Compile exact original and candidate MMVQ translation units
+        run: python research/expert_plan_integration/compile_tu.py --recipe work/rulith
