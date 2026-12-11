@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "test_id": "Test18",
+  "engine_run": 48802853283,
+  "engine_commit": "2445082d5d181e6f42ff2c6f2b5732c04a5415fc",
+  "engine_branch": "test16-topk-ties",
+  "workflow_path": ".github/workflows/windows-graph-trace.yml",
+  "artifact_name": "qwen4-rulith-engine-only-test",
+  "artifact_id": 16532979855,
+  "artifact_sha256": "ea4566c0095e4a886cacac0ddd92ae5b972f5bb26a8d38147c80fb54cf8fe62d",
+  "artifact_bytes": 41055175
+}
