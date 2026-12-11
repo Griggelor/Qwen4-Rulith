@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "source": "ggml/src/ggml-cuda/ggml-cuda.cu",
+  "baseline_sha256": "50607d2517490aea6c361d55d29c28b846a458ad30f69081fa511d70db63b9ec",
+  "edits": [
+    {
+      "before": "static int ggml_cuda_idx_dec_mode() {",
+      "after": "// Q4R_QSA_MATCH_OBSERVE_BEGIN\n// Only fixed tags on actual QSA nodes; no shape-only attribution or raw names.\nstatic void q4r_qsa_match_observe(const ggml_tensor * node,bool gather,unsigned route,int64_t qrows) {\n    const auto * tagged=gather?node:node->src[1];\n    if (!tagged || route>=6 || qrows<0) return;\n    const char * target=gather?\"q4r_qsa_gather_target\":\"q4r_qsa_query_target\";\n    const char * draft=gather?\"q4r_qsa_gather_mtp\":\"q4r_qsa_query_mtp\";\n    const bool mtp=strcmp(tagged->name,draft)==0;\n    if (!mtp && strcmp(tagged->name,target)!=0) return;\n    const int64_t blocks=gather?node->ne[1]:node->ne[0];\n    if (blocks<1) return;\n    const unsigned band=unsigned(blocks>=2048)+unsigned(blocks>=8192)+unsigned(blocks>=32768)+unsigned(blocks>65536);\n    const unsigned width=qrows==0?0:qrows<=4?1:qrows<=32?2:3;\n    static constexpr const char * names[]={\"decode\",\"direct_prefill\",\"check\",\"idx_score\",\"declined\",\"device\"};\n    static std::atomic<bool> reported[2][2][6][5][4]{};\n    auto & seen=reported[mtp][gather][route][band][width];\n    if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true,std::memory_order_relaxed)) {\n        fprintf(stderr,\"Q4R_QSA_MATCH schema=1 role=%s stage=%s route=%s blocks=%lld qrows=%lld\\n\",\n            mtp?\"mtp\":\"target\",gather?\"gather\":\"matmul\",names[route],(long long)blocks,(long long)qrows);\n    }\n}\n// Q4R_QSA_MATCH_OBSERVE_END\nstatic int ggml_cuda_idx_dec_mode() {"
+    },
+    {
+      "before": "        if (ggml_cuda_match_idx_score_dec(cgraph, i, m) || ggml_cuda_match_q4r_qsa_direct_prefill(cgraph,i,m)) {\n            if (!m.direct_prefill && ggml_cuda_idx_dec_mode() == 2) {",
+      "after": "        if (ggml_cuda_match_idx_score_dec(cgraph, i, m) || ggml_cuda_match_q4r_qsa_direct_prefill(cgraph,i,m)) {\n            q4r_qsa_match_observe(node,true,m.direct_prefill?1:ggml_cuda_idx_dec_mode()==2?2:0,m.a.q->ne[1]);\n            if (!m.direct_prefill && ggml_cuda_idx_dec_mode() == 2) {"
+    },
+    {
+      "before": "            g_idx_dec_pending = m;\n            return 1;\n        }\n    }\n\n    if (node->op == GGML_OP_CONT) {",
+      "after": "            g_idx_dec_pending = m;\n            return 1;\n        }\n    }\n    if (node->op == GGML_OP_GET_ROWS) {\n        q4r_qsa_match_observe(node,true,GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[cuda_ctx->device].cc)?4:5,0);\n    }\n\n    if (node->op == GGML_OP_CONT) {"
+    },
+    {
+      "before": "        if (count > 0) { ggml_cuda_op_idx_score(*cuda_ctx, sa); return count - 1; }\n    }\n\n    if (node->op == GGML_OP_UNARY",
+      "after": "        if (count > 0) {\n            q4r_qsa_match_observe(node,false,3,node->src[1]?node->src[1]->ne[1]:0);\n            ggml_cuda_op_idx_score(*cuda_ctx, sa); return count - 1;\n        }\n    }\n    if (node->op == GGML_OP_MUL_MAT) {\n        q4r_qsa_match_observe(node,false,GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[cuda_ctx->device].cc)?4:5,\n            node->src[1]?node->src[1]->ne[1]:0);\n    }\n\n    if (node->op == GGML_OP_UNARY"
+    }
+  ]
+}
