@@ -30,6 +30,7 @@ jobs:
       - run: python tests/check_dflash_index_cpp.py
       - run: python tests/check_dflash_width_cpp.py
       - run: python tests/check_qsa_profile_cpp.py
+      - run: python tests/check_qsa_restore_layout_cpp.py
       - run: python tests/check_dflash_feature_batch_cpp.py
       - run: python tests/check_dual_owner_config_cpp.py
       - run: python tests/check_dual_driver_cpp.py

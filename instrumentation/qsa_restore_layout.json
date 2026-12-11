@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "source": "src/llama-memory-hybrid-idx.cpp",
+  "baseline_sha256": "5d1335f0a30f538defcff877c583c3ba6ec96f2d02273cef45005c36582419dc",
+  "edits": [
+    {
+      "before": "void llama_memory_hybrid_idx::state_read(llama_io_read_i & io, llama_seq_id seq_id, llama_state_seq_flags flags) {",
+      "after": "// Rebuild the sticky layout classification when a restore populated cells\n// without going through init_batch(). Compare in position order, not cell order.\nstatic bool hybrid_idx_restored_needs_ranking(const llama_kv_cells & cells, llama_seq_id seq_id, bool mrope) {\n    int64_t next_pos = 0;\n    for (const auto & [pos, cell] : cells.seq_pos_cells(seq_id)) {\n        if (pos != next_pos) {\n            return true;\n        }\n        if (mrope) {\n            const auto & ext = cells.ext_get(cell);\n            if (ext.x != pos || ext.y != pos) {\n                return true;\n            }\n        }\n        next_pos = int64_t(pos) + 1;\n    }\n    return false;\n}\n\nstatic int64_t hybrid_idx_active_cell_bound(uint32_t count, llama_pos min_pos, llama_pos max_pos) {\n    // Even when position metadata has not classified the layout, a complete\n    // block consumes ratio distinct cells. A short position span is not a bound.\n    return std::max<int64_t>(count, int64_t(max_pos) - min_pos + 1);\n}\n\nvoid llama_memory_hybrid_idx::state_read(llama_io_read_i & io, llama_seq_id seq_id, llama_state_seq_flags flags) {"
+    },
+    {
+      "before": "                // a restore that rewrites cells does it behind the pool layout's back\n                if (!sinfos_attn.empty()) {\n                    mem_idx_stale_set(seq_id, 0);\n                }",
+      "after": "                // a restore that rewrites cells does it behind the pool layout's back\n                if (!sinfos_attn.empty()) {\n                    mem_idx_stale_set(seq_id, 0);\n                    const bool mrope = get_mem_attn()->n_pos_per_embd() >= 3;\n                    const uint32_t streams = mem_idx->get_n_stream();\n                    const llama_seq_id first = seq_id < 0 ? 0 : seq_id;\n                    const llama_seq_id end = seq_id >= 0 ? seq_id + 1 :\n                        (streams == 1 ? LLAMA_MAX_SEQ : (llama_seq_id) streams);\n                    for (llama_seq_id s = first; s < end && !kb_dup; ++s) {\n                        if (hybrid_idx_restored_needs_ranking(mem_idx->get_cells(s), s, mrope)) {\n                            kb_dup = true;\n                            LLAMA_LOG_INFO(\"Q4R_QSA_RESTORE_LAYOUT schema=1 ranked=1\\n\");\n                        }\n                    }\n                }"
+    },
+    {
+      "before": "        n_cells += (int64_t) p1 - p0 + 1;",
+      "after": "        n_cells += hybrid_idx_active_cell_bound(cells.seq_cell_count(s), p0, p1);"
+    },
+    {
+      "before": "        const bool gap = cells[i].pos > (i == 0 ? 0 : cells[i - 1].pos + 1);",
+      "after": "        const bool gap = cells[i].pos != (i == 0 ? 0 : int64_t(cells[i - 1].pos) + 1);"
+    }
+  ]
+}

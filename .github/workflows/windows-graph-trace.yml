@@ -82,6 +82,8 @@ jobs:
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_model.json --report work/trace-audit/qsa-model-patch.json
       - name: Apply exact scoped QSA memory patch
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_memory.json --report work/trace-audit/qsa-memory-patch.json
+      - name: Apply exact QSA restored layout patch
+        run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/qsa_restore_layout.json --report work/trace-audit/qsa-restore-layout-patch.json
       - name: Apply exact dual context ownership declaration
         run: python instrumentation/apply_trace.py --tree work/rulith/src/llama.cpp --spec instrumentation/dmtp_ownership_h.json --report work/trace-audit/dmtp-ownership-h-patch.json
       - name: Link existing vendored hash for exact local DFlash2 gate

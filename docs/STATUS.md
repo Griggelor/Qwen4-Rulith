@@ -1,3 +1,9 @@
+# Current development — QSA block sizing after restored multimodal state (2026-12-11)
+
+Windows real-system observation: internal MTP request stopped at the pinned QSA input assertion after checkpoint restore. Native source now reclassifies restored indexer cells before building QSA graphs and dimensions active blocks against physical cell count as well as position range. The assertion remains in place. The extracted host fixtures cover restored image cells, repeated positions, gaps and plain text; exact patch replay and Windows spec hashes passed locally. Windows HIP compile and exact physical replay pending. Existing Test17 diagnostic ZIP predates this code. See [R13 in the review](PROJECT_REVIEW_2026-12-11.md#echtsystem-nachtrag-1--abbruch-bei-mtp-nach-checkpoint-restore).
+
+---
+
 # Current development — Test17 portable QSA diagnostics available (2026-12-11)
 
 [Complete Test17 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585), [Windows portable qualification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371) PASS at 76c41a6d00b1199fd16d6ee691a573681b9d410d. Outer SHA-256 `bbbe227c58185423b7ec0b5307a6585f1efc866109096a1a97d736e016a1bda7`, 149579048 bytes, expires 2027-01-10 13:11:30 UTC (14:11 CET). Inner `Qwen4-Rulith_Portable_gfx1151_Test17.zip` SHA-256 `f89b8bb8a51baabe83a99851d970fc2172096aa5ec4eb0217b52d0cf1162949a`, 149578854 bytes. [Audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16525031349). Native Windows HIP build [48784860141](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48784860141) PASS; all 38 portable fixture tests and the mandatory PathFix/PE/runtime/profile/ZIP checks passed. Physical GPU/Unsloth validation NOT_RUN.
