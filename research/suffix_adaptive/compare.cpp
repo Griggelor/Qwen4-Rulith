@@ -32,7 +32,7 @@ static uint64_t fixtures(){
     require(exhausted>0);
     // Exercise compact sync after calls that deliberately skip the index,
     // a same-length edit, shrink, reset, two independent sequences and cap.
-    q4r::AdaptiveRecent adaptive(2,262144,4,8,2,2);
+    q4r::AdaptiveRecent adaptive(2,262144,4,8,8,2);
     int route_counts[3]{};
     for(size_t seq=0;seq<2;++seq){
         Tokens p(180);
