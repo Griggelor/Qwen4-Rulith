@@ -21,6 +21,14 @@ def main():
     lic=get("LICENSE","286907c5bae532cf7d3ca0e57888c7bdbde56eb8")
     if "#define CUDA_QUANTIZE_BLOCK_SIZE     256" not in qh or "int64_t(nrows_x)*nchannels_dst*nsamples_dst <= 1024" not in mm:
         raise ValueError("launch geometry drift")
+    # Actual RDNA3.5 small-K baseline: one wave, four rows at width 1.
+    for anchor in ("#define STRIX_MMVQ_RDNA35_SK_ROWS 4",
+                   "if (small_k && ncols_dst == 1) {",
+                   "return STRIX_MMVQ_RDNA35_SK_ROWS;",
+                   "ncols_x > 320 && ncols_x <= 1024",
+                   'getenv("STRIX_MMVQ_SK") ? atoi(getenv("STRIX_MMVQ_SK")) : 8'):
+        if anchor not in mm:
+            raise ValueError("RDNA3.5 small-K source drift: "+anchor)
     kernel=function(mm,"template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false, bool halve_iters = false, bool unroll_q8 = false>")
     qkernel=function(quant,"__launch_bounds__(CUDA_QUANTIZE_BLOCK_SIZE, 1)\nstatic __global__ void quantize_q8_1(")
     mx=function(common,"template<int width = WARP_SIZE>\nstatic __device__ __forceinline__ float warp_reduce_max(float x)")
@@ -28,7 +36,8 @@ def main():
 #include "upstream_helpers.hpp"
 namespace q4r_upstream {
 // These adapters intentionally only admit Q8_0, single sample/channel,
-// no fusion, no IDs and widths 1-4, one wave and one row per workgroup.
+// no fusion, no IDs and widths 1-4, one wave and four rows for
+// original small-K width 1, otherwise one row.
 // Unsupported functions are traps even if mistakenly instantiated.
 enum ggml_glu_op {GGML_GLU_OP_SWIGLU,GGML_GLU_OP_GEGLU,GGML_GLU_OP_SWIGLU_OAI,GGML_GLU_OP_SWIGLU_CLAMP};
 struct ggml_cuda_mm_fusion_args_device {
@@ -41,7 +50,7 @@ using mmvq_parameter_table_id=int;
 static constexpr __host__ __device__ int get_device_table_id(){return 0;}
 static constexpr __host__ __device__ int get_vdr_mmvq(ggml_type){return 2;}
 static constexpr __host__ __device__ int calc_nwarps(ggml_type,int,int,bool,bool){return 1;}
-static constexpr __host__ __device__ int calc_rows_per_block(ggml_type,int,int,bool,int){return 1;}
+static constexpr __host__ __device__ int calc_rows_per_block(ggml_type,int ncols,int,bool small_k,int){return small_k && ncols==1?4:1;}
 static constexpr __host__ __device__ int ggml_cuda_get_physical_warp_size(){return 32;}
 using vec_dot_q_cuda_t=decltype(&vec_dot_q8_0_q8_1);
 static constexpr __device__ vec_dot_q_cuda_t get_vec_dot_q_cuda(ggml_type){return &vec_dot_q8_0_q8_1;}

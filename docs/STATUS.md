@@ -1,5 +1,7 @@
 # Current development — Test18 portable PASS and R5 research follow-up (2026-12-11)
 
+- R4 dense Q8 actual reference corrected for pinned default RDNA3.5 small-K width 1: original one-wave four-row kernel, source anchors for STRIX_MMVQ_SK=8 and four rows; 18 new timing cells K352/640/1024, full row groups only (no unsafe odd-tail extrapolation), original 96 retained. Output poison and finite timing checks. This is a standalone native research probe, not production dispatch. Host extraction/native CI pending; GPU NOT_RUN.
+
 - R6 fabric locality probe now verifies two ordered content mutations on each same allocation after timing, with independent host aggregate and sampled per-block oracles, disjoint eviction content, and mapped CPU input immutability. Schema-2 parser requires update evidence per completed size; old schema-1 logs remain historical. No claim of concurrent coherence, physical DRAM or zero-copy. Host/native CI pending; GPU NOT_RUN.
 
 - R7 pinned split writer correction: [gguf-split](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d4c35743a88fe3278cea4937/tools/gguf-split/gguf-split.cpp#L235-L245) copies full metadata to first shard only; later shards legitimately contain only split fields. Merged output sets split.count=0; first metadata-only shard may contain zero tensors. Offline directory reader now recognizes these cases, validates primary header and any repeated secondary model fields, keeps ordinary header-only behavior unchanged. Added pinned-form tests. No actual model accessed; CI pending.

@@ -56,11 +56,14 @@ template<int C,int Arm> void launch(const Dev<Weight>&w,const Dev<Activation>&y,
 
 // The complete original unfused generic/unroll kernel, not reconstructed body.
 // All tensor dimensions and fastdiv adapter divisors are explicitly one.
-template<int C,bool U> static void original(const Dev<Weight>&w,const Dev<Activation>&y,Dev<float>&o,int nb,int m,int ws,int ys){
+template<int C,bool U,bool Small=false> static void original(const Dev<Weight>&w,const Dev<Activation>&y,Dev<float>&o,int nb,int m,int ws,int ys){
     using namespace q4r_upstream;
     ggml_cuda_mm_fusion_args_device f{};
     auto one=make_uint3(0,0,1);
-    hipLaunchKernelGGL((mul_mat_vec_q<GGML_TYPE_Q8_0,C,false,false,false,U>),dim3(m,1,1),dim3(32,1,1),0,0,
+    static_assert(!Small || (C==1 && !U));
+    const int rows=Small?4:1;
+    if(m%rows)throw std::runtime_error("small-K full row groups required");
+    hipLaunchKernelGGL((mul_mat_vec_q<GGML_TYPE_Q8_0,C,false,Small,false,U>),dim3(m/rows,1,1),dim3(32,1,1),0,0,
        w.p,y.p,nullptr,f,o.p,uint32_t(nb*32),one,uint32_t(ws),uint32_t(ys),uint32_t(m),
        one,uint32_t(0),uint32_t(0),uint32_t(0),one,uint32_t(0),uint32_t(0),uint32_t(0),uint32_t(0));
     check(hipGetLastError());
@@ -87,6 +90,8 @@ template<int C> static void verify_quant(const std::vector<float>&x,const std::v
 template<int C> static void run(int nb,int m,int pad){
     const int k=nb*32,ws=nb+pad,xs=k+pad,ys=((k+511)/512)*16;
     validate(nb,m,C,ws,ys);
+    const bool small=C==1&&k>320&&k<=1024; // pinned default STRIX_MMVQ_SK=8, no IDs
+    const bool unroll=k>=2048&&m<=1024;
     uint32_t seed=0x9ae421c3;
     std::vector<Weight>w(size_t(m)*ws);
     std::vector<float>x(C*xs,0);
@@ -98,17 +103,21 @@ template<int C> static void run(int nb,int m,int pad){
     auto call=[&](int a){
         quant<C>(dx,dy,k,xs,ys);
         if(a==0){
-            if(k>=2048&&m<=1024)original<C,true>(dw,dy,out,nb,m,ws,ys);
+            if constexpr(C==1){
+                if(small){original<1,false,true>(dw,dy,out,nb,m,ws,ys);return;}
+            }
+            if(unroll)original<C,true>(dw,dy,out,nb,m,ws,ys);
             else original<C,false>(dw,dy,out,nb,m,ws,ys);
         }else if(a==1)launch<C,1>(dw,dy,out,nb,m,ws,ys);
         else launch<C,2>(dw,dy,out,nb,m,ws,ys);
     };
     std::vector<Activation>y;
-    std::vector<float>base,got;
+    std::vector<float>base,got,poison(size_t(m)*C,-1234567.0f);
+    auto written=[](const std::vector<float>&v){for(float f:v)if(f==-1234567.0f||!std::isfinite(f))throw std::runtime_error("unwritten or nonfinite output");};
     for(int epoch=0;epoch<4;++epoch){
         if(epoch){x[(epoch%C)*xs+k-1]=float(epoch)/7;dx.put(x);}
-        call(0);dy.get(y);verify_quant<C>(x,y,k,xs,ys);out.get(base);
-        for(int a=1;a<3;++a){call(a);out.get(got);if(std::memcmp(base.data(),got.data(),base.size()*4))throw std::runtime_error("full kernel parity");}
+        out.put(poison);call(0);dy.get(y);verify_quant<C>(x,y,k,xs,ys);out.get(base);written(base);
+        for(int a=1;a<3;++a){out.put(poison);call(a);out.get(got);written(got);if(std::memcmp(base.data(),got.data(),base.size()*4))throw std::runtime_error("full kernel parity");}
         for(int row:{0,m/2,m-1})for(int c=0;c<C;++c)
             if(bits(base[size_t(c)*m+row])!=bits(reference(w.data()+size_t(row)*ws,y.data()+c*ys,nb)))
                 throw std::runtime_error("host product parity");
@@ -119,11 +128,12 @@ template<int C> static void run(int nb,int m,int pad){
         int arm=(i+rep)%3;call(arm);check(hipDeviceSynchronize());
         check(hipEventRecord(a));for(int j=0;j<10;++j)call(arm);
         check(hipEventRecord(b));check(hipEventSynchronize(b));check(hipEventElapsedTime(&ms[arm][rep],a,b));
+        if(!(ms[arm][rep]>0)||!std::isfinite(ms[arm][rep]))throw std::runtime_error("invalid event timing");
     }
     for(int arm=0;arm<3;++arm){
         auto*v=ms[arm];std::sort(v,v+6);
         std::cout<<"Q4R_DENSE_FULL_CELL K="<<k<<" M="<<m<<" C="<<C<<" pad="<<pad<<" arm="<<arm
-            <<" unroll_ref="<<int(k>=2048&&m<=1024)<<" min_us="<<100*v[0]<<" median_us="<<50*(v[2]+v[3])
+            <<" unroll_ref="<<int(unroll)<<" small_k_ref="<<int(small)<<" min_us="<<100*v[0]<<" median_us="<<50*(v[2]+v[3])
             <<" max_us="<<100*v[5]<<" parity=PASS\n";
     }
     check(hipEventDestroy(a));check(hipEventDestroy(b));
@@ -137,6 +147,8 @@ int main(int argc,char**argv){
             run<1>(shape.first,shape.second,pad);run<2>(shape.first,shape.second,pad);
             run<3>(shape.first,shape.second,pad);run<4>(shape.first,shape.second,pad);
         }
-        std::cout<<"Q4R_DENSE_FULL_COMPLETE cells=96\n";return 0;
+        for(int pad:{0,3})for(auto shape:{std::pair<int,int>{11,8192},{20,2560},{32,2048}})
+            run<1>(shape.first,shape.second,pad);
+        std::cout<<"Q4R_DENSE_FULL_COMPLETE cells=114\n";return 0;
     }catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}
 }

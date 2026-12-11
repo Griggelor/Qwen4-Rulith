@@ -4,7 +4,7 @@ on:
     branches: [test16-topk-ties]
     paths:
       - 'research/dense_q8_full/**'
-      - '.github/workflows/windows-dense-q8-full-research.yml'
+      - '.github/workflows/windows-dense-full-research.yml'
   workflow_dispatch:
 permissions:
   contents: read
