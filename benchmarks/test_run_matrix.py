@@ -164,7 +164,7 @@ class MatrixTests(unittest.TestCase):
                 self.assertEqual(controls,dict(baseline,**extra))
 
     def test_embedded_mtp_baseline_is_explicit_and_never_uses_sidecar(self):
-        from run_matrix import validate_mtp_source,proposer_source
+        from run_matrix import validate_mtp_source,proposer_source,validate_embedded_runtime
         args=SimpleNamespace(server="llama-server.exe",model="model.gguf",head=None,dflash_head=None,
             port=19081,batch=2048,ubatch=512,mtp_source="embedded",phase="baseline",modes=["off","fixed2"])
         self.assertEqual(validate_mtp_source(args),"embedded")
@@ -176,9 +176,20 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(proposer_source("fixed2","embedded"),"embedded")
         self.assertNotIn("--spec-draft-model",command(args,"off"))
         for changes in ({"head":"head.gguf"},{"dflash_head":"d.gguf"},
-                        {"phase":"auto-profile-lowbit"},{"modes":["adaptive"]},{"modes":["dualadaptive"]}):
+                        {"phase":"auto-profile-integer"},{"modes":["adaptive"]},{"modes":["dualadaptive"]}):
             bad=SimpleNamespace(**(vars(args)|changes))
             with self.assertRaises(ValueError):validate_mtp_source(bad)
+        args.phase="auto-profile-lowbit"
+        self.assertEqual(validate_mtp_source(args),"embedded")
+        for mode in ("off","fixed2"):
+            auto=command(args,mode)
+            self.assertIn("--no-mmproj",auto)
+            self.assertNotIn("--spec-draft-model",auto)
+        runtime=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",test_id="Test18",files=300,bytes=1000000,
+                     manifest_sha256="a"*64,runtime_sha256="b"*64)
+        validate_embedded_runtime("embedded",args.phase,runtime)
+        for invalid in (None,dict(runtime,test_id="Test17"),dict(runtime,manifest_sha256="wrong")):
+            with self.assertRaises(ValueError):validate_embedded_runtime("embedded",args.phase,invalid)
         args.mtp_source="sidecar"
         with self.assertRaises(ValueError):validate_mtp_source(args)
         with self.assertRaises(ValueError):command(args,"fixed2")

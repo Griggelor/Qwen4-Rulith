@@ -6,7 +6,7 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES, proposer_source
+from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES, proposer_source, EMBEDDED_PHASES, validate_embedded_runtime
 from support_report import require_feature_evidence, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, TOPK_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import DUAL_MODE
 from direct_bench import sampling_settings, decode_steps_tps, DECODE_RATE_BASIS, validate_speculation
@@ -35,9 +35,10 @@ def recorded_mtp_source(manifest, mode):
     require((source == "sidecar") == bool(manifest.get("head_id")), "MTP source/sidecar identity mismatch")
     if source == "embedded":
         nextn = manifest.get("model_header_preflight", {}).get("model", {}).get("nextn_layers")
-        require(type(nextn) is int and nextn == 1 and manifest.get("phase") == "baseline"
+        require(type(nextn) is int and nextn == 1 and manifest.get("phase") in EMBEDDED_PHASES
                 and (mode == "off" or mode.startswith("fixed"))
-                and not manifest.get("dflash_head_id"), "embedded MTP header or baseline mode mismatch")
+                and not manifest.get("dflash_head_id"), "embedded MTP header or phase/mode mismatch")
+        validate_embedded_runtime(source,manifest.get("phase"),manifest.get("runtime_identity"))
     if "mtp_source" in manifest:
         require(manifest["runs"][mode].get("proposer_source") == proposer_source(mode, source),
                 "recorded proposer source mismatch")

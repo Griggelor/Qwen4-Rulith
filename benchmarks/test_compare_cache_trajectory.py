@@ -54,6 +54,26 @@ class CacheComparisonTests(unittest.TestCase):
         b["header_preflight"]["model"]["nextn_layers"]=2
         with self.assertRaises(ValueError):compare(a,b,allow_mode_change=True)
 
+    def test_embedded_auto_trajectory_same_phase_and_native_evidence(self):
+        from embedded_auto_fixture import profile_support
+        from direct_bench import validate_speculation
+        a=fixture()
+        a.update(phase="auto-profile-lowbit",mtp_source="embedded",proposer_source="off",
+                 header_preflight={"model":{"nextn_layers":1}},controls=child_env({},"auto-profile-lowbit","off")[1])
+        a["runtime_identity"]["test_id"]="Test18"
+        ingestion=a["support"]["log_input"]
+        a["support"]=dict(profile_support("off"),log_input=ingestion)
+        b=copy.deepcopy(a)
+        b.update(mode="fixed2",proposer_source="embedded",controls=child_env({},"auto-profile-lowbit","fixed2")[1],
+                 support=dict(profile_support("fixed2"),log_input=ingestion))
+        for row in b["rows"]:
+            row["speculation"]=validate_speculation({"draft_n":2,"draft_n_accepted":1},"fixed2")
+        self.assertTrue(compare(a,b,allow_mode_change=True)["mode_changed"])
+        older=copy.deepcopy(b);older["runtime_identity"]["test_id"]="Test17"
+        with self.assertRaisesRegex(ValueError,"Test18 runtime"):compare(a,older,allow_mode_change=True)
+        invalid=copy.deepcopy(b);invalid["support"]["last_shapes"]["perf.auto"]["mtp"]=0
+        with self.assertRaisesRegex(ValueError,"drafter profile"):compare(a,invalid,allow_mode_change=True)
+
     def test_matched_and_recomputed(self):
         a=fixture();b=copy.deepcopy(a)
         b["rows"][1]["decode_ms"]/=2;b["rows"][1]["decode_tps"]*=2

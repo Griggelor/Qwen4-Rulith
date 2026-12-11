@@ -115,6 +115,37 @@ class CompareTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"embedded MTP header"):
             compare(self.a,self.b,"off","fixed2")
 
+    def test_embedded_auto_requires_test18_and_unchanged_strict_profile_evidence(self):
+        from embedded_auto_fixture import profile_support
+        self.fixture(self.a,ms=25,context=200000,head=None)
+        self.fixture(self.b,ms=20,context=200000,head=None,mode="fixed2")
+        for directory,mode in ((self.a,"off"),(self.b,"fixed2")):
+            path=directory/"matrix.json"
+            m=json.loads(path.read_text(encoding="utf-8"))
+            m.update(mtp_source="embedded",model_header_preflight={"model":{"nextn_layers":1}},phase="auto-profile-lowbit",
+                     runtime_identity=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",test_id="Test18",files=300,bytes=1000000,
+                                           manifest_sha256="a"*64,runtime_sha256="b"*64))
+            run=m["runs"][mode]
+            run["proposer_source"]="off" if mode=="off" else "embedded"
+            run["controls"]=child_env({},m["phase"],mode)[1]
+            payload=json.dumps(profile_support(mode)).encode()
+            (directory/(mode+".support.json")).write_bytes(payload)
+            run["support_sha256"]=hashlib.sha256(payload).hexdigest()
+            path.write_text(json.dumps(m),encoding="utf-8")
+        self.assertEqual(compare(self.a,self.b,"off","fixed2")["mtp_source"],"embedded")
+        path=self.b/"matrix.json";m=json.loads(path.read_text(encoding="utf-8"))
+        m["runtime_identity"]["test_id"]="Test17"
+        path.write_text(json.dumps(m),encoding="utf-8")
+        with self.assertRaisesRegex(ValueError,"Test18 runtime"):compare(self.a,self.b,"off","fixed2")
+        m["runtime_identity"]["test_id"]="Test18"
+        support=profile_support("fixed2")
+        support["last_shapes"]["perf.auto"]["mtp"]=0
+        payload=json.dumps(support).encode()
+        (self.b/"fixed2.support.json").write_bytes(payload)
+        m["runs"]["fixed2"]["support_sha256"]=hashlib.sha256(payload).hexdigest()
+        path.write_text(json.dumps(m),encoding="utf-8")
+        with self.assertRaisesRegex(ValueError,"drafter profile"):compare(self.a,self.b,"off","fixed2")
+
     def test_multifactor_screen_is_descriptive_and_intent_is_checked(self):
         self.fixture(self.a, ms=25, context=200000, engine="a")
         self.fixture(self.b, ms=10, context=200000, engine="b", mode="fixed2")

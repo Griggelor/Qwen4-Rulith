@@ -18,7 +18,7 @@ from pathlib import Path
 
 from direct_bench import NoRedirect, SAMPLING_PROFILES, sampling_settings, suffix_identity
 from model_preflight import preflight
-from runtime_identity import verify_runtime,resolve_server
+from runtime_identity import verify_runtime,resolve_server,validate_record
 from log_input import summarize_file,require_clean_ingestion
 from support_report import summarize, require_feature_evidence, AUTO_PROFILE_PHASES, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, TOPK_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import MODES, DFLASH_MODES, DFLASH_SPLIT, DUAL_MODE, TIMED_MODES, draft_limit, verify_limit, validate_sampling_mode
@@ -305,15 +305,30 @@ def mtp_source(args):
     return "embedded" if getattr(args, "mtp_source", "sidecar") == "embedded" else "sidecar" if args.head is not None else "off"
 
 
+EMBEDDED_AUTO_PHASES=("auto-profile-lowbit","auto-profile-lowbit-check")
+EMBEDDED_PHASES=("baseline",)+EMBEDDED_AUTO_PHASES
+
+
+def validate_embedded_runtime(source,phase,runtime):
+    """Only Test18 declared portable identity has the reviewed native fix.
+
+    This is content/manifest identity, not authentication or GPU activation.
+    The existing strict automatic feature validator still runs after execution.
+    """
+    if source=="embedded" and phase in EMBEDDED_AUTO_PHASES:
+        record=validate_record(runtime)
+        if record is None or record["test_id"]!="Test18":
+            raise ValueError("embedded automatic profile requires complete Test18 runtime identity")
+
+
 def validate_mtp_source(args):
     source = mtp_source(args)
     needs_mtp = any(m != "off" and m not in DFLASH_MODES for m in args.modes)
     if source == "embedded":
         if args.head is not None or args.dflash_head is not None:
             raise ValueError("embedded MTP must not supply a sidecar")
-        # Until native profile admission is fixed, measure the unoptimized baseline only.
-        if args.phase != "baseline" or any(m != "off" and not m.startswith("fixed") for m in args.modes):
-            raise ValueError("embedded MTP currently requires baseline and fixed-width modes")
+        if args.phase not in EMBEDDED_PHASES or any(m != "off" and not m.startswith("fixed") for m in args.modes):
+            raise ValueError("embedded MTP requires baseline or Test18 automatic profile and fixed-width modes")
     elif needs_mtp and source != "sidecar":
         raise ValueError("explicit compatible local MTP sidecar required, or --mtp-source embedded")
     return source
@@ -341,6 +356,8 @@ def command(args, mode):
            "--cache-prompt", "--cache-ram", "1024", "--no-cache-idle-slots",
            "--ctx-checkpoints", "8", "--checkpoint-min-step", "4096",
            "--no-context-shift", "--no-webui"]
+    if mtp_source(args)=="embedded" and getattr(args,"phase","baseline") in EMBEDDED_AUTO_PHASES:
+        cmd += ["--no-mmproj"]
     if mode == "off":
         return cmd + ["--spec-type", "none"]
     if mode == DUAL_MODE:
@@ -436,7 +453,8 @@ def run(args):
     if source == "embedded" and header_evidence["model"]["nextn_layers"] != 1:
         raise ValueError("embedded MTP requires declared prediction layers in the target GGUF")
     # Pin all engine components, model shards, corpus and separately supplied head.
-    runtime=verify_runtime(args.server.parent)
+    runtime=verify_runtime(args.server.parent,required=source=="embedded" and args.phase in EMBEDDED_AUTO_PHASES)
+    validate_embedded_runtime(source,args.phase,runtime)
     engine_id, engines = identity([args.server.parent / name for name in ENGINE_FILES])
     model_id, models = identity(gguf_shards(args.model))
     head_id, heads = identity(gguf_shards(args.head)) if args.head else (None, [])
@@ -526,7 +544,7 @@ def main():
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--head", type=Path)
     p.add_argument("--mtp-source", choices=("sidecar","embedded"), default="sidecar",
-                   help="Explicit internal model MTP (baseline fixed-width only) or existing sidecar mode")
+                   help="Explicit internal MTP (baseline or Test18 automatic fixed-width profile) or existing sidecar mode")
     p.add_argument("--suffix-file", type=Path)
     p.add_argument("--sampling-profile", choices=SAMPLING_PROFILES, default="greedy")
     p.add_argument("--seed", type=int, default=42)

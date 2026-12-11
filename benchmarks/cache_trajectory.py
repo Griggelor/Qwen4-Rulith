@@ -12,7 +12,7 @@ from direct_bench import digest,post,token_ids,sampling_settings,decode_steps_tp
 from flashnext_regression import get_json,save_report,catalog_env
 from log_input import summarize_file,require_clean_ingestion
 from model_preflight import preflight
-from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env,mtp_source,proposer_source
+from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env,mtp_source,proposer_source,EMBEDDED_PHASES,validate_embedded_runtime
 from support_report import summarize,require_feature_evidence
 from runtime_identity import verify_runtime,resolve_server
 
@@ -140,8 +140,8 @@ def summarize_pairs(rows):
 def trajectory_mtp_source(args):
     source=mtp_source(args)
     if source=="embedded":
-        if args.head is not None or args.phase!="baseline" or (args.mode!="off" and not args.mode.startswith("fixed")):
-            raise ValueError("embedded trajectory requires baseline, off or fixed width, and no sidecar")
+        if args.head is not None or args.phase not in EMBEDDED_PHASES or (args.mode!="off" and not args.mode.startswith("fixed")):
+            raise ValueError("embedded trajectory requires baseline or Test18 automatic profile, off or fixed width, and no sidecar")
     elif args.mode!="off" and source!="sidecar":
         raise ValueError("explicit local MTP sidecar or --mtp-source embedded required")
     elif args.mode=="off" and args.head:
@@ -163,6 +163,7 @@ def run(args):
     if args.head:args.head=args.head.resolve(strict=True)
     source=trajectory_mtp_source(args)
     runtime=verify_runtime(args.server.parent,required=True)
+    validate_embedded_runtime(source,args.phase,runtime)
     hdr=preflight(args.model,args.head)
     if source=="embedded" and hdr["model"]["nextn_layers"]!=1:
         raise ValueError("embedded MTP requires exactly one nextn layer in the target GGUF")
@@ -191,7 +192,9 @@ def run(args):
     save_report(report_path,report);proc=None
     try:
         with log_path.open("xb") as f:
-            proc=subprocess.Popen(command(args,args.mode)+["--no-mmproj"],cwd=args.server.parent,env=env,
+            cmd=command(args,args.mode)
+            if "--no-mmproj" not in cmd:cmd.append("--no-mmproj")
+            proc=subprocess.Popen(cmd,cwd=args.server.parent,env=env,
                                   stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT)
             url=f"http://127.0.0.1:{args.port}"
             wait_ready(proc,url,args.startup_timeout)

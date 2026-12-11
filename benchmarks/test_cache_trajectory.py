@@ -23,8 +23,10 @@ class CacheTrajectoryTests(unittest.TestCase):
         self.assertEqual(trajectory_mtp_source(args),"embedded")
         args.mode="off"
         self.assertEqual(trajectory_mtp_source(args),"embedded")
-        for changed in ({"head":"sidecar.gguf"},{"mode":"adaptive"},{"phase":"auto-profile-lowbit"}):
+        for changed in ({"head":"sidecar.gguf"},{"mode":"adaptive"},{"phase":"auto-profile-integer"}):
             with self.assertRaises(ValueError):trajectory_mtp_source(SimpleNamespace(**(vars(args)|changed)))
+        args.phase="auto-profile-lowbit"
+        self.assertEqual(trajectory_mtp_source(args),"embedded")
         args.mode="fixed2";args.mtp_source="sidecar"
         with self.assertRaises(ValueError):trajectory_mtp_source(args)
 

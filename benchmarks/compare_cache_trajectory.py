@@ -8,7 +8,7 @@ import argparse,json,math,hashlib
 from pathlib import Path
 from cache_trajectory import PHASES,MODES,STEPS,CONTEXT_WINDOW,summarize_pairs
 from direct_bench import DECODE_RATE_BASIS,sampling_settings,validate_speculation
-from run_matrix import child_env,ENGINE_FILES,proposer_source
+from run_matrix import child_env,ENGINE_FILES,proposer_source,EMBEDDED_PHASES,validate_embedded_runtime
 from runtime_identity import compare_records,validate_record,HEX
 from log_input import require_clean_ingestion
 from support_report import require_feature_evidence
@@ -34,8 +34,9 @@ def recorded_source(report):
     require(source in ("off","sidecar","embedded"),"unknown trajectory MTP source")
     if source=="embedded":
         nextn=report.get("header_preflight",{}).get("model",{}).get("nextn_layers")
-        require(type(nextn) is int and nextn==1 and report["phase"]=="baseline"
+        require(type(nextn) is int and nextn==1 and report["phase"] in EMBEDDED_PHASES
                 and (mode=="off" or mode.startswith("fixed")),"embedded trajectory header/mode mismatch")
+        validate_embedded_runtime(source,report["phase"],report.get("runtime_identity"))
     elif mode=="off":
         require(source=="off","unexpected AR drafter source")
     else:
@@ -105,7 +106,7 @@ def compare(a,b,allow_engine_change=False,allow_phase_change=False,allow_mode_ch
     if mode_changed or allow_mode_change:
         require(allow_mode_change and not allow_engine_change and not allow_phase_change
                 and source_a=="embedded" and a["engine_id"]==b["engine_id"]
-                and a["runtime_identity"]==b["runtime_identity"] and a["phase"]==b["phase"]=="baseline"
+                and a["runtime_identity"]==b["runtime_identity"] and a["phase"]==b["phase"] and a["phase"] in EMBEDDED_PHASES
                 and mode_changed and "off" in (a["mode"],b["mode"])
                 and any(m.startswith("fixed") for m in (a["mode"],b["mode"])),
                 "only explicit same-engine embedded off/fixed speculation A/B is supported")
