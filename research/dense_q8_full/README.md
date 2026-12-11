@@ -8,4 +8,4 @@ Separate follow-up to dense_q8. Extracts complete original mul_mat_vec_q and qua
 
 ## CI checkpoint — 2026-12-11
 
-- R4 [48861770573](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48861770573) at c764c8f small-K corrected dense reference: arithmetic/extraction job 150254295408 PASS; Windows compile job 150254295639 in progress at inspection. No result or physical execution asserted.
+- R4 [48861770573](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48861770573) both PASS at c764c8f: actual extraction job 150254295408 kernels=2, Windows 150254295639 native compile PASS. Original 96 plus 18 small-K timing cells implemented (not run). Artifact 16563191261, 52781 bytes SHA256 `0d6123a20cacfd54b81c7b1ec0b724746449ab3894a34f6640007d6a8e019c51`, expires 2026-12-18T19:48:16Z. No device result or throughput claim.
