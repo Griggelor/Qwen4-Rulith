@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "source": "ggml/src/ggml-cuda/idx-relu-sum.cu",
+  "baseline_sha256": "6e92decd472d566d33d15293114fe0d8c02a37799b995a7b5434022090bcb4f5",
+  "edits": [
+    {
+      "before": "        static std::atomic<bool> reported[5][3][2]{};\n        auto & seen = reported[band][route][nq != 1];",
+      "after": "        // Only exact graph tags can attribute a dispatch. Untagged callers remain unknown.\n        const unsigned role=strcmp(a.q->name,\"q4r_qsa_query_target\")==0?1:\n                            strcmp(a.q->name,\"q4r_qsa_query_mtp\")==0?2:0;\n        static std::atomic<bool> reported[3][5][3][2]{};\n        auto & seen = reported[role][band][route][nq != 1];"
+    },
+    {
+      "before": "Q4R_QSA_SCORE_DISPATCH schema=1 route=%s",
+      "after": "Q4R_QSA_SCORE_DISPATCH schema=2 role=%s route=%s"
+    },
+    {
+      "before": "                    !wave32 ? \"legacy\" : pair ? \"wave32_pair\" : \"wave32\", nb, nq, variant,",
+      "after": "                    role==1?\"target\":role==2?\"mtp\":\"unknown\", !wave32 ? \"legacy\" : pair ? \"wave32_pair\" : \"wave32\", nb, nq, variant,"
+    }
+  ]
+}
