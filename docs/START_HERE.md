@@ -31,7 +31,9 @@ R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md)
 
 R1/R4 fused gate/up and optional shared expert compact comparison prepared (504 new cells, [host/native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48876300602), [226-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48876506596), GPU NOT_RUN), no production integration.
 
-R1/R4 actual upstream nonreuse MMVQ reference added for unfused/fused (1008 new timing cells, separate report schemas 4/5, CI pending), no production integration.
+R1/R4 actual upstream nonreuse MMVQ reference added for unfused/fused (1008 new timing cells, [native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877039220), [227-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877212408), GPU NOT_RUN), no production integration.
+
+Compiler resource remarks enabled in isolated QSA and MMVQ research builds; qualification pending, not a hardware result.
 
 ## Code map
 

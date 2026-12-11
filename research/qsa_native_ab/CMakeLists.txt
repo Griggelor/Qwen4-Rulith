@@ -11,7 +11,7 @@ set(GPU_TARGETS gfx1151 CACHE STRING "" FORCE)
 add_executable(q4r-qsa-native-ab-probe probe.cu)
 set_source_files_properties(probe.cu PROPERTIES LANGUAGE CXX)
 target_compile_features(q4r-qsa-native-ab-probe PRIVATE cxx_std_17)
-target_compile_options(q4r-qsa-native-ab-probe PRIVATE -O3 -ffp-contract=off --offload-arch=gfx1151)
+target_compile_options(q4r-qsa-native-ab-probe PRIVATE -O3 -ffp-contract=off --offload-arch=gfx1151 -Rpass-analysis=kernel-resource-usage)
 target_link_options(q4r-qsa-native-ab-probe PRIVATE --offload-arch=gfx1151)
 target_link_libraries(q4r-qsa-native-ab-probe PRIVATE hip::device hip::host)
 
