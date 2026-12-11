@@ -1,5 +1,5 @@
 import unittest
-from expert_mmvq_report import parse,logical,geometry,EXPECTED,DEVICE,END,PREFIX,COMPACT
+from expert_mmvq_report import parse,logical,geometry,EXPECTED,DEVICE,END,PREFIX,COMPACT,FUSED,FUSED_EXPECTED
 
 def fixture():
     rows=[DEVICE]
@@ -49,3 +49,28 @@ class ExpertMMVQReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):parse(bad,True)
         with self.assertRaises(ValueError):parse(rows)
         with self.assertRaises(ValueError):parse(fixture(),True)
+
+    def test_fused_shared_and_clamp_contract(self):
+        rows=[DEVICE.replace(PREFIX,FUSED)+" cu=40 clamp=7"]
+        for k,m,t,ch,s,r,a,glu,shared in sorted(FUSED_EXPECTED):
+            cap=geometry(t);g=t*8 if s==0 else 8 if s==1 else 8*t//cap+1
+            rect=(t*8+shared)*m//4
+            rows.append(f"{FUSED}CELL K={k} M={m} tokens={t} channels={ch} capacity={cap} style={s} replay={r} arm={a} groups={g} glu={glu} shared={shared} grid={min(rect,160) if a==2 else rect} epochs=4 parity=PASS median_ms=0.1 min_ms=0.09 max_ms=0.12")
+        rows.append(END.replace(PREFIX,FUSED))
+        report=parse(rows,fused=True)
+        self.assertEqual((report["schema"],report["complete_cells"],report["mode"]),(3,504,"fused"))
+        self.assertEqual(len(report["groups"]),168)
+        x=next(g for g in report["groups"] if g["tokens"]==8 and g["style"]==1 and g["shared_expert"] and g["epilogue"]=="swiglu_clamp")
+        self.assertEqual(x["logical_active_tasks"],1152)
+        self.assertEqual(x["logical_fused_weight_payload_bytes"],2*9*1114112)
+        self.assertEqual(x["arms"][0]["launched_workgroups"],8320)
+        self.assertEqual(x["synthetic_clamp_limit"],7)
+        for bad in ([rows[0].replace("clamp=7","clamp=8")]+rows[1:],
+                    rows[:1]+[rows[1].replace("channels=1","channels=8")]+rows[2:],
+                    rows[:1]+[rows[1].replace("glu=1","glu=2")]+rows[2:],
+                    rows[:1]+[rows[1].replace("shared=0","shared=1")]+rows[2:],
+                    rows[:1]+[rows[1].replace("grid=2048","grid=2176")]+rows[2:],
+                    rows[:-1]+[END,rows[-1]]):
+            with self.assertRaises(ValueError):parse(bad,fused=True)
+        with self.assertRaises(ValueError):parse(rows,compact=True)
+        with self.assertRaises(ValueError):parse(rows,compact=True,fused=True)
