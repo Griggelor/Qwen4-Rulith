@@ -4,6 +4,7 @@ on:
     branches: [test16-topk-ties]
     paths:
       - 'research/qsa_graph/**'
+      - 'research/scheduler_lifetime.hpp'
       - '.github/workflows/qsa-host-graph.yml'
   workflow_dispatch:
 permissions:
@@ -36,6 +37,10 @@ jobs:
         run: |
           set -o pipefail
           work/graph-build/q4r-qsa-existing | tee work/qsa-existing.log
+      - name: Replay matcher on actual single CPU scheduler split
+        run: |
+          set -o pipefail
+          work/graph-build/q4r-qsa-existing --scheduler | tee work/qsa-scheduler.log
       - name: Validate complete original and narrow region report
         run: python benchmarks/qsa_graph_detail_report.py --log work/qsa-graph.log --out work/qsa-graph.json
       - name: Validate actual existing matcher report
@@ -49,5 +54,6 @@ jobs:
             work/qsa-graph.json
             work/qsa-existing.log
             work/qsa-existing.json
+            work/qsa-scheduler.log
           if-no-files-found: error
           retention-days: 7

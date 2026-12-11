@@ -1,5 +1,7 @@
 # Research follow-up — 2026-12-11, after Test18 qualification
 
+- R3: actual pinned single-CPU scheduler callback mode for existing dedicated QSA expansion matcher (144 new cases; original 144 allocation-copy cases preserved). Exact seven backend dependencies, direct/view and exposed internal output, actual alias counts/arena bytes; no HIP/attention execution. CI pending. No Test18 change.
+
 - R2 corrected F32 GDN device-probe evidence hardening: detect untouched poison even if both arms agree; device/runtime/driver marker and per-geometry parity proof; strict 192 timing + 48 parity-cell developer parser and negative tests. Host/native CI pending; device execution and production gain NOT_RUN/NOT_ESTABLISHED. No Test18 change.
 
 - R1 follow-up: added typed Q8/F32 whole-HC graph structural screen, exact original BF16 ADD merge and generic sigmoid/MUL gates. 128 extra host cases plus prior 280 retained; CI pending. No runtime owner or device claim; unknown provenance not admitted. No Test18 change.
