@@ -1,0 +1,5 @@
+# R5 exact Test18 linked hybrid suffix experiment (research only)
+
+The earlier linked Linux/Windows model-free API proof at 68e5a58 used the clean pinned upstream fork, not Test18. This new independent composition pins all eleven research blobs to that verified commit and refuses overlap between the Test18 patch inventory and the hybrid-owned files. The existing stage_hybrid.py is invoked unmodified against its required clean upstream, then all 49 reviewed Test18 patches are replayed; all ten hybrid files must retain exact hashes. No rewriting the reviewed policy, no changes to MTP or model, no automatic enable. Hybrid remains an explicit ngram-simple experiment, not a pure MTP acceleration claim.
+
+Actual linked CPU Linux common API off/on checks (1224 cases per process, including 200K authoritative histories) and the original strict route report are reused. The Windows HIP link on this exact composed Test18 source is a later gate after Linux success; earlier upstream Windows PASS remains valid for its own source only. No model or target acceptance, physical GPU, performance, portable artifact or operator steps.

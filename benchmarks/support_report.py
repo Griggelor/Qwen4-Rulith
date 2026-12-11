@@ -11,6 +11,7 @@ from qsa_work_model import estimate as estimate_qsa_work
 from log_triage import LogTriage
 from gpu_timeline import TimelineEvidence
 from direct_scan_report import DirectScanEvidence
+from qsa_rank_native_report import RankNativeEvidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -161,6 +162,7 @@ def summarize(lines):
     triage=LogTriage()
     timeline=TimelineEvidence()
     direct_scan=DirectScanEvidence()
+    rank_native=RankNativeEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -180,6 +182,15 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if s.startswith("Q4R_QSA_RANK_NATIVE"):
+            if s.startswith("Q4R_QSA_RANK_NATIVE_CHECK mismatch"):
+                counts["kernel.parity_failure"]+=1
+            try:
+                rank_native.consume(s)
+            except ValueError:
+                counts["qsa.rank_native_invalid"]+=1
+                ignored_markers+=1
+            continue
         if s.startswith("Q4R_Q8_DIRECT_SCAN"):
             if s.startswith("Q4R_Q8_DIRECT_SCAN_PLAN_CHECK mismatch"):
                 counts["kernel.parity_failure"]+=1
@@ -512,13 +523,26 @@ def summarize(lines):
                           ("output_checked_geometries","q8.direct_scan.check_output"),
                           ("planner_checked_geometries","q8.direct_scan.check_planner")):
             if direct_report[field]:counts[key]=direct_report[field]
+    try:
+        rank_report=rank_native.summary()
+    except ValueError:
+        counts["qsa.rank_native_invalid"]+=1
+        ignored_markers+=1
+        rank_report=None
+    if counts.get("qsa.rank_native_invalid"):
+        rank_report=dict(schema=1,state="INVALID_OBSERVATION",cells=[],
+            physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED")
+    else:
+        for field,key in (("launched_bands_widths","qsa.rank_native.launch"),
+                          ("checked_bands_widths","qsa.rank_native.check")):
+            if rank_report[field]:counts[key]=rank_report[field]
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
             "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
@@ -538,6 +562,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         raise ValueError("malformed automatic profile marker")
     if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):
         raise ValueError("direct-scan research evidence is outside qualified production phases")
+    if any(v and k.startswith("qsa.rank_native") for k,v in counts.items()):
+        raise ValueError("QSA rank research evidence is outside qualified production phases")
     tk={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_dispatch.") and v}
     tc={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.") and v}
     ta={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.1.") and v}
