@@ -17,3 +17,5 @@ Schema 2 keeps raw sample statistics, adds estimated packed bytes weighted by ac
 ## Float parity follow-up (2026-12-11)
 
 - R7 Q8 float verifier hardening: independent scalar lane-order oracle on three sampled rows/all columns for synthetic lossless verifier, poison-before-each-arm and full output finite/write checks, i8 full output-write checks, positive finite event timing and finite weight-scale admission in both float probes. Arbitrary scale-bit codec tests remain unchanged. Both native builds pending; device NOT_RUN.
+
+- Hardened probe CI [48864322611](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48864322611): host/native PASS, GPU NOT_RUN; see STATUS for artifact identity.

@@ -5,3 +5,5 @@ Original existing quantize_q8_1_i8 and mul_mat_vec_q8_0_i8 extracted with origin
 ## Float parity follow-up (2026-12-11)
 
 - R7 Q8 float verifier hardening: independent scalar lane-order oracle on three sampled rows/all columns for synthetic lossless verifier, poison-before-each-arm and full output finite/write checks, i8 full output-write checks, positive finite event timing and finite weight-scale admission in both float probes. Arbitrary scale-bit codec tests remain unchanged. Both native builds pending; device NOT_RUN.
+
+- Hardened probe CI [48864322705](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48864322705): extraction/native PASS, GPU NOT_RUN; see STATUS for artifact identity.
