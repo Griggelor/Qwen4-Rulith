@@ -33,11 +33,8 @@ template<int C,int W,bool Compact=false> __global__ __launch_bounds__(C*8) void 
     __syncthreads();
     __shared__ int flags[64];
     if(i<n){
-        auto v=q4r_plan::from_mask<W>(table+expert*W,expert,i,C);
-        q4r_q8_reuse_job job{};job.count=v.count;job.expert=v.expert;
-        for(int j=0;j<8;++j)job.slot[j]=v.slot[j];
-        out[i]=job;
-        if constexpr(Compact)flags[i]=job.count!=0;
+        int count=q4r_plan::write_mask<W>(table+expert*W,expert,i,C,out+i);
+        if constexpr(Compact)flags[i]=count!=0;
     }
     if constexpr(Compact){
         __syncthreads();

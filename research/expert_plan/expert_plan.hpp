@@ -58,6 +58,31 @@ Q4R_HD inline Job from_mask(const uint32_t *mask,int expert,int slot,int capacit
     }
     return out;
 }
+// Write directly into the caller's job storage; no returned or temporary
+// aggregate, no local dynamically indexed slot array. All ten int fields
+// defined even for an empty job. One writer per job; caller owns lifetime.
+template<int W=words,class J>
+Q4R_HD inline int write_mask(const uint32_t*mask,int expert,int slot,int capacity,J* out) {
+    static_assert(W>=1&&W<=words,"mask word count");
+    out->count=0;out->expert=0;
+    for(int j=0;j<8;++j)out->slot[j]=0;
+    const int w=slot/32,b=slot%32;
+    const uint32_t lower=(uint32_t(1)<<b)-1;
+    unsigned earlier=0;
+    for(int k=0;k<w;++k)earlier+=pop(mask[k]);
+    earlier+=pop(mask[w]&lower);
+    if(earlier%capacity)return 0;
+    int count=0;out->expert=expert;
+    for(int k=w;k<W&&count<capacity;++k){
+        uint32_t bits=mask[k];
+        if(k==w)bits&=~lower;
+        while(bits&&count<capacity){
+            out->slot[count++]=32*k+first(bits);
+            bits&=bits-1;
+        }
+    }
+    out->count=count;return count;
+}
 inline bool valid(int tokens,int picks,int experts,int capacity,int stride) {
     return tokens>=2&&tokens<=8&&((picks==8&&experts==256)||(picks==10&&experts==512))
         && (capacity==2||capacity==4||capacity==8)&&capacity>=tokens&&stride>=picks&&stride<=64;

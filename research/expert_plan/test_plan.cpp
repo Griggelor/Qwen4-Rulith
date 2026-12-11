@@ -30,6 +30,13 @@ int main(){
             auto narrow=n<=32?from_mask<1>(masks[expert].data(),expert,i,capacity):
                 n<=64?from_mask<2>(masks[expert].data(),expert,i,capacity):from_mask<3>(masks[expert].data(),expert,i,capacity);
             assert(std::memcmp(&a,&narrow,sizeof(Job))==0);
+            Job direct;std::memset(&direct,0xa5,sizeof(direct));
+            int count=write_mask(masks[expert].data(),expert,i,capacity,&direct);
+            assert(count==a.count&&std::memcmp(&a,&direct,sizeof(Job))==0);
+            std::memset(&direct,0xa5,sizeof(direct));
+            count=n<=32?write_mask<1>(masks[expert].data(),expert,i,capacity,&direct):
+                n<=64?write_mask<2>(masks[expert].data(),expert,i,capacity,&direct):write_mask<3>(masks[expert].data(),expert,i,capacity,&direct);
+            assert(count==a.count&&std::memcmp(&a,&direct,sizeof(Job))==0);
             if(b.count){++jobs;assert(b.count<=capacity&&b.slot[0]==i);
                 for(int j=0;j<b.count;++j){int k=b.slot[j];assert(k>=i&&k<tokens*picks);
                     assert(ids[(k/picks)*stride+k%picks]==expert&&covered[k]++==0);}
