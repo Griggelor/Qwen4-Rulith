@@ -64,3 +64,15 @@ class KernelResourceTests(unittest.TestCase):
         self.assertEqual(sum(new[k]["scratch_bytes_per_lane"]==44 for k in mask),11)
         self.assertEqual(sum(new[k]["scratch_bytes_per_lane"]==0 for k in mask),4)
         self.assertEqual(new["mask_2_1_1"]["lds_bytes_per_block"],1920)
+
+    def test_actual_direct_writer_resources(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parent/"fixtures"
+        baseline=parse((root/"kernel_resources_mmvq_7d5e415.txt").read_text(encoding="utf-8").splitlines(),"mmvq")["kernels"]
+        new=parse((root/"kernel_resources_mmvq_088b748.txt").read_text(encoding="utf-8").splitlines(),"mmvq")["kernels"]
+        mask=[k for k in baseline if k.startswith("mask_")]
+        self.assertEqual(len(mask),15)
+        self.assertTrue(all(1024<=new[k]["lds_bytes_per_block"]<=3072 and new[k]["lds_bytes_per_block"]<baseline[k]["lds_bytes_per_block"] for k in mask))
+        self.assertTrue(all(not new[k]["scratch_bytes_per_lane"] and not new[k]["sgpr_spill"] and not new[k]["vgpr_spill"] for k in mask))
+        self.assertEqual(new["mask_2_1_1"]["lds_bytes_per_block"],1280)
+        self.assertTrue(all(new[k]==baseline[k] for k in baseline if k not in mask))
