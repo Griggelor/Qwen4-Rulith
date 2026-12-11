@@ -133,6 +133,31 @@ class CompareTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"intent"):
             screen_200k_decode(result,"engine")
 
+    def test_topk_timing_gain_does_not_establish_actual_device_tie_activation(self):
+        self.fixture(self.a,ms=25,context=200000)
+        self.fixture(self.b,ms=10,context=200000)
+        for directory in (self.a,self.b):
+            path=directory/"matrix.json"
+            m=json.loads(path.read_text(encoding="utf-8"))
+            m["runtime_identity"]=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",
+                test_id="Test17",files=300,bytes=1000000,manifest_sha256="a"*64,runtime_sha256="b"*64)
+            if directory==self.b:
+                m["phase"]="topk-tie-scan"
+                m["runs"]["off"]["controls"]=child_env({},m["phase"],"off")[1]
+                support=json.dumps({"schema":1,"marker_counts":{"topk.tie_dispatch.1":1}}).encode()
+                (directory/"off.support.json").write_bytes(support)
+                m["runs"]["off"]["support_sha256"]=hashlib.sha256(support).hexdigest()
+            path.write_text(json.dumps(m),encoding="utf-8")
+        result=compare(self.a,self.b,"off","off")
+        self.assertEqual(result["gain_attribution"]["topk_tie_activation"],"HOST_ADMISSION_ONLY")
+        self.assertEqual(result["gain_attribution"]["device_kernel_gain"],"NOT_ESTABLISHED")
+        screen=screen_200k_decode(result,"phase")
+        self.assertEqual(screen["state"],"TOPK_CANDIDATE_GAIN_ONLY")
+        self.assertTrue(screen["candidate_median_meets_target"])
+        # A profile-level result is not proof of any individual feature gain.
+        result["gain_attribution"].update(topk_tie_activation="NOT_REQUESTED",automatic_profile_present=True)
+        self.assertEqual(screen_200k_decode(result,"phase")["state"],"PROFILE_BUNDLE_GAIN_ONLY")
+
     def test_exact_200k_screen_needs_runtime_parity_gain_and_repeat_separation(self):
         self.fixture(self.a, ms=25, context=200000)
         self.fixture(self.b, ms=20, context=200000, mode="fixed2")
