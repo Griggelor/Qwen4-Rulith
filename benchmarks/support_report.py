@@ -81,25 +81,71 @@ QSA_SCORE_ROUTE = re.compile(r"Q4R_QSA_SCORE_DISPATCH schema=1 route=(legacy|wav
 QSA_RESTORE_LAYOUT = re.compile(r"Q4R_QSA_RESTORE_LAYOUT schema=1 ranked=1$")
 
 
+QSA_GRAPH_V2 = re.compile(QSA_GRAPH_ROUTE.pattern.replace("schema=1 route=", "schema=2 role=(target|mtp) route="))
+QSA_SCORE_V2 = re.compile(QSA_SCORE_ROUTE.pattern.replace("schema=1 route=", "schema=2 role=(target|mtp|unknown) route="))
+QSA_SELECT = re.compile(r"Q4R_QSA_SELECT schema=1 role=(target|mtp) route=(selected|dense_shortcut|dense|dense_no_index|store_only|store_only_no_index) layer=(\d{1,6}) cells=(\d{1,9}) batch=([1-8]) ratio=(\d{1,9}) width=(\d{1,9}) min_batch=(-?\d{1,9})$")
+QSA_SCORE_GRAPH = re.compile(r"Q4R_QSA_SCORE_GRAPH schema=1 role=(target|mtp) route=(wmma|matmul) blocks=([1-9]\d{0,8}) queries=([1-9]\d{0,8}) cache=([01]) compact=([01])$")
+QSA_MATCH = re.compile(r"Q4R_QSA_MATCH schema=1 role=(target|mtp) stage=(gather|matmul) route=(decode|direct_prefill|check|idx_score|declined|device) blocks=([1-9]\d{0,8}) qrows=(\d{1,9})$")
+
+
+def qsa_cell_band(cells):
+    return sum(cells > n for n in (65536,131072,262144,327680))
+
+
+def qsa_block_band(b):
+    return sum((b >= 2048,b >= 8192,b >= 32768,b > 65536))
+
+
 def qsa_route_marker(s):
-    """Bounded samples only, not a census or target/draft attribution."""
-    m = QSA_GRAPH_ROUTE.fullmatch(s)
-    if m:
-        row = dict(zip(QSA_GRAPH_FIELDS, map(int, m.groups()[1:])))
-        band = sum(row["cells"] > n for n in (65536,131072,262144,327680))
-        kind = "graph"
-    else:
-        m = QSA_SCORE_ROUTE.fullmatch(s)
+    """Bounded samples only, not a census or request/launch attribution."""
+    for pattern, kind, fields, has_role in (
+            (QSA_GRAPH_ROUTE,"graph",QSA_GRAPH_FIELDS,False),
+            (QSA_GRAPH_V2,"graph",QSA_GRAPH_FIELDS,True),
+            (QSA_SCORE_ROUTE,"score_dispatch",QSA_SCORE_FIELDS,False),
+            (QSA_SCORE_V2,"score_dispatch",QSA_SCORE_FIELDS,True)):
+        m=pattern.fullmatch(s)
         if not m:
+            continue
+        role=m[1] if has_role else None
+        route=m[2] if has_role else m[1]
+        row=dict(zip(fields,map(int,m.groups()[2 if has_role else 1:])))
+        if kind=="score_dispatch" and route=="legacy" and row["dpp"]:
             return None
-        row = dict(zip(QSA_SCORE_FIELDS, map(int, m.groups()[1:])))
-        b = row["blocks"]
-        band = sum((b >= 2048,b >= 8192,b >= 32768,b > 65536))
-        kind = "score_dispatch"
-        if m[1] == "legacy" and row["dpp"]:
+        band=qsa_cell_band(row["cells"]) if kind=="graph" else qsa_block_band(row["blocks"])
+        width="single" if row["queries"]==1 else "multi"
+        if role is not None:
+            row["role"]=role
+        return f"qsa.{kind}."+(role+"." if role else "")+f"{route}.band{band}.{width}",row
+    m=QSA_SELECT.fullmatch(s)
+    if m:
+        role,route=m[1],m[2]
+        row=dict(zip(("layer","cells","batch","ratio","width","min_batch"),map(int,m.groups()[2:])),role=role)
+        if role=="target" and route not in ("selected","dense_shortcut","dense_no_index"):
             return None
-    width = "single" if row["queries"] == 1 else "multi"
-    return f"qsa.{kind}.{m[1]}.band{band}.{width}", row
+        if role=="mtp" and route=="dense_shortcut":
+            return None
+        if route.endswith("no_index") and any(row[k] for k in ("cells","ratio","width","min_batch")):
+            return None
+        width="single" if row["batch"]==1 else "multi"
+        return f"qsa.select.{role}.{route}.band{qsa_cell_band(row['cells'])}.{width}",row
+    m=QSA_SCORE_GRAPH.fullmatch(s)
+    if m:
+        role,route=m[1],m[2]
+        row=dict(zip(("blocks","queries","cache","compact"),map(int,m.groups()[2:])),role=role)
+        width="single" if row["queries"]==1 else "multi" if row["queries"]<=8 else "prefill"
+        return f"qsa.score_graph.{role}.{route}.band{qsa_block_band(row['blocks'])}.cache{row['cache']}.compact{row['compact']}.{width}",row
+    m=QSA_MATCH.fullmatch(s)
+    if m:
+        role,stage,route=m[1],m[2],m[3]
+        blocks,qrows=map(int,m.groups()[3:])
+        if stage=="gather":
+            if route=="idx_score" or (qrows==0)!=(route in ("declined","device")):
+                return None
+        elif route not in ("idx_score","declined","device") or qrows==0:
+            return None
+        width="unknown" if qrows==0 else "qrows4" if qrows<=4 else "qrows32" if qrows<=32 else "qrows_gt32"
+        return f"qsa.match.{role}.{stage}.{route}.band{qsa_block_band(blocks)}.{width}",dict(role=role,blocks=blocks,qrows=qrows)
+    return None
 
 
 def q8_geometry(k, m, alignment):
@@ -147,7 +193,8 @@ def summarize(lines):
                          "Q4R_QSA_WAVE32_DECODE_CHECK mismatch ", "Q4R_MOE_DESCRIPTOR_SCAN_CHECK mismatch ")):
             counts["kernel.parity_failure"] += 1
             continue
-        if s.startswith(("Q4R_QSA_GRAPH ", "Q4R_QSA_SCORE_DISPATCH ")):
+        if s.startswith(("Q4R_QSA_GRAPH ", "Q4R_QSA_SCORE_DISPATCH ", "Q4R_QSA_SELECT ",
+                         "Q4R_QSA_SCORE_GRAPH ", "Q4R_QSA_MATCH ")):
             route = qsa_route_marker(s)
             if route is None:
                 counts["qsa.route_invalid"] += 1
@@ -449,7 +496,8 @@ def summarize(lines):
             "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
-                           "Test17 QSA route samples are bounded by geometry/width, with no target/draft attribution; absence is not a fallback observation.",
+                           "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
+                           "Selection and matcher observations describe reached graph/host routes, not GPU execution counts; absence is not a fallback observation.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
                            "Adaptive markers indicate activation, not performance or correctness."]}
 
