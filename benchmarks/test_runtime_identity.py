@@ -19,7 +19,10 @@ class RuntimeIdentityTests(unittest.TestCase):
         a=verify_runtime(self.hip,required=True)
         self.assertEqual(a["test_id"],"Test17")
         self.assertEqual(compare_records(a,a),(a,a))
-        for unknown in ("Test18","Test00","Test017","Test17 "):
+        self.m["test_id"]="Test18";self.save()
+        b=verify_runtime(self.hip,required=True)
+        self.assertEqual(compare_records(b,b),(b,b))
+        for unknown in ("Test19","Test00","Test018","Test18 "):
             self.m["test_id"]=unknown;self.save()
             with self.assertRaises(ValueError):verify_runtime(self.hip)
             with self.assertRaises(ValueError):compare_records(a,dict(a,test_id=unknown),True)
