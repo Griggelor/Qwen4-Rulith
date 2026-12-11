@@ -84,6 +84,37 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(row["b"]["median_decode_tps"],100)
         self.assertTrue(row["greedy_output_hash_match_all"])
 
+    def test_embedded_mtp_comparison_binds_header_and_source(self):
+        self.fixture(self.a, ms=25, context=200000, head=None)
+        self.fixture(self.b, ms=20, context=200000, head=None, mode="fixed2")
+        for directory,mode in ((self.a,"off"),(self.b,"fixed2")):
+            path=directory/"matrix.json"
+            m=json.loads(path.read_text(encoding="utf-8"))
+            m["mtp_source"]="embedded"
+            m["model_header_preflight"]={"model":{"nextn_layers":1}}
+            m["runs"][mode]["proposer_source"]="off" if mode=="off" else "embedded"
+            m["runtime_identity"]=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",
+                test_id="Test17",files=300,bytes=1000000,manifest_sha256="a"*64,runtime_sha256="b"*64)
+            if mode!="off":
+                support=json.dumps({"schema":1,"marker_counts":{}}).encode()
+                (directory/(mode+".support.json")).write_bytes(support)
+                m["runs"][mode]["support_sha256"]=hashlib.sha256(support).hexdigest()
+            path.write_text(json.dumps(m),encoding="utf-8")
+        result=compare(self.a,self.b,"off","fixed2")
+        self.assertEqual(result["mtp_source"],"embedded")
+        self.assertEqual(screen_200k_decode(result,"speculation")["state"],"MEANINGFUL_DECODE_GAIN_OBSERVED")
+        path=self.b/"matrix.json"
+        m=json.loads(path.read_text(encoding="utf-8"))
+        m["runs"]["fixed2"]["proposer_source"]="sidecar"
+        path.write_text(json.dumps(m),encoding="utf-8")
+        with self.assertRaisesRegex(ValueError,"proposer source"):
+            compare(self.a,self.b,"off","fixed2")
+        m["runs"]["fixed2"]["proposer_source"]="embedded"
+        m["model_header_preflight"]["model"]["nextn_layers"]=0
+        path.write_text(json.dumps(m),encoding="utf-8")
+        with self.assertRaisesRegex(ValueError,"embedded MTP header"):
+            compare(self.a,self.b,"off","fixed2")
+
     def test_multifactor_screen_is_descriptive_and_intent_is_checked(self):
         self.fixture(self.a, ms=25, context=200000, engine="a")
         self.fixture(self.b, ms=10, context=200000, engine="b", mode="fixed2")
