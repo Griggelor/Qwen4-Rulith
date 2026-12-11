@@ -1,0 +1,24 @@
+name: Adaptive recent suffix host research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/suffix_adaptive/**'
+      - '.github/workflows/suffix-adaptive-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Extract exact baseline and compile isolated adaptive experiment
+        run: |
+          python research/suffix_proposer/extract_ngram.py /tmp/q4r-ngram-source
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/q4r-ngram-source research/suffix_adaptive/compare.cpp -o /tmp/q4r-adaptive
+      - name: Exhaustive recent-decision parity, lifecycle and rotated full-boundary timing
+        run: /tmp/q4r-adaptive
