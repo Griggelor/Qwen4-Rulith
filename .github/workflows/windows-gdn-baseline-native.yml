@@ -1,0 +1,59 @@
+name: Windows GDN corrected native baseline research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/gdn_baseline/native-build/**'
+      - 'research/gdn_baseline/extract_native.py'
+      - 'research/gdn_baseline/build_native.py'
+      - '.github/workflows/windows-gdn-baseline-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable recipe and engine
+        run: |
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git init work/rulith
+          git -C work/rulith -c core.autocrlf=false fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          git init work/upstream
+          git -C work/upstream -c core.autocrlf=false fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/upstream -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/upstream rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/gdn_baseline/extract.py --upstream work/upstream --out work/generated
+          if ($LASTEXITCODE -ne 0) {throw 'scalar extraction'}
+          python research/gdn_baseline/extract_native.py --upstream work/upstream --out work/generated
+          if ($LASTEXITCODE -ne 0) {throw 'native extraction'}
+      - name: Install exact SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Compile corrected baseline native probe (not GPU execution)
+        run: python research/gdn_baseline/build_native.py --recipe work/rulith --generated work/generated --out work/gdn-baseline-native
+      - name: Retain developer-only research probe
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-gdn-corrected-native-baseline
+          path: |
+            work/gdn-baseline-native/q4r-gdn-baseline-probe.exe
+            work/generated/upstream_scalar.inc
+            work/generated/upstream_native.inc
+            research/gdn_baseline/README.md
+          if-no-files-found: error
+          retention-days: 7
