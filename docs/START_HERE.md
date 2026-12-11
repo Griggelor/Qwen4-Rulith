@@ -25,6 +25,8 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 
 [200K performance budget and evidence order](PERFORMANCE_BUDGET_200K.md): hypothetical serial-cycle sensitivity, [217-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48864586872), no measured stage ranking.
 
+R3 [bounded native QSA rank candidate](../research/qsa_native_ab/README.md) prepared (576 timing cells + 48 fallback cases, CI pending), no production integration.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.
