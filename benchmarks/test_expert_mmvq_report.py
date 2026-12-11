@@ -1,5 +1,5 @@
 import unittest
-from expert_mmvq_report import parse,logical,geometry,EXPECTED,DEVICE,END,PREFIX,COMPACT,FUSED,FUSED_EXPECTED
+from expert_mmvq_report import parse,logical,geometry,EXPECTED,DEVICE,END,PREFIX,COMPACT,FUSED,FUSED_EXPECTED,NATIVE,NATIVE_FUSED
 
 def fixture():
     rows=[DEVICE]
@@ -74,3 +74,31 @@ class ExpertMMVQReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):parse(bad,fused=True)
         with self.assertRaises(ValueError):parse(rows,compact=True)
         with self.assertRaises(ValueError):parse(rows,compact=True,fused=True)
+
+    def test_native_reference_grids_and_mode_isolation(self):
+        for fused in (False,True):
+            prefix=NATIVE_FUSED if fused else NATIVE
+            rows=[DEVICE.replace(PREFIX,prefix)+" cu=40"+(" clamp=7" if fused else "")+" r4=1"]
+            keys=sorted(FUSED_EXPECTED if fused else {(*k,0,0) for k in EXPECTED})
+            for k,m,t,ch,s,r,a,glu,shared in keys:
+                cap=geometry(t);g=t*8 if s==0 else 8 if s==1 else 8*t//cap+1
+                rect=(t*8+shared)*m//4
+                grid=m//(2 if fused else 4)*(8+shared) if a==0 else rect if a==1 else min(rect,160)
+                tail=f" glu={glu} shared={shared}" if fused else ""
+                rows.append(f"{prefix}CELL K={k} M={m} tokens={t} channels={ch} capacity={cap} style={s} replay={r} arm={a} groups={g}{tail} grid={grid} epochs=4 parity=PASS median_ms=0.1 min_ms=0.09 max_ms=0.12")
+            rows.append(END.replace(PREFIX,prefix))
+            kwargs={"native_fused":True} if fused else {"native":True}
+            report=parse(rows,**kwargs)
+            self.assertEqual((report["schema"],report["complete_cells"]),(5 if fused else 4,504))
+            self.assertTrue(all(g["upstream_reference_rows_per_block"]==(2 if fused else 4) and g["upstream_reference_launches"]==1 for g in report["groups"]))
+            self.assertTrue(all(g["arms"][0]["arm"]=="upstream_nonreuse" and g["arms"][1]["arm"]=="original_reuse_rectangular" for g in report["groups"]))
+            first=keys[0];k,m,t,ch,s,r,a,glu,shared=first
+            old=m//(2 if fused else 4)*(8+shared)
+            rect=(t*8+shared)*m//4
+            if old==rect:rect+=1
+            for bad in ([rows[0].replace("r4=1","r4=3")]+rows[1:],
+                        rows[:1]+[rows[1].replace(f"grid={old} ",f"grid={rect} ")]+rows[2:],
+                        rows[:-1]+[END,rows[-1]]):
+                with self.assertRaises(ValueError):parse(bad,**kwargs)
+            with self.assertRaises(ValueError):parse(rows,compact=True)
+            with self.assertRaises(ValueError):parse(rows,**({"native":True} if fused else {"native_fused":True}))
