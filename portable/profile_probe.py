@@ -118,7 +118,7 @@ def parse_integer(log,name):
         raise ValueError("exact native integer default absent")
     return dict(zip(("family","enabled"),rows[0]))
 
-def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False, integer=False, lowbit=False):
+def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False, integer=False, lowbit=False, embedded=False):
     executable=executable.resolve()
     rows=[]
     with tempfile.TemporaryDirectory(prefix="q4r-profile-") as t:
@@ -134,7 +134,7 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False,
         dflash_head=write_fixture(root/"dflash.gguf",{
             "general.architecture":"dflash","general.file_type":15,
             "dflash.target_feature":"hc_mixed","dflash.block_size":8,"dflash.selector_top_k":16})
-        def run(label,model,expected,extra=(),overrides=None,gpu_layers=1,parallel=1):
+        def run(label,model,expected,extra=(),overrides=None,gpu_layers=1,parallel=1,normalization=None):
             env=dict(clean_env,Q4R_PERF_PROBE_ONLY="1")
             if overrides:
                 env.update(overrides)
@@ -173,6 +173,8 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False,
                     raise ValueError(f"{label}: unexpected runtime defaults {observed_runtime}; expected {expected_runtime}")
                 spec_arg=extra[extra.index("--spec-type")+1] if "--spec-type" in extra else ""
                 normalized={"draft-mtp":1,"draft-dflash":2}.get(spec_arg,0) if extra.count("--spec-type")==1 else 0
+                if normalization is not None:
+                    normalized=normalization
                 if parse_normalized(log)!=normalized:
                     raise ValueError(f"{label}: exact CLI normalization evidence differs")
                 row["runtime_defaults"]=observed_runtime
@@ -221,6 +223,25 @@ def probe_native(executable, clean_env, *, moe=False, runtime=False, pair=False,
                        "Q4R_QSA_DIRECT_PREFILL":"1"})
         mtp_args=("--spec-type","draft-mtp","--spec-draft-model",str(head))
         run("compatible_mtp_header",target,expect(1,Q8|2048,mtp=1),extra=mtp_args)
+        if embedded:
+            if not runtime:
+                raise ValueError("embedded probe requires native runtime/normalization evidence")
+            embedded_args=("--spec-type","draft-mtp")
+            multi_head=gguf_fixture(root/"multi-head.gguf","q8",7,2)
+            # Same model path supplies the internal nextn block, not a sidecar.
+            run("embedded_mtp_compatible_header",head,expect(1,Q8|2048,mtp=1),extra=embedded_args,normalization=1)
+            run("embedded_mtp_missing_nextn",target,expect(1,Q8),extra=embedded_args,normalization=0)
+            run("embedded_mtp_two_nextn",multi_head,expect(1,Q8),extra=embedded_args,normalization=0)
+            run("embedded_mtp_wrong_family",flash_head,expect(2,SHARED),extra=embedded_args,normalization=0)
+            run("embedded_mtp_multi_slot",head,expect(1,Q8),extra=embedded_args,parallel=2,normalization=0)
+            run("embedded_mtp_cpu_only",head,expect(0,0),extra=embedded_args,gpu_layers=0,normalization=0)
+            run("embedded_mtp_profile_off",head,expect(1,Q8),extra=embedded_args,
+                overrides={"Q4R_PROFILE":"0"},normalization=1)
+            run("embedded_mtp_master_off",head,expect(0,0,0),extra=embedded_args,
+                overrides={"Q4R_PERF_AUTO":"0"},normalization=1)
+            run("embedded_mtp_no_implicit_proposer",head,expect(1,Q8),normalization=0)
+            run("embedded_mtp_mixed",head,expect(1,Q8),extra=("--spec-type","draft-mtp,ngram-simple"),normalization=0)
+            run("embedded_mtp_duplicate",head,expect(1,Q8),extra=("--spec-type","draft-mtp","--spec-type","draft-mtp"),normalization=0)
         run("mtp_profile_off",target,expect(1,Q8),extra=mtp_args,overrides={"Q4R_PROFILE":"0"})
         run("mtp_wrong_family",target,expect(1,Q8),
             extra=("--spec-type","draft-mtp","--spec-draft-model",str(flash4)))
