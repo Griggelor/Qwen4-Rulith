@@ -27,7 +27,7 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 
 R3 [bounded native QSA rank candidate](../research/qsa_native_ab/README.md) prepared (576 timing cells + 48 fallback cases; [host rank 1920/native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48872732493), [221-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48872732276), GPU NOT_RUN), no production integration.
 
-R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md) prepared (504 direct/replay cells, [native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873139977) and [224-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873409794); separate fixed-grid device compaction mode (504 new cells, strict report and CI pending)), no production integration.
+R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md) prepared (504 direct/replay cells, [native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873139977) and [224-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873409794); separate fixed-grid device compaction [3584 host cases/21504 grid checks and native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873958954), 504 new timing cells, [225-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48874168078), physical GPU NOT_RUN), no production integration.
 
 ## Code map
 

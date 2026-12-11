@@ -30,3 +30,9 @@ Run the developer tool with a local scenario JSON and a new output file. The rep
 6. **R6/R7:** actual allocation/visibility and real GGUF weighted compression gates before any performance assertion. Avoid assuming compression saves memory traffic or that a mapped allocation is zero-copy.
 
 Priority is a developer-selected sequence based on dependencies, not a measured ranking of potential gains. No extra operator steps or research binary delivery.
+
+## QSA / MoE follow-up — host and native qualification
+
+- Exact original QSA expansion versus grouped and bounded rank: 1920 scalar rank cases, host/native PASS; 576 device timing cells plus 48 malformed correctness-only cases prepared. Five workgroup barriers in the valid rank path versus 45 sorting-stage barriers plus original initialization; different LDS footprint, atomics and occupancy, no measured benefit.
+- Actual reviewed routed Q8 reuse MMVQ with original versus bitmask planners: host extraction/native PASS; 504 timing cells prepared. Separate fixed-grid compact mode: 3584 host routing cases/21504 task-grid checks and native PASS; additional 504 cells prepared. The synthetic repeated-routing case at 8 rows and M512 has 64 slots, 8 active jobs, 8192 rectangular groups of which 7168 are empty; compact arm changes launched groups and adds a device list, not the number of active arithmetic tasks. Fixed 4*reported CU grid is a research choice; not tuned or qualified on real device.
+- Strict reports preserve distinct modes, reference paths and complete grids. No timings, compression/acceptance estimates or inference rate have been inferred from CI. See STATUS for exact artifacts and tests. Next gate is physical byte parity, timing and actual dispatch with real model routing; keep fused/shared paths out until separately qualified.

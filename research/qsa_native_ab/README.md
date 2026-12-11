@@ -7,3 +7,7 @@ Reference is extracted without edits from the hash-verified pinned upstream expa
 - R3 native QSA rank candidate: existing exact extracted expansion and grouped bitonic reference unchanged; third arm ranks 512 unique selected IDs by 65536-bit LDS mask, eight-word groups and wave32 prefix counts, preserving sort order, cast/intermediate outputs and masking arithmetic. Duplicate/invalid IDs use exact bitonic fallback, including poisoned unwritten invalid-cell intermediates. 576 valid timing cells (3 arms), 48 malformed correctness-only cases direct+same graph, four mutation epochs and boundary anchors. No real dispatch, GPU execution or production change; native CI pending.
 
 The rank path adds ~11 KiB shared memory and atomics; savings are only a hypothesis. Full 65536-key bitset is initialized for every query, including smaller strips. Original 45 barrier sorting stages remain for fallback. No change to Top-K policy or selected IDs. Compare same-run raw/grouped/ranked timings; old 384-cell evidence remains historical. Current 576 cells and 48 separate malformed cases require the new marker schema.
+
+## Verified CI checkpoint
+
+[1920 host rank cases and native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48872732493), [strict report 221-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48872732276). Device execution NOT_RUN; exact artifact metadata in STATUS. The old 384-cell native baseline remains separately documented.
