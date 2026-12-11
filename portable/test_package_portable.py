@@ -84,7 +84,7 @@ class PortableTests(unittest.TestCase):
             diagnostic_release_note("Test07")
 
     def test_test06_mandatory_pathfix_historical_unchanged(self):
-        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test12",None),("Test13",None),("Test14",None),("Test15",None),("Test16",None),("Test05",Path("fake.zip"))):
+        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test12",None),("Test13",None),("Test14",None),("Test15",None),("Test16",None),("Test17",None),("Test05",Path("fake.zip"))):
             with self.assertRaisesRegex(ValueError,"requires exact PathFix"):
                 assemble(None,None,None,{"test_id":version},None,None,archive)
 

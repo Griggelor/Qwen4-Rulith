@@ -215,17 +215,19 @@ class CandidatePolicyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 derive(*args[:3],bad,args[4],33,"d"*64)
 
-    def test_test16_exact_artifact_and_branch(self):
-        args=self.fixture()
-        build=dict(args[3],test_id="Test16",engine_branch="test16-topk-ties",artifact_id=33,artifact_sha256="d"*64)
-        self.assertEqual(derive(*args[:3],build,args[4],33,"d"*64)["test_id"],"Test16")
-        for drift in ({"engine_branch":"test15-lowbit-reuse"},{"artifact_id":34},{"artifact_sha256":"e"*64}):
-            with self.assertRaises(ValueError):
-                derive(*args[:3],dict(build,**drift),args[4],33,"d"*64)
-        for key in ("artifact_id","artifact_sha256"):
-            bad=dict(build);del bad[key]
-            with self.assertRaises(ValueError):
-                derive(*args[:3],bad,args[4],33,"d"*64)
+    def test_current_exact_artifact_and_branch(self):
+        args = self.fixture()
+        for test_id in ("Test16", "Test17"):
+            with self.subTest(test_id=test_id):
+                build=dict(args[3],test_id=test_id,engine_branch="test16-topk-ties",artifact_id=33,artifact_sha256="d"*64)
+                self.assertEqual(derive(*args[:3],build,args[4],33,"d"*64)["test_id"],test_id)
+                for drift in ({"engine_branch":"test15-lowbit-reuse"},{"artifact_id":34},{"artifact_sha256":"e"*64}):
+                    with self.assertRaises(ValueError):
+                        derive(*args[:3],dict(build,**drift),args[4],33,"d"*64)
+                for key in ("artifact_id","artifact_sha256"):
+                    bad=dict(build);del bad[key]
+                    with self.assertRaises(ValueError):
+                        derive(*args[:3],bad,args[4],33,"d"*64)
 
     def test_reject_wrong_commit_and_modified_file(self):
         args = self.fixture()

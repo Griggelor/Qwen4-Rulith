@@ -1,3 +1,9 @@
+# Current development — Test17 diagnostic packaging (2026-12-11)
+
+The native Windows HIP build with normal-log QSA route and fused-score dispatch details [48784860141](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48784860141) passed at cb960b19debc9bf23cd63069e3a722ecad7282a4. The exact engine-only input 16524082561 (SHA-256 `d9362369801cb24c16812b97a48c2f799996b14a69c156d1771fe4f0e722106b`, expires 2026-12-18T13:04:28Z) is pinned in [portable/test17-build.json](../portable/test17-build.json). Test17 reuses the complete PathFix, runtime, PE, header/profile and ZIP qualification. Portable qualification pending. Test16 remains the previous portable reference. Test17 is diagnostic instrumentation and has no physical GPU or speed result.
+
+---
+
 # Current development — bounded QSA route logging (2026-12-11)
 
 The next native diagnostic build adds ordinary-log QSA graph selections and fused score kernel routes, including the legacy route and its gate inputs. Both records are bounded by geometry band, one versus multiple queries, and route. No new GPU synchronization or model, runtime-default, or dispatch policy change. The two exact source patches replayed locally and the extracted host diagnostics passed formatting/deduplication checks. Windows HIP CI and physical validation pending at this checkpoint. The existing Test16 portable archive still predates these markers. See [QSA diagnostics](QSA_DIAGNOSTICS.md#bounded-qsa-route-logging).
