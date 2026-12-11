@@ -16,6 +16,18 @@ class CacheTrajectoryTests(unittest.TestCase):
             return response(prompt,cached,out),1.
         report=trajectory(list(range(128)),[[200,201],[202,203],[204,205],[206,207]],2,"off",request,window=1024)
         return report,calls
+    def test_embedded_trajectory_source_is_explicit(self):
+        from types import SimpleNamespace
+        from cache_trajectory import trajectory_mtp_source
+        args=SimpleNamespace(mtp_source="embedded",head=None,mode="fixed2",phase="baseline")
+        self.assertEqual(trajectory_mtp_source(args),"embedded")
+        args.mode="off"
+        self.assertEqual(trajectory_mtp_source(args),"embedded")
+        for changed in ({"head":"sidecar.gguf"},{"mode":"adaptive"},{"phase":"auto-profile-lowbit"}):
+            with self.assertRaises(ValueError):trajectory_mtp_source(SimpleNamespace(**(vars(args)|changed)))
+        args.mode="fixed2";args.mtp_source="sidecar"
+        with self.assertRaises(ValueError):trajectory_mtp_source(args)
+
     def test_exact_uninterrupted_warm_then_cold(self):
         r,calls=self.simulate()
         self.assertEqual([x[1] for x in calls],[False,True,True,True,True]+[False]*5)
