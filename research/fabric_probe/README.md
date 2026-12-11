@@ -5,3 +5,7 @@ Independent research executable, no portable payload and no operator steps. Fixe
 ## Ordered visibility follow-up — 2026-12-11 (pending CI)
 
 - R6 fabric locality probe now verifies two ordered content mutations on each same allocation after timing, with independent host aggregate and sampled per-block oracles, disjoint eviction content, and mapped CPU input immutability. Schema-2 parser requires update evidence per completed size; old schema-1 logs remain historical. No claim of concurrent coherence, physical DRAM or zero-copy. Host/native CI pending; GPU NOT_RUN.
+
+## CI checkpoint — 2026-12-11
+
+- R6 [48861382926](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48861382926) PASS at 661055d: actual host job 150252913575 48 geometry cells incl changed epochs, Windows job 150252913990 native compile PASS. Artifact 16562831184, 24281 bytes SHA256 `f00607558ab8f474d77825c6ea57e5518bd78d34a9c2d06e56dc0829f127c0d6`, expiry 2026-12-18T19:45:57Z. [206 client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48861382966) PASS incl schema-2 ordered visibility evidence parser. Physical reads/writes/timings NOT_RUN, no mapped visibility/coherence claim.
