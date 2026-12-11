@@ -60,7 +60,9 @@ def parse(output,expected,origin):
             and tail<=te<=w and proposed-fp<=tail*w and (not censored or tail>0),
             "inconsistent full/finite-tail replay")
     require(sum(route[k] for k in ("recent","chain","flat","fallback"))==cycles
-            and route["promotions"]<=route["flat"] and route["disabled"]<=route["fallback"]
+            # A promotion can fail before the first flat proposal, then
+            # disable the candidate and fall back. Do not reject that path.
+            and route["promotions"]<=route["flat"]+route["disabled"] and route["disabled"]<=route["fallback"]
             and route["max_chain"]<=128,"opt-in route evidence missing or inconsistent")
     return {"schema":1,"state":"MODEL_FREE_PAIRED_TRACE_REPLAY","trace_origin":origin,
             "reference_prefix_matches_not_target_acceptance":True,"proposal_parity":"PASS",
@@ -87,9 +89,12 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
     require(not a.out.exists(),"new output path required")
-    result=run(a.exe,a.trace,a.origin)
-    with a.out.open("x",encoding="utf-8") as f:
-        json.dump(result,f,indent=2,sort_keys=True);f.write("\n")
+    try:
+        result=run(a.exe,a.trace,a.origin)
+        with a.out.open("x",encoding="utf-8") as f:
+            json.dump(result,f,indent=2,sort_keys=True);f.write("\n")
+    except (OSError,ValueError,subprocess.SubprocessError):
+        raise SystemExit("Q4R_SUFFIX_TRACE_REPORT REJECTED") from None
     print("Q4R_SUFFIX_TRACE_REPORT PASS model=NOT_RUN physical_gpu=NOT_RUN")
 
 if __name__=="__main__":main()

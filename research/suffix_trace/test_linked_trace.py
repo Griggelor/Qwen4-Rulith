@@ -56,7 +56,17 @@ def main(exe):
             try:parse(text,expected,"synthetic")
             except ValueError:pass
             else:raise AssertionError("invalid report accepted")
-        print("Q4R_SUFFIX_TRACE_FIXTURES PASS positive=5 negative_input=12 negative_report=8 synthetic=1 physical_gpu=NOT_RUN")
+        # A promotion may fail during construction/synchronize, before a
+        # single flat success. The fallback route remains valid.
+        a,_=rows[1]
+        failed=dict(recent=0,chain=0,flat=0,fallback=a["cycles"],promotions=1,disabled=1,max_chain=128)
+        evidence=line("Q4R_SUFFIX_TRACE_RESULT",a)+"\n"+line("Q4R_SUFFIX_HYBRID_ROUTES",failed)
+        expected=(a["prefix"],a["continuation"],a["ngram"],a["width"])
+        assert parse(evidence,expected,"synthetic")["routes"]["disabled"]==1
+        try:parse(evidence.replace("promotions=1","promotions=2"),expected,"synthetic")
+        except ValueError:pass
+        else:raise AssertionError("unaccounted promotion accepted")
+        print("Q4R_SUFFIX_TRACE_FIXTURES PASS positive=5 negative_input=12 negative_report=9 fallback_report=1 synthetic=1 physical_gpu=NOT_RUN")
 
 if __name__=="__main__":
     if len(sys.argv)!=2:raise SystemExit("expected linked trace executable")
