@@ -73,6 +73,35 @@ AUTO_MOE_PHASES = ("auto-profile-moe", "auto-profile-moe-check") + AUTO_RUNTIME_
 AUTO_PROFILE_PHASES = ("auto-profile", "auto-profile-check") + AUTO_MOE_PHASES
 
 
+# Ordinary Test17 logs: strict enum, field order and numeric bounds from the native format strings.
+QSA_GRAPH_FIELDS = ("layer","cells","selected","queries","streams","gather_on","gather_ok","gather_max","fa","offload","k_type","v_type","v_trans","head")
+QSA_SCORE_FIELDS = ("blocks","queries","variant","enabled","rdna35","wave","layout","membership","bench","dpp")
+QSA_GRAPH_ROUTE = re.compile(r"Q4R_QSA_GRAPH schema=1 route=(gather|direct_indices|masked) layer=(-?\d{1,6}) cells=([1-9]\d{0,8}) selected=([1-9]\d{0,8}) queries=([1-9]\d{0,8}) streams=([1-9]\d{0,8}) gather_on=([01]) gather_ok=([01]) gather_max=(-?\d{1,9}) fa=([01]) offload=([01]) k_type=(\d{1,3}) v_type=(\d{1,3}) v_trans=([01]) head=([1-9]\d{0,5})$")
+QSA_SCORE_ROUTE = re.compile(r"Q4R_QSA_SCORE_DISPATCH schema=1 route=(legacy|wave32|wave32_pair) blocks=([1-9]\d{0,8}) queries=([1-9]\d{0,8}) variant=(-?\d{1,4}) enabled=([01]) rdna35=([01]) wave=(\d{1,3}) layout=(-?\d{1,4}) membership=([01]) bench=(-?\d{1,4}) dpp=([01])$")
+QSA_RESTORE_LAYOUT = re.compile(r"Q4R_QSA_RESTORE_LAYOUT schema=1 ranked=1$")
+
+
+def qsa_route_marker(s):
+    """Bounded samples only, not a census or target/draft attribution."""
+    m = QSA_GRAPH_ROUTE.fullmatch(s)
+    if m:
+        row = dict(zip(QSA_GRAPH_FIELDS, map(int, m.groups()[1:])))
+        band = sum(row["cells"] > n for n in (65536,131072,262144,327680))
+        kind = "graph"
+    else:
+        m = QSA_SCORE_ROUTE.fullmatch(s)
+        if not m:
+            return None
+        row = dict(zip(QSA_SCORE_FIELDS, map(int, m.groups()[1:])))
+        b = row["blocks"]
+        band = sum((b >= 2048,b >= 8192,b >= 32768,b > 65536))
+        kind = "score_dispatch"
+        if m[1] == "legacy" and row["dpp"]:
+            return None
+    width = "single" if row["queries"] == 1 else "multi"
+    return f"qsa.{kind}.{m[1]}.band{band}.{width}", row
+
+
 def q8_geometry(k, m, alignment):
     inner = m if k == 2048 else k if m == 2048 else 0
     return 256 <= inner <= 2048 and inner % alignment == 0
@@ -117,6 +146,23 @@ def summarize(lines):
         if s.startswith(("Q4R_Q8_EXPERT_REUSE_CHECK mismatch ", "Q4R_QSA_DIRECT_PREFILL_CHECK mismatch ",
                          "Q4R_QSA_WAVE32_DECODE_CHECK mismatch ", "Q4R_MOE_DESCRIPTOR_SCAN_CHECK mismatch ")):
             counts["kernel.parity_failure"] += 1
+            continue
+        if s.startswith(("Q4R_QSA_GRAPH ", "Q4R_QSA_SCORE_DISPATCH ")):
+            route = qsa_route_marker(s)
+            if route is None:
+                counts["qsa.route_invalid"] += 1
+                ignored_markers += 1
+            else:
+                key,row = route
+                counts[key] += 1
+                last_shapes[key] = row
+            continue
+        if s.startswith("Q4R_QSA_RESTORE_LAYOUT "):
+            if QSA_RESTORE_LAYOUT.fullmatch(s):
+                counts["qsa.restore_layout_ranked"] += 1
+            else:
+                counts["qsa.route_invalid"] += 1
+                ignored_markers += 1
             continue
         m=FLASH_COMPACT.fullmatch(s)
         if m:
@@ -403,6 +449,7 @@ def summarize(lines):
             "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
+                           "Test17 QSA route samples are bounded by geometry/width, with no target/draft attribution; absence is not a fallback observation.",
                            "Missing markers may mean disabled tracing, unsupported format or incomplete log.",
                            "Adaptive markers indicate activation, not performance or correctness."]}
 
