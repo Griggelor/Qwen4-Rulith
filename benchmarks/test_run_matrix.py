@@ -163,6 +163,26 @@ class MatrixTests(unittest.TestCase):
                                       "Q4R_PLE_GATHER_SCRATCH":"bad"}, phase,mode)
                 self.assertEqual(controls,dict(baseline,**extra))
 
+    def test_embedded_mtp_baseline_is_explicit_and_never_uses_sidecar(self):
+        from run_matrix import validate_mtp_source,proposer_source
+        args=SimpleNamespace(server="llama-server.exe",model="model.gguf",head=None,dflash_head=None,
+            port=19081,batch=2048,ubatch=512,mtp_source="embedded",phase="baseline",modes=["off","fixed2"])
+        self.assertEqual(validate_mtp_source(args),"embedded")
+        argv=command(args,"fixed2")
+        self.assertEqual(argv[argv.index("--spec-type")+1],"draft-mtp")
+        self.assertNotIn("--spec-draft-model",argv)
+        self.assertEqual(argv[argv.index("--spec-draft-n-max")+1],"2")
+        self.assertEqual(proposer_source("off","embedded"),"off")
+        self.assertEqual(proposer_source("fixed2","embedded"),"embedded")
+        self.assertNotIn("--spec-draft-model",command(args,"off"))
+        for changes in ({"head":"head.gguf"},{"dflash_head":"d.gguf"},
+                        {"phase":"auto-profile-lowbit"},{"modes":["adaptive"]},{"modes":["dualadaptive"]}):
+            bad=SimpleNamespace(**(vars(args)|changes))
+            with self.assertRaises(ValueError):validate_mtp_source(bad)
+        args.mtp_source="sidecar"
+        with self.assertRaises(ValueError):validate_mtp_source(args)
+        with self.assertRaises(ValueError):command(args,"fixed2")
+
     def test_dedicated_command(self):
         args = SimpleNamespace(server="llama-server.exe", model="model.gguf",
                                head="head.gguf", port=19081, batch=2048, ubatch=512)
