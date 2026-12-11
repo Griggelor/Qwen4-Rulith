@@ -35,7 +35,7 @@ def recorded_mtp_source(manifest, mode):
     require((source == "sidecar") == bool(manifest.get("head_id")), "MTP source/sidecar identity mismatch")
     if source == "embedded":
         nextn = manifest.get("model_header_preflight", {}).get("model", {}).get("nextn_layers")
-        require(type(nextn) is int and 1 <= nextn <= 8 and manifest.get("phase") == "baseline"
+        require(type(nextn) is int and nextn == 1 and manifest.get("phase") == "baseline"
                 and (mode == "off" or mode.startswith("fixed"))
                 and not manifest.get("dflash_head_id"), "embedded MTP header or baseline mode mismatch")
     if "mtp_source" in manifest:
