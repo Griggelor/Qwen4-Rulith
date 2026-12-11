@@ -77,6 +77,9 @@ class PortableTests(unittest.TestCase):
         note15=diagnostic_release_note("Test15")
         for marker in ("Test15","PathFix",".kpack","Q4R_QSA_DPP=0","Q4R_FLASH_Q8_REUSE=0","Q4R_FLASH_LOWBIT_REUSE=0","Q4R_RUNTIME_LOG=0"):
             self.assertIn(marker,note15)
+        note18=diagnostic_release_note("Test18")
+        for marker in ("Test18","QSA-Checkpoint-Restore","interne MTP-Profilaufnahme","PathFix",".kpack","standardmaessig aus"):
+            self.assertIn(marker,note18)
         note16=diagnostic_release_note("Test16")
         for marker in ("Test16","PathFix",".kpack","Q4R_QSA_DPP=0","Q4R_FLASH_LOWBIT_REUSE=0","Q4R_TOPK_TIE_SCAN=1","standardmaessig aus"):
             self.assertIn(marker,note16)
@@ -84,7 +87,7 @@ class PortableTests(unittest.TestCase):
             diagnostic_release_note("Test07")
 
     def test_test06_mandatory_pathfix_historical_unchanged(self):
-        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test12",None),("Test13",None),("Test14",None),("Test15",None),("Test16",None),("Test17",None),("Test05",Path("fake.zip"))):
+        for version, archive in (("Test06",None),("Test08",None),("Test09",None),("Test10",None),("Test11",None),("Test12",None),("Test13",None),("Test14",None),("Test15",None),("Test16",None),("Test17",None),("Test18",None),("Test05",Path("fake.zip"))):
             with self.assertRaisesRegex(ValueError,"requires exact PathFix"):
                 assemble(None,None,None,{"test_id":version},None,None,archive)
 
