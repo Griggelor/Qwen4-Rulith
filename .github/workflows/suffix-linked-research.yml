@@ -89,3 +89,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) {throw 'PE audit dependency unavailable'}
       - name: Link actual native server and model-free candidate API smoke
         run: python research/suffix_proposer/build_linked_windows.py --recipe work/rulith --reference-runtime work/test18-reference.zip
+      - name: Retain full build log for exact failure diagnosis
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-suffix-linked-build-log
+          path: work/rulith/linked-research-build.log
+          if-no-files-found: warn
+          retention-days: 7

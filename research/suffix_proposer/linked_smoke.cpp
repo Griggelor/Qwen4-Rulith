@@ -1,4 +1,5 @@
 // Linked to actual llama-common, not a reimplemented dispatcher. No model.
+#include "ggml.h"
 #include "speculative.h"
 #include "ngram-map.h"
 #include "q4r_suffix/suffix_index.hpp"
@@ -13,11 +14,20 @@ int main(int argc,char**argv){
         bool enabled=std::string(argv[1])=="on";
         const char* setting=std::getenv("Q4R_EXPERIMENTAL_COMPACT_SUFFIX");
         require(enabled==(setting&&std::strcmp(setting,"1")==0));
+        // The model-free test bypasses llama_backend_init(). On Windows
+        // GGML's performance clock divides by timer_freq initialized only
+        // by ggml_time_init(); Linux uses clock_gettime directly.
+        std::cout<<"Q4R_SUFFIX_LINKED_PHASE timer_init"<<std::endl;
+        ggml_time_init();
+        const int64_t clock0=ggml_time_us(),clock1=ggml_time_us();
+        require(clock0>=0&&clock1>=clock0);
+        std::cout<<"Q4R_SUFFIX_LINKED_PHASE timer_ready"<<std::endl;
         common_params_speculative cfg;
         cfg.types={COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE};
         cfg.ngram_simple.size_n=4;cfg.ngram_simple.size_m=8;cfg.ngram_simple.min_hits=1;
         common_speculative_ptr spec(common_speculative_init(cfg,2));
         require(bool(spec));
+        std::cout<<"Q4R_SUFFIX_LINKED_PHASE spec_ready"<<std::endl;
         common_ngram_simple_config baseline{4,8};
         llama_tokens hist[2],result[2],expected[2];
         std::vector<std::vector<llama_token_data>> q;
@@ -26,6 +36,7 @@ int main(int argc,char**argv){
             for(int i=0;i<101;++i)hist[s].push_back((i+s)%11);
             common_speculative_begin(spec.get(),s,hist[s]);
         }
+        std::cout<<"Q4R_SUFFIX_LINKED_PHASE begin_ready"<<std::endl;
         int changed=0,checks=0,nonempty=0;
         for(int step=0;step<600;++step){
             for(int s=0;s<2;++s){
