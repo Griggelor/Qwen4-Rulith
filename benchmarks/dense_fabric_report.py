@@ -16,7 +16,8 @@ TIMES=r" min_us=("+NUM+r") median_us=("+NUM+r") max_us=("+NUM+r")"
 DENSE_RE=re.compile(r"Q4R_DENSE_Q8_CELL K=(\d+) M=(\d+) C=(\d+) pad=(\d+) arm=(\d+)"+TIMES+r" parity=PASS")
 RES_RE=re.compile(r"Q4R_DENSE_Q8_RESOURCE C=(\d+) arm=(\d+) threads=(\d+) regs=(\d+) lds_bytes=(\d+) local_bytes=(\d+) max_threads=(\d+) occupancy_blocks=(\d+)")
 FABRIC_RE=re.compile(r"Q4R_FABRIC_CELL allocation=(device|host_mapped) bytes=(\d+) groups=(\d+) stride=(\d+) mode=(reused|displaced)"+TIMES+r" logical_gbps=("+NUM+r") parity=PASS")
-DEVICE_RE=re.compile(r"Q4R_FABRIC_DEVICE arch=gfx1151 cu=(\d+) can_map_host=([01])")
+DEVICE_RE=re.compile(r"Q4R_FABRIC_DEVICE (schema=2 )?arch=gfx1151 cu=(\d+) can_map_host=([01])")
+UPDATE_RE=re.compile(r"Q4R_FABRIC_UPDATE allocation=(device|host_mapped) bytes=(\d+) epochs=2 groups=160 stride=17 ordered=PASS parity=PASS")
 MAP_RE=re.compile(r"Q4R_FABRIC_MAPPED (NOT_RUN|BLOCKED stage=capability|BLOCKED stage=(?:allocate|map) code=\d+)")
 END_RE=re.compile(r"Q4R_FABRIC_COMPLETE device_cells=96 mapped_cells=(\d+)")
 def timing(raw):
@@ -61,19 +62,29 @@ def parse_dense(lines):
 
 def parse_fabric(lines):
     rows={"device":{},"host_mapped":{}};device=None;mapped=None;done=False
+    updates=set();schema=1
     for line in lines:
         s=line.strip()
         if "Q4R_FABRIC_" not in s:continue
         if done:raise ValueError("marker after completion")
         m=DEVICE_RE.fullmatch(s)
         if m:
-            if device is not None or not 1<=int(m[1])<=256:raise ValueError("duplicate or invalid device")
-            device=dict(cu=int(m[1]),can_map_host=bool(int(m[2])));continue
+            if device is not None or not 1<=int(m[2])<=256:raise ValueError("duplicate or invalid device")
+            schema=2 if m[1] else 1
+            device=dict(cu=int(m[2]),can_map_host=bool(int(m[3])));continue
         if device is None:raise ValueError("missing device header")
         m=MAP_RE.fullmatch(s)
         if m:
             if mapped is not None:raise ValueError("duplicate mapping status")
             mapped=m[1];continue
+        m=UPDATE_RE.fullmatch(s)
+        if m:
+            kind,n=m[1],int(m[2]);key=(kind,n)
+            if schema!=2 or n not in SIZES or key in updates or any(k not in rows[kind] for k in FABRIC if k[0]==n):
+                raise ValueError("invalid or premature ordered-write evidence")
+            if kind=="host_mapped" and (mapped is not None or not device["can_map_host"]):
+                raise ValueError("mapped write after block or without capability")
+            updates.add(key);continue
         m=FABRIC_RE.fullmatch(s)
         if m:
             kind,n,g,stride,mode,lo,med,hi,gb=m.groups()
@@ -96,6 +107,8 @@ def parse_fabric(lines):
             if mapped=="BLOCKED stage=capability" and device["can_map_host"]:raise ValueError("capability mismatch")
             if mapped is not None and mapped.startswith("BLOCKED stage=") and mapped!="BLOCKED stage=capability" and not device["can_map_host"]:
                 raise ValueError("mapping attempted without capability")
+            expected_updates={("device",n) for n in SIZES}|{("host_mapped",n) for n in sizes}
+            if schema==2 and updates!=expected_updates:raise ValueError("incomplete ordered-write evidence")
             done=True;continue
         raise ValueError("invalid fabric marker")
     if not done:raise ValueError("missing fabric completion")
@@ -106,8 +119,9 @@ def parse_fabric(lines):
             groups.append(dict(allocation=kind,bytes=n,groups=g,stride=s,mode=mode,**v))
     return dict(schema=1,state="SYNTHETIC_REVIEW_REQUIRED",kind="fabric",device=device,mapped_status=mapped or "COMPLETE",
                 device_cells=len(rows["device"]),mapped_cells=len(rows["host_mapped"]),groups=groups,
+                probe_schema=schema,ordered_write_sizes=[dict(allocation=k,bytes=n) for k,n in sorted(updates)],
                 limitations=["Logical requested bytes/time, not physical DRAM or measured cache hit rate.",
-                             "Displacement proxy is not guaranteed flush; no model or concurrent traffic."])
+                             "Displacement proxy is not guaranteed flush; ordered updates do not establish concurrent coherence or zero-copy; no model or concurrent traffic."])
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

@@ -32,11 +32,11 @@ static void launch(const uint32_t*p,Result*out,uint32_t n,uint32_t groups,uint32
     hipLaunchKernelGGL(read_probe,dim3(groups),dim3(threads),0,0,p,out,n,stride);
     check(hipGetLastError());
 }
-static void verify(const std::vector<Result>& results,uint32_t n,uint32_t groups,uint32_t stride,Result expected){
+static void verify(const std::vector<Result>& results,uint32_t n,uint32_t groups,uint32_t stride,Result expected,uint32_t epoch=0){
     Result aggregate;for(auto a:results)aggregate=combine(aggregate,a);
     if(!same(aggregate,expected))throw std::runtime_error("aggregate parity");
     for(uint32_t g:{0u,groups/2,groups-1})
-        if(!same(results[g],block(n,groups,stride,g)))throw std::runtime_error("sampled block parity");
+        if(!same(results[g],block(n,groups,stride,g,epoch)))throw std::runtime_error("sampled block parity");
 }
 static void run(const uint32_t*p,const uint32_t*eviction,uint32_t n,const char*kind,Result expected){
     Dev<Result> out(640),discard(640);
@@ -76,6 +76,27 @@ static void run(const uint32_t*p,const uint32_t*eviction,uint32_t n,const char*k
     }
     check(hipEventDestroy(a));check(hipEventDestroy(b));
 }
+// Ordered writes only, not a simultaneous CPU/GPU coherence or zero-copy
+// claim. Verify two distinct new contents on the very same allocation.
+template<class Write> static void verify_updates(const uint32_t*p,uint32_t n,const char*kind,Write write){
+    constexpr uint32_t groups=160,stride=17;
+    Dev<Result> out(groups);
+    std::vector<Result> result(groups);
+    auto read=[&](){
+        launch(p,out.p,n,groups,stride);
+        check(hipMemcpy(result.data(),out.p,groups*sizeof(Result),hipMemcpyDeviceToHost));
+    };
+    read();auto previous=total(n,0);verify(result,n,groups,stride,previous,0);
+    for(uint32_t epoch:{1u,2u}){
+        check(hipDeviceSynchronize());
+        write(epoch); // synchronized device upload OR CPU write to mapped allocation
+        auto expected=total(n,epoch);
+        if(same(previous,expected))throw std::runtime_error("mutation oracle collision");
+        read();verify(result,n,groups,stride,expected,epoch);previous=expected;
+    }
+    std::cout<<"Q4R_FABRIC_UPDATE allocation="<<kind<<" bytes="<<uint64_t(n)*4
+             <<" epochs=2 groups=160 stride=17 ordered=PASS parity=PASS\n";
+}
 struct Mapped {
     uint32_t* h=nullptr;uint32_t* d=nullptr;
     ~Mapped(){if(h)hipHostFree(h);}
@@ -98,14 +119,15 @@ int main(int argc,char**argv){
         hipDeviceProp_t prop{};check(hipGetDeviceProperties(&prop,0));
         if(std::string(prop.gcnArchName).find("gfx1151")!=0||prop.warpSize!=32)
             throw std::runtime_error("gfx1151 wave32 required");
-        std::cout<<"Q4R_FABRIC_DEVICE arch=gfx1151 cu="<<prop.multiProcessorCount
+        std::cout<<"Q4R_FABRIC_DEVICE schema=2 arch=gfx1151 cu="<<prop.multiProcessorCount
                  <<" can_map_host="<<prop.canMapHostMemory<<"\n";
         // Never run concurrent CPU or NPU traffic, modify clocks, drivers or firmware.
         constexpr uint32_t max_words=1u<<25;
         Dev<uint32_t> eviction(max_words);
         std::vector<uint32_t> host(max_words);
-        for(uint32_t i=0;i<max_words;++i)host[i]=value(i);
+        for(uint32_t i=0;i<max_words;++i)host[i]=value(i,7);
         check(hipMemcpy(eviction.p,host.data(),host.size()*4,hipMemcpyHostToDevice));
+    for(uint32_t i=0;i<max_words;++i)host[i]=value(i,0);
         if(mapped&&!prop.canMapHostMemory){std::cout<<"Q4R_FABRIC_MAPPED BLOCKED stage=capability\n";mapped=false;}
         if(argc==2)std::cout<<"Q4R_FABRIC_MAPPED NOT_RUN\n";
         int mapped_sizes=0;
@@ -114,11 +136,22 @@ int main(int argc,char**argv){
             Dev<uint32_t> device(n);
             check(hipMemcpy(device.p,host.data(),size_t(n)*4,hipMemcpyHostToDevice));
             run(device.p,eviction.p,n,"device",expected);
+            verify_updates(device.p,n,"device",[&](uint32_t epoch){
+                for(uint32_t i=0;i<n;++i)host[i]=value(i,epoch);
+                check(hipMemcpy(device.p,host.data(),size_t(n)*4,hipMemcpyHostToDevice));
+            });
+            for(uint32_t i=0;i<n;++i)host[i]=value(i,0);
             if(mapped){
                 Mapped buf;
                 if(!buf.make(n)){mapped=false;continue;}
                 std::copy_n(host.data(),n,buf.h);
                 run(buf.d,eviction.p,n,"host_mapped",expected);
+                verify_updates(buf.d,n,"host_mapped",[&](uint32_t epoch){
+                    for(uint32_t i=0;i<n;++i)buf.h[i]=value(i,epoch);
+                });
+                // Check the final CPU-visible content after the GPU reads.
+                for(uint32_t i=0;i<n;++i)if(buf.h[i]!=value(i,2))
+                    throw std::runtime_error("mapped input changed");
                 ++mapped_sizes;
             }
         }

@@ -25,6 +25,20 @@ class DenseFabricTests(unittest.TestCase):
     def test_fabric_blocked(self):
         r=parse_fabric(fabric((1<<20,),"BLOCKED stage=allocate code=2"));self.assertEqual(r["mapped_cells"],12)
         r=parse_fabric(fabric((),"BLOCKED stage=capability",0));self.assertEqual(r["mapped_cells"],0)
+    def test_ordered_update_contract(self):
+        r=fabric((1<<20,),"BLOCKED stage=allocate code=2")
+        r[0]=r[0].replace("DEVICE arch","DEVICE schema=2 arch")
+        # Update follows all timing cells for its allocation and size.
+        updates=[f"Q4R_FABRIC_UPDATE allocation=device bytes={1<<n} epochs=2 groups=160 stride=17 ordered=PASS parity=PASS" for n in range(20,28)]
+        updates.append("Q4R_FABRIC_UPDATE allocation=host_mapped bytes=1048576 epochs=2 groups=160 stride=17 ordered=PASS parity=PASS")
+        r=r[:-2]+updates+r[-2:]
+        report=parse_fabric(r)
+        self.assertEqual(report["probe_schema"],2)
+        self.assertEqual(len(report["ordered_write_sizes"]),9)
+        for bad in (r[:-3]+r[-2:],r[:-2]+[updates[0]]+r[-2:],
+                    r[:1]+[updates[0]]+r[1:],r[:1]+[r[1].replace("allocation=device","allocation=host_mapped")]+r[2:],
+                    [r[0].replace("schema=2 ","")]+r[1:]):
+            with self.assertRaises(ValueError):parse_fabric(bad)
     def test_fabric_failures(self):
         a=fabric()
         for bad in (a[:-1],a[0:1]+a[2:],a[:-1]+[a[1],a[-1]],a[:1]+[a[1].replace("logical_gbps=","logical_gbps=9")]+a[2:],
