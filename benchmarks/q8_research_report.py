@@ -1,4 +1,4 @@
-"""Complete-grid evidence for separate dense-full, lossless and i8 probes.
+"""Complete-grid evidence for separate dense-full, dense-packed, lossless and i8 probes.
 
 One process/fixture per log. No hardware authentication, throughput projection
 or promotion. Reject historical dense-full 96-cell schema deliberately.
@@ -17,10 +17,13 @@ BYTES=r" raw_bytes=(\d{1,10}) encoded_bytes=(\d{1,10})"
 FULL_RE=re.compile(r"Q4R_DENSE_FULL_CELL"+PREFIX+r" C=([1-4]) pad=([03]) arm=([0-2]) unroll_ref=([01]) small_k_ref=([01])"+TIMES)
 VER_RE=re.compile(r"Q4R_Q8_VERIFIER_CELL"+PREFIX+r" tile_blocks=(\d{1,4}) C=([1248]) arm=([0-2])"+BYTES+TIMES)
 I8_RE=re.compile(r"Q4R_Q8_I8_CELL"+PREFIX+r" C=([5-8]) pad=([03]) arm=([0-3])"+BYTES+TIMES)
+PACKED_RE=re.compile(r"Q4R_DENSE_PACKED_CELL"+PREFIX+r" tile_blocks=(\d{1,4}) C=([1-4]) pad=([03]) arm=([0-2]) unroll_ref=([01]) small_k_ref=([01])"+BYTES+TIMES)
+PACKED={(c,p,a) for c in range(1,5) for p in (0,3) for a in range(3)}
 VER={(c,a) for c in (1,2,4,8) for a in range(3)}
 I8={(c,p,a) for c in range(5,9) for p in (0,3) for a in range(4)}
 SPECS={
  "dense_full":("Q4R_DENSE_FULL_",FULL_RE,FULL,("original","reuse_one_wave","reuse_four_waves"),114),
+ "dense_packed":("Q4R_DENSE_PACKED_",PACKED_RE,PACKED,("raw_original","packed_per_column","packed_reuse"),24),
  "verifier":("Q4R_Q8_VERIFIER_",VER_RE,VER,("raw_reuse","packed_per_column","packed_reuse"),12),
  "i8":("Q4R_Q8_I8_",I8_RE,I8,("raw_four_waves","packed_four_waves","raw_two_waves","packed_two_waves"),32),
 }
@@ -57,7 +60,7 @@ def parse(lines,kind):
     end=re.compile(re.escape(prefix)+r"COMPLETE cells="+str(count)+(r" blocks=(\d{1,10})" if kind!="dense_full" else ""))
     for line in lines:
         s=line.strip()
-        # Do not silently accept concatenated runs of these three probes.
+        # Do not silently accept concatenated runs of these probes.
         if not any(p[0] in s for p in SPECS.values()):continue
         if done or not s.startswith(prefix):raise ValueError("mixed or late probe marker")
         e=end.fullmatch(s)
@@ -78,14 +81,19 @@ def parse(lines,kind):
         else:
             k,n=map(int,raw[:2])
             if kind=="verifier":
-                tile,c,a,rb,eb=map(int,raw[2:7]);key=(c,a)
+                tile,c,a,rb,eb=map(int,raw[2:7]);key=(c,a);ts=7
+            elif kind=="dense_packed":
+                tile,c,p,a,u,sk,rb,eb=map(int,raw[2:10]);key=(c,p,a);ts=10
+                if (u,sk)!=(int(k>=2048 and n<=1024),int(c==1 and 320<k<=1024)) or (320<k<=1024 and n%4):
+                    raise ValueError("incorrect pinned packed reference geometry")
+                flags[key[:-1]]=dict(unroll_ref=bool(u),small_k_ref=bool(sk))
             else:
-                c,p,a,rb,eb=map(int,raw[2:7]);key=(c,p,a);tile=None
+                c,p,a,rb,eb=map(int,raw[2:7]);key=(c,p,a);tile=None;ts=7
             blocks=fixture_geometry(k,n,tile,rb,eb)
             f=dict(K=k,M=n,tile_blocks=tile,blocks=blocks,raw_bytes=rb,encoded_bytes=eb,
                    synthetic_net_saving=1-eb/rb)
             if fixture is not None and f!=fixture:raise ValueError("fixture changed between arms")
-            fixture=f;t=timing(raw[7:])
+            fixture=f;t=timing(raw[ts:])
         if key not in expected or key in rows:raise ValueError("unexpected or duplicate cell")
         rows[key]=t
     if not done:raise ValueError("missing probe completion")
@@ -93,15 +101,15 @@ def parse(lines,kind):
     for key in sorted({k[:-1] for k in expected}):
         arms=[dict(name=name,**rows[key+(a,)]) for a,name in enumerate(names)]
         geometry=dict(zip(("K","M","width","pad") if kind=="dense_full" else
-                          ("width","pad") if kind=="i8" else ("width",),key))
-        if kind=="dense_full":geometry.update(flags[key])
+                          ("width","pad") if kind in ("i8","dense_packed") else ("width",),key))
+        if kind in ("dense_full","dense_packed"):geometry.update(flags[key])
         # i8 isolates compression at equal wave count and wave count on raw.
-        pairs=((0,1),(2,3),(0,2)) if kind=="i8" else ((0,1),(0,2))
+        pairs=((0,1),(2,3),(0,2)) if kind=="i8" else ((0,1),(0,2),(1,2)) if kind=="dense_packed" else ((0,1),(0,2))
         comparisons=[dict(reference=names[a],candidate=names[b],**compare(arms[a],arms[b])) for a,b in pairs]
         groups.append(dict(**geometry,arms=arms,comparisons=comparisons))
     return dict(schema=1,state="SYNTHETIC_REVIEW_REQUIRED",kind=kind,complete_cells=len(rows),fixture=fixture,groups=groups,
                 limitations=["Declared complete probe grid is not authenticated GPU evidence.",
-                    "Dense-full/i8 timing includes activation quantization; verifier timing does not.",
+                    "Dense-full/dense-packed/i8 timing includes activation quantization; verifier timing does not.",
                     "Synthetic bytes and timings do not establish actual model saving or inference performance.",
                     "Observed ranges are not confidence intervals. No cross-probe timing ranking or promotion."])
 
