@@ -4,6 +4,35 @@ from support_report import summarize, require_feature_evidence
 
 
 class SupportReportTests(unittest.TestCase):
+    def test_role_aware_qsa_routes_and_legacy_evidence_remain_distinct(self):
+        graph="Q4R_QSA_GRAPH schema=1 route=gather layer=3 cells=200000 selected=2051 queries=1 streams=1 gather_on=1 gather_ok=1 gather_max=32 fa=1 offload=1 k_type=8 v_type=8 v_trans=0 head=256"
+        score="Q4R_QSA_SCORE_DISPATCH schema=1 route=wave32_pair blocks=50000 queries=2 variant=1 enabled=1 rdna35=1 wave=32 layout=0 membership=0 bench=0 dpp=1"
+        v2=lambda line,role:line.replace("schema=1 route=",f"schema=2 role={role} route=")
+        selection="Q4R_QSA_SELECT schema=1 role=mtp route=dense layer=40 cells=200000 batch=1 ratio=4 width=2051 min_batch=128"
+        score_graph="Q4R_QSA_SCORE_GRAPH schema=1 role=target route=matmul blocks=50000 queries=2 cache=0 compact=1"
+        matcher="Q4R_QSA_MATCH schema=1 role=target stage=gather route=declined blocks=50000 qrows=0"
+        report=summarize([graph,v2(graph,"target"),v2(graph,"mtp"),v2(score,"target"),v2(score,"mtp"),v2(score,"unknown"),
+                          selection,score_graph,matcher,matcher.replace("stage=gather","stage=matmul"),
+                          selection.replace("role=mtp","role=target"),
+                          v2(graph,"unknown"),v2(score,"private-secret"),matcher+" private-secret"])
+        counts=report["marker_counts"]; shapes=report["last_shapes"]
+        self.assertEqual(counts["qsa.graph.gather.band2.single"],1)
+        self.assertEqual(counts["qsa.graph.target.gather.band2.single"],1)
+        self.assertEqual(counts["qsa.graph.mtp.gather.band2.single"],1)
+        self.assertEqual(counts["qsa.score_dispatch.target.wave32_pair.band3.multi"],1)
+        self.assertEqual(counts["qsa.score_dispatch.mtp.wave32_pair.band3.multi"],1)
+        self.assertEqual(shapes["qsa.score_dispatch.unknown.wave32_pair.band3.multi"]["role"],"unknown")
+        self.assertEqual(counts["qsa.select.mtp.dense.band2.single"],1)
+        self.assertEqual(counts["qsa.score_graph.target.matmul.band3.cache0.compact1.multi"],1)
+        self.assertEqual(counts["qsa.match.target.gather.declined.band3.unknown"],1)
+        self.assertEqual(counts["qsa.route_invalid"],5)
+        self.assertNotIn("private-secret",json.dumps(report))
+        from test16_intake import assess
+        intake=assess(report,"qwen4")
+        self.assertIn("qsa.match.target.gather.declined.band3.unknown",intake["observed_dispatch_markers"])
+        self.assertIn("MALFORMED_KNOWN_MARKERS",intake["issues"])
+        self.assertEqual(intake["physical_parity"],"NOT_ESTABLISHED")
+
     def test_ordinary_qsa_routes_and_restore_are_bounded_numeric_observations(self):
         graph="Q4R_QSA_GRAPH schema=1 route=gather layer=3 cells=200000 selected=2048 queries=1 streams=1 gather_on=1 gather_ok=1 gather_max=32 fa=1 offload=1 k_type=8 v_type=8 v_trans=0 head=256"
         score="Q4R_QSA_SCORE_DISPATCH schema=1 route=legacy blocks=50000 queries=2 variant=1 enabled=1 rdna35=1 wave=32 layout=0 membership=1 bench=0 dpp=0"
