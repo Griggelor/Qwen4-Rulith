@@ -1,0 +1,60 @@
+name: Preserve exact shared PathFix source
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - '.github/workflows/pathfix-source-preserve.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify exact original parent archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir work
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48318586610" > work/run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48318586610/artifacts?per_page=100" > work/artifacts.json
+          python - <<'PY'
+          import json,os
+          r=json.load(open("work/run.json"))
+          if not (r["id"]==48318586610 and r["conclusion"]=="success" and
+                  r["repository"]["full_name"]==os.environ["GITHUB_REPOSITORY"] and
+                  r["head_repository"]["full_name"]==os.environ["GITHUB_REPOSITORY"]):
+              raise SystemExit("original PathFix run provenance mismatch")
+          a=[x for x in json.load(open("work/artifacts.json"))["artifacts"] if x["id"]==16293656468]
+          if len(a)!=1 or a[0]["expired"] or a[0]["digest"]!="sha256:123dade82b51b0bc4b36eed17fd8f8b3aed6402deb1a11cb0c9d857eb3d79a8f" or a[0]["size_in_bytes"]!=148083597:
+              raise SystemExit("original exact PathFix artifact unavailable or changed")
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16293656468/zip" > work/pathfix-parent.zip
+          python - <<'PY'
+          import sys,tempfile,zipfile
+          from pathlib import Path
+          sys.path.insert(0,"portable")
+          from test05_pathfix import PIN,LAUNCHER,EXE,open_parent,validate_parent,verify
+          with tempfile.TemporaryDirectory() as d:
+              inner=Path(d)/"parent.zip"
+              open_parent(Path("work/pathfix-parent.zip"),inner,PIN["launcher"])
+              with zipfile.ZipFile(inner) as z:
+                  _,m=validate_parent(z,PIN["launcher"])
+                  assert m["pathfix"]["schema"]==1 and m["pathfix"]["scope"]=="process_local"
+                  verify(z.read(EXE),LAUNCHER)
+          print("Exact original Actions wrapper, complete inner inventory and native launcher verified")
+          PY
+      - name: Preserve original outer bytes as a single member (internal source, not a release)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pathfix-original-source-16293656468
+          path: work/pathfix-parent.zip
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
