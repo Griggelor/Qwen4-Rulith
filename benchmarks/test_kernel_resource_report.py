@@ -76,3 +76,17 @@ class KernelResourceTests(unittest.TestCase):
         self.assertTrue(all(not new[k]["scratch_bytes_per_lane"] and not new[k]["sgpr_spill"] and not new[k]["vgpr_spill"] for k in mask))
         self.assertEqual(new["mask_2_1_1"]["lds_bytes_per_block"],1280)
         self.assertTrue(all(new[k]==baseline[k] for k in baseline if k not in mask))
+
+    def test_exact_planner_actual_resources(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parent/"fixtures"
+        lines=(root/"kernel_resources_exact_plan_2b5b1af.txt").read_text(encoding="utf-8").splitlines()
+        k=parse(lines,"exact_plan")["kernels"]
+        self.assertEqual(len(k),30)
+        for family,orig,direct in (("qwen",[41024,41088,40960],[64,128,0]),("flash",[41040,41120,41280],[80,160,320])):
+            self.assertEqual([k[f"{family}_original_{c}"]["lds_bytes_per_block"] for c in (2,4,8)],orig)
+            self.assertEqual([k[f"{family}_scan_{c}"]["lds_bytes_per_block"] for c in (2,4,8)],direct)
+            self.assertTrue(all(k[f"{family}_mask_{c}_{w}"]["lds_bytes_per_block"]==w*(1024 if family=="qwen" else 2048) for c in (2,4,8) for w in (1,2,3)))
+        self.assertTrue(all(not r["scratch_bytes_per_lane"] and not r["sgpr_spill"] and not r["vgpr_spill"] for r in k.values()))
+        with self.assertRaises(ValueError):parse(lines,"mmvq")
+        with self.assertRaises(ValueError):parse(lines[:-1],"exact_plan")
