@@ -32,7 +32,8 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "flash-lowbit-reuse-patch.json":"flash_lowbit_reuse.json", "flash-lowbit-default-patch.json":"flash_lowbit_default.json", "topk-tie-scan-patch.json":"topk_tie_scan.json",
          "qsa-graph-observability-patch.json":"qsa_graph_observability.json",
          "qsa-score-observability-patch.json":"qsa_score_observability.json",
-         "qsa-restore-layout-patch.json":"qsa_restore_layout.json"}
+         "qsa-restore-layout-patch.json":"qsa_restore_layout.json",
+         "embedded-mtp-profile-patch.json":"embedded_mtp_profile.json"}
 
 
 def check(policy, spec_dir, reports=None):
