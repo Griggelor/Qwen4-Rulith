@@ -1,6 +1,6 @@
 # Projekt- und Implementierungsreview, 11. Dezember 2026
 
-**Stand: offen.** Geprüfter Projektstand: [`39b07dc`](https://github.com/Griggelor/Qwen4-Rulith/commit/39b07dc15b81bddc83a49db35d15287c0b37ff6d) auf `test16-topk-ties`. Der dazugehörige Test17-Engine-Build stammt aus `cb960b1`, die portable Qualifikation aus `76c41a6`.
+**Stand: Quell- und Implementierungsreview abgeschlossen. Echtsystem-Nachweise offen.** Geprüfter Projektstand: [`39b07dc`](https://github.com/Griggelor/Qwen4-Rulith/commit/39b07dc15b81bddc83a49db35d15287c0b37ff6d) auf `test16-topk-ties`. Der dazugehörige Test17-Engine-Build stammt aus `cb960b1`, die portable Qualifikation aus `76c41a6`.
 
 ## Prüfumfang und Belege
 
@@ -55,3 +55,25 @@ Jeder Befund nennt Quelle, prüfbare Beobachtung, Auswirkung und vorgeschlagene 
 **Historische Fehleinschätzung mit bereits erfolgter Korrektur:** Die QSA-Expansionsstudie verglich zunächst mit einer nachgebauten Stufenkette. Der gepinnte Upstream besitzt bereits den dedizierten Matcher und die gepackte, sortierte Expansion mit vier Outputs. Das wurde in der späteren Studie ausdrücklich korrigiert. Die frühen logischen Byte-/Launch-Schätzungen dürfen daher nicht als Gewinn gegenüber dem produktiven Baseline-Pfad verwendet werden. Die neuen A/B-Proben gegen die extrahierte Upstream-Referenz sind methodisch passender, ihr Device-Ergebnis bleibt offen. [Korrektur des Referenzpfades](https://github.com/Griggelor/Qwen4-Rulith/blob/39b07dc15b81bddc83a49db35d15287c0b37ff6d/docs/PERFORMANCE_RESEARCH_2026-12-10.md#3-important-correction-existing-qsa-expansion-is-the-actual-baseline) · [Nativer A/B-Probeumfang](https://github.com/Griggelor/Qwen4-Rulith/blob/39b07dc15b81bddc83a49db35d15287c0b37ff6d/research/qsa_native_ab/README.md)
 
 **Geprüft und plausibel:** Der Sampler-Clone-Guard behält das Original für Replay und alle Fälle, in denen ein Restore möglich bleibt. Die Quellprüfung bestätigt, dass die gebundene Rückrollweite konservativ ist. PLE-Patches behalten den direkten Loader-Pfad bei, begrenzen den Scratch-Pool und sehen in den eingesehenen Windows-Pfaden ein Drain offener I/O-Aufträge vor Freigabe vor. Die Prüfungen hier ersetzen keine mehrstündige Win32-I/O-, Cache- oder GPU-Paritätsmessung. [Sampler-Guard](https://github.com/Griggelor/Qwen4-Rulith/blob/39b07dc15b81bddc83a49db35d15287c0b37ff6d/instrumentation/decode_observability.json) · [Upstream-Rollback](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d4c35743a88fe3278cea4937/tools/server/server-context.cpp#L7414-L7458) · [PLE-Overlapped-I/O](https://github.com/Griggelor/Qwen4-Rulith/blob/39b07dc15b81bddc83a49db35d15287c0b37ff6d/instrumentation/ple_io_pool.json) · [PLE-Scratch](https://github.com/Griggelor/Qwen4-Rulith/blob/39b07dc15b81bddc83a49db35d15287c0b37ff6d/instrumentation/ple_small_direct.json)
+
+### 5. Verifikation und Reihenfolge der Korrekturen
+
+Der lokale Teststand wurde mit 87 Git-Blob-Hashes gegen den eingangs genannten Commit abgeglichen. Die vorhandenen **190 Benchmark-, 38 Paket- und 6 Instrumentierungstests** liefen erfolgreich. Die getrennten Reproduktionen erklären, warum diese Tests die Befunde ausgelassen haben:
+
+| Reproduktion | Beobachtung |
+|---|---|
+| Gleicher vollständiger Engine-Fixture mit ursprünglich passender bzw. später erweiterter Policy | Passende Policy akzeptiert. Spätere Policy führt zu `engine/lock/review identity mismatch` (R01). |
+| Gleiches vollständiges Runtime-Fixture mit Kennung Test16 bzw. Test17 | Test16 akzeptiert. Test17 führt zu `unsupported portable manifest schema/state` vor dem Engine-Start (R06). |
+| Neun aus den nativen Formatstrings erzeugte QSA-Marker | Alle neun unbekannt im Standard-Parser (R04). |
+| Synthetisches 200K-A/B mit gleichzeitig geänderter Engine, Phase und MTP-Konfiguration | `MEANINGFUL_DECODE_GAIN_OBSERVED` trotz drei geänderter Dimensionen (R07). |
+| Nur Host-Dispatch-Marker in Top-K-Timing und -Check | Timing zugelassen. Check wegen fehlender aktiver Geräteverzweigung/Parität abgewiesen (R08). |
+
+**Priorität 1 — Abnahmepfad reparieren.** Test17 durch denselben Runtime-Vertrag wie den Paketierer validieren (R06), eingebauten MTP-Head mit klarer Modusidentität abdecken (R03) und den vergleichbaren Faktor erzwingen (R07). Danach ist ein Test17-gegen-Ausgangsstand-Vergleich tatsächlich ausführbar. Für das erste kontrollierte 200K-A/B den gleichen internen Head, dieselbe Engine bzw. denselben Spec-Modus je nach Fragestellung und identische Eingaben festlegen.
+
+**Priorität 2 — Paketierungsinputs je Version festschreiben.** R01 vor dem nächsten Wiederaufbau eines alten Pakets korrigieren. R02 zusammen lösen, weil der exakt verwendete Launcher in beiden Workflows eine frühere Ablaufgrenze hat. Die bestehenden qualifizierten ZIPs beibehalten.
+
+**Priorität 3 — Echtsystemdaten vor weiteren Kernelentscheidungen.** Neue QSA-Marker direkt aufnehmen und Graph-, Matcher- und Launch-Information nach Rolle und Geometrie unterscheidbar machen (R04/R05/R10). Separat die reale Studio-Cache-Trajektorie und die kalte Bildanfrage auswerten (R09). Bei den gebündelten Einstellungen erst den Gesamtgewinn feststellen, dann die Ursache isolieren (R08/R11). Die aktive Übergabe bereinigen (R12).
+
+**Abgrenzung:** Kein neuer Lauf auf Strix Halo, keine durchgehende 200K-GPU-Parität, keine reale Flash-Next-Langvision- oder Stabilitätsabnahme. Daher bleibt sowohl die absolute 50-Token/s-Zielerreichung als auch die Ursache eines konkreten GPU-Kernelengpasses offen. Der alte R5-Windows-Link-/Smoke-Job ist nachweislich fehlgeschlagen. Der Abruf des vollständigen Logs scheiterte erneut, deshalb wird keine Compiler- oder Linkerursache behauptet. [R5-Job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48669806004/job/149592528769)
+
+**Ergebnis:** Die stärksten konkreten Fehler liegen im Zusammenspiel zwischen Versionsvertrag, Paketierung, normalem Studio-Einstieg und Abnahme. Beim QSA-Kern ist eine zu optimistische frühere Baseline-Annahme belegt und bereits dokumentiert korrigiert. Aus CI, Host-Fallzahlen und den unterschiedlich langen realen Anfragen folgt weder eine gesicherte Beschleunigung noch ein Beweis, dass ein bestimmter GPU-Kernel das alleinige Problem ist.
