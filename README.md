@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-> **Current development (2026-12-11):** [Test17 QSA diagnostics and R1–R7 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). Native/portable CI PASS. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
+> **Current development (2026-12-11):** [Test18 review remediation and R1–R7 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). Native/portable CI PASS. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
-**Latest complete portable diagnostic:** [Test17 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585) with normal-log QSA graph and score dispatch details. [Setup and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/PORTABLE.md). Physical GPU/Unsloth validation NOT_RUN. [Test16 performance reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031).
+**Latest complete portable diagnostic:** [Test18 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272) with QSA restore fix, explicit embedded MTP and role-aware ordinary-log diagnostics. Native and portable CI PASS; Test17 remains independently available. [Setup and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/PORTABLE.md). Physical GPU/Unsloth validation NOT_RUN. [Test16 performance reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031).
 
 Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
 
