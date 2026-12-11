@@ -217,7 +217,7 @@ class CandidatePolicyTests(unittest.TestCase):
 
     def test_current_exact_artifact_and_branch(self):
         args = self.fixture()
-        for test_id in ("Test16", "Test17"):
+        for test_id in ("Test16", "Test17", "Test18"):
             with self.subTest(test_id=test_id):
                 build=dict(args[3],test_id=test_id,engine_branch="test16-topk-ties",artifact_id=33,artifact_sha256="d"*64)
                 self.assertEqual(derive(*args[:3],build,args[4],33,"d"*64)["test_id"],test_id)
