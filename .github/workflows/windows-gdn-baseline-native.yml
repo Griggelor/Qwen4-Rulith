@@ -55,5 +55,6 @@ jobs:
             work/generated/upstream_scalar.inc
             work/generated/upstream_native.inc
             research/gdn_baseline/README.md
+            research/gdn_baseline/native_report.py
           if-no-files-found: error
           retention-days: 7

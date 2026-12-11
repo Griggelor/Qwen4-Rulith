@@ -48,6 +48,10 @@ static void same(const std::vector<float>&a,const std::vector<float>&b){
         else require(std::memcmp(&a[i],&b[i],sizeof(float))==0,"F32 bit parity mismatch");
     }
 }
+// Both arms could otherwise compare equal if neither wrote an output.
+static void written(const std::vector<float>&v){
+    for(float x:v)require(x!=-1234567.0f,"output poison remained");
+}
 static __global__ void copy_half(const float*x,float*y,int h,int rows,int offset){
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if(i<h*rows)y[i]=x[(i/h)*2*h+offset+i%h];
@@ -94,7 +98,10 @@ static void cell(int h,int t,int n,hipStream_t stream){
         for(Buf*v:{&lo,&hi,&bias,&soft,&rb,&rg,&cb,&cg})v->poison();
     };
     auto check=[&](int epoch){
-        HIP(hipStreamSynchronize(stream));same(rb.get(),cb.get());same(rg.get(),cg.get());
+        HIP(hipStreamSynchronize(stream));
+        const auto rbeta=rb.get(),cbeta=cb.get(),rdecay=rg.get(),cdecay=cg.get();
+        for(const auto*v:{&rbeta,&cbeta,&rdecay,&cdecay})written(*v);
+        same(rbeta,cbeta);same(rdecay,cdecay);
         same(x.get(),data(2*total,epoch));same(dt.get(),data(h,epoch+1));same(a.get(),data(h,epoch+2));
         lo.get();hi.get();bias.get();soft.get();
     };
@@ -126,6 +133,7 @@ static void cell(int h,int t,int n,hipStream_t stream){
                 h,t,n,arm,replay,arm?1:rows==1?3:6,(v[3]+v[4])*0.5f,v.front(),v.back());
         }
     }
+    std::printf("Q4R_GDN_NATIVE_BASELINE_PARITY H=%d T=%d N=%d direct=1 epochs=4 guards=PASS written=PASS finite_bits=PASS nan_class=PASS\n",h,t,n);
     HIP(hipEventDestroy(start));HIP(hipEventDestroy(stop));
     for(int arm=0;arm<2;++arm){HIP(hipGraphExecDestroy(exec[arm]));HIP(hipGraphDestroy(graph[arm]));}
 }
@@ -133,7 +141,11 @@ int main(){
     try{
         hipDeviceProp_t p{};HIP(hipGetDeviceProperties(&p,0));
         require(std::strncmp(p.gcnArchName,"gfx1151",7)==0&&p.warpSize==32,"gfx1151 wave32 required");
-        HIP(hipSetDevice(0));hipStream_t stream;HIP(hipStreamCreateWithFlags(&stream,hipStreamNonBlocking));
+        HIP(hipSetDevice(0));
+        int runtime=0,driver=0;HIP(hipRuntimeGetVersion(&runtime));HIP(hipDriverGetVersion(&driver));
+        require(runtime>0&&driver>0,"runtime/driver version");
+        std::printf("Q4R_GDN_NATIVE_BASELINE_DEVICE arch=%s warp=%d runtime=%d driver=%d rounds=8 iterations=64\n",p.gcnArchName,p.warpSize,runtime,driver);
+        hipStream_t stream;HIP(hipStreamCreateWithFlags(&stream,hipStreamNonBlocking));
         int cells=0;
         for(int h:{32,48,64})for(int t=1;t<=8;++t)for(int n:{1,2}){cell(h,t,n,stream);cells+=4;}
         HIP(hipStreamDestroy(stream));require(cells==192,"grid");

@@ -1,5 +1,7 @@
 # Current development — Test18 portable PASS and R5 research follow-up (2026-12-11)
 
+- R2 corrected F32 GDN device-probe evidence hardening: detect untouched poison even if both arms agree; device/runtime/driver marker and per-geometry parity proof; strict 192 timing + 48 parity-cell developer parser and negative tests. Host/native CI pending; device execution and production gain NOT_RUN/NOT_ESTABLISHED. No Test18 change.
+
 - R1 follow-up: added typed Q8/F32 whole-HC graph structural screen, exact original BF16 ADD merge and generic sigmoid/MUL gates. 128 extra host cases plus prior 280 retained; CI pending. No runtime owner or device claim; unknown provenance not admitted. No Test18 change.
 
 - Exact hybrid Windows qualification prepared: extend existing linked Windows driver with explicit compact/hybrid target and environment allowlist; stage only its own engine/executable plus exact audited Test18 dependency reference, retain logs, bounded model-free off/on smoke, validate phase/route evidence and negative fixtures. New Windows job pending; no model, physical GPU, production or delivery claim. Compact default unchanged. R5 exact hybrid Linux prior PASS unchanged.
