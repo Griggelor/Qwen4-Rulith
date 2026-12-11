@@ -1,0 +1,37 @@
+name: HC prior MoE tail ownership research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/hc_owner/**'
+      - '.github/workflows/hc-owner.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch pinned engine
+        run: |
+          set -eu
+          git init work/upstream
+          git -C work/upstream -c core.autocrlf=false fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git a789d30647934854d4c35743a88fe3278cea4937
+          git -C work/upstream -c core.autocrlf=false checkout --detach FETCH_HEAD
+      - name: Extract actual reduction matcher, tail gate and original graph
+        run: |
+          python research/hc_owner/extract.py --upstream work/upstream --out work/generated/upstream_owner.inc
+          python research/hc_graph/extract.py --upstream work/upstream --out work/generated/upstream_hc_graph.inc
+      - name: Compile real host GGML and ownership fixture
+        run: |
+          cmake -S research/hc_owner -B work/owner-build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/upstream" -DGENERATED="$PWD/work/generated"
+          cmake --build work/owner-build --target q4r-hc-owner -j 4
+      - name: Run structural ownership and negative cases
+        shell: bash
+        run: |
+          set -o pipefail
+          work/owner-build/q4r-hc-owner | tee work/hc-owner.log
