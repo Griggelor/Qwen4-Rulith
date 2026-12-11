@@ -84,6 +84,24 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(row["b"]["median_decode_tps"],100)
         self.assertTrue(row["greedy_output_hash_match_all"])
 
+    def test_multifactor_screen_is_descriptive_and_intent_is_checked(self):
+        self.fixture(self.a, ms=25, context=200000, engine="a")
+        self.fixture(self.b, ms=10, context=200000, engine="b", mode="fixed2")
+        for directory in (self.a,self.b):
+            path=directory/"matrix.json"
+            m=json.loads(path.read_text(encoding="utf-8"))
+            m["runtime_identity"]=dict(schema=1,state="LOCAL_RUNTIME_MATCHES_MANIFEST",
+                test_id="Test17",files=300,bytes=1000000,manifest_sha256="a"*64,runtime_sha256="b"*64)
+            if directory==self.b:
+                m["phase"]="qsa-strip256"
+                m["runs"]["fixed2"]["controls"]=child_env({},m["phase"],"fixed2")[1]
+            path.write_text(json.dumps(m),encoding="utf-8")
+        result=compare(self.a,self.b,"off","fixed2",allow_engine_change=True)
+        self.assertEqual(result["changed_factors"],["engine","phase","speculation"])
+        self.assertEqual(screen_200k_decode(result,"combined")["state"],"MULTIFACTOR_OR_REPEAT_OBSERVATION_ONLY")
+        with self.assertRaisesRegex(ValueError,"intent"):
+            screen_200k_decode(result,"engine")
+
     def test_exact_200k_screen_needs_runtime_parity_gain_and_repeat_separation(self):
         self.fixture(self.a, ms=25, context=200000)
         self.fixture(self.b, ms=20, context=200000, mode="fixed2")
