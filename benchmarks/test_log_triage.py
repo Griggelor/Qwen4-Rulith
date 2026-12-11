@@ -4,6 +4,27 @@ from support_report import summarize
 from test_runtime_evidence import REQ,PROGRESS
 
 class TriageTests(unittest.TestCase):
+    def test_checkpoint_reprocessing_and_capacity_assertion_are_distinct(self):
+        lines=["Q4R_ROCBLAS_PATH schema=1 local=1 replaced=0",PROGRESS,
+               "private: checkpoint at 125000 restored in 42.1 ms",
+               "private: read checkpoint at 125000 tokens back from the disk tier in 8 ms",
+               "private: restored context checkpoint (pos_min = 0, pos_max = 125000, n_tokens = 125000, n_past = 124999, size = 10.250 MiB)",
+               "private: forcing full prompt re-processing due to lack of cache data (likely due to SWA or hybrid/recurrent memory, see secret_url)",
+               "C:/private/source.cpp: GGML_ASSERT(n_bid <= n_blocks) failed"]
+        report=summarize(lines)
+        triage=report["triage"]
+        self.assertEqual(triage["checkpoint_observation_counts"],{
+            "checkpoint_restore_timing_observed":1,"checkpoint_disk_read_observed":1,
+            "checkpoint_restore_trace_observed":1,"checkpoint_full_reprocess_observed":1})
+        self.assertEqual(triage["recent_checkpoint_observations"][0]["duration_ms"],42.1)
+        self.assertEqual(triage["recent_checkpoint_observations"][2]["n_past"],124999)
+        self.assertEqual(triage["signature_counts"]["qsa_block_capacity_assertion_signature"],1)
+        self.assertNotIn("checkpoint_full_reprocess_observed",triage["signature_counts"])
+        self.assertNotIn("secret_url",json.dumps(report))
+        self.assertNotIn("C:/private",json.dumps(report))
+        from test16_intake import assess
+        self.assertIn("qsa_block_capacity_assertion_signature",assess(report,"qwen4")["fault_signature_counts"])
+
     def test_fault_context_and_redaction(self):
         lines=["Q4R_ROCBLAS_PATH schema=1 local=1 replaced=1",
                "srv main: model loaded","srv main: listening on http://127.0.0.1:8080",PROGRESS,
