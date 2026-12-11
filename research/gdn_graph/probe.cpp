@@ -4,6 +4,8 @@
 #include "ggml-impl.h"
 #include "matcher.hpp"
 #include "../graph_lifetime.hpp"
+#include "../scheduler_lifetime.hpp"
+#include <memory>
 #include "upstream_gate.inc"
 #include <cstdio>
 #include <stdexcept>
@@ -30,14 +32,29 @@ static bool run(int h,int t,int n,int scenario){
     auto before=inspect(g,out.beta,out.gate);
     require(before.semantic==(scenario!=5&&scenario!=6),"semantic guard");
     require(!before.admitted(),"unallocated plan");
-    auto*alloc=ggml_gallocr_new(ggml_backend_cpu_buffer_type());
-    require(alloc,"allocator");
+    auto alloc=scenario<9?ggml_gallocr_new(ggml_backend_cpu_buffer_type()):nullptr;
+    if(scenario<9)require(alloc,"allocator");
     if(scenario==1)for(T*v:{ba,dt,a,out.beta,out.gate->src[0]})ggml_gallocr_pin_tensor(alloc,v);
     Q4rAllocationCopy allocation(g);
     if(scenario==7)allocation.keep_until(ctx,out.gate->src[0],{ba,dt,a});
     if(scenario==8)allocation.keep_until(ctx,out.gate->src[0],{dt});
-    require(ggml_gallocr_alloc_graph(alloc,allocation.graph()),"allocation");
-    size_t arena=ggml_gallocr_get_buffer_size(alloc,0);
+    std::unique_ptr<Q4rSchedulerAllocation> scheduler;
+    size_t arena=0,callbacks=0,dependencies=0;
+    if(scenario<9){
+        require(ggml_gallocr_alloc_graph(alloc,allocation.graph()),"allocate");
+        arena=ggml_gallocr_get_buffer_size(alloc,0);
+    }else{
+        scheduler=std::make_unique<Q4rSchedulerAllocation>();
+        scheduler->allocate(g,[&](ggml_cgraph* split,Q4rSchedulerAllocation& sched){
+            if(scenario==9)return;
+            auto plan=inspect(split,out.beta,out.gate);
+            require(plan.semantic&&plan.closed&&plan.contiguous,"actual scheduler split GDN matcher");
+            if(scenario==10)sched.keep(out.gate->src[0],{ba,dt,a});
+            else sched.keep(out.gate->src[0],{dt});
+        });
+        arena=scheduler->bytes();callbacks=scheduler->callbacks();dependencies=scheduler->dependencies();
+        require(dependencies==(scenario==9?0u:scenario==10?3u:1u),"actual scheduler dependency count");
+    }
     auto p=inspect(g,out.beta,out.gate);
     require(p.semantic==before.semantic,"allocation changed semantics");
     if(p.semantic){
@@ -48,10 +65,12 @@ static bool run(int h,int t,int n,int scenario){
     }
     if(scenario>=2&&scenario<=6)require(!p.admitted(),"unsafe region admitted");
     if(scenario==7)require(p.admitted(),"all three dependency roots not admitted");
-    std::printf("Q4R_GDN_GRAPH_CELL H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d alias_mask=%u admitted=%d gaps=%d arena_bytes=%zu\n",
-        h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),p.alias_mask,int(p.admitted()),p.gaps,arena);
+    std::printf("%s H=%d T=%d N=%d scenario=%d semantic=%d closed=%d contiguous=%d allocated=%d alias=%d alias_mask=%u admitted=%d gaps=%d arena_bytes=%zu\n",
+        scenario<9?"Q4R_GDN_GRAPH_CELL":"Q4R_GDN_SCHED_CELL",h,t,n,scenario,int(p.semantic),int(p.closed),int(p.contiguous),int(p.allocated),int(p.alias),p.alias_mask,int(p.admitted()),p.gaps,arena);
     bool ok=p.admitted();
-    ggml_gallocr_free(alloc);ggml_free(ctx);return ok;
+    if(scenario>=9)std::printf("Q4R_GDN_SCHED_CALLBACK H=%d T=%d N=%d scenario=%d callbacks=%zu deps=%zu\n",h,t,n,scenario,callbacks,dependencies);
+    if(alloc)ggml_gallocr_free(alloc);
+    scheduler.reset();ggml_free(ctx);return ok;
 }
 int main(){
     try{
@@ -59,6 +78,9 @@ int main(){
         for(int h:{32,48,64})for(int t=1;t<=8;++t)for(int n:{1,2})for(int scenario=0;scenario<9;++scenario)
             admitted[scenario]+=run(h,t,n,scenario);
         std::printf("Q4R_GDN_GRAPH_COMPLETE cells=432 normal_admitted=%d lifetime_admitted=%d all_deps=%d dt_dep=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1],admitted[7],admitted[8]);
+        int sched[3]{};
+        for(int h:{32,48,64})for(int t=1;t<=8;++t)for(int n:{1,2})for(int s=9;s<12;++s)sched[s-9]+=run(h,t,n,s);
+        std::printf("Q4R_GDN_SCHED_COMPLETE cells=144 normal=%d all_deps=%d dt_dep=%d physical_gpu=NOT_RUN\n",sched[0],sched[1],sched[2]);
         return 0;
     }catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}
 }

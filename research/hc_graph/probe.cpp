@@ -11,6 +11,8 @@
 #include <vector>
 #include "upstream_hc_graph.inc"
 #include "../graph_lifetime.hpp"
+#include "../scheduler_lifetime.hpp"
+#include <memory>
 using T=ggml_tensor;
 static void require(bool b,const char*why){if(!b)throw std::runtime_error(why);}
 static T* root(T*t){while(t&&t->view_src)t=t->view_src;return t;}
@@ -80,7 +82,7 @@ static bool run(int E,int N,int scenario){
     ggml_set_output(add);ggml_set_output(xn);
     ggml_build_forward_expand(g,xn);
     if(scenario==5){auto*feature=ggml_scale(ctx,xn,0.5f);ggml_set_output(feature);ggml_build_forward_expand(g,feature);}
-    auto*alloc=ggml_gallocr_new(ggml_backend_cpu_buffer_type());require(alloc,"alloc");
+    auto alloc=scenario<9?ggml_gallocr_new(ggml_backend_cpu_buffer_type()):nullptr;if(scenario<9)require(alloc,"alloc");
     // All-root pins only fixture: actual graph allocator dependency changes
     // require separate proof. Include reference block_out to preserve baseline.
     if(scenario==1||scenario==5||scenario==6)
@@ -100,20 +102,46 @@ static bool run(int E,int N,int scenario){
         if(scenario==8)for(T*v:{routed,shared,gate,res,gamma})keep.push_back(v);
         allocation.keep_until(ctx,xn,keep);
     }
-    require(ggml_gallocr_alloc_graph(alloc,allocation.graph()),"allocate");
-    size_t arena=ggml_gallocr_get_buffer_size(alloc,0);
+    std::unique_ptr<Q4rSchedulerAllocation> scheduler;
+    size_t arena=0,callbacks=0,dependencies=0;
+    if(scenario<9){
+        require(ggml_gallocr_alloc_graph(alloc,allocation.graph()),"allocate");
+        arena=ggml_gallocr_get_buffer_size(alloc,0);
+    }else{
+        scheduler=std::make_unique<Q4rSchedulerAllocation>();
+        scheduler->allocate(g,[&](ggml_cgraph* split,Q4rSchedulerAllocation& sched){
+            if(scenario==9)return;
+            ggml_cuda_hc_combine_norm_args ca{};
+            bool found=false;
+            for(int i=0;i<ggml_graph_n_nodes(split);++i){
+                if(ggml_cuda_match_hc_combine_norm(split,i,32,ca)>0&&ca.out_xn==xn){found=true;break;}
+            }
+            require(found,"actual scheduler split HC reference match");
+            std::vector<T*> keep{const_cast<T*>(ca.block_out),inj};
+            if(scenario==11)for(T*v:{routed,shared,gate,res,gamma})keep.push_back(v);
+            sched.keep(xn,keep);
+        });
+        arena=scheduler->bytes();callbacks=scheduler->callbacks();dependencies=scheduler->dependencies();
+        require(dependencies==(scenario==9?0u:scenario==10?2u:7u),"actual scheduler dependency count");
+    }
     Plan p=inspect(g,add,xn,scenario==6);
     bool ok=admitted(p);
     if(scenario==1||scenario==5||scenario==8)require(ok,"protected reference/candidate graph not admitted");
     if(scenario==2||scenario==3||scenario==4||scenario==6)require(!ok,"unsafe candidate admitted");
-    std::printf("Q4R_HC_GRAPH_CELL E=%d T=%d scenario=%d original=%d original_alias=%d semantic=%d closed=%d alias=%d existing_tail=%d nodes=%d admitted=%d arena_bytes=%zu\n",
-        E,N,scenario,int(p.original),int(p.original_alias),int(p.semantic),int(p.closed),int(p.alias),int(p.existing_tail),p.count,int(ok),arena);
-    ggml_gallocr_free(alloc);ggml_free(ctx);return ok;
+    std::printf("%s E=%d T=%d scenario=%d original=%d original_alias=%d semantic=%d closed=%d alias=%d existing_tail=%d nodes=%d admitted=%d arena_bytes=%zu\n",
+        scenario<9?"Q4R_HC_GRAPH_CELL":"Q4R_HC_SCHED_CELL",E,N,scenario,int(p.original),int(p.original_alias),int(p.semantic),int(p.closed),int(p.alias),int(p.existing_tail),p.count,int(ok),arena);
+    if(scenario>=9)std::printf("Q4R_HC_SCHED_CALLBACK E=%d T=%d scenario=%d callbacks=%zu deps=%zu\n",E,N,scenario,callbacks,dependencies);
+    if(alloc)ggml_gallocr_free(alloc);
+    scheduler.reset();ggml_free(ctx);return ok;
 }
 int main(){
     try{
         int admitted[9]{};
         for(int e:{2048,2560})for(int t=1;t<=8;++t)for(int s=0;s<9;++s)admitted[s]+=run(e,t,s);
-        std::printf("Q4R_HC_GRAPH_COMPLETE cells=144 normal=%d pinned=%d feature=%d original_deps=%d candidate_deps=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1],admitted[5],admitted[7],admitted[8]);return 0;
+        std::printf("Q4R_HC_GRAPH_COMPLETE cells=144 normal=%d pinned=%d feature=%d original_deps=%d candidate_deps=%d physical_gpu=NOT_RUN PASS\n",admitted[0],admitted[1],admitted[5],admitted[7],admitted[8]);
+        int sched[3]{};
+        for(int e:{2048,2560})for(int t=1;t<=8;++t)for(int s=9;s<12;++s)sched[s-9]+=run(e,t,s);
+        std::printf("Q4R_HC_SCHED_COMPLETE cells=48 normal=%d original_deps=%d candidate_deps=%d physical_gpu=NOT_RUN\n",sched[0],sched[1],sched[2]);
+        return 0;
     }catch(const std::exception&e){std::fprintf(stderr,"%s\n",e.what());return 1;}
 }

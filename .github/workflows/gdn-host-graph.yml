@@ -5,6 +5,7 @@ on:
     paths:
       - 'research/gdn_graph/**'
       - 'research/graph_lifetime.hpp'
+      - 'research/scheduler_lifetime.hpp'
       - '.github/workflows/gdn-host-graph.yml'
   workflow_dispatch:
 permissions:

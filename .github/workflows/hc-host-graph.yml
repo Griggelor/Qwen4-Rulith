@@ -5,6 +5,7 @@ on:
     paths:
       - 'research/hc_graph/**'
       - 'research/graph_lifetime.hpp'
+      - 'research/scheduler_lifetime.hpp'
       - '.github/workflows/hc-host-graph.yml'
   workflow_dispatch:
 permissions:

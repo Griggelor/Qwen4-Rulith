@@ -5,3 +5,7 @@ Original pinned Qwen4 split projection and beta/alpha expression chain extracted
 ## Allocation-copy dependency follow-up
 
 Replays pinned scheduler's actual view-tensor dependency representation in an allocation graph copy, not match graph. Source blob and dependency anchor checked; arena bytes reported in all scenarios. 432 total cases, two additional arms keep projection/dt/a until physical gate or only dt until physical gate. All-three must meet host guard; dt-only measured, no assumption. Original all-root pin fixture kept separately. No production scheduler change, no GPU alias/parity or actual memory guarantee. CI qualified: [48671255582](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48671255582) PASS actual 432 cells: normal 45/48, pins/all-three/dt-only each 48/48. dt-only arena delta vs normal exactly zero across all 48 host geometries. Physical NOT_RUN; no production scheduler change.
+
+## Actual scheduler callback experiment (pending CI)
+
+Additional 144 cells run pinned actual `ggml_backend_sched_alloc_graph` with a single real CPU backend and research-only `graph_optimize` callback. The callback runs the reference/plan matcher on the actual split and registers zero / all three / dt-only dependencies via the scheduler's own interface, verifies one callback and split, then checks physical ranges and arena bytes. Original replay cases retained. Admission in new arms is observed, not assumed; no relaxed alias gates. No graph execution, HIP backend callback, multi-backend copies or scheduler promotion. CI pending.
