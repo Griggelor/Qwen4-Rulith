@@ -1,0 +1,37 @@
+name: Exact Test18 linked hybrid suffix trace replay research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/suffix_trace/*.py'
+      - 'research/suffix_trace/*.cpp'
+      - '.github/workflows/suffix-hybrid-trace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linked-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and compose independent Test18 trace target
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          assert subprocess.check_output(["git","-C","work/engine","rev-parse","HEAD"],text=True).strip()==p["commit"]
+          PY
+          python research/suffix_trace/stage_trace.py --engine work/engine
+      - name: Build actual composed engine library and independent trace target
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DBUILD_SHARED_LIBS=OFF
+          cmake --build work/build --target q4r-hybrid-trace -j 4
+      - name: Paired actual API proposal parity and finite trace accounting
+        run: python research/suffix_trace/test_linked_trace.py work/build/bin/q4r-hybrid-trace
