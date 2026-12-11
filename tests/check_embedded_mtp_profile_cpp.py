@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 def patch(name):
     return "\n".join(e["after"] for e in json.loads((root/"instrumentation"/name).read_bytes())["edits"])
 perf=patch("perf_auto_profile.json")
-policy=re.search(r"// Q4R_PERF_POLICY_BEGIN\n(.*?)static constexpr const char \\* q4r_perf_flags",perf,re.S).group(1)
+policy=perf.split("// Q4R_PERF_POLICY_BEGIN",1)[1].split("static constexpr const char * q4r_perf_flags",1)[0]
 local=re.search(r"static bool q4r_perf_local\(.*?\n}",perf,re.S).group(0)
 embedded=re.search(r"// Q4R_EMBEDDED_MTP_BEGIN\n(.*?)// Q4R_EMBEDDED_MTP_END",patch("embedded_mtp_profile.json"),re.S).group(1)
 normalize=re.search(r"static bool q4r_normalize_local_spec\(.*?\n}",patch("spec_cli_normalize.json"),re.S).group(0)
