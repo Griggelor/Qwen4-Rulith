@@ -1,3 +1,11 @@
+# Current development — first Windows performance comparison prepared (2026-12-11)
+
+[Windows Test16 guide](ECHTSYSTEM_TEST.md) and [200K protocol](BENCHMARK_PROTOCOL.md#test16-200k-decode-screening) select `fixed2` (existing compatible local MTP head, max two draft tokens) versus speculation off on the identical complete Test16 runtime and automatic profile. New optional `compare_matrix.py --screen-200k` checks the controlled comparison for a 10% median decode gain, three or more repeats per arm, greedy hash agreement, recorded runtime identities and separated repeat ranges. Reports the median 50 t/s target independently. All 190 benchmark client tests PASS locally (synthetic fixtures; Windows/GPU throughput NOT_RUN). Engine, inner ZIP, pins and model unchanged.
+
+[R5 linked Windows research job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48669806004/job/149592528769) finished FAIL in the native server/model-free smoke build-and-test step. Exact native error unavailable at inspection. Linux linked PASS remains valid; this research is outside the first Windows performance comparison. Physical Qwen4 throughput/quality, Flash-Next vision and stability remain NOT_RUN.
+
+---
+
 # Current development — R1/R2 allocator dependencies qualified, linked Windows pending (2026-12-11)
 
 [Current checkpoint](DEVELOPMENT_R1_R7.md) authoritative. GDN allocation-copy [48671255582](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48671255582) PASS 432 cases, normal 45/48, pins/all-input deps/dt-only 48/48; dt-only arena delta 0 bytes for all 48. HC allocation-copy [48671255702](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48671255702) PASS 144 cases, normal/original deps 0/16, pinned/feature/candidate deps 16/16; candidate arena delta +76065–422532 bytes. Host scheduler representation replay only, no production dependency change or GPU guarantee. Earlier exact i8 and multi-batch GDN compile PASS, linked Linux actual API 2400 cases PASS, full boundary 81 cells PASS. Windows HIP actual linked server job 149592528769 in progress at inspection. No physical GPU/model acceptance, no production changes; Test16 frozen.

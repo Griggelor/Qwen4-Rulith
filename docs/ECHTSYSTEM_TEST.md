@@ -15,6 +15,10 @@ Das folgende Vorgehen gilt ausschließlich für Test16. Experimenteller Top-K-Pf
 
 ## 2. Qwen4 — normaler Test
 
+**Erster Leistungsvergleich:** Test16 mit dem vorhandenen kompatiblen MTP-Head und maximal **zwei Draft-Tokens** (`fixed2`) gegen dasselbe Test16 mit Spekulation aus. Beide Läufe mit demselben Q8_0-Modell, derselben Coding-Aufgabe und möglichst gleichem tatsächlich belegtem Kontext, vergleichbarer Cache-Ausgangslage und gleichem Ausgabeumfang. Prefill und Ausgabe getrennt beobachten. Wenn Studio die Draft-Grenze nicht anbietet, die normale Test16-Runde mit der vorhandenen Konfiguration fahren und den verwendeten Modus im Bericht nennen. Der kontrollierte Vergleich kann dann separat auf Entwicklerseite erfolgen. Keine Änderungen an produktiven Einstellungen oder Modellen nötig.
+
+Die erste Auswertung sucht bei exakt 200.000 Prompt-Tokens **mindestens 10 % mehr medianen Decode-Durchsatz** mit wiederholbaren Läufen und identischer Greedy-Ausgabe. **50 Output-Token/s** bleiben das separate absolute Projektziel. Der A/B-Vergleich bewertet den Nettoeffekt des gewählten MTP-Modus auf Test16. Für einen Vergleich mit der bisher benutzten Engine müssen MTP-Modus und übrige Einstellungen auf beiden Seiten gleich sein. Siehe [kontrolliertes Protokoll](BENCHMARK_PROTOCOL.md#test16-200k-decode-screening).
+
 Unsloth Qwen4-35B-A3B Q8_0, vorhandener kompatibler MTP-Head bzw. gewählte vorhandene Konfiguration, bisherige Sampling-/KV-/Loader-/Offload-Einstellungen unverändert. Ziel 262144 Kontextfenster, kein stilles Umstellen von Modell, Quantisierung, Draft-Cap oder Sampling. Zunächst eine kurze normale Coding-Anfrage, dann typisches Coding mit wachsendem oder vorhandenem langem Kontext, möglichst bis etwa 200.000 tatsächlich belegt. Falls nötig die bestehenden Einstellungen/Head-Version im Testbericht nennen, nicht erraten.
 
 - Normaler Text plausibel, kein Absturz oder Hänger, kein auffälliger Qualitäts-/Cache-Rückschritt.

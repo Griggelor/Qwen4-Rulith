@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from compare_matrix import compare
+from compare_matrix import compare, screen_200k_decode
 from run_matrix import PROFILE_ID, MATRIX_SCHEMA, child_env
 from direct_bench import sampling_settings
 
@@ -19,15 +19,16 @@ class CompareTests(unittest.TestCase):
         self.b.mkdir()
 
     def fixture(self, path, *, ms=20, output="same", prompt="prompt", profile=False,
-                engine="engine", corpus="corpus", mode="off", head="head", sampling="greedy", seed=42, suffix="suffix", divergent=False):
+                engine="engine", corpus="corpus", mode="off", head="head", sampling="greedy", seed=42, suffix="suffix", divergent=False,
+                context=8192):
         report = {"schema": 3, "mode": "raw_completion_" + sampling + "_cold",
                   "sampling_profile":sampling, "seed":seed, "suffix_sha256":suffix,
                   "model_identity_declared": "model", "engine_identity_declared": engine,
                   "context_window_declared": 262144, "mtp_mode_declared": mode,
                   "sampling_requested": sampling_settings(sampling,2,seed), "rows": []}
         for i in range(3):
-            report["rows"].append({"prompt_tokens": 8192, "repeat": i, "output_tokens": 2,
-                                   "timings": {"cache_n": 0, "prompt_n": 8192, "predicted_n": 2,
+            report["rows"].append({"prompt_tokens": context, "repeat": i, "output_tokens": 2,
+                                   "timings": {"cache_n": 0, "prompt_n": context, "predicted_n": 2,
                                                "predicted_ms": ms, "prompt_ms": 100},
                                    "request_seconds": 1, "prompt_token_hash": prompt,
                                    "output_token_hash": output + str(i) if divergent else output,
@@ -40,7 +41,7 @@ class CompareTests(unittest.TestCase):
         manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "state": "CLIENT_PASS_REVIEW_LOGS", "phase": "baseline",
                     "profile": profile, "engine_id": engine, "model_id": "model", "head_id": head, "dflash_head_id": None,
                     "corpus_sha256": corpus, "suffix_sha256":suffix, "sampling_profile":sampling, "seed":seed,
-                    "contexts": [8192], "batch": 2048, "ubatch": 512,
+                    "contexts": [context], "batch": 2048, "ubatch": 512,
                     "repeats": 3, "output_tokens": 2, "context_window": 262144,
                     "target_kv": "q8_0/q8_0", "draft_kv": "f16/f16", "loader": "none/on-direct",
                     "runs": {mode: {"state": "CLIENT_PASS_REVIEW_LOGS", "controls": child_env({}, "baseline", mode)[1],
@@ -82,6 +83,35 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(row["a"]["median_decode_tps"],50)
         self.assertEqual(row["b"]["median_decode_tps"],100)
         self.assertTrue(row["greedy_output_hash_match_all"])
+
+    def test_exact_200k_screen_needs_runtime_parity_gain_and_repeat_separation(self):
+        self.fixture(self.a, ms=25, context=200000)
+        self.fixture(self.b, ms=20, context=200000, mode="fixed2")
+        result = compare(self.a, self.b, "off", "fixed2")
+        self.assertEqual(screen_200k_decode(result)["state"], "INSUFFICIENT_EVIDENCE")
+        runtime = {"schema": 1, "state": "LOCAL_RUNTIME_MATCHES_MANIFEST", "test_id": "Test16",
+                   "files": 300, "bytes": 1000000, "manifest_sha256": "a" * 64, "runtime_sha256": "b" * 64}
+        for directory in (self.a, self.b):
+            path = directory / "matrix.json"
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            manifest["runtime_identity"] = runtime
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+        result = compare(self.a, self.b, "off", "fixed2")
+        screen = screen_200k_decode(result)
+        self.assertEqual(screen["state"], "MEANINGFUL_DECODE_GAIN_OBSERVED")
+        self.assertTrue(screen["candidate_median_meets_target"])
+        row = result["contexts"][0]
+        row["b"]["min_decode_tps"] = row["a"]["max_decode_tps"]
+        self.assertEqual(screen_200k_decode(result)["state"], "REPEAT_RANGES_OVERLAP")
+        row["speedup_decode"] = 1.09
+        self.assertEqual(screen_200k_decode(result)["state"], "BELOW_MEANINGFUL_GAIN")
+        row["greedy_output_hash_match_all"] = False
+        self.assertEqual(screen_200k_decode(result)["state"], "GREEDY_OUTPUT_MATCH_REQUIRED")
+        row["repeats"] = 2
+        self.assertEqual(screen_200k_decode(result)["state"], "INSUFFICIENT_EVIDENCE")
+        row["context"] = 8192
+        with self.assertRaisesRegex(ValueError, "200000-token context"):
+            screen_200k_decode(result)
 
     def test_legacy_recompute_and_inconsistent_draft_rejected(self):
         self.fixture(self.a,mode="fixed2")

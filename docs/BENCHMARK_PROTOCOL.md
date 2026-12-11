@@ -1,3 +1,15 @@
+# Test16 200K decode screening
+
+First candidate for the consolidated Windows test: exact complete Test16 portable runtime, existing Qwen4-35B-A3B Q8_0 and compatible local MTP sidecar, MTP capped at two draft tokens. With the same engine and automatic profile, compare `off` -> `fixed2`. This measures net speculation benefit for this model/head/task, including draft and verify. To measure a later engine improvement, hold the MTP mode fixed and explicitly permit the engine change. Keep Top-K tie gather off and the research suffix proposer out of this comparison.
+
+Developer-only controls: do an 8192-token smoke separately, then run one exact 200000-token context per matrix so native profile markers belong to that context. Use the same public coding corpus, optional fixed task suffix, batch/KV/loader configuration and same local model/head in both arms. Use three measured greedy continuations of 512 tokens per arm. Pass `--phase auto-profile-lowbit --modes off fixed2 --contexts 200000 --repeats 3 --output-tokens 512` with the existing `run_matrix.py` server/model/head/corpus/output arguments. Keep profiling and kernel check modes separate. Compare the two cells in the resulting directory from the benchmark tooling checkout:
+
+```text
+python benchmarks/compare_matrix.py --a matrix-200k --b matrix-200k --mode-a off --mode-b fixed2 --screen-200k --out decode-200k.json
+````
+
+The screen uses the existing runtime/manifests, prompt/output identities, native marker checks and timing validation. It reports a meaningful gain only when both runtime records are present, there are at least three repeats per arm, greedy output hashes all agree, the median decode ratio is at least 1.10, and the slowest candidate repeat exceeds the fastest baseline repeat. Compare median decode against 50 t/s independently. Rates use server decode steps excluding the first generated token. Review Prefill and request throughput separately. For a promising or noisy result, repeat in a fresh directory with `--modes fixed2 off` and compare in the same logical A/B order to check for run-order drift. Continue into normal Studio coding, cache reuse, Flash-Next vision and stability using [ECHTSYSTEM_TEST](ECHTSYSTEM_TEST.md). Keep reports and ordinary process logs private.
+
 # Dense Q8 and fabric research reports (2026-12-10)
 
 Developer-only `dense_fabric_report.py --kind dense|fabric --log PRIVATE.log --out NEW.json`: strict 96 dense timing cells and 12 resource records, or 96 device fabric cells and complete optional mapped sizes, explicit BLOCKED/NOT_RUN status, derived logical bytes/time, rejects missing/duplicate/invalid cells and late markers. Targets refined dense probe, not initial artifact. Resource attributes are not observed occupancy, displacement not cache flush, synthetic comparisons not model throughput. Five client fixtures PASS; [48658979262](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48658979262) 189 tests in 0.597 s. No actual device log. No operator steps.

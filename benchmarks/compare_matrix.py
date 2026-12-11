@@ -175,6 +175,34 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
                             "No promotion or release gate inferred from speedup"]}
 
 
+def screen_200k_decode(comparison):
+    """Assess a controlled decode comparison against the first Echtsystem target."""
+    context = 200000
+    min_repeats = 3
+    min_speedup = 1.10
+    target_tps = 50
+    rows = [row for row in comparison["contexts"] if row["context"] == context]
+    require(len(rows) == 1, "decode screen requires one exact 200000-token context")
+    row = rows[0]
+    median_gain = row["speedup_decode"]
+    separated = row["b"]["min_decode_tps"] > row["a"]["max_decode_tps"]
+    if not comparison["runtime_identity_recorded_both"] or row["repeats"] < min_repeats:
+        state = "INSUFFICIENT_EVIDENCE"
+    elif row["greedy_output_hash_match_all"] is not True:
+        state = "GREEDY_OUTPUT_MATCH_REQUIRED"
+    elif median_gain < min_speedup:
+        state = "BELOW_MEANINGFUL_GAIN"
+    elif not separated:
+        state = "REPEAT_RANGES_OVERLAP"
+    else:
+        state = "MEANINGFUL_DECODE_GAIN_OBSERVED"
+    return {"state": state, "context": context, "repeats_per_arm": row["repeats"],
+            "min_repeats_per_arm": min_repeats, "min_median_speedup": min_speedup,
+            "median_speedup": median_gain, "repeat_ranges_separated": separated,
+            "target_decode_tps": target_tps,
+            "candidate_median_meets_target": row["b"]["median_decode_tps"] >= target_tps}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--a", required=True, type=Path)
@@ -183,15 +211,21 @@ def main():
     p.add_argument("--mode-b", required=True, choices=ALLOWED_MODE)
     p.add_argument("--allow-engine-change", action="store_true")
     p.add_argument("--allow-head-change", action="store_true", help="Isolate an intentional MTP sidecar A/B; same engine, phase and draft cap required")
+    p.add_argument("--screen-200k", action="store_true",
+                   help="Report the 200K decode gain, repeat spread and 50 t/s target")
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args()
     result = compare(a.a, a.b, a.mode_a, a.mode_b, a.allow_engine_change, a.allow_head_change)
+    if a.screen_200k:
+        result["decode_screen_200k"] = screen_200k_decode(result)
     with a.out.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2, allow_nan=False)
         f.write("\n")
     for row in result["contexts"]:
         print(f"context={row['context']} A={row['a']['median_decode_tps']:.2f} B={row['b']['median_decode_tps']:.2f} "
               f"ratio={row['speedup_decode']:.3f} {row['state']}")
+    if a.screen_200k:
+        print(result["decode_screen_200k"]["state"])
 
 
 if __name__ == "__main__":

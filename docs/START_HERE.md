@@ -2,6 +2,8 @@
 
 # START HERE — Test16 active handover
 
+**Windows performance entry point:** use the complete Test16 ZIP. On that same runtime, compare speculation off with the existing compatible MTP head capped at two draft tokens (`fixed2`). The developer comparison screens the exact 200K context for a 10% median decode gain and reports the 50 t/s objective separately. The [operator guide](ECHTSYSTEM_TEST.md) and [controlled protocol](BENCHMARK_PROTOCOL.md#test16-200k-decode-screening) describe the two passes. The Windows suffix research job has since failed (see STATUS).
+
 Active branch: `test16-topk-ties`. Native Test16 engine and portable package are frozen; offline developer tools can improve independently. Read [STATUS](STATUS.md) (top snapshot is authoritative), [AGENTS](../AGENTS.md), [BASELINE](BASELINE.md) and [BENCHMARK_PROTOCOL](BENCHMARK_PROTOCOL.md) before any engine changes.
 
 ## Goal and constraints
