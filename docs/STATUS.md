@@ -1,5 +1,7 @@
 # Current development — Test18 portable PASS and R5 research follow-up (2026-12-11)
 
+- R4/R7 new actual dense packed Q8 width1–4 probe: exact pinned complete MMVQ and quantizer, source-anchored weight-load-only candidate plus explicit register reuse, original generic/unroll/small-K selection, 24 cells per fixture, complete device code/output parity and independent CPU oracle, finite event timing. No IDs/fusion/production change, synthetic only; extraction/native CI pending, GPU NOT_RUN.
+
 - Added developer-only decode_budget.py: explicit disjoint cycle-wall stages for QSA, remaining attention, routed MoE, dense/PLE, HC/GDN, draft, restore, other; conditional accepted-prefix arithmetic and separate explicit target rows. Per target 50/60/80 computes total deficit, Amdahl single-stage finite/infeasible threshold, combined scenario and logical routed-weight bytes per emitted output under stated uniform/perfect/no reuse assumptions. No actual model/hardware data, no extrapolation from timeline, no promotion. New synthetic tests pending.
 
 - R7 Q8 float verifier hardening: independent scalar lane-order oracle on three sampled rows/all columns for synthetic lossless verifier, poison-before-each-arm and full output finite/write checks, i8 full output-write checks, positive finite event timing and finite weight-scale admission in both float probes. Arbitrary scale-bit codec tests remain unchanged. Both native builds pending; device NOT_RUN.
