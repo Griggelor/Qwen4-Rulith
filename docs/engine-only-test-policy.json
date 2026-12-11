@@ -14,6 +14,18 @@
     "payload_notices": "01c17e1017ba6f152b26f39d35e0589889a5a2242661b1680b60f3c58d3fc8bf"
   },
   "patches": {
+    "qsa-role-observability-patch.json": {
+      "after_sha256": "c79cb84accaa1c92b3be942a5e3722666129f667c3267d61aebd3d09e8d4de2b",
+      "spec_sha256": "d809924bec1535062c8e824e8220db32fb26b6f752ffc9543b95a28b6aabe25f"
+    },
+    "qsa-match-observability-patch.json": {
+      "after_sha256": "ab6621d51464307a2e650ad4390a684122130c0025e71160cdf49ab2e0733a8e",
+      "spec_sha256": "8bd9908591c36101cf23ea04b95dd72879ada7d1d5d15ca192447eba2031929e"
+    },
+    "qsa-score-role-observability-patch.json": {
+      "after_sha256": "d8d5bc3565dec12dba0c878d4d130f570cf7031491c47d4d2c2c1602f5ef4a6b",
+      "spec_sha256": "f1c6fc3eba2f6342c7888000962856d6fb20d6b0dc5fd891696479af0b7ba535"
+    },
     "embedded-mtp-profile-patch.json": {
       "after_sha256": "fbe722f8e046a6c628fc50149f78b81cf8a85040b03cb6755d06faa421f46716",
       "spec_sha256": "02e1fb9d643ffacba79218bc689918df5f7b06851888b2301b8bd675c9f605dd"
