@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   source:
     runs-on: ubuntu-latest
@@ -83,5 +84,33 @@ jobs:
           $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
           python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
           if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
-      - name: Compile original and candidate MMVQ translation units and link candidate server
-        run: python research/expert_plan_integration/compile_tu.py --recipe work/rulith --link-server
+      - name: Obtain exact qualified reference runtime (CI-only dependencies)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"}
+          $base="https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          $r=Invoke-RestMethod -Uri "$base/actions/runs/48810593582" -Headers $headers
+          if ($r.conclusion -ne 'success' -or $r.head_sha -ne '5452220a14912f0e4afd2c32b8f03c035ba3cf6c' -or $r.repository.full_name -ne $env:GITHUB_REPOSITORY) {throw 'Reference provenance mismatch'}
+          Invoke-WebRequest -Uri "$base/actions/artifacts/16535602272/zip" -Headers $headers -OutFile work/test18-reference.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-Item work/test18-reference.zip).Length -ne 149582117 -or (Get-FileHash work/test18-reference.zip -Algorithm SHA256).Hash -ine '4549a53d85957a10fe89d9352a59e0858df80f89db0a0fc5eadb3ad760ae060e') {throw 'Reference archive identity mismatch'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) {throw 'PE audit dependency unavailable'}
+      - name: Compile original and candidate MMVQ translation units, link and smoke candidate server
+        run: python research/expert_plan_integration/compile_tu.py --recipe work/rulith --link-server --reference-runtime work/test18-reference.zip --evidence work/direct-scan-evidence.json
+      - name: Retain small build and runtime evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-direct-scan-native-evidence
+          path: work/direct-scan-evidence.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain native logs on failure for bounded diagnosis
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-direct-scan-failed-build-logs
+          path: work/rulith/direct-scan-*.log
+          if-no-files-found: warn
+          retention-days: 7
