@@ -91,6 +91,22 @@ class NativeResearchBuildTests(unittest.TestCase):
         rank=fixture("rank");rank["runtime_smoke"]=r["runtime_smoke"]
         with self.assertRaises(ValueError):validate(rank,"rank",COMMIT)
 
+    def test_actual_downloaded_direct_scan_evidence(self):
+        import hashlib
+        p=Path(__file__).resolve().parent/"fixtures/direct_scan_native_8f03552.json"
+        raw=p.read_bytes().replace(b"\r\n",b"\n")
+        self.assertEqual(len(raw),4478)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "671ca39e8175fa2d7ce7c8ac52dbf2a0563149d1ec1af0b338105fab73c34bd4")
+        r=load(p)
+        result=validate(r,"direct_scan","8f035526f59b2bb7c48d826d934ab6576c1062b6")
+        self.assertEqual(result["runtime_version"],"PASS")
+        self.assertFalse(result["final_object_changed_from_first_candidate"])
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["x64_pe_files"],22)
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["local_import_symbols_checked"],4256)
+        self.assertEqual(r["linked"]["ggml-hip.dll"]["sha256"],
+                         "c369c4e9ec5c6ce19ce8f8b0ea76146c1df1516c26acd1117c9e1ae4c212a87c")
+
     def test_bounded_duplicate_json_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"report.json"

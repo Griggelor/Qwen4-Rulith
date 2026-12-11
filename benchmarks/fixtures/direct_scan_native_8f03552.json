@@ -1,0 +1,139 @@
+{
+  "build_logs": {
+    "candidate": {
+      "bytes": 1230051,
+      "exit": 0,
+      "sha256": "94129fd0576d09a218de9284fb0260e41a20962f1e9d09586f8e982a83c58f79"
+    },
+    "link": {
+      "bytes": 79601814,
+      "exit": 0,
+      "sha256": "4966e9ccee255bfbff2b27cfff019cb387bb2dbe6945b6257c317a8135e35860"
+    },
+    "original": {
+      "bytes": 1230051,
+      "exit": 0,
+      "sha256": "17b7be7fff64c2c0e0a8ea37dead10065e263cbdc737d6de89d85de8fdb90430"
+    }
+  },
+  "candidate_object": {
+    "bytes": 3250733,
+    "sha256": "8e467aa1e5508016b19144a016570fc7828cf3ce7a1eef3102f3b911bb621621"
+  },
+  "candidate_source_sha256": "5d29cf6091d50e5c54169fdc27db359ba5e49b40899b124e4b8044875107bc03",
+  "default": "OFF",
+  "linked": {
+    "ggml-hip.dll": {
+      "bytes": 133017600,
+      "sha256": "c369c4e9ec5c6ce19ce8f8b0ea76146c1df1516c26acd1117c9e1ae4c212a87c"
+    },
+    "llama-server.exe": {
+      "bytes": 9728,
+      "sha256": "90ba13f3248c3a52a2acc51fad254906d38a1d7cb3c64a0bea25c4b3f9dc5b4d"
+    }
+  },
+  "linked_object": {
+    "bytes": 3250733,
+    "sha256": "8e467aa1e5508016b19144a016570fc7828cf3ce7a1eef3102f3b911bb621621"
+  },
+  "model": "NOT_RUN",
+  "original_object": {
+    "bytes": 3217107,
+    "sha256": "2646581c26e8f836450e519919390c9a1f0d824ceb428033209b8db3e84629ff"
+  },
+  "original_source_sha256": "7dd14edf46b2175af532d9ca927710165ee3b038f336570a5bb7f712a861f224",
+  "physical_gpu": "NOT_RUN",
+  "portable_release": false,
+  "project_commit": "8f035526f59b2bb7c48d826d934ab6576c1062b6",
+  "runtime_smoke": {
+    "device_dispatch": "NOT_RUN",
+    "limitations": [
+      "Own linked engine only; exact reviewed CI-local dependencies.",
+      "--version does not load a model or execute the candidate planner.",
+      "No dynamic-load completeness, physical GPU parity or portable release claim."
+    ],
+    "own_binaries": {
+      "ggml-base.dll": {
+        "bytes": 900608,
+        "sha256": "0489569dc0afe6faa26fe64fc059c11d51048740c73b15c908b5d300b24b9e13"
+      },
+      "ggml-cpu.dll": {
+        "bytes": 1441280,
+        "sha256": "30a1e39ecd4c87c684bc8e758fc459d781dbe570a86ac925b1c1bf42cb508c2b"
+      },
+      "ggml-hip.dll": {
+        "bytes": 133017600,
+        "sha256": "c369c4e9ec5c6ce19ce8f8b0ea76146c1df1516c26acd1117c9e1ae4c212a87c"
+      },
+      "ggml.dll": {
+        "bytes": 88576,
+        "sha256": "d63fb549912a0838e238415678893a0aec6d324a8aa639059c10b3e5ddde21e3"
+      },
+      "llama-common.dll": {
+        "bytes": 6654464,
+        "sha256": "1df4b6250c8e03a16031692869bc6029b550ac8858098d1249247ae76891a078"
+      },
+      "llama-server-impl.dll": {
+        "bytes": 4930560,
+        "sha256": "fe338c060726ebfa76aaebb3ed405483206b3f403faa01dede2365c3c021e62a"
+      },
+      "llama-server.exe": {
+        "bytes": 9728,
+        "sha256": "90ba13f3248c3a52a2acc51fad254906d38a1d7cb3c64a0bea25c4b3f9dc5b4d"
+      },
+      "llama.dll": {
+        "bytes": 4249088,
+        "sha256": "a528550a1a70fbfd434de8cffe16212afbe38560d151a35ddf4483ea523af174"
+      },
+      "mtmd.dll": {
+        "bytes": 2149888,
+        "sha256": "d9eb2669348cb9d4b0343e863cb37d68087dabc56cf59c525b52aed3512bfc6a"
+      }
+    },
+    "pe_audit": {
+      "dynamic_loads": "NOT_FULLY_TESTED",
+      "local_import_symbols_checked": 4256,
+      "system_imports": [
+        "advapi32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "gdi32.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "oleaut32.dll",
+        "psapi.dll",
+        "setupapi.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "user32.dll",
+        "version.dll",
+        "ws2_32.dll"
+      ],
+      "x64_pe_files": 22
+    },
+    "reference_id": 16535602272,
+    "reference_inner_sha256": "6097b0fed6ccd376e5c72ea202c939e9f6de6732fe5ca1e5dee0507a420f2005",
+    "version_smoke": {
+      "off": {
+        "exit": 0,
+        "version_marker": true
+      },
+      "on": {
+        "exit": 0,
+        "version_marker": true
+      }
+    }
+  },
+  "schema": 1,
+  "scope": "DIRECT_SCAN_RESEARCH_BUILD_ONLY"
+}
