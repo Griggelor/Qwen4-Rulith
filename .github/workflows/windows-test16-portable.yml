@@ -114,8 +114,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16293656468/zip"
-          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/pathfix-parent.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          # Exact original Actions archive is the only member of this verified preservation wrapper.
+          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16529343338/zip"
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/pathfix-preserved.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-Item work/pathfix-preserved.zip).Length -ne 148083747 -or (Get-FileHash work/pathfix-preserved.zip -Algorithm SHA256).Hash -ine '3d9fd832be4957af45d070f46e832813dfc65cf28f4a8c92ed8524ffd847cde7') { throw 'Preserved PathFix wrapper identity mismatch' }
+          python -c "import zipfile,shutil; z=zipfile.ZipFile('work/pathfix-preserved.zip'); assert z.namelist()==['pathfix-parent.zip'] and z.getinfo('pathfix-parent.zip').file_size==148083597; src=z.open('pathfix-parent.zip'); dst=open('work/pathfix-parent.zip','xb'); shutil.copyfileobj(src,dst); dst.close(); src.close(); z.close()"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact preserved archive extraction failed' }
+          if ((Get-Item work/pathfix-parent.zip).Length -ne 148083597 -or (Get-FileHash work/pathfix-parent.zip -Algorithm SHA256).Hash -ine '123dade82b51b0bc4b36eed17fd8f8b3aed6402deb1a11cb0c9d857eb3d79a8f') { throw 'Original PathFix parent identity mismatch' }
       - name: Assemble exact portable Test16 with mandatory PathFix, PE and hostile-path smoke
         run: python portable/package_portable.py --candidate work/engine --sdk-root work/rulith --omp work/llvm-openmp.conda --policy work/test16-policy.json --output work/portable --report work/audit/portable-manifest.json --archive work/Qwen4-Rulith_Portable_gfx1151_Test16.zip --pathfix-archive work/pathfix-parent.zip
       - name: Upload extract-and-select Test16 diagnostic
