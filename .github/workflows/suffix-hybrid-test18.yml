@@ -27,6 +27,7 @@ jobs:
           subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
           assert subprocess.check_output(["git","-C","work/engine","rev-parse","HEAD"],text=True).strip()==p["commit"]
           PY
+          python research/suffix_test18_integration/test_compose.py
           python research/suffix_test18_integration/stage_test18.py --engine work/engine
           git -C work/engine diff --check -- common/speculative.cpp common/CMakeLists.txt
       - name: Build actual composed engine library and model-free API target
