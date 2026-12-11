@@ -43,6 +43,7 @@ jobs:
       - run: python tests/check_flash_lowbit_cpp.py
       - run: python tests/check_topk_tie_cpp.py
       - run: python tests/check_perf_auto_profile_cpp.py
+      - run: python tests/check_embedded_mtp_profile_cpp.py
       - run: python tests/check_flash_moe_compact_cpp.py
       - run: python tests/check_decode_observability_cpp.py
       - run: python tests/check_qsa_direct_prefill_cpp.py
