@@ -45,6 +45,10 @@ class CacheComparisonTests(unittest.TestCase):
         self.assertTrue(all(r["comparable"] for r in result["rows"]))
         with self.assertRaises(ValueError):compare(a,b,allow_engine_change=True,allow_mode_change=True)
         b["rows"][1]["output_token_hash"]="f"*64
+        # Divergence must be represented consistently in a completed report.
+        from cache_trajectory import summarize_pairs
+        b["summary"]=summarize_pairs(b["rows"])
+        b["state"]=b["summary"]["state"]
         result=compare(a,b,allow_mode_change=True)
         self.assertFalse(result["rows"][2]["comparable"])
         b["header_preflight"]["model"]["nextn_layers"]=2
