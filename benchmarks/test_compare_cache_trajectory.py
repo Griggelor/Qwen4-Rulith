@@ -30,6 +30,26 @@ def fixture():
         **{k:t[k] for k in ("rows","summary","edit_position","compact_removed_tokens")})
 
 class CacheComparisonTests(unittest.TestCase):
+    def test_explicit_same_engine_embedded_speculation_trajectory(self):
+        a=fixture()
+        a.update(mtp_source="embedded",proposer_source="off",header_preflight={"model":{"nextn_layers":1}})
+        b=copy.deepcopy(a)
+        b.update(mode="fixed2",proposer_source="embedded",controls=child_env({},"baseline","fixed2")[1])
+        from direct_bench import validate_speculation
+        for row in b["rows"]:
+            row["speculation"]=validate_speculation({"draft_n":2,"draft_n_accepted":1},"fixed2")
+        with self.assertRaises(ValueError):compare(a,b)
+        result=compare(a,b,allow_mode_change=True)
+        self.assertTrue(result["mode_changed"])
+        self.assertEqual(result["mtp_source"],"embedded")
+        self.assertTrue(all(r["comparable"] for r in result["rows"]))
+        with self.assertRaises(ValueError):compare(a,b,allow_engine_change=True,allow_mode_change=True)
+        b["rows"][1]["output_token_hash"]="f"*64
+        result=compare(a,b,allow_mode_change=True)
+        self.assertFalse(result["rows"][2]["comparable"])
+        b["header_preflight"]["model"]["nextn_layers"]=2
+        with self.assertRaises(ValueError):compare(a,b,allow_mode_change=True)
+
     def test_matched_and_recomputed(self):
         a=fixture();b=copy.deepcopy(a)
         b["rows"][1]["decode_ms"]/=2;b["rows"][1]["decode_tps"]*=2
@@ -68,6 +88,8 @@ class CacheComparisonTests(unittest.TestCase):
         a=fixture();row=a["rows"][1];row["cached_tokens"]-=1;row["processed_tokens"]+=1
         s=validate(a)
         self.assertEqual(s["post_initial_missing_prefix_tokens"],1)
+        self.assertEqual(s["prefix_reuse_state"],"PARTIAL_OR_MIXED_REUSE")
+        self.assertEqual(s["pairs"][1]["prefix_reuse_state"],"PARTIAL_KNOWN_PREFIX")
         self.assertLess(s["post_initial_reused_prefix_fraction"],1.)
 
     def test_reject_inflated_known_prefix_bound(self):
