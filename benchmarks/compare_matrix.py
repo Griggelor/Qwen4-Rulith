@@ -6,7 +6,7 @@ import math
 import statistics
 from pathlib import Path
 
-from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES
+from run_matrix import PHASES, PROFILE_ID, MATRIX_SCHEMA, MODES, DFLASH_MODES, child_env, validate_cell, NATIVE_EVIDENCE_PHASES, KERNEL_CHECK_PHASES, proposer_source
 from support_report import require_feature_evidence, AUTO_MOE_PHASES, TEST12_PHASES, TEST13_PHASES, TEST14_PHASES, TEST15_PHASES, TOPK_PHASES, COMPACT_TILE_PHASES
 from benchmark_modes import DUAL_MODE
 from direct_bench import sampling_settings, decode_steps_tps, DECODE_RATE_BASIS, validate_speculation
@@ -29,6 +29,21 @@ def verify_sha(path, expected):
     require(actual == expected, "measurement file digest mismatch")
 
 
+def recorded_mtp_source(manifest, mode):
+    source = manifest.get("mtp_source", "sidecar" if manifest.get("head_id") else "off")
+    require(source in ("off", "sidecar", "embedded"), "unknown MTP source")
+    require((source == "sidecar") == bool(manifest.get("head_id")), "MTP source/sidecar identity mismatch")
+    if source == "embedded":
+        nextn = manifest.get("model_header_preflight", {}).get("model", {}).get("nextn_layers")
+        require(type(nextn) is int and 1 <= nextn <= 8 and manifest.get("phase") == "baseline"
+                and (mode == "off" or mode.startswith("fixed"))
+                and not manifest.get("dflash_head_id"), "embedded MTP header or baseline mode mismatch")
+    if "mtp_source" in manifest:
+        require(manifest["runs"][mode].get("proposer_source") == proposer_source(mode, source),
+                "recorded proposer source mismatch")
+    return source
+
+
 def read_cell(directory, mode):
     require(mode in ALLOWED_MODE, "unsupported matrix mode")
     manifest = json.loads((directory / "matrix.json").read_text(encoding="utf-8"))
@@ -42,6 +57,9 @@ def read_cell(directory, mode):
     require(manifest["phase"] not in AUTO_MOE_PHASES + TEST12_PHASES + TEST13_PHASES + TEST14_PHASES + TEST15_PHASES + TOPK_PHASES + COMPACT_TILE_PHASES or len(manifest["contexts"])==1,
             "Native profile/optimization markers must bind to one occupied context")
     run = manifest["runs"][mode]
+    source = recorded_mtp_source(manifest, mode)
+    if source == "embedded" and mode != "off":
+        require("support_sha256" in run, "embedded MTP requires hashed support evidence")
     require(run["state"] == "CLIENT_PASS_REVIEW_LOGS", "incomplete cell")
     _, expected_controls = child_env({}, manifest["phase"], mode)
     require(run["controls"] == expected_controls, "unexpected effective launch control declaration")
@@ -106,8 +124,10 @@ def read_cell(directory, mode):
 def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=False):
     ma, ra, ba, rows_a = read_cell(a, mode_a)
     mb, rb, bb, rows_b = read_cell(b, mode_b)
+    source_a, source_b = recorded_mtp_source(ma, mode_a), recorded_mtp_source(mb, mode_b)
+    require(source_a == source_b, "uncontrolled MTP source difference")
     if allow_head_change:
-        require(not allow_engine_change and ma["engine_id"] == mb["engine_id"]
+        require(source_a == "sidecar" and not allow_engine_change and ma["engine_id"] == mb["engine_id"]
                 and ma["phase"] == mb["phase"] and mode_a == mode_b and mode_a != "off" and mode_a not in DFLASH_MODES
                 and ma["head_id"] and mb["head_id"] and ma["head_id"] != mb["head_id"]
                 and ra["controls"] == rb["controls"], "head A/B requires only an explicit head change")
@@ -173,7 +193,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
     return {"schema": 1, "state": "DIAGNOSTIC_COMPARISON_ONLY", "decode_rate_basis": DECODE_RATE_BASIS,
             "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
             "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
-            "head_change_intentional": allow_head_change,
+            "head_change_intentional": allow_head_change, "mtp_source": source_a,
             "changed_factors": factors, "comparison_scope": scope,
             "runtime_identity_a":runtime_a,"runtime_identity_b":runtime_b,
             "runtime_identity_recorded_both":runtime_a is not None and runtime_b is not None,
