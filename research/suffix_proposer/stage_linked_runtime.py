@@ -25,6 +25,13 @@ ENGINE={"llama-server.exe","llama-server-impl.dll","llama.dll","llama-common.dll
         "ggml.dll","ggml-base.dll","ggml-cpu.dll","ggml-hip.dll","mtmd.dll",
         "q4r-suffix-linked.exe"}
 
+LINKED_EXES={"q4r-suffix-linked.exe","q4r-hybrid-linked.exe"}
+
+def own_binaries(linked_exe):
+    if linked_exe not in LINKED_EXES:
+        raise ValueError("unapproved research executable")
+    return (ENGINE-LINKED_EXES)|{linked_exe}
+
 
 def runtime_member(rel):
     p=safe(rel)
@@ -35,7 +42,8 @@ def runtime_member(rel):
     return rel in (".kpack/blas_lib_gfx1151.kpack",".kpack/solver_lib_gfx1151.kpack")
 
 
-def stage(archive,build_bin,destination):
+def stage(archive,build_bin,destination,linked_exe="q4r-suffix-linked.exe"):
+    engine=own_binaries(linked_exe)
     if destination.exists():
         raise FileExistsError("new research runtime directory required")
     with tempfile.TemporaryDirectory() as d:
@@ -50,14 +58,14 @@ def stage(archive,build_bin,destination):
                 ".kpack/blas_lib_gfx1151.kpack",".kpack/solver_lib_gfx1151.kpack",
                 "hip/rocblas/library/gfx1151/TensileLibrary_lazy_gfx1151.dat"} <= selected:
                 raise ValueError("incomplete reviewed runtime")
-            for name in ENGINE:
+            for name in engine:
                 src=build_bin/name
                 if not src.is_file() or src.is_symlink():
                     raise ValueError("missing own research binary: "+name)
             destination.mkdir()
             hip=destination/"hip"
             hip.mkdir()
-            for name in sorted(ENGINE):
+            for name in sorted(engine):
                 shutil.copyfile(build_bin/name,hip/name)
             for rel in sorted(selected):
                 dest=destination/safe(rel)
@@ -66,7 +74,7 @@ def stage(archive,build_bin,destination):
                 verify(dest.read_bytes(),manifest["files"][rel])
             contract=json.loads(z.read("licenses/original-runtime-contract.json"))
     audit=check_pe(hip,set(contract["external_imports"]))
-    for name in ENGINE:
+    for name in engine:
         if entry(hip/name,"own")!=entry(build_bin/name,"own"):
             raise ValueError("own research binary drift")
     print("Q4R_SUFFIX_RESEARCH_RUNTIME PASS "+json.dumps(audit,sort_keys=True),flush=True)

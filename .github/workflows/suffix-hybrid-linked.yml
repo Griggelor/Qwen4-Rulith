@@ -1,4 +1,4 @@
-name: Exact hybrid suffix boundary and actual linked Linux research
+name: Exact hybrid suffix boundary and actual linked Linux/Windows research
 on:
   push:
     branches: [test16-topk-ties]
@@ -9,10 +9,14 @@ on:
       - 'research/suffix_flat/stage_hybrid.py'
       - 'research/suffix_flat/linked_smoke.cpp'
       - 'research/suffix_flat/linked_report.py'
+      - 'research/suffix_flat/test_linked_report.py'
+      - 'research/suffix_proposer/build_linked_windows.py'
+      - 'research/suffix_proposer/stage_linked_runtime.py'
       - '.github/workflows/suffix-hybrid-linked.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   boundary:
     runs-on: ubuntu-latest
@@ -25,6 +29,7 @@ jobs:
           python research/suffix_proposer/extract_ngram.py /tmp/q4r-ngram-source
           g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/q4r-ngram-source research/suffix_flat/test_boundary.cpp -o /tmp/q4r-hybrid
           /tmp/q4r-hybrid
+          python research/suffix_flat/test_linked_report.py
   linked-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -55,3 +60,63 @@ jobs:
           python research/suffix_flat/linked_report.py /tmp/q4r-hybrid-off.log off
           Q4R_EXPERIMENTAL_HYBRID_SUFFIX=1 work/build/bin/q4r-hybrid-linked on 2>&1 | tee /tmp/q4r-hybrid-on.log
           python research/suffix_flat/linked_report.py /tmp/q4r-hybrid-on.log on
+  linked-windows-hip:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact recipe and native engine
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git -c core.autocrlf=false init work/rulith
+          git -C work/rulith -c core.autocrlf=false fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          git -c core.autocrlf=false init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp -c core.autocrlf=false fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/suffix_flat/stage_hybrid.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'stage hybrid'}
+          git -C work/rulith/src/llama.cpp diff --check
+          if ($LASTEXITCODE -ne 0) {throw 'staged diff check'}
+      - name: Install exact SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Obtain exact qualified reference runtime (CI-only dependencies)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"}
+          $base="https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          $r=Invoke-RestMethod -Uri "$base/actions/runs/48810593582" -Headers $headers
+          if ($r.conclusion -ne 'success' -or $r.head_sha -ne '5452220a14912f0e4afd2c32b8f03c035ba3cf6c' -or $r.repository.full_name -ne $env:GITHUB_REPOSITORY) {throw 'Reference provenance mismatch'}
+          Invoke-WebRequest -Uri "$base/actions/artifacts/16535602272/zip" -Headers $headers -OutFile work/test18-reference.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-Item work/test18-reference.zip).Length -ne 149582117 -or (Get-FileHash work/test18-reference.zip -Algorithm SHA256).Hash -ine '4549a53d85957a10fe89d9352a59e0858df80f89db0a0fc5eadb3ad760ae060e') {throw 'Reference archive identity mismatch'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) {throw 'PE audit dependency unavailable'}
+      - name: Link actual native server and model-free candidate API smoke
+        run: python research/suffix_proposer/build_linked_windows.py --recipe work/rulith --reference-runtime work/test18-reference.zip --candidate hybrid
+      - name: Retain full build log for exact failure diagnosis
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-hybrid-linked-build-and-smoke-logs
+          path: |
+            work/rulith/linked-research-build.log
+            work/rulith/linked-hybrid-off.log
+            work/rulith/linked-hybrid-on.log
+          if-no-files-found: warn
+          retention-days: 7

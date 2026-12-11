@@ -3,16 +3,28 @@ import re
 import sys
 from pathlib import Path
 
+MARK="Q4R_HYBRID_LINKED"
+ROUTE="Q4R_SUFFIX_HYBRID_ROUTES"
+PATTERN=re.compile(r"Q4R_SUFFIX_HYBRID_ROUTES recent=(\d+) chain=(\d+) flat=(\d+) fallback=(\d+) promotions=(\d+) disabled=(\d+) max_chain=(\d+)")
+
 def check(path,mode):
-    text=path.read_text()
-    if text.count(f"Q4R_HYBRID_LINKED PASS mode={mode} cases=1224 physical_gpu=NOT_RUN")!=1:
+    if mode not in ("off","on"):
+        raise ValueError("unknown mode")
+    lines=path.read_text(encoding="utf-8").splitlines()
+    markers=[s for s in lines if s.startswith(MARK+" ")]
+    if markers!=[f"{MARK} PASS mode={mode} cases=1224 physical_gpu=NOT_RUN"]:
         raise ValueError("linked parity marker")
-    rows=re.findall(r"^Q4R_SUFFIX_HYBRID_ROUTES recent=(\d+) chain=(\d+) flat=(\d+) fallback=(\d+) promotions=(\d+) disabled=(\d+) max_chain=(\d+)$",text,re.M)
+    phases=[s for s in lines if s.startswith(MARK+"_PHASE")]
+    if phases!=[f"{MARK}_PHASE {p}" for p in ("timer_init","timer_ready","spec_ready","begin_ready")]:
+        raise ValueError("linked phase evidence")
+    rows=[s for s in lines if ROUTE in s]
     if mode=="off":
-        if rows or "Q4R_SUFFIX_HYBRID_ROUTES" in text:raise ValueError("default-off route activation")
+        if rows:raise ValueError("default-off route activation")
     else:
         if len(rows)!=1:raise ValueError("expected one route record")
-        recent,chain,flat,fallback,promotions,disabled,max_chain=map(int,rows[0])
+        match=PATTERN.fullmatch(rows[0])
+        if not match:raise ValueError("malformed route evidence")
+        recent,chain,flat,fallback,promotions,disabled,max_chain=map(int,match.groups())
         if min(recent,chain,flat,fallback,promotions)<1 or disabled or max_chain!=128:
             raise ValueError("actual route coverage")
     print("Q4R_HYBRID_LINK_REPORT PASS mode="+mode)
