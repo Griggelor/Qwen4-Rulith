@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "source": "tools/server/server.cpp",
+  "baseline_sha256": "006a46c20f2c449fb7ed3a4777e6582da157283e1327742d1f2cb0cba1ad9178",
+  "edits": [
+    {
+      "before": "static bool q4r_normalize_local_spec(std::vector<common_speculative_type> & types) {",
+      "after": "// Q4R_EMBEDDED_MTP_BEGIN\n// Empty draft descriptor is distinct from a missing/unresolved remote model.\n// Recognize only an explicitly selected MTP proposer, never infer it from nextn.\nstatic bool q4r_embedded_mtp_requested(const common_params & p) {\n    const auto & s = p.speculative;\n    const auto & m = s.draft.mparams;\n    const bool pure = (s.types.size()==1 && s.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP) ||\n            (s.types.size()==2 && s.types.front()==COMMON_SPECULATIVE_TYPE_NONE &&\n             s.types.back()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP);\n    return pure && m.path.empty() && m.url.empty() && m.hf_repo.empty() &&\n            m.hf_file.empty() && m.docker_repo.empty() && q4r_perf_local(p.model) &&\n            p.n_gpu_layers!=0 && p.n_parallel==1 && p.mmproj.empty() && !p.embedding &&\n            p.kv_overrides.empty() && p.lora_adapters.empty() && p.control_vectors.empty() &&\n            !s.has_synth() && !s.draft.probabilistic;\n}\nstatic bool q4r_embedded_mtp_header_ok(const common_params & p) {\n    if (!q4r_embedded_mtp_requested(p)) return false;\n    try {\n        const auto h=q4r_perf_header_read(p.model.path);\n        return q4r_perf_classify(h)==q4r_perf_family::qwen4_q8 && h.nextn>0;\n    } catch (const std::exception &) {\n        return false;\n    }\n}\n// Q4R_EMBEDDED_MTP_END\n\nstatic bool q4r_normalize_local_spec(std::vector<common_speculative_type> & types) {"
+    },
+    {
+      "before": "            const bool can_spec=family==q4r_perf_family::qwen4_q8 && p.n_parallel==1 &&",
+      "after": "            const bool embedded=q4r_embedded_mtp_requested(p);\n            const bool can_spec=family==q4r_perf_family::qwen4_q8 && p.n_parallel==1 &&"
+    },
+    {
+      "before": "                    q4r_perf_local(s.draft.mparams);\n            if (can_spec && s.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP) {\n                const auto head=s.draft.mparams.path==p.model.path ? target : q4r_perf_header_read(s.draft.mparams.path);",
+      "after": "                    (q4r_perf_local(s.draft.mparams) || embedded);\n            if (can_spec && s.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP) {\n                const auto head=(embedded || s.draft.mparams.path==p.model.path) ? target : q4r_perf_header_read(s.draft.mparams.path);"
+    },
+    {
+      "before": "    if (q4r_perf_local(params.model) && q4r_perf_local(params.speculative.draft.mparams) &&\n            q4r_normalize_local_spec(params.speculative.types)) {",
+      "after": "    if (q4r_perf_local(params.model) &&\n            (q4r_perf_local(params.speculative.draft.mparams) ||\n             (params.speculative.types.size()==2 && q4r_embedded_mtp_header_ok(params))) &&\n            q4r_normalize_local_spec(params.speculative.types)) {"
+    }
+  ]
+}
