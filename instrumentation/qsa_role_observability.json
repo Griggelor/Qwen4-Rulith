@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "source": "src/models/qwen4exp.cpp",
+  "baseline_sha256": "6642c3b9cc8f4703d00848f6e6a7e8bf0153266ad03193b8f9bf15723abfa26e",
+  "edits": [
+    {
+      "before": "void llama_model_qwen4exp::load_arch_hparams(llama_model_loader & ml) {",
+      "after": "// Q4R_QSA_SELECTION_OBSERVE_BEGIN\n// Graph construction samples, not execution counts. Independent roles and routes.\nstatic void q4r_qsa_select_observe(bool mtp, unsigned route, int il, int64_t cells,\n        int64_t batch, int64_t ratio, int64_t width, int64_t min_batch) {\n    if (batch < 1 || batch > 8 || cells < 0 || route >= 6) return;\n    static constexpr const char * names[]={\"selected\",\"dense_shortcut\",\"dense\",\"dense_no_index\",\"store_only\",\"store_only_no_index\"};\n    const unsigned band=unsigned(cells>65536)+unsigned(cells>131072)+unsigned(cells>262144)+unsigned(cells>327680);\n    static std::atomic<bool> reported[2][5][6][2]{};\n    auto & seen=reported[mtp][band][route][batch!=1];\n    if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true,std::memory_order_relaxed)) {\n        LLAMA_LOG_INFO(\"Q4R_QSA_SELECT schema=1 role=%s route=%s layer=%d cells=%lld batch=%lld ratio=%lld width=%lld min_batch=%lld\\n\",\n            mtp?\"mtp\":\"target\",names[route],il,(long long)cells,(long long)batch,(long long)ratio,(long long)width,(long long)min_batch);\n    }\n}\n// Q4R_QSA_SELECTION_OBSERVE_END\nvoid llama_model_qwen4exp::load_arch_hparams(llama_model_loader & ml) {"
+    },
+    {
+      "before": "        if (q4r_trace_graph()) {\n            LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=%s batch=%lld idx_cells=",
+      "after": "        q4r_qsa_select_observe(true,store_only?4:top_k?0:2,il,n_kv_idx,n_tokens,r,width,mtp_min_t);\n        if (q4r_trace_graph()) {\n            LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=%s batch=%lld idx_cells="
+    },
+    {
+      "before": "        if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=store_only_no_index",
+      "after": "        q4r_qsa_select_observe(true,5,il,0,n_tokens,0,0,0);\n        if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=store_only_no_index"
+    },
+    {
+      "before": "    if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=dense_no_index",
+      "after": "    q4r_qsa_select_observe(true,3,il,0,n_tokens,0,0,0);\n    if (q4r_trace_graph()) { LLAMA_LOG_INFO(\"Q4R_GRAPH mtp layer=%d route=dense_no_index"
+    },
+    {
+      "before": "    if (q4r_trace_graph()) {\n        LLAMA_LOG_INFO(\"Q4R_GRAPH trunk layer=",
+      "after": "    q4r_qsa_select_observe(false,top_k?0:qsa?1:3,il,qsa?mctx_hyb->get_idx()->get_n_kv():0,\n            n_tokens,qsa?hparams.dsv4_compress_ratios[il]:0,\n            qsa?(int64_t)hparams.indexer_top_k+hparams.dsv4_compress_ratios[il]-1:0,0);\n    if (q4r_trace_graph()) {\n        LLAMA_LOG_INFO(\"Q4R_GRAPH trunk layer="
+    },
+    {
+      "before": "            static std::atomic<bool> reported[5][3][2]{};\n            auto & seen = reported[band][route][n_query != 1];",
+      "after": "            const bool mtp=il >= (int)hparams.n_layer();\n            static std::atomic<bool> reported[2][5][3][2]{};\n            auto & seen = reported[mtp][band][route][n_query != 1];"
+    },
+    {
+      "before": "Q4R_QSA_GRAPH schema=1 route=%s",
+      "after": "Q4R_QSA_GRAPH schema=2 role=%s route=%s"
+    },
+    {
+      "before": "                    gather ? \"gather\" : direct_indices ? \"direct_indices\" : \"masked\", il,\n                    (long long) cells,",
+      "after": "                    mtp?\"mtp\":\"target\", gather ? \"gather\" : direct_indices ? \"direct_indices\" : \"masked\", il,\n                    (long long) cells,"
+    },
+    {
+      "before": "\n        pooled = ggml_get_rows(ctx0, kb, inp->kb_bid_rows);\n        pooled = ggml_reshape_3d",
+      "after": "\n        pooled = ggml_get_rows(ctx0, kb, inp->kb_bid_rows);\n        ggml_set_name(pooled,il >= (int)hparams.n_layer()?\"q4r_qsa_gather_mtp\":\"q4r_qsa_gather_target\");\n        pooled = ggml_reshape_3d"
+    },
+    {
+      "before": "\n            pooled = ggml_get_rows(ctx0, kb, inp->kb_bid_rows);\n            pooled = ggml_reshape_3d",
+      "after": "\n            pooled = ggml_get_rows(ctx0, kb, inp->kb_bid_rows);\n            ggml_set_name(pooled,il >= (int)hparams.n_layer()?\"q4r_qsa_gather_mtp\":\"q4r_qsa_gather_target\");\n            pooled = ggml_reshape_3d"
+    },
+    {
+      "before": "        score = ggml_mul_mat(ctx0, score_keys,\n                ggml_view_3d(ctx0, q, idx_dim, n_idx_h*n_query, n_stream, q->nb[1], q->nb[2]*n_tps, first*q->nb[2]));",
+      "after": "        ggml_tensor * score_query=ggml_view_3d(ctx0, q, idx_dim, n_idx_h*n_query, n_stream, q->nb[1], q->nb[2]*n_tps, first*q->nb[2]);\n        ggml_set_name(score_query,il >= (int)hparams.n_layer()?\"q4r_qsa_query_mtp\":\"q4r_qsa_query_target\");\n        score = ggml_mul_mat(ctx0, score_keys,score_query);"
+    },
+    {
+      "before": "        // rectify each head dot product before the sum, as in the DeepSeek lightning indexer",
+      "after": "        // Observe the score graph even when it never reaches a fused launch.\n        {\n            const bool mtp=il >= (int)hparams.n_layer();\n            const unsigned band=unsigned(score_blocks>=2048)+unsigned(score_blocks>=8192)+unsigned(score_blocks>=32768)+unsigned(score_blocks>65536);\n            const unsigned width=n_query==1?0:n_query<=8?1:2;\n            static std::atomic<bool> reported[2][5][2][2][2][3]{};\n            auto & seen=reported[mtp][band][use_fused_score][kb!=nullptr][inp->compact][width];\n            if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true,std::memory_order_relaxed)) {\n                LLAMA_LOG_INFO(\"Q4R_QSA_SCORE_GRAPH schema=1 role=%s route=%s blocks=%lld queries=%lld cache=%d compact=%d\\n\",\n                    mtp?\"mtp\":\"target\",use_fused_score?\"wmma\":\"matmul\",(long long)score_blocks,(long long)n_query,int(kb!=nullptr),int(inp->compact));\n            }\n        }\n        // rectify each head dot product before the sum, as in the DeepSeek lightning indexer"
+    }
+  ]
+}
