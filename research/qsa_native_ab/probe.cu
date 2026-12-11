@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <vector>
 #include "upstream_expand.inc"
+#include "rank_model.hpp"
 #define HIP(x) do{auto e=(x);if(e!=hipSuccess)throw std::runtime_error(hipGetErrorString(e));}while(0)
 template<class T> struct Buf{
     T*p=nullptr;size_t n;
@@ -81,8 +82,7 @@ __global__ __launch_bounds__(256) void ranked_512(const char*blocks,const char*s
             __syncthreads();
         }
     }else{
-        int count=0;
-        for(int i=0;i<8;++i)count+=__popc(bits[8*tid+i]);
+        int count=q4r_rank::group_count(bits,tid);
         int inclusive=count;
         for(int d=1;d<32;d*=2){
             int x=__shfl_up(inclusive,d,32);
@@ -95,10 +95,7 @@ __global__ __launch_bounds__(256) void ranked_512(const char*blocks,const char*s
         base[tid]=prefix;
         __syncthreads();
         for(int i=tid;i<512;i+=256){
-            int id=ids[i],word=id/32,group=word/8;
-            int rank=base[group];
-            for(int w=group*8;w<word;++w)rank+=__popc(bits[w]);
-            rank+=__popc(bits[word]&((uint32_t(1)<<(id%32))-1u));
+            int id=ids[i],rank=q4r_rank::rank(bits,base,id);
             // Unique valid IDs imply ranks 0..511 with no collision.
             ordered[rank]=id;
         }

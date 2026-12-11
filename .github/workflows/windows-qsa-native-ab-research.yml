@@ -16,6 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python research/qsa_native_ab/extract.py --out work/generated/upstream_expand.inc
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/qsa_native_ab/test_rank.cpp -o /tmp/q4r-rank && /tmp/q4r-rank
   compile:
     runs-on: windows-2022
     timeout-minutes: 45
