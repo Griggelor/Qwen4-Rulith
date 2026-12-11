@@ -1,0 +1,57 @@
+name: Exact hybrid suffix boundary and actual linked Linux research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/suffix_flat/hybrid_boundary.hpp'
+      - 'research/suffix_flat/bounded_flat.hpp'
+      - 'research/suffix_flat/test_boundary.cpp'
+      - 'research/suffix_flat/stage_hybrid.py'
+      - 'research/suffix_flat/linked_smoke.cpp'
+      - 'research/suffix_flat/linked_report.py'
+      - '.github/workflows/suffix-hybrid-linked.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python research/suffix_proposer/extract_ngram.py /tmp/q4r-ngram-source
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -I/tmp/q4r-ngram-source research/suffix_flat/test_boundary.cpp -o /tmp/q4r-hybrid
+          /tmp/q4r-hybrid
+  linked-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and stage independent hybrid research
+        run: |
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/suffix_flat/stage_hybrid.py --engine work/engine
+          git -C work/engine diff --check
+      - name: Build and link original engine library and staged research target
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DBUILD_SHARED_LIBS=OFF
+          cmake --build work/build --target q4r-hybrid-linked -j 4
+      - name: Actual model-free speculative API default and opt-in
+        shell: bash
+        run: |
+          set -o pipefail
+          Q4R_EXPERIMENTAL_HYBRID_SUFFIX=0 work/build/bin/q4r-hybrid-linked off 2>&1 | tee /tmp/q4r-hybrid-off.log
+          python research/suffix_flat/linked_report.py /tmp/q4r-hybrid-off.log off
+          Q4R_EXPERIMENTAL_HYBRID_SUFFIX=1 work/build/bin/q4r-hybrid-linked on 2>&1 | tee /tmp/q4r-hybrid-on.log
+          python research/suffix_flat/linked_report.py /tmp/q4r-hybrid-on.log on
