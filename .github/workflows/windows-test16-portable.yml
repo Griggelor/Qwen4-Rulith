@@ -61,6 +61,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          # Replay the exact previously qualified packaging source, not the mutable branch policy.
+          ref: b396f417bfd34f26996d9944d109a79cdce15d14
+      - name: Verify immutable packaging checkout
+        run: |
+          if ((git rev-parse HEAD) -cne 'b396f417bfd34f26996d9944d109a79cdce15d14') { throw 'Packaging source mismatch' }
       - name: Portable packaging fixture tests
         run: python -m unittest discover -s portable -p 'test_*.py' -v
       - name: Download exact engine archive and reapply reviewed export gate
