@@ -12,7 +12,7 @@ from direct_bench import digest,post,token_ids,sampling_settings,decode_steps_tp
 from flashnext_regression import get_json,save_report,catalog_env
 from log_input import summarize_file,require_clean_ingestion
 from model_preflight import preflight
-from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env
+from run_matrix import ENGINE_FILES,command,gguf_shards,identity,port_free,sha,stop_child,wait_ready,child_env,mtp_source,proposer_source
 from support_report import summarize,require_feature_evidence
 from runtime_identity import verify_runtime,resolve_server
 
@@ -114,7 +114,9 @@ def summarize_pairs(rows):
                 raise ValueError("inconsistent derived decode rate")
             if not math.isclose(row["end_to_end_output_tps"],row["output_tokens"]/row["request_seconds"],rel_tol=1e-9):
                 raise ValueError("inconsistent derived end-to-end rate")
-        pairs.append(dict(step=name,prompt_tokens=w["prompt_tokens"],cached=w["cached_tokens"],
+        reuse_state=("NO_PREFIX" if not w["max_unchanged_prefix"] else "NO_REUSE" if not w["cached_tokens"] else
+                     "FULL_KNOWN_PREFIX" if w["cached_tokens"]==w["max_unchanged_prefix"] else "PARTIAL_KNOWN_PREFIX")
+        pairs.append(dict(step=name,prompt_tokens=w["prompt_tokens"],cached=w["cached_tokens"],prefix_reuse_state=reuse_state,
             unchanged_prefix=w["max_unchanged_prefix"],processed_warm=w["processed_tokens"],
             processed_cold=c["processed_tokens"],cache_fraction=w["cached_tokens"]/w["prompt_tokens"],
             missing_prefix_tokens=w["max_unchanged_prefix"]-w["cached_tokens"],
@@ -126,12 +128,26 @@ def summarize_pairs(rows):
     state=("OUTPUT_DIVERGENCE_REVIEW_REQUIRED" if any(not p["output_hash_match"] for p in pairs)
            else "CACHE_REUSE_INCOMPLETE" if any(not p["cached"] for p in pairs[1:])
            else "GREEDY_MATCH_WITH_REUSE")
-    return dict(state=state,pairs=pairs,post_initial_saved_request_seconds=sum(p["request_seconds_saved"] for p in pairs[1:]),
+    prefix_state=("FULL_KNOWN_PREFIX" if all(p["prefix_reuse_state"]=="FULL_KNOWN_PREFIX" for p in pairs[1:])
+                  else "NO_REUSE" if not any(p["cached"] for p in pairs[1:]) else "PARTIAL_OR_MIXED_REUSE")
+    return dict(state=state,prefix_reuse_state=prefix_state,pairs=pairs,post_initial_saved_request_seconds=sum(p["request_seconds_saved"] for p in pairs[1:]),
                 post_initial_saved_prefill_seconds=sum(p["prefill_seconds_saved"] for p in pairs[1:]),
                 post_initial_reused_prefix_fraction=sum(p["cached"] for p in pairs[1:])/sum(p["unchanged_prefix"] for p in pairs[1:]) if sum(p["unchanged_prefix"] for p in pairs[1:]) else None,
                 post_initial_missing_prefix_tokens=sum(p["missing_prefix_tokens"] for p in pairs[1:]),
                 median_warm_decode_tps=statistics.median(p["warm_decode_tps"] for p in pairs[1:]),
                 median_cold_decode_tps=statistics.median(p["cold_decode_tps"] for p in pairs[1:]))
+
+def trajectory_mtp_source(args):
+    source=mtp_source(args)
+    if source=="embedded":
+        if args.head is not None or args.phase!="baseline" or (args.mode!="off" and not args.mode.startswith("fixed")):
+            raise ValueError("embedded trajectory requires baseline, off or fixed width, and no sidecar")
+    elif args.mode!="off" and source!="sidecar":
+        raise ValueError("explicit local MTP sidecar or --mtp-source embedded required")
+    elif args.mode=="off" and args.head:
+        raise ValueError("no sidecar in AR-only trajectory")
+    return source
+
 
 def run(args):
     if (args.phase not in PHASES or args.mode not in MODES or not 1024<=args.port<=65535
@@ -145,10 +161,11 @@ def run(args):
     if args.server.name.lower()!="llama-server.exe" or args.corpus.stat().st_size>32*1024**2:
         raise ValueError("explicit local server and bounded public corpus required")
     if args.head:args.head=args.head.resolve(strict=True)
-    if args.mode!="off" and not args.head:raise ValueError("explicit local MTP sidecar required")
-    if args.mode=="off" and args.head:raise ValueError("no sidecar in AR-only trajectory")
+    source=trajectory_mtp_source(args)
     runtime=verify_runtime(args.server.parent,required=True)
     hdr=preflight(args.model,args.head)
+    if source=="embedded" and hdr["model"]["nextn_layers"]!=1:
+        raise ValueError("embedded MTP requires exactly one nextn layer in the target GGUF")
     engine_id,engines=identity([args.server.parent/name for name in ENGINE_FILES])
     model_id,models=identity(gguf_shards(args.model))
     head_id,heads=identity(gguf_shards(args.head)) if args.head else (None,[])
@@ -163,6 +180,7 @@ def run(args):
     report=dict(schema=1,state="IN_PROGRESS",decode_rate_basis=DECODE_RATE_BASIS,phase=args.phase,mode=args.mode,
                 engine_id=engine_id,engine_files=dict(zip(ENGINE_FILES,engines)),runtime_identity=runtime,model_id=model_id,model_shards=models,
                 head_id=head_id,head_shards=heads,header_preflight=hdr,corpus_sha256=corpus_sha,
+                mtp_source=source,proposer_source=proposer_source(args.mode,source),
                 initial_context=args.context,segment_tokens=args.segment,output_tokens=args.output_tokens,seed=args.seed,
                 batch=args.batch,ubatch=args.ubatch,context_window=CONTEXT_WINDOW,target_kv="q8_0/q8_0",draft_kv="f16/f16",
                 loader="none/on-direct",controls=controls,sampling=settings,rows=[],
@@ -213,6 +231,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for key in ("server","model","corpus","out"):p.add_argument("--"+key,type=Path,required=True)
     p.add_argument("--head",type=Path)
+    p.add_argument("--mtp-source",choices=("sidecar","embedded"),default="sidecar")
     p.add_argument("--phase",choices=PHASES,default="auto-profile-lowbit")
     p.add_argument("--mode",choices=MODES,default="off")
     for key,value in (("context",200000),("segment",128),("output-tokens",128),("batch",2048),("ubatch",2048),("port",19084),("seed",42)):
