@@ -1,3 +1,11 @@
+# Consolidated development protocol — 2026-12-11
+
+See [STATUS](STATUS.md) and [review ledger](REVIEW_REMEDIATION_2026-12-11.md). The Test16 sidecar screening below is historical; internal MTP is not interchangeable with that head. Developer-only matrix/cache trajectory supports explicit embedded MTP in baseline phase with off/fixed width and no sidecar, exact one-nextn admission. Hold actual runtime and effective settings fixed, and compare off versus fixed width at matched occupied context. Use explicit isolated-factor screen intent; profile-bundle-only and host-admitted Top-K candidate gain are not individual kernel attribution. For cache trajectory compare, explicit mode changes are permitted only on identical runtime/engine/phase with matched proposer source; review full, partial and absent reuse and stop ratios at output divergence. Restore replay is a distinct correctness gate.
+
+Separate developer-only `stream_latency.py` on a dedicated loopback server observes first delivered generation-token event and first nonempty content. Begin/progress records are excluded; UTF-8 buffering can omit token events. This is not internal sampled-token TTFT, stream parity, or an authenticated runtime comparison. Never run on productive Studio. Existing operator workflow requires only the eventual complete qualified portable ZIP; no additional scripts. Physical results NOT_RUN.
+
+---
+
 # Test16 200K decode screening
 
 First candidate for the consolidated Windows test: exact complete Test16 portable runtime, existing Qwen4-35B-A3B Q8_0 and compatible local MTP sidecar, MTP capped at two draft tokens. With the same engine and automatic profile, compare `off` -> `fixed2`. This measures net speculation benefit for this model/head/task, including draft and verify. To measure a later engine improvement, hold the MTP mode fixed and explicitly permit the engine change. Keep Top-K tie gather off and the research suffix proposer out of this comparison.
