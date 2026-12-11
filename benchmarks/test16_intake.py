@@ -11,7 +11,8 @@ from support_report import summarize
 FAMILIES={"qwen4":1,"flash_next":2}
 FAULTS=("pathfix_engine_load_error","pathfix_preflight_error","model_load_error_signature",
     "gpu_api_error_signature","out_of_memory_signature","windows_access_violation_signature",
-    "nearby_rocblas_tensile_access_violation_signatures")
+    "nearby_rocblas_tensile_access_violation_signatures","qsa_block_capacity_assertion_signature",
+    "checkpoint_restore_abort_signature","checkpoint_slot_restore_failed_signature","checkpoint_restore_trace_invalid")
 DISPATCH_PREFIXES=("qsa.graph.","qsa.score_dispatch.","qsa.select.","qsa.score_graph.","qsa.match.","qsa.restore_layout_ranked","qsa.pair.","qsa.dpp.","qsa.wave32_decode","qsa.direct_prefill","q8.reuse.",
     "q8.narrow.","q8.compact_moe","moe.scan.","flash.compact.","flash.q8_reuse.","flash.lowbit_reuse.",
     "ple.small.","ple.io_reuse","ple.tail_reuse","ple.hash.","topk.tie_dispatch.")
