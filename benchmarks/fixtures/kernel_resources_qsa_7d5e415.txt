@@ -1,0 +1,28 @@
+# Actual compiler remarks from public CI job 150310581635, commit 7d5e415. Only source path/timestamp replaced; not hardware evidence.
+compiler-source:8:0: Function Name: _Z30qsa_expand_complete_blocks_512PKcS0_S0_S0_PcS1_S1_S1_13expand_layout
+compiler-source:8:0: TotalSGPRs: 40
+compiler-source:8:0: VGPRs: 20
+compiler-source:8:0: ScratchSize [bytes/lane]: 0
+compiler-source:8:0: Dynamic Stack: False
+compiler-source:8:0: Occupancy [waves/SIMD]: 16
+compiler-source:8:0: SGPRs Spill: 0
+compiler-source:8:0: VGPRs Spill: 0
+compiler-source:8:0: LDS Size [bytes/block]: 2048
+compiler-source:25:0: Function Name: _Z11grouped_512PKcS0_S0_S0_PcS1_S1_S1_13expand_layout
+compiler-source:25:0: TotalSGPRs: 40
+compiler-source:25:0: VGPRs: 16
+compiler-source:25:0: ScratchSize [bytes/lane]: 0
+compiler-source:25:0: Dynamic Stack: False
+compiler-source:25:0: Occupancy [waves/SIMD]: 16
+compiler-source:25:0: SGPRs Spill: 0
+compiler-source:25:0: VGPRs Spill: 0
+compiler-source:25:0: LDS Size [bytes/block]: 2048
+compiler-source:57:0: Function Name: _Z10ranked_512PKcS0_S0_S0_PcS1_S1_S1_13expand_layout
+compiler-source:57:0: TotalSGPRs: 54
+compiler-source:57:0: VGPRs: 16
+compiler-source:57:0: ScratchSize [bytes/lane]: 0
+compiler-source:57:0: Dynamic Stack: False
+compiler-source:57:0: Occupancy [waves/SIMD]: 16
+compiler-source:57:0: SGPRs Spill: 0
+compiler-source:57:0: VGPRs Spill: 0
+compiler-source:57:0: LDS Size [bytes/block]: 11300

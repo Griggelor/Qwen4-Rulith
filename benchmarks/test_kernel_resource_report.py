@@ -40,3 +40,15 @@ class KernelResourceTests(unittest.TestCase):
                     a[:1]+[a[1].replace("TotalSGPRs","VGPRs")]+a[2:],
                     [a[0].replace("_Z11grouped_512","_Z11unknown_512")]+a[1:]):
             with self.assertRaises(ValueError):parse(bad,"qsa")
+
+    def test_actual_sanitized_compiler_remarks(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parent/"fixtures"
+        q=parse((root/"kernel_resources_qsa_7d5e415.txt").read_text(encoding="utf-8").splitlines(),"qsa")["kernels"]
+        m=parse((root/"kernel_resources_mmvq_7d5e415.txt").read_text(encoding="utf-8").splitlines(),"mmvq")["kernels"]
+        self.assertEqual([q[k]["lds_bytes_per_block"] for k in ("original","grouped","ranked")],[2048,2048,11300])
+        self.assertEqual(m["original_plan"]["lds_bytes_per_block"],40960)
+        self.assertEqual(m["mask_8_2_1"]["lds_bytes_per_block"],43264)
+        self.assertEqual(m["compact_8_1"]["sgpr"],96)
+        self.assertEqual(m["reuse_8_1"]["sgpr"],69)
+        self.assertTrue(all(not r["scratch_bytes_per_lane"] and not r["sgpr_spill"] and not r["vgpr_spill"] for r in list(q.values())+list(m.values())))

@@ -1,0 +1,298 @@
+# Actual compiler remarks from public CI job 150310581473, commit 7d5e415. Only source path/timestamp replaced; not hardware evidence.
+compiler-source:360:0: Function Name: _ZN12q4r_upstreamL13quantize_q8_1EPKfPvxxxxxj15HIP_vector_typeIjLj3EE
+compiler-source:360:0: TotalSGPRs: 26
+compiler-source:360:0: VGPRs: 12
+compiler-source:360:0: ScratchSize [bytes/lane]: 0
+compiler-source:360:0: Dynamic Stack: False
+compiler-source:360:0: Occupancy [waves/SIMD]: 16
+compiler-source:360:0: SGPRs Spill: 0
+compiler-source:360:0: VGPRs Spill: 0
+compiler-source:360:0: LDS Size [bytes/block]: 0
+compiler-source:31:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_planEPKiiiPNS_16q4r_q8_reuse_jobE
+compiler-source:31:0: TotalSGPRs: 14
+compiler-source:31:0: VGPRs: 13
+compiler-source:31:0: ScratchSize [bytes/lane]: 0
+compiler-source:31:0: Dynamic Stack: False
+compiler-source:31:0: Occupancy [waves/SIMD]: 16
+compiler-source:31:0: SGPRs Spill: 0
+compiler-source:31:0: VGPRs Spill: 0
+compiler-source:31:0: LDS Size [bytes/block]: 40960
+compiler-source:255:0: Function Name: _ZN12q4r_upstreamL17mul_mat_vec_q_moeILNS_9ggml_typeE0ELi4ELb0EEEvPKvS3_PKiNS_31ggml_cuda_mm_fusion_args_deviceEPfj15HIP_vector_typeIjLj3EEjjjjjjjjj
+compiler-source:255:0: TotalSGPRs: 22
+compiler-source:255:0: VGPRs: 37
+compiler-source:255:0: ScratchSize [bytes/lane]: 0
+compiler-source:255:0: Dynamic Stack: False
+compiler-source:255:0: Occupancy [waves/SIMD]: 16
+compiler-source:255:0: SGPRs Spill: 0
+compiler-source:255:0: VGPRs Spill: 0
+compiler-source:255:0: LDS Size [bytes/block]: 0
+compiler-source:38:0: Function Name: _ZN12q4r_upstreamL24q4r_q8_reuse_plan_narrowILi2EEEvPKiiiPNS_16q4r_q8_reuse_jobE
+compiler-source:38:0: TotalSGPRs: 12
+compiler-source:38:0: VGPRs: 42
+compiler-source:38:0: ScratchSize [bytes/lane]: 0
+compiler-source:38:0: Dynamic Stack: False
+compiler-source:38:0: Occupancy [waves/SIMD]: 16
+compiler-source:38:0: SGPRs Spill: 0
+compiler-source:38:0: VGPRs Spill: 0
+compiler-source:38:0: LDS Size [bytes/block]: 41024
+compiler-source:26:0: Function Name: _Z9mask_planILi2ELi3ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 44032
+compiler-source:26:0: Function Name: _Z9mask_planILi2ELi1ELb1EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 15
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 42240
+compiler-source:26:0: Function Name: _Z9mask_planILi2ELi2ELb1EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 43264
+compiler-source:26:0: Function Name: _Z9mask_planILi2ELi1ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 15
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 41984
+compiler-source:26:0: Function Name: _Z9mask_planILi2ELi2ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 43008
+compiler-source:51:0: Function Name: _Z12compact_mmvqILi2ELb0EEvPKN12q4r_upstream10block_q8_0EPKNS0_10block_q8_1EPKNS0_16q4r_q8_reuse_jobEPKiPfiiiiiiiNS0_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:51:0: TotalSGPRs: 49
+compiler-source:51:0: VGPRs: 19
+compiler-source:51:0: ScratchSize [bytes/lane]: 0
+compiler-source:51:0: Dynamic Stack: False
+compiler-source:51:0: Occupancy [waves/SIMD]: 16
+compiler-source:51:0: SGPRs Spill: 0
+compiler-source:51:0: VGPRs Spill: 0
+compiler-source:51:0: LDS Size [bytes/block]: 0
+compiler-source:53:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_mmvqILb0ELi2ELi8EEEvPKNS_10block_q8_0EPKNS_10block_q8_1EPKNS_16q4r_q8_reuse_jobEPfiiiiiiiiiiNS_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:53:0: TotalSGPRs: 34
+compiler-source:53:0: VGPRs: 17
+compiler-source:53:0: ScratchSize [bytes/lane]: 0
+compiler-source:53:0: Dynamic Stack: False
+compiler-source:53:0: Occupancy [waves/SIMD]: 16
+compiler-source:53:0: SGPRs Spill: 0
+compiler-source:53:0: VGPRs Spill: 0
+compiler-source:53:0: LDS Size [bytes/block]: 0
+compiler-source:38:0: Function Name: _ZN12q4r_upstreamL24q4r_q8_reuse_plan_narrowILi4EEEvPKiiiPNS_16q4r_q8_reuse_jobE
+compiler-source:38:0: TotalSGPRs: 12
+compiler-source:38:0: VGPRs: 42
+compiler-source:38:0: ScratchSize [bytes/lane]: 0
+compiler-source:38:0: Dynamic Stack: False
+compiler-source:38:0: Occupancy [waves/SIMD]: 16
+compiler-source:38:0: SGPRs Spill: 0
+compiler-source:38:0: VGPRs Spill: 0
+compiler-source:38:0: LDS Size [bytes/block]: 41088
+compiler-source:26:0: Function Name: _Z9mask_planILi4ELi3ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 44032
+compiler-source:26:0: Function Name: _Z9mask_planILi4ELi1ELb1EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 15
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 42240
+compiler-source:26:0: Function Name: _Z9mask_planILi4ELi2ELb1EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 43264
+compiler-source:26:0: Function Name: _Z9mask_planILi4ELi1ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 15
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 41984
+compiler-source:26:0: Function Name: _Z9mask_planILi4ELi2ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 43008
+compiler-source:51:0: Function Name: _Z12compact_mmvqILi4ELb0EEvPKN12q4r_upstream10block_q8_0EPKNS0_10block_q8_1EPKNS0_16q4r_q8_reuse_jobEPKiPfiiiiiiiNS0_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:51:0: TotalSGPRs: 65
+compiler-source:51:0: VGPRs: 21
+compiler-source:51:0: ScratchSize [bytes/lane]: 0
+compiler-source:51:0: Dynamic Stack: False
+compiler-source:51:0: Occupancy [waves/SIMD]: 16
+compiler-source:51:0: SGPRs Spill: 0
+compiler-source:51:0: VGPRs Spill: 0
+compiler-source:51:0: LDS Size [bytes/block]: 0
+compiler-source:53:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_mmvqILb0ELi4ELi8EEEvPKNS_10block_q8_0EPKNS_10block_q8_1EPKNS_16q4r_q8_reuse_jobEPfiiiiiiiiiiNS_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:53:0: TotalSGPRs: 40
+compiler-source:53:0: VGPRs: 19
+compiler-source:53:0: ScratchSize [bytes/lane]: 0
+compiler-source:53:0: Dynamic Stack: False
+compiler-source:53:0: Occupancy [waves/SIMD]: 16
+compiler-source:53:0: SGPRs Spill: 0
+compiler-source:53:0: VGPRs Spill: 0
+compiler-source:53:0: LDS Size [bytes/block]: 0
+compiler-source:26:0: Function Name: _Z9mask_planILi8ELi3ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 44032
+compiler-source:26:0: Function Name: _Z9mask_planILi8ELi1ELb1EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 15
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 42240
+compiler-source:26:0: Function Name: _Z9mask_planILi8ELi2ELb1EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 43264
+compiler-source:26:0: Function Name: _Z9mask_planILi8ELi1ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 15
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 41984
+compiler-source:26:0: Function Name: _Z9mask_planILi8ELi2ELb0EEvPKiiiPN12q4r_upstream16q4r_q8_reuse_jobEPi
+compiler-source:26:0: TotalSGPRs: 16
+compiler-source:26:0: VGPRs: 16
+compiler-source:26:0: ScratchSize [bytes/lane]: 0
+compiler-source:26:0: Dynamic Stack: False
+compiler-source:26:0: Occupancy [waves/SIMD]: 16
+compiler-source:26:0: SGPRs Spill: 0
+compiler-source:26:0: VGPRs Spill: 0
+compiler-source:26:0: LDS Size [bytes/block]: 43008
+compiler-source:51:0: Function Name: _Z12compact_mmvqILi8ELb0EEvPKN12q4r_upstream10block_q8_0EPKNS0_10block_q8_1EPKNS0_16q4r_q8_reuse_jobEPKiPfiiiiiiiNS0_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:51:0: TotalSGPRs: 90
+compiler-source:51:0: VGPRs: 25
+compiler-source:51:0: ScratchSize [bytes/lane]: 0
+compiler-source:51:0: Dynamic Stack: False
+compiler-source:51:0: Occupancy [waves/SIMD]: 16
+compiler-source:51:0: SGPRs Spill: 0
+compiler-source:51:0: VGPRs Spill: 0
+compiler-source:51:0: LDS Size [bytes/block]: 0
+compiler-source:53:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_mmvqILb0ELi8ELi8EEEvPKNS_10block_q8_0EPKNS_10block_q8_1EPKNS_16q4r_q8_reuse_jobEPfiiiiiiiiiiNS_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:53:0: TotalSGPRs: 62
+compiler-source:53:0: VGPRs: 23
+compiler-source:53:0: ScratchSize [bytes/lane]: 0
+compiler-source:53:0: Dynamic Stack: False
+compiler-source:53:0: Occupancy [waves/SIMD]: 16
+compiler-source:53:0: SGPRs Spill: 0
+compiler-source:53:0: VGPRs Spill: 0
+compiler-source:53:0: LDS Size [bytes/block]: 0
+compiler-source:255:0: Function Name: _ZN12q4r_upstreamL17mul_mat_vec_q_moeILNS_9ggml_typeE0ELi2ELb1EEEvPKvS3_PKiNS_31ggml_cuda_mm_fusion_args_deviceEPfj15HIP_vector_typeIjLj3EEjjjjjjjjj
+compiler-source:255:0: TotalSGPRs: 34
+compiler-source:255:0: VGPRs: 28
+compiler-source:255:0: ScratchSize [bytes/lane]: 0
+compiler-source:255:0: Dynamic Stack: False
+compiler-source:255:0: Occupancy [waves/SIMD]: 16
+compiler-source:255:0: SGPRs Spill: 0
+compiler-source:255:0: VGPRs Spill: 0
+compiler-source:255:0: LDS Size [bytes/block]: 0
+compiler-source:51:0: Function Name: _Z12compact_mmvqILi2ELb1EEvPKN12q4r_upstream10block_q8_0EPKNS0_10block_q8_1EPKNS0_16q4r_q8_reuse_jobEPKiPfiiiiiiiNS0_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:51:0: TotalSGPRs: 66
+compiler-source:51:0: VGPRs: 26
+compiler-source:51:0: ScratchSize [bytes/lane]: 0
+compiler-source:51:0: Dynamic Stack: False
+compiler-source:51:0: Occupancy [waves/SIMD]: 16
+compiler-source:51:0: SGPRs Spill: 0
+compiler-source:51:0: VGPRs Spill: 0
+compiler-source:51:0: LDS Size [bytes/block]: 0
+compiler-source:53:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_mmvqILb1ELi2ELi8EEEvPKNS_10block_q8_0EPKNS_10block_q8_1EPKNS_16q4r_q8_reuse_jobEPfiiiiiiiiiiNS_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:53:0: TotalSGPRs: 44
+compiler-source:53:0: VGPRs: 24
+compiler-source:53:0: ScratchSize [bytes/lane]: 0
+compiler-source:53:0: Dynamic Stack: False
+compiler-source:53:0: Occupancy [waves/SIMD]: 16
+compiler-source:53:0: SGPRs Spill: 0
+compiler-source:53:0: VGPRs Spill: 0
+compiler-source:53:0: LDS Size [bytes/block]: 0
+compiler-source:51:0: Function Name: _Z12compact_mmvqILi4ELb1EEvPKN12q4r_upstream10block_q8_0EPKNS0_10block_q8_1EPKNS0_16q4r_q8_reuse_jobEPKiPfiiiiiiiNS0_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:51:0: TotalSGPRs: 76
+compiler-source:51:0: VGPRs: 30
+compiler-source:51:0: ScratchSize [bytes/lane]: 0
+compiler-source:51:0: Dynamic Stack: False
+compiler-source:51:0: Occupancy [waves/SIMD]: 16
+compiler-source:51:0: SGPRs Spill: 0
+compiler-source:51:0: VGPRs Spill: 0
+compiler-source:51:0: LDS Size [bytes/block]: 0
+compiler-source:53:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_mmvqILb1ELi4ELi8EEEvPKNS_10block_q8_0EPKNS_10block_q8_1EPKNS_16q4r_q8_reuse_jobEPfiiiiiiiiiiNS_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:53:0: TotalSGPRs: 58
+compiler-source:53:0: VGPRs: 28
+compiler-source:53:0: ScratchSize [bytes/lane]: 0
+compiler-source:53:0: Dynamic Stack: False
+compiler-source:53:0: Occupancy [waves/SIMD]: 16
+compiler-source:53:0: SGPRs Spill: 0
+compiler-source:53:0: VGPRs Spill: 0
+compiler-source:53:0: LDS Size [bytes/block]: 0
+compiler-source:51:0: Function Name: _Z12compact_mmvqILi8ELb1EEvPKN12q4r_upstream10block_q8_0EPKNS0_10block_q8_1EPKNS0_16q4r_q8_reuse_jobEPKiPfiiiiiiiNS0_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:51:0: TotalSGPRs: 96
+compiler-source:51:0: VGPRs: 38
+compiler-source:51:0: ScratchSize [bytes/lane]: 0
+compiler-source:51:0: Dynamic Stack: False
+compiler-source:51:0: Occupancy [waves/SIMD]: 16
+compiler-source:51:0: SGPRs Spill: 0
+compiler-source:51:0: VGPRs Spill: 0
+compiler-source:51:0: LDS Size [bytes/block]: 0
+compiler-source:53:0: Function Name: _ZN12q4r_upstreamL17q4r_q8_reuse_mmvqILb1ELi8ELi8EEEvPKNS_10block_q8_0EPKNS_10block_q8_1EPKNS_16q4r_q8_reuse_jobEPfiiiiiiiiiiNS_31ggml_cuda_mm_fusion_args_deviceE
+compiler-source:53:0: TotalSGPRs: 69
+compiler-source:53:0: VGPRs: 36
+compiler-source:53:0: ScratchSize [bytes/lane]: 0
+compiler-source:53:0: Dynamic Stack: False
+compiler-source:53:0: Occupancy [waves/SIMD]: 16
+compiler-source:53:0: SGPRs Spill: 0
+compiler-source:53:0: VGPRs Spill: 0
+compiler-source:53:0: LDS Size [bytes/block]: 0
