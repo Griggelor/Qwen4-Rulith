@@ -13,3 +13,7 @@ Schema 2 keeps raw sample statistics, adds estimated packed bytes weighted by ac
 ## CI checkpoint — 2026-12-11
 
 - R7 [48861180092](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48861180092) PASS at 80b01dc: actual arithmetic job 150252195627 nine Python tests (incl pinned first-only/split/merged metadata and weighted/partial tail), four synthetic C++ fixtures (raw/packed 35088/30744, 147968/91752, 280704/282272, 280704/268000 bytes). Actual Windows job 150252195188 native compile PASS. Artifact 16564010584, 90298 bytes SHA256 `5b736fc0d251fef474df7120ef50b7b9449ba65a1446ad87f030da504958ccb5`, expiry 2026-12-18T19:45:25Z. Client 205 PASS 48861180254, policy PASS 48861180125. No actual model ratio or device execution.
+
+## Float parity follow-up (2026-12-11)
+
+- R7 Q8 float verifier hardening: independent scalar lane-order oracle on three sampled rows/all columns for synthetic lossless verifier, poison-before-each-arm and full output finite/write checks, i8 full output-write checks, positive finite event timing and finite weight-scale admission in both float probes. Arbitrary scale-bit codec tests remain unchanged. Both native builds pending; device NOT_RUN.

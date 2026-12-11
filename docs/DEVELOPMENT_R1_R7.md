@@ -1,5 +1,7 @@
 # Research follow-up — 2026-12-11, after Test18 qualification
 
+- R7 Q8 float verifier hardening: independent scalar lane-order oracle on three sampled rows/all columns for synthetic lossless verifier, poison-before-each-arm and full output finite/write checks, i8 full output-write checks, positive finite event timing and finite weight-scale admission in both float probes. Arbitrary scale-bit codec tests remain unchanged. Both native builds pending; device NOT_RUN.
+
 - R4/R7/shared GGUF inventory: moved validated declared split directory reader into benchmarks/model_preflight.py and reused it in lossless codec and expert payload inspection; duplicate names rejected before sampling, real first-only metadata accepted, partial/duplicate/misordered declared shard sets rejected. This fixes previous expert_payload rejection of standard secondary shards without full architecture metadata. Header-only legacy launcher path unchanged; no real weight access or execution. Client/codec CI pending.
 
 - R4/R7: added strict developer-only Q8 research report parser for full dense 114-cell grid, lossless verifier 12 cells, actual lane-ordered i8 32 cells. Validates pinned small-K/unroll flags, complete per-fixture storage/geometry, timing and completion; separates matched-wave compression and raw wave-count comparisons; no cross-probe ranking or GPU evidence. Client CI pending.

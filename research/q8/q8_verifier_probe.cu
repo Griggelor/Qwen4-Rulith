@@ -1,6 +1,7 @@
 #include <hip/hip_runtime.h>
 #include <hip/hip_fp16.h>
 #include "q8_fixture.hpp"
+#include "../dense_q8/lane.hpp"
 #include "upstream_helpers.hpp"
 #include <array>
 #include <cmath>
@@ -75,10 +76,27 @@ template<int C> static void run(const fixture&x,Dev<uint8_t>&raw,Dev<uint8_t>&pa
         else hipLaunchKernelGGL((product<C,2>),grid,block,0,0,raw.p,packed.p,offsets.p,blocks,int(x.tile_blocks),act.p,int(x.rows),kb,out.p);
         check(hipGetLastError());
     };
+    const std::vector<float> poison(size_t(x.rows)*C,-1234567.0f);
+    auto written=[](const std::vector<float>&v){for(float f:v)if(f==-1234567.0f||!std::isfinite(f))throw std::runtime_error("unwritten or nonfinite verifier output");};
     for(int epoch=0;epoch<4;++epoch){
         if(epoch)fill(a[(epoch%C)*kb+kb-1]);
-        act.put(a);call(0);auto base=out.get();
-        for(int arm:{1,2}){call(arm);auto got=out.get();if(std::memcmp(base.data(),got.data(),base.size()*4))throw std::runtime_error("dot parity");}
+        act.put(a);out.put(poison);call(0);auto base=out.get();written(base);
+        // Independent scalar oracle for representative rows, all columns.
+        std::vector<q4r_dense::Activation> host_a(a.size());
+        for(size_t i=0;i<a.size();++i){
+            host_a[i].d=a[i].d;host_a[i].s=a[i].s;
+            std::memcpy(host_a[i].q,a[i].qs,32);
+        }
+        for(uint32_t row:{0u,x.rows/2,x.rows-1}){
+            std::vector<q4r_dense::Weight> w(kb);
+            std::memcpy(w.data(),x.raw.data()+size_t(row)*kb*34,size_t(kb)*34);
+            for(int col=0;col<C;++col)
+                if(q4r_dense::bits(base[size_t(col)*x.rows+row])!=q4r_dense::bits(
+                        q4r_dense::reference(w.data(),host_a.data()+col*kb,kb)))
+                    throw std::runtime_error("independent scalar verifier parity");
+        }
+        for(int arm:{1,2}){out.put(poison);call(arm);auto got=out.get();written(got);
+            if(std::memcmp(base.data(),got.data(),base.size()*4))throw std::runtime_error("dot parity");}
     }
     hipEvent_t s,e;check(hipEventCreate(&s));check(hipEventCreate(&e));
     float ms[3][6]{};
@@ -86,6 +104,7 @@ template<int C> static void run(const fixture&x,Dev<uint8_t>&raw,Dev<uint8_t>&pa
         int arm=(j+rep)%3;call(arm);check(hipDeviceSynchronize());
         check(hipEventRecord(s));for(int i=0;i<10;++i)call(arm);
         check(hipEventRecord(e));check(hipEventSynchronize(e));check(hipEventElapsedTime(&ms[arm][rep],s,e));
+        if(!(ms[arm][rep]>0)||!std::isfinite(ms[arm][rep]))throw std::runtime_error("invalid event timing");
     }
     for(int arm=0;arm<3;++arm){
         auto*t=ms[arm];std::sort(t,t+6);
@@ -101,6 +120,9 @@ int main(int argc,char**argv){
         hipDeviceProp_t prop{};check(hipGetDeviceProperties(&prop,0));
         if(std::string(prop.gcnArchName).find("gfx1151")!=0||prop.warpSize!=32)throw std::runtime_error("gfx1151 wave32 required");
         auto x=load(argv[2]);uint64_t blocks=x.raw.size()/34;
+        for(uint64_t i=0;i<blocks;++i)
+            if((q4r_q8::read_le(x.raw.data()+34*i,2)&0x7c00u)==0x7c00u)
+                throw std::runtime_error("finite weight scales required for float parity probe");
         Dev<uint8_t>raw(x.raw.size()),packed(x.packed.size());Dev<uint64_t>offsets(x.offsets.size());Dev<unsigned>errors(1);
         raw.put(x.raw);packed.put(x.packed);offsets.put(x.offsets);errors.put({0});
         hipLaunchKernelGGL(check_codes,dim3((blocks*4+255)/256),dim3(256),0,0,raw.p,packed.p,offsets.p,blocks,int(x.tile_blocks),errors.p);

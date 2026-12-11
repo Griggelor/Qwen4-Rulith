@@ -8,6 +8,7 @@ on:
       - 'research/q8/q8_fixture.hpp'
       - 'research/dense_q8/extract_helpers.py'
       - '.github/workflows/windows-q8-i8-research.yml'
+      - 'research/dense_q8/lane.hpp'
   workflow_dispatch:
 permissions:
   contents: read

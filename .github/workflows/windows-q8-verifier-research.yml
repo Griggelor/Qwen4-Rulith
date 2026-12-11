@@ -5,6 +5,7 @@ on:
     paths:
       - 'research/q8/**'
       - '.github/workflows/windows-q8-verifier-research.yml'
+      - 'research/dense_q8/lane.hpp'
   workflow_dispatch:
 permissions:
   contents: read

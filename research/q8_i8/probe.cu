@@ -46,6 +46,9 @@ template<int C> static void run(const fixture&f,Dev<uint8_t>&raw,Dev<uint8_t>&pa
     for(int epoch=0;epoch<4;++epoch){
         if(epoch){x[(epoch%C)*xs+k-1]=float(epoch)/7;dx.put(x);}
         out.put(empty);call(0);auto base=out.get();auto yy=y.get();
+        for(int c=0;c<C;++c)for(int row=0;row<m;++row)
+            if(base[c*os+row]==empty[c*os+row]||!std::isfinite(base[c*os+row]))
+                throw std::runtime_error("unwritten or nonfinite lane-ordered output");
         std::vector<Activation>activations(C*kb);
         // Verify all logical quantized codes and widened half scales against
         // independent finite CPU quantizer. Unused padded lanes must stay zero.
@@ -81,6 +84,7 @@ template<int C> static void run(const fixture&f,Dev<uint8_t>&raw,Dev<uint8_t>&pa
         int arm=(rep+turn)%4;call(arm);check(hipDeviceSynchronize());
         check(hipEventRecord(a));for(int j=0;j<10;++j)call(arm);
         check(hipEventRecord(b));check(hipEventSynchronize(b));check(hipEventElapsedTime(&ms[arm][rep],a,b));
+        if(!(ms[arm][rep]>0)||!std::isfinite(ms[arm][rep]))throw std::runtime_error("invalid event timing");
     }
     for(int arm=0;arm<4;++arm){
         auto*t=ms[arm];std::sort(t,t+8);
@@ -96,6 +100,9 @@ int main(int argc,char**argv){
         hipDeviceProp_t prop{};check(hipGetDeviceProperties(&prop,0));
         if(std::string(prop.gcnArchName).find("gfx1151")!=0||prop.warpSize!=32)throw std::runtime_error("gfx1151 wave32 required");
         auto f=load(argv[2]);uint64_t blocks=f.raw.size()/34;
+        for(uint64_t i=0;i<blocks;++i)
+            if((q4r_q8::read_le(f.raw.data()+34*i,2)&0x7c00u)==0x7c00u)
+                throw std::runtime_error("finite weight scales required for float parity probe");
         Dev<uint8_t>raw(f.raw.size()),packed(f.packed.size());Dev<uint64_t>offsets(f.offsets.size());Dev<unsigned>errors(1);
         raw.put(f.raw);packed.put(f.packed);offsets.put(f.offsets);errors.put({0});
         hipLaunchKernelGGL(verify_codes,dim3((blocks*4+255)/256),dim3(256),0,0,raw.p,packed.p,offsets.p,blocks,int(f.tile_blocks),errors.p);
