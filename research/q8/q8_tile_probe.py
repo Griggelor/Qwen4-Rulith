@@ -192,31 +192,46 @@ def validated_directories(paths):
         if st.st_ino:
             identities.add(key)
         directory=metadata(path,tensor_directory=True)
-        profile=check(directory["metadata"])
-        entries.append((path,st,directory,profile))
-    if any(e[3]!=entries[0][3] for e in entries):
-        raise ValueError("model family metadata differs across shards")
+        entries.append((path,st,directory))
     keys=("split.no","split.count","split.tensors.count")
     flags=[any(k in e[2]["metadata"] for k in keys) for e in entries]
     if not any(flags):
         if len(entries)!=1:
             raise ValueError("multiple files without split metadata")
+        check(entries[0][2]["metadata"])
         return entries,"UNSPLIT_HEADER"
     rows=[]
-    for _,_,d,_ in entries:
+    for _,_,d in entries:
         m=d["metadata"]
         values=tuple(m.get(k) for k in keys)
         if any(type(v) is not int for v in values):
             raise ValueError("incomplete or invalid split metadata")
         rows.append(values)
     count,total=rows[0][1:]
+    # Pinned gguf-split merge preserves split.no and total but writes count=0.
+    if rows==[(0,0,len(entries[0][2]["tensors"]))]:
+        check(entries[0][2]["metadata"])
+        return entries,"MERGED_UNSPLIT_HEADER"
     if not 1<=count<=65535 or count!=len(entries) or total<1:
         raise ValueError("incomplete split set")
     if any(row[1:]!=(count,total) for row in rows) or {r[0] for r in rows}!=set(range(count)):
         raise ValueError("duplicate, missing or inconsistent split identity")
     if sum(len(e[2]["tensors"]) for e in entries)!=total:
         raise ValueError("split tensor count mismatch")
-    return [e for _,e in sorted(zip(rows,entries),key=lambda pair:pair[0][0])],"DECLARED_SPLIT_SET_COMPLETE"
+    ordered=[e for _,e in sorted(zip(rows,entries),key=lambda pair:pair[0][0])]
+    first=ordered[0][2]["metadata"]
+    check(first)
+    # Pinned writer copies complete model metadata to the first split only.
+    # Later shards may repeat fields, but missing model metadata is normal.
+    for _,_,directory in ordered[1:]:
+        for key,val in directory["metadata"].items():
+            if key in keys or key=="general.alignment":
+                continue
+            if key in first and (type(val) is not type(first[key]) or val!=first[key]):
+                raise ValueError("model family metadata differs across shards")
+            if key not in first and key.startswith(("qwen4exp.","general.architecture","general.file_type")):
+                raise ValueError("unexpected model family metadata in secondary shard")
+    return ordered,"DECLARED_SPLIT_SET_COMPLETE"
 
 
 def sample_plan(blocks,tile_blocks,limit):
@@ -238,7 +253,7 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
     seen=set()
     def signature(st):
         return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns
-    for path,initial,directory,_ in entries:
+    for path,initial,directory in entries:
         identity=hashlib.sha256()
         with path.open("rb") as f:
             if signature(os.fstat(f.fileno()))!=signature(initial):

@@ -84,7 +84,7 @@ def metadata(path, tokenizer_hashes=False, tensor_directory=False):
         if exact(4) != b"GGUF" or number("I") not in (2,3):
             raise ValueError("unsupported GGUF header")
         tensors, count = number("Q"), number("Q")
-        if not 0 < tensors <= 100_000 or count > 100_000:
+        if not 0 <= tensors <= 100_000 or (tensors == 0 and not tensor_directory) or count > 100_000:
             raise ValueError("invalid GGUF header counts")
         result = {}
         for _ in range(count):
@@ -101,6 +101,8 @@ def metadata(path, tokenizer_hashes=False, tensor_directory=False):
                 result[key] = v
         if not tensor_directory:
             return result
+        if tensors == 0 and not (result.get("split.no") == 0 and type(result.get("split.count")) is int and result["split.count"] > 1):
+            raise ValueError("empty tensor directory outside metadata-only first shard")
         alignment = result.get("general.alignment", 32)
         if type(alignment) is not int or not 1 <= alignment <= 4096 or alignment & (alignment - 1):
             raise ValueError("invalid GGUF alignment")
