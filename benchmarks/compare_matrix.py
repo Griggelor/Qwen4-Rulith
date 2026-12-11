@@ -152,6 +152,17 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
     controls_a, controls_b = ra["controls"], rb["controls"]
     changes = {k: {"a": controls_a.get(k), "b": controls_b.get(k)}
                for k in sorted(controls_a.keys() | controls_b.keys()) if controls_a.get(k) != controls_b.get(k)}
+    # A phase is a declared configuration, not necessarily one kernel or one
+    # effective setting. The automatic profile can add unlisted default bits.
+    topk = any(m["phase"] == "topk-tie-scan" for m in (ma,mb))
+    auto = any(m["phase"] in AUTO_MOE_PHASES + ("auto-profile",) for m in (ma,mb))
+    attribution = {
+        "scope": "NET_CONFIGURATION_ONLY",
+        "automatic_profile_present": auto,
+        "topk_tie_activation": "HOST_ADMISSION_ONLY" if topk else "NOT_REQUESTED",
+        "device_kernel_gain": "NOT_ESTABLISHED",
+        "changed_declared_control_count": len(changes),
+    }
     require(set(rows_a) == set(rows_b), "measurement grid mismatch")
     out = []
     for n in ma["contexts"]:
@@ -194,7 +205,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
             "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
             "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
             "head_change_intentional": allow_head_change, "mtp_source": source_a,
-            "changed_factors": factors, "comparison_scope": scope,
+            "changed_factors": factors, "comparison_scope": scope, "gain_attribution": attribution,
             "runtime_identity_a":runtime_a,"runtime_identity_b":runtime_b,
             "runtime_identity_recorded_both":runtime_a is not None and runtime_b is not None,
             "sampling_profile":ma["sampling_profile"], "seed":ma["seed"],
@@ -203,6 +214,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
                             "Greedy hash equality is a limited smoke check; sampled cross-mode hashes may legitimately differ",
                             "Same-seed sampled repeatability is diagnostic and does not establish sampling distribution equivalence",
                             "Serial runs are subject to thermal/load drift",
+                            "Net configuration speedup is not an individual kernel gain; Top-K timing admission is not device tie-gather activation",
                             "No promotion or release gate inferred from speedup"]}
 
 
@@ -231,9 +243,14 @@ def screen_200k_decode(comparison, intent=None):
         state = "BELOW_MEANINGFUL_GAIN"
     elif not separated:
         state = "REPEAT_RANGES_OVERLAP"
+    elif comparison.get("gain_attribution", {}).get("topk_tie_activation") == "HOST_ADMISSION_ONLY":
+        state = "TOPK_CANDIDATE_GAIN_ONLY"
+    elif scope == "phase" and comparison.get("gain_attribution", {}).get("automatic_profile_present"):
+        state = "PROFILE_BUNDLE_GAIN_ONLY"
     else:
         state = "MEANINGFUL_DECODE_GAIN_OBSERVED"
-    return {"state": state, "comparison_scope": scope, "changed_factors": comparison.get("changed_factors", []),
+    return {"state": state, "comparison_scope": scope,
+            "gain_attribution": comparison.get("gain_attribution"), "changed_factors": comparison.get("changed_factors", []),
             "context": context, "repeats_per_arm": row["repeats"],
             "min_repeats_per_arm": min_repeats, "min_median_speedup": min_speedup,
             "median_speedup": median_gain, "repeat_ranges_separated": separated,
