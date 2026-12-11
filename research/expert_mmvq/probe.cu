@@ -23,7 +23,7 @@ template<class T> struct Buf{
     void poison(hipStream_t s){HIP(hipMemsetAsync(p,0xa5,n*sizeof(T),s));}
     std::vector<T> get(){std::vector<T> v(n);HIP(hipMemcpy(v.data(),p,n*sizeof(T),hipMemcpyDeviceToHost));return v;}
 };
-template<int C,int W,bool Compact=false> __global__ void mask_plan(const int32_t*ids,int stride,int tokens,q4r_q8_reuse_job*out,int*compact){
+template<int C,int W,bool Compact=false> __global__ __launch_bounds__(C*8) void mask_plan(const int32_t*ids,int stride,int tokens,q4r_q8_reuse_job*out,int*compact){
     __shared__ uint32_t table[256*W];
     int i=threadIdx.x,n=tokens*8;
     for(int j=i;j<256*W;j+=blockDim.x)table[j]=0;

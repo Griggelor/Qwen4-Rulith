@@ -33,7 +33,7 @@ R1/R4 fused gate/up and optional shared expert compact comparison prepared (504 
 
 R1/R4 actual upstream nonreuse MMVQ reference added for unfused/fused (1008 new timing cells, [native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877039220), [227-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877212408), GPU NOT_RUN), no production integration.
 
-Compiler resource remarks enabled in isolated QSA and MMVQ research builds; [QSA 48877674659](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877674659), [MMVQ 48877674594](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877674594) pending at checkpoint; inspect actual logs before interpreting. No hardware result.
+Compiler resource remarks confirmed in both native compile jobs, unexpected planner LDS ~40–43 KiB; mask-only launch-bound candidate prepared, native follow-up pending. Prior [QSA 48877674659](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877674659), [MMVQ 48877674594](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877674594) pending at checkpoint; inspect actual logs before interpreting. No hardware result.
 
 ## Code map
 
