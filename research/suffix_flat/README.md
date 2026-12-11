@@ -3,3 +3,32 @@
 The unrestricted last-token chain regressed on frequent last tokens (101021 candidates per query). Two isolated remedies: flat open addressing with latest exact pattern start, <=50% load sized by eligible positions, no per-pattern allocations; and bounded last-token chain with explicit exhausted (not no-match) at 128 examined positions, then promote to flat for fixture lifetime and release the chain. Flat hash collisions always compare exact tokens; worst-case collision work still not bounded to constant time. No production or default change. All authoritative histories validated exactly, including rebuild after edit/shrink; no speculative insertion. Both preserve latest match, position-zero exclusion and decisive empty.
 
 Exhaustive binary cases (786048, forced full hash collisions included), 2400 lifecycle cases, 18 context-limit cases; bounded partial probe correctness on decisive and exhausted cases. A/B compares original simple, lazy fixed2, last2, flat2 and hybrid2 on initial 8K/200K, 64/512/2048 calls, random/periodic/mixed/edited/frequent last/frequent pair stimuli, five rotated repeats: 900 cells, 720 full-vector-list parity checks. Hybrid promotion is permanent per fixture, not a server policy; no request lifetime or acceptance integration. Timing includes index creation, prefix validation, fallback, rebuilds and route choice, excludes synthetic edit itself. Reported vector capacity excludes fixed map allocations and peak during reallocation. No actual model or GPU evidence; CI pending.
+
+## Verified host result — 2026-12-11
+
+[48819662803](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48819662803) PASS at 02ddf8996cd1d3e9148849fe8efe48ed511cab53; actual job 150104766907 log: 786048 exhaustive, 2400 lifecycle, 18 context-limit, 172416 exhausted bounded probes, 900 complete timing cells and 720 full-vector-list parity checks, strict report PASS.
+
+Initial 200K total median ms (5 rotated repeats):
+
+| trace | calls | simple | fixed2 | last2 | flat2 | hybrid2 |
+|---|---:|---:|---:|---:|---:|---:|
+| random | 64 | 9.1180 | 22.4257 | 2.7804 | 3.5095 | 1.6109 |
+| random | 512 | 69.1828 | 25.7557 | 9.7581 | 10.3989 | 8.4258 |
+| random | 2048 | 279.7836 | 49.8377 | 34.0443 | 34.8803 | 32.8340 |
+| periodic | 64 | .0083 | .0046 | .0046 | .0045 | .0047 |
+| periodic | 512 | .0641 | .0362 | .0362 | .0363 | .0360 |
+| periodic | 2048 | .2544 | .1439 | .1441 | .1434 | .1441 |
+| mixed | 64 | 2.2864 | 4.4504 | .9790 | 1.6601 | 2.0593 |
+| mixed | 512 | 20.7115 | 7.3476 | 4.2861 | 4.5563 | 4.9420 |
+| mixed | 2048 | 82.3046 | 17.0593 | 15.3699 | 14.1397 | 14.3500 |
+| edited | 64 | 8.3749 | 57.6102 | 2.6175 | 7.6014 | 2.1708 |
+| edited | 512 | 67.4565 | 56.5932 | 9.5586 | 14.2514 | 8.7309 |
+| edited | 2048 | 269.6536 | 84.6446 | 32.8911 | 37.7468 | 32.3834 |
+| frequent last | 64 | 10.1811 | 18.7237 | 9.9662 | 3.6433 | 3.8591 |
+| frequent last | 512 | 81.9213 | 26.2029 | 92.3817 | 10.6883 | 11.0462 |
+| frequent last | 2048 | 324.0749 | 54.0771 | 314.6878 | 35.4047 | 35.5871 |
+| frequent pair | 64 | 9.2732 | 21.3279 | 6.9427 | 3.8230 | 4.1826 |
+| frequent pair | 512 | 76.2597 | 26.7982 | 53.0428 | 10.9243 | 11.2365 |
+| frequent pair | 2048 | 303.6795 | 51.0026 | 204.5011 | 35.6276 | 36.1050 |
+
+At 200K/2048 rotation 0: hybrid random 2047 chain calls, max 7; mixed 1491 recent,22 simple,13 chain,522 flat, one exhaustion at 128; frequent last and frequent pair both promote once (max 128), periodic all 2048 recent, zero index capacity. Edited two rebuilds, max 7 chain comparisons. Owned vector capacity ~3.64–3.70 MB when built; not peak memory. Frequent pair 3136 proposed/196 synthetic trace matches, random/frequent-last zero proposals. Same exact vectors as pinned simple. Short-horizon 200K gains in this grid but not proof for real requests or for every history; flat hash worst case still linear, full authoritative prefix scan costs remain, need safe fallback and explicit admission/limits before linking. Do not compare absolute ms across CI hosts. No GPU or actual acceptance.

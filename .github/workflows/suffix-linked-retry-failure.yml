@@ -1,0 +1,50 @@
+name: Bounded suffix Windows retry failure diagnosis
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - '.github/workflows/suffix-linked-retry-failure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact failed research job and summarize build or staging failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/150076244675" > job.json
+          python - <<'PY'
+          import json,os
+          j=json.load(open("job.json"))
+          assert j["id"]==150076244675 and j["run_id"]==48811637044 and j["head_sha"]=="f85d5a2dee46409a4bc995581af03d1a684d07a8" and j["conclusion"]=="failure"
+          print("Exact failed research job verified")
+          PY
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/150076244675/logs" > original.log
+          python - <<'PY'
+          import collections,re
+          from pathlib import Path
+          pattern=re.compile(r"fatal error|error:|FAILED:|LNK[0-9]+|CMake Error|ninja:|Traceback|CalledProcessError|RuntimeError|FileNotFoundError|ValueError|KeyError|PermissionError|OSError|AssertionError|0xC000[0-9A-F]+|Q4R_SUFFIX_RESEARCH_RUNTIME|##\[error\]|\bQ4R_SUFFIX_WINDOWS_\w+",re.I)
+          matches=collections.deque(maxlen=80)
+          first=[]
+          tail=collections.deque(maxlen=25)
+          count=0
+          with open("original.log",encoding="utf-8",errors="replace") as f:
+              for i,line in enumerate(f,1):
+                  line=re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]","",line)
+                  line="".join(ch for ch in line if ch.isprintable()).strip()[:1200]
+                  tail.append((i,line))
+                  if pattern.search(line):
+                      count+=1
+                      if len(first)<20:first.append((i,line))
+                      matches.append((i,line))
+          print("matching lines:",count)
+          for label,lines in (("FIRST",first),("LAST",matches),("TAIL",tail)):
+              print(label)
+              for i,line in lines:print(f"{i}: {line}")
+          PY
