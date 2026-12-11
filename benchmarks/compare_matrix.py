@@ -119,6 +119,16 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
     if not allow_engine_change:
         require(ma["engine_id"] == mb["engine_id"], "engine changed without explicit permission")
     runtime_a,runtime_b=compare_records(ma.get("runtime_identity"),mb.get("runtime_identity"),allow_engine_change)
+    factors = []
+    if ma["engine_id"] != mb["engine_id"] or runtime_a != runtime_b:
+        factors.append("engine")
+    if ma["phase"] != mb["phase"]:
+        factors.append("phase")
+    if mode_a != mode_b:
+        factors.append("speculation")
+    if ma["head_id"] != mb["head_id"]:
+        factors.append("head")
+    scope = factors[0] if len(factors) == 1 else "combined" if factors else "repeat"
     controls_a, controls_b = ra["controls"], rb["controls"]
     changes = {k: {"a": controls_a.get(k), "b": controls_b.get(k)}
                for k in sorted(controls_a.keys() | controls_b.keys()) if controls_a.get(k) != controls_b.get(k)}
@@ -164,6 +174,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
             "a": {"engine_id": ma["engine_id"], "head_id": ma["head_id"], "dflash_head_id":ma["dflash_head_id"], "phase": ma["phase"], "mode": mode_a},
             "b": {"engine_id": mb["engine_id"], "head_id": mb["head_id"], "dflash_head_id":mb["dflash_head_id"], "phase": mb["phase"], "mode": mode_b},
             "head_change_intentional": allow_head_change,
+            "changed_factors": factors, "comparison_scope": scope,
             "runtime_identity_a":runtime_a,"runtime_identity_b":runtime_b,
             "runtime_identity_recorded_both":runtime_a is not None and runtime_b is not None,
             "sampling_profile":ma["sampling_profile"], "seed":ma["seed"],
@@ -175,7 +186,7 @@ def compare(a, b, mode_a, mode_b, allow_engine_change=False, allow_head_change=F
                             "No promotion or release gate inferred from speedup"]}
 
 
-def screen_200k_decode(comparison):
+def screen_200k_decode(comparison, intent=None):
     """Assess a controlled decode comparison against the first Echtsystem target."""
     context = 200000
     min_repeats = 3
@@ -186,7 +197,13 @@ def screen_200k_decode(comparison):
     row = rows[0]
     median_gain = row["speedup_decode"]
     separated = row["b"]["min_decode_tps"] > row["a"]["max_decode_tps"]
-    if not comparison["runtime_identity_recorded_both"] or row["repeats"] < min_repeats:
+    scope = comparison.get("comparison_scope")
+    require(intent is None or intent in ("engine", "speculation", "head", "phase", "combined", "repeat"),
+            "invalid comparison intent")
+    require(intent is None or intent == scope, "comparison intent does not match changed factors")
+    if scope not in ("engine", "speculation", "head", "phase"):
+        state = "MULTIFACTOR_OR_REPEAT_OBSERVATION_ONLY"
+    elif not comparison["runtime_identity_recorded_both"] or row["repeats"] < min_repeats:
         state = "INSUFFICIENT_EVIDENCE"
     elif row["greedy_output_hash_match_all"] is not True:
         state = "GREEDY_OUTPUT_MATCH_REQUIRED"
@@ -196,7 +213,8 @@ def screen_200k_decode(comparison):
         state = "REPEAT_RANGES_OVERLAP"
     else:
         state = "MEANINGFUL_DECODE_GAIN_OBSERVED"
-    return {"state": state, "context": context, "repeats_per_arm": row["repeats"],
+    return {"state": state, "comparison_scope": scope, "changed_factors": comparison.get("changed_factors", []),
+            "context": context, "repeats_per_arm": row["repeats"],
             "min_repeats_per_arm": min_repeats, "min_median_speedup": min_speedup,
             "median_speedup": median_gain, "repeat_ranges_separated": separated,
             "target_decode_tps": target_tps,
@@ -213,11 +231,15 @@ def main():
     p.add_argument("--allow-head-change", action="store_true", help="Isolate an intentional MTP sidecar A/B; same engine, phase and draft cap required")
     p.add_argument("--screen-200k", action="store_true",
                    help="Report the 200K decode gain, repeat spread and 50 t/s target")
+    p.add_argument("--screen-intent", choices=("engine", "speculation", "head", "phase", "combined", "repeat"),
+                   help="Require this isolated comparison factor; combined/repeat are descriptive only")
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args()
+    if a.screen_intent and not a.screen_200k:
+        p.error("--screen-intent requires --screen-200k")
     result = compare(a.a, a.b, a.mode_a, a.mode_b, a.allow_engine_change, a.allow_head_change)
     if a.screen_200k:
-        result["decode_screen_200k"] = screen_200k_decode(result)
+        result["decode_screen_200k"] = screen_200k_decode(result, a.screen_intent)
     with a.out.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2, allow_nan=False)
         f.write("\n")
