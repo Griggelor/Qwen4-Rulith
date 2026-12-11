@@ -29,6 +29,8 @@ R3 [bounded native QSA rank candidate](../research/qsa_native_ab/README.md) prep
 
 R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md) prepared (504 direct/replay cells, [native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873139977) and [224-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873409794); separate fixed-grid device compaction [3584 host cases/21504 grid checks and native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48873958954), 504 new timing cells, [225-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48874168078), physical GPU NOT_RUN), no production integration.
 
+R1/R4 fused gate/up and optional shared expert compact comparison prepared (504 new cells, host/native CI pending), no production integration.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.

@@ -3,7 +3,7 @@ import hashlib,json,subprocess,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(root/"research/dense_q8"))
-from extract_helpers import function
+from extract_helpers import function, get
 
 def pinned(path,sha):
     b=(root/path).read_bytes()
@@ -25,7 +25,7 @@ def task_body(original):
     s=once(original,"static __global__ void __launch_bounds__(128) q4r_q8_reuse_mmvq(",
            "static __device__ __forceinline__ void q4r_q8_reuse_mmvq_task(")
     s=once(s,"int tokens, const ggml_cuda_mm_fusion_args_device fusion) {",
-           "int tokens, const ggml_cuda_mm_fusion_args_device fusion, int task_row, int task_slot) {\n    static_assert(!fused);")
+           "int tokens, const ggml_cuda_mm_fusion_args_device fusion, int task_row, int task_slot) {")
     if s.count("blockIdx.x")!=1 or s.count("blockIdx.y")!=2:
         raise ValueError("unexpected task coordinate count")
     return s.replace("blockIdx.x","task_row").replace("blockIdx.y","task_slot")
@@ -43,11 +43,23 @@ def extract(out):
     if not all(x in bodies[-1] for x in ("blockIdx.x*4 + threadIdx.y","mmvq_warp_reduce_sum<GGML_TYPE_Q8_0,32>","if constexpr (fused)")):
         raise ValueError("reviewed arithmetic anchors")
     bodies.append(task_body(bodies[-1]))
+    # Only this research build enables the two exact epilogues. The
+    # dense adapter's other trap functions and all original kernel bodies
+    # remain unchanged.
+    unary=get("ggml/src/ggml-cuda/unary.cuh","04f3af6443a74283a9994dfcd3be3e45eb95c685")
+    full=out/"upstream_full.hpp"
+    shim=full.read_text(encoding="utf-8")
+    for name,args in (("silu","float"),("swiglu_clamp","float,float,float")):
+        old=f"static __device__ float ggml_cuda_op_{name}_single({args}){{__builtin_trap();return 0;}}"
+        new=function(unary,f"__device__ __forceinline__ float ggml_cuda_op_{name}_single(")
+        if shim.count(old)!=1:raise ValueError("unary trap adapter drift")
+        shim=shim.replace(old,new)
+    full.write_text(shim,encoding="utf-8")
     out.mkdir(parents=True,exist_ok=True)
     (out/"upstream_expert.inc").write_text(
         '#include "upstream_full.hpp"\nnamespace q4r_upstream {\n#define VDR_Q8_0_Q8_1_MMVQ 2\n#define QI8_0 8\n#define QK8_0 32\n#define QK8_1 32\n'
         +job+"\n"+"\n\n".join(bodies)+"\n#undef VDR_Q8_0_Q8_1_MMVQ\n#undef QI8_0\n#undef QK8_0\n#undef QK8_1\n}\n",encoding="utf-8")
-    print("Q4R_EXPERT_MMVQ_EXTRACT PASS patch_blobs=2 exact_functions=4 task_adapter=1")
+    print("Q4R_EXPERT_MMVQ_EXTRACT PASS patch_blobs=2 exact_functions=4 task_adapter=1 exact_epilogues=2")
 def main():
     out=Path(sys.argv[1])
     subprocess.run([sys.executable,str(root/"research/dense_q8_full/extract.py"),str(out)],check=True)

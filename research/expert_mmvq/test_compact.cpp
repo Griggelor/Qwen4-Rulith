@@ -25,7 +25,18 @@ int main(){
             }
             for(int i=0;i<n;++i)for(int r=0;r<rows;++r)assert(seen[i*rows+r]==flags[i]);
         }
+        // Sentinel must never index the routed array; all shared rows exactly once.
+        for(int rows:{128,512})for(int blocks:{1,160,320}){
+            std::vector<int>seen((n+1)*rows,0);
+            for(int block=0;block<blocks;++block)for(int task=block;task<(groups+1)*rows;task+=blocks){
+                int s=q4r_compact::task_slot_shared(task,rows,active.data(),groups,n);
+                int r=q4r_compact::task_row(task,rows);
+                assert(s>=0&&s<=n&&(s==n||flags[s])&&r>=0&&r<rows);
+                assert(seen[s*rows+r]++==0);
+            }
+            for(int i=0;i<=n;++i)for(int r=0;r<rows;++r)assert(seen[i*rows+r]==(i==n?1:flags[i]));
+        }
         ++cases;
     }
-    assert(cases==3584);std::printf("Q4R_EXPERT_COMPACT_HOST cases=%d grid_checks=%d PASS\n",cases,cases*6);
+    assert(cases==3584);std::printf("Q4R_EXPERT_COMPACT_HOST cases=%d grid_checks=%d shared_grid_checks=%d PASS\n",cases,cases*6,cases*6);
 }
