@@ -1,5 +1,7 @@
 # Research follow-up — 2026-12-11, after Test18 qualification
 
+- Added developer-only decode_budget.py: explicit disjoint cycle-wall stages for QSA, remaining attention, routed MoE, dense/PLE, HC/GDN, draft, restore, other; conditional accepted-prefix arithmetic and separate explicit target rows. Per target 50/60/80 computes total deficit, Amdahl single-stage finite/infeasible threshold, combined scenario and logical routed-weight bytes per emitted output under stated uniform/perfect/no reuse assumptions. No actual model/hardware data, no extrapolation from timeline, no promotion. New synthetic tests pending.
+
 - R7 Q8 float verifier hardening: independent scalar lane-order oracle on three sampled rows/all columns for synthetic lossless verifier, poison-before-each-arm and full output finite/write checks, i8 full output-write checks, positive finite event timing and finite weight-scale admission in both float probes. Arbitrary scale-bit codec tests remain unchanged. Both native builds pending; device NOT_RUN.
 
 - R4/R7/shared GGUF inventory: moved validated declared split directory reader into benchmarks/model_preflight.py and reused it in lossless codec and expert payload inspection; duplicate names rejected before sampling, real first-only metadata accepted, partial/duplicate/misordered declared shard sets rejected. This fixes previous expert_payload rejection of standard secondary shards without full architecture metadata. Header-only legacy launcher path unchanged; no real weight access or execution. Client/codec CI pending.

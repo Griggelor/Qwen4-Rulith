@@ -23,6 +23,8 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 4. Collect ordinary Studio logs privately. Developer intake via benchmarks/test16_intake.py; review actual context, QSA/MoE/PLE/draft dispatch, cache behavior, output quality, first-token delay and weighted throughput. Keep check/profiling modes separate from timing, isolate one changed factor. See [ECHTSYSTEM_TEST](ECHTSYSTEM_TEST.md) and [200K protocol](BENCHMARK_PROTOCOL.md#test16-200k-decode-screening) for prior controlled protocol and updated STATUS for scope.
 5. [R1–R7 research checkpoint](DEVELOPMENT_R1_R7.md) remains separate. Linked Windows suffix retry uses only its own binaries and an exact reviewed runtime; actual retry conclusion in STATUS. Experimental dual is one proposer per cycle, not joint DMTP. No device gain inferred from host/native builds.
 
+[200K performance budget and evidence order](PERFORMANCE_BUDGET_200K.md): hypothetical serial-cycle sensitivity, no measured stage ranking.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.
