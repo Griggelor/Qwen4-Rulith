@@ -14,6 +14,16 @@ class RuntimeIdentityTests(unittest.TestCase):
         self.m=dict(schema=1,state="PATHFIX_WINDOWS_SMOKE_PASS_NOT_GPU_TESTED",gpu_test="NOT_RUN",test_id="Test16",files=self.files)
         self.path=self.root/"portable-manifest.json";self.save()
     def save(self):self.path.write_text(json.dumps(self.m),encoding="utf-8")
+    def test_test17_manifest_and_record_roundtrip(self):
+        self.m["test_id"]="Test17";self.save()
+        a=verify_runtime(self.hip,required=True)
+        self.assertEqual(a["test_id"],"Test17")
+        self.assertEqual(compare_records(a,a),(a,a))
+        for unknown in ("Test18","Test00","Test017","Test17 "):
+            self.m["test_id"]=unknown;self.save()
+            with self.assertRaises(ValueError):verify_runtime(self.hip)
+            with self.assertRaises(ValueError):compare_records(a,dict(a,test_id=unknown),True)
+
     def test_exact_inventory_and_content(self):
         a=verify_runtime(self.hip,required=True)
         self.assertEqual(a["files"],len(REQUIRED));self.assertEqual(a,verify_runtime(self.hip))
