@@ -1,3 +1,9 @@
+# Test18 preparation — 2026-12-11
+
+No Test18 ZIP or engine pin yet. Test18 policy, runtime ID and eleven additional native embedded MTP header-probe scenarios are prepared. Native role-aware QSA build and expanded fixtures must pass before packaging. The exact original PathFix parent has been preserved by [CI PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48801448984): [wrapper artifact 16529343338](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48801448984/artifacts/16529343338), SHA-256 `3d9fd832be4957af45d070f46e832813dfc65cf28f4a8c92ed8524ffd847cde7`, 148083747 bytes, expires 2027-01-10 14:21:40 UTC. Historical Test16/17 package workflows verify and extract the original exact parent bytes; historical full repackage NOT_RUN. Retention is temporary, not permanent archival. Existing complete ZIPs are unchanged. See [ledger](REVIEW_REMEDIATION_2026-12-11.md).
+
+---
+
 # Test17 portable QSA diagnostics (2026-12-11)
 
 [Complete Test17 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585), [Windows portable qualification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371) PASS at 76c41a6d00b1199fd16d6ee691a573681b9d410d. Outer SHA-256 `bbbe227c58185423b7ec0b5307a6585f1efc866109096a1a97d736e016a1bda7`, 149579048 bytes, expires 2027-01-10 13:11:30 UTC (14:11 CET). Inner `Qwen4-Rulith_Portable_gfx1151_Test17.zip` SHA-256 `f89b8bb8a51baabe83a99851d970fc2172096aa5ec4eb0217b52d0cf1162949a`, 149578854 bytes. [Audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16525031349). Native Windows HIP build [48784860141](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48784860141) PASS; all 38 portable fixture tests and the mandatory PathFix/PE/runtime/profile/ZIP checks passed. Physical GPU/Unsloth validation NOT_RUN.
