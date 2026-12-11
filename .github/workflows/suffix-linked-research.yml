@@ -6,10 +6,12 @@ on:
       - 'research/suffix_proposer/linked_smoke.cpp'
       - 'research/suffix_proposer/stage_linked.py'
       - 'research/suffix_proposer/build_linked_windows.py'
+      - 'research/suffix_proposer/stage_linked_runtime.py'
       - '.github/workflows/suffix-linked-research.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   linked-linux:
     runs-on: ubuntu-latest
@@ -72,5 +74,18 @@ jobs:
           $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
           python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
           if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Obtain exact qualified reference runtime (CI-only dependencies)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"}
+          $base="https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          $r=Invoke-RestMethod -Uri "$base/actions/runs/48810593582" -Headers $headers
+          if ($r.conclusion -ne 'success' -or $r.head_sha -ne '5452220a14912f0e4afd2c32b8f03c035ba3cf6c' -or $r.repository.full_name -ne $env:GITHUB_REPOSITORY) {throw 'Reference provenance mismatch'}
+          Invoke-WebRequest -Uri "$base/actions/artifacts/16535602272/zip" -Headers $headers -OutFile work/test18-reference.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-Item work/test18-reference.zip).Length -ne 149582117 -or (Get-FileHash work/test18-reference.zip -Algorithm SHA256).Hash -ine '4549a53d85957a10fe89d9352a59e0858df80f89db0a0fc5eadb3ad760ae060e') {throw 'Reference archive identity mismatch'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) {throw 'PE audit dependency unavailable'}
       - name: Link actual native server and model-free candidate API smoke
-        run: python research/suffix_proposer/build_linked_windows.py --recipe work/rulith
+        run: python research/suffix_proposer/build_linked_windows.py --recipe work/rulith --reference-runtime work/test18-reference.zip
