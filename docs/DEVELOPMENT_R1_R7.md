@@ -1,3 +1,14 @@
+# Research follow-up — 2026-12-11, after Test18 qualification
+
+Test18 is now the separate fully packaged review-remediation reference; it does not contain these research candidates. Test16/17 and Test18 pins remain immutable. No physical GPU/model data.
+
+- R5 previous linked Windows job 149592528769 in run 48669806004 completed build/link, but failed executing `llama-server.exe --version` with decimal 3221225781 / 0xC0000135 (DLL not found). Exact large log exceeded connector size limit; [bounded diagnosis 48811001102](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48811001102) PASS. The particular missing DLL is not established. Initial extraction workflow failed because gh rejected terminal control sequences; retry allows download but strips control sequences before bounded output. No compiler error inferred. Linux linked PASS remains unchanged.
+- Windows research retry [48811637044](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48811637044), workflow commit f85d5a2dee46409a4bc995581af03d1a684d07a8. Only independently built research engine binaries/executables are staged. Exact qualified Test18 ZIP used strictly as CI-only runtime dependency reference; verify outer/inner fingerprints, full parent inventory, select allowlisted SDK/VC/OpenMP/catalog/pack files, recheck actual PE imports and local symbols, use clean app-local runtime, run real version and off/on API smoke. Not an operator package, no research binary export, no replacement of previous engine. Both Linux/Windows jobs in progress at last inspection.
+- [Adaptive recent suffix experiment](../research/suffix_adaptive/README.md), [48812207501](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48812207501) PASS: 589664 exhaustive/sequence lifecycle checks, 188640 exhausted probes, 81 rotated timing cells. Exact recent hit/decisive-empty matches original policy; exhausted probe after two consecutive misses may choose compact. At 200K periodic/mixed use 64/64 recent calls and skip expensive index build. Random uses 1 simple + 63 compact, zero proposals; 64-call horizon loses due to index build. Mixed trace match 443/512 vs compact 476/512, synthetic only. No automatic adoption; two-miss threshold rejected for short horizons. Next evaluate amortization across longer horizons and actual coding acceptance.
+- R1/R2 allocator and epilogue research, R3/R4/R6/R7 actual device execution/parity/timing remain open as below. No kernel changes or default activation in Test18 from this research.
+
+---
+
 # Current qualification — linked suffix API, exact allocator lifetime and chained GDN (2026-12-11)
 
 Test16 production source, portable pin and exact inner ZIP unchanged. No new GPU/Unsloth measurement, model weights, real acceptance or production activation. All changes in research, developer CI and documentation.
