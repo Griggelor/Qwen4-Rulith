@@ -31,6 +31,8 @@ class LogTriage:
     def __init__(self):
         self.counts=collections.Counter()
         self.recent=collections.deque(maxlen=16)
+        self.checkpoint_counts=collections.Counter()
+        self.checkpoints=collections.deque(maxlen=32)
         self.last_context=None
         self.last_generation=None
         self.stage="unknown"
@@ -47,6 +49,11 @@ class LogTriage:
         self.recent.append(dict(kind=kind,stage=self.stage,launch_ordinal=self.launches or None,
                                 last_observed_context=self.last_context,
                                 last_observed_generated=self.last_generation,**extra))
+
+    def observe_checkpoint(self,kind,**extra):
+        self.checkpoint_counts[kind]+=1
+        self.checkpoints.append(dict(kind=kind,launch_ordinal=self.launches or None,
+                                     last_observed_context=self.last_context,**extra))
 
     def observe_line(self,line):
         self.lines+=1
@@ -87,18 +94,18 @@ class LogTriage:
         if CHECKPOINT_SLOT_FAILED.search(line):
             self.emit("checkpoint_slot_restore_failed_signature")
         if CHECKPOINT_FULL_REPROCESS.search(line):
-            self.emit("checkpoint_full_reprocess_observed")
+            self.observe_checkpoint("checkpoint_full_reprocess_observed")
         m=CHECKPOINT_TIMING.search(line.strip())
         if m:
-            self.emit("checkpoint_restore_timing_observed",tokens=int(m[1]),duration_ms=float(m[2]))
+            self.observe_checkpoint("checkpoint_restore_timing_observed",tokens=int(m[1]),duration_ms=float(m[2]))
         m=CHECKPOINT_DISK.search(line.strip())
         if m:
-            self.emit("checkpoint_disk_read_observed",tokens=int(m[1]),duration_ms=int(m[2]))
+            self.observe_checkpoint("checkpoint_disk_read_observed",tokens=int(m[1]),duration_ms=int(m[2]))
         m=CHECKPOINT_RESTORED.search(line.strip())
         if m:
             lo,hi,n,past=map(int,m.groups()[:4])
             if lo<=hi and past<=n:
-                self.emit("checkpoint_restore_trace_observed",pos_min=lo,pos_max=hi,tokens=n,n_past=past,size_mib=float(m[5]))
+                self.observe_checkpoint("checkpoint_restore_trace_observed",pos_min=lo,pos_max=hi,tokens=n,n_past=past,size_mib=float(m[5]))
             else:
                 self.emit("checkpoint_restore_trace_invalid")
         if GPU_ERROR.search(line):
@@ -133,8 +140,11 @@ class LogTriage:
                     last_engine_load_win32_code=self.last_engine_error,
                     last_observed_stage=self.stage,last_observed_context=self.last_context,
                     last_observed_generated=self.last_generation,recent_fault_signatures=list(self.recent),
+                    checkpoint_observation_counts=dict(sorted(self.checkpoint_counts.items())),
+                    recent_checkpoint_observations=list(self.checkpoints),
                     limitations=["Signals are observations in the supplied log, not proven root causes or proof of a crash-free run.",
                                  "Raw external error strings can occur in model text; verify the private original stack and process separately.",
                                  "Context at a fault is only the last preceding numeric marker, not a synchronized failure snapshot.",
                                  "Multiple launch markers may mean multiple processes or copied/repeated logs; aggregate throughput then mixes sessions.",
+                                 "Checkpoint timing/trace observations depend on upstream log level and may describe the same restore; never sum them as restore events.",
                                  "No raw log text, paths, request IDs, model text or exception messages retained."])
