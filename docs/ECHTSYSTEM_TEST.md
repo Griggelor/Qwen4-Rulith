@@ -1,3 +1,18 @@
+# Echtsystemtest — Test18, aktueller Diagnosekandidat
+
+[Komplettes Test18-ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272), native und portable CI PASS. [Exakte Herkunft, Hashes und Ablaufdatum](PORTABLE.md). Physischer GPU-/Studio-Test NOT_RUN. Kein stabiler Release, keine neue Performancebehauptung. Keine erneute Installation oder Nutzer-Skripte.
+
+Für den späteren konsolidierten Test, nicht als zusätzlicher Zwischentest:
+
+1. Beide ZIP-Ebenen in einen neuen Ordner entpacken; hip/ und .kpack/ nebeneinander belassen; nur hip als Custom Backend in Unsloth Studio wählen. Bisheriges Backend sowie Test16/17 unverändert behalten.
+2. Absturz-Reproduktion separat: vorhandenes Qwen4-Q8_0-Modell, derselbe interne MTP-Head, unveränderte Einstellungen, derselbe Checkpoint-/Kontext-Restore. Normales Log vom Start bis Request-Ende oder Fehler privat aufbewahren. Nicht aus einem kalten erfolgreichen Request auf den korrigierten Restore schließen.
+3. Separat Kaltlauf / normaler Codingbetrieb: identisches Modell, identischer tatsächlich belegter Kontext (8K, dann ca. 200K), gleiches Backend, MTP aus vs explizites internes MTP (maximal zwei Draft-Tokens, sofern in vorhandener UI wählbar). Kein externer Drafter als stiller Ersatz. Decode, Prefill, sichtbare Latenz, Cache-Wiederverwendung und Ausgabeverhalten getrennt bewerten.
+4. Flash-Next mit bisherigem Modell/Projektor/Settings: Text und lange Bild-Anfrage; ursprünglichen Backend-Fallback unverändert lassen. Mehrstündiger Codingbetrieb und tatsächliche GPU-Parität bleiben eigene Gates.
+
+Normale Logs reichen. Entwicklerauswertung nutzt zusätzlich Q4R_QSA_SELECT, Q4R_QSA_SCORE_GRAPH, Q4R_QSA_MATCH und rollenbezogene Schema-2-Graph/Score-Marker sowie Restore-Signaturen. Abwesenheit eines Markers beweist keinen Fallback. Test18 enthält keine R1–R7 Forschungsprogramme oder aktivierten Top-K-Tie-Scan. Siehe [aktuellen Status](STATUS.md).
+
+---
+
 # Konsolidierter Echtsystemtest — Test16
 
 **Test16 native and complete portable CI PASS (2026-12-09), physical GPU/Unsloth NOT_RUN.** Native [48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478), exact source d221daaaef1b059f027254f03c26a7182f1d3cfb, engine artifact 16335518310 SHA256 `8ec4c4cf0aaa597038b9ea4e5583fa478759f584b941a5b69b3f8ee177f2272e`, exact pin b396f417bfd34f26996d9944d109a79cdce15d14. [Portable qualification 48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) both jobs PASS, including mandatory actual native header/profile probes, runtime/PE/PathFix/ZIP gates. [Complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) outer 149577992 bytes SHA256 `020ebc4d04dd59ff27845d73f337d234d62e9c26f6594827712f65b5e7414543`, expires 2026-12-16 21:38:16 UTC. Inner ZIP 149577798 bytes SHA256 `5d92aab1d5ab7bae2b30a418ae624e267338289a66140c17b8947337e2514979`. [Audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16338376286) 19527 bytes SHA256 `89369968ed55c529791d2ebaa8ad1eaaca767e24e6a2411af121b244cc13b774`, expires 2027-03-09 21:31:09 UTC. Verified CI logs and API metadata; no independent binary download or physical GPU execution. [Test15 rollback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470).
