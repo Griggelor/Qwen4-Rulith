@@ -11,3 +11,7 @@ Existing HC shared-tail graph used a fixture boolean to represent prior fusion. 
 ## Typed Q8/HC ownership screen follow-up (pending CI)
 
 Extract the exact separate upstream BF16 shared ADD merge and generic sigmoid/MUL admission (same-shape requirement). In 128 additional whole HC graph cases use actual MUL_MAT_ID and dense MUL_MAT graph producers with Q8_0 or F32 weight tensor types, original weighted reduction, shared gate order and original HC combine/norm matcher. No tensor data, no actual model weights. Early order declines possible shared-tail owner; precomputed gated shared output declines possible BF16 ADD merge; late broadcast gate tested against actual generic admission; F32/unknown provenance and exposed routed output decline screen. Runtime BF16 marks/enable intentionally considered possible; negative screen is not dispatcher clearance, does not account for actual runtime pending MMH or memory/capture. No production dispatch or kernel change. Existing 280-cell result retained. CI pending.
+
+## CI checkpoint — 2026-12-11
+
+- R1 typed prior-owner follow-up [48856917272](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48856917272) PASS actual job 150237065664 at 70cd676: 280 original cells/40 possible earlier owners plus 128 typed Q8/F32 whole-HC cases, 16 late-order Q8 cells pass this structural screen. Exact BF16 ADD merge and generic sigmoid/MUL same-shape gate; narrow broadcast gate not admitted by generic pair. Runtime ownership, BF16 marks, memory/capture and device parity/timing NOT_RUN. No actual dispatcher clearance.

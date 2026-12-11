@@ -43,3 +43,7 @@ Host fixture covers actual routes, invalid geometry, cap, edits, shrink, indepen
 
 - Exact hybrid Windows qualification prepared: extend existing linked Windows driver with explicit compact/hybrid target and environment allowlist; stage only its own engine/executable plus exact audited Test18 dependency reference, retain logs, bounded model-free off/on smoke, validate phase/route evidence and negative fixtures. New Windows job pending; no model, physical GPU, production or delivery claim. Compact default unchanged. R5 exact hybrid Linux prior PASS unchanged.
 
+
+## CI checkpoint — 2026-12-11
+
+- R5 [exact hybrid Windows/Linux CI 48856201912](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48856201912) at 68e5a58: boundary job 150234516882 PASS actual route counts and 2 parser fixture tests; linked Linux job 150234516267 PASS 1224 actual API cases each off/on, exact proposal parity; on recent=951 chain=7 flat=7 fallback=88 promotions=1 disabled=0 max_chain=128; strict reports both PASS. Windows job 150234516942 in progress at inspection (native link/smoke step). Shared driver compact regression [48856201421](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48856201421) Linux PASS, Windows 150234515613 in progress. Other host/TU workflows 48856201383/48856201471/48856201434 PASS. No model or physical GPU evidence.

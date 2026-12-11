@@ -26,3 +26,7 @@ Extract exact pinned match.inc and its range helper, verify nine source blobs in
 ## Actual scheduler callback follow-up (pending CI)
 
 Separate `--scheduler` mode preserves the original 144 allocation-copy cases and report unchanged. Adds 144 actual pinned `ggml_backend_sched_alloc_graph` cases: three block counts, eight query widths, direct/view tail, plain versus exact seven backend dependencies versus exposed internal output. Single CPU backend with research graph_optimize callback, actual split matcher and scheduler allocation dependency interface; check one callback/split, exact deps, stable matcher, allocated operands and original alias predicate. Reports arena bytes and actual alias counts instead of assuming copy/scheduler equivalence. CPU allocation only, no attention execution, HIP callback, multi-backend/capture, numerical parity or model speed. Research-only, no Test18 change. CI pending.
+
+## CI checkpoint — 2026-12-11
+
+- R3 actual single-CPU scheduler QSA expansion matcher follow-up [48857626044](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48857626044) at 9fa1c61, job 150239565918 in progress at inspection. 144 new cases planned; original 144 allocation-copy cases and evidence retained. No actual result asserted yet.
