@@ -1,5 +1,5 @@
 import unittest
-from expert_mmvq_report import parse,logical,geometry,EXPECTED,DEVICE,END
+from expert_mmvq_report import parse,logical,geometry,EXPECTED,DEVICE,END,PREFIX,COMPACT
 
 def fixture():
     rows=[DEVICE]
@@ -31,3 +31,21 @@ class ExpertMMVQReportTests(unittest.TestCase):
                     rows[:1]+[rows[1].replace("min_ms=0.09","min_ms=0.2")]+rows[2:],
                     rows[:1]+[rows[1].replace("epochs=4","epochs=3")]+rows[2:]):
             with self.assertRaises(ValueError):parse(bad)
+
+    def test_compact_mode_and_grid_isolation(self):
+        rows=[DEVICE.replace(PREFIX,COMPACT)+" cu=40"]
+        for line,key in zip(fixture()[1:-1],sorted(EXPECTED)):
+            k,m,t,ch,s,r,a=key;rect=m//4*t*8
+            rows.append(line.replace(PREFIX,COMPACT).replace(" epochs=4",f" grid={min(rect,160) if a==2 else rect} epochs=4"))
+        rows.append(END.replace(PREFIX,COMPACT))
+        r=parse(rows,True)
+        self.assertEqual((r["complete_cells"],r["reported_cu"],r["mode"]),(504,40,"compact"))
+        self.assertTrue(all(g["arms"][2]["launched_workgroups"]==160 for g in r["groups"]))
+        self.assertTrue(all(g["narrow_rectangular_over_compact_median_ratio"]==1 for g in r["groups"]))
+        for bad in ([rows[0].replace("cu=40","cu=0")]+rows[1:],
+                    [rows[0].replace("cu=40","cu=41")]+rows[1:],
+                    rows[:-1]+[END,rows[-1]],
+                    rows[:1]+[rows[1].replace("grid=8192","grid=0")]+rows[2:]):
+            with self.assertRaises(ValueError):parse(bad,True)
+        with self.assertRaises(ValueError):parse(rows)
+        with self.assertRaises(ValueError):parse(fixture(),True)
