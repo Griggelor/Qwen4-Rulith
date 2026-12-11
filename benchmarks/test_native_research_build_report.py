@@ -1,0 +1,101 @@
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+from native_research_build_report import PINS, RANK_BLOB, REFERENCE_INNER, OWN, LIMITATIONS, validate, load
+
+COMMIT="a"*40
+
+def record(n, log=False):
+    r={"bytes":1024,"sha256":str(n)*64}
+    if log:r["exit"]=0
+    return r
+
+def fixture(kind):
+    scope,original,candidate=PINS[kind]
+    r=dict(schema=1,scope=scope,physical_gpu="NOT_RUN",model="NOT_RUN",portable_release=False,
+           project_commit=COMMIT,original_source_sha256=original,candidate_source_sha256=candidate,
+           default="OFF",build_logs={k:record(i,True) for i,k in enumerate(("original","candidate","link"),1)},
+           original_object=record(4),candidate_object=record(5),linked_object=record(6),
+           linked={"llama-server.exe":record(7),"ggml-hip.dll":record(8)})
+    if kind=="rank":
+        r.update(original_source_git_blob=RANK_BLOB,runtime_smoke="NOT_RUN")
+    else:
+        own={k:record(9) for k in OWN}
+        own.update(copy.deepcopy(r["linked"]))
+        r["runtime_smoke"]=dict(reference_id=16535602272,reference_inner_sha256=REFERENCE_INNER,
+            own_binaries=own,pe_audit=dict(x64_pe_files=18,local_import_symbols_checked=500,
+                system_imports=["kernel32.dll"],dynamic_loads="NOT_FULLY_TESTED"),
+            version_smoke={k:dict(exit=0,version_marker=True) for k in ("off","on")},
+            device_dispatch="NOT_RUN",limitations=list(LIMITATIONS))
+    return r
+
+class NativeResearchBuildTests(unittest.TestCase):
+    def test_exact_complete_reports(self):
+        for kind in PINS:
+            r=fixture(kind)
+            v=validate(r,kind,COMMIT)
+            self.assertEqual(v["build_contract"],"PASS")
+            self.assertEqual(v["physical_gpu"],"NOT_RUN")
+            self.assertEqual(v["runtime_version"],"NOT_RUN" if kind=="rank" else "PASS")
+            self.assertTrue(v["final_object_changed_from_first_candidate"])
+            r["linked_object"]=copy.deepcopy(r["candidate_object"])
+            self.assertFalse(validate(r,kind,COMMIT)["final_object_changed_from_first_candidate"])
+
+    def test_wrong_kind_commit_scope_and_pin(self):
+        for kind in PINS:
+            r=fixture(kind)
+            for k,v in (("schema",True),("project_commit","b"*40),("scope","PRODUCTION"),
+                        ("physical_gpu","PASS"),("model","PASS"),("portable_release",0),
+                        ("default","ON"),("candidate_source_sha256","b"*64),("original_source_sha256","c"*64)):
+                with self.subTest(kind=kind,field=k):
+                    bad=copy.deepcopy(r);bad[k]=v
+                    with self.assertRaises(ValueError):validate(bad,kind,COMMIT)
+            with self.assertRaises(ValueError):validate(r,kind,"c"*40)
+        with self.assertRaises(ValueError):validate(fixture("rank"),"direct_scan",COMMIT)
+
+    def test_incomplete_or_failed_link_and_unchanged_object(self):
+        for kind in PINS:
+            r=fixture(kind)
+            for field in ("linked","linked_object","build_logs"):
+                bad=copy.deepcopy(r);del bad[field]
+                with self.assertRaises(ValueError):validate(bad,kind,COMMIT)
+            for field in ("candidate_object","linked_object"):
+                bad=copy.deepcopy(r);bad[field]=bad["original_object"]
+                with self.assertRaises(ValueError):validate(bad,kind,COMMIT)
+            for field,value in (("exit",1),("exit",False),("bytes",True),("bytes",0),("sha256","bad")):
+                bad=copy.deepcopy(r);bad["build_logs"]["link"][field]=value
+                with self.assertRaises(ValueError):validate(bad,kind,COMMIT)
+            bad=copy.deepcopy(r);bad["linked"]["foreign.dll"]=record(1)
+            with self.assertRaises(ValueError):validate(bad,kind,COMMIT)
+
+    def test_runtime_contract_mutations(self):
+        r=fixture("direct_scan")
+        mutations=[
+            lambda a:a.update(reference_id=1),
+            lambda a:a.update(reference_inner_sha256="b"*64),
+            lambda a:a.update(device_dispatch="PASS"),
+            lambda a:a["own_binaries"].pop("ggml-hip.dll"),
+            lambda a:a["own_binaries"].update({"ggml-hip.dll":record(1)}),
+            lambda a:a["version_smoke"].pop("on"),
+            lambda a:a["version_smoke"]["on"].update(version_marker=1),
+            lambda a:a["version_smoke"]["off"].update(exit=False),
+            lambda a:a["pe_audit"].update(dynamic_loads="PASS"),
+            lambda a:a["pe_audit"].update(system_imports=["C:/private/foo.dll"]),
+            lambda a:a["pe_audit"].update(x64_pe_files=2),
+            lambda a:a["limitations"].clear(),
+        ]
+        for change in mutations:
+            bad=copy.deepcopy(r);change(bad["runtime_smoke"])
+            with self.assertRaises(ValueError):validate(bad,"direct_scan",COMMIT)
+        rank=fixture("rank");rank["runtime_smoke"]=r["runtime_smoke"]
+        with self.assertRaises(ValueError):validate(rank,"rank",COMMIT)
+
+    def test_bounded_duplicate_json_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"report.json"
+            for raw in (b'{"schema":1,"schema":1}',b'{"nested":{"exit":0,"exit":1}}',b" "*131073):
+                p.write_bytes(raw)
+                with self.assertRaises(ValueError):load(p)
+
+if __name__=="__main__":unittest.main()
