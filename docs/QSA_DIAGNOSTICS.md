@@ -1,3 +1,9 @@
+# Role-aware QSA follow-up — 2026-12-11
+
+Native follow-up records bounded role/geometry/route samples with independent target and MTP keys. `Q4R_QSA_SELECT` records pre-attention selection, `Q4R_QSA_SCORE_GRAPH` records score-graph layout, and `Q4R_QSA_MATCH` records reached outer matcher decisions including declines, tagged by fixed QSA tensor names. Graph/score schema 2 records role; untagged fused score remains unknown. Legacy schema 1 logs remain accepted. No QSA kernel logic or selection change from these diagnostics. Host fixtures PASS, native build in progress at inspection. These markers are not a launch census: graph capture/replay and untagged nodes can limit observation; absence does not prove a fallback. No private names or raw logs retained in intake. See [ledger](REVIEW_REMEDIATION_2026-12-11.md).
+
+---
+
 # Bounded QSA route logging
 
 [Test17 Windows diagnostic ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585) adds the following lines to the normal server log. The frozen Test16 ZIP predates these records.
