@@ -3,7 +3,9 @@ on:
   push:
     branches: [test16-topk-ties]
     paths:
-      - 'research/expert_plan_integration/**'
+      - 'research/expert_plan_integration/*.py'
+      - 'research/expert_plan_integration/*.hpp'
+      - 'research/expert_plan_integration/*.cpp'
       - '.github/workflows/windows-direct-scan-tu.yml'
   workflow_dispatch:
 permissions:
@@ -19,7 +21,9 @@ jobs:
       - name: Test full geometry and channel dispatch key
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -O2 research/expert_plan_integration/test_dispatch_geometry.cpp -o /tmp/q4r-dispatch-geometry
-          /tmp/q4r-dispatch-geometry
+          /tmp/q4r-dispatch-geometry /tmp/q4r-synthetic-geometry.log
+          python benchmarks/direct_scan_report.py --log /tmp/q4r-synthetic-geometry.log --out /tmp/q4r-synthetic-geometry.json
+          python -c "import json; r=json.load(open('/tmp/q4r-synthetic-geometry.json')); assert r['launched_geometries']==4548 and r['output_checked_geometries']==0; print('Q4R_DIRECT_SCAN_CROSS_LANGUAGE PASS synthetic=1 unique=4548')"
       - name: Replay Test18 on exact pinned engine source
         run: |
           git config --global core.autocrlf false

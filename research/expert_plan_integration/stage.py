@@ -65,6 +65,14 @@ def candidate(raw):
     s=once(s,anchor,helper+"\n\n"+kernel+"\n\n"+gate+"\n"+geometry+"\n"+anchor)
     anchor="""        ggml_cuda_pool_alloc<q4r_q8_reuse_job> jobs(ctx.pool(), ncols_dst*reuse_picks);
         if (flash_reuse) {"""
+    # Keep the actual original launch sequence, not a reconstructed baseline.
+    plan_prefix="        if (flash_reuse) {"
+    plan_start=s.index(anchor)+len(anchor)
+    launch_check="        CUDA_CHECK(cudaGetLastError());\n"
+    plan_end=s.index(launch_check,plan_start)
+    reference_plan=plan_prefix+s[plan_start:plan_end]
+    if reference_plan.count("jobs.get()")!=6:
+        raise ValueError("original planner launch inventory drift")
     replacement="""        ggml_cuda_pool_alloc<q4r_q8_reuse_job> jobs(ctx.pool(), ncols_dst*reuse_picks);
         // Research only, downstream of existing admission. No lowbit changes.
         const int q4r_direct_key = src0->type==GGML_TYPE_Q8_0 && !flash_lowbit && q4r_direct_scan_enabled()
@@ -73,6 +81,10 @@ def candidate(raw):
             : -1;
         const bool q4r_direct_scan = q4r_direct_key >= 0;
         if (q4r_direct_scan) {
+            if (check) {
+                CUDA_CHECK(cudaMemsetAsync(jobs.get(),0xA5,
+                    (size_t)ncols_dst*reuse_picks*sizeof(q4r_q8_reuse_job),stream));
+            }
             if (flash_q8) {
                 if (capacity==2) q4r_direct_scan_plan<10,2><<<1,32,0,stream>>>(ids_d,(int)ids_stride,(int)ncols_dst,jobs.get());
                 else if (capacity==4) q4r_direct_scan_plan<10,4><<<1,64,0,stream>>>(ids_d,(int)ids_stride,(int)ncols_dst,jobs.get());
@@ -84,6 +96,29 @@ def candidate(raw):
             }
         } else if (flash_reuse) {"""
     s=once(s,anchor,replacement)
+    # Check only, after the exact existing no-capture guard. Differently
+    # poisoned buffers ensure unwritten job fields cannot compare equal.
+    check_plan="""        if (q4r_direct_scan && check) {
+            static_assert(sizeof(q4r_q8_reuse_job)==10*sizeof(int),"exact job layout");
+            const size_t count=(size_t)ncols_dst*reuse_picks;
+            ggml_cuda_pool_alloc<q4r_q8_reuse_job> reference_jobs(ctx.pool(),count);
+            CUDA_CHECK(cudaMemsetAsync(reference_jobs.get(),0x5A,count*sizeof(q4r_q8_reuse_job),stream));
+"""
+    check_plan+="".join("    "+line+"\n" for line in
+        reference_plan.replace("jobs.get()","reference_jobs.get()").splitlines())
+    check_plan+="""            CUDA_CHECK(cudaGetLastError());
+            std::vector<q4r_q8_reuse_job> expected(count),got(count);
+            CUDA_CHECK(cudaMemcpyAsync(expected.data(),reference_jobs.get(),count*sizeof(q4r_q8_reuse_job),cudaMemcpyDeviceToHost,stream));
+            CUDA_CHECK(cudaMemcpyAsync(got.data(),jobs.get(),count*sizeof(q4r_q8_reuse_job),cudaMemcpyDeviceToHost,stream));
+            CUDA_CHECK(cudaStreamSynchronize(stream));
+            if (memcmp(expected.data(),got.data(),count*sizeof(q4r_q8_reuse_job))!=0) {
+                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN_PLAN_CHECK mismatch=1 key=%d\\n",q4r_direct_key);
+                GGML_ABORT("Q4R direct-scan planner bitwise parity failed");
+            }
+        }
+"""
+    check_anchor=reference_plan[len(plan_prefix):]+launch_check
+    s=once(s,check_anchor,check_anchor+check_plan)
     # This point is after the unchanged native planner launch/check and all
     # actual reuse MMVQ/check branches, not a graph matcher/admission marker.
     anchor="""        if (flash_lowbit) {
@@ -92,11 +127,11 @@ def candidate(raw):
             static std::atomic<bool> seen[Q4R_DIRECT_SCAN_KEYS]{}, checked_scan[Q4R_DIRECT_SCAN_KEYS]{};
             const int family=flash_q8?1:0, mode=reuse_shared_any?2:fusion?1:0;
             if (!seen[q4r_direct_key].exchange(true,std::memory_order_relaxed))
-                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN schema=2 launched=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d channels=%lld experts=%lld picks=%d ids_stride=%lld key=%d\\n",
+                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN schema=3 launched=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d channels=%lld experts=%lld picks=%d ids_stride=%lld key=%d\\n",
                         family,(long long)ne00,(long long)ne01,(long long)ncols_dst,capacity,mode,
                         (long long)nchannels_y,(long long)ne02,reuse_picks,(long long)ids_stride,q4r_direct_key);
             if (check && !checked_scan[q4r_direct_key].exchange(true,std::memory_order_relaxed))
-                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN_CHECK schema=2 pass=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d channels=%lld experts=%lld picks=%d ids_stride=%lld key=%d\\n",
+                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN_CHECK schema=3 pass=1 planner=1 output=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d channels=%lld experts=%lld picks=%d ids_stride=%lld key=%d\\n",
                         family,(long long)ne00,(long long)ne01,(long long)ncols_dst,capacity,mode,
                         (long long)nchannels_y,(long long)ne02,reuse_picks,(long long)ids_stride,q4r_direct_key);
         }

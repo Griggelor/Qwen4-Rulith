@@ -1,9 +1,13 @@
 #include "dispatch_geometry.hpp"
 #include <cassert>
 #include <iostream>
+#include <fstream>
 #include <set>
 #include <tuple>
-int main() {
+int main(int argc,char **argv) {
+    assert(argc<=2);
+    std::ofstream fixture;
+    if(argc==2){fixture.open(argv[1]);assert(fixture.is_open());}
     using Geometry = std::tuple<int,int,int,int,int,int,int,int>;
     std::set<int> keys;
     std::set<Geometry> cases;
@@ -11,7 +15,15 @@ int main() {
         const int picks=flash?10:8;
         const int key=q4r_direct_scan_geometry(flash,k,m,flash?512:256,picks,ch,t,c,f,s);
         assert(key>=0 && key<Q4R_DIRECT_SCAN_KEYS);
-        if(cases.emplace(flash,k,m,t,c,ch,f,s).second) assert(keys.insert(key).second);
+        if(cases.emplace(flash,k,m,t,c,ch,f,s).second) {
+            assert(keys.insert(key).second);
+            if(fixture.is_open())
+                fixture<<"Q4R_Q8_DIRECT_SCAN schema=3 launched=1 family="<<flash
+                       <<" K="<<k<<" M="<<m<<" tokens="<<t<<" capacity="<<c
+                       <<" mode="<<(s?2:f?1:0)<<" channels="<<ch
+                       <<" experts="<<(flash?512:256)<<" picks="<<picks
+                       <<" ids_stride="<<picks<<" key="<<key<<"\n";
+        }
         assert(q4r_direct_scan_geometry(flash,k,m,0,picks,ch,t,c,f,s)<0);
         assert(q4r_direct_scan_geometry(flash,k,m,flash?512:256,picks+1,ch,t,c,f,s)<0);
         assert(q4r_direct_scan_geometry(flash,k,m,flash?512:256,picks,2,t,c,f,s)<0);
@@ -45,5 +57,6 @@ int main() {
     assert(q4r_direct_scan_geometry(false,2048,512,256,8,1,5,4,false,false)<0);
     assert(q4r_direct_scan_geometry(true,2560,640,512,10,1,2,8,false,false)<0);
     assert(q4r_direct_scan_geometry(true,2560,672,512,10,1,2,2,false,false)<0);
+    if(fixture.is_open()){fixture.close();assert(fixture.good());}
     std::cout<<"Q4R_DIRECT_SCAN_GEOMETRY PASS unique="<<keys.size()<<" physical_gpu=NOT_RUN\n";
 }
