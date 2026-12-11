@@ -22,6 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python research/expert_mmvq/extract.py /tmp/q4r-expert-mmvq-source
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/expert_mmvq/test_compact.cpp -o /tmp/q4r-expert-compact && /tmp/q4r-expert-compact
   compile:
     runs-on: windows-2022
     timeout-minutes: 45

@@ -13,6 +13,23 @@ def pinned(path,sha):
         raise ValueError("reviewed patch blob drift: "+path)
     return json.loads(b)
 
+def task_body(original):
+    # The reviewed arithmetic body is unchanged except its explicit task
+    # coordinates. No cooperative group, shared memory or block barrier
+    # is allowed in the body being called repeatedly by a workgroup.
+    def once(s,a,b):
+        if s.count(a)!=1:raise ValueError("task source anchor drift: "+a)
+        return s.replace(a,b)
+    if any(x in original for x in ("__syncthreads","__shared__","gridDim","blockDim")):
+        raise ValueError("unexpected arithmetic task dependency")
+    s=once(original,"static __global__ void __launch_bounds__(128) q4r_q8_reuse_mmvq(",
+           "static __device__ __forceinline__ void q4r_q8_reuse_mmvq_task(")
+    s=once(s,"int tokens, const ggml_cuda_mm_fusion_args_device fusion) {",
+           "int tokens, const ggml_cuda_mm_fusion_args_device fusion, int task_row, int task_slot) {\n    static_assert(!fused);")
+    if s.count("blockIdx.x")!=1 or s.count("blockIdx.y")!=2:
+        raise ValueError("unexpected task coordinate count")
+    return s.replace("blockIdx.x","task_row").replace("blockIdx.y","task_slot")
+
 def extract(out):
     old=pinned("instrumentation/q8_expert_reuse.json","bffb97e5ed9737ada03666129a69dc9ef381f08a")
     patch=pinned("instrumentation/flash_q8_reuse.json","e1269c2e4fbc40422d8eb3069e9591732fb9082f")
@@ -25,11 +42,12 @@ def extract(out):
         "template <bool fused, int capacity = 8, int picks = 8>\nstatic __global__ void __launch_bounds__(128) q4r_q8_reuse_mmvq(")]
     if not all(x in bodies[-1] for x in ("blockIdx.x*4 + threadIdx.y","mmvq_warp_reduce_sum<GGML_TYPE_Q8_0,32>","if constexpr (fused)")):
         raise ValueError("reviewed arithmetic anchors")
+    bodies.append(task_body(bodies[-1]))
     out.mkdir(parents=True,exist_ok=True)
     (out/"upstream_expert.inc").write_text(
         '#include "upstream_full.hpp"\nnamespace q4r_upstream {\n#define VDR_Q8_0_Q8_1_MMVQ 2\n#define QI8_0 8\n#define QK8_0 32\n#define QK8_1 32\n'
         +job+"\n"+"\n\n".join(bodies)+"\n#undef VDR_Q8_0_Q8_1_MMVQ\n#undef QI8_0\n#undef QK8_0\n#undef QK8_1\n}\n",encoding="utf-8")
-    print("Q4R_EXPERT_MMVQ_EXTRACT PASS patch_blobs=2 exact_functions=4")
+    print("Q4R_EXPERT_MMVQ_EXTRACT PASS patch_blobs=2 exact_functions=4 task_adapter=1")
 def main():
     out=Path(sys.argv[1])
     subprocess.run([sys.executable,str(root/"research/dense_q8_full/extract.py"),str(out)],check=True)
