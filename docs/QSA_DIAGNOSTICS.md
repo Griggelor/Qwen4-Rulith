@@ -1,3 +1,12 @@
+# Bounded QSA route logging
+
+The new native diagnostic build adds the following lines to the normal server log. The frozen Test16 ZIP predates these records.
+
+- `Q4R_QSA_GRAPH` records the graph route for a small selected-attention batch, such as `gather`, `direct_indices`, or `masked`. Reports layer, KV-cell geometry, query and stream widths, selected cells, and gather prerequisites. Graph construction is distinct from a native launch.
+- `Q4R_QSA_SCORE_DISPATCH` records the native fused decode score launch, including `legacy`, `wave32`, or `wave32_pair`. Reports allocated block and query geometry, variant, wave width, layout, membership, DPP, and the feature/benchmark inputs used by the guard. If the enclosing fusion matcher does not select the score launcher, this marker is absent. It does not identify a default route when it is absent.
+- Each marker is emitted at most once per process for a route, band and width class (one query versus multiple), up to 30 of each. The actual row/block geometry is logged; it is not the occupied prompt length or an execution census. Replayed graphs need not emit a new host marker.
+- Ordinary logs already contain end-to-end prefill/decode, cache and draft counts and server-side phase timings. GPU kernel durations require the separate sampled timeline diagnostics; timing with extra GPU readbacks/synchronization is not used as ordinary throughput.
+
 > **Verified actual existing matcher replay:** [R3 checkpoint](DEVELOPMENT_R1_R7.md) — 48/48 normal shapes match, 48/48 plain CPU allocator aliases, 0/48 with seven exact lifetime dependencies, 48/48 exposed intermediate rejects. Exact extracted native A/B compiled; device NOT_RUN. Earlier generic fixture is not the actual matcher.
 
 ## 2026-12-10 correction — existing native expansion baseline

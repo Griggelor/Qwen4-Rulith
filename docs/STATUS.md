@@ -1,3 +1,9 @@
+# Current development — bounded QSA route logging (2026-12-11)
+
+The next native diagnostic build adds ordinary-log QSA graph selections and fused score kernel routes, including the legacy route and its gate inputs. Both records are bounded by geometry band, one versus multiple queries, and route. No new GPU synchronization or model, runtime-default, or dispatch policy change. The two exact source patches replayed locally and the extracted host diagnostics passed formatting/deduplication checks. Windows HIP CI and physical validation pending at this checkpoint. The existing Test16 portable archive still predates these markers. See [QSA diagnostics](QSA_DIAGNOSTICS.md#bounded-qsa-route-logging).
+
+---
+
 # Current development — first Windows performance comparison prepared (2026-12-11)
 
 [Windows Test16 guide](ECHTSYSTEM_TEST.md) and [200K protocol](BENCHMARK_PROTOCOL.md#test16-200k-decode-screening) select `fixed2` (existing compatible local MTP head, max two draft tokens) versus speculation off on the identical complete Test16 runtime and automatic profile. New optional `compare_matrix.py --screen-200k` checks the controlled comparison for a 10% median decode gain, three or more repeats per arm, greedy hash agreement, recorded runtime identities and separated repeat ranges. Reports the median 50 t/s target independently. All 190 benchmark client tests PASS locally (synthetic fixtures; Windows/GPU throughput NOT_RUN). Engine, inner ZIP, pins and model unchanged.

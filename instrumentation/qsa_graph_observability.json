@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source": "src/models/qwen4exp.cpp",
+  "baseline_sha256": "db3bfb974dc4e3bf780a22931d68acc94e3322705c649dcf40159b390dff8bd0",
+  "edits": [
+    {
+      "before": "        if (q4r_trace_graph()) {\n            LLAMA_LOG_INFO(\"Q4R_GRAPH qsa layer=",
+      "after": "        // Bound the normal log by route, KV geometry band, and decode width.\n        if (n_tps >= 1 && n_tps <= 8) {\n            const int64_t cells = k->ne[2];\n            const unsigned band = unsigned(cells > 65536) + unsigned(cells > 131072) +\n                                  unsigned(cells > 262144) + unsigned(cells > 327680);\n            const unsigned route = gather ? 0 : direct_indices ? 1 : 2;\n            static std::atomic<bool> reported[5][3][2]{};\n            auto & seen = reported[band][route][n_query != 1];\n            if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true, std::memory_order_relaxed)) {\n                LLAMA_LOG_INFO(\"Q4R_QSA_GRAPH schema=1 route=%s layer=%d cells=%lld selected=%lld queries=%lld streams=%lld \"\n                               \"gather_on=%d gather_ok=%d gather_max=%lld fa=%d offload=%d k_type=%d v_type=%d v_trans=%d head=%lld\\n\",\n                    gather ? \"gather\" : direct_indices ? \"direct_indices\" : \"masked\", il,\n                    (long long) cells, (long long) top_k->ne[0], (long long) n_query, (long long) n_stream,\n                    int(gather_on), int(gather_ok), (long long) gather_max_t,\n                    int(cparams.flash_attn), int(cparams.offload_kqv), int(k->type), int(v->type),\n                    int(v->nb[1] > v->nb[2]), (long long) q->ne[0]);\n            }\n        }\n        if (q4r_trace_graph()) {\n            LLAMA_LOG_INFO(\"Q4R_GRAPH qsa layer="
+    }
+  ]
+}

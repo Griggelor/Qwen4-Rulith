@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "source": "ggml/src/ggml-cuda/idx-relu-sum.cu",
+  "baseline_sha256": "b2cf916a00e0b010e042841155680f86c5f83d25f2246412bc911ef3985d7192",
+  "edits": [
+    {
+      "before": "    if (q4r_idxd_wave32_shape(nb,nq,a.seq_blk || a.seq_tok || a.n_slots != 0,\n            GGML_CUDA_CC_IS_RDNA3_5(dev.cc),dev.warp_size,layout,variant,bench,q4r_idxd_wave32_enabled())) {",
+      "after": "    const bool membership = a.seq_blk || a.seq_tok || a.n_slots != 0;\n    const bool rdna35 = GGML_CUDA_CC_IS_RDNA3_5(dev.cc);\n    const bool wave32_enabled = q4r_idxd_wave32_enabled();\n    const auto report_dispatch = [&](bool wave32, bool pair, bool dpp) {\n        const unsigned band = unsigned(nb >= 2048) + unsigned(nb >= 8192) +\n                              unsigned(nb >= 32768) + unsigned(nb > 65536);\n        const unsigned route = !wave32 ? 0 : pair ? 2 : 1;\n        static std::atomic<bool> reported[5][3][2]{};\n        auto & seen = reported[band][route][nq != 1];\n        if (!seen.load(std::memory_order_relaxed) && !seen.exchange(true, std::memory_order_relaxed)) {\n            fprintf(stderr, \"Q4R_QSA_SCORE_DISPATCH schema=1 route=%s blocks=%d queries=%d variant=%d \"\n                    \"enabled=%d rdna35=%d wave=%d layout=%d membership=%d bench=%d dpp=%d\\n\",\n                    !wave32 ? \"legacy\" : pair ? \"wave32_pair\" : \"wave32\", nb, nq, variant,\n                    int(wave32_enabled), int(rdna35), int(dev.warp_size), int(layout), int(membership), bench, int(dpp));\n        }\n    };\n    if (q4r_idxd_wave32_shape(nb, nq, membership, rdna35, dev.warp_size, layout, variant, bench, wave32_enabled)) {"
+    },
+    {
+      "before": "        CUDA_CHECK(cudaGetLastError());\n        if (check) {\n            const size_t n = (size_t)nb*nq;",
+      "after": "        CUDA_CHECK(cudaGetLastError());\n        report_dispatch(true, pair, dpp);\n        if (check) {\n            const size_t n = (size_t)nb*nq;"
+    },
+    {
+      "before": "    idx_score_dec_launch(variant, a, (float *) a.out->data, ctx.stream());\n    CUDA_CHECK(cudaGetLastError());\n    static unsigned hits = 0;\n    if (hits++ < 2) fprintf(stderr, \"IDX_SCORE_DEC fused: blocks=%d queries=%d kernel v%d\\n\", nb, nq, variant);",
+      "after": "    idx_score_dec_launch(variant, a, (float *) a.out->data, ctx.stream());\n    CUDA_CHECK(cudaGetLastError());\n    report_dispatch(false, false, false);\n    static unsigned hits = 0;\n    if (hits++ < 2) fprintf(stderr, \"IDX_SCORE_DEC fused: blocks=%d queries=%d kernel v%d\\n\", nb, nq, variant);"
+    }
+  ]
+}
