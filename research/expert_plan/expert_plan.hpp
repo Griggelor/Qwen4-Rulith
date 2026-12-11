@@ -83,6 +83,22 @@ Q4R_HD inline int write_mask(const uint32_t*mask,int expert,int slot,int capacit
     }
     out->count=count;return count;
 }
+// Same chunk-by-capacity scan, no local/returned job aggregate.
+// Invalid slots retain the exact original zero-filled job behavior.
+template<class J>
+Q4R_HD inline int write_scan(const int32_t*ids,int stride,int tokens,int slot,int capacity,int picks,J*out){
+    out->count=0;out->expert=0;
+    for(int j=0;j<8;++j)out->slot[j]=0;
+    if(slot<0||slot>=tokens*picks)return 0;
+    const int expert=ids[(slot/picks)*stride+slot%picks];
+    int earlier=0;
+    for(int i=0;i<slot;++i)earlier+=ids[(i/picks)*stride+i%picks]==expert;
+    if(earlier%capacity)return 0;
+    out->expert=expert;int count=0;
+    for(int i=slot;i<tokens*picks&&count<capacity;++i)
+        if(ids[(i/picks)*stride+i%picks]==expert)out->slot[count++]=i;
+    out->count=count;return count;
+}
 inline bool valid(int tokens,int picks,int experts,int capacity,int stride) {
     return tokens>=2&&tokens<=8&&((picks==8&&experts==256)||(picks==10&&experts==512))
         && (capacity==2||capacity==4||capacity==8)&&capacity>=tokens&&stride>=picks&&stride<=64;

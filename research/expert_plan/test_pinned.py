@@ -28,6 +28,23 @@ int main(){
             auto b=q4r_plan::scan(ids.data(),stride,t,i,cap,picks);
             static_assert(sizeof(a)==sizeof(b));
             assert(std::memcmp(&a,&b,sizeof(a))==0);
+            q4r_q8_reuse_job direct;
+            std::memset(&direct,0xa5,sizeof(direct));
+            int count=q4r_plan::write_scan(ids.data(),stride,t,i,cap,picks,&direct);
+            assert(count==a.count&&std::memcmp(&a,&direct,sizeof(a))==0);
+            // The staged scan reads dense IDs; exactly the same bytes.
+            std::vector<int32_t> dense(t*picks);
+            for(int j=0;j<t*picks;++j)dense[j]=ids[(j/picks)*stride+j%picks];
+            std::memset(&direct,0xa5,sizeof(direct));
+            count=q4r_plan::write_scan(dense.data(),picks,t,i,cap,picks,&direct);
+            assert(count==a.count&&std::memcmp(&a,&direct,sizeof(a))==0);
+        }
+        for(int i:{-1,t*picks,t*picks+1}){
+            q4r_q8_reuse_job direct;
+            std::memset(&direct,0xa5,sizeof(direct));
+            auto ref=q4r_q8_reuse_plan_one(ids.data(),stride,t,i,cap,picks);
+            assert(q4r_plan::write_scan(ids.data(),stride,t,i,cap,picks,&direct)==0);
+            assert(std::memcmp(&ref,&direct,sizeof(ref))==0);
         }
         ++cases;
     }

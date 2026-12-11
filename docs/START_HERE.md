@@ -35,6 +35,8 @@ R1/R4 actual upstream nonreuse MMVQ reference added for unfused/fused (1008 new 
 
 Compiler resource remarks confirmed in both native compile jobs, unexpected planner LDS ~40–43 KiB; mask-only launch-bound [native PASS 48878150844](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48878150844) LDS 1–3.75 KiB but 11/15 scratch 44 bytes/lane; direct job writer [host/native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48878703468), all 15 mask variants scratch/spill zero, LDS 1–3 KiB. [Strict resource report](../benchmarks/kernel_resource_report.py) [229-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48878314700), [actual sanitized baseline 230-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48878514571); [231-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48878956886), direct-writer fixture regression pending. Prior [QSA 48877674659](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877674659), [MMVQ 48877674594](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48877674594) pending at checkpoint; inspect actual logs before interpreting. No hardware result.
 
+R1/R4 [exact original planner vs direct scan/mask](../research/expert_plan/README.md) prepared: Qwen and Flash incl fixed-capacity fallback, 408 timing cells, CI pending, research only.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.

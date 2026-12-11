@@ -18,12 +18,13 @@ def main():
     compiler=sdk/"lib/llvm/bin/clang++.exe"
     out=a.out.resolve()
     if out.exists():raise FileExistsError("new research build directory required")
+    subprocess.run([sys.executable,str(Path(__file__).resolve().parent/"extract_exact.py"),str(out/"generated")],check=True)
     subprocess.run(["cmake","-S",str(Path(__file__).resolve().parent),"-B",str(out),"-G","Ninja",
                     "-DCMAKE_MAKE_PROGRAM="+str(ninja),"-DCMAKE_CXX_COMPILER="+compiler.as_posix(),
                     "-DCMAKE_PREFIX_PATH="+(sdk/"lib/cmake").as_posix(),
                     "-DCMAKE_CXX_FLAGS=--rocm-device-lib-path="+(sdk/"lib/llvm/amdgcn/bitcode").as_posix(),
-                    "-DCMAKE_BUILD_TYPE=Release"],env=env,check=True)
-    subprocess.run(["cmake","--build",str(out),"--target","q4r-expert-plan-probe"],env=env,check=True)
+                    "-DCMAKE_BUILD_TYPE=Release","-DQ4R_GENERATED_DIR="+(out/"generated").as_posix()],env=env,check=True)
+    subprocess.run(["cmake","--build",str(out),"--target","q4r-expert-plan-probe","q4r-exact-plan-probe"],env=env,check=True)
     print("Q4R_EXPERT_PLAN_COMPILE PASS physical_gpu=NOT_RUN")
 
 if __name__=="__main__":main()

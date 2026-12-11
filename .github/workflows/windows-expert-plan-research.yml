@@ -5,6 +5,9 @@ on:
     paths:
       - 'research/expert_plan/**'
       - '.github/workflows/windows-expert-plan-research.yml'
+      - 'instrumentation/q8_expert_reuse.json'
+      - 'instrumentation/flash_q8_reuse.json'
+      - 'research/dense_q8/extract_helpers.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +20,7 @@ jobs:
           persist-credentials: false
       - run: g++ -std=c++17 -O2 -Wall -Wextra -Werror research/expert_plan/test_plan.cpp -o /tmp/q4r-expert-plan && /tmp/q4r-expert-plan
       - run: python research/expert_plan/test_pinned.py
+      - run: python research/expert_plan/extract_exact.py /tmp/q4r-exact-plan-source
   compile:
     runs-on: windows-2022
     timeout-minutes: 45
@@ -51,6 +55,7 @@ jobs:
           name: q4r-expert-plan-research-only
           path: |
             work/expert-plan/q4r-expert-plan-probe.exe
+            work/expert-plan/q4r-exact-plan-probe.exe
             research/expert_plan/README.md
           if-no-files-found: error
           retention-days: 7
