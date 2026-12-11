@@ -4,9 +4,11 @@ import importlib.util
 import os
 from pathlib import Path
 import subprocess
+from stage_linked_runtime import stage
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--recipe",type=Path,required=True)
+    p.add_argument("--reference-runtime",type=Path,required=True)
     a=p.parse_args()
     root=a.recipe.resolve()
     spec=importlib.util.spec_from_file_location("pinned",root/"bootstrap/bootstrap.py")
@@ -26,9 +28,12 @@ def main():
     try:m.build()
     finally:m.run=original
     if not called:raise RuntimeError("build not executed")
-    bin=Path(m.BUILD)/"bin"
-    env=m.build_env()
-    env["PATH"]=str(bin)+os.pathsep+env["PATH"]
+    print("Q4R_SUFFIX_WINDOWS_BUILD_LINK PASS",flush=True)
+    bin=stage(a.reference_runtime.resolve(),Path(m.BUILD)/"bin",root/"research-smoke-runtime")
+    # Use only audited app-local runtime and system paths, not compiler PATH.
+    from package_portable import smoke_environment
+    env=smoke_environment(os.environ)
+    env["ROCBLAS_TENSILE_LIBPATH"]=str(bin/"rocblas"/"library"/"gfx1151")
     env.pop("Q4R_EXPERIMENTAL_COMPACT_SUFFIX",None)
     subprocess.run([str(bin/"llama-server.exe"),"--version"],cwd=bin,env=env,check=True)
     print("Q4R_SUFFIX_WINDOWS_SERVER_LINK PASS",flush=True)
