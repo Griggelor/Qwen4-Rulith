@@ -433,7 +433,7 @@ def run(args):
     port_free(args.port)
     # Reject known incompatible headers before hashing large model files.
     header_evidence = preflight(args.model, args.head, args.dflash_head)
-    if source == "embedded" and not 1 <= header_evidence["model"]["nextn_layers"] <= 8:
+    if source == "embedded" and header_evidence["model"]["nextn_layers"] != 1:
         raise ValueError("embedded MTP requires declared prediction layers in the target GGUF")
     # Pin all engine components, model shards, corpus and separately supplied head.
     runtime=verify_runtime(args.server.parent)
