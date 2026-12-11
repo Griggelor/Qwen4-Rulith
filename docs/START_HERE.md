@@ -25,9 +25,9 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 
 [200K performance budget and evidence order](PERFORMANCE_BUDGET_200K.md): hypothetical serial-cycle sensitivity, [217-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48864586872), no measured stage ranking.
 
-R3 [bounded native QSA rank candidate](../research/qsa_native_ab/README.md) prepared (576 timing cells + 48 fallback cases, shared host rank and strict report prepared, CI pending), no production integration.
+R3 [bounded native QSA rank candidate](../research/qsa_native_ab/README.md) prepared (576 timing cells + 48 fallback cases; [host rank 1920/native PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48872732493), [221-client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48872732276), GPU NOT_RUN), no production integration.
 
-R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md) prepared (504 direct/replay cells, CI pending), no production integration.
+R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md) prepared (504 direct/replay cells, strict report prepared, extraction PASS/native pending), no production integration.
 
 ## Code map
 
