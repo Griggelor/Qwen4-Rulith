@@ -1,5 +1,7 @@
 # Qwen4-Rulith
 
+**Latest complete Windows diagnostic:** [Test17 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585) with QSA graph and score dispatch logging enabled by default. Windows HIP and portable CI PASS. See [Portable](docs/PORTABLE.md) for fingerprints and setup. Test16 remains available as the previous performance reference.
+
 Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 and existing Unsloth Studio.
 
 ## Current development — 2026-12-11

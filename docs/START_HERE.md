@@ -2,7 +2,7 @@
 
 # START HERE — Test16 active handover
 
-**QSA diagnosis:** [ordinary-log graph and score route markers](QSA_DIAGNOSTICS.md#bounded-qsa-route-logging) are implemented for the next diagnostic build. The current portable Test16 ZIP predates them.
+**Newest diagnostic for Windows:** [Test17 full ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585), native and portable CI PASS. [QSA graph and score route markers](QSA_DIAGNOSTICS.md#bounded-qsa-route-logging) are included in normal server logs. Test16 remains the previous performance reference. Physical GPU/Unsloth NOT_RUN for Test17.
 
 **Windows performance entry point:** use the complete Test16 ZIP. On that same runtime, compare speculation off with the existing compatible MTP head capped at two draft tokens (`fixed2`). The developer comparison screens the exact 200K context for a 10% median decode gain and reports the 50 t/s objective separately. The [operator guide](ECHTSYSTEM_TEST.md) and [controlled protocol](BENCHMARK_PROTOCOL.md#test16-200k-decode-screening) describe the two passes. The Windows suffix research job has since failed (see STATUS).
 

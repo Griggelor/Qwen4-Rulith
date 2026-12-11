@@ -1,6 +1,6 @@
 # Bounded QSA route logging
 
-The new native diagnostic build adds the following lines to the normal server log. The frozen Test16 ZIP predates these records.
+[Test17 Windows diagnostic ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585) adds the following lines to the normal server log. The frozen Test16 ZIP predates these records.
 
 - `Q4R_QSA_GRAPH` records the graph route for a small selected-attention batch, such as `gather`, `direct_indices`, or `masked`. Reports layer, KV-cell geometry, query and stream widths, selected cells, and gather prerequisites. Graph construction is distinct from a native launch.
 - `Q4R_QSA_SCORE_DISPATCH` records the native fused decode score launch, including `legacy`, `wave32`, or `wave32_pair`. Reports allocated block and query geometry, variant, wave width, layout, membership, DPP, and the feature/benchmark inputs used by the guard. If the enclosing fusion matcher does not select the score launcher, this marker is absent. It does not identify a default route when it is absent.

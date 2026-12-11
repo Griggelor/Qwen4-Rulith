@@ -1,3 +1,11 @@
+# Test17 portable QSA diagnostics (2026-12-11)
+
+[Complete Test17 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16524975585), [Windows portable qualification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371) PASS at 76c41a6d00b1199fd16d6ee691a573681b9d410d. Outer SHA-256 `bbbe227c58185423b7ec0b5307a6585f1efc866109096a1a97d736e016a1bda7`, 149579048 bytes, expires 2027-01-10 13:11:30 UTC (14:11 CET). Inner `Qwen4-Rulith_Portable_gfx1151_Test17.zip` SHA-256 `f89b8bb8a51baabe83a99851d970fc2172096aa5ec4eb0217b52d0cf1162949a`, 149578854 bytes. [Audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48789152371/artifacts/16525031349). Native Windows HIP build [48784860141](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48784860141) PASS; all 38 portable fixture tests and the mandatory PathFix/PE/runtime/profile/ZIP checks passed. Physical GPU/Unsloth validation NOT_RUN.
+
+Extract both ZIP layers into a separate directory and select the inner `hip/` in Unsloth Studio with `.kpack/` beside it. [QSA logging](QSA_DIAGNOSTICS.md#bounded-qsa-route-logging) is on in ordinary logs. [Test16](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031) remains separately available. No additional launcher, settings or scripts for the log markers.
+
+---
+
 # Test16 diagnostic availability (2026-12-10)
 
 [Current byte-identical Test16 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031) expires 2027-01-09 20:03:04 UTC; outer SHA256 `563ca237602649f4b2f08cc61c54ab2be3efd485ae74c417453ac5aacab21be5`, 149577992 bytes; inner SHA256 `5d92aab1d5ab7bae2b30a418ae624e267338289a66140c17b8947337e2514979`, 149577798 bytes. Original portable CI [48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) remains the canonical qualification. Preservation [48635296128](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128) PASS; no rebuild, no engine/runtime change or new release.
