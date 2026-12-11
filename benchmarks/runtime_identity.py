@@ -8,7 +8,7 @@ from pathlib import PurePosixPath
 
 HEX=re.compile(r"[0-9a-f]{64}")
 # Known diagnostic identities; accepting a name does not authenticate provenance.
-TEST=re.compile(r"Test(?:0[1-9]|1[0-7])")
+TEST=re.compile(r"Test(?:0[1-9]|1[0-8])")
 ROOTS=("hip",".kpack")
 REQUIRED=("hip/llama-server.exe","hip/llama-server-impl.dll","hip/ggml-hip.dll",
           ".kpack/blas_lib_gfx1151.kpack")
