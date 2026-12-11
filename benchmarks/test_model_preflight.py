@@ -2,7 +2,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from model_preflight import check, metadata, preflight, check_dflash, DFLASH_SHA
+from model_preflight import check, metadata, preflight, check_dflash, DFLASH_SHA, validated_directories
 
 
 def fixture(**updates):
@@ -27,6 +27,13 @@ def gguf(values):
     # Ignore a tokenizer string array, without retaining its contents.
     rows.append(string("tokenizer.ggml.tokens")+struct.pack("<IIQ",9,8,2)+string("a")+string("b"))
     return b"GGUF"+struct.pack("<IQQ",3,1,len(rows))+b"".join(rows)
+
+
+def directory_fixture(values,name=None):
+    rows=[string(k)+(struct.pack("<I",8)+string(v) if isinstance(v,str) else struct.pack("<II",4,v)) for k,v in values.items()]
+    tensor=(string(name)+struct.pack("<IQQIQ",2,32,1,8,0)) if name else b""
+    header=b"GGUF"+struct.pack("<IQQ",3,int(name is not None),len(rows))+b"".join(rows)+tensor
+    return header+bytes((-len(header))%32)+(bytes(34) if name else b"")
 
 
 class ModelPreflightTests(unittest.TestCase):
@@ -85,6 +92,22 @@ class ModelPreflightTests(unittest.TestCase):
         self.assertEqual(m["tokenizer.ggml.tokens"]["count"],2)
         self.assertEqual(len(m["tokenizer.ggml.tokens"]["sha256"]),64)
         self.assertNotIn("tokenizer.ggml.tokens",metadata(self.model))
+
+    def test_shared_directory_validation_pinned_split_forms(self):
+        p,q=self.model,self.head
+        def split(i,count=2,total=1):
+            return {"split.no":i,"split.count":count,"split.tensors.count":total}
+        p.write_bytes(directory_fixture(fixture(**split(0))))
+        q.write_bytes(directory_fixture(split(1),"weight"))
+        entries,coverage=validated_directories([q,p])
+        self.assertEqual(coverage,"DECLARED_SPLIT_SET_COMPLETE")
+        self.assertEqual([x[0] for x in entries],[p,q])
+        with self.assertRaises(ValueError):validated_directories([p])
+        p.write_bytes(directory_fixture(fixture(**split(0,total=2)),"weight"))
+        q.write_bytes(directory_fixture(split(1,total=2),"weight"))
+        with self.assertRaisesRegex(ValueError,"duplicate tensor"):validated_directories([p,q])
+        p.write_bytes(directory_fixture(fixture(**split(0,count=0)),"weight"))
+        self.assertEqual(validated_directories([p])[1],"MERGED_UNSPLIT_HEADER")
 
     def test_truncated_array(self):
         self.model.write_bytes(gguf(fixture())[:-1])

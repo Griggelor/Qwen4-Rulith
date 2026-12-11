@@ -6,7 +6,7 @@ reference, not the distribution of an actual model.
 """
 import argparse,json,math,re
 from pathlib import Path
-from model_preflight import check,metadata
+from model_preflight import validated_directories
 from run_matrix import gguf_shards
 
 LAYERS=40
@@ -73,13 +73,12 @@ def project(per_layer,widths=(1,2,3,4,5,6,7,8),target=50.):
                     "Query rows are target verification rows, not accepted output tokens. Speculation requires actual acceptance and verifier timing to estimate output t/s.",
                     "Header geometry only, not whole-file content identity, quality, loaded model or GPU performance."])
 def inspect(model,target):
-    dirs=[];seen=set()
-    for path in gguf_shards(model):
-        d=metadata(path,tensor_directory=True);check(d["metadata"])
-        for t in d["tensors"]:
-            if t["name"] in seen:raise ValueError("duplicate tensor across shards")
-            seen.add(t["name"]);dirs.append(t)
-    return dict(project(payload(dirs),target=target),source="LOCAL_GGUF_DIRECTORY_ONLY")
+    entries,coverage=validated_directories(gguf_shards(model))
+    if not entries[0][0].samefile(model):
+        raise ValueError("selected model is not declared first shard")
+    dirs=[t for _,_,d in entries for t in d["tensors"]]
+    return dict(project(payload(dirs),target=target),source="LOCAL_GGUF_DIRECTORY_ONLY",
+                declared_shard_coverage=coverage)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

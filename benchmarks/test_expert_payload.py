@@ -30,3 +30,24 @@ class ExpertPayloadTests(unittest.TestCase):
             b=copy.deepcopy(a);b[0][key]=value
             with self.assertRaises(ValueError):payload(b)
         with self.assertRaises(ValueError):project(payload(a),target=float("nan"))
+
+    def test_inspect_shared_split_directory_contract(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from expert_payload import inspect
+        from test_model_preflight import fixture as model, directory_fixture
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"q-00001-of-00002.gguf"
+            q=Path(d)/"q-00002-of-00002.gguf"
+            first={"split.no":0,"split.count":2,"split.tensors.count":1}
+            p.write_bytes(directory_fixture(model(**first)))
+            q.write_bytes(directory_fixture(dict(first,**{"split.no":1}),"weight"))
+            # Small real GGUF headers exercise the directory contract; the
+            # 35B inventory check is independently tested on its exact geometry.
+            with patch("expert_payload.payload",return_value=[3342336]*40) as payload_check:
+                report=inspect(p,50)
+                self.assertEqual(report["declared_shard_coverage"],"DECLARED_SPLIT_SET_COMPLETE")
+                self.assertEqual(payload_check.call_args.args[0][0]["name"],"weight")
+                q.write_bytes(directory_fixture(dict(first,**{"split.no":0}),"weight"))
+                with self.assertRaises(ValueError):inspect(p,50)
