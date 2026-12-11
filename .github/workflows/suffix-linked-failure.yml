@@ -25,7 +25,7 @@ jobs:
           assert j["id"]==149592528769 and j["run_id"]==48669806004 and j["head_sha"]=="10ae3b8dc168d7d346cb1636838113623f4b3860" and j["conclusion"]=="failure"
           print("Exact failed research job verified")
           PY
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/149592528769/logs" > original.log
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/149592528769/logs" > original.log
           python - <<'PY'
           import collections,re
           from pathlib import Path
@@ -36,7 +36,8 @@ jobs:
           count=0
           with open("original.log",encoding="utf-8",errors="replace") as f:
               for i,line in enumerate(f,1):
-                  line=line.strip()[:1200]
+                  line=re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]","",line)
+                  line="".join(ch for ch in line if ch.isprintable()).strip()[:1200]
                   tail.append((i,line))
                   if pattern.search(line):
                       count+=1
