@@ -33,7 +33,10 @@ SPECS = {"patch.json":"graph_trace.json", "backend-patch.json":"backend_trace.js
          "qsa-graph-observability-patch.json":"qsa_graph_observability.json",
          "qsa-score-observability-patch.json":"qsa_score_observability.json",
          "qsa-restore-layout-patch.json":"qsa_restore_layout.json",
-         "embedded-mtp-profile-patch.json":"embedded_mtp_profile.json"}
+         "embedded-mtp-profile-patch.json":"embedded_mtp_profile.json",
+         "qsa-role-observability-patch.json":"qsa_role_observability.json",
+         "qsa-match-observability-patch.json":"qsa_match_observability.json",
+         "qsa-score-role-observability-patch.json":"qsa_score_role_observability.json"}
 
 
 def check(policy, spec_dir, reports=None):
