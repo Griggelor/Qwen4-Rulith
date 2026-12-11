@@ -32,48 +32,63 @@ def geometry_key(f,k,m,t,c,mode,ch,e,p):
         raise ValueError("invalid matrix/channel geometry")
     return ((((g*2+int(ch!=1))*7+t-2)*3+{2:0,4:1,8:2}[c])*3+mode)
 
-def parse(lines):
-    schema=None; launched={}; checked={}
-    for line in lines:
-        if "Q4R_Q8_EXPERT_REUSE_CHECK mismatch" in line:
+class DirectScanEvidence:
+    """Bounded numeric state for both strict report and ordinary-log intake."""
+    def __init__(self):
+        self.schema=None
+        self.launched={}
+        self.checked={}
+
+    def consume(self,line):
+        if line.startswith("Q4R_Q8_EXPERT_REUSE_CHECK mismatch"):
             raise ValueError("native output parity failure observed")
-        if "Q4R_Q8_DIRECT_SCAN" not in line:continue
-        line=line.strip()
+        if not line.startswith("Q4R_Q8_DIRECT_SCAN"):return False
         m=LAUNCH.fullmatch(line)
-        if m is not None:rows=launched
+        if m is not None:rows=self.launched
         else:
             m=CHECK3.fullmatch(line) or CHECK2.fullmatch(line)
-            rows=checked
+            rows=self.checked
         if m is None:raise ValueError("malformed, legacy or failure direct-scan marker")
         version,*values=map(int,m.groups())
         f,k,n,t,c,mode,ch,e,p,stride,key=values
-        if schema is not None and version!=schema:
+        if self.schema is not None and version!=self.schema:
             raise ValueError("mixed direct-scan schemas/processes")
-        schema=version
         if not p<=stride<=2147483647 or key!=geometry_key(f,k,n,t,c,mode,ch,e,p):
             raise ValueError("direct-scan key/stride mismatch")
         if key in rows:raise ValueError("duplicate bounded direct-scan key; require separate process log")
+        self.schema=version
         rows[key]=dict(zip(FIELDS,values))
-    if set(checked)-set(launched):raise ValueError("check without matching launch sample")
-    # Keys encode all non-stride geometry. Different first-sample stride
-    # values are legitimate; do not imply stride coverage or a call count.
-    cells=[]
-    for key in sorted(launched):
-        row=launched[key]
-        check=checked.get(key)
-        cells.append(dict(row,output_check_observed=check is not None,
-            planner_check_observed=check is not None and schema==3,
-            checked_ids_stride_sample=check["ids_stride"] if check else None))
-    return dict(schema=1,marker_schema=schema,
-        state="CHECK_OBSERVATIONS_REQUIRE_REVIEW" if checked else
-            "LAUNCH_ONLY_OBSERVED" if launched else "NO_OBSERVATION",
-        launched_geometries=len(launched),output_checked_geometries=len(checked),
-        planner_checked_geometries=len(checked) if schema==3 else 0,
-        cells=cells,physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED",
-        limitations=["Bounded first samples per geometry, not call count or a stride census.",
-            "A launch marker is not device execution; a check marker is a reported comparison, not authenticated hardware evidence.",
-            "Schema 2 reports native output check only; schema 3 reports both exact planner jobs and native output check.",
-            "No marker does not establish fallback or disabled configuration; no timing, replay or production promotion inferred."])
+        return True
+
+    def summary(self):
+        if set(self.checked)-set(self.launched):raise ValueError("check without matching launch sample")
+        # Keys encode all non-stride geometry. Different first-sample stride
+        # values are legitimate; do not imply stride coverage or a call count.
+        cells=[]
+        for key in sorted(self.launched):
+            row=self.launched[key]
+            check=self.checked.get(key)
+            cells.append(dict(row,output_check_observed=check is not None,
+                planner_check_observed=check is not None and self.schema==3,
+                checked_ids_stride_sample=check["ids_stride"] if check else None))
+        return dict(schema=1,marker_schema=self.schema,
+            state="CHECK_OBSERVATIONS_REQUIRE_REVIEW" if self.checked else
+                "LAUNCH_ONLY_OBSERVED" if self.launched else "NO_OBSERVATION",
+            launched_geometries=len(self.launched),output_checked_geometries=len(self.checked),
+            planner_checked_geometries=len(self.checked) if self.schema==3 else 0,
+            cells=cells,physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED",
+            limitations=["Bounded first samples per geometry, not call count or a stride census.",
+                "A launch marker is not device execution; a check marker is a reported comparison, not authenticated hardware evidence.",
+                "Schema 2 reports native output check only; schema 3 reports both exact planner jobs and native output check.",
+                "No marker does not establish fallback or disabled configuration; no timing, replay or production promotion inferred."])
+
+def parse(lines):
+    evidence=DirectScanEvidence()
+    for line in lines:
+        # Match the ordinary support report's logger-prefix contract.
+        i=line.find("Q4R_")
+        if i>=0:evidence.consume(line[i:].strip())
+    return evidence.summary()
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

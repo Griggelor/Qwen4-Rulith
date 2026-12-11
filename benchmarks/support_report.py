@@ -10,6 +10,7 @@ from speculation_budget import DualCycleEvidence
 from qsa_work_model import estimate as estimate_qsa_work
 from log_triage import LogTriage
 from gpu_timeline import TimelineEvidence
+from direct_scan_report import DirectScanEvidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -159,6 +160,7 @@ def summarize(lines):
     dual_cycles=DualCycleEvidence()
     triage=LogTriage()
     timeline=TimelineEvidence()
+    direct_scan=DirectScanEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -178,6 +180,15 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if s.startswith("Q4R_Q8_DIRECT_SCAN"):
+            if s.startswith("Q4R_Q8_DIRECT_SCAN_PLAN_CHECK mismatch"):
+                counts["kernel.parity_failure"]+=1
+            try:
+                direct_scan.consume(s)
+            except ValueError:
+                counts["q8.direct_scan_invalid"]+=1
+                ignored_markers+=1
+            continue
         if s.startswith("Q4R_TOPK_TIE_SCAN_CHECK mismatch "):
             counts["kernel.parity_failure"]+=1
             continue
@@ -487,13 +498,27 @@ def summarize(lines):
         ignored_markers += 1
     qsa_work=[estimate_qsa_work(row["blocks"],row["queries"]) for key,row in sorted(last_shapes.items())
               if re.fullmatch(r"qsa\.pair\.[1-4]",key)]
+    try:
+        direct_report=direct_scan.summary()
+    except ValueError:
+        counts["q8.direct_scan_invalid"]+=1
+        ignored_markers+=1
+        direct_report=None
+    if counts.get("q8.direct_scan_invalid"):
+        direct_report=dict(schema=1,state="INVALID_OBSERVATION",cells=[],
+            physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED")
+    else:
+        for field,key in (("launched_geometries","q8.direct_scan.launch"),
+                          ("output_checked_geometries","q8.direct_scan.check_output"),
+                          ("planner_checked_geometries","q8.direct_scan.check_planner")):
+            if direct_report[field]:counts[key]=direct_report[field]
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
             "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
@@ -511,6 +536,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         raise ValueError("native kernel parity failure observed")
     if counts.get("perf.auto_invalid"):
         raise ValueError("malformed automatic profile marker")
+    if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):
+        raise ValueError("direct-scan research evidence is outside qualified production phases")
     tk={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_dispatch.") and v}
     tc={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.") and v}
     ta={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_check.1.") and v}

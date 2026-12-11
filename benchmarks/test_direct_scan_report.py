@@ -43,3 +43,37 @@ class DirectScanReportTests(unittest.TestCase):
                      [a.replace("key=","key=9")],[a,"Q4R_Q8_DIRECT_SCAN_PLAN_CHECK mismatch=1 key=1"],
                      [a,"Q4R_Q8_EXPERT_REUSE_CHECK mismatch kind=routed"],["Q4R_Q8_DIRECT_SCAN launched=1"]):
             with self.subTest(rows=rows),self.assertRaises(ValueError):parse(rows)
+
+    def test_ordinary_intake_keeps_geometry_and_blocks_promotion(self):
+        from support_report import summarize,require_feature_evidence
+        from test16_intake import assess
+        rows=["private-prefix "+line(),line(m=544,ch=8),line(check=True)]
+        r=summarize(rows)
+        self.assertEqual(r["direct_scan"],parse(rows))
+        self.assertEqual(r["ignored_markers"],0)
+        self.assertEqual(r["marker_counts"]["q8.direct_scan.launch"],2)
+        self.assertEqual(r["marker_counts"]["q8.direct_scan.check_planner"],1)
+        self.assertNotIn("private-prefix",str(r))
+        intake=assess(r,"qwen4")
+        self.assertIn("RESEARCH_DIRECT_SCAN_MARKERS_PRESENT",intake["issues"])
+        self.assertIn("PARITY_CHECK_MARKERS_PRESENT",intake["issues"])
+        self.assertIn("q8.direct_scan.launch",intake["observed_dispatch_markers"])
+        with self.assertRaisesRegex(ValueError,"outside qualified production phases"):
+            require_feature_evidence(r,"off","baseline")
+    def test_ordinary_intake_invalid_and_failure_are_visible(self):
+        from support_report import summarize,require_feature_evidence
+        from test16_intake import assess
+        for bad in ([line(check=True)],[line(),line()],
+                    [line(),line(check=True).replace("planner=1","planner=0")],
+                    ["Q4R_Q8_DIRECT_SCAN_PLAN_CHECK mismatch=1 key=1"]):
+            r=summarize(bad)
+            self.assertEqual(r["direct_scan"]["state"],"INVALID_OBSERVATION")
+            self.assertGreater(r["marker_counts"]["q8.direct_scan_invalid"],0)
+            self.assertEqual(r["direct_scan"]["cells"],[])
+            intake=assess(r,"qwen4")
+            self.assertIn("MALFORMED_KNOWN_MARKERS",intake["issues"])
+            with self.assertRaises(ValueError):require_feature_evidence(r,"off","baseline")
+        r=summarize(["Q4R_Q8_DIRECT_SCAN_PLAN_CHECK mismatch=1 key=1"])
+        self.assertEqual(r["marker_counts"]["kernel.parity_failure"],1)
+        self.assertIn("NATIVE_PARITY_FAILURE_OBSERVED",assess(r,"qwen4")["issues"])
+        self.assertEqual(summarize(["ordinary unrelated text"])["direct_scan"]["state"],"NO_OBSERVATION")
