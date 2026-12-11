@@ -27,6 +27,8 @@ Windows x64 HIP/gfx1151 Strix Halo, existing Unsloth Studio; primary Unsloth Qwe
 
 R3 [bounded native QSA rank candidate](../research/qsa_native_ab/README.md) prepared (576 timing cells + 48 fallback cases, shared host rank and strict report prepared, CI pending), no production integration.
 
+R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md) prepared (504 direct/replay cells, CI pending), no production integration.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.

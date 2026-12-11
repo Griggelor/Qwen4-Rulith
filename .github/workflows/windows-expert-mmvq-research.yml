@@ -1,0 +1,61 @@
+name: Windows actual expert MMVQ research (not operator delivery)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/expert_mmvq/**'
+      - '.github/workflows/windows-expert-mmvq-research.yml'
+      - 'research/dense_q8_full/extract.py'
+      - 'research/dense_q8/extract_helpers.py'
+      - 'research/dense_q8/lane.hpp'
+      - 'research/expert_plan/expert_plan.hpp'
+      - 'instrumentation/q8_expert_reuse.json'
+      - 'instrumentation/flash_q8_reuse.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python research/expert_mmvq/extract.py /tmp/q4r-expert-mmvq-source
+  compile:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable SDK recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'fetch' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $lock.distribution.commit) { throw 'recipe drift' }
+      - name: Install pinned SDK
+        working-directory: work/rulith
+        run: |
+          $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
+      - name: Compile synthetic actual expert MMVQ, no physical GPU run
+        run: python research/expert_mmvq/build_probe.py --recipe work/rulith --out work/expert-mmvq
+      - name: Upload research-only executable and sources
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-expert-mmvq-research-only
+          path: |
+            work/expert-mmvq/q4r-expert-mmvq-probe.exe
+            research/expert_mmvq/README.md
+          if-no-files-found: error
+          retention-days: 7
