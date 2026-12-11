@@ -15,8 +15,8 @@
   },
   "patches": {
     "embedded-mtp-profile-patch.json": {
-      "after_sha256": "48e7c70cf592142e731eee8094bc8e0e2013f537886f4e3a126de9c894412b7a",
-      "spec_sha256": "f55f80fa9df80e5fe4244cfc0b9165733f7768cb58ad336f2f701f6711af98f5"
+      "after_sha256": "fbe722f8e046a6c628fc50149f78b81cf8a85040b03cb6755d06faa421f46716",
+      "spec_sha256": "02e1fb9d643ffacba79218bc689918df5f7b06851888b2301b8bd675c9f605dd"
     },
     "qsa-restore-layout-patch.json": {
       "after_sha256": "ef44745ca84b4a353d6141bece8d5d8fc5596d9ef323c3c74312983dc7ab0e00",
