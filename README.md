@@ -8,7 +8,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 [Renewed Strix Halo performance research and ranked offline development](docs/PERFORMANCE_RESEARCH_2026-12-10.md) — HC/GDN, exact QSA baseline correction, dense verification, suffix proposals and hardware cache experiments. Test16 remains unchanged. [Current R1–R7 implementation checkpoint](docs/DEVELOPMENT_R1_R7.md): Actual HC/GDN, full dense Q8/quantizer, lossless i8 Q8 and native QSA A/B compile PASS; HC/GDN actual graph host PASS; linked Linux suffix actual API 2400 cases and full boundary 81 measurements PASS; GDN/HC allocation-copy dependency host PASS (432/144); Windows HIP linked job running at inspection; device NOT_RUN.
 
-**Test16 experimental Top-K tie scan and separate INT4 research; latest complete portable candidate Test16 (CI PASS, real GPU NOT_RUN).**
+**Test18 preparation:** restore fix, embedded MTP, role-aware QSA and stricter qualification tooling. New native build and expanded fixtures pending; no Test18 ZIP yet. See [review remediation ledger](docs/REVIEW_REMEDIATION_2026-12-11.md). Test16 remains the experimental Top-K reference (CI PASS, physical GPU NOT_RUN).
 
 - [Download complete Test16 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031) (byte-identical inner ZIP, expires 2027-01-09 20:03:04 UTC)
 - [Test15 independent fallback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470)
