@@ -1,0 +1,78 @@
+name: Exact Test18 hybrid suffix linked Windows HIP research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - '.github/workflows/suffix-hybrid-test18-windows.yml'
+      - 'research/suffix_test18_integration/*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  linked-windows-hip:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact recipe and native engine
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git -c core.autocrlf=false init work/rulith
+          git -C work/rulith -c core.autocrlf=false fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $manifestBlob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $manifestBlob -ne $l.distribution.manifest_git_blob) {throw 'recipe manifest drift'}
+          git -c core.autocrlf=false init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp -c core.autocrlf=false fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/suffix_test18_integration/test_compose.py
+          if ($LASTEXITCODE -ne 0) {throw 'composition tests'}
+          python research/suffix_test18_integration/stage_test18.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'stage exact Test18 hybrid'}
+          if ((Get-FileHash work/rulith/src/llama.cpp/common/speculative.cpp -Algorithm SHA256).Hash -ine '545a779dc83f0bcc13c3a0f2149c2d6fff5ba8c237310f2b615446eaeefaef66' -or (Get-FileHash work/rulith/src/llama.cpp/common/CMakeLists.txt -Algorithm SHA256).Hash -ine '82890276113454482dbfc67429a94ac6db2b269286365539c8e662efd5ce80eb') {throw 'Linux-qualified composition identity mismatch'}
+          git -C work/rulith/src/llama.cpp diff --check -- common/speculative.cpp common/CMakeLists.txt
+          if ($LASTEXITCODE -ne 0) {throw 'staged diff check'}
+      - name: Install exact SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Obtain exact qualified reference runtime (CI-only dependencies)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $headers=@{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"}
+          $base="https://api.github.com/repos/$env:GITHUB_REPOSITORY"
+          $r=Invoke-RestMethod -Uri "$base/actions/runs/48810593582" -Headers $headers
+          if ($r.conclusion -ne 'success' -or $r.head_sha -ne '5452220a14912f0e4afd2c32b8f03c035ba3cf6c' -or $r.repository.full_name -ne $env:GITHUB_REPOSITORY) {throw 'Reference provenance mismatch'}
+          Invoke-WebRequest -Uri "$base/actions/artifacts/16535602272/zip" -Headers $headers -OutFile work/test18-reference.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-Item work/test18-reference.zip).Length -ne 149582117 -or (Get-FileHash work/test18-reference.zip -Algorithm SHA256).Hash -ine '4549a53d85957a10fe89d9352a59e0858df80f89db0a0fc5eadb3ad760ae060e') {throw 'Reference archive identity mismatch'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) {throw 'PE audit dependency unavailable'}
+      - name: Link actual native server and model-free candidate API smoke
+        run: python research/suffix_proposer/build_linked_windows.py --recipe work/rulith --reference-runtime work/test18-reference.zip --candidate hybrid
+      - name: Retain full build log for exact failure diagnosis
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-test18-hybrid-linked-build-and-smoke-logs
+          path: |
+            work/rulith/linked-research-build.log
+            work/rulith/linked-hybrid-off.log
+            work/rulith/linked-hybrid-on.log
+          if-no-files-found: warn
+          retention-days: 7

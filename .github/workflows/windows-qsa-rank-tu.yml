@@ -37,7 +37,7 @@ jobs:
           python research/qsa_rank_integration/stage_rank.py --disposable-engine-tree work/engine --stage-candidate
   compile:
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         shell: pwsh
@@ -81,5 +81,20 @@ jobs:
           $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
           python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
           if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
-      - name: Compile original and candidate full expansion translation units
-        run: python research/qsa_rank_integration/compile_rank_tu.py --recipe work/rulith
+      - name: Compile original and candidate expansion translation units and link actual server
+        run: python research/qsa_rank_integration/compile_rank_tu.py --recipe work/rulith --link-server --evidence work/qsa-rank-evidence.json
+      - name: Retain small build evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-qsa-rank-native-evidence
+          path: work/qsa-rank-evidence.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain native logs on failure for bounded diagnosis
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-qsa-rank-failed-build-logs
+          path: work/rulith/qsa-rank-*.log
+          if-no-files-found: warn
+          retention-days: 7
