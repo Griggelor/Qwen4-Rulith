@@ -4,6 +4,27 @@ from support_report import summarize, require_feature_evidence
 
 
 class SupportReportTests(unittest.TestCase):
+    def test_ordinary_qsa_routes_and_restore_are_bounded_numeric_observations(self):
+        graph="Q4R_QSA_GRAPH schema=1 route=gather layer=3 cells=200000 selected=2048 queries=1 streams=1 gather_on=1 gather_ok=1 gather_max=32 fa=1 offload=1 k_type=8 v_type=8 v_trans=0 head=256"
+        score="Q4R_QSA_SCORE_DISPATCH schema=1 route=legacy blocks=50000 queries=2 variant=1 enabled=1 rdna35=1 wave=32 layout=0 membership=1 bench=0 dpp=0"
+        report=summarize(["private-prefix "+graph,graph.replace("cells=200000","cells=300000"),
+            score,score.replace("route=legacy","route=wave32_pair").replace("dpp=0","dpp=1"),
+            score.replace("dpp=0","dpp=1"),graph+" private-tail",
+            "Q4R_QSA_RESTORE_LAYOUT schema=1 ranked=1"])
+        counts=report["marker_counts"];shapes=report["last_shapes"]
+        self.assertEqual(counts["qsa.graph.gather.band2.single"],1)
+        self.assertEqual(shapes["qsa.graph.gather.band3.single"]["cells"],300000)
+        self.assertEqual(counts["qsa.score_dispatch.legacy.band3.multi"],1)
+        self.assertEqual(shapes["qsa.score_dispatch.wave32_pair.band3.multi"]["dpp"],1)
+        self.assertEqual(counts["qsa.route_invalid"],2)
+        self.assertEqual(counts["qsa.restore_layout_ranked"],1)
+        self.assertNotIn("private-",json.dumps(report))
+        from test16_intake import assess
+        intake=assess(report,"qwen4")
+        self.assertIn("MALFORMED_KNOWN_MARKERS",intake["issues"])
+        self.assertIn("qsa.score_dispatch.legacy.band3.multi",intake["observed_dispatch_markers"])
+        self.assertEqual(intake["physical_parity"],"NOT_ESTABLISHED")
+
     def test_native_kernel_dispatch_and_parity_evidence(self):
         compact = "Q4R_Q8_COMPACT_MOE J=64 tokens=512 K=2048 M=512 experts=256 picks=8 rect_blocks=200 compact_blocks=100"
         reuse = "Q4R_Q8_EXPERT_REUSE active=1 tokens=4 K=2048 M=512 experts=256 picks=8 fused=0 shared=0"
