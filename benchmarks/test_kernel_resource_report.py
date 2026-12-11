@@ -52,3 +52,15 @@ class KernelResourceTests(unittest.TestCase):
         self.assertEqual(m["compact_8_1"]["sgpr"],96)
         self.assertEqual(m["reuse_8_1"]["sgpr"],69)
         self.assertTrue(all(not r["scratch_bytes_per_lane"] and not r["sgpr_spill"] and not r["vgpr_spill"] for r in list(q.values())+list(m.values())))
+
+    def test_actual_launch_bound_resource_tradeoff(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parent/"fixtures"
+        old=parse((root/"kernel_resources_mmvq_7d5e415.txt").read_text(encoding="utf-8").splitlines(),"mmvq")["kernels"]
+        new=parse((root/"kernel_resources_mmvq_e074d4e.txt").read_text(encoding="utf-8").splitlines(),"mmvq")["kernels"]
+        mask=[k for k in old if k.startswith("mask_")]
+        self.assertEqual(len(mask),15)
+        self.assertTrue(all(new[k]["lds_bytes_per_block"]<old[k]["lds_bytes_per_block"] for k in mask))
+        self.assertEqual(sum(new[k]["scratch_bytes_per_lane"]==44 for k in mask),11)
+        self.assertEqual(sum(new[k]["scratch_bytes_per_lane"]==0 for k in mask),4)
+        self.assertEqual(new["mask_2_1_1"]["lds_bytes_per_block"],1920)
