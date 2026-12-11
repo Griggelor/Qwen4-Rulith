@@ -55,11 +55,33 @@ def extract(out):
         if shim.count(old)!=1:raise ValueError("unary trap adapter drift")
         shim=shim.replace(old,new)
     full.write_text(shim,encoding="utf-8")
+    # Actual pinned nonreuse reference. No reconstructed arithmetic body.
+    mm=get("ggml/src/ggml-cuda/mmvq.cu","1176c6c2fac169d81c8320b0ee5423ed99883ba5")
+    mh=get("ggml/src/ggml-cuda/mmvq.cuh","5605bf7a4e60348c047844c771e7171849ba2eec")
+    if "#define MMVQ_MAX_BATCH_SIZE 8" not in mh:
+        raise ValueError("native batch contract drift")
+    rdna=function(mm,"static constexpr __host__ __device__ int get_mmvq_mmid_max_batch_rdna3(")
+    if "GGML_TYPE_Q8_0" in rdna or "default:                return MMVQ_MAX_BATCH_SIZE;" not in rdna:
+        raise ValueError("native Q8 batch contract drift")
+    launch=function(mm,"template <ggml_type type>\nstatic void mul_mat_vec_q_moe_launch(")
+    for anchor in ('getenv("STRIX_MMVQ_MOE_R4") ? atoi(getenv("STRIX_MMVQ_MOE_R4")) : 1',
+                   "((r4 & 1) && down)","((r4 & 2) && has_fusion)",
+                   "launch(std::integral_constant<int, 2>{});",
+                   "nchannels_dst + (fusion.shared_up != nullptr)","block_dims(warp_size, ncols_dst)"):
+        if anchor not in launch:raise ValueError("native launch contract drift: "+anchor)
+    original=function(mm,"template <ggml_type type, int c_rows_per_block, bool has_fusion = false>")
+    bodies.append("""template<ggml_type type>
+static constexpr __device__ int get_mmvq_mmid_max_batch_for_device(){
+    static_assert(type==GGML_TYPE_Q8_0);return 8;
+}
+#define GGML_CUDA_RESTRICT __restrict__
+#define GGML_UNUSED_VARS(...) ((void)0)
+"""+original+"\n#undef GGML_CUDA_RESTRICT\n#undef GGML_UNUSED_VARS")
     out.mkdir(parents=True,exist_ok=True)
     (out/"upstream_expert.inc").write_text(
         '#include "upstream_full.hpp"\nnamespace q4r_upstream {\n#define VDR_Q8_0_Q8_1_MMVQ 2\n#define QI8_0 8\n#define QK8_0 32\n#define QK8_1 32\n'
         +job+"\n"+"\n\n".join(bodies)+"\n#undef VDR_Q8_0_Q8_1_MMVQ\n#undef QI8_0\n#undef QK8_0\n#undef QK8_1\n}\n",encoding="utf-8")
-    print("Q4R_EXPERT_MMVQ_EXTRACT PASS patch_blobs=2 exact_functions=4 task_adapter=1 exact_epilogues=2")
+    print("Q4R_EXPERT_MMVQ_EXTRACT PASS patch_blobs=2 exact_functions=4 task_adapter=1 exact_epilogues=2 upstream_nonreuse=1")
 def main():
     out=Path(sys.argv[1])
     subprocess.run([sys.executable,str(root/"research/dense_q8_full/extract.py"),str(out)],check=True)

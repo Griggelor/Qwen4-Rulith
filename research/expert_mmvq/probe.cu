@@ -69,11 +69,14 @@ static void check_glu(float want,float got){
 }
 template<int C,bool Fused=false> static void run(int k,int m,int tokens,int channels,int style,const std::vector<Weight>&w,Buf<Weight>&dw,bool compact_mode,int cu,
         int glu=0,bool shared=false,const std::vector<Weight>*g=nullptr,Buf<Weight>*dg=nullptr,
-        const std::vector<Weight>*sw=nullptr,Buf<Weight>*dsw=nullptr,const std::vector<Weight>*sg=nullptr,Buf<Weight>*dsg=nullptr){
+        const std::vector<Weight>*sw=nullptr,Buf<Weight>*dsw=nullptr,const std::vector<Weight>*sg=nullptr,Buf<Weight>*dsg=nullptr,bool native_reference=false){
     using namespace q4r_upstream;
     constexpr int picks=8,stride=11,experts=256;
     const int nb=k/32,n=tokens*picks,os=m+3,ys=nb+1,yt=channels*ys;
     const int threads=C*8,rect=(n+int(shared))*(m/4),compact_grid=std::min(rect,4*cu);
+    // Pinned STRIX_MMVQ_MOE_R4 default 1: nonfused four, fused two rows.
+    constexpr int native_rows=Fused?2:4;
+    const int native_grid=(m/native_rows)*(picks+int(shared));
     if(!q4r_plan::valid(tokens,picks,experts,C,stride)||(channels!=1&&channels!=8)||m%4)
         throw std::runtime_error("geometry");
     if constexpr(Fused){
@@ -109,7 +112,15 @@ template<int C,bool Fused=false> static void run(int k,int m,int tokens,int chan
         di.put(ids);dy.put(y);
     };
     auto launch=[&](int arm){
-        if(arm==0){
+        if(native_reference&&arm==0){
+            hipLaunchKernelGGL((mul_mat_vec_q_moe<GGML_TYPE_Q8_0,native_rows,Fused>),
+                dim3(m/native_rows,picks+int(shared)),dim3(32,tokens),0,stream,
+                dw.p,dy.p,di.p,fusion,out.p,uint32_t(k),make_uint3(0,0,channels),uint32_t(m),
+                uint32_t(nb),uint32_t(yt),uint32_t(os*picks),uint32_t(nb*m),uint32_t(ys),uint32_t(os),
+                uint32_t(tokens),uint32_t(stride));
+            HIP(hipGetLastError());return;
+        }
+        if(arm==0||(native_reference&&arm==1)){
             if constexpr(C==8)q4r_q8_reuse_plan<<<1,64,0,stream>>>(di.p,stride,tokens,jobs.p);
             else q4r_q8_reuse_plan_narrow<C><<<1,threads,0,stream>>>(di.p,stride,tokens,jobs.p);
         }else if(!compact_mode&&arm==1)mask_plan<C,3><<<1,threads,0,stream>>>(di.p,stride,tokens,jobs.p,nullptr);
@@ -134,7 +145,11 @@ template<int C,bool Fused=false> static void run(int k,int m,int tokens,int chan
     std::vector<float>base_shared;
     auto verify=[&](std::vector<float>& base,int arm){
         HIP(hipStreamSynchronize(stream));auto j=jobs.get();
-        if(std::memcmp(j.data(),expected.data(),n*sizeof(q4r_plan::Job)))throw std::runtime_error("actual planner byte parity");
+        if(native_reference&&arm==0){
+            const auto*bytes=reinterpret_cast<const uint8_t*>(j.data());
+            for(size_t i=0;i<j.size()*sizeof(q4r_q8_reuse_job);++i)if(bytes[i]!=0xa5)
+                throw std::runtime_error("native no-plan reference wrote jobs");
+        }else if(std::memcmp(j.data(),expected.data(),n*sizeof(q4r_plan::Job)))throw std::runtime_error("actual planner byte parity");
         if(compact_mode){
             auto active=compact.get();
             if(arm==2){
@@ -153,7 +168,7 @@ template<int C,bool Fused=false> static void run(int k,int m,int tokens,int chan
                     throw std::runtime_error("unwritten or nonfinite output");
             for(int row=m;row<os;++row)if(bits(v[size_t(i)*os+row])!=0xa5a5a5a5u)
                 throw std::runtime_error("output padding");
-            if(arm==0)for(int row:{0,m/2,m-1}){
+            if(arm==0)for(int row:{0,17,m/2,m/2+13,m-1}){
                 const int expert=ids[(i/picks)*stride+i%picks];
                 auto offset=size_t(expert)*m*nb+row*nb;
                 const auto*act=y.data()+size_t(i/picks)*yt+(i%picks)%channels*ys;
@@ -169,7 +184,7 @@ template<int C,bool Fused=false> static void run(int k,int m,int tokens,int chan
                     throw std::runtime_error("unwritten or nonfinite shared output");
                 for(int row=m;row<os;++row)if(bits(sv[size_t(t)*os+row])!=0xa5a5a5a5u)
                     throw std::runtime_error("shared output padding");
-                if(arm==0)for(int row:{0,m/2,m-1}){
+                if(arm==0)for(int row:{0,17,m/2,m/2+13,m-1}){
                     const auto*act=y.data()+size_t(t)*yt;
                     check_glu(host_glu(reference(sg->data()+row*nb,act,nb),reference(sw->data()+row*nb,act,nb),glu),sv[size_t(t)*os+row]);
                 }
@@ -205,29 +220,30 @@ template<int C,bool Fused=false> static void run(int k,int m,int tokens,int chan
         }
         for(int a=0;a<3;++a){
             poison();submit(a);verify(base,a);auto&v=ms[a];std::sort(v.begin(),v.end());
-            std::cout<<(Fused?"Q4R_EXPERT_FUSED_CELL K=":compact_mode?"Q4R_EXPERT_COMPACT_CELL K=":"Q4R_EXPERT_MMVQ_CELL K=")<<k<<" M="<<m<<" tokens="<<tokens<<" channels="<<channels<<" capacity="<<C
+            std::cout<<(native_reference?(Fused?"Q4R_EXPERT_NATIVE_FUSED_CELL K=":"Q4R_EXPERT_NATIVE_CELL K="):
+                Fused?"Q4R_EXPERT_FUSED_CELL K=":compact_mode?"Q4R_EXPERT_COMPACT_CELL K=":"Q4R_EXPERT_MMVQ_CELL K=")<<k<<" M="<<m<<" tokens="<<tokens<<" channels="<<channels<<" capacity="<<C
                 <<" style="<<style<<" replay="<<replay<<" arm="<<a<<" groups="<<groups;
             if constexpr(Fused)std::cout<<" glu="<<glu<<" shared="<<int(shared);
-            if(compact_mode)std::cout<<" grid="<<(a==2?compact_grid:rect);
+            if(compact_mode)std::cout<<" grid="<<(native_reference&&a==0?native_grid:a==2?compact_grid:rect);
             std::cout<<" epochs=4 parity=PASS median_ms="<<(v[2]+v[3])/2<<" min_ms="<<v.front()<<" max_ms="<<v.back()<<"\n";
         }
     }
     HIP(hipEventDestroy(start));HIP(hipEventDestroy(stop));
     for(int a=0;a<3;++a){HIP(hipGraphExecDestroy(exec[a]));HIP(hipGraphDestroy(graph[a]));}HIP(hipStreamDestroy(stream));
 }
-static void shape(int k,int m,bool compact_mode,int cu){
+static void shape(int k,int m,bool compact_mode,int cu,bool native_reference=false){
     const int nb=k/32;
     std::vector<Weight>w(size_t(256)*m*nb);
     uint32_t seed=0x9a115100u;
     for(auto&v:w)fill(v,seed);
     Buf<Weight>dw(w.size());dw.put(w);
     for(int t=2;t<=8;++t)for(int ch:{1,8})for(int s=0;s<3;++s){
-        if(t==2)run<2>(k,m,t,ch,s,w,dw,compact_mode,cu);
-        else if(t<=4)run<4>(k,m,t,ch,s,w,dw,compact_mode,cu);
-        else run<8>(k,m,t,ch,s,w,dw,compact_mode,cu);
+        if(t==2)run<2>(k,m,t,ch,s,w,dw,compact_mode,cu,0,false,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,native_reference);
+        else if(t<=4)run<4>(k,m,t,ch,s,w,dw,compact_mode,cu,0,false,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,native_reference);
+        else run<8>(k,m,t,ch,s,w,dw,compact_mode,cu,0,false,nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,native_reference);
     }
 }
-static void fused_shape(int cu){
+static void fused_shape(int cu,bool native_reference=false){
     constexpr int k=2048,m=512,nb=k/32;
     std::vector<Weight>w(size_t(256)*m*nb),g(w.size()),sw(m*nb),sg(m*nb);
     uint32_t seed=0x9a115100u;
@@ -247,25 +263,35 @@ static void fused_shape(int cu){
     Buf<Weight>dw(w.size()),dg(g.size()),dsw(sw.size()),dsg(sg.size());
     dw.put(w);dg.put(g);dsw.put(sw);dsg.put(sg);
     for(int t=2;t<=8;++t)for(int s=0;s<3;++s)for(int glu:{1,2})for(bool shared:{false,true}){
-        if(t==2)run<2,true>(k,m,t,1,s,w,dw,true,cu,glu,shared,&g,&dg,&sw,&dsw,&sg,&dsg);
-        else if(t<=4)run<4,true>(k,m,t,1,s,w,dw,true,cu,glu,shared,&g,&dg,&sw,&dsw,&sg,&dsg);
-        else run<8,true>(k,m,t,1,s,w,dw,true,cu,glu,shared,&g,&dg,&sw,&dsw,&sg,&dsg);
+        if(t==2)run<2,true>(k,m,t,1,s,w,dw,true,cu,glu,shared,&g,&dg,&sw,&dsw,&sg,&dsg,native_reference);
+        else if(t<=4)run<4,true>(k,m,t,1,s,w,dw,true,cu,glu,shared,&g,&dg,&sw,&dsw,&sg,&dsg,native_reference);
+        else run<8,true>(k,m,t,1,s,w,dw,true,cu,glu,shared,&g,&dg,&sw,&dsw,&sg,&dsg,native_reference);
     }
 }
 int main(int argc,char**argv){
     try{
         const bool compact_mode=argc==2&&std::string(argv[1])=="--synthetic-compact-proof";
         const bool fused_mode=argc==2&&std::string(argv[1])=="--synthetic-fused-proof";
-        if(argc!=2||(!compact_mode&&!fused_mode&&std::string(argv[1])!="--synthetic-device-proof"))
+        const bool native_mode=argc==2&&std::string(argv[1])=="--synthetic-native-proof";
+        const bool native_fused=argc==2&&std::string(argv[1])=="--synthetic-native-fused-proof";
+        if(argc!=2||(!compact_mode&&!fused_mode&&!native_mode&&!native_fused&&std::string(argv[1])!="--synthetic-device-proof"))
             throw std::runtime_error("explicit developer mode required");
         hipDeviceProp_t p{};HIP(hipGetDeviceProperties(&p,0));
         if(std::strncmp(p.gcnArchName,"gfx1151",7)!=0||p.warpSize!=32)throw std::runtime_error("gfx1151 wave32 required");
         HIP(hipSetDevice(0));
         if(p.multiProcessorCount<1||p.multiProcessorCount>256)throw std::runtime_error("invalid CU count");
-        if(fused_mode){
-            std::cout<<"Q4R_EXPERT_FUSED_DEVICE arch=gfx1151 warp=32 experts=256 picks=8 rounds=6 iterations=8 prequantized=1 cu="<<p.multiProcessorCount<<" clamp=7\n";
-            fused_shape(p.multiProcessorCount);
-            std::cout<<"Q4R_EXPERT_FUSED_COMPLETE cells=504 PASS\n";return 0;
+        if(fused_mode||native_fused){
+            const char*prefix=native_fused?"Q4R_EXPERT_NATIVE_FUSED_":"Q4R_EXPERT_FUSED_";
+            std::cout<<prefix<<"DEVICE arch=gfx1151 warp=32 experts=256 picks=8 rounds=6 iterations=8 prequantized=1 cu="<<p.multiProcessorCount<<" clamp=7";
+            if(native_fused)std::cout<<" r4=1";
+            std::cout<<"\n";
+            fused_shape(p.multiProcessorCount,native_fused);
+            std::cout<<prefix<<"COMPLETE cells=504 PASS\n";return 0;
+        }
+        if(native_mode){
+            std::cout<<"Q4R_EXPERT_NATIVE_DEVICE arch=gfx1151 warp=32 experts=256 picks=8 rounds=6 iterations=8 prequantized=1 cu="<<p.multiProcessorCount<<" r4=1\n";
+            shape(2048,512,true,p.multiProcessorCount,true);shape(512,2048,true,p.multiProcessorCount,true);
+            std::cout<<"Q4R_EXPERT_NATIVE_COMPLETE cells=504 PASS\n";return 0;
         }
         if(compact_mode)std::cout<<"Q4R_EXPERT_COMPACT_DEVICE arch=gfx1151 warp=32 experts=256 picks=8 rounds=6 iterations=8 prequantized=1 cu="<<p.multiProcessorCount<<"\n";
         else std::cout<<"Q4R_EXPERT_MMVQ_DEVICE arch=gfx1151 warp=32 experts=256 picks=8 rounds=6 iterations=8 prequantized=1\n";

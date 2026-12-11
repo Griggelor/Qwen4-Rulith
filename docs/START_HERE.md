@@ -31,6 +31,8 @@ R1/R4 [actual routed MMVQ planner comparison](../research/expert_mmvq/README.md)
 
 R1/R4 fused gate/up and optional shared expert compact comparison prepared (504 new cells, strict report schema 3 prepared, host/native/client CI pending), no production integration.
 
+R1/R4 actual upstream nonreuse MMVQ reference added for unfused/fused (1008 new timing cells, CI pending), no production integration.
+
 ## Code map
 
 - instrumentation/, tests/: hash-bound engine patches and native host fixtures.
