@@ -1,6 +1,8 @@
 """Offline, bit-exact Q8_0 tile-codec feasibility probe; not a runtime engine."""
 import argparse
 from collections import Counter, defaultdict
+from fractions import Fraction
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -176,22 +178,73 @@ def category(name):
     return "other"
 
 
+def validated_directories(paths):
+    """Verify declared split completeness, not arbitrary supplied shard subsets."""
+    if not paths or len({p.resolve() for p in paths}) != len(paths):
+        raise ValueError("empty or duplicate model shard")
+    entries=[]
+    identities=set()
+    for path in paths:
+        st=path.stat()
+        key=(st.st_dev,st.st_ino)
+        if st.st_ino and key in identities:
+            raise ValueError("duplicate physical model shard")
+        if st.st_ino:
+            identities.add(key)
+        directory=metadata(path,tensor_directory=True)
+        profile=check(directory["metadata"])
+        entries.append((path,st,directory,profile))
+    if any(e[3]!=entries[0][3] for e in entries):
+        raise ValueError("model family metadata differs across shards")
+    keys=("split.no","split.count","split.tensors.count")
+    flags=[any(k in e[2]["metadata"] for k in keys) for e in entries]
+    if not any(flags):
+        if len(entries)!=1:
+            raise ValueError("multiple files without split metadata")
+        return entries,"UNSPLIT_HEADER"
+    rows=[]
+    for _,_,d,_ in entries:
+        m=d["metadata"]
+        values=tuple(m.get(k) for k in keys)
+        if any(type(v) is not int for v in values):
+            raise ValueError("incomplete or invalid split metadata")
+        rows.append(values)
+    count,total=rows[0][1:]
+    if not 1<=count<=65535 or count!=len(entries) or total<1:
+        raise ValueError("incomplete split set")
+    if any(row[1:]!=(count,total) for row in rows) or {r[0] for r in rows}!=set(range(count)):
+        raise ValueError("duplicate, missing or inconsistent split identity")
+    if sum(len(e[2]["tensors"]) for e in entries)!=total:
+        raise ValueError("split tensor count mismatch")
+    return [e for _,e in sorted(zip(rows,entries),key=lambda pair:pair[0][0])],"DECLARED_SPLIT_SET_COMPLETE"
+
+
+def sample_plan(blocks,tile_blocks,limit):
+    """Full-size tiles sampled evenly; partial tail always counted exactly.
+
+    Limit applies to full tiles; at most one extra partial tail is read.
+    This avoids treating a partial tail as an average full tile.
+    """
+    full,tail=divmod(blocks,tile_blocks)
+    return full,tail,list(tile_ids(full,limit)) if full else []
+
+
 def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
     if not 1 <= tile_blocks <= MAX_BLOCKS or not 1 <= tiles_per_tensor <= 4096:
         raise ValueError("invalid sampling limits")
-    if len(set(p.resolve() for p in paths)) != len(paths):
-        raise ValueError("duplicate model shard")
-    groups = defaultdict(Counter)
-    identities = []
-    seen = set()
-    for path in paths:
-        directory = metadata(path, tensor_directory=True)
-        check(directory["metadata"])
-        identity = hashlib.sha256()
+    entries,split_state=validated_directories(paths)
+    groups=defaultdict(Counter)
+    identities=[]
+    seen=set()
+    def signature(st):
+        return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns
+    for path,initial,directory,_ in entries:
+        identity=hashlib.sha256()
         with path.open("rb") as f:
-            # Hash full file once to bind evidence to exact original bytes.
+            if signature(os.fstat(f.fileno()))!=signature(initial):
+                raise ValueError("model changed during header inspection")
             while True:
-                data = f.read(8*1024**2)
+                data=f.read(8*1024**2)
                 if not data:
                     break
                 identity.update(data)
@@ -200,44 +253,76 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
                 if t["name"] in seen:
                     raise ValueError("duplicate tensor across shards")
                 seen.add(t["name"])
-                if t["type"] != 8:
+                if t["type"]!=8:
                     continue
-                g = groups[category(t["name"])]
-                n = t["q8_bytes"] // BLOCK_BYTES
-                n_tiles = (n+tile_blocks-1)//tile_blocks
-                g["tensor_count"] += 1
-                g["total_q8_bytes"] += t["q8_bytes"]
-                g["total_tiles"] += n_tiles
-                # Include one terminal offset per sampled tensor.
-                g["packed_bytes"] += TILE_OFFSET_BYTES
-                for i in tile_ids(n_tiles, tiles_per_tensor):
-                    n_blocks = min(tile_blocks, n-i*tile_blocks)
-                    f.seek(t["offset"] + i*tile_blocks*BLOCK_BYTES)
-                    raw = f.read(n_blocks*BLOCK_BYTES)
-                    if len(raw) != n_blocks*BLOCK_BYTES:
+                g=groups[category(t["name"])]
+                n=t["q8_bytes"]//BLOCK_BYTES
+                full,tail,ids=sample_plan(n,tile_blocks,tiles_per_tensor)
+                g["tensor_count"]+=1
+                g["total_q8_bytes"]+=t["q8_bytes"]
+                g["total_tiles"]+=full+bool(tail)
+                # Exactly one terminal offset per tensor.
+                g["packed_bytes"]+=TILE_OFFSET_BYTES
+                def sample(i,n_blocks):
+                    f.seek(t["offset"]+i*tile_blocks*BLOCK_BYTES)
+                    raw=f.read(n_blocks*BLOCK_BYTES)
+                    if len(raw)!=n_blocks*BLOCK_BYTES:
                         raise ValueError("short Q8 tile read")
-                    packed = encode_tile(raw)
-                    g["sampled_bytes"] += len(raw)
-                    g["sampled_tiles"] += 1
-                    g["packed_bytes"] += len(packed)+TILE_OFFSET_BYTES
-                    g["zlib_bytes_reference"] += len(zlib.compress(raw, 6))
-                    g[("raw_tiles","palette4_tiles","high3_tiles")[packed[0]]] += 1
+                    packed=encode_tile(raw)
+                    cost=len(packed)+TILE_OFFSET_BYTES
+                    g["sampled_bytes"]+=len(raw)
+                    g["sampled_tiles"]+=1
+                    g["packed_bytes"]+=cost
+                    g["zlib_bytes_reference"]+=len(zlib.compress(raw,6))
+                    g[("raw_tiles","palette4_tiles","high3_tiles")[packed[0]]]+=1
+                    return cost
+                # Weight by the actual number of equal-size full tiles in
+                # each tensor; never pool nine samples from a huge expert
+                # tensor with nine samples from a tiny tensor as equal mass.
+                full_cost=sum(sample(i,tile_blocks) for i in ids)
+                estimated=Fraction(full_cost*full,len(ids)) if ids else Fraction(0)
+                if tail:
+                    estimated+=sample(full,tail)
+                    g["exact_tail_tiles"]+=1
+                g["estimated_packed_bytes"]+=estimated+TILE_OFFSET_BYTES
+                if len(ids)==full:
+                    g["fully_sampled_tensors"]+=1
+            if signature(os.fstat(f.fileno()))!=signature(initial):
+                raise ValueError("model changed during hash/sample")
     if not groups:
         raise ValueError("no Q8_0 tensors in supplied shards")
     def report(g):
-        result = dict(g)
-        result["sampled_net_saving"] = 1-g["packed_bytes"]/g["sampled_bytes"]
-        result["zlib_reference_saving"] = 1-g["zlib_bytes_reference"]/g["sampled_bytes"]
-        result["candidate_above_10pct_sample_gate"] = result["sampled_net_saving"] >= .10
+        result={k:v for k,v in g.items() if k!="estimated_packed_bytes"}
+        result["sampled_net_saving"]=1-g["packed_bytes"]/g["sampled_bytes"]
+        result["zlib_reference_saving"]=1-g["zlib_bytes_reference"]/g["sampled_bytes"]
+        result["candidate_above_10pct_sample_gate"]=result["sampled_net_saving"]>=.10
+        result["sampled_fraction_of_q8_bytes"]=g["sampled_bytes"]/g["total_q8_bytes"]
+        estimate=g["estimated_packed_bytes"]
+        result["tensor_weighted_estimated_packed_bytes"]=float(estimate)
+        result["tensor_weighted_estimated_net_saving"]=float(1-estimate/g["total_q8_bytes"])
+        exact=g["sampled_tiles"]==g["total_tiles"]
+        result["all_q8_tiles_sampled"]=exact
+        result["exact_packed_bytes_if_exhaustive"]=int(estimate) if exact else None
+        # Both views must meet the feasibility threshold. This does not
+        # constitute a statistical bound, full model ratio or promotion.
+        result["candidate_above_10pct_dual_feasibility_gate"]=(
+            result["candidate_above_10pct_sample_gate"] and
+            10*estimate<=9*g["total_q8_bytes"])
         return result
-    total = sum(groups.values(), Counter())
-    return {"schema":1,"state":"OFFLINE_CODEC_FEASIBILITY_ONLY",
-            "model_sha256":identities,"tile_blocks":tile_blocks,"tiles_per_tensor":tiles_per_tensor,
+    total=Counter()
+    for g in groups.values():
+        total.update(g)  # unlike Counter addition, retains zero/negative keys
+    return {"schema":2,"state":"OFFLINE_CODEC_FEASIBILITY_ONLY",
+            "model_sha256":identities,"declared_shard_coverage":split_state,
+            "tile_blocks":tile_blocks,"tiles_per_tensor":tiles_per_tensor,
             "aggregate":report(total),"groups":{k:report(v) for k,v in sorted(groups.items())},
             "limitations":["No GPU decoder or speed measurement","Sampling is not routing-weighted",
+                           "Full-tile samples per tensor plus at most one exact partial tail",
+                           "Tensor-weighted point estimate, not confidence interval or guaranteed saving",
+                           "Declared shard completeness is not tensor authenticity; stat checks are not a concurrent-write proof",
                            "No estimate for non-Q8 tensors","Zlib ratio is a CPU reference, not a GPU codec",
                            "Offset/alignment costs included; additional runtime metadata may reduce saving",
-                           "10% sample gate is a research filter, not runtime activation"]}
+                           "10% dual feasibility gate is a research filter, not runtime activation"]}
 
 
 def main():

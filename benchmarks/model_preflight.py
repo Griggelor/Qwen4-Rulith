@@ -93,7 +93,7 @@ def metadata(path, tokenizer_hashes=False, tensor_directory=False):
             hash_strings = tokenizer_hashes and key in VOCAB_KEYS
             if hash_strings and kind != 9:
                 raise ValueError("tokenizer field must be an array")
-            keep = key in KEYS or hash_strings or (tensor_directory and key == "general.alignment")
+            keep = key in KEYS or hash_strings or (tensor_directory and key in {"general.alignment", "split.no", "split.count", "split.tensors.count"})
             v = value(kind, keep, hash_strings)
             if keep:
                 if key in result:

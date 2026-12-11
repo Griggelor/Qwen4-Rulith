@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from q8_tile_probe import (BLOCK_BYTES, RAW, PALETTE4, HIGH3, analyze, decode_tile,
-                           encode_tile, packed_tile, tile_ids)
+                           encode_tile, packed_tile, tile_ids, sample_plan)
 from model_preflight import metadata
 
 
@@ -27,15 +27,17 @@ def string(s):
     return struct.pack("<Q",len(data))+data
 
 
-def gguf(raw, kind=8, offset=0, dims=None):
+def gguf(raw, kind=8, offset=0, dims=None, name="blk.0.ffn_gate_exps.weight", split=None):
     vals={"general.architecture":"qwen4exp","general.file_type":7,
           "qwen4exp.block_count":40,"qwen4exp.embedding_length":2048,
           "qwen4exp.attention.head_count":16,"qwen4exp.attention.head_count_kv":2,
           "general.alignment":32}
+    if split is not None:
+        vals.update(dict(zip(("split.no","split.count","split.tensors.count"),split)))
     meta=b"".join(string(k)+(struct.pack("<I",8)+string(v) if isinstance(v,str)
                               else struct.pack("<II",4,v)) for k,v in vals.items())
     dims=dims or [32,len(raw)//BLOCK_BYTES]
-    table=string("blk.0.ffn_gate_exps.weight")+struct.pack("<I",len(dims))
+    table=string(name)+struct.pack("<I",len(dims))
     table+=struct.pack("<"+"Q"*len(dims),*dims)+struct.pack("<IQ",kind,offset)
     head=b"GGUF"+struct.pack("<IQQ",3,1,len(vals))+meta+table
     return head+bytes((-len(head))%32)+raw
@@ -90,6 +92,45 @@ class CodecTests(unittest.TestCase):
             self.assertNotIn("blk.0.ffn",str(r))
             self.assertEqual(len(r["model_sha256"][0]),64)
 
+    def test_weighted_estimate_and_partial_tail(self):
+        with tempfile.TemporaryDirectory() as d:
+            # One large incompressible tensor and one small compressible
+            # tensor. Equal per-tensor sample counts exaggerate savings.
+            p,q=Path(d)/"first.gguf",Path(d)/"second.gguf"
+            tile=raw_tile("random",128)
+            big=tile*20+raw_tile("random",7)
+            small=raw_tile("palette",128)
+            p.write_bytes(gguf(big,name="blk.0.ffn_gate_exps.weight",split=(0,2,2)))
+            q.write_bytes(gguf(small,name="blk.1.ffn_gate_exps.weight",split=(1,2,2)))
+            r=analyze([q,p],128,1)
+            g=r["aggregate"]
+            expected=20*(len(encode_tile(tile))+8)+(len(encode_tile(big[-7*34:]))+8)+8+len(encode_tile(small))+16
+            self.assertEqual(r["declared_shard_coverage"],"DECLARED_SPLIT_SET_COMPLETE")
+            self.assertEqual(g["sampled_tiles"],3)
+            self.assertEqual(g["total_tiles"],22)
+            self.assertEqual(g["exact_tail_tiles"],1)
+            self.assertEqual(g["tensor_weighted_estimated_packed_bytes"],expected)
+            self.assertGreater(g["sampled_net_saving"],g["tensor_weighted_estimated_net_saving"])
+            self.assertFalse(g["all_q8_tiles_sampled"])
+            self.assertIsNone(g["exact_packed_bytes_if_exhaustive"])
+            self.assertFalse(g["candidate_above_10pct_dual_feasibility_gate"])
+            full=analyze([p,q],128,32)["aggregate"]
+            self.assertEqual(full["exact_packed_bytes_if_exhaustive"],expected)
+            self.assertTrue(full["all_q8_tiles_sampled"])
+            self.assertEqual(sample_plan(7,128,1),(0,7,[]))
+    def test_split_rejections(self):
+        with tempfile.TemporaryDirectory() as d:
+            p,q=Path(d)/"first.gguf",Path(d)/"second.gguf"
+            raw=raw_tile("palette",2)
+            p.write_bytes(gguf(raw,split=(0,2,2)))
+            with self.assertRaises(ValueError):analyze([p],128,1)
+            for split in (None,(0,2,2),(1,3,2),(1,2,3),(1,2,2)):
+                # Last variant duplicates the first tensor name.
+                q.write_bytes(gguf(raw,split=split))
+                with self.assertRaises(ValueError):analyze([p,q],128,1)
+            p.write_bytes(gguf(raw))
+            q.write_bytes(gguf(raw,name="other"))
+            with self.assertRaises(ValueError):analyze([p,q],128,1)
     def test_bad_directory(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"fixture.gguf"
