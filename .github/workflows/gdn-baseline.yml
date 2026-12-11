@@ -1,0 +1,37 @@
+name: GDN existing softplus fusion baseline research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/gdn_baseline/**'
+      - '.github/workflows/gdn-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine
+        run: |
+          set -eu
+          git init work/upstream
+          git -C work/upstream -c core.autocrlf=false fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git a789d30647934854d4c35743a88fe3278cea4937
+          git -C work/upstream -c core.autocrlf=false checkout --detach FETCH_HEAD
+      - name: Extract exact baseline and graph
+        run: |
+          python research/gdn_graph/extract.py --upstream work/upstream --out work/generated/upstream_gate.inc
+          python research/gdn_baseline/extract.py --upstream work/upstream --out work/generated
+      - name: Compile host GGML and existing gate test
+        run: |
+          cmake -S research/gdn_baseline -B work/baseline-build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/upstream" -DGENERATED="$PWD/work/generated"
+          cmake --build work/baseline-build --target q4r-gdn-baseline -j 4
+      - name: Existing softplus/mul admission and split geometry
+        shell: bash
+        run: |
+          set -o pipefail
+          work/baseline-build/q4r-gdn-baseline | tee work/gdn-baseline.log
