@@ -5,3 +5,7 @@ Separate host-only candidate, no production or Test18 changes. Earlier compact S
 The CI extracts the exact pinned original ngram-simple and license using the existing extractor, then builds with warnings-as-errors and exercises exhaustive binary histories, two independently reset sequences, edits, shrink, changed sampled token at unchanged prompt, long synthetic histories at the context limit, forced collisions and invalid input. No claimed result until workflow completion. Vector capacity bytes exclude unordered-map nodes and buckets; bucket count is not actual allocated memory. No real coding trace, acceptance, GPU performance or server integration.
 
 Next: compare complete boundary costs including initial build, prefix validation, rebuilds and long horizons against original simple, always compact and adaptive policies. Keep exact recent default-off; recent probe can avoid building either index on decisive hits, and expensive full prefix validation remains part of any authoritative lookup. No operator steps.
+
+## Qualification
+
+[48815009742](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48815009742) PASS at 3896791334f819364504a6c28877d794ff067b21; actual log job 150088238512 confirms pinned-source extraction and 786048 exhaustive, 7200 lifecycle, 18 long-context checks. Capacity reported after shrink retains earlier allocation; map node/bucket bytes excluded. [Full-horizon follow-up](../suffix_horizon/README.md) qualified separately. No production change or physical claim.
