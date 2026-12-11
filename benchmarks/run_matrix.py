@@ -300,6 +300,37 @@ def bind_private_sidecar(env, mode, dflash_head):
     return env
 
 
+def mtp_source(args):
+    # Existing CLI keeps its sidecar default; embedded is explicit, never a fallback.
+    return "embedded" if getattr(args, "mtp_source", "sidecar") == "embedded" else "sidecar" if args.head is not None else "off"
+
+
+def validate_mtp_source(args):
+    source = mtp_source(args)
+    needs_mtp = any(m != "off" and m not in DFLASH_MODES for m in args.modes)
+    if source == "embedded":
+        if args.head is not None or args.dflash_head is not None:
+            raise ValueError("embedded MTP must not supply a sidecar")
+        # Until native profile admission is fixed, measure the unoptimized baseline only.
+        if args.phase != "baseline" or any(m != "off" and not m.startswith("fixed") for m in args.modes):
+            raise ValueError("embedded MTP currently requires baseline and fixed-width modes")
+    elif needs_mtp and source != "sidecar":
+        raise ValueError("explicit compatible local MTP sidecar required, or --mtp-source embedded")
+    return source
+
+
+def proposer_source(mode, source):
+    if mode == "off":
+        return "off"
+    if mode in DFLASH_MODES:
+        return "dflash"
+    if mode == DUAL_MODE:
+        return "dual_sidecar"
+    if source not in ("embedded", "sidecar"):
+        raise ValueError("active MTP source required")
+    return source
+
+
 def command(args, mode):
     cmd = [str(args.server), "--model", str(args.model), "--host", "127.0.0.1",
            "--port", str(args.port), "--ctx-size", "262144", "--parallel", "1",
@@ -315,8 +346,16 @@ def command(args, mode):
     if mode == DUAL_MODE:
         cmd += ["--temp", "0", "--no-mmproj"]
     kind = "draft-dflash" if mode in DFLASH_MODES else "draft-mtp"
+    source = proposer_source(mode, mtp_source(args))
+    if source == "embedded" and args.head is not None:
+        raise ValueError("embedded MTP must not supply a sidecar")
     head = args.dflash_head if mode in DFLASH_MODES else args.head
-    return cmd + ["--spec-type", kind, "--spec-draft-model", str(head),
+    if source != "embedded" and head is None:
+        raise ValueError("explicit drafter path required")
+    cmd += ["--spec-type", kind]
+    if source != "embedded":
+        cmd += ["--spec-draft-model", str(head)]
+    return cmd + [
                   "--spec-draft-n-max", draft_limit(mode), "--spec-draft-n-min", "0", "--spec-draft-p-min", "0",
                   "--spec-draft-ngl", "999", "--spec-draft-type-k", "f16", "--spec-draft-type-v", "f16"]
 
@@ -374,8 +413,7 @@ def run(args):
         raise ValueError("use one context per cumulative profile/optimization qualification invocation")
     for mode in args.modes:
         validate_cell(args.phase, mode, args.sampling_profile)
-    if any(m != "off" and m not in DFLASH_MODES for m in args.modes) and args.head is None:
-        raise ValueError("explicit compatible local MTP sidecar required")
+    source = validate_mtp_source(args)
     if any(m in DFLASH_MODES or m == DUAL_MODE for m in args.modes) and args.dflash_head is None:
         raise ValueError("explicit reviewed local DFlash2 drafter required")
     args.server = resolve_server(args.server)
@@ -395,6 +433,8 @@ def run(args):
     port_free(args.port)
     # Reject known incompatible headers before hashing large model files.
     header_evidence = preflight(args.model, args.head, args.dflash_head)
+    if source == "embedded" and not 1 <= header_evidence["model"]["nextn_layers"] <= 8:
+        raise ValueError("embedded MTP requires declared prediction layers in the target GGUF")
     # Pin all engine components, model shards, corpus and separately supplied head.
     runtime=verify_runtime(args.server.parent)
     engine_id, engines = identity([args.server.parent / name for name in ENGINE_FILES])
@@ -406,7 +446,7 @@ def run(args):
     corpus_hash = sha(args.corpus)
     args.out.mkdir(parents=True)
     manifest = {"schema": MATRIX_SCHEMA, "launch_profile": PROFILE_ID, "phase": args.phase, "profile": args.profile,
-                "model_header_preflight": header_evidence,
+                "model_header_preflight": header_evidence, "mtp_source": source,
                 "kernel_parity_diagnostic": args.phase in KERNEL_CHECK_PHASES,
                 "engine_id": engine_id, "engine_files": dict(zip(ENGINE_FILES, engines)), "runtime_identity":runtime,
                 "model_id": model_id, "model_shards": models, "head_id": head_id, "head_shards": heads,
@@ -434,7 +474,7 @@ def run(args):
             bind_private_sidecar(env, mode, args.dflash_head)
             log = args.out / f"{mode}.private.log"
             report = args.out / f"{mode}.json"
-            manifest["runs"][mode] = {"controls": controls, "state": "RUNNING"}
+            manifest["runs"][mode] = {"controls": controls, "proposer_source": proposer_source(mode, source), "state": "RUNNING"}
             save()
             print(f"Starting dedicated server: {args.phase}/{mode}", flush=True)
             with log.open("xb") as f:
@@ -485,6 +525,8 @@ def main():
     for name in ("server", "model", "corpus", "out"):
         p.add_argument("--" + name, required=True, type=Path)
     p.add_argument("--head", type=Path)
+    p.add_argument("--mtp-source", choices=("sidecar","embedded"), default="sidecar",
+                   help="Explicit internal model MTP (baseline fixed-width only) or existing sidecar mode")
     p.add_argument("--suffix-file", type=Path)
     p.add_argument("--sampling-profile", choices=SAMPLING_PROFILES, default="greedy")
     p.add_argument("--seed", type=int, default=42)
