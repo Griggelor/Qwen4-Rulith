@@ -61,12 +61,17 @@ def candidate(raw):
 }
 """
     anchor="static int q4r_q8_reuse_capacity(int tokens, bool enabled) {"
-    s=once(s,anchor,helper+"\n\n"+kernel+"\n\n"+gate+"\n"+anchor)
+    geometry=(ROOT/"research/expert_plan_integration/dispatch_geometry.hpp").read_text(encoding="utf-8")
+    s=once(s,anchor,helper+"\n\n"+kernel+"\n\n"+gate+"\n"+geometry+"\n"+anchor)
     anchor="""        ggml_cuda_pool_alloc<q4r_q8_reuse_job> jobs(ctx.pool(), ncols_dst*reuse_picks);
         if (flash_reuse) {"""
     replacement="""        ggml_cuda_pool_alloc<q4r_q8_reuse_job> jobs(ctx.pool(), ncols_dst*reuse_picks);
         // Research only, downstream of existing admission. No lowbit changes.
-        const bool q4r_direct_scan = src0->type==GGML_TYPE_Q8_0 && q4r_direct_scan_enabled();
+        const int q4r_direct_key = src0->type==GGML_TYPE_Q8_0 && !flash_lowbit && q4r_direct_scan_enabled()
+            ? q4r_direct_scan_geometry(flash_q8,ne00,ne01,ne02,reuse_picks,nchannels_y,
+                                      ncols_dst,capacity,fusion!=nullptr,reuse_shared_any)
+            : -1;
+        const bool q4r_direct_scan = q4r_direct_key >= 0;
         if (q4r_direct_scan) {
             if (flash_q8) {
                 if (capacity==2) q4r_direct_scan_plan<10,2><<<1,32,0,stream>>>(ids_d,(int)ids_stride,(int)ncols_dst,jobs.get());
@@ -84,16 +89,16 @@ def candidate(raw):
     anchor="""        if (flash_lowbit) {
             static std::atomic<bool> lowbit_logged[4][2][7]{},lowbit_checked[4][2][7]{};"""
     evidence="""        if (q4r_direct_scan) {
-            static std::atomic<bool> seen[2][2][7][2][3]{}, checked_scan[2][2][7][2][3]{};
-            const int family=flash_q8?1:0, shape=ne00==(flash_q8?2560:2048)?0:1;
-            const int width=(int)ncols_dst-2, cap8=capacity==8?1:0;
-            const int mode=reuse_shared_any?2:fusion?1:0;
-            if (!seen[family][shape][width][cap8][mode].exchange(true,std::memory_order_relaxed))
-                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN launched=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d\\n",
-                        family,(long long)ne00,(long long)ne01,(long long)ncols_dst,capacity,mode);
-            if (check && !checked_scan[family][shape][width][cap8][mode].exchange(true,std::memory_order_relaxed))
-                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN_CHECK pass=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d\\n",
-                        family,(long long)ne00,(long long)ne01,(long long)ncols_dst,capacity,mode);
+            static std::atomic<bool> seen[Q4R_DIRECT_SCAN_KEYS]{}, checked_scan[Q4R_DIRECT_SCAN_KEYS]{};
+            const int family=flash_q8?1:0, mode=reuse_shared_any?2:fusion?1:0;
+            if (!seen[q4r_direct_key].exchange(true,std::memory_order_relaxed))
+                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN schema=2 launched=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d channels=%lld experts=%lld picks=%d ids_stride=%lld key=%d\\n",
+                        family,(long long)ne00,(long long)ne01,(long long)ncols_dst,capacity,mode,
+                        (long long)nchannels_y,(long long)ne02,reuse_picks,(long long)ids_stride,q4r_direct_key);
+            if (check && !checked_scan[q4r_direct_key].exchange(true,std::memory_order_relaxed))
+                fprintf(stderr,"Q4R_Q8_DIRECT_SCAN_CHECK schema=2 pass=1 family=%d K=%lld M=%lld tokens=%lld capacity=%d mode=%d channels=%lld experts=%lld picks=%d ids_stride=%lld key=%d\\n",
+                        family,(long long)ne00,(long long)ne01,(long long)ncols_dst,capacity,mode,
+                        (long long)nchannels_y,(long long)ne02,reuse_picks,(long long)ids_stride,q4r_direct_key);
         }
 """
     s=once(s,anchor,evidence+anchor)

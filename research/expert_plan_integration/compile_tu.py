@@ -4,7 +4,7 @@ from pathlib import Path
 from stage import stage,SOURCE,BASE,digest
 class StopAfterObjects(Exception):pass
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--recipe",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--recipe",type=Path,required=True);p.add_argument("--link-server",action="store_true");a=p.parse_args()
     root=a.recipe.resolve()
     spec=importlib.util.spec_from_file_location("q4r_pinned_bootstrap",root/"bootstrap/bootstrap.py")
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -27,6 +27,12 @@ def main():
         stage(Path(m.TREE))
         original(cmd,label="actual default-off candidate MMVQ object",env=env)
         print("Q4R_DIRECT_SCAN_CANDIDATE_TU PASS physical_gpu=NOT_RUN",flush=True)
+        if a.link_server:
+            original(["cmake","--build",m.BUILD,"--target","llama-server"],label="actual candidate full server link",env=env)
+            servers=list(Path(m.BUILD).rglob("llama-server.exe"))
+            if len(servers)!=1 or not servers[0].is_file() or servers[0].stat().st_size==0:
+                raise ValueError("require one linked candidate llama-server.exe")
+            print("Q4R_DIRECT_SCAN_SERVER_LINK PASS sha256="+digest(servers[0].read_bytes())+" physical_gpu=NOT_RUN",flush=True)
         raise StopAfterObjects()
     m.run=run
     try:

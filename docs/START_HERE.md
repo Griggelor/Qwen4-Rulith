@@ -1,5 +1,7 @@
 # START HERE — active handover (2026-12-11)
 
+**New integration checkpoint (2026-12-11):** Exact geometry/channel key replaces orientation-only sampling. Research-only guard preserves original fallback outside Q8 admitted geometry, distinguishes all 113 Qwen K/M pairs and both Flash Q8 orientations, channels 1/picks, width, actual capacity and fused/shared mode. Schema 2 marker records exact key plus sample IDs stride (not a stride census). Host exhaustive key fixture and actual full Windows server-link gate prepared; CI pending at commit. Existing check marker follows the unchanged device output comparison, not a planner timing or graph-replay proof. No export, operator package, production policy, or physical GPU change.
+
 Active branch: `test16-topk-ties`. Read [STATUS](STATUS.md) (top snapshot is authoritative), [review remediation ledger](REVIEW_REMEDIATION_2026-12-11.md), [AGENTS](../AGENTS.md), [BASELINE](BASELINE.md) and [BENCHMARK_PROTOCOL](BENCHMARK_PROTOCOL.md) before engine changes.
 
 ## Goal and constraints

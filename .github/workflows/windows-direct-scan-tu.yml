@@ -16,6 +16,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Test full geometry and channel dispatch key
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 research/expert_plan_integration/test_dispatch_geometry.cpp -o /tmp/q4r-dispatch-geometry
+          /tmp/q4r-dispatch-geometry
       - name: Replay Test18 on exact pinned engine source
         run: |
           git config --global core.autocrlf false
@@ -31,7 +35,7 @@ jobs:
           python research/expert_plan_integration/stage.py --disposable-engine-tree work/engine --stage-candidate
   compile:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 120
     defaults:
       run:
         shell: pwsh
@@ -75,5 +79,5 @@ jobs:
           $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
           python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
           if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
-      - name: Compile exact original and candidate MMVQ translation units
-        run: python research/expert_plan_integration/compile_tu.py --recipe work/rulith
+      - name: Compile original and candidate MMVQ translation units and link candidate server
+        run: python research/expert_plan_integration/compile_tu.py --recipe work/rulith --link-server
