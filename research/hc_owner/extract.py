@@ -45,6 +45,22 @@ def main():
     last="if (shape_ok && ggml_node_has_n_uses(cgraph, im - 1, 1) && ggml_node_has_n_uses(cgraph, im, 1)) {"
     if not gate.strip().endswith(last):raise ValueError("tail gate drift")
     gate=gate[:gate.rindex(last)]+"return add==tail && shape_ok && ggml_node_has_n_uses(cgraph, im - 1, 1) && ggml_node_has_n_uses(cgraph, im, 1);"
+    # Extract the separate BF16-only ADD merge branch. Runtime marks/enable
+    # are intentionally considered possible, not assumed false. This gate
+    # deliberately declines more cases than actual runtime admission.
+    bf_start=cuda.index("                if (ggml_cuda_mmb_blk16() && nadd < cgraph->n_nodes",end)
+    bf=function(cuda,cuda[bf_start:cuda.index("{",bf_start)].strip())
+    bf=bf.replace("ggml_cuda_mmb_blk16() && ","").replace(" && ggml_cuda_mmb_is_bf16_only(add)","")
+    old="merge = o; match.dst = const_cast<ggml_tensor *>(add); count = match.node_count + 1;"
+    if bf.count(old)!=1 or "ggml_cuda_mmb_" in bf:raise ValueError("BF16 merge gate drift")
+    bf=bf.replace(old,"return add==tail;")
+    # The generic sigmoid+MUL route is also before the proposed HC tail.
+    # Reuse exact common and unary-specific gates, not a shape guess.
+    whole=function(cuda,"static bool ggml_cuda_can_fuse(")
+    common=function(whole,"if (!ggml_can_fuse(cgraph, node_idx, ops)) {")
+    specific=function(whole,"if (ops.size() == 2 && ops.begin()[0] == GGML_OP_UNARY && ops.begin()[1] == GGML_OP_MUL")
+    if "ggml_are_same_shape(other, unary)" not in specific or "GGML_UNARY_OP_SIGMOID" not in specific:
+        raise ValueError("sigmoid pair gate drift")
     # Exact original ordered view/add sequence; caller supplies the same
     # already-weighted tensor and per-layer expert count.
     start=graph.index("    ggml_build_forward_expand(gf, experts);\n\n    ggml_tensor * cur_experts")
@@ -55,6 +71,13 @@ def main():
     const int im=i+match.node_count,ia=im+1;
     if(ia>=cgraph->n_nodes)return false;
     """+gate+"\n}",
+           """static bool possible_bf16_merge(const ggml_cgraph* cgraph,int i,const ggml_cuda_moe_weighted_reduction_match& match,const ggml_tensor* tail){
+    const int nadd=i+match.node_count;
+    """+bf+"\nreturn false;}",
+           """static bool original_sigmoid_mul(const ggml_cgraph*cgraph,int node_idx){
+    const std::initializer_list<ggml_op> ops={GGML_OP_UNARY,GGML_OP_MUL};
+    const std::initializer_list<ggml_unary_op> unary_ops={GGML_UNARY_OP_SIGMOID};
+    """+common+"\n"+specific+"\nreturn false;}",
            """static ggml_tensor* actual_reduction(ggml_context*ctx0,ggml_cgraph*gf,ggml_tensor*experts,int64_t n_embd,int64_t n_tokens,uint32_t n_expert_used){
     """+reduction+"\nreturn moe_out;}"]
     a.out.parent.mkdir(parents=True,exist_ok=True)
