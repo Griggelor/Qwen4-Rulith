@@ -1,0 +1,3 @@
+# Exact dispatcher source conflict inventory
+
+R1 late-tail+two roots, R2 alpha+dt, R6 allocation observer share ggml-cuda.cu. Stage all three independently using original exact stage functions and native-qualified source hashes on separate temporary copies of the same Test18 baseline. Reconstruct forward and reverse line edits, report conservative touching edits and reviewed shared include/dispatch/scheduler anchors. No combined source is emitted or compiled, no merge order chosen, no promotion or operator payload. Textual disjointness is not semantic compatibility. Both R1/R2 allocator callbacks and earlier owner dispatch require real device checks; R6 is diagnostic, not timing. CI pending.

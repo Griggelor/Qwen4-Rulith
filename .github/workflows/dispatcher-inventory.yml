@@ -1,0 +1,36 @@
+name: Exact dispatcher source conflict inventory (research only)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/dispatcher_inventory/*.py'
+      - '.github/workflows/dispatcher-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          git -C work/engine fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git a789d30647934854d4c35743a88fe3278cea4937
+          git -C work/engine checkout --detach FETCH_HEAD
+          test "$(git -C work/engine rev-parse HEAD)" = a789d30647934854d4c35743a88fe3278cea4937
+      - name: Test diff reconstruction and conservative overlap
+        run: python -m unittest discover -s research/dispatcher_inventory -p 'test_*.py' -v
+      - name: Reproduce all three independent exact source candidates
+        run: python research/dispatcher_inventory/inventory.py --engine work/engine --out work/dispatcher-inventory.json
+      - name: Retain source conflict inventory only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-dispatcher-source-inventory
+          path: work/dispatcher-inventory.json
+          if-no-files-found: error
+          retention-days: 30
