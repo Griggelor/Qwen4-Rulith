@@ -1,6 +1,7 @@
 """Bounded numeric Test12 telemetry, no raw log content or user identifiers."""
 import collections
 import re
+from speculation_observations import SpeculationObservations
 
 N=r"[0-9]{1,16}"
 MS=N+r"\.[0-9]{3}"
@@ -65,6 +66,7 @@ def final_summary(bucket):
 
 class RuntimeEvidence:
     def __init__(self):
+        self.speculation=SpeculationObservations()
         self.requests=collections.deque(maxlen=32)
         self.progress=collections.deque(maxlen=32)
         self.windows=collections.deque(maxlen=32)
@@ -136,6 +138,7 @@ class RuntimeEvidence:
                             b["wall_us_at_least_"+str(goal)]+=row["window_us"]
                     x=self.target_progress_extrema or (row["ctx"],row["ctx"],row["window_tps"],row["window_tps"])
                     self.target_progress_extrema=(min(x[0],row["ctx"]),max(x[1],row["ctx"]),min(x[2],row["window_tps"]),max(x[3],row["window_tps"]))
+            self.speculation.consume(key,row)
         elif key=="runtime.window":
             if not 1<=row["passes"]<=64 or not row["wall_us"]:
                 return "runtime.invalid",{}
@@ -202,6 +205,7 @@ class RuntimeEvidence:
                 "final_context_upper_bound_bands":{k:dict(v) for k,v in self.bands.items()},
                 "weighted_final_events":final_summary(self.aggregate),
                 "target_context_end_observations":self.target_summary(),
+                "speculation_counter_observations":self.speculation.summary(),
                 "weighted_final_by_context_end":{k[6:]:final_summary(v) for k,v in self.progress_bands.items() if k.startswith("final:")},
                 "weighted_progress_by_context_end":{k[9:]:dict(v,weighted_tps=rate(v["tokens"],v["wall_us"],1e6),
                     min_window_tps=self.progress_extrema[k[9:]][0],max_window_tps=self.progress_extrema[k[9:]][1])

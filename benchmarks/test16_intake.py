@@ -70,6 +70,7 @@ def assess(report,expected):
         observed_allocation_dependency_markers={k:v for k,v in counts.items() if k in ("gdn.alpha_native.dt_registration","hc.late_tail_native.dep_registration") and v},
         target_context_state=near_state,target_context_end_observations=target,
         restore_followthrough=triage["restore_followthrough"],
+        speculation_counter_observations=runtime["speculation_counter_observations"],
         physical_parity="NOT_ESTABLISHED",controlled_200k_performance="NOT_ESTABLISHED",
         multi_hour_stability="NOT_ESTABLISHED",flash_next_long_vision="NOT_ESTABLISHED",
         support=report)
