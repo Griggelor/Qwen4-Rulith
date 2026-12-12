@@ -188,6 +188,39 @@ def sample_plan(blocks,tile_blocks,limit):
     return full,tail,list(tile_ids(full,limit)) if full else []
 
 
+def tile_cost_bounds(n_blocks):
+    """Deterministic inclusive byte bounds for the existing selected codec.
+
+    For each candidate, include header, scales, code planes, escape-prefix
+    offsets, alignment and the uint64 tile offset. Zero escapes are the
+    theoretical minimum. The always-available raw mode bounds the maximum.
+    These are format bounds, not a distribution or statistical estimate.
+    """
+    if type(n_blocks) is not int or not 1 <= n_blocks <= MAX_BLOCKS:
+        raise ValueError("invalid tile block count")
+    align=lambda n:(n+15)&~15
+    raw=align(1+BLOCK_BYTES*n_blocks)+TILE_OFFSET_BYTES
+    palette=align(1+15+2*n_blocks+16*n_blocks+2*(n_blocks+1))+TILE_OFFSET_BYTES
+    high=align(1+7+2*n_blocks+16*n_blocks+12*n_blocks+2*(n_blocks+1))+TILE_OFFSET_BYTES
+    return min(raw,palette,high),raw
+
+
+def bounded_feasibility(known_packed, unsampled_min, unsampled_max, raw_total):
+    """Exact integer threshold on complete possible packed-byte interval."""
+    if any(type(x) is not int for x in (known_packed,unsampled_min,unsampled_max,raw_total)) or not (
+            known_packed>0 and 0<=unsampled_min<=unsampled_max and raw_total>0):
+        raise ValueError("invalid cost interval")
+    low=known_packed+unsampled_min
+    high=known_packed+unsampled_max
+    state=("GUARANTEED_CODEC_SAVING_AT_LEAST_10PCT" if 10*high<=9*raw_total else
+           "IMPOSSIBLE_CODEC_SAVING_AT_LEAST_10PCT" if 10*low>9*raw_total else
+           "UNRESOLVED_FROM_SAMPLES")
+    return dict(min_possible_packed_bytes=low,max_possible_packed_bytes=high,
+                min_possible_net_saving=float(1-Fraction(high,raw_total)),
+                max_possible_net_saving=float(1-Fraction(low,raw_total)),
+                ten_percent_codec_state=state)
+
+
 def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
     if not 1 <= tile_blocks <= MAX_BLOCKS or not 1 <= tiles_per_tensor <= 4096:
         raise ValueError("invalid sampling limits")
@@ -229,6 +262,9 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
                         raise ValueError("short Q8 tile read")
                     packed=encode_tile(raw)
                     cost=len(packed)+TILE_OFFSET_BYTES
+                    lo,hi=tile_cost_bounds(n_blocks)
+                    if not lo<=cost<=hi:
+                        raise AssertionError("encoded tile outside proven format bounds")
                     g["sampled_bytes"]+=len(raw)
                     g["sampled_tiles"]+=1
                     g["packed_bytes"]+=cost
@@ -244,6 +280,13 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
                     estimated+=sample(full,tail)
                     g["exact_tail_tiles"]+=1
                 g["estimated_packed_bytes"]+=estimated+TILE_OFFSET_BYTES
+                lo,hi=tile_cost_bounds(tile_blocks)
+                # Full tiles not sampled are the only unknown costs; the
+                # partial tail and per-tensor terminal offset are exact.
+                unknown=full-len(ids)
+                g["unsampled_full_tiles"]+=unknown
+                g["unsampled_min_packed_bytes"]+=unknown*lo
+                g["unsampled_max_packed_bytes"]+=unknown*hi
                 if len(ids)==full:
                     g["fully_sampled_tensors"]+=1
             if signature(os.fstat(f.fileno()))!=signature(initial):
@@ -254,7 +297,7 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
         result={k:v for k,v in g.items() if k!="estimated_packed_bytes"}
         result["sampled_net_saving"]=1-g["packed_bytes"]/g["sampled_bytes"]
         result["zlib_reference_saving"]=1-g["zlib_bytes_reference"]/g["sampled_bytes"]
-        result["candidate_above_10pct_sample_gate"]=result["sampled_net_saving"]>=.10
+        result["candidate_above_10pct_sample_gate"]=10*g["packed_bytes"]<=9*g["sampled_bytes"]
         result["sampled_fraction_of_q8_bytes"]=g["sampled_bytes"]/g["total_q8_bytes"]
         estimate=g["estimated_packed_bytes"]
         result["tensor_weighted_estimated_packed_bytes"]=float(estimate)
@@ -262,6 +305,13 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
         exact=g["sampled_tiles"]==g["total_tiles"]
         result["all_q8_tiles_sampled"]=exact
         result["exact_packed_bytes_if_exhaustive"]=int(estimate) if exact else None
+        bounds=bounded_feasibility(g["packed_bytes"],g["unsampled_min_packed_bytes"],
+                                   g["unsampled_max_packed_bytes"],g["total_q8_bytes"])
+        if not bounds["min_possible_packed_bytes"]<=estimate<=bounds["max_possible_packed_bytes"]:
+            raise AssertionError("weighted estimate outside format interval")
+        if exact and not bounds["min_possible_packed_bytes"]==bounds["max_possible_packed_bytes"]==estimate:
+            raise AssertionError("exhaustive interval must collapse")
+        result["deterministic_codec_bounds"]=bounds
         # Both views must meet the feasibility threshold. This does not
         # constitute a statistical bound, full model ratio or promotion.
         result["candidate_above_10pct_dual_feasibility_gate"]=(
@@ -278,6 +328,8 @@ def analyze(paths, tile_blocks=128, tiles_per_tensor=9):
             "limitations":["No GPU decoder or speed measurement","Sampling is not routing-weighted",
                            "Full-tile samples per tensor plus at most one exact partial tail",
                            "Tensor-weighted point estimate, not confidence interval or guaranteed saving",
+                           "Deterministic codec bounds use zero-escape theoretical minimum and raw-mode maximum for unsampled tiles; no statistical assumption",
+                           "Codec-only threshold bounds exclude additional runtime metadata and do not imply routing-weighted or full model saving",
                            "Declared shard completeness is not tensor authenticity; stat checks are not a concurrent-write proof",
                            "No estimate for non-Q8 tensors","Zlib ratio is a CPU reference, not a GPU codec",
                            "Offset/alignment costs included; additional runtime metadata may reduce saving",

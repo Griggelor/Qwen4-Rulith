@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from q8_tile_probe import (BLOCK_BYTES, RAW, PALETTE4, HIGH3, analyze, decode_tile,
-                           encode_tile, packed_tile, tile_ids, sample_plan)
+                           encode_tile, packed_tile, tile_ids, sample_plan,
+                           tile_cost_bounds, bounded_feasibility)
 from model_preflight import metadata
 
 
@@ -120,6 +121,59 @@ class CodecTests(unittest.TestCase):
             self.assertEqual(full["exact_packed_bytes_if_exhaustive"],expected)
             self.assertTrue(full["all_q8_tiles_sampled"])
             self.assertEqual(sample_plan(7,128,1),(0,7,[]))
+    def test_format_bounds_all_sizes_and_exact_codec(self):
+        for n in range(1,1025):
+            lo,hi=tile_cost_bounds(n)
+            self.assertLessEqual(lo,hi)
+            self.assertEqual(hi,((1+34*n+15)&~15)+8)
+            self.assertEqual(lo,min(((1+34*n+15)&~15),((18+20*n+15)&~15),((10+32*n+15)&~15))+8)
+        for n in (1,7,128,1024):
+            for mode in ("random","palette","high"):
+                raw=raw_tile(mode,n)
+                cost=len(encode_tile(raw))+8
+                lo,hi=tile_cost_bounds(n)
+                self.assertLessEqual(lo,cost)
+                self.assertLessEqual(cost,hi)
+        for n in (False,0,1025,1.5):
+            with self.assertRaises(ValueError):tile_cost_bounds(n)
+
+    def test_conservative_interval_against_biased_samples(self):
+        # The single evenly placed sample is deliberately compressible;
+        # every other full tile is incompressible. The point estimate passes
+        # while the deterministic bound correctly cannot qualify the gate.
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"fixture.gguf"
+            high=raw_tile("palette",128);low=raw_tile("random",128)
+            p.write_bytes(gguf(low*5+high+low*4+raw_tile("random",7)))
+            partial=analyze([p],128,1)["aggregate"]
+            exact=analyze([p],128,32)["aggregate"]
+            self.assertTrue(partial["candidate_above_10pct_dual_feasibility_gate"])
+            bounds=partial["deterministic_codec_bounds"]
+            self.assertEqual(bounds["ten_percent_codec_state"],"UNRESOLVED_FROM_SAMPLES")
+            self.assertEqual(partial["unsampled_full_tiles"],9)
+            cost=exact["exact_packed_bytes_if_exhaustive"]
+            self.assertLessEqual(bounds["min_possible_packed_bytes"],cost)
+            self.assertLessEqual(cost,bounds["max_possible_packed_bytes"])
+            self.assertEqual(exact["deterministic_codec_bounds"]["min_possible_packed_bytes"],cost)
+            self.assertEqual(exact["deterministic_codec_bounds"]["max_possible_packed_bytes"],cost)
+            self.assertEqual(exact["deterministic_codec_bounds"]["ten_percent_codec_state"],
+                             "IMPOSSIBLE_CODEC_SAVING_AT_LEAST_10PCT")
+
+    def test_exact_threshold_and_guaranteed_partial_case(self):
+        self.assertEqual(bounded_feasibility(90,0,0,100)["ten_percent_codec_state"],
+                         "GUARANTEED_CODEC_SAVING_AT_LEAST_10PCT")
+        self.assertEqual(bounded_feasibility(91,0,0,100)["ten_percent_codec_state"],
+                         "IMPOSSIBLE_CODEC_SAVING_AT_LEAST_10PCT")
+        self.assertEqual(bounded_feasibility(80,10,11,100)["ten_percent_codec_state"],
+                         "UNRESOLVED_FROM_SAMPLES")
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"fixture.gguf"
+            p.write_bytes(gguf(raw_tile("palette",128)*10))
+            r=analyze([p],128,9)["aggregate"]
+            self.assertFalse(r["all_q8_tiles_sampled"])
+            self.assertEqual(r["deterministic_codec_bounds"]["ten_percent_codec_state"],
+                             "GUARANTEED_CODEC_SAVING_AT_LEAST_10PCT")
+
     def test_split_rejections(self):
         with tempfile.TemporaryDirectory() as d:
             p,q=Path(d)/"first.gguf",Path(d)/"second.gguf"
