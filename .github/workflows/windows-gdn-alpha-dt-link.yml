@@ -38,8 +38,8 @@ jobs:
         run: |
           python research/gdn_graph/extract.py --upstream work/engine --out work/generated/upstream_gate.inc
           cmake -S research/gdn_alpha_dt -B work/graph-build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/engine" -DGENERATED="$PWD/work/generated"
-          cmake --build work/graph-build --target q4r-gdn-alpha-dt-link -j 4
-          work/graph-build/q4r-gdn-alpha-dt-link
+          cmake --build work/graph-build --target q4r-gdn-alpha-dt -j 4
+          work/graph-build/q4r-gdn-alpha-dt
       - name: Replay exact linked alpha and dt candidate
         id: stage
         run: |
