@@ -1,0 +1,22 @@
+{
+  "artifact_authentication": "NOT_PERFORMED",
+  "build_contract": "PASS",
+  "final_object_changed_from_first_candidate": false,
+  "kind": "gdn_alpha_dt",
+  "linked": {
+    "ggml-hip.dll": {
+      "bytes": 133007872,
+      "sha256": "c2ecdda14c1bc4a3ffda21648d5192ddcc49e883d273c05a1e7cae65783980ed"
+    },
+    "llama-server.exe": {
+      "bytes": 9728,
+      "sha256": "9f6bf7d3f5eea1a0a7719aa9f99931bc647b4a51c0d7b7261d86c285394f88a7"
+    }
+  },
+  "model": "NOT_RUN",
+  "physical_gpu": "NOT_RUN",
+  "portable_release": false,
+  "project_commit": "b9c3f626051ecf72b46cb2d6005eca951022230c",
+  "runtime_version": "PASS",
+  "schema": 1
+}

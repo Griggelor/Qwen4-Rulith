@@ -172,6 +172,22 @@ class NativeResearchBuildTests(unittest.TestCase):
             bad["runtime_smoke"]=fixture(kind)["runtime_smoke"]
             with self.assertRaises(ValueError):validate(bad,"hc_late_tail_deps",COMMIT)
 
+    def test_actual_downloaded_gdn_dt_full_link_evidence(self):
+        import hashlib
+        root=Path(__file__).resolve().parent/"fixtures"
+        p=root/"gdn_alpha_dt_link_b9c3f62.json"
+        q=root/"gdn_alpha_dt_validated_b9c3f62.json"
+        for path,size,digest in ((p,4660,"ca777ed97a416730b87cb5581a58219c332f128f9687bee36db7949b94fb219b"),
+                                 (q,638,"b01c9a6f016f71a2596130fbce85b924879d4498f8e8772d1b9d245923a50d84")):
+            raw=path.read_bytes().replace(b"\r\n",b"\n")
+            self.assertEqual(len(raw),size)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),digest)
+        r=load(p)
+        self.assertEqual(validate(r,"gdn_alpha_dt","b9c3f626051ecf72b46cb2d6005eca951022230c"),load(q))
+        self.assertEqual(set(r["runtime_smoke"]["version_smoke"]),set(DT_MODES))
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["local_import_symbols_checked"],4258)
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["x64_pe_files"],22)
+
     def test_bounded_duplicate_json_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"report.json"
