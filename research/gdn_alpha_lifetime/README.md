@@ -1,0 +1,5 @@
+# R2 — narrow alpha candidate, actual scheduler lifetime experiment
+
+The exact narrow alpha matcher passed 45/48 normal host allocations and 48/48 explicitly pinned allocations. The three declines could matter for ordinary one-token AR. Determine their actual H/T/N and input alias masks rather than assuming the broader earlier dual-output result applies.
+
+Independent actual single-CPU backend scheduler callback using the exact qualified matcher and existing scheduler dependency fixture, pinned source. 48 geometries × six arms: no dependency, dt-only, all three real inputs, exposed ADD, additional softplus reader, interleaved gap. Callback uses actual split and original add_alloc_dep API; measures admission after allocation, alias mask (alpha=1, dt=2, a=4), actual host arena bytes and exact dependency/callback counts. Negative cases cannot register a dependency. All-three must pass; dt-only result and paired arena deltas measured, not assumed. No GPU execution, actual HIP callback, graph compute, device memory or production change. New research fixture separate from the already running native GDN build; no operator steps.

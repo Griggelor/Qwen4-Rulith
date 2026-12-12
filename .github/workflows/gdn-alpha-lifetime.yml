@@ -1,0 +1,42 @@
+name: Actual GDN alpha scheduler lifetime research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/gdn_alpha_lifetime/**'
+      - '.github/workflows/gdn-alpha-lifetime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and verify exact qualified matcher/callback
+        run: |
+          git config --global core.autocrlf false
+          git init work/upstream
+          git -C work/upstream fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git a789d30647934854d4c35743a88fe3278cea4937
+          git -C work/upstream checkout --detach FETCH_HEAD
+          test "$(git hash-object research/gdn_alpha_integration/matcher.hpp)" = 1508149eb6ab2f9e3f9c3ab985b6fbee204de45f
+          test "$(git hash-object research/scheduler_lifetime.hpp)" = e188f25af349955b3d037e54e7fea98b07c0741a
+          python research/gdn_graph/extract.py --upstream work/upstream --out work/generated/upstream_gate.inc
+      - name: Build original GGML and actual scheduler fixture
+        run: |
+          cmake -S research/gdn_alpha_lifetime -B work/build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/upstream" -DGENERATED="$PWD/work/generated"
+          cmake --build work/build --target q4r-gdn-alpha-lifetime -j 4
+      - name: Compare exact matched narrow graph lifetime
+        run: |
+          set -o pipefail
+          work/build/q4r-gdn-alpha-lifetime | tee work/gdn-alpha-lifetime.log
+      - name: Retain synthetic allocator evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-gdn-alpha-scheduler-evidence
+          path: work/gdn-alpha-lifetime.log
+          if-no-files-found: error
+          retention-days: 7
