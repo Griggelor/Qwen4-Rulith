@@ -184,7 +184,7 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
-        if s.startswith("Q4R_GDN_ALPHA_NATIVE"):
+        if s.startswith(("Q4R_GDN_ALPHA_NATIVE","Q4R_GDN_ALPHA_DT_DEP")):
             if s.startswith("Q4R_GDN_ALPHA_NATIVE_CHECK mismatch"):
                 counts["kernel.parity_failure"]+=1
             try:
@@ -558,7 +558,8 @@ def summarize(lines):
             physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED")
     else:
         for field,key in (("launched_geometries","gdn.alpha_native.launch"),
-                          ("checked_geometries","gdn.alpha_native.check")):
+                          ("checked_geometries","gdn.alpha_native.check"),
+                          ("dt_registered_geometries","gdn.alpha_native.dt_registration")):
             if gdn_report[field]:counts[key]=gdn_report[field]
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,

@@ -56,3 +56,43 @@ class GdnAlphaNativeTests(unittest.TestCase):
         r=summarize(["Q4R_GDN_ALPHA_NATIVE_CHECK mismatch=1 H=48 T=2 N=1"])
         self.assertEqual(r["marker_counts"]["kernel.parity_failure"],1)
         self.assertIn("NATIVE_PARITY_FAILURE_OBSERVED",assess(r,"qwen4")["issues"])
+
+    def test_dt_dependency_only_not_dispatch_or_gpu_evidence(self):
+        from support_report import summarize,require_feature_evidence
+        from test16_intake import assess
+        rows=[f"Q4R_GDN_ALPHA_DT_DEP schema=1 registered=1 H={h} T=1 N=1" for h in (32,48,64)]
+        result=parse(rows)
+        self.assertEqual(result["state"],"DEPENDENCY_ONLY_OBSERVED")
+        self.assertEqual(result["dt_registered_heads"],[32,48,64])
+        self.assertEqual(result["dt_registered_geometries"],3)
+        self.assertEqual(result["launched_geometries"],0)
+        self.assertEqual(result["cells"],[])
+        self.assertEqual(result["physical_gpu"],"NOT_ESTABLISHED")
+        r=summarize(rows)
+        self.assertEqual(r["gdn_alpha_native"],result)
+        i=assess(r,"qwen4")
+        self.assertIn("RESEARCH_GDN_ALPHA_MARKERS_PRESENT",i["issues"])
+        self.assertNotIn("gdn.alpha_native.dt_registration",i["observed_dispatch_markers"])
+        self.assertEqual(i["observed_allocation_dependency_markers"],{"gdn.alpha_native.dt_registration":3})
+        self.assertNotIn("PARITY_CHECK_MARKERS_PRESENT",i["issues"])
+        with self.assertRaisesRegex(ValueError,"outside qualified production phases"):
+            require_feature_evidence(r,"off","baseline")
+
+    def test_dt_marker_invalid_duplicate_and_independent_geometry(self):
+        from support_report import summarize,require_feature_evidence
+        from test16_intake import assess
+        dep="Q4R_GDN_ALPHA_DT_DEP schema=1 registered=1 H=32 T=1 N=1"
+        for rows in ([dep,dep],[dep.replace("H=32","H=31")],[dep.replace("T=1","T=2")],
+                     [dep.replace("N=1","N=2")],[dep.replace("registered=1","registered=0")],
+                     [dep.replace("schema=1","schema=2")],[dep+" private=bad"]):
+            with self.subTest(rows=rows),self.assertRaises(ValueError):parse(rows)
+            r=summarize(rows)
+            self.assertEqual(r["gdn_alpha_native"]["state"],"INVALID_OBSERVATION")
+            self.assertIn("MALFORMED_KNOWN_MARKERS",assess(r,"qwen4")["issues"])
+            with self.assertRaises(ValueError):require_feature_evidence(r,"off","baseline")
+        result=parse([dep,line(64,2,2),line(64,2,2,True)])
+        self.assertEqual(result["dt_registered_heads"],[32])
+        self.assertEqual(result["launched_geometries"],1)
+        self.assertEqual(result["checked_geometries"],1)
+        self.assertEqual(result["cells"][0]["heads"],64)
+        self.assertEqual(result["state"],"CHECK_OBSERVATIONS_REQUIRE_REVIEW")

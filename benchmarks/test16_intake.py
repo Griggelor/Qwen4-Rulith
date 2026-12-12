@@ -13,7 +13,7 @@ FAULTS=("pathfix_engine_load_error","pathfix_preflight_error","model_load_error_
     "gpu_api_error_signature","out_of_memory_signature","windows_access_violation_signature",
     "nearby_rocblas_tensile_access_violation_signatures","qsa_block_capacity_assertion_signature",
     "checkpoint_restore_abort_signature","checkpoint_slot_restore_failed_signature","checkpoint_restore_trace_invalid")
-DISPATCH_PREFIXES=("qsa.graph.","qsa.score_dispatch.","qsa.select.","qsa.score_graph.","qsa.match.","qsa.rank_native.","gdn.alpha_native.","qsa.restore_layout_ranked","qsa.pair.","qsa.dpp.","qsa.wave32_decode","qsa.direct_prefill","q8.reuse.",
+DISPATCH_PREFIXES=("qsa.graph.","qsa.score_dispatch.","qsa.select.","qsa.score_graph.","qsa.match.","qsa.rank_native.","gdn.alpha_native.launch","qsa.restore_layout_ranked","qsa.pair.","qsa.dpp.","qsa.wave32_decode","qsa.direct_prefill","q8.reuse.",
     "q8.narrow.","q8.direct_scan.","q8.compact_moe","moe.scan.","flash.compact.","flash.q8_reuse.","flash.lowbit_reuse.",
     "ple.small.","ple.io_reuse","ple.tail_reuse","ple.hash.","topk.tie_dispatch.")
 def assess(report,expected):
@@ -65,6 +65,7 @@ def assess(report,expected):
     return dict(expected_model_role=expected,observed_auto_family=observed_family,
         state="REVIEW_REQUIRED" if issues else "ORDINARY_LOG_OBSERVATION_ONLY",issues=issues,
         launch_markers=launches,fault_signature_counts=flags,observed_dispatch_markers=dispatch,
+        observed_allocation_dependency_markers={k:v for k,v in counts.items() if k=="gdn.alpha_native.dt_registration" and v},
         target_context_state=near_state,target_context_end_observations=target,
         physical_parity="NOT_ESTABLISHED",controlled_200k_performance="NOT_ESTABLISHED",
         multi_hour_stability="NOT_ESTABLISHED",flash_next_long_vision="NOT_ESTABLISHED",
