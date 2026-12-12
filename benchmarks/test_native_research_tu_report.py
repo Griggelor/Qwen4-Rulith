@@ -36,3 +36,13 @@ class NativeResearchObjectTests(unittest.TestCase):
         self.assertEqual(r["object_contract"],"PASS")
         self.assertEqual(r["server_link"],"NOT_RUN")
         self.assertEqual(r["physical_gpu"],"NOT_RUN")
+
+    def test_actual_downloaded_hc_dependency_object_evidence(self):
+        p=P.parent/"hc_late_tail_deps_native_13bbb6d.json"
+        raw=p.read_bytes().replace(b"\r\n",b"\n")
+        self.assertEqual(len(raw),995)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),"b9af92d94cf38038a668ec4e511e1cd6b83b0c5651246b6932c3f02783ba8fe8")
+        r=validate(load(p),"hc_late_tail_deps","13bbb6d0a93880d5c40230a18bcea5b68127a94f")
+        self.assertEqual(r["object_contract"],"PASS")
+        self.assertEqual(r["server_link"],"NOT_RUN")
+        with self.assertRaises(ValueError):validate(load(p),"hc_late_tail","13bbb6d0a93880d5c40230a18bcea5b68127a94f")

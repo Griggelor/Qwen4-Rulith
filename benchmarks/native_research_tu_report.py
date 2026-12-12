@@ -8,6 +8,8 @@ PINS={
                     "4cf61fb13de4705cfe6bf6d80aaee85b0c9db8dec17829c71e8a804f0d59d2a9"),
     "hc_late_tail":("HC_LATE_TAIL_TU_ONLY","ab6621d51464307a2e650ad4390a684122130c0025e71160cdf49ab2e0733a8e",
                     "a1f739c70efb76c21e4c6f5a20640563a245a25e567859a212b02c27c9015854"),
+    "hc_late_tail_deps":("HC_LATE_TAIL_DEPS_TU_ONLY","a1f739c70efb76c21e4c6f5a20640563a245a25e567859a212b02c27c9015854",
+                         "96312f12e98e42278ea6f0cfdb919accb9662da3814dd423a3490c741533c695"),
 }
 FIELDS={"schema","scope","physical_gpu","model","portable_release","project_commit","original_source_sha256",
         "candidate_source_sha256","default","build_logs","original_object","candidate_object"}

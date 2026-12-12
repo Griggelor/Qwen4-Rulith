@@ -2,7 +2,7 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
-from native_research_build_report import PINS, RANK_BLOB, REFERENCE_INNER, OWN, LIMITATIONS, GDN_LIMITATIONS, GDN_DT_LIMITATIONS, DT_MODES, validate, load
+from native_research_build_report import PINS, RANK_BLOB, REFERENCE_INNER, OWN, LIMITATIONS, GDN_LIMITATIONS, GDN_DT_LIMITATIONS, DT_MODES, HC_LIMITATIONS, HC_MODES, validate, load
 
 COMMIT="a"*40
 
@@ -26,8 +26,8 @@ def fixture(kind):
         r["runtime_smoke"]=dict(reference_id=16535602272,reference_inner_sha256=REFERENCE_INNER,
             own_binaries=own,pe_audit=dict(x64_pe_files=18,local_import_symbols_checked=500,
                 system_imports=["kernel32.dll"],dynamic_loads="NOT_FULLY_TESTED"),
-            version_smoke={k:dict(exit=0,version_marker=True) for k in (DT_MODES if kind=="gdn_alpha_dt" else ("off","on"))},
-            device_dispatch="NOT_RUN",limitations=list(GDN_DT_LIMITATIONS if kind=="gdn_alpha_dt" else GDN_LIMITATIONS if kind=="gdn_alpha" else LIMITATIONS))
+            version_smoke={k:dict(exit=0,version_marker=True) for k in (HC_MODES if kind=="hc_late_tail_deps" else DT_MODES if kind=="gdn_alpha_dt" else ("off","on"))},
+            device_dispatch="NOT_RUN",limitations=list(HC_LIMITATIONS if kind=="hc_late_tail_deps" else GDN_DT_LIMITATIONS if kind=="gdn_alpha_dt" else GDN_LIMITATIONS if kind=="gdn_alpha" else LIMITATIONS))
     return r
 
 class NativeResearchBuildTests(unittest.TestCase):
@@ -156,6 +156,21 @@ class NativeResearchBuildTests(unittest.TestCase):
             bad=copy.deepcopy(r)
             bad["runtime_smoke"]=fixture(kind)["runtime_smoke"]
             with self.assertRaises(ValueError):validate(bad,"gdn_alpha_dt",COMMIT)
+
+    def test_hc_four_version_modes_and_separate_scope(self):
+        r=fixture("hc_late_tail_deps")
+        self.assertEqual(validate(r,"hc_late_tail_deps",COMMIT)["runtime_version"],"PASS")
+        for mode in HC_MODES:
+            bad=copy.deepcopy(r)
+            bad["runtime_smoke"]["version_smoke"].pop(mode)
+            with self.assertRaises(ValueError):validate(bad,"hc_late_tail_deps",COMMIT)
+            bad=copy.deepcopy(r)
+            bad["runtime_smoke"]["version_smoke"][mode]["exit"]=1
+            with self.assertRaises(ValueError):validate(bad,"hc_late_tail_deps",COMMIT)
+        for kind in ("gdn_alpha_dt","gdn_alpha","direct_scan"):
+            bad=copy.deepcopy(r)
+            bad["runtime_smoke"]=fixture(kind)["runtime_smoke"]
+            with self.assertRaises(ValueError):validate(bad,"hc_late_tail_deps",COMMIT)
 
     def test_bounded_duplicate_json_rejected(self):
         with tempfile.TemporaryDirectory() as d:

@@ -1,0 +1,31 @@
+{
+  "build_logs": {
+    "candidate": {
+      "bytes": 458880,
+      "exit": 0,
+      "sha256": "c74529dbcb43527718ea535743ecfee012c67aca6f629270459c2e0d88c39f72"
+    },
+    "original": {
+      "bytes": 458880,
+      "exit": 0,
+      "sha256": "c74529dbcb43527718ea535743ecfee012c67aca6f629270459c2e0d88c39f72"
+    }
+  },
+  "candidate_object": {
+    "bytes": 937535,
+    "sha256": "c2a25bd6ef49e0de88ad0bb98c9a9610600e5f71b0111073df3958af4348838d"
+  },
+  "candidate_source_sha256": "96312f12e98e42278ea6f0cfdb919accb9662da3814dd423a3490c741533c695",
+  "default": "OFF",
+  "model": "NOT_RUN",
+  "original_object": {
+    "bytes": 933758,
+    "sha256": "39e2b02b43e255944e0ffb6574bbd92021b9eaaf7d31ee6af835b2f711bd0485"
+  },
+  "original_source_sha256": "a1f739c70efb76c21e4c6f5a20640563a245a25e567859a212b02c27c9015854",
+  "physical_gpu": "NOT_RUN",
+  "portable_release": false,
+  "project_commit": "13bbb6d0a93880d5c40230a18bcea5b68127a94f",
+  "schema": 1,
+  "scope": "HC_LATE_TAIL_DEPS_TU_ONLY"
+}
