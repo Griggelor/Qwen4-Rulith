@@ -41,13 +41,14 @@ def assess(report,expected):
         # Disabled/isolated profile uses family 0. Do not equate this with a
         # model mismatch; flag as different profile evidence.
         if f!=expected_family:issues.append(marker.upper().replace(".","_")+"_FAMILY_DIFFERS")
-    if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or counts.get("qsa.route_invalid") or counts.get("q8.direct_scan_invalid") or counts.get("qsa.rank_native_invalid") or counts.get("gdn.alpha_native_invalid") or counts.get("hc.late_tail_native_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
+    if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or counts.get("qsa.route_invalid") or counts.get("q8.direct_scan_invalid") or counts.get("qsa.rank_native_invalid") or counts.get("gdn.alpha_native_invalid") or counts.get("hc.late_tail_native_invalid") or counts.get("fabric.alloc_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
         issues.append("MALFORMED_KNOWN_MARKERS")
     if counts.get("kernel.parity_failure"):issues.append("NATIVE_PARITY_FAILURE_OBSERVED")
     if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):issues.append("RESEARCH_DIRECT_SCAN_MARKERS_PRESENT")
     if any(v and k.startswith("qsa.rank_native") for k,v in counts.items()):issues.append("RESEARCH_QSA_RANK_MARKERS_PRESENT")
     if any(v and k.startswith("gdn.alpha_native") for k,v in counts.items()):issues.append("RESEARCH_GDN_ALPHA_MARKERS_PRESENT")
     if any(v and k.startswith("hc.late_tail_native") for k,v in counts.items()):issues.append("RESEARCH_HC_LATE_TAIL_MARKERS_PRESENT")
+    if any(v and k.startswith("fabric.alloc") for k,v in counts.items()):issues.append("RESEARCH_FABRIC_ALLOC_MARKERS_PRESENT")
     flags={k:triage["signature_counts"][k] for k in FAULTS if triage["signature_counts"].get(k)}
     if flags:issues.append("FAULT_SIGNATURES_REQUIRE_PRIVATE_REVIEW")
     if report["gpu_timeline"]["accepted_windows"] or report["gpu_timeline"]["rejected_windows"] or report["gpu_timeline"]["orphan_rows"]:
