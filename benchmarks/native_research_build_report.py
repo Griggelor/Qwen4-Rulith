@@ -16,6 +16,9 @@ PINS = {
     "direct_scan": ("DIRECT_SCAN_RESEARCH_BUILD_ONLY",
                     "7dd14edf46b2175af532d9ca927710165ee3b038f336570a5bb7f712a861f224",
                     "5d29cf6091d50e5c54169fdc27db359ba5e49b40899b124e4b8044875107bc03"),
+    "gdn_alpha": ("GDN_ALPHA_RESEARCH_BUILD_ONLY",
+                  "ab6621d51464307a2e650ad4390a684122130c0025e71160cdf49ab2e0733a8e",
+                  "63e928e06380892f55b3de681a1b74470e154e7f8107da41a71189f6fb668360"),
 }
 RANK_BLOB = "2a2657007404eec80f91f2811b4d0564c3f57a04"
 REFERENCE_INNER = "6097b0fed6ccd376e5c72ea202c939e9f6de6732fe5ca1e5dee0507a420f2005"
@@ -30,6 +33,8 @@ LIMITATIONS = [
     "--version does not load a model or execute the candidate planner.",
     "No dynamic-load completeness, physical GPU parity or portable release claim.",
 ]
+
+GDN_LIMITATIONS = [LIMITATIONS[0], "--version does not load a model or execute the candidate GDN alpha epilogue.", LIMITATIONS[2]]
 
 def require(ok, message):
     if not ok:
@@ -85,7 +90,7 @@ def validate(report, kind, expected_commit):
                        "version_smoke", "device_dispatch", "limitations"}, "runtime smoke")
         require(type(runtime["reference_id"]) is int and runtime["reference_id"] == 16535602272 and
                 runtime["reference_inner_sha256"] == REFERENCE_INNER and
-                runtime["device_dispatch"] == "NOT_RUN" and runtime["limitations"] == LIMITATIONS,
+                runtime["device_dispatch"] == "NOT_RUN" and runtime["limitations"] == (GDN_LIMITATIONS if kind=="gdn_alpha" else LIMITATIONS),
                 "reference identity/scope drift")
         keys(runtime["own_binaries"], OWN, "own runtime binaries")
         for name in sorted(OWN):

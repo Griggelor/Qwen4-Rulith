@@ -2,7 +2,7 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
-from native_research_build_report import PINS, RANK_BLOB, REFERENCE_INNER, OWN, LIMITATIONS, validate, load
+from native_research_build_report import PINS, RANK_BLOB, REFERENCE_INNER, OWN, LIMITATIONS, GDN_LIMITATIONS, validate, load
 
 COMMIT="a"*40
 
@@ -27,7 +27,7 @@ def fixture(kind):
             own_binaries=own,pe_audit=dict(x64_pe_files=18,local_import_symbols_checked=500,
                 system_imports=["kernel32.dll"],dynamic_loads="NOT_FULLY_TESTED"),
             version_smoke={k:dict(exit=0,version_marker=True) for k in ("off","on")},
-            device_dispatch="NOT_RUN",limitations=list(LIMITATIONS))
+            device_dispatch="NOT_RUN",limitations=list(GDN_LIMITATIONS if kind=="gdn_alpha" else LIMITATIONS))
     return r
 
 class NativeResearchBuildTests(unittest.TestCase):
@@ -106,6 +106,13 @@ class NativeResearchBuildTests(unittest.TestCase):
         self.assertEqual(r["runtime_smoke"]["pe_audit"]["local_import_symbols_checked"],4256)
         self.assertEqual(r["linked"]["ggml-hip.dll"]["sha256"],
                          "c369c4e9ec5c6ce19ce8f8b0ea76146c1df1516c26acd1117c9e1ae4c212a87c")
+
+    def test_gdn_smoke_scope_separate_from_direct_scan(self):
+        r=fixture("gdn_alpha")
+        self.assertEqual(validate(r,"gdn_alpha",COMMIT)["runtime_version"],"PASS")
+        for bad in (fixture("direct_scan")["runtime_smoke"],"NOT_RUN"):
+            r["runtime_smoke"]=bad
+            with self.assertRaises(ValueError):validate(r,"gdn_alpha",COMMIT)
 
     def test_actual_downloaded_rank_evidence(self):
         import hashlib
