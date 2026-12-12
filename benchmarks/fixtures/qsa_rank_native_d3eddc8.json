@@ -1,0 +1,52 @@
+{
+  "build_logs": {
+    "candidate": {
+      "bytes": 406085,
+      "exit": 0,
+      "sha256": "2f03ffc8404faf59e74cf098effb600b8247579275c7259124a2d54c720014e2"
+    },
+    "link": {
+      "bytes": 80428184,
+      "exit": 0,
+      "sha256": "a8953148a5cb91c692b57e9ef16900583be9c6cf3326442952730ae63ca1e160"
+    },
+    "original": {
+      "bytes": 403681,
+      "exit": 0,
+      "sha256": "166a464e6a55869768242048fb14bd833215bbe8e115ac13277fc39dd1da05e9"
+    }
+  },
+  "candidate_object": {
+    "bytes": 52980,
+    "sha256": "ee698246588d5a79df4d2a99e98a8e320fbcd1d1c4664c56cb4ab1add11b14c2"
+  },
+  "candidate_source_sha256": "09c1d7c7cc6e94aba3ae00a043b34b7401a5f2e1cd12781d7d3ad82c29e71318",
+  "default": "OFF",
+  "linked": {
+    "ggml-hip.dll": {
+      "bytes": 133004288,
+      "sha256": "d5fbd6a9e0c659a1bb7429c6bcd81c337facda449cc3ba83aca75dd57bd123aa"
+    },
+    "llama-server.exe": {
+      "bytes": 9728,
+      "sha256": "d50ec4c71a0f8435cbf35a59468f721f374102d067a08f4a0da44298b426f9ac"
+    }
+  },
+  "linked_object": {
+    "bytes": 52980,
+    "sha256": "ee698246588d5a79df4d2a99e98a8e320fbcd1d1c4664c56cb4ab1add11b14c2"
+  },
+  "model": "NOT_RUN",
+  "original_object": {
+    "bytes": 34337,
+    "sha256": "295ba4386bd8d52f34ffd706bf4607b1f3b0a75ea02884649218398b3f75c832"
+  },
+  "original_source_git_blob": "2a2657007404eec80f91f2811b4d0564c3f57a04",
+  "original_source_sha256": "2ab1d067fe278b694fa6335bf91f228407d567006b9bb8265fcf049f9b912f7b",
+  "physical_gpu": "NOT_RUN",
+  "portable_release": false,
+  "project_commit": "d3eddc815f2d1a56942d1bfbb647fb4a69d3cb68",
+  "runtime_smoke": "NOT_RUN",
+  "schema": 1,
+  "scope": "QSA_RANK_RESEARCH_BUILD_ONLY"
+}

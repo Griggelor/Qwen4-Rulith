@@ -107,6 +107,19 @@ class NativeResearchBuildTests(unittest.TestCase):
         self.assertEqual(r["linked"]["ggml-hip.dll"]["sha256"],
                          "c369c4e9ec5c6ce19ce8f8b0ea76146c1df1516c26acd1117c9e1ae4c212a87c")
 
+    def test_actual_downloaded_rank_evidence(self):
+        import hashlib
+        p=Path(__file__).resolve().parent/"fixtures/qsa_rank_native_d3eddc8.json"
+        raw=p.read_bytes().replace(b"\r\n",b"\n")
+        self.assertEqual(len(raw),1666)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "09b2b88373abc1535b9604331c7089c4baeec2e06c3b86db483d9eb03e74cb2e")
+        result=validate(load(p),"rank","d3eddc815f2d1a56942d1bfbb647fb4a69d3cb68")
+        self.assertEqual(result["runtime_version"],"NOT_RUN")
+        self.assertFalse(result["final_object_changed_from_first_candidate"])
+        self.assertEqual(result["linked"]["ggml-hip.dll"]["sha256"],
+                         "d5fbd6a9e0c659a1bb7429c6bcd81c337facda449cc3ba83aca75dd57bd123aa")
+
     def test_bounded_duplicate_json_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"report.json"
