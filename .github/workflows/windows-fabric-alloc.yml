@@ -1,0 +1,119 @@
+name: Actual Test18 HIP allocation route observer TU (research only)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/fabric_alloc/*.py'
+      - 'research/fabric_alloc/*.cpp'
+      - 'research/fabric_alloc/*.hpp'
+      - 'research/fabric_alloc/*.inc'
+      - 'research/fabric_alloc/CMakeLists.txt'
+      - '.github/workflows/windows-fabric-alloc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      candidate_sha: ${{ steps.stage.outputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine source
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          assert subprocess.check_output(["git","-C","work/engine","rev-parse","HEAD"],text=True).strip()==p["commit"]
+          PY
+      - name: Verify bounded observer geometry and flag states
+        run: |
+          set -o pipefail
+          c++ -std=c++17 -O2 -Wall -Wextra -Werror research/fabric_alloc/probe.cpp -o work/fabric-alloc-host
+          Q4R_EXPERIMENTAL_FABRIC_ALLOC_TRACE=0 work/fabric-alloc-host 0 2> work/off.log
+          test ! -s work/off.log
+          Q4R_EXPERIMENTAL_FABRIC_ALLOC_TRACE=1 work/fabric-alloc-host 1 2> work/on.log
+          test "$(wc -l < work/on.log)" -eq 90
+          test "$(sort -u work/on.log | wc -l)" -eq 90
+          Q4R_EXPERIMENTAL_FABRIC_ALLOC_TRACE=01 work/fabric-alloc-host 0 2> work/invalid.log
+          test ! -s work/invalid.log
+      - name: Replay exact Test18 and stage allocation observer
+        id: stage
+        run: |
+          python research/fabric_alloc/stage_alloc.py --engine work/engine --replay-test18 --stage-alloc
+          git -C work/engine diff --check -- ggml/src/ggml-cuda/ggml-cuda.cu
+          echo "candidate_sha=$(sha256sum work/engine/ggml/src/ggml-cuda/ggml-cuda.cu | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  compile:
+    needs: source
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable upstream recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'recipe fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'recipe checkout failed' }
+          $actual = git -C work/rulith rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $lock.distribution.commit) { throw 'recipe revision mismatch' }
+          $blob = git -C work/rulith hash-object $lock.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $lock.distribution.manifest_git_blob) { throw 'manifest hash mismatch' }
+          $manifest = Get-Content (Join-Path work/rulith $lock.distribution.manifest_path) -Raw | ConvertFrom-Json
+          if ($manifest.fork_revision -ne $lock.engine.commit -or $manifest.revision -ne $lock.engine.upstream_commit -or @($manifest.produces.PSObject.Properties).Count -ne $lock.engine.patch_output_count) {
+            throw 'engine lock mismatch'
+          }
+      - name: Reproduce and verify source
+        working-directory: work/rulith
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python bootstrap/bootstrap.py --fetch --patch
+          if ($LASTEXITCODE -ne 0) { throw 'source replay failed' }
+          python bootstrap/bootstrap.py --verify
+          if ($LASTEXITCODE -ne 0) { throw 'source hash verification failed' }
+      - name: Replay exact reviewed Test18 patches
+        run: python research/fabric_alloc/stage_alloc.py --engine work/rulith/src/llama.cpp --replay-test18
+      - name: Install immutable SDK
+        working-directory: work/rulith
+        run: |
+          $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
+      - name: Compile exact original and allocation observer actual HIP dispatcher
+        env:
+          EXPECTED_CANDIDATE: ${{ needs.source.outputs.candidate_sha }}
+        run: python research/fabric_alloc/compile_alloc_tu.py --recipe work/rulith --expected-candidate $env:EXPECTED_CANDIDATE --evidence work/fabric-alloc-evidence.json
+      - name: Retain small object build evidence only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-fabric-alloc-native-evidence
+          path: work/fabric-alloc-evidence.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain bounded diagnostic build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-fabric-alloc-failed-build-logs
+          path: work/rulith/fabric-alloc-*.log
+          if-no-files-found: warn
+          retention-days: 7
+
