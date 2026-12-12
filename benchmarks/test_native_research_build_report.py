@@ -127,6 +127,21 @@ class NativeResearchBuildTests(unittest.TestCase):
         self.assertEqual(result["linked"]["ggml-hip.dll"]["sha256"],
                          "d5fbd6a9e0c659a1bb7429c6bcd81c337facda449cc3ba83aca75dd57bd123aa")
 
+    def test_actual_downloaded_gdn_alpha_evidence(self):
+        import hashlib
+        root=Path(__file__).resolve().parent/"fixtures"
+        p=root/"gdn_alpha_native_83330af.json"
+        q=root/"gdn_alpha_validated_83330af.json"
+        for path,size,digest in ((p,4482,"a1abaf8931cdd5b9c20bde7740c16942240fcc66b234ae8ceee6c335fed691b2"),
+                                 (q,635,"8c6ea7abecf4ccce2071cfb52ea89bfb7a17d240515b1e73120a720178b83e24")):
+            raw=path.read_bytes().replace(b"\r\n",b"\n")
+            self.assertEqual(len(raw),size)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),digest)
+        r=load(p)
+        self.assertEqual(validate(r,"gdn_alpha","83330afd7697caa89c58b06dc90d2ac87dad8275"),load(q))
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["local_import_symbols_checked"],4258)
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["x64_pe_files"],22)
+
     def test_bounded_duplicate_json_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"report.json"
