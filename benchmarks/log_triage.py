@@ -5,6 +5,7 @@ Heuristic external error signatures are not proof of cause or even process ident
 """
 import collections
 import re
+from restore_followthrough import RestoreFollowthrough
 
 PATHFIX=re.compile(r"Q4R_ROCBLAS_PATH schema=([12]) local=1 replaced=([01])$")
 PATH_ERROR=re.compile(r"Q4R_ROCBLAS_PATH error=[^\r\n]+$")
@@ -43,15 +44,18 @@ class LogTriage:
         self.last_rocblas_line=None
         self.last_tensile_line=None
         self.lines=0
+        self.followthrough=RestoreFollowthrough()
 
     def emit(self,kind,**extra):
         self.counts[kind]+=1
+        self.followthrough.fault(kind)
         self.recent.append(dict(kind=kind,stage=self.stage,launch_ordinal=self.launches or None,
                                 last_observed_context=self.last_context,
                                 last_observed_generated=self.last_generation,**extra))
 
     def observe_checkpoint(self,kind,**extra):
         self.checkpoint_counts[kind]+=1
+        self.followthrough.checkpoint(kind)
         self.checkpoints.append(dict(kind=kind,launch_ordinal=self.launches or None,
                                      last_observed_context=self.last_context,**extra))
 
@@ -63,6 +67,7 @@ class LogTriage:
             m=PATHFIX.fullmatch(marker)
             if m:
                 self.launches+=1
+                self.followthrough.new_launch(self.launches)
                 self.stage="launcher"
                 self.last_context=self.last_generation=None
                 self.last_exception_line=self.last_rocblas_line=self.last_tensile_line=None
@@ -131,6 +136,7 @@ class LogTriage:
             self.last_context=row["ctx"]
             self.last_generation=row["gen"]
             self.stage="generation_observed"
+            self.followthrough.runtime(key,row)
         elif key=="runtime.invalid":
             self.counts["malformed_runtime_marker"]+=1
 
@@ -141,6 +147,7 @@ class LogTriage:
                     last_observed_stage=self.stage,last_observed_context=self.last_context,
                     last_observed_generated=self.last_generation,recent_fault_signatures=list(self.recent),
                     checkpoint_observation_counts=dict(sorted(self.checkpoint_counts.items())),
+                    restore_followthrough=self.followthrough.summary(),
                     recent_checkpoint_observations=list(self.checkpoints),
                     limitations=["Signals are observations in the supplied log, not proven root causes or proof of a crash-free run.",
                                  "Raw external error strings can occur in model text; verify the private original stack and process separately.",

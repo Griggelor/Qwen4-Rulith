@@ -260,6 +260,7 @@ def summarize(lines):
         if s.startswith("Q4R_QSA_RESTORE_LAYOUT "):
             if QSA_RESTORE_LAYOUT.fullmatch(s):
                 counts["qsa.restore_layout_ranked"] += 1
+                triage.followthrough.ranked()
             else:
                 counts["qsa.route_invalid"] += 1
                 ignored_markers += 1
