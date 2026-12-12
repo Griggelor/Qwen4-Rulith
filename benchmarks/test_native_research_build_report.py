@@ -188,6 +188,22 @@ class NativeResearchBuildTests(unittest.TestCase):
         self.assertEqual(r["runtime_smoke"]["pe_audit"]["local_import_symbols_checked"],4258)
         self.assertEqual(r["runtime_smoke"]["pe_audit"]["x64_pe_files"],22)
 
+    def test_actual_downloaded_hc_dependency_full_link_evidence(self):
+        import hashlib
+        root=Path(__file__).resolve().parent/"fixtures"
+        p=root/"hc_late_tail_deps_link_3e70c7c.json"
+        q=root/"hc_late_tail_deps_validated_3e70c7c.json"
+        for path,size,digest in ((p,4667,"bee1da20258c388cc29586979d5be4e5c76cdadb5df45e893a86dbc6a4889f3d"),
+                                 (q,643,"5f7aa7d68482c9f8884f01815fc1da4fdc6ba878674981b4f8d7d970ee0ccfe8")):
+            raw=path.read_bytes().replace(b"\r\n",b"\n")
+            self.assertEqual(len(raw),size)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),digest)
+        r=load(p)
+        self.assertEqual(validate(r,"hc_late_tail_deps","3e70c7cf78f0ad25faa006f7ba2459866e068a6a"),load(q))
+        self.assertEqual(set(r["runtime_smoke"]["version_smoke"]),set(HC_MODES))
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["local_import_symbols_checked"],4258)
+        self.assertEqual(r["runtime_smoke"]["pe_audit"]["x64_pe_files"],22)
+
     def test_bounded_duplicate_json_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"report.json"

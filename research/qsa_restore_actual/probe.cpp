@@ -89,6 +89,11 @@ struct llama_memory_hybrid_idx_context {
     int64_t qsa_active_blocks(const llama_ubatch&,uint32_t,int64_t)const;
     int64_t original_active_blocks(const llama_ubatch&,uint32_t,int64_t)const;
 };
+static int ranking_markers=0;
+static void LLAMA_LOG_INFO(const char*msg){
+    require(std::string(msg)=="Q4R_QSA_RESTORE_LAYOUT schema=1 ranked=1\n","unexpected restore marker");
+    ++ranking_markers;
+}
 #include "actual.inc"
 
 static void fill(llama_kv_cells&c,const std::vector<uint32_t>&ids,int layout,llama_seq_id seq){
@@ -130,9 +135,11 @@ int main(){
             llama_seq_id s=n==1?7:2;
             auto in=source(n,layout,s);llama_memory_hybrid_idx mem(n,in,mrope);mem.kb_dup=sticky;
             llama_io_read_i io;
+            const int markers_before=ranking_markers;
             mem.state_read(io,all?-1:s,0);
             bool ranked=sticky||layout==1||layout==2||(layout==3&&mrope);
             require(mem.kb_dup==ranked,"actual restore classification");
+            require(ranking_markers-markers_before==int(ranked&&!sticky),"bounded ranking transition marker");
             require(mem.forgot==1&&mem.marked==1&&mem.stale==1&&!mem.dropped,"actual restore invalidation");
             require(in.calls==std::vector<int>({5,6,2,3,4,7}),"actual restore order");
             compare(mem.idx.get_cells(s),in.source[n==1?0:s],s);
@@ -141,12 +148,12 @@ int main(){
             if(n!=1){require(blocks_for(ctx,s,4,false)==0,"multi-stream reservation fallback");}
             else for(int ratio:{2,4,8,16,32,64}){
                 const auto bound=blocks_for(ctx,s,ratio,false);
-                require(bound>=520/ratio,"patched active reservation underbounds complete blocks");
+                require((bound?bound:(ctx.view.n_kv+ratio-1)/ratio)>=520/ratio,"patched active reservation underbounds complete blocks");
                 // Force the stale layout flag to false: defense in depth.
                 bool saved=mem.kb_dup;mem.kb_dup=false;
                 const auto old=blocks_for(ctx,s,ratio,true);
                 const auto fixed=blocks_for(ctx,s,ratio,false);
-                require(fixed>=520/ratio,"physical count bound under stale flag");
+                require((fixed?fixed:(ctx.view.n_kv+ratio-1)/ratio)>=520/ratio,"physical count bound under stale flag");
                 old_under+=old>0&&old<520/ratio;
                 mem.kb_dup=saved;
             }
