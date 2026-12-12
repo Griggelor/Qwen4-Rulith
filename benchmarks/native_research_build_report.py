@@ -19,6 +19,9 @@ PINS = {
     "gdn_alpha": ("GDN_ALPHA_RESEARCH_BUILD_ONLY",
                   "ab6621d51464307a2e650ad4390a684122130c0025e71160cdf49ab2e0733a8e",
                   "63e928e06380892f55b3de681a1b74470e154e7f8107da41a71189f6fb668360"),
+    "gdn_alpha_dt": ("GDN_ALPHA_DT_RESEARCH_BUILD_ONLY",
+                     "63e928e06380892f55b3de681a1b74470e154e7f8107da41a71189f6fb668360",
+                     "4cf61fb13de4705cfe6bf6d80aaee85b0c9db8dec17829c71e8a804f0d59d2a9"),
 }
 RANK_BLOB = "2a2657007404eec80f91f2811b4d0564c3f57a04"
 REFERENCE_INNER = "6097b0fed6ccd376e5c72ea202c939e9f6de6732fe5ca1e5dee0507a420f2005"
@@ -35,6 +38,9 @@ LIMITATIONS = [
 ]
 
 GDN_LIMITATIONS = [LIMITATIONS[0], "--version does not load a model or execute the candidate GDN alpha epilogue.", LIMITATIONS[2]]
+
+GDN_DT_LIMITATIONS = [LIMITATIONS[0], "--version does not load a model or execute the GDN alpha dt scheduler or epilogue.", LIMITATIONS[2]]
+DT_MODES = ("off","alpha_only","dt_only","alpha_and_dt")
 
 def require(ok, message):
     if not ok:
@@ -90,7 +96,7 @@ def validate(report, kind, expected_commit):
                        "version_smoke", "device_dispatch", "limitations"}, "runtime smoke")
         require(type(runtime["reference_id"]) is int and runtime["reference_id"] == 16535602272 and
                 runtime["reference_inner_sha256"] == REFERENCE_INNER and
-                runtime["device_dispatch"] == "NOT_RUN" and runtime["limitations"] == (GDN_LIMITATIONS if kind=="gdn_alpha" else LIMITATIONS),
+                runtime["device_dispatch"] == "NOT_RUN" and runtime["limitations"] == (GDN_DT_LIMITATIONS if kind=="gdn_alpha_dt" else GDN_LIMITATIONS if kind=="gdn_alpha" else LIMITATIONS),
                 "reference identity/scope drift")
         keys(runtime["own_binaries"], OWN, "own runtime binaries")
         for name in sorted(OWN):
@@ -104,8 +110,9 @@ def validate(report, kind, expected_commit):
                 and audit["dynamic_loads"] == "NOT_FULLY_TESTED"
                 and type(imports) is list and all(type(x) is str and re.fullmatch(r"[a-z0-9_.-]+\.dll", x) for x in imports)
                 and imports == sorted(set(imports)), "invalid PE audit")
-        keys(runtime["version_smoke"], {"off", "on"}, "runtime smoke modes")
-        for mode in ("off", "on"):
+        modes=DT_MODES if kind=="gdn_alpha_dt" else ("off","on")
+        keys(runtime["version_smoke"], set(modes), "runtime smoke modes")
+        for mode in modes:
             result = runtime["version_smoke"][mode]
             keys(result, {"exit", "version_marker"}, "runtime " + mode)
             require(type(result["exit"]) is int and result["exit"] == 0 and result["version_marker"] is True,

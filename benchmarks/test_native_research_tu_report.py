@@ -1,0 +1,28 @@
+import copy,hashlib,unittest
+from pathlib import Path
+from native_research_build_report import load
+from native_research_tu_report import validate
+
+COMMIT="a628c87ac25a2cf5067c69f81930b9d27484f8a4"
+P=Path(__file__).resolve().parent/"fixtures/gdn_alpha_dt_native_a628c87.json"
+class NativeResearchObjectTests(unittest.TestCase):
+    def test_actual_downloaded_dt_object_evidence(self):
+        raw=P.read_bytes().replace(b"\r\n",b"\n")
+        self.assertEqual(len(raw),990)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),"dda1c81ac2a013f650c5083a9dad2a6c2c0f8398981d4248b2cac52657976dd0")
+        r=validate(load(P),"gdn_alpha_dt",COMMIT)
+        self.assertEqual(r["object_contract"],"PASS")
+        for k in ("server_link","runtime_version","physical_gpu","model"):
+            self.assertEqual(r[k],"NOT_RUN")
+    def test_scope_and_mutations_fail_closed(self):
+        r=load(P)
+        for k,v in (("physical_gpu","PASS"),("portable_release",0),("schema",True),("scope","GDN_ALPHA_DT_RESEARCH_BUILD_ONLY"),
+                    ("candidate_source_sha256","a"*64),("default","ON"),("candidate_object",r["original_object"]),
+                    ("runtime_smoke","PASS"),("linked",{})):
+            bad=copy.deepcopy(r);bad[k]=v
+            with self.assertRaises(ValueError):validate(bad,"gdn_alpha_dt",COMMIT)
+        for k,v in (("exit",False),("exit",1),("bytes",0),("sha256","bad")):
+            bad=copy.deepcopy(r);bad["build_logs"]["candidate"][k]=v
+            with self.assertRaises(ValueError):validate(bad,"gdn_alpha_dt",COMMIT)
+        for kind,commit in (("hc_late_tail",COMMIT),("gdn_alpha_dt","b"*40)):
+            with self.assertRaises(ValueError):validate(r,kind,commit)

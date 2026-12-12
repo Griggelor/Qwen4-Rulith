@@ -1,0 +1,31 @@
+{
+  "build_logs": {
+    "candidate": {
+      "bytes": 458884,
+      "exit": 0,
+      "sha256": "57c2def2b63f709477e6da94d6957b0cbf77a51dd71640e08cbd834a561a548a"
+    },
+    "original": {
+      "bytes": 458884,
+      "exit": 0,
+      "sha256": "57c2def2b63f709477e6da94d6957b0cbf77a51dd71640e08cbd834a561a548a"
+    }
+  },
+  "candidate_object": {
+    "bytes": 937970,
+    "sha256": "a7ebf3c6aa581774a6b466d7683a2ffc2e979793c09eaa6accb1e5534937be94"
+  },
+  "candidate_source_sha256": "4cf61fb13de4705cfe6bf6d80aaee85b0c9db8dec17829c71e8a804f0d59d2a9",
+  "default": "OFF",
+  "model": "NOT_RUN",
+  "original_object": {
+    "bytes": 933912,
+    "sha256": "5b50338132e449f9d51d4b9d9d2fd44becaeb2a1fc6e62d432ac4bb31ac93b2a"
+  },
+  "original_source_sha256": "63e928e06380892f55b3de681a1b74470e154e7f8107da41a71189f6fb668360",
+  "physical_gpu": "NOT_RUN",
+  "portable_release": false,
+  "project_commit": "a628c87ac25a2cf5067c69f81930b9d27484f8a4",
+  "schema": 1,
+  "scope": "GDN_ALPHA_DT_TU_ONLY"
+}
