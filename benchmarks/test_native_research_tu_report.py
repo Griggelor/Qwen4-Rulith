@@ -46,3 +46,14 @@ class NativeResearchObjectTests(unittest.TestCase):
         self.assertEqual(r["object_contract"],"PASS")
         self.assertEqual(r["server_link"],"NOT_RUN")
         with self.assertRaises(ValueError):validate(load(p),"hc_late_tail","13bbb6d0a93880d5c40230a18bcea5b68127a94f")
+
+    def test_actual_downloaded_fabric_alloc_object_evidence(self):
+        p=P.parent/"fabric_alloc_native_1c286f8.json"
+        raw=p.read_bytes().replace(b"\r\n",b"\n")
+        self.assertEqual(len(raw),990)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),"205d54f933a232a7c955a2d7790fd1e017dc55dd7abdb983ef5a33633adc6ab6")
+        r=validate(load(p),"fabric_alloc","1c286f84f4401c5f7729ba122bdacc16f775fe81")
+        self.assertEqual(r["object_contract"],"PASS")
+        for k in ("server_link","runtime_version","physical_gpu","model"):
+            self.assertEqual(r[k],"NOT_RUN")
+        with self.assertRaises(ValueError):validate(load(p),"hc_late_tail","1c286f84f4401c5f7729ba122bdacc16f775fe81")

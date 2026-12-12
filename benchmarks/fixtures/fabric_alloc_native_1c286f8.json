@@ -1,0 +1,31 @@
+{
+  "build_logs": {
+    "candidate": {
+      "bytes": 458880,
+      "exit": 0,
+      "sha256": "67976a7b507a59afb30c99556d8623e71fc1b4ad73bc05b9e7b30ca6827a5288"
+    },
+    "original": {
+      "bytes": 458880,
+      "exit": 0,
+      "sha256": "624ef08ba6488d6daca570329c4f919a3dac2b7cd0ee70eac7b4ce4888bc3aee"
+    }
+  },
+  "candidate_object": {
+    "bytes": 918678,
+    "sha256": "0e489254b5d72755b0a92ec3f825910b4ee9e8d7922c48476475705a1a1cb490"
+  },
+  "candidate_source_sha256": "49073ddf616ff137c1d730e15e33b97337f8873974c3941990cb8e9669881d9f",
+  "default": "OFF",
+  "model": "NOT_RUN",
+  "original_object": {
+    "bytes": 913626,
+    "sha256": "4d7395525db4ed477032cff70c9d0a3c4f3195d20c125d5006f0826bc50b7d8e"
+  },
+  "original_source_sha256": "ab6621d51464307a2e650ad4390a684122130c0025e71160cdf49ab2e0733a8e",
+  "physical_gpu": "NOT_RUN",
+  "portable_release": false,
+  "project_commit": "1c286f84f4401c5f7729ba122bdacc16f775fe81",
+  "schema": 1,
+  "scope": "FABRIC_ALLOC_TU_ONLY"
+}
