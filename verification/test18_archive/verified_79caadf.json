@@ -1,0 +1,30 @@
+{
+  "audit_sha256": "bcf0ea9903e8e84a9ab9eeb5301edf6fb21a2a27860580a56b8a08433270f129",
+  "embedded_manifest_verified": true,
+  "files_verified": 292,
+  "inner_bytes": 149581923,
+  "inner_sha256": "6097b0fed6ccd376e5c72ea202c939e9f6de6732fe5ca1e5dee0507a420f2005",
+  "manifest_sha256": "9da9df28a4926cadcf0c33d4f5c4bebc059193320453856410be2737fc56ab1c",
+  "model": "NOT_RUN",
+  "native_execution": "NOT_RUN_IN_THIS_CHECK",
+  "new_release": false,
+  "original_artifact": 16535602272,
+  "original_audit_artifact": 16536027052,
+  "original_header_cases": 50,
+  "original_import_symbols": 4264,
+  "original_pe_files": 22,
+  "original_run": 48810593582,
+  "outer_sha256": "8d1ab734716dd9f5f689833539f6bb99b7db447a50f50e443eb2a637c1d596c6",
+  "physical_gpu": "NOT_RUN",
+  "preserved_artifact": 16613663548,
+  "preserved_run": 48967657965,
+  "roots": {
+    ".kpack": 2,
+    "START_HIER.txt": 1,
+    "hip": 272,
+    "licenses": 17
+  },
+  "schema": 1,
+  "state": "EXACT_ARCHIVE_AND_ORIGINAL_AUDIT_BYTES_PASS",
+  "total_payload_bytes": 415014461
+}
