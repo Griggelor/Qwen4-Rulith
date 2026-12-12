@@ -12,6 +12,7 @@ from log_triage import LogTriage
 from gpu_timeline import TimelineEvidence
 from direct_scan_report import DirectScanEvidence
 from qsa_rank_native_report import RankNativeEvidence
+from gdn_alpha_native_report import GdnAlphaEvidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -163,6 +164,7 @@ def summarize(lines):
     timeline=TimelineEvidence()
     direct_scan=DirectScanEvidence()
     rank_native=RankNativeEvidence()
+    gdn_alpha=GdnAlphaEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -182,6 +184,15 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if s.startswith("Q4R_GDN_ALPHA_NATIVE"):
+            if s.startswith("Q4R_GDN_ALPHA_NATIVE_CHECK mismatch"):
+                counts["kernel.parity_failure"]+=1
+            try:
+                gdn_alpha.consume(s)
+            except ValueError:
+                counts["gdn.alpha_native_invalid"]+=1
+                ignored_markers+=1
+            continue
         if s.startswith("Q4R_QSA_RANK_NATIVE"):
             if s.startswith("Q4R_QSA_RANK_NATIVE_CHECK mismatch"):
                 counts["kernel.parity_failure"]+=1
@@ -536,13 +547,26 @@ def summarize(lines):
         for field,key in (("launched_bands_widths","qsa.rank_native.launch"),
                           ("checked_bands_widths","qsa.rank_native.check")):
             if rank_report[field]:counts[key]=rank_report[field]
+    try:
+        gdn_report=gdn_alpha.summary()
+    except ValueError:
+        counts["gdn.alpha_native_invalid"]+=1
+        ignored_markers+=1
+        gdn_report=None
+    if counts.get("gdn.alpha_native_invalid"):
+        gdn_report=dict(schema=1,state="INVALID_OBSERVATION",cells=[],
+            physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED")
+    else:
+        for field,key in (("launched_geometries","gdn.alpha_native.launch"),
+                          ("checked_geometries","gdn.alpha_native.check")):
+            if gdn_report[field]:counts[key]=gdn_report[field]
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
             "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
@@ -562,6 +586,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         raise ValueError("malformed automatic profile marker")
     if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):
         raise ValueError("direct-scan research evidence is outside qualified production phases")
+    if any(v and k.startswith("gdn.alpha_native") for k,v in counts.items()):
+        raise ValueError("GDN alpha research evidence is outside qualified production phases")
     if any(v and k.startswith("qsa.rank_native") for k,v in counts.items()):
         raise ValueError("QSA rank research evidence is outside qualified production phases")
     tk={k.rsplit(".",1)[1] for k,v in counts.items() if k.startswith("topk.tie_dispatch.") and v}

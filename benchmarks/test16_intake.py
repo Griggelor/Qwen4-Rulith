@@ -13,7 +13,7 @@ FAULTS=("pathfix_engine_load_error","pathfix_preflight_error","model_load_error_
     "gpu_api_error_signature","out_of_memory_signature","windows_access_violation_signature",
     "nearby_rocblas_tensile_access_violation_signatures","qsa_block_capacity_assertion_signature",
     "checkpoint_restore_abort_signature","checkpoint_slot_restore_failed_signature","checkpoint_restore_trace_invalid")
-DISPATCH_PREFIXES=("qsa.graph.","qsa.score_dispatch.","qsa.select.","qsa.score_graph.","qsa.match.","qsa.rank_native.","qsa.restore_layout_ranked","qsa.pair.","qsa.dpp.","qsa.wave32_decode","qsa.direct_prefill","q8.reuse.",
+DISPATCH_PREFIXES=("qsa.graph.","qsa.score_dispatch.","qsa.select.","qsa.score_graph.","qsa.match.","qsa.rank_native.","gdn.alpha_native.","qsa.restore_layout_ranked","qsa.pair.","qsa.dpp.","qsa.wave32_decode","qsa.direct_prefill","q8.reuse.",
     "q8.narrow.","q8.direct_scan.","q8.compact_moe","moe.scan.","flash.compact.","flash.q8_reuse.","flash.lowbit_reuse.",
     "ple.small.","ple.io_reuse","ple.tail_reuse","ple.hash.","topk.tie_dispatch.")
 def assess(report,expected):
@@ -41,11 +41,12 @@ def assess(report,expected):
         # Disabled/isolated profile uses family 0. Do not equate this with a
         # model mismatch; flag as different profile evidence.
         if f!=expected_family:issues.append(marker.upper().replace(".","_")+"_FAMILY_DIFFERS")
-    if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or counts.get("qsa.route_invalid") or counts.get("q8.direct_scan_invalid") or counts.get("qsa.rank_native_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
+    if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or counts.get("qsa.route_invalid") or counts.get("q8.direct_scan_invalid") or counts.get("qsa.rank_native_invalid") or counts.get("gdn.alpha_native_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
         issues.append("MALFORMED_KNOWN_MARKERS")
     if counts.get("kernel.parity_failure"):issues.append("NATIVE_PARITY_FAILURE_OBSERVED")
     if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):issues.append("RESEARCH_DIRECT_SCAN_MARKERS_PRESENT")
     if any(v and k.startswith("qsa.rank_native") for k,v in counts.items()):issues.append("RESEARCH_QSA_RANK_MARKERS_PRESENT")
+    if any(v and k.startswith("gdn.alpha_native") for k,v in counts.items()):issues.append("RESEARCH_GDN_ALPHA_MARKERS_PRESENT")
     flags={k:triage["signature_counts"][k] for k in FAULTS if triage["signature_counts"].get(k)}
     if flags:issues.append("FAULT_SIGNATURES_REQUIRE_PRIVATE_REVIEW")
     if report["gpu_timeline"]["accepted_windows"] or report["gpu_timeline"]["rejected_windows"] or report["gpu_timeline"]["orphan_rows"]:
