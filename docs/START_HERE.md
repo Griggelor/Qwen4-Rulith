@@ -1,5 +1,7 @@
 # START HERE — active handover (2026-12-12)
 
+**R2 narrow actual alpha epilogue integration prepared (2026-12-12):** [research/gdn_alpha_integration](../research/gdn_alpha_integration/) default-OFF candidate on exact post-Test18 dispatcher SHA `ab6621d51464307a2e650ad4390a684122130c0025e71160cdf49ab2e0733a8e`. Preserve merged projection split/CONT, beta, final gate reshape and recurrent state; fuse only contiguous ADD(alpha,dt), SOFTPLUS, MUL(soft,a) after earlier dispatcher decisions. Exact original scalar functions, F32 H32/48/64 T1–8 N1–2, closure/merged topology, original range guard plus output disjoint from leaf/broadcast and same-device HIP buffers. No scheduler change, default OFF; decline aliases. Check-only scratch first then actual original ADD and pair/separate softplus/mul, exact output bits, original result retained; timing no scratch/sync. Host original graph/allocator 384 cases, then exact replay source/native digest binding and forced original/candidate dispatcher TU gate; CI pending. No full link/device/model/performance/export. [252/252 client tests PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48946794021), actual job 150544418615 (0.862 s), downloaded rank fixture regression OK. Test18 unchanged.
+
 Active branch: `test16-topk-ties`. Read [STATUS](STATUS.md) (top snapshot is authoritative), [AGENTS](../AGENTS.md), [BASELINE](BASELINE.md), [BENCHMARK_PROTOCOL](BENCHMARK_PROTOCOL.md) and [review remediation ledger](REVIEW_REMEDIATION_2026-12-11.md) before engine changes.
 
 ## Goal and constraints

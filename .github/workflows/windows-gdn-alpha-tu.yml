@@ -1,0 +1,107 @@
+name: Actual Test18 GDN alpha dispatcher TU (research only)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/gdn_alpha_integration/*.py'
+      - 'research/gdn_alpha_integration/*.cpp'
+      - 'research/gdn_alpha_integration/*.hpp'
+      - 'research/gdn_alpha_integration/*.inc'
+      - 'research/gdn_alpha_integration/CMakeLists.txt'
+      - '.github/workflows/windows-gdn-alpha-tu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      candidate_sha: ${{ steps.stage.outputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine source
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          assert subprocess.check_output(["git","-C","work/engine","rev-parse","HEAD"],text=True).strip()==p["commit"]
+          PY
+      - name: Actual merged graph and allocator matcher
+        run: |
+          python research/gdn_graph/extract.py --upstream work/engine --out work/generated/upstream_gate.inc
+          cmake -S research/gdn_alpha_integration -B work/graph-build -DCMAKE_BUILD_TYPE=Release -DUPSTREAM="$PWD/work/engine" -DGENERATED="$PWD/work/generated"
+          cmake --build work/graph-build --target q4r-gdn-alpha -j 4
+          work/graph-build/q4r-gdn-alpha
+      - name: Replay Test18 and stage exact narrow candidate
+        id: stage
+        run: |
+          python research/gdn_alpha_integration/stage_alpha.py --engine work/engine --replay-test18 --stage-candidate
+          git -C work/engine diff --check -- ggml/src/ggml-cuda/ggml-cuda.cu
+          echo "candidate_sha=$(sha256sum work/engine/ggml/src/ggml-cuda/ggml-cuda.cu | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  compile:
+    needs: source
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch immutable upstream recipe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+          git -C work/rulith fetch --depth 1 $lock.distribution.url $lock.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'recipe fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'recipe checkout failed' }
+          $actual = git -C work/rulith rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $lock.distribution.commit) { throw 'recipe revision mismatch' }
+          $blob = git -C work/rulith hash-object $lock.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $lock.distribution.manifest_git_blob) { throw 'manifest hash mismatch' }
+          $manifest = Get-Content (Join-Path work/rulith $lock.distribution.manifest_path) -Raw | ConvertFrom-Json
+          if ($manifest.fork_revision -ne $lock.engine.commit -or $manifest.revision -ne $lock.engine.upstream_commit -or @($manifest.produces.PSObject.Properties).Count -ne $lock.engine.patch_output_count) {
+            throw 'engine lock mismatch'
+          }
+      - name: Reproduce and verify source
+        working-directory: work/rulith
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python bootstrap/bootstrap.py --fetch --patch
+          if ($LASTEXITCODE -ne 0) { throw 'source replay failed' }
+          python bootstrap/bootstrap.py --verify
+          if ($LASTEXITCODE -ne 0) { throw 'source hash verification failed' }
+      - name: Replay exact reviewed Test18 patches
+        run: python research/gdn_alpha_integration/stage_alpha.py --engine work/rulith/src/llama.cpp --replay-test18
+      - name: Install immutable SDK
+        working-directory: work/rulith
+        run: |
+          $lock=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $lock.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) { throw 'SDK install failed' }
+      - name: Compile original and candidate actual HIP dispatcher
+        env:
+          EXPECTED_CANDIDATE: ${{ needs.source.outputs.candidate_sha }}
+        run: python research/gdn_alpha_integration/compile_alpha_tu.py --recipe work/rulith --expected-candidate $env:EXPECTED_CANDIDATE
+      - name: Retain bounded diagnostic build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: q4r-gdn-alpha-failed-build-logs
+          path: work/rulith/gdn-alpha-*.log
+          if-no-files-found: warn
+          retention-days: 7
+
