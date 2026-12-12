@@ -1,0 +1,5 @@
+Q4R_HYBRID_LINKED_PHASE timer_init
+Q4R_HYBRID_LINKED_PHASE timer_ready
+Q4R_HYBRID_LINKED_PHASE spec_ready
+Q4R_HYBRID_LINKED_PHASE begin_ready
+Q4R_HYBRID_LINKED PASS mode=off cases=1224 physical_gpu=NOT_RUN
