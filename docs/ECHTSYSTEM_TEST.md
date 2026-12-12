@@ -1,21 +1,51 @@
 # Echtsystemtest — Test18, aktueller Diagnosekandidat
 
-**Unveränderter Test18, zusätzlich gesichert:** [byteidentisches inneres ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48967657965/artifacts/16613663548), verfügbar bis 11.01.2027 12:18 MEZ. Kein neuer Build; beide ZIP-Ebenen entpacken. Originale Qualifikation bleibt maßgeblich.
+**Entscheidung vom 12.12.2026** — Wir testen das vorhandene Paket auf Strix Halo unter Windows x64 mit HIP (gfx1151) in Unsloth Studio. Die Prüfung von Code, Tests und CI-Protokollen ergab keinen neuen Befund, der vor diesem Test einen weiteren Build erfordert. Die Freigabe für den Dauerbetrieb steht aus.
+
+Das aktualisierte Unsloth-Modell wurde laut Betreiber bereits heruntergeladen. Für den Test verwenden wir Qwen4-35B-A3B Q8_0 GGUF mit dem eingebetteten MTP-Head. Welche Dateien Studio tatsächlich lädt und ob der Head aktiv ist, bleibt zu prüfen. Für den ersten Lauf genügen die normalen Studio-Logs. Modell, bisherige Installation und Einstellungen bleiben erhalten.
+
+**Test18** ist zusätzlich als [byteidentisches inneres ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48967657965/artifacts/16613663548) bis 11.01.2027 um 12:18 MEZ verfügbar. Die ursprüngliche Build- und Paketprüfung bleibt maßgeblich.
 
 [Komplettes Test18-ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272), native und portable CI PASS. [Exakte Herkunft, Hashes und Ablaufdatum](PORTABLE.md). Physischer GPU-/Studio-Test NOT_RUN. Kein stabiler Release, keine neue Performancebehauptung. Keine erneute Installation oder Nutzer-Skripte.
 
-Für den späteren konsolidierten Test, nicht als zusätzlicher Zwischentest:
+## Ablauf in Unsloth Studio
 
-1. Beide ZIP-Ebenen in einen neuen Ordner entpacken; hip/ und .kpack/ nebeneinander belassen; nur hip als Custom Backend in Unsloth Studio wählen. Bisheriges Backend sowie Test16/17 unverändert behalten.
-2. Absturz-Reproduktion separat: vorhandenes Qwen4-Q8_0-Modell, derselbe interne MTP-Head, unveränderte Einstellungen, derselbe Checkpoint-/Kontext-Restore. Normales Log vom Start bis Request-Ende oder Fehler privat aufbewahren. Nicht aus einem kalten erfolgreichen Request auf den korrigierten Restore schließen.
-3. Separat Kaltlauf / normaler Codingbetrieb: identisches Modell, identischer tatsächlich belegter Kontext (8K, dann ca. 200K), gleiches Backend, MTP aus vs explizites internes MTP (maximal zwei Draft-Tokens, sofern in vorhandener UI wählbar). Kein externer Drafter als stiller Ersatz. Decode, Prefill, sichtbare Latenz, Cache-Wiederverwendung und Ausgabeverhalten getrennt bewerten.
-4. Flash-Next mit bisherigem Modell/Projektor/Settings: Text und lange Bild-Anfrage; ursprünglichen Backend-Fallback unverändert lassen. Mehrstündiger Codingbetrieb und tatsächliche GPU-Parität bleiben eigene Gates.
+1. Beide ZIP-Ebenen in einen neuen Ordner entpacken. `hip/` und `.kpack/` nebeneinander belassen und nur `hip` als Custom Backend in Unsloth Studio wählen. Bisheriges Backend sowie Test16/17 unverändert behalten.
+2. Den ursprünglichen Absturz separat prüfen. Möglichst denselben Checkpoint mit demselben Modell, internem MTP und unveränderten Einstellungen wiederherstellen. Normales Log vom Start bis Request-Ende oder Fehler privat aufbewahren. Nicht aus einem kalten erfolgreichen Request auf den korrigierten Restore schließen.
+3. Den Kaltlauf und normalen Codingbetrieb separat vergleichen. Bei gleichem Modell, Backend und tatsächlich belegtem Kontext (8K, dann ca. 200K) einmal ohne MTP und einmal mit explizitem internem MTP arbeiten (maximal zwei Draft-Tokens, sofern in der vorhandenen Oberfläche wählbar). Kein externer Drafter als stiller Ersatz. Decode, Prefill, sichtbare Latenz, Cache-Wiederverwendung und Ausgabeverhalten getrennt bewerten.
+4. Flash-Next mit bisherigem Modell, Projektor und Einstellungen für Text und eine lange Bildanfrage testen. Das bisherige Backend als Rückfalloption behalten. Mehrstündiger Codingbetrieb und tatsächliche GPU-Parität bleiben eigene Gates.
 
-Normale Logs reichen. Entwicklerauswertung nutzt zusätzlich Q4R_QSA_SELECT, Q4R_QSA_SCORE_GRAPH, Q4R_QSA_MATCH und rollenbezogene Schema-2-Graph/Score-Marker sowie Restore-Signaturen. Abwesenheit eines Markers beweist keinen Fallback. Die Entwicklerauswertung unterscheidet Restore-Timing/-Trace, danach beobachtete Generierungsmarker, erneute Vollverarbeitung und Fehlersignaturen je Startmarker. Das ist nur Log-Reihenfolge, kein Nachweis desselben Requests, erfolgreicher Wiederherstellung oder neuer Tokens. Durchsatzbeobachtungen werden zusätzlich getrennt nach positiven Draft-Zählern, null Draft mit positiven Verify-Zählern und beiden Zählern null. Die Progress-Zähler sind kumulativ; keine automatische Zuordnung zu AR/MTP oder einem konkreten Drafter. Test18 enthält keine R1–R7 Forschungsprogramme oder aktivierten Top-K-Tie-Scan. Siehe [aktuellen Status](STATUS.md).
+## Was als Ergebnis zählt
+
+Alle Zeilen beziehen sich auf Test18. Bei der Auswertung pro Prüfung und Variante `PASS`, `FAIL`, `BLOCKED` oder `NOT_RUN` und einen kurzen, anonymisierten Befund festhalten. Rohlogs, Prompts, Code, lokale Pfade und Modellinformationen mit privaten Bezügen bleiben außerhalb von GitHub.
+
+| Prüfung | Beobachtung oder Vergleich | Stand am 12.12.2026 |
+|---|---|---|
+| Ursprünglicher Absturz | Prüfen, ob der betreffende Checkpoint geladen wurde und die Anfrage über die frühere Assertion `n_bid <= n_blocks` hinaus korrekt endet. Eine vollständige Neuberechnung gesondert markieren. | NOT_RUN |
+| Internes MTP | Modellrevision, gewählten Modus und tatsächliche Draft-Aktivität getrennt belegen. Falls die Oberfläche keine Begrenzung auf zwei Tokens erlaubt, den tatsächlichen Modus festhalten. | NOT_RUN |
+| Codingqualität | Dieselbe Aufgabe mit Test18 und einer funktionierenden Referenz-Engine bei gleichem Modell und gleichen Einstellungen lösen. Patch anwenden, Build und vorab festgelegte Funktionstests auswerten. | NOT_RUN |
+| Langer Kontext und Cache | Vorgaben am Anfang, in der Mitte und am Ende abfragen. Eine frühere Datei ändern und prüfen, ob die Antwort den neuen Stand verwendet. Identische Eingabe nach Restore und nach vollständigem Neuaufbau vergleichen. | NOT_RUN |
+| Leistung | Bei 8.192 und rund 200.000 belegten Tokens jeweils MTP aus und internes MTP vergleichen. Prefill, Zeit bis zur ersten sichtbaren Antwort, Decode, Gesamtdauer und Cache-Wiederverwendung getrennt erfassen. | NOT_RUN |
+| Flash-Next | Text und die bisherige lange Bildanfrage mit demselben Projektor prüfen. Ergebnisse getrennt festhalten. | NOT_RUN |
+| Dauerbetrieb | Dauer, belegten Kontext, Hänger, Abstürze, Wiederholungen und falsche Rückgriffe auf frühere Dateistände im mehrstündigen Codingbetrieb erfassen. | NOT_RUN |
+
+Falls der ursprüngliche Checkpoint oder die damalige Modellrevision fehlt, die exakte Reproduktion als `BLOCKED` dokumentieren. Einen vergleichbaren Restore mit dem aktualisierten Modell getrennt auswerten. Die übrigen Prüfungen können unabhängig weiterlaufen.
+
+## Auswertung auf Entwicklerseite
+
+Der [kontrollierte Vergleich](BENCHMARK_PROTOCOL.md) verwendet für Test18 ausdrücklich den eingebetteten Head (`--mtp-source embedded`). Bei exakt 200.000 Prompt-Tokens im Fenster von 262.144 Tokens laufen nach dem Aufwärmen je mindestens drei Wiederholungen mit 512 Ausgabetokens, einmal ohne MTP und einmal mit maximal zwei Draft-Tokens. Für die reine Durchsatzmessung bleiben Profiling und Kernel-Prüfungen deaktiviert. Bei identischen Greedy-Ausgaben und geprüfter Laufzeitidentität gilt ein Medianplus von mindestens 10 % als belastbarer Hinweis auf einen MTP-Gewinn, wenn der langsamste MTP-Lauf schneller als der schnellste Vergleichslauf ist. Das absolute Ziel liegt unabhängig davon bei mindestens **50 Ausgabetokens/s**, angestrebt sind 60–80.
+
+Der [Durchsatztest](../benchmarks/direct_bench.py) erzwingt die Ausgabelänge und ignoriert das natürliche Generierungsende. Gleiche Token-Hashes können auch bei zwei fachlich falschen Antworten auftreten. Deshalb werden die Codingaufgaben zusätzlich mit normalem Antwortende und unabhängigen Tests bewertet. Neue Implementierung, Dateiänderung und reine Übernahme vorhandener Textteile getrennt betrachten.
+
+Bei deutlichem Einbruch zwischen 8K und 200K zuerst QSA/Indexer und Cache-Verhalten untersuchen. Bleibt der Durchsatz schon bei 8K niedrig, die Kosten der Q8-Projektionen, Experten, Hyper-Connections und GDN-Schichten messen. Bei geringem MTP-Gewinn die ausgegebenen Tokens je vollständigem Draft-/Verify-Zyklus und dessen Dauer prüfen. Die [Strix-Halo-Vergleiche](PERFORMANCE_RESEARCH_2026-12-10.md) liefern Hypothesen. Über die [Forschungskandidaten R1–R7](DEVELOPMENT_R1_R7.md) entscheiden wir anhand gemessener Kosten und nachgewiesener Korrektheit auf der Zielhardware.
+
+Die Entwicklerauswertung nutzt zusätzlich Q4R_QSA_SELECT, Q4R_QSA_SCORE_GRAPH, Q4R_QSA_MATCH und rollenbezogene Schema-2-Graph/Score-Marker sowie Restore-Signaturen. Abwesenheit eines Markers beweist keinen Fallback. Die Entwicklerauswertung unterscheidet Restore-Timing/-Trace, danach beobachtete Generierungsmarker, erneute Vollverarbeitung und Fehlersignaturen je Startmarker. Das ist nur Log-Reihenfolge, kein Nachweis desselben Requests, erfolgreicher Wiederherstellung oder neuer Tokens. Durchsatzbeobachtungen werden zusätzlich getrennt nach positiven Draft-Zählern, null Draft mit positiven Verify-Zählern und beiden Zählern null. Die Progress-Zähler sind kumulativ; keine automatische Zuordnung zu AR/MTP oder einem konkreten Drafter. Test18 enthält keine R1–R7 Forschungsprogramme oder aktivierten Top-K-Tie-Scan. Siehe [aktuellen Status](STATUS.md).
 
 ---
 
-# Konsolidierter Echtsystemtest — Test16
+# Archiv — Konsolidierter Echtsystemtest für Test16
+
+Die folgenden Angaben gelten ausschließlich für den früheren Vergleichsstand. Für die aktuelle Runde gilt der Test18-Abschnitt oben.
 
 **Test16 native and complete portable CI PASS (2026-12-09), physical GPU/Unsloth NOT_RUN.** Native [48403709478](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48403709478), exact source d221daaaef1b059f027254f03c26a7182f1d3cfb, engine artifact 16335518310 SHA256 `8ec4c4cf0aaa597038b9ea4e5583fa478759f584b941a5b69b3f8ee177f2272e`, exact pin b396f417bfd34f26996d9944d109a79cdce15d14. [Portable qualification 48410036181](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181) both jobs PASS, including mandatory actual native header/profile probes, runtime/PE/PathFix/ZIP gates. [Complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16335954499) outer 149577992 bytes SHA256 `020ebc4d04dd59ff27845d73f337d234d62e9c26f6594827712f65b5e7414543`, expires 2026-12-16 21:38:16 UTC. Inner ZIP 149577798 bytes SHA256 `5d92aab1d5ab7bae2b30a418ae624e267338289a66140c17b8947337e2514979`. [Audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48410036181/artifacts/16338376286) 19527 bytes SHA256 `89369968ed55c529791d2ebaa8ad1eaaca767e24e6a2411af121b244cc13b774`, expires 2027-03-09 21:31:09 UTC. Verified CI logs and API metadata; no independent binary download or physical GPU execution. [Test15 rollback](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48406419169/artifacts/16336023470).
 
