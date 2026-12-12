@@ -13,6 +13,7 @@ from gpu_timeline import TimelineEvidence
 from direct_scan_report import DirectScanEvidence
 from qsa_rank_native_report import RankNativeEvidence
 from gdn_alpha_native_report import GdnAlphaEvidence
+from hc_late_tail_report import HcLateTailEvidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -165,6 +166,7 @@ def summarize(lines):
     direct_scan=DirectScanEvidence()
     rank_native=RankNativeEvidence()
     gdn_alpha=GdnAlphaEvidence()
+    hc_late_tail=HcLateTailEvidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -184,6 +186,15 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if s.startswith(("Q4R_HC_LATE_TAIL_NATIVE","Q4R_HC_LATE_TAIL_DEP")):
+            if s.startswith("Q4R_HC_LATE_TAIL_NATIVE_CHECK mismatch"):
+                counts["kernel.parity_failure"]+=1
+            try:
+                hc_late_tail.consume(s)
+            except ValueError:
+                counts["hc.late_tail_native_invalid"]+=1
+                ignored_markers+=1
+            continue
         if s.startswith(("Q4R_GDN_ALPHA_NATIVE","Q4R_GDN_ALPHA_DT_DEP")):
             if s.startswith("Q4R_GDN_ALPHA_NATIVE_CHECK mismatch"):
                 counts["kernel.parity_failure"]+=1
@@ -561,13 +572,27 @@ def summarize(lines):
                           ("checked_geometries","gdn.alpha_native.check"),
                           ("dt_registered_geometries","gdn.alpha_native.dt_registration")):
             if gdn_report[field]:counts[key]=gdn_report[field]
+    try:
+        hc_report=hc_late_tail.summary()
+    except ValueError:
+        counts["hc.late_tail_native_invalid"]+=1
+        ignored_markers+=1
+        hc_report=None
+    if counts.get("hc.late_tail_native_invalid"):
+        hc_report=dict(schema=1,state="INVALID_OBSERVATION",cells=[],dependency_cells=[],
+            physical_gpu="NOT_ESTABLISHED",timing_gain="NOT_ESTABLISHED")
+    else:
+        for field,key in (("launched_geometries","hc.late_tail_native.launch"),
+                          ("checked_geometries","hc.late_tail_native.check"),
+                          ("registered_geometries","hc.late_tail_native.dep_registration")):
+            if hc_report[field]:counts[key]=hc_report[field]
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
             "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "hc_late_tail_native":hc_report, "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
@@ -587,6 +612,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
         raise ValueError("malformed automatic profile marker")
     if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):
         raise ValueError("direct-scan research evidence is outside qualified production phases")
+    if any(v and k.startswith("hc.late_tail_native") for k,v in counts.items()):
+        raise ValueError("HC late tail research evidence is outside qualified production phases")
     if any(v and k.startswith("gdn.alpha_native") for k,v in counts.items()):
         raise ValueError("GDN alpha research evidence is outside qualified production phases")
     if any(v and k.startswith("qsa.rank_native") for k,v in counts.items()):

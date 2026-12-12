@@ -26,3 +26,13 @@ class NativeResearchObjectTests(unittest.TestCase):
             with self.assertRaises(ValueError):validate(bad,"gdn_alpha_dt",COMMIT)
         for kind,commit in (("hc_late_tail",COMMIT),("gdn_alpha_dt","b"*40)):
             with self.assertRaises(ValueError):validate(r,kind,commit)
+
+    def test_actual_downloaded_hc_object_evidence(self):
+        p=P.parent/"hc_late_tail_native_4f9aed9.json"
+        raw=p.read_bytes().replace(b"\r\n",b"\n")
+        self.assertEqual(len(raw),990)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),"8f02b010cc18bfff35db52f9de62e989e2d86b8ec71d513819117b0f1cca5424")
+        r=validate(load(p),"hc_late_tail","4f9aed9cdb4f6894d021dfe9fe1689f9fa8bc495")
+        self.assertEqual(r["object_contract"],"PASS")
+        self.assertEqual(r["server_link"],"NOT_RUN")
+        self.assertEqual(r["physical_gpu"],"NOT_RUN")
