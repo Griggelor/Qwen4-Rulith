@@ -1,5 +1,7 @@
 # Echtsystemtest — Test18, aktueller Diagnosekandidat
 
+**Unveränderter Test18, zusätzlich gesichert:** [byteidentisches inneres ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48967657965/artifacts/16613663548), verfügbar bis 11.01.2027 12:18 MEZ. Kein neuer Build; beide ZIP-Ebenen entpacken. Originale Qualifikation bleibt maßgeblich.
+
 [Komplettes Test18-ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272), native und portable CI PASS. [Exakte Herkunft, Hashes und Ablaufdatum](PORTABLE.md). Physischer GPU-/Studio-Test NOT_RUN. Kein stabiler Release, keine neue Performancebehauptung. Keine erneute Installation oder Nutzer-Skripte.
 
 Für den späteren konsolidierten Test, nicht als zusätzlicher Zwischentest:

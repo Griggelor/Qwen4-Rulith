@@ -1,0 +1,38 @@
+name: Independent Test18 archive and original audit check
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'verification/test18_archive/*.py'
+      - '.github/workflows/test18-independent-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test inventory and strict evidence rejection
+        run: python -m unittest discover -s verification/test18_archive -p 'test_*.py' -v
+      - name: Fetch exact preserved archive and original audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir work
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16613663548/zip" > work/preserved.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16536027052/zip" > work/original-audit.zip
+      - name: Independently verify all bytes against original audit
+        run: python verification/test18_archive/audit.py --archive work/preserved.zip --audit work/original-audit.zip --out work/verified.json
+      - name: Retain small verification report only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test18-independent-audit
+          path: work/verified.json
+          retention-days: 90
+          if-no-files-found: error
