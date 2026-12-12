@@ -1,0 +1,31 @@
+name: Actual QSA restore metadata and block reservation (research only)
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/qsa_restore_actual/*.py'
+      - 'research/qsa_restore_actual/*.cpp'
+      - '.github/workflows/qsa-restore-actual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact source and replay all reviewed patches
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          git -C work/engine fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git a789d30647934854d4c35743a88fe3278cea4937
+          git -C work/engine checkout --detach FETCH_HEAD
+          test "$(git -C work/engine rev-parse HEAD)" = a789d30647934854d4c35743a88fe3278cea4937
+          python research/qsa_restore_actual/extract.py --engine work/engine --out work/generated/actual.inc
+      - name: Exercise actual KV metadata, restore method and active block bound
+        run: |
+          c++ -std=c++17 -O2 -Wall -Wextra -Iwork/engine/src -Iwork/engine/include -Iwork/engine/ggml/include -Iwork/generated research/qsa_restore_actual/probe.cpp -o work/qsa-restore-actual
+          LLAMA_QSA_ACTIVE_BLOCKS=1 work/qsa-restore-actual

@@ -1,5 +1,7 @@
 # Review remediation ledger — 2026-12-11
 
+**Actual QSA restore metadata regression prepared (2026-12-12):** [research/qsa_restore_actual](../research/qsa_restore_actual/) independent exact original llama_kv_cells + extracted Test18 state_read and qsa_active_blocks, original active_blocks differential reference. Actual cp/set/mv/position and membership indexes; mocked I/O, recurrent cache, scalar visibility and stream slot mapping boundaries. Reverse physical order, repeated positions, gaps, M-RoPE ext, shared cells, unified/multi-stream, single/all-seq, sticky, partial/empty/error cases, forced stale layout flag defense. Require original underbound reproduced, patched physical-cell bound conservative; actual method call order/catch tested, not true cache serialization/cleanup, metadata enumeration or physical original crash. No engine patch change. Host CI pending. [277/277 client PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48963100390) actual log includes exact GDN dt full-link fixture regression. R1 full link running at previous inspection. Test18 unchanged.
+
 Original findings and source evidence: [PROJECT_REVIEW_2026-12-11](PROJECT_REVIEW_2026-12-11.md). This ledger records changes, not a claim of device qualification. Active branch: test16-topk-ties. All existing Test16/Test17 archive contents, engine pins and upstream model are unchanged.
 
 | Finding | Remediation / evidence | Remaining gate |
