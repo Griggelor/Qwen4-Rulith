@@ -6,7 +6,7 @@ Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 
 
 ## Current development — 2026-12-12
 
-**Next step** — [Test18 on Strix Halo in Unsloth Studio](docs/ECHTSYSTEM_TEST.md) with the updated Unsloth model. Check the original restore failure first, then coding quality and decode at matched context depth. Physical validation is pending.
+**Next step** — [Test18 on Strix Halo in Unsloth Studio](docs/ECHTSYSTEM_TEST.md) with the updated Unsloth model. Check the original restore failure first, then coding quality and decode at matched context depth. Physical validation is pending. See [Strix Halo hardware research and optional tests](docs/HARDWARE_RESEARCH_2026-12-12.md).
 
 [Current handover](docs/START_HERE.md) and [R1–R7 checkpoint](docs/DEVELOPMENT_R1_R7.md): R1/R2 independently full-linked and four-mode version smoke PASS; R3 rank link PASS; R4 link/smoke PASS; R5 linked API PASS; R6/R7 native compile PASS. Research remains separate, default OFF, not in Test18. Actual QSA restore metadata regression 70 cases PASS (24 original underbounds under forced stale flag). [288 client tests PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48967950601). Real GPU/model/200K performance and Flash-Next regression remain NOT_RUN. [Byte-identical inner Test18 reexport](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48967657965/artifacts/16613663548) verified, independent [292-file inventory PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48968246171); no new engine.
 

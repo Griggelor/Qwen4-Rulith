@@ -15,6 +15,18 @@ Das aktualisierte Unsloth-Modell wurde laut Betreiber bereits heruntergeladen. F
 3. Den Kaltlauf und normalen Codingbetrieb separat vergleichen. Bei gleichem Modell, Backend und tatsächlich belegtem Kontext (8K, dann ca. 200K) einmal ohne MTP und einmal mit explizitem internem MTP arbeiten (maximal zwei Draft-Tokens, sofern in der vorhandenen Oberfläche wählbar). Kein externer Drafter als stiller Ersatz. Decode, Prefill, sichtbare Latenz, Cache-Wiederverwendung und Ausgabeverhalten getrennt bewerten.
 4. Flash-Next mit bisherigem Modell, Projektor und Einstellungen für Text und eine lange Bildanfrage testen. Das bisherige Backend als Rückfalloption behalten. Mehrstündiger Codingbetrieb und tatsächliche GPU-Parität bleiben eigene Gates.
 
+## Optionale Messungen zur Hardware-Recherche
+
+Zuerst den ursprünglichen Restore und den Vergleich ohne MTP gegen internes MTP mit höchstens zwei Draft-Tokens abschließen. Wenn Studio die Auswahl erlaubt, anschließend dieselben Aufgaben mit Limit 3 und bei langem Kontext auch mit Limit 4 wiederholen. Jede Variante separat starten und die tatsächliche Belegung festhalten. Keine zusätzlichen Skripte oder Änderungen an der Installation.
+
+| Belegter Kontext | MTP aus | Limit 2 | Limit 3 | Limit 4 |
+|---|---|---|---|---|
+| 8.192 | Basis | Basis | Zusatz | Optional |
+| 32K bis 64K, gleicher Stand je Vergleich | Zusatz | Zusatz | Zusatz | Optional |
+| Rund 200.000 | Basis | Basis | Zusatz | Zusatz |
+
+Alle Zusatzmessungen stehen aus. Neue Funktionen, Änderungen vorhandenen Codes und frei formulierte Erklärungen getrennt auswerten. Bei identischen Aufgaben die Ausgabequalität und die Zeit pro bestätigtem Token vergleichen. Bei drei Vorschlägen passen bis zu vier Verify-Zeilen in den aktuellen QSA-Pair-Pfad. Bei vier Vorschlägen kann die fünfte Zeile diese Grenze überschreiten. Die tatsächliche Ausführung ergibt sich erst aus den Diagnosewerten. [Quellen, Grenzen und weitere Versuche](HARDWARE_RESEARCH_2026-12-12.md).
+
 ## Was als Ergebnis zählt
 
 Alle Zeilen beziehen sich auf Test18. Bei der Auswertung pro Prüfung und Variante `PASS`, `FAIL`, `BLOCKED` oder `NOT_RUN` und einen kurzen, anonymisierten Befund festhalten. Rohlogs, Prompts, Code, lokale Pfade und Modellinformationen mit privaten Bezügen bleiben außerhalb von GitHub.

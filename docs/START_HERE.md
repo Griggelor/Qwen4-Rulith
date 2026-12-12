@@ -2,7 +2,7 @@
 
 Active branch: `test16-topk-ties`. Read [STATUS](STATUS.md) (top snapshot is authoritative), [AGENTS](../AGENTS.md), [BASELINE](BASELINE.md), [BENCHMARK_PROTOCOL](BENCHMARK_PROTOCOL.md) and [review remediation ledger](REVIEW_REMEDIATION_2026-12-11.md) before engine changes.
 
-**Next step (2026-12-12).** Run the [Test18 Studio test plan](ECHTSYSTEM_TEST.md) with the updated Unsloth model already downloaded. Verify the actual model and embedded MTP path during evaluation. No new issue identified that requires a rebuild first. Physical results remain NOT_RUN.
+**Next step (2026-12-12).** Run the [Test18 Studio test plan](ECHTSYSTEM_TEST.md) with the updated Unsloth model already downloaded. Verify the actual model and embedded MTP path during evaluation. No new issue identified that requires a rebuild first. Physical results remain NOT_RUN. The [hardware follow-up](HARDWARE_RESEARCH_2026-12-12.md) explains the optional MTP 3/4 comparison after the off/fixed2 baseline.
 
 ## Goal and constraints
 
