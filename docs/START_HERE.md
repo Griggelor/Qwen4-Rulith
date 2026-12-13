@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Test20 fresh score passed the structural matcher. HIP build pending. Test19b available. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 portable profiles ready. Run fresh-score-check first. Physical GPU qualification pending. [Test20 guide and downloads](TEST20_STUDIO.md) · [Test19 measurements](TEST19_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

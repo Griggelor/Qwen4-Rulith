@@ -1,18 +1,16 @@
 # Current development — Test20 on Strix Halo
 
-**Current · 2026-12-13** Test20 fresh score passed the structural matcher. HIP build pending. Test19b available. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 portable profiles ready. Run fresh-score-check first. Physical GPU qualification pending. [Test20 guide and downloads](TEST20_STUDIO.md) · [Test19 measurements](TEST19_STUDIO.md).
+
+2026-12-13 · [Windows HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429), [canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) and [all four Test20 profile ZIPs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494) PASS. Downloaded native, parent and derivative audits agree. Start with fresh-score-check, then reference and fresh-score. [Separate proposal CPU compile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49120254765) and synthetic tests PASS. Proposal changes excluded from packages. Actual GPU dispatch, parity, quality, speed, restore and Studio lifecycle NOT_RUN.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [Staged structural probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119836176/job/151098372756) PASS, 40 matched fresh graphs and 80 negative controls. Added independent [MTP proposal experiment](../research/mtp_presence) on CPU only. Local guard, eviction, tie and 600000 synthetic verifier draws PASS. No MTP proposal change in Test20. Model acceptance and efficacy unknown.
 
-> Historical checkpoints below reflect their original inspection times.
-
 2026-12-13 · [First structural job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119750581) source validation PASS, probe extraction FAIL before execution. The direct-prefill patch replaces an upstream comment. Extract by real matcher signature and function boundary. Local replay including direct-prefill patch and syntax PASS. Engine unchanged.
 
-> Historical checkpoints below reflect their original inspection times.
-
 2026-12-13 · [Test20 profile fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494/job/151096506889) PASS. Added [GGML matcher probe](../research/test20_matcher) for five sizes, four widths and two roles. Compiles expressions from the exact staged model and backend. Original cast and extra-reader controls should both decline. Local extraction and C++ syntax PASS, structural execution pending. The probe excludes the scheduler and GPU.
-
-> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [299/299 Windows client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119168957) and [Test20 portable fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) PASS. Test20 derivative workflow requires successful exact native and portable ancestors and validated artifact identities. Six local derivative fixtures PASS. Physical score equivalence and performance NOT_RUN.
 
