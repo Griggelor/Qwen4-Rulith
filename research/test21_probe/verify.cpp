@@ -12,7 +12,7 @@ using half=uint16_t;
 static void probe(int n_blocks) {
     constexpr int idx_dim=128,r=4,n_stream=1,n_query=3,n_tps=3,n_idx_h=4,first=0,il=3;
     const int score_blocks=n_blocks,kv=r*n_blocks;
-    auto * ctx0=ggml_init({size_t(512)<<20,nullptr,false});
+    auto * ctx0=ggml_init({size_t(n_blocks==8192?512:1536)<<20,nullptr,false});
     assert(ctx0);
     auto * k_all=ggml_new_tensor_3d(ctx0,GGML_TYPE_F16,idx_dim,kv,1);
     auto * norm=ggml_new_tensor_1d(ctx0,GGML_TYPE_F32,idx_dim);

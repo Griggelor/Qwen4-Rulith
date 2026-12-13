@@ -1,6 +1,6 @@
 # Portable builds — Test21 and retained baselines
 
-**Current · 2026-12-13** Corrected Test21 HIP build running. No qualified Test21 download yet. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected native and portable gates running. Standalone CPU replay rerun pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

@@ -1,10 +1,12 @@
 # Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Corrected Test21 HIP build running. No qualified Test21 download yet. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected native and portable gates running. Standalone CPU replay rerun pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · [Corrected canonical package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104159) and [key probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104155) started. Six local package fixtures PASS with corrected engine and launcher ancestry. Windows publication gates and device validation outstanding.
+2026-12-13 · The first extended probe ran out of its fixed 512 MiB GGML host arena at the larger shape. Increase only that test allocation to 1536 MiB, because the CPU probe keeps several unfused and reference graphs simultaneously. The native engine, graphics memory allocation and package inputs are unchanged. Corrected portable and profile fixtures PASS.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · [Corrected canonical package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104159) and [key probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104155) started. Six local package fixtures PASS with corrected engine and launcher ancestry. Windows publication gates and device validation outstanding.
 
 2026-12-13 · [Corrected source](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400/job/151174426303) exact 40-file stage, server-context build, host planner, synthetic verifier and 20 GGML comparisons PASS. [304 client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143824929) PASS. Original dependent package gates stopped on cancelled predecessor as intended. Pin the corrected source and exercise the staged branch with synthetic pooling, normalization, four-axis RoPE and structural HIP matching. CPU-only additional probe pending.
 
