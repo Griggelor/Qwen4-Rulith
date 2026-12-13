@@ -44,6 +44,8 @@ def assess(report,expected):
     if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or counts.get("qsa.route_invalid") or counts.get("q8.direct_scan_invalid") or counts.get("qsa.rank_native_invalid") or counts.get("gdn.alpha_native_invalid") or counts.get("hc.late_tail_native_invalid") or counts.get("fabric.alloc_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
         issues.append("MALFORMED_KNOWN_MARKERS")
     if counts.get("kernel.parity_failure"):issues.append("NATIVE_PARITY_FAILURE_OBSERVED")
+    if counts.get("test19.research_observations"):issues.append("TEST19_DIAGNOSTIC_MARKERS_PRESENT")
+    if counts.get("test19.research_invalid"):issues.append("TEST19_DIAGNOSTIC_EVIDENCE_REQUIRES_REVIEW")
     if any(v and k.startswith("q8.direct_scan") for k,v in counts.items()):issues.append("RESEARCH_DIRECT_SCAN_MARKERS_PRESENT")
     if any(v and k.startswith("qsa.rank_native") for k,v in counts.items()):issues.append("RESEARCH_QSA_RANK_MARKERS_PRESENT")
     if any(v and k.startswith("gdn.alpha_native") for k,v in counts.items()):issues.append("RESEARCH_GDN_ALPHA_MARKERS_PRESENT")

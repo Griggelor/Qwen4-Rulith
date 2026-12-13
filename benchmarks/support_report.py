@@ -15,6 +15,7 @@ from qsa_rank_native_report import RankNativeEvidence
 from gdn_alpha_native_report import GdnAlphaEvidence
 from hc_late_tail_report import HcLateTailEvidence
 from fabric_alloc_report import FabricAllocEvidence
+from test19_evidence import Test19Evidence
 
 RESET = re.compile(r"Q4R_ADAPT reset ctx=(\d{1,9}) band=([0-4]) sampled=([01])$")
 CAP = re.compile(r"Q4R_ADAPT cap=([1-4]) max=([2-4]) probe=([01]) tok_ms=(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}),(-?\d{1,6}\.\d{4}) samples=(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,3}) step=(\d{1,16})$")
@@ -169,6 +170,7 @@ def summarize(lines):
     gdn_alpha=GdnAlphaEvidence()
     hc_late_tail=HcLateTailEvidence()
     fabric_alloc=FabricAllocEvidence()
+    test19=Test19Evidence()
     records = collections.deque(maxlen=MAX_SAMPLES)
     last_shapes = {}
     resets = 0
@@ -188,6 +190,8 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
+        if test19.consume(s):
+            continue
         if s.startswith("Q4R_FABRIC_ALLOC"):
             try:
                 fabric_alloc.consume(s)
@@ -602,13 +606,17 @@ def summarize(lines):
             physical_residency="NOT_ESTABLISHED",physical_gpu="NOT_ESTABLISHED",bandwidth="NOT_ESTABLISHED")
     elif fabric_report["observed_route_bands"]:
         counts["fabric.alloc.observation"]=fabric_report["observed_route_bands"]
+    test19_report=test19.summary(counts)
+    if test19_report["marker_counts"]:
+        counts["test19.research_observations"]=sum(test19_report["marker_counts"].values())
+    if test19_report["issues"]:counts["test19.research_invalid"]=1
     return {"schema":1, "adaptive_observed":resets > 0 and caps > 0,
             "dflash2_mixed_observed":dflash2_mixed,
             "qsa_scoped_observed":qsa_scoped,
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "hc_late_tail_native":hc_report, "fabric_alloc":fabric_report, "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "hc_late_tail_native":hc_report, "fabric_alloc":fabric_report, "test19":test19_report, "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
@@ -622,6 +630,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     if support.get("schema") != 1:
         raise ValueError("unsupported support evidence")
     counts = support.get("marker_counts", {})
+    if any(v and k.startswith("test19.") for k,v in counts.items()):
+        raise ValueError("Test19 diagnostic evidence is outside qualified production phases")
     if counts.get("kernel.parity_failure"):
         raise ValueError("native kernel parity failure observed")
     if counts.get("perf.auto_invalid"):
