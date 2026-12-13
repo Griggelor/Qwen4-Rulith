@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "base_run": 49108698707,
+  "base_commit": "d98efabd9d295ed2507900215baf0fdd2781219a",
+  "base_workflow": ".github/workflows/windows-test19-portable.yml",
+  "base_artifact": "Qwen4-Rulith_Portable_gfx1151_Test19",
+  "base_member": "Qwen4-Rulith_Portable_gfx1151_Test19.zip",
+  "engine_commit": "260facc7f5271e2abfcf2984981c7c609af989d3",
+  "source_sha256": "7eb245b4421a912d641b55617b5ba9ad1e3e865f5acfd70094d22e6ea35d5749",
+  "launcher_run": 49109958307,
+  "launcher_commit": "27c994d312d1655787d5210980f728c8a3f20cf2",
+  "launcher_workflow": ".github/workflows/test19-profile-launcher.yml",
+  "compiler": "19.44.35230.0",
+  "profiles": [
+    "reference",
+    "reference-graphs-off",
+    "direct-scan-check",
+    "direct-scan"
+  ]
+}
