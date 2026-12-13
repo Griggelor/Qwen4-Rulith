@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Test19b packages ready. Test20 passed GGML CPU comparison, Windows HIP pending. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test19b ready. Test20 HIP and portable gates still pending. [Test19 evidence and next steps](TEST19_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

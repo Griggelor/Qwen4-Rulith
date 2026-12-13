@@ -1,6 +1,10 @@
 # Current development — Test19 on Strix Halo
 
-**Current · 2026-12-13** Test19b packages ready. Test20 passed GGML CPU comparison, Windows HIP pending. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test19b ready. Test20 HIP and portable gates still pending. [Test19 evidence and next steps](TEST19_STUDIO.md).
+
+2026-12-13 · [299/299 Windows client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119168957) and [Test20 portable fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) PASS. Test20 derivative workflow requires successful exact native and portable ancestors and validated artifact identities. Six local derivative fixtures PASS. Physical score equivalence and performance NOT_RUN.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [Test20 source job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429/job/151094781300) PASS, 35 files, SHA256 `80f78851c1d344f3d3d99bc787267e616722793bd77919f46ec5ffcff4c18a3b`, actual server-context compiled, eight CPU GGML comparisons bitwise equal. [Four-profile launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118874006) policy and native process fixtures PASS. Test20 portable requires that exact successful HIP export and verified artifact identity. Local portable subset 31 tests and 11 marker tests PASS. New diagnostic intake rejects incorrect graph/check combinations, distinguishes target width 3 from MTP observations. Native export and device performance pending.
 
