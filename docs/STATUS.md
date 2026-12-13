@@ -1,10 +1,12 @@
-# Current development — Test20 on Strix Halo
+# Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Test20 portable profiles ready. Run fresh-score-check first. Physical GPU qualification pending. [Test20 guide and downloads](TEST20_STUDIO.md) · [Test19 measurements](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 observed on device. Test21 in development. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · [Windows HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429), [canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) and [all four Test20 profile ZIPs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494) PASS. Downloaded native, parent and derivative audits agree. Start with fresh-score-check, then reference and fresh-score. [Separate proposal CPU compile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49120254765) and synthetic tests PASS. Proposal changes excluded from packages. Actual GPU dispatch, parity, quality, speed, restore and Studio lifecycle NOT_RUN.
+2026-12-13 · Test20 measured. Target width 3 dispatched and checked, at least 12544 score strips compared without a reported mismatch. Reference 33.36 tokens/s, fresh 32.94. Round latency lower, overall throughput gain unproven. Keep the reference. Investigate target key reuse and proposal alignment independently.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · [Windows HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429), [canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) and [all four Test20 profile ZIPs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494) PASS. Downloaded native, parent and derivative audits agree. Start with fresh-score-check, then reference and fresh-score. [Separate proposal CPU compile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49120254765) and synthetic tests PASS. Proposal changes excluded from packages. Actual GPU dispatch, parity, quality, speed, restore and Studio lifecycle NOT_RUN.
 
 2026-12-13 · [Staged structural probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119836176/job/151098372756) PASS, 40 matched fresh graphs and 80 negative controls. Added independent [MTP proposal experiment](../research/mtp_presence) on CPU only. Local guard, eviction, tie and 600000 synthetic verifier draws PASS. No MTP proposal change in Test20. Model acceptance and efficacy unknown.
 

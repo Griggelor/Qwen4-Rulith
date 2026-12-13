@@ -1,6 +1,6 @@
-# Portable builds — Test20 and retained baselines
+# Portable builds — Test21 and retained baselines
 
-**Current · 2026-12-13** Test20 portable profiles ready. Run fresh-score-check first. Physical GPU qualification pending. [Test20 guide and downloads](TEST20_STUDIO.md) · [Test19 measurements](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 observed on device. Test21 in development. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

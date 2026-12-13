@@ -2,6 +2,20 @@
 
 [Measured starting point](TEST19_STUDIO.md) · [Source and comparison contract](../research/test20_fresh_score/) · [Active status](STATUS.md)
 
+## Studio observations · 2026-12-13
+
+Three operator runs with Q8_0, 42/42 layers offloaded, 126237 cold prompt tokens, nine image batches before the first reply, MTP2, temperature 0.6, top-k 20, top-p 0.95 and presence 1.5 over 64. No seed, identical output, file hash or subsequent trajectory assumed. Aggregate only.
+
+| Profile | Requests | Generated | Verifies | Accepted/proposed | ms/round | Timed tokens/s | Cold prefill s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| reference | 15 | 3956 | 1796 | 2145/3592 (59.72%) | 65.77 | 33.36 | 76.57 |
+| fresh-score | 7 | 1710 | 820 | 883/1640 (53.84%) | 63.04 | 32.94 | 76.96 |
+| fresh-score-check | 11 | 2738 | 1251 | 1476/2502 | diagnostic | excluded | 76.50 |
+
+Final request rows only. For each, gen minus one equals verifies plus accepted. Throughput over total generation time. Both timing profiles used graphs. Check used graphs off. Reference had no fresh markers. Fresh dispatch and the separate bitwise check were observed for target and MTP at 31616 blocks, width three, plus MTP width four at 13952. The process-wide score counter reached 12544 strips, including possible standard routes. No mismatch, truncation or assertion reported. All three reached idle before Studio killed the process. This does not qualify cancel, restore or answer quality.
+
+Pure host windows (passes >=40, rows = 3 × passes, gap <1000 us) cover 1152 and 529 rounds. Reference vs fresh decode 50.04 vs 47.45 ms, draft 11.24 vs 11.06 ms. Total request round latency fell 4.15%, observed throughput fell 1.25%. At reference acceptance, fresh would imply 34.81 tokens/s arithmetically. Trajectories diverged after the start. The last fresh reply alone used 399 of 820 rounds with 45.49% acceptance. No causal inference about acceptance or proven net gain. No promotion. [Test21 follow-up](TEST21_STUDIO.md).
+
 ## What changes
 
 The image history in Test19 coincided with cache=0 for target and MTP. In that case the baseline converts fresh F16 block keys back to F32, bypassing an existing fused HIP scorer. The new route exposes the same rounded keys via an identity map and holds them alive through visibility. The fused operation can read the fresh F16 keys directly. Persistent ranked reuse stays disabled. Index membership, visibility semantics, context, model quantization and sampling settings are unchanged. Extra input traffic and buffer lifetimes can offset savings. Absence of the launch marker means no demonstrated acceleration path.
@@ -34,7 +48,7 @@ Extract each complete archive into its own folder. Leave hip and .kpack side by 
 - The [intake](../benchmarks/test20_evidence.py) expects one process per log. TARGET_WIDTH3_CHECK_OBSERVED and TARGET_WIDTH3_DISPATCH_OBSERVED are first observations per role and width. They cannot establish all-layer coverage or wall-clock gain. Missing or mixed evidence requires review.
 - Keep the reference on a tie, regression or unresolved correctness issue. Separate the [proposal experiment](../research/mtp_presence/) from these binaries. It has no impact on the Test20 samples.
 
-## Evidence as of 2026-12-13
+## Historical pre-device build evidence
 
 | Area | Result |
 |---|---|
