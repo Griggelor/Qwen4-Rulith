@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Test20 fresh score in qualification. Test19b available. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 fresh score in qualification. Test19b available. Matcher probe corrected. [Test19 evidence and next steps](TEST19_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

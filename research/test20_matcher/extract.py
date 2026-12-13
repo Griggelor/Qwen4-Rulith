@@ -17,7 +17,8 @@ def section(s, start, stop):
 
 args = section((cuda / "idx-relu-sum.cuh").read_text(),
                "struct ggml_cuda_idx_score_dec_args {", "void ggml_cuda_op_idx_score_dec(")
-match = section(backend, "struct ggml_cuda_idx_dec_match {", "// a matched decode strip:")
+match = section(backend, "struct ggml_cuda_idx_dec_match {", "static bool ggml_cuda_match_idx_score_dec(")
+match += section(backend, "static bool ggml_cuda_match_idx_score_dec(", "\n}\n") + "\n}\n"
 if match.count("static bool ggml_cuda_match_idx_score_dec(") != 1:
     raise ValueError("matcher")
 visibility = section((model / "block-graph.inc").read_text(),

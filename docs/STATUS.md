@@ -1,6 +1,10 @@
 # Current development — Test20 on Strix Halo
 
-**Current · 2026-12-13** Test20 fresh score in qualification. Test19b available. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 fresh score in qualification. Test19b available. Matcher probe corrected. [Test19 evidence and next steps](TEST19_STUDIO.md).
+
+2026-12-13 · [First structural job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119750581) source validation PASS, probe extraction FAIL before execution. The direct-prefill patch replaces an upstream comment. Extract by real matcher signature and function boundary. Local replay including direct-prefill patch and syntax PASS. Engine unchanged.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [Test20 profile fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494/job/151096506889) PASS. Added [GGML matcher probe](../research/test20_matcher) for five sizes, four widths and two roles. Compiles expressions from the exact staged model and backend. Original cast and extra-reader controls should both decline. Local extraction and C++ syntax PASS, structural execution pending. The probe excludes the scheduler and GPU.
 
