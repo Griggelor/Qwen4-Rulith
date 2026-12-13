@@ -1,0 +1,43 @@
+name: Ranked QSA reuse and pool graph reference
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/qsa_ranked_reuse/**'
+      - '.github/workflows/qsa-ranked-reuse-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exact identity and selection reference, sanitizers
+        run: |
+          g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer research/qsa_ranked_reuse/test_reference.cpp -o /tmp/q4r-ranked-reuse
+          /tmp/q4r-ranked-reuse
+      - name: Exact engine and pool graph patch
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/qsa_ranked_reuse/stage_pool.py --engine work/engine
+          git -C work/engine diff --check
+      - name: Actual ggml CPU graph bytewise comparison
+        run: |
+          cmake -S research/qsa_ranked_reuse -B work/pool-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENGINE="$PWD/work/engine"
+          cmake --build work/pool-build --target q4r-pool-cpu -j 4
+          work/pool-build/q4r-pool-cpu
+      - name: Compile real modified Qwen4 graph
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          cmake --build work/build --target llama -j 4

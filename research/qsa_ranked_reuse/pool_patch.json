@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "src/models/qwen4exp.cpp",
+  "baseline_sha256": "c79cb84accaa1c92b3be942a5e3722666129f667c3267d61aebd3d09e8d4de2b",
+  "edits": [
+    {
+      "before": "#include \"block-graph.inc\"\n",
+      "after": "#include \"block-graph.inc\"\n#include \"q4r_pool_views.hpp\"\n"
+    },
+    {
+      "before": "        ggml_tensor * pk = nullptr;\n        for (int64_t i = 0; i < r; ++i) {\n            ggml_tensor * slice = ggml_cont(ctx0,\n                    ggml_view_3d(ctx0, members, idx_dim, nb_out, n_stream,\n                            members->nb[2], members->nb[3], i*members->nb[1]));\n            pk = pk ? ggml_add(ctx0, pk, slice) : slice;\n        }",
+      "after": "        ggml_tensor * pk = nullptr;\n        static const bool q4r_pool_views=[] {\n            const char * e=getenv(\"Q4R_EXPERIMENTAL_QSA_POOL_VIEWS\");\n            return e && e[0]=='1' && e[1]=='\\0';\n        }();\n        // Keep all non-Qwen4 / cached / unsupported graphs on the original path.\n        if (q4r_pool_views && !inp->kb_bid_rows && hparams.n_layer()==40 &&\n                hparams.n_expert==256 && cparams.offload_kqv &&\n                q4r_pool_views_admitted(members,r,nb_out,n_stream)) {\n            pk=q4r_pool_sum_views(ctx0,members);\n            static std::atomic<bool> seen{false};\n            if (!seen.exchange(true,std::memory_order_relaxed))\n                fprintf(stderr,\"Q4R_QSA_POOL_VIEWS schema=1 graph=1 blocks=%lld dim=%lld ratio=4\\n\",\n                        (long long)nb_out,(long long)idx_dim);\n        } else {\n            for (int64_t i = 0; i < r; ++i) {\n                ggml_tensor * slice = ggml_cont(ctx0,\n                        ggml_view_3d(ctx0, members, idx_dim, nb_out, n_stream,\n                                members->nb[2], members->nb[3], i*members->nb[1]));\n                pk = pk ? ggml_add(ctx0, pk, slice) : slice;\n            }\n        }"
+    }
+  ]
+}

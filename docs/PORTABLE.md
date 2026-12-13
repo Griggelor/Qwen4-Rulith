@@ -1,5 +1,7 @@
 # Test18 portable review-remediation candidate — 2026-12-11
 
+**2026-12-13:** [Further QSA research](../research/qsa_ranked_reuse/) remains default-off, host qualification pending; no new portable package. Existing verify bundle native qualification in progress; Test18 exact archive unchanged.
+
 **2026-12-13 verify bundle:** Previous MTP2/R1 full native build SUCCESS; [consolidated default-off research](../research/verify_bundle/) source/native CI pending. No new portable package, exact Test18 artifact unchanged. Physical qualification still incomplete.
 
 **2026-12-13:** [First physical MTP2 observation](TEST18_MTP2_ECHTSYSTEM_2026-12-13.md) recorded; actual cold/append with 126–135.5K and images observed. Full physical acceptance, matched AR/200K/restore and quality remain open. No new portable build or changed Test18 artifact identity. [Research candidates](../research/mtp2_cycle/) default OFF, native qualification pending.
