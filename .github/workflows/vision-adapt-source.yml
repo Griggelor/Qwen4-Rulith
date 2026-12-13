@@ -1,0 +1,32 @@
+name: Greedy vision MTP cap source qualification
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/vision_adapt/**'
+      - '.github/workflows/vision-adapt-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Gate matrix and exact staging
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror research/vision_adapt/test_guard.cpp -o /tmp/q4r-vision-adapt
+          /tmp/q4r-vision-adapt
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/vision_adapt/stage_vision.py --engine work/engine
+          git -C work/engine diff --check

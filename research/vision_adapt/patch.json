@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "tools/server/server-context.cpp",
+  "baseline_sha256": "e2e0b36ce0fe35ec2eea213a66912869c927e31fefb9027152d5ee8190a9d9fc",
+  "edits": [
+    {
+      "before": "constexpr int HTTP_POLLING_SECONDS = 1;",
+      "after": "#include \"q4r_vision_adapt.hpp\"\n\nconstexpr int HTTP_POLLING_SECONDS = 1;"
+    },
+    {
+      "before": "    bool q4r_dflash_adapt = false;",
+      "after": "    bool q4r_dflash_adapt = false;\n    bool q4r_vision_adapt = false;"
+    },
+    {
+      "before": "        q4r_profile_history = q4r_feature_on(q4r_profile_eligible, master, q4r_env_state(\"Q4R_MTP_NO_HISTORY_COPY\"));",
+      "after": "        q4r_profile_history = q4r_feature_on(q4r_profile_eligible, master, q4r_env_state(\"Q4R_MTP_NO_HISTORY_COPY\"));\n        // Only the existing timed cap selector, never the multimodal history\n        // shortcut or the automatic text-only performance profile.\n        const int vision_requested=q4r_env_state(\"Q4R_EXPERIMENTAL_MTP_VISION_ADAPT\");\n        q4r_vision_adapt=q4r_vision_adapt_admit(has_mmproj,target_ok&&head_ok,\n                head && head==model_tgt && llama_model_n_layer_nextn(head)==1 && ctx_dft,\n                mtp_only,params_base.n_parallel==1,params_base.n_gpu_layers!=0,\n                !params_base.speculative.has_synth(),!params_base.speculative.draft.probabilistic,\n                spec_adapt_on(),spec?common_speculative_n_max(spec.get()):0,\n                master,q4r_env_state(\"Q4R_SINGLE_ADAPT\"),vision_requested);\n        if(vision_requested==1){\n            SRV_INF(\"Q4R_VISION_ADAPT schema=1 eligible=%d greedy_only=1 history=%d\\n\",\n                    int(q4r_vision_adapt),int(q4r_profile_history));\n        }"
+    },
+    {
+      "before": "            } else if (n_gen == 1 && slots.size() == 1 && spec_adapt_on() && (q4r_profile_adapt || q4r_dflash_adapt)) {",
+      "after": "            } else if (n_gen == 1 && slots.size() == 1 && spec_adapt_on() && (q4r_profile_adapt || q4r_dflash_adapt || q4r_vision_adapt)) {"
+    },
+    {
+      "before": "                        (q4r_dflash_adapt ? slot.task->params.sampling.temp == 0.0f :\n                            q4r_timed_adapt_allowed(slot.task->params.sampling.temp, slot.task->params.sampling.seed))) {",
+      "after": "                        (!q4r_vision_adapt || q4r_vision_adapt_request(slot.task->params.sampling.temp,slot.spec_sampling)) &&\n                        (q4r_dflash_adapt ? slot.task->params.sampling.temp == 0.0f :\n                            q4r_timed_adapt_allowed(slot.task->params.sampling.temp, slot.task->params.sampling.seed))) {"
+    }
+  ]
+}

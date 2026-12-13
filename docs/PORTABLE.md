@@ -1,5 +1,7 @@
 # Test18 portable review-remediation candidate — 2026-12-11
 
+**2026-12-13:** [Greedy vision-adapt source research](../research/vision_adapt/) default OFF, no native build/package yet; Test18 unchanged.
+
 **2026-12-13:** [Further QSA research](../research/qsa_ranked_reuse/) remains default-off, host qualification pending; no new portable package. Existing verify bundle native qualification in progress; Test18 exact archive unchanged.
 
 **2026-12-13 verify bundle:** Previous MTP2/R1 full native build SUCCESS; [consolidated default-off research](../research/verify_bundle/) source/native CI pending. No new portable package, exact Test18 artifact unchanged. Physical qualification still incomplete.
