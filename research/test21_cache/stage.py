@@ -81,7 +81,24 @@ def changes():
                 ggml_set_input(qsa->fresh_rows);"""
     model.append((a,read("build.inc")))
     model.append(("    if (kb && !inp->kb_full) {",read("graph.inc")))
-    return {"src/llama-memory-hybrid-idx.cpp":mem,"src/llama-memory-hybrid-idx.h":header,
+    # Studio can request NONE plus MTP or other unused types. Its historical
+    # mtp_only flag describes the request. Require exactly one actual MTP implementation.
+    requested="""                                if (params_base.speculative.types.size()==1 &&
+                                    params_base.speculative.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP &&
+                                    n_draft_max==2) {
+                                    q4r_presence_snapshot(slot.smpl.get(),model_tgt,slot.spec_sample.q4r_recent);
+                                }"""
+    initialized="""                                const bool pure=common_speculative_q4r_pure_mtp(spec.get());
+                                if (pure && n_draft_max==2 && params_base.n_parallel==1) {
+                                    q4r_presence_snapshot(slot.smpl.get(),model_tgt,slot.spec_sample.q4r_recent);
+                                }
+                                const bool ready=slot.spec_sample.q4r_recent.size()==64;
+                                static std::atomic<bool> reported[2]{};
+                                if (!reported[ready].exchange(true,std::memory_order_relaxed)) {
+                                    SRV_INF("Q4R_MTP_ADMISSION schema=1 initialized_mtp=%d depth2=%d snapshot=%d\\n",
+                                            int(pure),int(n_draft_max==2),int(ready));
+                                }"""
+    return {"tools/server/server-context.cpp":[(requested,initialized)],"src/llama-memory-hybrid-idx.cpp":mem,"src/llama-memory-hybrid-idx.h":header,
             "src/llama-context.cpp":context,"src/models/qwen4exp.cpp":model}
 
 def apply(path,raw,edits):

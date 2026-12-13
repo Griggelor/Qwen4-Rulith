@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Test21 Windows HIP build in progress. Profile packaging gated on native and portable success. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 initial candidate superseded. Corrected MTP admission in qualification. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

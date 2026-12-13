@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: q4r-test21-engine-candidate
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event.before == 'c3318843671cf897ed3bac19c445dfedd77b83b8' }}
 permissions:
   contents: read
   actions: read
