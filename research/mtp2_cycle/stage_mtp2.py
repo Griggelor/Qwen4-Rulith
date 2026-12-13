@@ -43,7 +43,7 @@ def main():
     mmvq=tree/DIRECT_SCAN_SOURCE
     mmvq_raw=mmvq.read_bytes() if args.with_direct_scan else None
     mmvq_out=direct_scan_candidate(mmvq_raw) if args.with_direct_scan else None
-    header.write_bytes((HERE/"gate.hpp").read_bytes())
+    header.write_bytes((HERE/"gate.hpp").read_bytes().replace(b"\r\n",b"\n"))
     target.write_bytes(out)
     if mmvq_out is not None:
         mmvq.write_bytes(mmvq_out)

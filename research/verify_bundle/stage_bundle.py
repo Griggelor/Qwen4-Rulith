@@ -63,7 +63,7 @@ def main():
     for x in spec["files"]:
         if (tree/x["destination"]).exists():raise ValueError("header already exists")
         pending[x["source"]]=transform((tree/x["source"]).read_bytes(),x)
-        pending[x["destination"]]=(HERE/x["header"]).read_bytes()
+        pending[x["destination"]]=(HERE/x["header"]).read_bytes().replace(b"\r\n",b"\n")
     for path,raw in pending.items():
         (tree/path).write_bytes(raw)
         print("Q4R_VERIFY_SOURCE path="+path+" sha256="+digest(raw),flush=True)

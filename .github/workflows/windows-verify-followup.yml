@@ -4,6 +4,9 @@ on:
     branches: [test16-topk-ties]
     paths:
       - 'research/verify_followup/**'
+      - 'research/mtp2_cycle/stage_mtp2.py'
+      - 'research/verify_bundle/stage_bundle.py'
+      - '.gitattributes'
       - '.github/workflows/windows-verify-followup.yml'
   workflow_dispatch:
 permissions:

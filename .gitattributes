@@ -1,2 +1,6 @@
 # Windows evidence policy uses raw CRLF bytes for every patch specification.
 instrumentation/*.json text eol=crlf
+
+# New research headers are pinned as LF byte streams across runners.
+research/mtp2_cycle/*.hpp text eol=lf
+research/verify_bundle/*.hpp text eol=lf
