@@ -96,7 +96,8 @@ static DWORD launch(){
         if(!compatible(chosen(*p,i),v.has_value(),v?*v:std::wstring_view{}))fail("inherited_experiment_conflict");
     }
     const auto graphs=env(L"GGML_CUDA_DISABLE_GRAPHS");
-    if(graphs&&*graphs!=(p->graphs_off?L"1":L"0"))fail("inherited_graph_conflict");
+    // The locked HIP backend disables graph capture on existence, even "0".
+    if(!compatible(p->graphs_off,graphs.has_value(),graphs?*graphs:std::wstring_view{}))fail("inherited_graph_conflict");
     // Process-only settings; no registry, files, parent or global changes.
     for(size_t i=0;i<flags.size();++i){
         if(chosen(*p,i)&&!SetEnvironmentVariableW(flags[i].data(),L"1"))fail("set_experiment");

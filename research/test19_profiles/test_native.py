@@ -40,11 +40,16 @@ class Launch(unittest.TestCase):
         for name in ("all","reference ","reference\nmore"):
             self.profile(name);r=self.run_child("--version");self.assertEqual(r.returncode,125);self.assertNotIn("FIXTURE_PID",r.stdout)
         self.profile("direct-scan")
-        for key,value in (("Q4R_EXPERIMENTAL_QSA_RANK","1"),("Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN","0"),("GGML_CUDA_DISABLE_GRAPHS","1")):
+        for key,value in (("Q4R_EXPERIMENTAL_QSA_RANK","1"),("Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN","0"),("GGML_CUDA_DISABLE_GRAPHS","1"),("GGML_CUDA_DISABLE_GRAPHS","0")):
             r=self.run_child("--version",env=dict(self.env,**{key:value}))
             self.assertEqual(r.returncode,125);self.assertNotIn("FIXTURE_PID",r.stdout)
         r=self.run_child("--version",env=dict(self.env,Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN="1"))
         self.assertEqual(r.returncode,17)
+        self.profile("reference-graphs-off")
+        r=self.run_child("--version",env=dict(self.env,GGML_CUDA_DISABLE_GRAPHS="1"))
+        self.assertEqual(r.returncode,17)
+        r=self.run_child("--version",env=dict(self.env,GGML_CUDA_DISABLE_GRAPHS="0"))
+        self.assertEqual(r.returncode,125)
     def test_wrapper_termination_kills_child(self):
         self.profile("reference")
         p=subprocess.Popen([str(self.exe),"--sleep"],cwd=ROOT,env=self.env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
