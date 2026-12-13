@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Corrected native and portable gates running. Standalone CPU replay rerun pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** All six Test21 packages passed Windows packaging checks. Start with rank-cache-check. Strix Halo performance and Studio quality remain unmeasured. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
