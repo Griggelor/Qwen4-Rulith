@@ -126,7 +126,10 @@ jobs:
         env:
           SOURCE_SHA: ${{ needs.source-host.outputs.source_sha }}
         run: |
-          if ($env:SOURCE_SHA -cnotmatch '^[0-9a-f]{64}
+          if ($env:SOURCE_SHA -cnotmatch '^[0-9a-f]{64}$') {throw 'missing Linux source attestation'}
+          python research/test19_candidate/source_manifest.py --engine work/rulith/src/llama.cpp --manifest work/source-manifest.json --expected-sha $env:SOURCE_SHA
+          if ($LASTEXITCODE -ne 0) {throw 'cross-platform source mismatch'}
+      - name: Pinned SDK
         working-directory: work/rulith
         run: |
           $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
