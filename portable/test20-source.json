@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "test_id": "Test20",
+  "engine_run": 49118689429,
+  "engine_commit": "3debaae7f8999ad2ac5b4a0baf6998f6ef57bacd",
+  "engine_branch": "test16-topk-ties",
+  "workflow_path": ".github/workflows/test20-engine-candidate.yml",
+  "artifact_name": "qwen4-rulith-engine-only-test20-research",
+  "source_sha256": "80f78851c1d344f3d3d99bc787267e616722793bd77919f46ec5ffcff4c18a3b",
+  "source_files": 35
+}

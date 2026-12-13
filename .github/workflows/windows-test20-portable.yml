@@ -1,0 +1,161 @@
+name: Test20 portable gfx1151 exact research candidate
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'portable/test20-source.json'
+      - 'portable/package_portable.py'
+      - 'portable/test_package_portable.py'
+      - 'portable/test20_candidate_policy.py'
+      - 'portable/test_test20_policy.py'
+      - '.github/workflows/windows-test20-portable.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: q4r-test20-portable
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python -m py_compile portable/package_portable.py portable/test20_candidate_policy.py portable/test_test20_policy.py
+      - run: python -m unittest discover -s portable -p 'test_*.py' -v
+  engine:
+    needs: fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    outputs:
+      artifact_id: ${{ steps.reviewed.outputs.artifact_id }}
+      artifact_sha: ${{ steps.reviewed.outputs.artifact_sha }}
+      artifact_bytes: ${{ steps.reviewed.outputs.artifact_bytes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact successful native export and freeze actual artifact identity
+        id: reviewed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,os,re,subprocess,time
+          p=json.load(open("portable/test20-source.json"))
+          repo=os.environ["GITHUB_REPOSITORY"]
+          def api(path):return json.loads(subprocess.check_output(["gh","api","repos/"+repo+path],text=True))
+          deadline=time.monotonic()+12000
+          while True:
+              r=api("/actions/runs/"+str(p["engine_run"]))
+              if r["head_sha"]!=p["engine_commit"] or r["head_branch"]!=p["engine_branch"] or r["path"]!=p["workflow_path"] or r["repository"]["full_name"]!=repo or r["head_repository"]["full_name"]!=repo:
+                  raise SystemExit("engine provenance drift")
+              if r["status"]=="completed":
+                  if r["conclusion"]!="success":raise SystemExit("native export failed: "+str(r["conclusion"]))
+                  break
+              if time.monotonic()>=deadline:raise SystemExit("bounded engine wait exceeded")
+              time.sleep(45)
+          matches=[a for a in api("/actions/runs/"+str(p["engine_run"])+"/artifacts?per_page=100")["artifacts"] if a["name"]==p["artifact_name"] and not a["expired"]]
+          if len(matches)!=1:raise SystemExit("expected one exact unexpired engine artifact")
+          a=matches[0]
+          if not re.fullmatch(r"sha256:[0-9a-f]{64}",a.get("digest","")) or a["workflow_run"]["head_sha"]!=p["engine_commit"] or a["workflow_run"]["id"]!=p["engine_run"] or not 0<a["size_in_bytes"]<=512*1024**2:
+              raise SystemExit("invalid engine artifact metadata")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write(f'artifact_id={a["id"]}\nartifact_sha={a["digest"][7:]}\nartifact_bytes={a["size_in_bytes"]}\n')
+          print("Q4R_TEST20_ARTIFACT_PIN",a["id"],a["digest"],a["size_in_bytes"])
+          PY
+  portable:
+    needs: engine
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact package workflow checkout
+        run: |
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) {throw 'packaging checkout mismatch'}
+      - name: Portable packaging fixture tests
+        run: python -m unittest discover -s portable -p 'test_*.py' -v
+      - name: Download exact engine archive and verify source/export policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_ARTIFACT_ID: ${{ needs.engine.outputs.artifact_id }}
+          ENGINE_ARTIFACT_SHA: ${{ needs.engine.outputs.artifact_sha }}
+          ENGINE_ARTIFACT_BYTES: ${{ needs.engine.outputs.artifact_bytes }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:ENGINE_ARTIFACT_ID -notmatch '^[0-9]+$' -or $env:ENGINE_ARTIFACT_SHA -cnotmatch '^[0-9a-f]{64}$' -or $env:ENGINE_ARTIFACT_BYTES -notmatch '^[0-9]+$') {throw 'artifact identity'}
+          New-Item -ItemType Directory -Path work | Out-Null
+          python -c "import json,os; p=json.load(open('portable/test20-source.json')); p.update(artifact_id=int(os.environ['ENGINE_ARTIFACT_ID']),artifact_sha256=os.environ['ENGINE_ARTIFACT_SHA'],artifact_bytes=int(os.environ['ENGINE_ARTIFACT_BYTES'])); json.dump(p,open('work/test20-build.json','x'),indent=2)"
+          if ($LASTEXITCODE -ne 0) {throw 'artifact pin creation'}
+          $url="https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$env:ENGINE_ARTIFACT_ID/zip"
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/engine.zip -MaximumRetryCount 4 -RetryIntervalSec 10
+          python portable/test20_candidate_policy.py --archive work/engine.zip --candidate work/engine --historical portable/policy.json --base docs/engine-only-test-policy.json --pin portable/test20-source.json --build work/test20-build.json --lock source-lock.json --out work/test20-policy.json
+          if ($LASTEXITCODE -ne 0) {throw 'Test20 source/export gate failed'}
+      - name: Obtain exact ROCm wheel runtime on CI runner only (no engine rebuild)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $l = Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          if ($LASTEXITCODE -ne 0) { throw 'init failed' }
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) { throw 'fetch failed' }
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'checkout failed' }
+          if ((git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) { throw 'source mismatch' }
+          Push-Location work/rulith
+          try {
+            python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+            if ($LASTEXITCODE -ne 0) { throw 'SDK fetch failed' }
+          } finally { Pop-Location }
+      - name: Obtain independently published LLVM OpenMP (not Visual Studio debug copy)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = (Get-Content work/test20-policy.json -Raw | ConvertFrom-Json).openmp
+          $m = Invoke-RestMethod -Uri $p.metadata_url -MaximumRetryCount 3 -RetryIntervalSec 5
+          $d = @($m.distributions | Where-Object { $_.basename -eq $p.basename })
+          if ($d.Count -ne 1 -or $d[0].sha256 -ne $p.sha256) { throw 'Publisher checksum did not match pinned package' }
+          Invoke-WebRequest -Uri $p.url -OutFile work/llvm-openmp.conda -MaximumRetryCount 3 -RetryIntervalSec 5
+          if ((Get-FileHash work/llvm-openmp.conda -Algorithm SHA256).Hash -ine $p.sha256) { throw 'OpenMP hash mismatch' }
+          python -m pip install pefile==2024.8.26 zstandard==0.23.0
+          if ($LASTEXITCODE -ne 0) { throw 'Audit tool install failed' }
+      - name: Obtain exact previously tested native PathFix artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Exact original Actions archive is the only member of this verified preservation wrapper.
+          $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/16529343338/zip"
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/pathfix-preserved.zip -MaximumRetryCount 4 -RetryIntervalSec 5
+          if ((Get-Item work/pathfix-preserved.zip).Length -ne 148083747 -or (Get-FileHash work/pathfix-preserved.zip -Algorithm SHA256).Hash -ine '3d9fd832be4957af45d070f46e832813dfc65cf28f4a8c92ed8524ffd847cde7') { throw 'Preserved PathFix wrapper identity mismatch' }
+          python -c "import zipfile,shutil; z=zipfile.ZipFile('work/pathfix-preserved.zip'); assert z.namelist()==['pathfix-parent.zip'] and z.getinfo('pathfix-parent.zip').file_size==148083597; src=z.open('pathfix-parent.zip'); dst=open('work/pathfix-parent.zip','xb'); shutil.copyfileobj(src,dst); dst.close(); src.close(); z.close()"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact preserved archive extraction failed' }
+          if ((Get-Item work/pathfix-parent.zip).Length -ne 148083597 -or (Get-FileHash work/pathfix-parent.zip -Algorithm SHA256).Hash -ine '123dade82b51b0bc4b36eed17fd8f8b3aed6402deb1a11cb0c9d857eb3d79a8f') { throw 'Original PathFix parent identity mismatch' }
+      - name: Assemble exact portable Test20 with mandatory PathFix, PE and hostile-path smoke
+        run: python portable/package_portable.py --candidate work/engine --sdk-root work/rulith --omp work/llvm-openmp.conda --policy work/test20-policy.json --output work/portable --report work/audit/portable-manifest.json --archive work/Qwen4-Rulith_Portable_gfx1151_Test20.zip --pathfix-archive work/pathfix-parent.zip
+      - name: Upload extract-and-select Test20 diagnostic
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test20
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test20.zip
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Upload portable audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test20-portable-audit
+          path: |
+            work/audit/*.json
+            work/test20-policy.json
+            work/test20-build.json
+          if-no-files-found: warn
