@@ -1,5 +1,7 @@
 # Test18 portable review-remediation candidate — 2026-12-11
 
+**2026-12-13 verify bundle:** Previous MTP2/R1 full native build SUCCESS; [consolidated default-off research](../research/verify_bundle/) source/native CI pending. No new portable package, exact Test18 artifact unchanged. Physical qualification still incomplete.
+
 **2026-12-13:** [First physical MTP2 observation](TEST18_MTP2_ECHTSYSTEM_2026-12-13.md) recorded; actual cold/append with 126–135.5K and images observed. Full physical acceptance, matched AR/200K/restore and quality remain open. No new portable build or changed Test18 artifact identity. [Research candidates](../research/mtp2_cycle/) default OFF, native qualification pending.
 
 **Preserved exact inner Test18 ZIP:** [48967657965/artifact 16613663548](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48967657965/artifacts/16613663548), outer 149582117 bytes SHA256 `8d1ab734716dd9f5f689833539f6bb99b7db447a50f50e443eb2a637c1d596c6`, expires 2027-01-11T11:18:45Z; inner exactly identical to original below (149581923 bytes, same SHA256). Original provenance and qualification unchanged. [Independent audit PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48968246171): all 292 payload files, 415014461 bytes uncompressed, exact embedded manifest and original audit bytes. No Windows engine execution in this check. No new engine or release.

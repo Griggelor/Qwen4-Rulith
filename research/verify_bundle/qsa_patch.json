@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "src/llama-memory-hybrid-idx.cpp",
+      "baseline_sha256": "ef44745ca84b4a353d6141bece8d5d8fc5596d9ef323c3c74312983dc7ab0e00",
+      "header": "rank_order.hpp",
+      "destination": "src/q4r_rank_order.hpp",
+      "edits": [
+        {
+          "before": "#include \"llama-memory-hybrid-idx.h\"\n",
+          "after": "#include \"llama-memory-hybrid-idx.h\"\n#include \"q4r_rank_order.hpp\"\n#include <atomic>\n"
+        },
+        {
+          "before": "                    std::sort(order.begin(), order.end(), by_pos);",
+          "after": "                    // A strict physical traversal is already in the unique rank order.\n                    // Never skip the original sort for equal M-RoPE keys or inversions.\n                    static const bool q4r_rank_skip=[] {\n                        const char * e=getenv(\"Q4R_EXPERIMENTAL_QSA_RANK_ORDER\");\n                        return e && e[0]=='1' && e[1]=='\\0';\n                    }();\n                    const bool bypass=q4r_sort_strict_or_reference(order,by_pos,q4r_rank_skip);\n                    if (bypass && order.size()>1) {\n                        static std::atomic<bool> seen{false};\n                        if (!seen.exchange(true,std::memory_order_relaxed))\n                            fprintf(stderr,\"Q4R_QSA_RANK_ORDER schema=1 bypass=1 cells=%zu\\n\",order.size());\n                    }"
+        }
+      ]
+    },
+    {
+      "source": "ggml/src/ggml-cuda/idx-relu-sum.cu",
+      "baseline_sha256": "d8d5bc3565dec12dba0c878d4d130f570cf7031491c47d4d2c2c1602f5ef4a6b",
+      "header": "wide_pair_guard.hpp",
+      "destination": "ggml/src/ggml-cuda/q4r_wide_pair_guard.hpp",
+      "edits": [
+        {
+          "before": "#include <type_traits>\n",
+          "after": "#include <type_traits>\n#include \"q4r_wide_pair_guard.hpp\"\n"
+        },
+        {
+          "before": "static_assert(NQ>=1 && NQ<=4,\"pair query width\");",
+          "after": "static_assert(NQ>=1 && NQ<=8,\"pair query width\");"
+        },
+        {
+          "before": "        case 4: Q4R_PAIR_LAUNCH(4); break;\n        default:",
+          "after": "        case 4: Q4R_PAIR_LAUNCH(4); break;\n        case 5: Q4R_PAIR_LAUNCH(5); break;\n        case 6: Q4R_PAIR_LAUNCH(6); break;\n        case 7: Q4R_PAIR_LAUNCH(7); break;\n        case 8: Q4R_PAIR_LAUNCH(8); break;\n        default:"
+        },
+        {
+          "before": "        const bool pair=q4r_idxd_pair_shape(nb,nq,pair_enabled);",
+          "after": "        static const bool q4r_wide_enabled=[] {\n            const char * e=getenv(\"Q4R_EXPERIMENTAL_QSA_PAIR_WIDE\");\n            return e && e[0]=='1' && e[1]=='\\0';\n        }();\n        const bool pair=q4r_idxd_pair_shape(nb,nq,pair_enabled) ||\n                        q4r_wide_pair_shape(nb,nq,pair_enabled,q4r_wide_enabled);"
+        },
+        {
+          "before": "static std::atomic<bool> pair_logged[4]{}, pair_checked[4]{};",
+          "after": "static std::atomic<bool> pair_logged[8]{}, pair_checked[8]{};"
+        }
+      ]
+    }
+  ]
+}

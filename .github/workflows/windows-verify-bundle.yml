@@ -1,0 +1,96 @@
+name: Test18 consolidated verify and QSA research
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/verify_bundle/**'
+      - '.github/workflows/windows-verify-bundle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Host gate and exact-source stage
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror research/mtp2_cycle/test_gate.cpp -o /tmp/q4r-mtp2-gate
+          /tmp/q4r-mtp2-gate
+          python research/mtp2_cycle/test_stage.py
+          python research/verify_bundle/test_compose.py
+          g++ -std=c++17 -Wall -Wextra -Werror research/verify_bundle/test_guards.cpp -o /tmp/q4r-verify-host
+          /tmp/q4r-verify-host
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/verify_bundle/stage_bundle.py --engine work/engine
+          git -C work/engine diff --check
+      - name: Compile actual common library, CPU only
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          cmake --build work/build --target llama-common -j 4
+  windows-hip:
+    needs: source-host
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/verify_bundle/test_compose.py
+          if ($LASTEXITCODE -ne 0) {throw 'composition tests'}
+          python research/verify_bundle/stage_bundle.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'exact stage failed'}
+          git -C work/rulith/src/llama.cpp diff --check
+          if ($LASTEXITCODE -ne 0) {throw 'diff check'}
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Actual Windows HIP full build, no export
+        working-directory: work/rulith
+        run: |
+          python ../../scripts/build_pinned.py --recipe . *> verify-bundle-build.log
+          $rc=$LASTEXITCODE
+          Get-Content verify-bundle-build.log -Tail 60
+          if ($rc -ne 0) {throw 'native build failed'}
+          Write-Host 'Q4R_VERIFY_NATIVE_BUILD PASS physical_gpu=NOT_RUN package=NOT_RUN'
+      - name: Retain developer build log only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verify-bundle-build-log
+          path: work/rulith/verify-bundle-build.log
+          if-no-files-found: warn
+          retention-days: 7
