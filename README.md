@@ -1,5 +1,14 @@
 # Qwen4-Rulith
 
+**2026-12-13 · [Active development on test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties)**
+
+[Studio measurements and Test19b packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST19_STUDIO.md) · [Test20 operator guide and downloads](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST20_STUDIO.md) · [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md)
+
+Keep the Test19 reference as the measured baseline. Test20 isolates post-image QSA scoring on the same Q8_0 and MTP2 configuration. Start with the dedicated diagnostic before comparing reference and fresh-score. Windows packaging and device qualification are separate. No Test20 GPU gain or quality claim. The MTP proposal experiment is separate and excluded from Test20.
+
+<details>
+<summary>Earlier handover snapshots, superseded</summary>
+
 > **2026-12-13 Test19 current checkpoint:** [Native Test19](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106884807) all predecessors passed, Windows HIP build running. [Canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49108698707) 44 fixtures PASS, export gate running. [Script-free profiles](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties/research/test19_profiles) 21 fixed profiles/22 flags, [corrected native launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49109958307) process fixtures PASS; [four initial complete profile derivatives](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276674) five package fixtures PASS, exact canonical ZIP required. [295 benchmark client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110512386) PASS, including new Test19 marker intake. Ranked shadow successor host/model compile PASS, actual key reuse open. No Test19 ZIP, physical GPU, performance, quality or Studio launch/cancel proof yet; Test18 preserved. See [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
 > **2026-12-13 Test19 current checkpoint:** [Active status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md). [Corrected follow-up full HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106080177) PASS, [Gather source/graph](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106633698) PASS. [Exact Test19 native/export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106884807) host/server PASS, gated on predecessor; [portable qualification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49108698707) 44 fixtures PASS, actual export/package pending. [Physical qualification matrix](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST19_PHYSICAL_QUALIFICATION.md). Separate [ranked-cache lifecycle shadow](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties/research/ranked_cache_shadow) host fixture PASS, graph compile pending, no actual cache reuse. New opt-ins OFF; no GPU or throughput claim, no new portable artifact yet. Test18 preserved.
@@ -13,6 +22,8 @@
 > **Current development (2026-12-11):** [Test18 review remediation and R1–R7 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). Native/portable CI PASS. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
 **Latest complete portable diagnostic:** [Test18 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272) with QSA restore fix, explicit embedded MTP and role-aware ordinary-log diagnostics. Native and portable CI PASS; Test17 remains independently available. [Setup and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/PORTABLE.md). Full physical qualification incomplete; first MTP2 Studio observation documented above. [Test16 performance reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031).
+
+</details>
 
 Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
 
@@ -42,4 +53,4 @@ This is an independent project, not an official Rulith or Unsloth product. Upstr
 
 First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).
 
-Current research progress: [R1–R7 implementation and verified evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/DEVELOPMENT_R1_R7.md). Production Test16 unchanged.
+Earlier research progress · [R1–R7 implementation and verified evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/DEVELOPMENT_R1_R7.md). Production Test16 unchanged.
