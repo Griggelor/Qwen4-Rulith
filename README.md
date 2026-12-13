@@ -1,8 +1,10 @@
 # Qwen4-Rulith
 
+> **2026-12-13 physical MTP2 observation:** [Anonymized real Studio results](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST18_MTP2_ECHTSYSTEM_2026-12-13.md), 126–135.5K occupied, 34.32 counted t/s, 59.65% acceptance. [Independent default-off MTP2/R1 candidates](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties/research/mtp2_cycle), [native qualification run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49097390131). Cold/append execution observed; full 200K/AR/restore/quality/Flash-Next acceptance remains open. Test18 ZIP unchanged.
+
 > **Current development (2026-12-11):** [Test18 review remediation and R1–R7 research](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). Native/portable CI PASS. [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
-**Latest complete portable diagnostic:** [Test18 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272) with QSA restore fix, explicit embedded MTP and role-aware ordinary-log diagnostics. Native and portable CI PASS; Test17 remains independently available. [Setup and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/PORTABLE.md). Physical GPU/Unsloth validation NOT_RUN. [Test16 performance reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031).
+**Latest complete portable diagnostic:** [Test18 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272) with QSA restore fix, explicit embedded MTP and role-aware ordinary-log diagnostics. Native and portable CI PASS; Test17 remains independently available. [Setup and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/PORTABLE.md). Full physical qualification incomplete; first MTP2 Studio observation documented above. [Test16 performance reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48635296128/artifacts/16450289031).
 
 Independent Rulith-based llama.cpp HIP backend for native Unsloth Studio compatibility.
 
