@@ -1,5 +1,7 @@
 # Test19 — physical qualification order (2026-12-13)
 
+**Script-free Test19 profile work (2026-12-13).** [Separate native profile wrapper](../research/test19_profiles/) implements 21 allowlisted isolated profiles, explicit conflict checks, process-only settings, unchanged PathFix child/argv/stdout and atomic Windows job assignment with kill-on-close. Actual Windows fake-child CI and Linux policy tests pending; no engine/profile ZIP yet, no claim of Studio compatibility or real activation. Requires actual Test19 portable export and a separate pinned derivative audit. Frozen Test19 and Test18 unchanged. Ranked-shadow successor [49109250121](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49109250121) complete host/actual memory and graph compile SUCCESS; actual device key reuse remains unimplemented.
+
 Test19 is a frozen diagnostic build, not a promoted optimization profile. Source run 49106884807, final source manifest SHA256 7eb245b4421a912d641b55617b5ba9ad1e3e865f5acfd70094d22e6ea35d5749. Portable run 49108698707; 44 fixtures PASS, actual export and ZIP still pending at inspection. No operator-side installation or scripts. Keep Test18 and the existing backend. No speculative performance claim.
 
 ## Controlled comparison
