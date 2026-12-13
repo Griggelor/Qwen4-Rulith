@@ -365,7 +365,7 @@ def finalize(output,report,archive):
         raise RuntimeError("Test06/Test08/Test09/Test10/Test11/Test12/Test13/Test14/Test15/Test16/Test17/Test18/Test19 hostile catalog override not corrected")
     if data.get("test_id") in ("Test10","Test11","Test12","Test13","Test14","Test15","Test16","Test17","Test18","Test19"):
         from profile_probe import probe_native
-        data["profile_probe"]=probe_native(output/"hip/llama-server.exe",env,moe=data["test_id"] in ("Test11","Test12","Test13","Test14","Test15","Test16","Test17","Test18","Test19"),runtime=data["test_id"] in ("Test12","Test13","Test14","Test15","Test16","Test17","Test18","Test19"),pair=data["test_id"] in ("Test13","Test14","Test15","Test16","Test17","Test18","Test19"),integer=data["test_id"] in ("Test14","Test15","Test16","Test17","Test18","Test19"),lowbit=data["test_id"] in ("Test15","Test16","Test17","Test18","Test19"),embedded=data["test_id"] in ("Test18","Test19"),"Test19")
+        data["profile_probe"]=probe_native(output/"hip/llama-server.exe",env,moe=data["test_id"] in ("Test11","Test12","Test13","Test14","Test15","Test16","Test17","Test18","Test19"),runtime=data["test_id"] in ("Test12","Test13","Test14","Test15","Test16","Test17","Test18","Test19"),pair=data["test_id"] in ("Test13","Test14","Test15","Test16","Test17","Test18","Test19"),integer=data["test_id"] in ("Test14","Test15","Test16","Test17","Test18","Test19"),lowbit=data["test_id"] in ("Test15","Test16","Test17","Test18","Test19"),embedded=data["test_id"] in ("Test18","Test19"))
     data["version_smoke"]={"state":"PASS","output":(r.stdout+r.stderr).strip()}
     if pathfix:
         data["version_smoke"]["hostile_catalog_override"] = True

@@ -1,7 +1,7 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
 from test19_candidate_policy import identity,expected_policy,canonical,sha,EXTRA,derive
-from test_candidate_policy import CandidatePolicyTests
+import test_candidate_policy
 from candidate_policy import SUPPLEMENT
 from package_portable import diagnostic_release_note
 
@@ -22,7 +22,7 @@ class Test19Gate(unittest.TestCase):
             with self.assertRaises(ValueError):identity(self.pin,bad)
 
     def test_source_and_full_policy(self):
-        helper=CandidatePolicyTests()
+        helper=test_candidate_policy.CandidatePolicyTests()
         helper.setUp()
         self.addCleanup(helper.doCleanups)
         candidate,historical,base,_,lock=helper.fixture()

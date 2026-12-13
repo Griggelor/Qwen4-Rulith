@@ -4,6 +4,8 @@ on:
     branches: [test16-topk-ties]
     paths:
       - 'portable/test19-source.json'
+      - 'portable/package_portable.py'
+      - 'portable/test_package_portable.py'
       - 'portable/test19_candidate_policy.py'
       - 'portable/test_test19_policy.py'
       - '.github/workflows/windows-test19-portable.yml'
@@ -22,6 +24,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: python -m py_compile portable/package_portable.py portable/test19_candidate_policy.py portable/test_test19_policy.py
       - run: python -m unittest discover -s portable -p 'test_*.py' -v
   engine:
     needs: fixtures
