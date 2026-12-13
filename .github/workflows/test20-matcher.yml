@@ -1,0 +1,47 @@
+name: Test20 structural GGML matcher controls
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/test20_matcher/**'
+      - '.github/workflows/test20-matcher.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce the exact Test20 tree
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/test20_fresh_score/stage.py --engine work/engine
+          git -C work/engine diff --check
+          python research/test20_fresh_score/attest.py --engine work/engine --manifest work/source-manifest.json
+          python - <<'PY'
+          import hashlib,json
+          # attest.py verifies the real checkout. Compare all other fields against the native run.
+          m=json.load(open("work/source-manifest.json"))
+          m["project_commit"]="3debaae7f8999ad2ac5b4a0baf6998f6ef57bacd"
+          b=(json.dumps(m,sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode()
+          if hashlib.sha256(b).hexdigest()!="80f78851c1d344f3d3d99bc787267e616722793bd77919f46ec5ffcff4c18a3b":
+              raise ValueError("staged tree differs from native candidate")
+          PY
+      - name: Staged HIP matcher on GGML graphs with original and shared-reader controls
+        run: |
+          python research/test20_matcher/extract.py work/engine work/generated
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DLLAMA_CURL=OFF
+          cmake --build work/build --target ggml-base -j 4
+          g++ -std=c++17 -O2 -Iwork/generated -Iwork/engine/ggml/include -Iwork/engine/ggml/src research/test20_matcher/probe.cpp -Lwork/build/bin -Wl,-rpath,$PWD/work/build/bin -lggml-base -o work/probe
+          work/probe

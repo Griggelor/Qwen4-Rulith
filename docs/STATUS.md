@@ -1,30 +1,22 @@
-# Current development — Test19 on Strix Halo
+# Current development — Test20 on Strix Halo
 
-**Current · 2026-12-13** Test19b ready. Test20 HIP and portable gates still pending. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 fresh score in qualification. Test19b available. [Test19 evidence and next steps](TEST19_STUDIO.md).
+
+2026-12-13 · [Test20 profile fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494/job/151096506889) PASS. Added [GGML matcher probe](../research/test20_matcher) for five sizes, four widths and two roles. Compiles expressions from the exact staged model and backend. Original cast and extra-reader controls should both decline. Local extraction and C++ syntax PASS, structural execution pending. The probe excludes the scheduler and GPU.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [299/299 Windows client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119168957) and [Test20 portable fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) PASS. Test20 derivative workflow requires successful exact native and portable ancestors and validated artifact identities. Six local derivative fixtures PASS. Physical score equivalence and performance NOT_RUN.
 
-> Historical checkpoints below reflect their original inspection times.
-
 2026-12-13 · [Test20 source job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429/job/151094781300) PASS, 35 files, SHA256 `80f78851c1d344f3d3d99bc787267e616722793bd77919f46ec5ffcff4c18a3b`, actual server-context compiled, eight CPU GGML comparisons bitwise equal. [Four-profile launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118874006) policy and native process fixtures PASS. Test20 portable requires that exact successful HIP export and verified artifact identity. Local portable subset 31 tests and 11 marker tests PASS. New diagnostic intake rejects incorrect graph/check combinations, distinguishes target width 3 from MTP observations. Native export and device performance pending.
-
-> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [Test20 native](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429) exact source stage passed. Separate four-profile launcher for reference, reference-graphs-off, fresh-score-check and fresh-score. Only the diagnostic process requests STRIX_IDX_SCORE_DEC=2 and disables graphs. Local policy PASS. Windows process and GPU checks pending.
 
-> Historical checkpoints below reflect their original inspection times.
-
 2026-12-13 · [Test19b](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727) five Windows package gates PASS. New [Test20 fresh score](../research/test20_fresh_score/) opt-in targets the post-image QSA score chain without persistent ranked reuse. Host shape/identity and exact model replay PASS. Cross-platform source, GGML CPU and Windows HIP checks pending. GPU parity, timing and quality NOT_RUN.
-
-> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [Corrected launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49117936507) Linux policy and Windows child fixtures PASS. Test19b uses this exact wrapper and the original Test19 payload. Priority is qsa-pool-views against reference after images. Compare vision-history, late-tail and gdn-alpha individually. Corrected direct-scan-check is diagnostic only. Local packaging fixtures PASS. Native packaging pending, device parity and timings NOT_RUN.
 
-> Historical checkpoints below reflect their original inspection times.
-
 2026-12-13 · Recorded 39 Studio requests and corrected the MTP2 Direct Scan diagnostic launcher. Local policy PASS. Windows fixture pending.
-
-> Historical checkpoints below reflect their original inspection times.
 
 **Checked current qualification checkpoint (2026-12-13).** [295/295 benchmark client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110512386) actual Windows job 151068942420 SUCCESS, seven new Test19 marker tests and previous clients PASS. [Profile derivative 49110276674](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276674) actual fixtures job 151068189255 SUCCESS, five tests: exact payload preservation, mandatory native smoke before archive, bad outer digest, unexpected/unsafe member and wrong engine commit rejected. Parent gate running. Corrected [native launcher 49109958307](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49109958307) both jobs SUCCESS; unchanged launcher also requalified [49110276594](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276594) SUCCESS because new packaging files shared its path trigger (small fixture rebuild, not HIP). All three former native predecessors now SUCCESS. [Test19 native 49106884807](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106884807) actual Windows staging, source cross-platform comparison and pinned SDK completed, HIP compile running at inspection; no engine export or complete Test19 ZIP yet. Portable 49108698707 and four profile variants 49110276674 gated on actual successful parent. First profile set deliberately limited to reference, reference-graphs-off, direct-scan-check, direct-scan; avoids shipping 21 unqualified profile archives. Existing Test18 and frozen Test19 engine source unchanged. No physical GPU, quality, speed or Studio compatibility claim; ranked actual key reuse remains open.
 
