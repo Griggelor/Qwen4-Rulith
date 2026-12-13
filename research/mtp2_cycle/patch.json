@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "source": "common/speculative.cpp",
+  "baseline_sha256": "331bdc072699fc293f8cc277ce11cbf351b3b3942c8b1d47e8951da494eaa4c9",
+  "class_start": "struct common_speculative_impl_draft_mtp : public common_speculative_impl {",
+  "class_end": "struct common_speculative_impl_ngram_simple :",
+  "edits": [
+    {
+      "before": "    bool    chain_heads   = false;   // derived in the ctor: n_mtp_layers > 1 && !is_mem_shared",
+      "after": "    bool    chain_heads   = false;   // derived in the ctor: n_mtp_layers > 1 && !is_mem_shared\n    bool q4r_defer_hrow = false, q4r_margin_cap = false, q4r_margin_logged = false;"
+    },
+    {
+      "before": "        chain_heads   = n_mtp_layers > 1 && !is_mem_shared;",
+      "after": "        chain_heads   = n_mtp_layers > 1 && !is_mem_shared;\n        // Exact embedded single-head Q8 geometry, one slot. Independent opt-in\n        // experiments. Do not broaden automatic profile admission or change target.\n        char q4r_ftype[16] = {};\n        const bool q4r_eligible = n_seq == 1 && n_embd == 8192 &&\n                llama_get_model(ctx_dft) == llama_get_model(ctx_tgt) &&\n                std::strcmp(arch, \"qwen4exp\") == 0 &&\n                llama_model_meta_val_str(llama_get_model(ctx_tgt), \"general.file_type\", q4r_ftype, sizeof(q4r_ftype)) == 1 &&\n                std::strcmp(q4r_ftype, \"7\") == 0 && n_mtp_layers == 1 &&\n                !is_mem_shared && !chain_heads && !this->params.probabilistic &&\n                this->params.n_max == 2 && this->params.n_min >= 0 &&\n                this->params.n_min <= 1 && this->params.p_min == 0.0f;\n        const char * q4r_defer = getenv(\"Q4R_EXPERIMENTAL_MTP2_DEFER_HROW\");\n        const char * q4r_margin = getenv(\"Q4R_EXPERIMENTAL_MTP2_MARGIN_CAP\");\n        q4r_defer_hrow = q4r_eligible && q4r_defer && std::strcmp(q4r_defer, \"1\") == 0;\n        q4r_margin_cap = q4r_eligible && q4r_margin && std::strcmp(q4r_margin, \"1\") == 0;\n        if (q4r_defer_hrow || q4r_margin_cap) {\n            SPC_INF(\"Q4R_MTP2_RESEARCH schema=1 defer_hrow=%d margin_cap=%d\\n\",\n                    int(q4r_defer_hrow), int(q4r_margin_cap));\n        }"
+    },
+    {
+      "before": "                const float * h_row = llama_get_embeddings_nextn_ith(ctx_dft, i_last[seq_id]);",
+      "after": "                const float * h_row = q4r_defer_hrow ? nullptr :\n                        llama_get_embeddings_nextn_ith(ctx_dft, i_last[seq_id]);"
+    },
+    {
+      "before": "                if (params.n_max <= (int) result.size() || (dp.n_max > 0 && dp.n_max <= (int) result.size())) {",
+      "after": "                // If the already-selected first proposal has a low top-1 margin,\n                // optionally avoid the second draft decode. The target still verifies\n                // every proposal and samples the bonus token with its existing path.\n                const bool q4r_margin_stop = q4r_margin_cap && !dp.sample && !dp.result_q &&\n                        result.size() == 1 && (dp.n_max <= 0 || dp.n_max >= 2) &&\n                        q4r_mtp2_low_margin(cur_p->data, cur_p->size);\n                if (q4r_margin_stop && !q4r_margin_logged) {\n                    q4r_margin_logged = true;\n                    SPC_INF(\"%s\", \"Q4R_MTP2_MARGIN_STOP schema=1 active=1\\n\");\n                }\n                if (q4r_margin_stop || params.n_max <= (int) result.size() || (dp.n_max > 0 && dp.n_max <= (int) result.size())) {"
+    },
+    {
+      "before": "                if (chain_heads) {\n                    // ref: https://github.com/ggml-org/llama.cpp/pull/24340#discussion_r3448031546",
+      "after": "                // Only a continuing draft needs the hidden row. The public\n                // getter synchronizes and reorders outputs. Single-slot only.\n                if (q4r_defer_hrow) {\n                    h_row = llama_get_embeddings_nextn_ith(ctx_dft, i_last[seq_id]);\n                }\n                if (chain_heads) {\n                    // ref: https://github.com/ggml-org/llama.cpp/pull/24340#discussion_r3448031546"
+    }
+  ]
+}
