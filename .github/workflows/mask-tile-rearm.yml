@@ -1,0 +1,38 @@
+name: Mask tiling and conservative cache rearm source
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/mask_tile_rearm/**'
+      - '.github/workflows/mask-tile-rearm.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Differential mask and cache guard tests
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined research/mask_tile_rearm/test.cpp -o /tmp/q4r-mask-rearm
+          /tmp/q4r-mask-rearm
+      - name: Exact full source and follow-up
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/mask_tile_rearm/stage.py --engine work/engine
+          git -C work/engine diff --check
+      - name: Compile real changed memory and model library
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          cmake --build work/build --target llama -j 4

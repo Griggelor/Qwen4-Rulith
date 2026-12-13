@@ -1,5 +1,7 @@
 # Test18 portable review-remediation candidate — 2026-12-11
 
+**Further actual engine candidates (2026-12-13).** [Mask tile and cache rearm](../research/mask_tile_rearm/) implements default-off multi-CTA plain selected-cell mask and conservative scalar cache reclassification after major tail removal. Exact source anchors/reverse checked; host/CPU library CI pending. Actual image/gap ranked key reuse and gather remain open. [Full verify 49102301312](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49102301312) host actual server-context/model/common compilation SUCCESS, Windows skipped because exact predecessor [49101264458](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49101264458) was still running. No physical GPU/quality/speedup or package proof. Preserve Test18.
+
 **2026-12-13:** [Full verify research staging](../research/verify_full/) now includes CPU-bitwise-qualified no-cache pool views and source-host-qualified greedy vision cap. Previous verify native in progress; full build gated on predecessor. All new code default OFF, no new portable package; exact Test18 unchanged.
 
 **2026-12-13:** [Greedy vision-adapt source research](../research/vision_adapt/) default OFF, no native build/package yet; Test18 unchanged.

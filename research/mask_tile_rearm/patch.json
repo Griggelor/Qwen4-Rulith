@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "ggml/src/ggml-cuda/top-k-mask.cu",
+      "baseline_blob": "9ff995240085a298c5aea41a4dbf3f09d17edf9b",
+      "header": "q4r_mask_tile.hpp",
+      "dest": "ggml/src/ggml-cuda/q4r_mask_tile.hpp",
+      "edits": [
+        {
+          "before": "#include \"convert.cuh\"\n",
+          "after": "#include \"convert.cuh\"\n#include \"q4r_mask_tile.hpp\"\n#include <atomic>\n#include <cstdlib>\n"
+        },
+        {
+          "before": "template <typename T>\nstatic void top_k_mask_cuda(",
+          "after": "// Plain selected-cell mask only. One CTA per disjoint 4096-cell tile.\ntemplate <typename T>\nstatic __global__ void q4r_top_k_mask_tile(const T * mask,const int32_t * picks,T * dst,\n        int64_t n,int64_t np,int64_t sm,int64_t sp,int64_t sd) {\n    ggml_cuda_pdl_lc();\n    const int64_t start=int64_t(blockIdx.x)*q4r_mask_tile::tile;\n    const int64_t row=blockIdx.y;\n    __shared__ unsigned int bits[q4r_mask_tile::words];\n    for(int i=threadIdx.x;i<q4r_mask_tile::words;i+=blockDim.x)bits[i]=0;\n    __syncthreads();\n    ggml_cuda_pdl_sync();\n    for(int64_t i=threadIdx.x;i<np;i+=blockDim.x){\n        const int64_t p=picks[row*sp+i];\n        if(p>=start&&p<start+q4r_mask_tile::tile&&p<n){\n            const unsigned local=unsigned(p-start);\n            atomicOr(&bits[local/32],1u<<(local%32));\n        }\n    }\n    __syncthreads();\n    const T ninf=ggml_cuda_cast<T>(-INFINITY);\n    for(int local=threadIdx.x;local<q4r_mask_tile::tile;local+=blockDim.x){\n        const int64_t p=start+local;\n        if(p<n)dst[row*sd+p]=(bits[local/32]&(1u<<(local%32)))?mask[row*sm+p]:ninf;\n    }\n}\n\ntemplate <typename T>\nstatic void top_k_mask_cuda("
+        },
+        {
+          "before": "    const size_t si = sizeof(int32_t);\n    const size_t sf = sizeof(float);",
+          "after": "    // Exact 2D plain-cell geometry. Never broaden score/block/extra or broadcast paths.\n    static const bool q4r_enabled=[] {\n        const char * e=getenv(\"Q4R_EXPERIMENTAL_MTP_MASK_TILE\");\n        return e&&e[0]=='1'&&e[1]=='\\0';\n    }();\n    const bool q4r_layout=mask->type==dst->type&&top_k->type==GGML_TYPE_I32&&\n        dst->ne[0]==n_kv&&mask->ne[1]==dst->ne[1]&&top_k->ne[1]==dst->ne[1]&&\n        mask->ne[2]==1&&mask->ne[3]==1&&dst->ne[2]==1&&dst->ne[3]==1&&top_k->ne[2]==1&&top_k->ne[3]==1&&\n        ggml_is_contiguous(mask)&&ggml_is_contiguous(top_k)&&ggml_is_contiguous(dst)&&\n        mask->data!=dst->data&&top_k->data!=dst->data;\n    if(q4r_mask_tile::admit(q4r_enabled,GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[ctx.device].cc),\n            !score&&!blocks&&!extra,q4r_layout,n_kv,dst->ne[1],top_k->ne[0])){\n        const dim3 grid((n_kv+q4r_mask_tile::tile-1)/q4r_mask_tile::tile,dst->ne[1],1);\n        const ggml_cuda_kernel_launch_params lp=ggml_cuda_kernel_launch_params(grid,dim3(256,1,1),0,ctx.stream());\n        ggml_cuda_kernel_launch(q4r_top_k_mask_tile<T>,lp,(const T *)mask->data,(const int32_t *)top_k->data,\n                (T *)dst->data,n_kv,top_k->ne[0],mask->nb[1]/sizeof(T),top_k->nb[1]/sizeof(int32_t),dst->nb[1]/sizeof(T));\n        CUDA_CHECK(cudaGetLastError());\n        static std::atomic<bool> seen{false};\n        if(!seen.exchange(true,std::memory_order_relaxed))\n            fprintf(stderr,\"Q4R_MTP_MASK_TILE schema=1 active=1 cells=%lld rows=%lld picks=%lld\\n\",\n                    (long long)n_kv,(long long)dst->ne[1],(long long)top_k->ne[0]);\n        return;\n    }\n    const size_t si = sizeof(int32_t);\n    const size_t sf = sizeof(float);"
+        }
+      ]
+    },
+    {
+      "source": "src/llama-memory-hybrid-idx.cpp",
+      "baseline_sha256": "5c68e7d2b73ccec4383d46babed94b86aa6141dd0541a9b55d4734931f791b60",
+      "header": "q4r_cache_rearm.hpp",
+      "dest": "src/q4r_cache_rearm.hpp",
+      "edits": [
+        {
+          "before": "#include \"q4r_rank_order.hpp\"\n",
+          "after": "#include \"q4r_rank_order.hpp\"\n#include \"q4r_cache_rearm.hpp\"\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::seq_rm(llama_seq_id seq_id, llama_pos p0, llama_pos p1) {\n",
+          "after": "bool llama_memory_hybrid_idx::seq_rm(llama_seq_id seq_id, llama_pos p0, llama_pos p1) {\n    static const bool q4r_rearm_enabled=[] {\n        const char * e=getenv(\"Q4R_EXPERIMENTAL_QSA_CACHE_REARM\");\n        return e&&e[0]=='1'&&e[1]=='\\0';\n    }();\n    const bool q4r_check=q4r_rearm_enabled&&kb_dup&&mem_idx&&seq_id==0&&\n        q4r_rearm::check_edit(true,true,get_mem_attn()->get_n_stream()==1&&mem_idx->get_n_stream()==1,\n                true,p0,p1,get_mem_attn()->seq_pos_max(0));\n"
+        },
+        {
+          "before": "    return get_mem_attn()->seq_rm(seq_id, p0, p1);\n}",
+          "after": "    const bool removed=get_mem_attn()->seq_rm(seq_id, p0, p1);\n    // Inspect actual retained cells only after both removal paths ran.\n    // Re-arm the scalar cache only for an exclusive, gap-free, identical prefix.\n    if(removed&&q4r_check&&q4r_rearm::scalar_prefix(get_mem_attn()->get_cells(0),mem_idx->get_cells(0),\n            get_mem_attn()->n_pos_per_embd()>=3)){\n        kb_mark_stale(-1);\n        share_forget(-1);\n        kb_dup=false;\n        LLAMA_LOG_INFO(\"Q4R_QSA_CACHE_REARM schema=1 active=1 cells=%u full_rebuild=1\\n\",\n                mem_idx->get_cells(0).get_used());\n    }\n    return removed;\n}"
+        }
+      ]
+    }
+  ]
+}
