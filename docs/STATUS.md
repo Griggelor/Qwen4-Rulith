@@ -1,10 +1,12 @@
 # Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Corrected Test21 CPU and client checks passed. Windows HIP pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected Test21 HIP build running. No qualified Test21 download yet. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · [Corrected source](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400/job/151174426303) exact 40-file stage, server-context build, host planner, synthetic verifier and 20 GGML comparisons PASS. [304 client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143824929) PASS. Original dependent package gates stopped on cancelled predecessor as intended. Pin the corrected source and exercise the staged branch with synthetic pooling, normalization, four-axis RoPE and structural HIP matching. CPU-only additional probe pending.
+2026-12-13 · [Corrected canonical package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104159) and [key probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104155) started. Six local package fixtures PASS with corrected engine and launcher ancestry. Windows publication gates and device validation outstanding.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · [Corrected source](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400/job/151174426303) exact 40-file stage, server-context build, host planner, synthetic verifier and 20 GGML comparisons PASS. [304 client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143824929) PASS. Original dependent package gates stopped on cancelled predecessor as intended. Pin the corrected source and exercise the staged branch with synthetic pooling, normalization, four-axis RoPE and structural HIP matching. CPU-only additional probe pending.
 
 2026-12-13 · [Corrected native workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400) supersedes 49143045454. Intake now distinguishes no admitted target history, a partial proposal sample, both adjusted positions, and invalid evidence. 16 local marker tests PASS. Hardware validation outstanding.
 

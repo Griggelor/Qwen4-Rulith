@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-13** Corrected Test21 CPU and client checks passed. Windows HIP pending. [Test21](docs/TEST21_STUDIO.md) · [Test20 results](docs/TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected Test21 HIP build running. No qualified Test21 download yet. [Test21](docs/TEST21_STUDIO.md) · [Test20 results](docs/TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
