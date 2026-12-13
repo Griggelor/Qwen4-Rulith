@@ -2,9 +2,9 @@
 
 **2026-12-13 · [Active development on test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties)**
 
-[Studio measurements and Test19b packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST19_STUDIO.md) · [Test20 operator guide and downloads](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST20_STUDIO.md) · [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md)
+[Test21 downloads and operator guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST21_STUDIO.md) · [Test20 results](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST20_STUDIO.md) · [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md)
 
-Keep the Test19 reference as the measured baseline. Test20 isolates post-image QSA scoring on the same Q8_0 and MTP2 configuration. Start with the dedicated diagnostic before comparing reference and fresh-score. Windows packaging and device qualification are separate. No Test20 GPU gain or quality claim. The MTP proposal experiment is separate and excluded from Test20.
+Test20 reached 33.36 tokens/s with the reference and 32.94 with fresh-score on the long image history. Test21 separates incremental target key reuse from MTP proposal adjustment. All six Windows profiles passed packaging checks. Start with **rank-cache-check** on the saved chat and confirm checked incremental reuse before timing. Keep the existing reference until Strix Halo performance and Studio quality are measured.
 
 <details>
 <summary>Earlier handover snapshots, superseded</summary>
