@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "mask_patch_blob": "01a34bf926169bca4d431e4de70c78ae5f2a9737",
+  "files": [
+    {
+      "source": "ggml/src/ggml-cuda/top-k-mask.cu",
+      "edits": [
+        {
+          "before": "#include <cstdlib>\n",
+          "after": "#include <cstdlib>\n#include <cstring>\n#include <vector>\n"
+        },
+        {
+          "before": "        static std::atomic<bool> seen{false};\n        if(!seen.exchange(true,std::memory_order_relaxed))",
+          "after": "        // Diagnostic only; keep synchronizing readback out of timing runs.\n        static const bool q4r_check=[] {\n            const char * e=getenv(\"Q4R_EXPERIMENTAL_MTP_MASK_TILE_CHECK\");\n            return e&&e[0]=='1'&&e[1]=='\\0';\n        }();\n        if(q4r_check){\n            const char * graphs=getenv(\"GGML_CUDA_DISABLE_GRAPHS\");\n            if(!graphs||strcmp(graphs,\"1\")!=0)GGML_ABORT(\"Q4R mask tile check requires GGML_CUDA_DISABLE_GRAPHS=1\");\n            const size_t count=ggml_nelements(dst),bytes=ggml_nbytes(dst);\n            ggml_cuda_pool_alloc<T> reference(ctx.pool(),count);\n            const ggml_cuda_kernel_launch_params rp=ggml_cuda_kernel_launch_params(\n                    dim3(ggml_nrows(dst),1,1),dim3(CUDA_TOP_K_MASK_BLOCK_SIZE,1,1),0,ctx.stream());\n            const size_t si=sizeof(int32_t);\n            ggml_cuda_kernel_launch(top_k_mask_kernel<T>,rp,\n                    (const T *)mask->data,(const int32_t *)top_k->data,\n                    (const float *)nullptr,(const int32_t *)nullptr,(const int32_t *)nullptr,reference.get(),\n                    n_kv,dst->ne[1],dst->ne[2],mask->ne[1],mask->ne[2],mask->ne[3],\n                    top_k->ne[0],n_kv,int64_t(1),int64_t(0),\n                    mask->nb[1]/sizeof(T),mask->nb[2]/sizeof(T),mask->nb[3]/sizeof(T),\n                    dst->nb[1]/sizeof(T),dst->nb[2]/sizeof(T),dst->nb[3]/sizeof(T),\n                    top_k->nb[0]/si,top_k->nb[1]/si,top_k->nb[2]/si,top_k->nb[3]/si,\n                    int64_t(0),int64_t(0),int64_t(0),int64_t(0),int64_t(0),int64_t(0),\n                    int64_t(0),int64_t(0),int64_t(0),int64_t(0),vec&&(uintptr_t(reference.get())%sizeof(int4)==0));\n            CUDA_CHECK(cudaGetLastError());\n            std::vector<char> actual(bytes),expected(bytes);\n            CUDA_CHECK(cudaMemcpyAsync(actual.data(),dst->data,bytes,cudaMemcpyDeviceToHost,ctx.stream()));\n            CUDA_CHECK(cudaMemcpyAsync(expected.data(),reference.get(),bytes,cudaMemcpyDeviceToHost,ctx.stream()));\n            CUDA_CHECK(cudaStreamSynchronize(ctx.stream()));\n            if(memcmp(actual.data(),expected.data(),bytes)!=0)GGML_ABORT(\"Q4R mask tile differs from original native kernel\");\n            static std::atomic<bool> checked{false};\n            if(!checked.exchange(true,std::memory_order_relaxed))\n                fprintf(stderr,\"Q4R_MTP_MASK_TILE_CHECK schema=1 pass=1 cells=%lld rows=%lld picks=%lld bytes=%zu\\n\",\n                        (long long)n_kv,(long long)dst->ne[1],(long long)top_k->ne[0],bytes);\n        }\n        static std::atomic<bool> seen{false};\n        if(!seen.exchange(true,std::memory_order_relaxed))"
+        }
+      ]
+    },
+    {
+      "source": "common/speculative.cpp",
+      "baseline_sha256": "fa2606d9a4764ea047a884237d8ecba4ce349c646e164f078ed1bc096831a0cb",
+      "edits": [
+        {
+          "before": "void common_speculative_free(common_speculative * spec) {",
+          "after": "// Q4R: inspect actual initialized implementation inventory rather than the\n// caller's requested types. The null-history contract is pure MTP only.\nbool common_speculative_q4r_pure_mtp(const common_speculative * spec) {\n    return spec && spec->impls.size()==1 &&\n           spec->impls.front()->type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP;\n}\n\nvoid common_speculative_free(common_speculative * spec) {"
+        }
+      ]
+    },
+    {
+      "source": "common/speculative.h",
+      "baseline_sha256": "dbad32d54f26ecb15fc2cdc627843c36862d021d2a31be080d0e1fe43729bb80",
+      "edits": [
+        {
+          "before": "void common_speculative_free(common_speculative * spec);",
+          "after": "bool common_speculative_q4r_pure_mtp(const common_speculative * spec);\nvoid common_speculative_free(common_speculative * spec);"
+        }
+      ]
+    },
+    {
+      "source": "tools/server/server-context.cpp",
+      "baseline_sha256": "baa9dbc69c68d3ddc7fbd2036c84b76abdcbd60bd11907dd4468e94ad5a56c35",
+      "edits": [
+        {
+          "before": "    bool q4r_vision_adapt = false;",
+          "after": "    bool q4r_vision_adapt = false;\n    bool q4r_vision_history = false;"
+        },
+        {
+          "before": "        if(vision_requested==1){",
+          "after": "        const int history_requested=q4r_env_state(\"Q4R_EXPERIMENTAL_MTP_VISION_HISTORY\");\n        q4r_vision_history=has_mmproj&&target_ok&&head_ok&&head==model_tgt&&\n                llama_model_n_layer_nextn(head)==1&&ctx_dft&&mtp_only&&params_base.n_parallel==1&&\n                params_base.n_gpu_layers!=0&&!params_base.speculative.has_synth()&&\n                (master==-1||master==1)&&\n                (q4r_env_state(\"Q4R_MTP_NO_HISTORY_COPY\")==-1||q4r_env_state(\"Q4R_MTP_NO_HISTORY_COPY\")==1)&&\n                history_requested==1&&common_speculative_q4r_pure_mtp(spec.get());\n        if(history_requested==1){\n            SRV_INF(\"Q4R_VISION_HISTORY schema=1 eligible=%d pure_mtp=%d\\n\",\n                    int(q4r_vision_history),int(common_speculative_q4r_pure_mtp(spec.get())));\n        }\n        if(vision_requested==1){"
+        },
+        {
+          "before": "                        const bool q4r_no_history_copy = q4r_profile_history && !slot.prompt.tokens.has_mtmd &&",
+          "after": "                        const bool q4r_vision_skip = q4r_vision_history &&\n                                slot.prompt.tokens.has_mtmd && common_speculative_q4r_pure_mtp(spec.get());\n                        const bool q4r_no_history_copy = ((q4r_profile_history && !slot.prompt.tokens.has_mtmd) || q4r_vision_skip) &&"
+        },
+        {
+          "before": "                                SRV_INF(\"Q4R_MTP_COPY skipped=1 ctx=%lld\\n\", (long long) slot.prompt.n_tokens());",
+          "after": "                                SRV_INF(\"Q4R_MTP_COPY skipped=1 ctx=%lld\\n\", (long long) slot.prompt.n_tokens());\n                            }\n                            if(q4r_vision_skip){\n                                static std::atomic<bool> vision_seen{false};\n                                if(!vision_seen.exchange(true,std::memory_order_relaxed))\n                                    SRV_INF(\"Q4R_VISION_HISTORY_COPY schema=1 skipped=1 ctx=%lld\\n\",(long long)slot.prompt.n_tokens());"
+        }
+      ]
+    }
+  ]
+}

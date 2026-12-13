@@ -1,0 +1,128 @@
+name: Test18 verify followup native qualification
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/verify_followup/**'
+      - '.github/workflows/windows-verify-followup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Host gate and exact-source stage
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror research/mtp2_cycle/test_gate.cpp -o /tmp/q4r-mtp2-gate
+          /tmp/q4r-mtp2-gate
+          python research/mtp2_cycle/test_stage.py
+          python research/verify_bundle/test_compose.py
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror research/mask_tile_rearm/test.cpp -o /tmp/q4r-mask-rearm
+          /tmp/q4r-mask-rearm
+          g++ -std=c++17 -Wall -Wextra -Werror research/verify_bundle/test_guards.cpp -o /tmp/q4r-verify-host
+          /tmp/q4r-verify-host
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/verify_followup/stage.py --engine work/engine
+          git -C work/engine diff --check
+      - name: Compile actual server context and dependent graph/common libraries, CPU only
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          cmake --build work/build --target server-context -j 4
+  predecessor:
+    needs: source-host
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    outputs:
+      ready: ${{ steps.gate.outputs.ready }}
+    steps:
+      - name: Admit native build only after prior exact workflow succeeds
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Wait inside CI, never run two expensive native builds concurrently.
+          python - <<'PY'
+          import json,os,subprocess,time
+          deadline=time.monotonic()+6300
+          while True:
+              r=json.loads(subprocess.check_output(["gh","api","repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/49101264458"],text=True))
+              if r["head_sha"]!="888ea5e79cb03cf6755454012d2c273629b3ee60" or r["repository"]["full_name"]!=os.environ["GITHUB_REPOSITORY"]:
+                  raise SystemExit("predecessor identity mismatch")
+              if r["status"]=="completed":
+                  if r["conclusion"]!="success":raise SystemExit("predecessor failed: "+str(r["conclusion"]))
+                  break
+              if time.monotonic()>=deadline:raise SystemExit("bounded predecessor wait exceeded")
+              time.sleep(45)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("ready=true\n")
+          PY
+  windows-hip:
+    needs: [source-host, predecessor]
+    if: needs.predecessor.outputs.ready == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/verify_bundle/test_compose.py
+          if ($LASTEXITCODE -ne 0) {throw 'composition tests'}
+          python research/verify_followup/stage.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'exact stage failed'}
+          git -C work/rulith/src/llama.cpp diff --check
+          if ($LASTEXITCODE -ne 0) {throw 'diff check'}
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Actual Windows HIP full build, no export
+        working-directory: work/rulith
+        run: |
+          python ../../scripts/build_pinned.py --recipe . *> verify-followup-build.log
+          $rc=$LASTEXITCODE
+          Get-Content verify-followup-build.log -Tail 60
+          if ($rc -ne 0) {throw 'native build failed'}
+          Write-Host 'Q4R_VERIFY_FOLLOWUP_NATIVE_BUILD PASS physical_gpu=NOT_RUN package=NOT_RUN'
+      - name: Retain developer build log only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verify-followup-build-log
+          path: work/rulith/verify-followup-build.log
+          if-no-files-found: warn
+          retention-days: 7
