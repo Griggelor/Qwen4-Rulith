@@ -18,7 +18,6 @@
     },
     {
       "source": "ggml/src/ggml-cuda/fattn.cu",
-      "baseline_blob": "4f0ed4532b6b36eba54376cfac016ce9fcabb219",
       "header": "ggml/src/ggml-cuda/q4r_share_gather.hpp",
       "edits": [
         {
@@ -33,7 +32,8 @@
           "before": "    ggml_cuda_set_device(ctx.device);\n    if (ggml_cuda_fattn_is_gather(dst)) {",
           "after": "    ggml_cuda_set_device(ctx.device);\n    if(dst->src[9]){\n        if(q4r_share_try_gather(ctx,dst))return;\n        ggml_tensor ref=*dst;ref.src[9]=nullptr;\n        ggml_cuda_flash_attn_ext(ctx,&ref);\n        return;\n    }\n    if (ggml_cuda_fattn_is_gather(dst)) {"
         }
-      ]
+      ],
+      "baseline_sha256": "f1ca07ba4e4a38e003ceb2b3cc5b57e342475b70f9a8de47929a1bd16378b26d"
     }
   ]
 }

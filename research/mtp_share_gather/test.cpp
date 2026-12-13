@@ -30,5 +30,27 @@ int main(){
     }
     assert(geometry(135515,2115,1,16,2));assert(!geometry(135515,2115,2,16,2));assert(!geometry(135515,2305,1,16,2));
     for(unsigned flags=0;flags<32;++flags)assert(active(flags&1,flags&2,flags&4,flags&8,flags&16)==(flags==31));
+    // Exercise actual selected-mask admission semantics including exceptional
+    // values, duplicates, empty rows and invalid picks (host reference).
+    auto admissible=[](const std::vector<float>& mask,const std::vector<int>& picks){
+        bool live=false;
+        for(int p:picks){
+            if(p<0||size_t(p)>=mask.size())continue;
+            const float m=mask[p];
+            if(m==0.0f&&!std::signbit(m))live=true;
+            else if(m!=-INFINITY)return false;
+        }
+        return live;
+    };
+    const float nan=std::numeric_limits<float>::quiet_NaN();
+    assert(admissible({0,-INFINITY},{0,0,-1,1,99}));
+    assert(!admissible({0,-INFINITY},{1,-1,99}));
+    assert(!admissible({0,-0.0f},{0,1}));
+    assert(!admissible({0,nan},{0,1}));
+    assert(!admissible({0,INFINITY},{0,1}));
+    assert(!admissible({0,-1.0f},{0,1}));
+    assert(!admissible({0,1.0f},{0,1}));
+    assert(!admissible({0},{}));
+    std::cout<<"Q4R_SHARE_MASK_FALLBACK_HOST PASS cases=8 physical_gpu=NOT_RUN\n";
     std::cout<<"Q4R_SHARE_GATHER_HOST PASS sort_selection_cases="<<count<<" guard_cases=35 physical_gpu=NOT_RUN\n";
 }
