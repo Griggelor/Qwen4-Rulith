@@ -12,6 +12,10 @@ int wmain(int argc,wchar_t**argv){
         if(n==1&&b[0]==L'1')std::printf("FLAG=%zu\n",i);
         else if(n)std::printf("UNEXPECTED_FLAG=%zu\n",i);
     }
+    // Read the engine key independently of the profile table.
+    wchar_t rc[8]{};
+    DWORD nr=GetEnvironmentVariableW(L"Q4R_Q8_EXPERT_REUSE_CHECK",rc,8);
+    std::printf("REUSE_CHECK=%d\n",int(nr==1&&rc[0]==L'1'));
     wchar_t g[8]{};DWORD gn=GetEnvironmentVariableW(L"GGML_CUDA_DISABLE_GRAPHS",g,8);
     std::printf("GRAPHS=%d\n",int(gn==1&&g[0]==L'1'));
     for(int i=1;i<argc;++i){

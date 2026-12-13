@@ -18,13 +18,13 @@ class Launch(unittest.TestCase):
         self.exe=self.root/"llama-server.exe"
         shutil.copyfile(ROOT/"q4r-profile-launcher.exe",self.exe)
         shutil.copyfile(ROOT/"q4r-pathfix.exe",self.root/"q4r-pathfix.exe")
-        self.env={k:v for k,v in os.environ.items() if not k.startswith(("Q4R_EXPERIMENTAL_","Q4R_Q8_DIRECT_SCAN_","Q4R_QSA_WAVE32_DECODE_CHECK","GGML_CUDA_DISABLE_GRAPHS"))}
+        self.env={k:v for k,v in os.environ.items() if not k.startswith(("Q4R_EXPERIMENTAL_","Q4R_Q8_DIRECT_SCAN_","Q4R_Q8_EXPERT_REUSE_CHECK","Q4R_QSA_WAVE32_DECODE_CHECK","GGML_CUDA_DISABLE_GRAPHS"))}
     def profile(self,name):
         (self.root/"q4r-profile.txt").write_bytes((name+"\n").encode())
     def run_child(self,*args,env=None):
         return subprocess.run([str(self.exe),*args],cwd=ROOT,env=self.env if env is None else env,capture_output=True,text=True,timeout=20)
     def test_selected_profiles_and_arguments(self):
-        cases=[("reference",[],0),("direct-scan",[2],0),("late-tail",[3,4],0),("gdn-alpha",[5,6],0),
+        cases=[("reference",[],0),("direct-scan",[2],0),("direct-scan-check",[2,22],1),("late-tail",[3,4],0),("gdn-alpha",[5,6],0),
                ("mtp-mask-tile-check",[13,16],1),("mtp-gather-check",[15,17],1),("reference-graphs-off",[],1)]
         args=["--model","C:\\a b\\ü.gguf",'a"b',"",r"C:\\trailing\\"]
         for name,ids,graphs in cases:
@@ -33,6 +33,7 @@ class Launch(unittest.TestCase):
                 self.assertEqual(r.returncode,17,r.stderr)
                 self.assertIn("selected="+name,r.stderr)
                 self.assertEqual([x for x in r.stdout.splitlines() if x.startswith("FLAG=")],["FLAG="+str(i) for i in ids])
+                self.assertIn("REUSE_CHECK="+str(int(name=="direct-scan-check")),r.stdout)
                 self.assertIn("GRAPHS="+str(graphs),r.stdout)
                 self.assertEqual([x for x in r.stdout.splitlines() if x.startswith("ARG=")],["ARG="+hexarg(x) for x in args])
     def test_reject_unknown_and_inherited_conflict(self):
@@ -40,7 +41,7 @@ class Launch(unittest.TestCase):
         for name in ("all","reference ","reference\nmore"):
             self.profile(name);r=self.run_child("--version");self.assertEqual(r.returncode,125);self.assertNotIn("FIXTURE_PID",r.stdout)
         self.profile("direct-scan")
-        for key,value in (("Q4R_EXPERIMENTAL_QSA_RANK","1"),("Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN","0"),("GGML_CUDA_DISABLE_GRAPHS","1"),("GGML_CUDA_DISABLE_GRAPHS","0")):
+        for key,value in (("Q4R_Q8_EXPERT_REUSE_CHECK","1"),("Q4R_Q8_DIRECT_SCAN_CHECK","1"),("Q4R_EXPERIMENTAL_QSA_RANK","1"),("Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN","0"),("GGML_CUDA_DISABLE_GRAPHS","1"),("GGML_CUDA_DISABLE_GRAPHS","0")):
             r=self.run_child("--version",env=dict(self.env,**{key:value}))
             self.assertEqual(r.returncode,125);self.assertNotIn("FIXTURE_PID",r.stdout)
         r=self.run_child("--version",env=dict(self.env,Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN="1"))

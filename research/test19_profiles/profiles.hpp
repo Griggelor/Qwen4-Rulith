@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string_view>
 namespace q4r_profiles {
-constexpr std::array<std::wstring_view,22> flags={
+constexpr std::array<std::wstring_view,23> flags={
     L"Q4R_EXPERIMENTAL_MTP2_DEFER_HROW",
     L"Q4R_EXPERIMENTAL_MTP2_MARGIN_CAP",
     L"Q4R_EXPERIMENTAL_Q8_DIRECT_SCAN",
@@ -25,14 +25,16 @@ constexpr std::array<std::wstring_view,22> flags={
     L"Q4R_EXPERIMENTAL_QSA_RANK_CHECK",
     L"Q4R_Q8_DIRECT_SCAN_PLAN_CHECK",
     L"Q4R_Q8_DIRECT_SCAN_CHECK",
-    L"Q4R_QSA_WAVE32_DECODE_CHECK"
+    L"Q4R_QSA_WAVE32_DECODE_CHECK",
+    // The two old direct-scan labels are log markers. Reject them if inherited.
+    L"Q4R_Q8_EXPERT_REUSE_CHECK"
 };
 struct Profile {std::string_view name; bool graphs_off; uint32_t mask;};
 constexpr std::array<Profile,21> profiles={{
     {"reference",false,0u},
     {"reference-graphs-off",true,0u},
     {"direct-scan",false,(1u<<2)},
-    {"direct-scan-check",true,(1u<<2)|(1u<<19)|(1u<<20)},
+    {"direct-scan-check",true,(1u<<2)|(1u<<22)},
     {"late-tail",false,(1u<<3)|(1u<<4)},
     {"gdn-alpha",false,(1u<<5)|(1u<<6)},
     {"qsa-rank",false,(1u<<7)},

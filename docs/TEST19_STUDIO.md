@@ -1,0 +1,24 @@
+# Test19 · Studio / gfx1151 · 2026-12-13
+
+## Observed baseline
+
+[Original four packages](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276674) completed packaging. Four operator logs, single slot, Qwen4-35B-A3B Q8_0, 42/42 offloaded, Q8 target KV, F16 draft KV, embedded MTP fixed 2, temperature 0.6, top-k 20, top-p 0.95, presence 1.5, vision loaded. Same starting chat per operator, 126240 cold prompt tokens and nine image batches each. Seed and installed hashes unverified. Only aggregate observations retained.
+
+| Profile | Requests | Output | Last context | Initial prefill s | Decode t/s | Accepted/drafted | Verifies | ms/round | First request ms/round |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| reference | 8 | 2725 | 132286 | 78.11 | 34.99 | 1490/2454 | 1227 | 63.29 | 63.533 |
+| direct-scan | 8 | 2035 | 144691 | 76.19 | 33.37 | 1094/1866 | 933 | 65.10 | 63.532 |
+| reference-graphs-off | 13 | 2622 | 135615 | 78.05 | 32.97 | 1402/2414 | 1207 | 65.56 | 64.395 |
+| direct-scan-check (original, invalid check) | 10 | 2739 | 132147 | 76.09 | 34.85 | 1528/2402 | 1201 | 65.20 | 64.410 |
+
+39 completed requests, 10121 generated tokens, 4568 rounds. Use final Q4R_REQUEST once per response. Timed tokens = sum(gen−1) = sum(verifies+accepted), throughput = timed tokens / total generation seconds. Never sum cumulative draft counters. Later contexts and tool continuations diverge. First reference and direct-scan cover only 34 and 15 rounds. Direct Scan shows no established benefit. Keep graphs enabled. All four report idle before Studio killed exit 1. No restore marker, no assertion, no answer quality proof.
+
+Reference pure server windows (passes >=40, rows = 3 × passes, gap <1000 us) cover 862 rounds. Weighted 63.227 ms wall, 48.109 decode, 10.481 draft, 1.990 catch-up, 1.833 sample. Host sections include waits. Decode accounts for 76%, already over the entire 44.29 ms budget for 50 t/s at 2.214 tokens per round. At 200K this budget remains a goal. In each log QSA block-key caching switched off with the first image, target gather and masked MTP observed. Prompt reuse continued. Cost attribution requires same-length text control.
+
+## Check failure and decision
+
+Original direct-scan-check is **INVALID for parity**. Six distinct launch geometries and zero paired planner/output markers, no observed mismatch. Original launcher used two marker names as variables. The [frozen engine](https://github.com/Griggelor/Qwen4-Rulith/blob/260facc7f5271e2abfcf2984981c7c609af989d3/instrumentation/q8_expert_reuse.json) gates [both checks](https://github.com/Griggelor/Qwen4-Rulith/blob/260facc7f5271e2abfcf2984981c7c609af989d3/research/expert_plan_integration/stage.py#L101-L137) on Q4R_Q8_EXPERT_REUSE_CHECK=1 with graphs disabled. Corrected launcher reserves both obsolete names for conflict rejection, sets the real key only in direct-scan-check. A passing run requires schema 3 pass=1 planner=1 output=1 for every observed geometry. Never time a diagnostic run.
+
+## Chronology
+
+- 2026-12-13 · Local C++ policy PASS, including literal name checks, native fixture Python syntax PASS. Added independent Windows child read and inherited conflict tests. Corrected launcher Windows and package qualification pending. Test18, canonical Test19 engine and previous archives preserved. Studio GPU verification of corrected check, matched repeated timing, 200K occupancy, restore, quality and Flash-Next regression NOT_RUN. [Protocol](TEST19_PHYSICAL_QUALIFICATION.md).
