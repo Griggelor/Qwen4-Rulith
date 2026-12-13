@@ -34,3 +34,4 @@ Use the existing [Test19 reference](https://github.com/Griggelor/Qwen4-Rulith/ac
 - [Test19b late-tail](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16677229591)
 - [Test19b gdn-alpha](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16678365553)
 - [Test19b direct-scan-check](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16677538177) · diagnostic only
+- 2026-12-13 · [Test20 native](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429) exact source stage passed. Separate four-profile launcher for reference, reference-graphs-off, fresh-score-check and fresh-score. Only the diagnostic process requests STRIX_IDX_SCORE_DEC=2 and disables graphs. Local policy PASS. Windows process and GPU checks pending.

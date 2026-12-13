@@ -1,6 +1,10 @@
 # Current development — Test19 on Strix Halo
 
-**Current · 2026-12-13** Test19b Windows packages passed. Test20 post-image QSA in qualification, no measured speed claim. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test19b packages ready, Test20 source and launcher in qualification. [Test19 evidence and next steps](TEST19_STUDIO.md).
+
+2026-12-13 · [Test20 native](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429) exact source stage passed. Separate four-profile launcher for reference, reference-graphs-off, fresh-score-check and fresh-score. Only the diagnostic process requests STRIX_IDX_SCORE_DEC=2 and disables graphs. Local policy PASS. Windows process and GPU checks pending.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [Test19b](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727) five Windows package gates PASS. New [Test20 fresh score](../research/test20_fresh_score/) opt-in targets the post-image QSA score chain without persistent ranked reuse. Host shape/identity and exact model replay PASS. Cross-platform source, GGML CPU and Windows HIP checks pending. GPU parity, timing and quality NOT_RUN.
 
