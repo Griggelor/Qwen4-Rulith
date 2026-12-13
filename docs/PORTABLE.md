@@ -1,6 +1,6 @@
 # Portable builds — Test21 and retained baselines
 
-**Current · 2026-12-13** Test21 cache and MTP candidates in qualification. Keep Test20 reference. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 native qualification in progress. Test20 remains available. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

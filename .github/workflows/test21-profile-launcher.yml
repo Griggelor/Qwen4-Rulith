@@ -1,0 +1,37 @@
+name: Test21 script-free profile launcher fixtures
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/test21_profiles/CMakeLists.txt'
+      - 'research/test21_profiles/fixture.cpp'
+      - 'research/test21_profiles/launcher.cpp'
+      - 'research/test21_profiles/profiles.hpp'
+      - 'research/test21_profiles/test_native.py'
+      - 'research/test21_profiles/test_policy.cpp'
+      - '.github/workflows/test21-profile-launcher.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -O2 research/test21_profiles/test_policy.cpp -o /tmp/q4r-profiles && /tmp/q4r-profiles
+  native-fixture:
+    needs: policy
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: cmake -S research/test21_profiles -B work/profiles -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build work/profiles --config Release --parallel 2
+      - run: work/profiles/Release/q4r-profile-policy.exe
+      - run: python research/test21_profiles/test_native.py work/profiles/Release
+      - run: Write-Host "Q4R_PROFILE_LAUNCHER_FIXTURES PASS real_engine=NOT_RUN package=NOT_RUN"
