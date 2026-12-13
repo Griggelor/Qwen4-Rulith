@@ -1,6 +1,6 @@
 # Portable builds — Test21 and retained baselines
 
-**Current · 2026-12-13** Corrected Test21 admission and diagnostics in qualification. Do not use the initial Test21 run. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected Test21 CPU and client checks passed. Windows HIP pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

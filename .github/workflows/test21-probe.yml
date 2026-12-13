@@ -1,0 +1,55 @@
+name: Test21 complete block-key CPU replay and matcher
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/test21_probe/**'
+      - '.github/workflows/test21-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce the exact Test21 tree
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/test21_cache/stage.py --engine work/engine
+          git -C work/engine diff --check
+          python research/test21_cache/attest.py --engine work/engine --manifest work/source-manifest.json
+          python - <<'PY'
+          import hashlib,json
+          # attest.py verifies the real checkout. Compare all other fields against the native run.
+          m=json.load(open("work/source-manifest.json"))
+          m["project_commit"]="098709e70c74b081d6aedf14472c7b6f6f0f9843"
+          b=(json.dumps(m,sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode()
+          if hashlib.sha256(b).hexdigest()!="571438b755db7093db9af795e992082f8f9a431508bd582b7bb4c1ad34aed56c":
+              raise ValueError("staged tree differs from native candidate")
+          PY
+      - name: Compare one-layer F16 keys with changed cells and positions on CPU
+        env:
+          Q4R_RANK_CACHE_CHECK: "1"
+        run: |
+          python research/test20_matcher/extract.py work/engine work/generated
+          python - <<'PY'
+          from pathlib import Path
+          code=Path("research/test21_cache/graph.inc").read_text()
+          if code not in Path("work/engine/src/models/qwen4exp.cpp").read_text():raise ValueError("unmatched graph")
+          Path("work/generated/candidate.inc").write_text(code.split("} else if (kb && !inp->kb_full)")[0]+"}\n")
+          PY
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DLLAMA_CURL=OFF
+          cmake --build work/build --target ggml ggml-cpu -j 4
+          g++ -std=c++17 -O2 -Iwork/generated -Iwork/engine/src -Iwork/engine/ggml/include -Iwork/engine/ggml/src research/test21_probe/verify.cpp -Lwork/build/bin -Wl,-rpath,$PWD/work/build/bin -lggml -lggml-cpu -lggml-base -o work/probe
+          LD_LIBRARY_PATH="$PWD/work/build/bin" work/probe

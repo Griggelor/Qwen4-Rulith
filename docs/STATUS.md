@@ -1,10 +1,12 @@
 # Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Corrected Test21 admission and diagnostics in qualification. Do not use the initial Test21 run. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected Test21 CPU and client checks passed. Windows HIP pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · [Corrected native workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400) supersedes 49143045454. Intake now distinguishes no admitted target history, a partial proposal sample, both adjusted positions, and invalid evidence. 16 local marker tests PASS. Hardware validation outstanding.
+2026-12-13 · [Corrected source](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400/job/151174426303) exact 40-file stage, server-context build, host planner, synthetic verifier and 20 GGML comparisons PASS. [304 client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143824929) PASS. Original dependent package gates stopped on cancelled predecessor as intended. Pin the corrected source and exercise the staged branch with synthetic pooling, normalization, four-axis RoPE and structural HIP matching. CPU-only additional probe pending.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · [Corrected native workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400) supersedes 49143045454. Intake now distinguishes no admitted target history, a partial proposal sample, both adjusted positions, and invalid evidence. 16 local marker tests PASS. Hardware validation outstanding.
 
 2026-12-13 · All three Test20 processes reported mtp_only=0 on the requested type vector, despite logging draft-mtp as the sole initialized drafter. The original Test21 proposal would remain inactive. Supersede run 49143045454 and its unpublished dependents. Require the existing initialized implementation inventory helper, a single slot, sampled verification and depth two. Added bounded admission diagnostics. Local capture replay PASS. Repeat source, CPU and Windows gates. No changes to the cache calculation.
 
