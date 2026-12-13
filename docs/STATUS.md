@@ -1,10 +1,12 @@
 # Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Test21 initial candidate superseded. Corrected MTP admission in qualification. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Corrected Test21 admission and diagnostics in qualification. Do not use the initial Test21 run. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · All three Test20 processes reported mtp_only=0 on the requested type vector, despite logging draft-mtp as the sole initialized drafter. The original Test21 proposal would remain inactive. Supersede run 49143045454 and its unpublished dependents. Require the existing initialized implementation inventory helper, a single slot, sampled verification and depth two. Added bounded admission diagnostics. Local capture replay PASS. Repeat source, CPU and Windows gates. No changes to the cache calculation.
+2026-12-13 · [Corrected native workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400) supersedes 49143045454. Intake now distinguishes no admitted target history, a partial proposal sample, both adjusted positions, and invalid evidence. 16 local marker tests PASS. Hardware validation outstanding.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · All three Test20 processes reported mtp_only=0 on the requested type vector, despite logging draft-mtp as the sole initialized drafter. The original Test21 proposal would remain inactive. Supersede run 49143045454 and its unpublished dependents. Require the existing initialized implementation inventory helper, a single slot, sampled verification and depth two. Added bounded admission diagnostics. Local capture replay PASS. Repeat source, CPU and Windows gates. No changes to the cache calculation.
 
 2026-12-13 · [Canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143496338) fixtures PASS. [Six profile definitions](../research/test21_profiles/profile-parent-pin.json) pinned to launcher and exact parent workflow. Local profile derivation and negative tests 6/6 PASS. Each full archive requires Windows launch, PE and header checks. Hardware results pending.
 

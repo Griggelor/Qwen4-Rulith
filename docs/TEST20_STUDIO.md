@@ -16,6 +16,8 @@ Final request rows only. For each, gen minus one equals verifies plus accepted. 
 
 Pure host windows (passes >=40, rows = 3 × passes, gap <1000 us) cover 1152 and 529 rounds. Reference vs fresh decode 50.04 vs 47.45 ms, draft 11.24 vs 11.06 ms. Total request round latency fell 4.15%, observed throughput fell 1.25%. At reference acceptance, fresh would imply 34.81 tokens/s arithmetically. Trajectories diverged after the start. The last fresh reply alone used 399 of 820 rounds with 45.49% acceptance. No causal inference about acceptance or proven net gain. No promotion. [Test21 follow-up](TEST21_STUDIO.md).
 
+The final cumulative draft-mtp counters show 1267 first and 878 second accepted positions over 1796 reference rounds, versus 543 first and 340 second over 820 fresh rounds. The conditional second-token rates are 69.30% and 62.62%. The sampler profile reports mtp_only=0 on the request list in all three logs. The only initialized implementation logged was draft-mtp. Test21 must gate on initialized implementations and verify both positions at runtime.
+
 ## What changes
 
 The image history in Test19 coincided with cache=0 for target and MTP. In that case the baseline converts fresh F16 block keys back to F32, bypassing an existing fused HIP scorer. The new route exposes the same rounded keys via an identity map and holds them alive through visibility. The fused operation can read the fresh F16 keys directly. Persistent ranked reuse stays disabled. Index membership, visibility semantics, context, model quantization and sampling settings are unchanged. Extra input traffic and buffer lifetimes can offset savings. Absence of the launch marker means no demonstrated acceleration path.
