@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "src/models/qwen4exp.cpp",
+      "sha": "bcb84481b5e292422ff64d70a12e9f4e8fae8102b0d4e3da63027d58b3f98d31",
+      "edits": [
+        [
+          "#include \"q4r_share_gather.hpp\"\n",
+          "#include \"q4r_share_gather.hpp\"\n#include \"q4r_fresh_score.hpp\"\n"
+        ],
+        [
+          "    ggml_tensor * blk_cells = nullptr;",
+          "    ggml_tensor * fresh_rows = nullptr;\n    std::vector<int32_t> fresh_identity;\n    ggml_tensor * blk_cells = nullptr;"
+        ],
+        [
+          "        llama_memory_hybrid_idx::qsa_kb_inputs kb;",
+          "        if (fresh_rows) {\n            q4r_fresh::identity(fresh_identity, fresh_rows->ne[0]);\n            ggml_backend_tensor_set(fresh_rows, fresh_identity.data(), 0, ggml_nbytes(fresh_rows));\n        }\n        llama_memory_hybrid_idx::qsa_kb_inputs kb;"
+        ],
+        [
+          "        res &= kb_dup == mctx->kb_pos_dup();",
+          "        res &= kb_dup == mctx->kb_pos_dup();\n        if (fresh_rows) {\n            res &= fresh_rows->ne[0] == n_blocks && params.ubatch.n_seqs_unq == 1 &&\n                    qwen4exp_pos_scalar(params.ubatch);\n        }"
+        ],
+        [
+          "        qsa->kb_dup = mctx_hyb->kb_pos_dup();",
+          "        qsa->kb_dup = mctx_hyb->kb_pos_dup();\n        static const bool fresh_requested = q4r_fresh::enabled(\n                getenv(\"Q4R_EXPERIMENTAL_FRESH_SCORE\"), getenv(\"STRIX_IDX_SCORE_DEC\"),\n                getenv(\"GGML_CUDA_DISABLE_GRAPHS\"));\n        if (fresh_requested && qsa->kb_dup && n_tps <= 4) {\n            char ft[16] = {};\n            const bool q8 = llama_model_meta_val_str(&model, \"general.file_type\", ft, sizeof(ft)) == 1 && ft[0] == '7';\n            if (q4r_fresh::eligible({int64_t(hparams.n_layer()), int64_t(hparams.n_expert),\n                    idx_dim, n_idx_h, r, n_blocks, n_stream, int64_t(ubatch.n_seqs_unq),\n                    n_tps, qsa->score_strip, q8, bool(cparams.offload_kqv), qsa->compact,\n                    qsa->kb_dup, qwen4exp_pos_scalar(ubatch), qsa->score_key_limits.empty()})) {\n                qsa->fresh_rows = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_blocks);\n                ggml_set_input(qsa->fresh_rows);\n            }\n        }"
+        ],
+        [
+          "            pooled = ggml_cast(ctx0, ggml_cast(ctx0, pooled, GGML_TYPE_F16), GGML_TYPE_F32);",
+          "            if (inp->fresh_rows) {\n                // Rows are local to this exact materialization, never cache row IDs.\n                // Keep the original F16 rounding. GET_ROWS is an identity conversion\n                // even if the native score fusion declines the graph.\n                auto * fresh = ggml_cast(ctx0, pooled, GGML_TYPE_F16);\n                ggml_set_name(fresh, \"q4r_fresh_f16\");\n                pooled = ggml_get_rows(ctx0, fresh, inp->fresh_rows);\n                ggml_set_name(pooled,il >= (int)hparams.n_layer()?\"q4r_qsa_gather_mtp\":\"q4r_qsa_gather_target\");\n                pooled = ggml_reshape_3d(ctx0, pooled, idx_dim, n_blocks, n_stream);\n                static std::atomic<bool> observed[2][4]{};\n                const unsigned role=il >= (int)hparams.n_layer();\n                if (!observed[role][n_tps-1].exchange(true,std::memory_order_relaxed)) {\n                    LLAMA_LOG_INFO(\"Q4R_FRESH_GRAPH schema=1 role=%s blocks=%lld queries=%lld\\n\",\n                        role?\"mtp\":\"target\",(long long)n_blocks,(long long)n_tps);\n                }\n            } else {\n                pooled = ggml_cast(ctx0, ggml_cast(ctx0, pooled, GGML_TYPE_F16), GGML_TYPE_F32);\n            }"
+        ]
+      ]
+    },
+    {
+      "source": "ggml/src/ggml-cuda/ggml-cuda.cu",
+      "sha": "40fb71e8b796481d8cf8daf037d7452e16ea30dcea7990e6b85558d0f11caaeb",
+      "edits": [
+        [
+          "                if (m.direct_prefill) params->add_alloc_dep(params->user_data, root(m.a.kb), m.a.out);",
+          "                // Fresh post-image keys are temporaries. At fusion the GET_ROWS is skipped\n                // and its F16 input is read later, at MUL_MAT. Retain the producer through\n                // the final visibility ADD just as for the direct prefill dependency.\n                if (m.direct_prefill || (m.a.kb->op == GGML_OP_CPY && strcmp(m.a.kb->name, \"q4r_fresh_f16\") == 0)) {\n                    params->add_alloc_dep(params->user_data, root(m.a.kb), m.a.out);\n                }"
+        ],
+        [
+          "static int ggml_cuda_idx_dec_mode() {",
+          "static void q4r_fresh_observe(const ggml_cuda_idx_score_dec_args & a, bool compared) {\n    if (a.kb->op != GGML_OP_CPY || strcmp(a.kb->name, \"q4r_fresh_f16\") != 0) return;\n    const int nq = int(a.q->ne[1]/4);\n    if (nq < 1 || nq > 4) return;\n    const bool mtp = strcmp(a.q->name,\"q4r_qsa_query_mtp\") == 0;\n    if (!mtp && strcmp(a.q->name,\"q4r_qsa_query_target\") != 0) return;\n    static std::atomic<bool> logged[2][2][4]{};\n    if (!logged[compared][mtp][nq-1].exchange(true,std::memory_order_relaxed)) {\n        fprintf(stderr,\"Q4R_FRESH_SCORE schema=1 role=%s blocks=%lld queries=%d checked=%d\\n\",\n                mtp?\"mtp\":\"target\",(long long)a.rows->ne[0],nq,int(compared));\n    }\n}\n\nstatic int ggml_cuda_idx_dec_mode() {"
+        ],
+        [
+          "            ggml_cuda_op_idx_score_dec(*cuda_ctx, g_idx_dec_pending.a);\n            for (int r = strix_repeat(\"idxdec\");",
+          "            ggml_cuda_op_idx_score_dec(*cuda_ctx, g_idx_dec_pending.a);\n            q4r_fresh_observe(g_idx_dec_pending.a, false);\n            for (int r = strix_repeat(\"idxdec\");"
+        ],
+        [
+          "    if (++n_checked % 64 == 0) {",
+          "    q4r_fresh_observe(m.a, true);\n    if (++n_checked % 64 == 0) {"
+        ]
+      ]
+    }
+  ]
+}

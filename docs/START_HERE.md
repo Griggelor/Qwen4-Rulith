@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Reference remains the measured baseline. Test19b isolated profiles in qualification. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test19b Windows packages passed. Test20 post-image QSA in qualification, no measured speed claim. [Test19 evidence and next steps](TEST19_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

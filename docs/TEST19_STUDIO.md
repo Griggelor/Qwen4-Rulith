@@ -23,3 +23,14 @@ Original direct-scan-check is **INVALID for parity**. Six distinct launch geomet
 
 - 2026-12-13 · Local C++ policy PASS, including literal name checks, native fixture Python syntax PASS. Added independent Windows child read and inherited conflict tests. Corrected launcher Windows and package qualification pending. Test18, canonical Test19 engine and previous archives preserved. Studio GPU verification of corrected check, matched repeated timing, 200K occupancy, restore, quality and Flash-Next regression NOT_RUN. [Protocol](TEST19_PHYSICAL_QUALIFICATION.md).
 - 2026-12-13 · [Corrected launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49117936507) Linux policy and Windows child fixtures PASS. Test19b uses this exact wrapper and the original Test19 payload. Priority is qsa-pool-views against reference after images. Compare vision-history, late-tail and gdn-alpha individually. Corrected direct-scan-check is diagnostic only. Local packaging fixtures PASS. Native packaging pending, device parity and timings NOT_RUN.
+- 2026-12-13 · [Test19b](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727) five Windows package gates PASS. New [Test20 fresh score](../research/test20_fresh_score/) opt-in targets the post-image QSA score chain without persistent ranked reuse. Host shape/identity and exact model replay PASS. Cross-platform source, GGML CPU and Windows HIP checks pending. GPU parity, timing and quality NOT_RUN.
+
+## Test19b portable packages
+
+Use the existing [Test19 reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276674/artifacts/16675189037) as control. Each variant is a complete portable ZIP with the unchanged Test19 engine. Initial priority is QSA pooling. The existing backend may already fuse the contiguous chain, so a regression is possible. Keep the existing reference on a tie.
+
+- [Test19b qsa-pool-views](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16678335669)
+- [Test19b vision-history](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16678365535)
+- [Test19b late-tail](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16677229591)
+- [Test19b gdn-alpha](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16678365553)
+- [Test19b direct-scan-check](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118084727/artifacts/16677538177) · diagnostic only
