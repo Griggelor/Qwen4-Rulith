@@ -1,6 +1,10 @@
 # Current development — Test19 on Strix Halo
 
-**Current · 2026-12-13** Four Studio profiles observed. Keep reference. Original Direct Scan check invalid (0/6). Corrected launcher in qualification. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Reference remains the measured baseline. Test19b isolated profiles in qualification. [Test19 evidence and next steps](TEST19_STUDIO.md).
+
+2026-12-13 · [Corrected launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49117936507) Linux policy and Windows child fixtures PASS. Test19b uses this exact wrapper and the original Test19 payload. Priority is qsa-pool-views against reference after images. Compare vision-history, late-tail and gdn-alpha individually. Corrected direct-scan-check is diagnostic only. Local packaging fixtures PASS. Native packaging pending, device parity and timings NOT_RUN.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · Recorded 39 Studio requests and corrected the MTP2 Direct Scan diagnostic launcher. Local policy PASS. Windows fixture pending.
 

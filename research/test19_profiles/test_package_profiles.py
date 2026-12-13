@@ -32,15 +32,23 @@ class ProfilePackage(unittest.TestCase):
         outer,identity=self.outer()
         with patch.object(p,"LAUNCHER",self.records[p.EXE]):
             raw,m,inner=p.unpack_parent(outer,identity,self.pin,self.root/"parent.zip",self.root/"base")
-        d=p.stage_profile(self.root/"base",raw,m,"direct-scan",self.wrapper,self.wr,self.root/"variant",{"inner":inner})
+        d=p.stage_profile(self.root/"base",raw,m,"qsa-pool-views",self.wrapper,self.wr,self.root/"variant",{"inner":inner})
         self.assertEqual((self.root/"variant"/p.CHILD).read_bytes(),self.files[p.EXE])
         self.assertEqual((self.root/"variant"/p.EXE).read_bytes(),b"fake wrapper")
-        self.assertEqual((self.root/"variant"/p.CONFIG).read_bytes(),b"direct-scan\n")
+        self.assertEqual((self.root/"variant"/p.CONFIG).read_bytes(),b"qsa-pool-views\n")
         for k,v in self.files.items():
             if k not in (p.EXE,"START_HIER.txt"):self.assertEqual((self.root/"variant"/k).read_bytes(),v)
         self.assertEqual(m,self.m)
         with self.assertRaises(ValueError):p.finalize(self.root/"variant",d,self.root/"bad.zip")
         self.assertFalse((self.root/"bad.zip").exists())
+    def test_graph_policy_and_pinned_profiles(self):
+        self.assertEqual(self.pin["profiles"],list(p.ALLOWED))
+        self.assertEqual([k for k,v in p.ALLOWED.items() if v],["direct-scan-check"])
+        for name,off in p.ALLOWED.items():
+            with self.subTest(name=name):
+                self.assertEqual(off,name.endswith("-check"))
+        with self.assertRaises(ValueError):
+            p.validate_pin(dict(self.pin,profiles=["direct-scan"]))
     def test_bad_parent_hash(self):
         outer,identity=self.outer();identity["sha256"]="0"*64
         with self.assertRaises(ValueError):p.unpack_parent(outer,identity,self.pin,self.root/"parent.zip",self.root/"base")

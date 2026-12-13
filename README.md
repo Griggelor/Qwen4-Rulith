@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-13** Four Studio profiles observed. Keep reference. Original Direct Scan check invalid (0/6). Corrected launcher in qualification. [Test19 evidence and next steps](docs/TEST19_STUDIO.md).
+**Current · 2026-12-13** Reference remains the measured baseline. Test19b isolated profiles in qualification. [Test19 evidence and next steps](docs/TEST19_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

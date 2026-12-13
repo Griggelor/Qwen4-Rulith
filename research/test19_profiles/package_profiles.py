@@ -18,7 +18,7 @@ CHILD="hip/q4r-pathfix.exe"
 CONFIG="hip/q4r-profile.txt"
 PARENT_MANIFEST="licenses/profile-parent-manifest.json"
 WRAPPER_NOTICE="licenses/profile-wrapper-provenance.json"
-ALLOWED={"reference":False,"reference-graphs-off":True,"direct-scan-check":True,"direct-scan":False}
+ALLOWED={"direct-scan-check":True,"qsa-pool-views":False,"vision-history":False,"late-tail":False,"gdn-alpha":False}
 SOURCE_FILES=("launcher.cpp","profiles.hpp","CMakeLists.txt","test_policy.cpp","fixture.cpp","test_native.py")
 def read(path):return json.loads(path.read_text(encoding="utf-8-sig"))
 def canonical(obj):return (json.dumps(obj,indent=2,sort_keys=True,ensure_ascii=True)+"\n").encode()
@@ -104,7 +104,7 @@ def stage_profile(base,manifest_raw,manifest,profile,wrapper,wrapper_record,root
     write("licenses/profile-parent-guide.txt",old_guide,"original operator guide")
     (root/"START_HIER.txt").unlink()
     write("START_HIER.txt",(
-        "Qwen4-Rulith Test19 - isoliertes Diagnoseprofil "+profile+"\n\n"
+        "Qwen4-Rulith Test19b - isoliertes Diagnoseprofil "+profile+"\n\n"
         "ZIP komplett in einen eigenen Ordner entpacken, in Studio den Ordner hip waehlen. "
         ".kpack muss neben hip bleiben. Kein Skript, keine Installation, keine globale Umgebungsvariable. "
         "Das Profil ist fest vorbelegt. Nicht mit anderen Profilen oder dem bestehenden Backend vermischen. "
@@ -181,7 +181,7 @@ def main():
         root=a.work/profile
         d=stage_profile(a.work/"base",raw,m,profile,a.wrapper,wr,root,parent)
         smoke(root,d)
-        name="Qwen4-Rulith_Portable_gfx1151_Test19-"+profile+".zip"
+        name="Qwen4-Rulith_Portable_gfx1151_Test19b-"+profile+".zip"
         result[profile]={"archive":name,**finalize(root,d,a.out/name),"manifest":d}
         shutil.rmtree(root)
         print("Q4R_PROFILE_PACKAGE PASS profile="+profile+" gpu=NOT_RUN studio=NOT_RUN",flush=True)

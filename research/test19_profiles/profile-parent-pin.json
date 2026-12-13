@@ -7,14 +7,15 @@
   "base_member": "Qwen4-Rulith_Portable_gfx1151_Test19.zip",
   "engine_commit": "260facc7f5271e2abfcf2984981c7c609af989d3",
   "source_sha256": "7eb245b4421a912d641b55617b5ba9ad1e3e865f5acfd70094d22e6ea35d5749",
-  "launcher_run": 49109958307,
-  "launcher_commit": "27c994d312d1655787d5210980f728c8a3f20cf2",
+  "launcher_run": 49117936507,
+  "launcher_commit": "942cc6cc1a9b0f2032810a157c80a965d40fdf90",
   "launcher_workflow": ".github/workflows/test19-profile-launcher.yml",
   "compiler": "19.44.35230.0",
   "profiles": [
-    "reference",
-    "reference-graphs-off",
     "direct-scan-check",
-    "direct-scan"
+    "qsa-pool-views",
+    "vision-history",
+    "late-tail",
+    "gdn-alpha"
   ]
 }

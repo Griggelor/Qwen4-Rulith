@@ -117,35 +117,43 @@ jobs:
         run: |
           python research/test19_profiles/package_profiles.py --outer work/parent.zip --identity work/parent-id.json --pin research/test19_profiles/profile-parent-pin.json --wrapper work/profiles/Release/q4r-profile-launcher.exe --wrapper-record work/wrapper-record.json --work work/derivative --out work/profile-zips
           if ($LASTEXITCODE -ne 0) {throw 'profile package gate failed'}
-      - name: Retain reference complete diagnostic ZIP
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: Qwen4-Rulith_Portable_gfx1151_Test19-reference
-          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19-reference.zip
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 30
-      - name: Retain reference-graphs-off complete diagnostic ZIP
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: Qwen4-Rulith_Portable_gfx1151_Test19-reference-graphs-off
-          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19-reference-graphs-off.zip
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 30
       - name: Retain direct-scan-check complete diagnostic ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Qwen4-Rulith_Portable_gfx1151_Test19-direct-scan-check
-          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19-direct-scan-check.zip
+          name: Qwen4-Rulith_Portable_gfx1151_Test19b-direct-scan-check
+          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19b-direct-scan-check.zip
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
-      - name: Retain direct-scan complete diagnostic ZIP
+      - name: Retain qsa-pool-views complete diagnostic ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Qwen4-Rulith_Portable_gfx1151_Test19-direct-scan
-          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19-direct-scan.zip
+          name: Qwen4-Rulith_Portable_gfx1151_Test19b-qsa-pool-views
+          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19b-qsa-pool-views.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain vision-history complete diagnostic ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test19b-vision-history
+          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19b-vision-history.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain late-tail complete diagnostic ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test19b-late-tail
+          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19b-late-tail.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain gdn-alpha complete diagnostic ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test19b-gdn-alpha
+          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test19b-gdn-alpha.zip
           compression-level: 0
           if-no-files-found: error
           retention-days: 30
