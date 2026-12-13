@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-13** Test20 observed on device. Test21 in development. [Test21](docs/TEST21_STUDIO.md) · [Test20 results](docs/TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 cache and MTP candidates in qualification. Keep Test20 reference. [Test21](docs/TEST21_STUDIO.md) · [Test20 results](docs/TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

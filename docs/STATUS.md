@@ -1,10 +1,12 @@
 # Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Test20 observed on device. Test21 in development. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 cache and MTP candidates in qualification. Keep Test20 reference. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · Test20 measured. Target width 3 dispatched and checked, at least 12544 score strips compared without a reported mismatch. Reference 33.36 tokens/s, fresh 32.94. Round latency lower, overall throughput gain unproven. Keep the reference. Investigate target key reuse and proposal alignment independently.
+2026-12-13 · [Target cache](../research/test21_cache) and independent proposal compiled into one experimental source, default OFF. Host planner tests PASS including 400 randomized transactions. Preflight uses actual compact metadata and global writes, full rebuild on layout change or over eight dirty records. Explicit scheduler fence before commit, diagnostic full F16 read-back on all ten target indexer layers. CPU GGML, native build, model parity, quality and timing pending. No new MoE default.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · Test20 measured. Target width 3 dispatched and checked, at least 12544 score strips compared without a reported mismatch. Reference 33.36 tokens/s, fresh 32.94. Round latency lower, overall throughput gain unproven. Keep the reference. Investigate target key reuse and proposal alignment independently.
 
 2026-12-13 · [Windows HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49118689429), [canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119169059) and [all four Test20 profile ZIPs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119244494) PASS. Downloaded native, parent and derivative audits agree. Start with fresh-score-check, then reference and fresh-score. [Separate proposal CPU compile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49120254765) and synthetic tests PASS. Proposal changes excluded from packages. Actual GPU dispatch, parity, quality, speed, restore and Studio lifecycle NOT_RUN.
 
