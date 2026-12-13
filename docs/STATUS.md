@@ -1,10 +1,12 @@
 # Current development — Test21 on Strix Halo
 
-**Current · 2026-12-13** Test21 launcher qualified. Native build pending. Test20 remains available. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 CPU qualification passed. Windows HIP and portable gates pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
-2026-12-13 · [Test21 launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143138067) Linux and Windows process fixtures PASS. Log intake requires an incremental sample in addition to the initial fill, both proposal positions when requested, rejects mixed profiles and diagnostic markers in production. Local Test19–21 intake 15/15 PASS. Three Test20 logs replayed without Test21 contamination. Device evidence pending.
+2026-12-13 · [Test21 CPU qualification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143045454/job/151172170690) PASS. 40 staged files, 400 randomized planner iterations, 600000 synthetic proposal draws, server compile, eight fresh and twelve incremental GGML bitwise comparisons. [303/303 client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143351768) PASS. Portable gate pinned to successful native export only. Local packaging subset 34 tests PASS. GPU NOT_RUN.
 
 > Historical checkpoints below reflect their original inspection times.
+
+2026-12-13 · [Test21 launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143138067) Linux and Windows process fixtures PASS. Log intake requires an incremental sample in addition to the initial fill, both proposal positions when requested, rejects mixed profiles and diagnostic markers in production. Local Test19–21 intake 15/15 PASS. Three Test20 logs replayed without Test21 contamination. Device evidence pending.
 
 2026-12-13 · [Test21 native attempt](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143045454) passed initial source stage. Six isolated launcher profiles. Fresh-score is the shared control for rank-cache, mtp-presence and combined. rank-cache-check requires graphs off, original score verification and all-layer cache comparison. Local policy PASS. Windows fixtures and physical validation pending.
 

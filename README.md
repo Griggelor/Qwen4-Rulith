@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-13** Test21 launcher qualified. Native build pending. Test20 remains available. [Test21](docs/TEST21_STUDIO.md) · [Test20 results](docs/TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 CPU qualification passed. Windows HIP and portable gates pending. [Test21](docs/TEST21_STUDIO.md) · [Test20 results](docs/TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

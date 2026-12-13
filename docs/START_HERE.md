@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-13)
 
-**Current · 2026-12-13** Test21 launcher qualified. Native build pending. Test20 remains available. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-13** Test21 CPU qualification passed. Windows HIP and portable gates pending. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
