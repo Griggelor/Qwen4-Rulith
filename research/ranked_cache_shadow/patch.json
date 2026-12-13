@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "src/llama-memory-hybrid-idx.cpp",
+      "baseline_sha256": "6ed31485741c04c04b40e21e8265ec64589f456980789cde947761c35a7ef7e0",
+      "edits": [
+        {
+          "before": "bool llama_memory_hybrid_idx::kb_pos_dup() const {\n    return kb_dup;\n}",
+          "after": "bool llama_memory_hybrid_idx::kb_pos_dup() const {\n    return kb_dup;\n}\n\nstatic bool q4r_ranked_shadow_on(){\n    static const bool enabled=[]{\n        const char * e=getenv(\"Q4R_EXPERIMENTAL_QSA_RANKED_SHADOW\");\n        return e&&e[0]=='1'&&e[1]=='\\0';\n    }();\n    return enabled;\n}\n\nvoid llama_memory_hybrid_idx::q4r_shadow_begin(const llama_ubatch & ubatch){\n    if(!q4r_ranked_shadow_on())return;\n    if(!kb_dup||!mem_idx||kb_map.empty()||hparams_idx.n_layer()!=40||hparams_idx.n_expert!=256||\n       mem_idx->get_n_stream()!=1||!ubatch.n_tokens||ubatch.n_tokens>8||\n       ubatch.n_seqs_unq!=1||!ubatch.seq_id||!ubatch.n_seq_id){\n        q4r_shadow.invalidate();return;\n    }\n    for(uint32_t i=0;i<ubatch.n_tokens;++i){\n        if(ubatch.n_seq_id[i]!=1||ubatch.seq_id[i][0]!=0){q4r_shadow.invalidate();return;}\n    }\n    const auto & cells=mem_idx->get_cells(0);\n    if(cells.get_used()!=cells.seq_cell_count(0)){q4r_shadow.invalidate();return;}\n    for(int s=1;s<LLAMA_MAX_SEQ;++s){\n        if(cells.seq_pos_min(s)>=0){q4r_shadow.invalidate();return;}\n    }\n    try{q4r_shadow.begin(mem_idx->get_size());}catch(const std::exception&){q4r_shadow.invalidate();}\n}\nvoid llama_memory_hybrid_idx::q4r_shadow_write(const ggml_tensor * ids) const{\n    if(!q4r_shadow.active())return;\n    if(!ids||!ids->data||ids->type!=GGML_TYPE_I64||!ggml_is_contiguous(ids)||\n       !ggml_backend_buffer_is_host(ids->buffer)){\n        q4r_shadow.invalidate();return;\n    }\n    try{q4r_shadow.write((const int64_t*)ids->data,ggml_nelements(ids));}\n    catch(const std::exception&){q4r_shadow.invalidate();}\n}\nvoid llama_memory_hybrid_idx::q4r_shadow_submitted(){\n    if(!q4r_shadow.active())return;\n    const auto o=q4r_shadow.submitted();\n    if(o.present){\n        // Bounded diagnostics; no physical GPU or cache-hit claim.\n        static unsigned samples=0;\n        if(samples<128){\n            ++samples;\n            LLAMA_LOG_INFO(\"Q4R_RANKED_SHADOW schema=1 submitted=1 ranked=%d blocks=%u hypothetical_hits=%u dirty=%u budget=%u full=%d physical_gpu=0\\n\",\n                    int(o.ranked),o.blocks,o.hits,o.dirty,o.budget,int(o.dirty>o.budget));\n        }\n    }\n}\nvoid llama_memory_hybrid_idx::q4r_shadow_abort(){\n    if(q4r_shadow.active())q4r_shadow.invalidate();\n}\nvoid llama_memory_hybrid_idx::q4r_shadow_update(){\n    if(q4r_ranked_shadow_on())q4r_shadow.invalidate();\n}\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::seq_rm(llama_seq_id seq_id, llama_pos p0, llama_pos p1) {\n",
+          "after": "bool llama_memory_hybrid_idx::seq_rm(llama_seq_id seq_id, llama_pos p0, llama_pos p1) {\n    if(q4r_ranked_shadow_on())q4r_shadow.trim(seq_id,p0,p1);\n"
+        },
+        {
+          "before": "        std::vector<int32_t> group_members;\n        if (dst_tail) {",
+          "after": "        // Capture the exact *existing* block mapping, including four-axis RoPE.\n        // Never feed hypothetical hits back into the real cache or graph.\n        if(q4r_shadow.active()&&!kb&&n_ns==1&&one_seq&&r==4){\n            const uint32_t budget=uint32_t(n_tps/r+2+2+kb_pending_max/r+4);\n            try{\n                q4r_shadow.observe(cur_blk_cells,dst_blk_pos,bid_cell.data(),n_bid,n_blocks,\n                        kv_off,uint32_t(n_kv),ranked,budget);\n            }catch(const std::exception&){q4r_shadow.invalidate();}\n        }\n        std::vector<int32_t> group_members;\n        if (dst_tail) {"
+        },
+        {
+          "before": "llama_memory_hybrid_idx_context::~llama_memory_hybrid_idx_context() = default;",
+          "after": "llama_memory_hybrid_idx_context::~llama_memory_hybrid_idx_context() {\n    if(mem)mem->q4r_shadow_abort();\n}"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx_context::next() {\n    // Clear only after a successful ubatch.",
+          "after": "bool llama_memory_hybrid_idx_context::next() {\n    if(mem)mem->q4r_shadow_submitted();\n    // Clear only after a successful ubatch."
+        },
+        {
+          "before": "    return res;\n}\n\nbool llama_memory_hybrid_idx_context::kpool_track() const {",
+          "after": "    if(mem){\n        if(res&&!ns_ubatch.empty())mem->q4r_shadow_begin(get_ubatch());\n        else mem->q4r_shadow_update();\n    }\n    return res;\n}\n\nbool llama_memory_hybrid_idx_context::kpool_track() const {"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx_context::kb_pos_dup() const {\n    return !full_cache && mem && mem->kb_pos_dup();\n}",
+          "after": "bool llama_memory_hybrid_idx_context::kb_pos_dup() const {\n    return !full_cache && mem && mem->kb_pos_dup();\n}\n\nvoid llama_memory_hybrid_idx_context::q4r_shadow_write(const ggml_tensor * ids) const {\n    if(mem)mem->q4r_shadow_write(ids);\n}"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::kb_move_rows(const llama_kv_cache::cell_move_vec_t & moves) {\n",
+          "after": "void llama_memory_hybrid_idx::kb_move_rows(const llama_kv_cache::cell_move_vec_t & moves) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::clear(bool data) {\n",
+          "after": "void llama_memory_hybrid_idx::clear(bool data) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::seq_cp(llama_seq_id seq_id_src, llama_seq_id seq_id_dst, llama_pos p0, llama_pos p1) {\n",
+          "after": "void llama_memory_hybrid_idx::seq_cp(llama_seq_id seq_id_src, llama_seq_id seq_id_dst, llama_pos p0, llama_pos p1) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::seq_keep(llama_seq_id seq_id) {\n",
+          "after": "void llama_memory_hybrid_idx::seq_keep(llama_seq_id seq_id) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::seq_add(llama_seq_id seq_id, llama_pos p0, llama_pos p1, llama_pos shift) {\n",
+          "after": "void llama_memory_hybrid_idx::seq_add(llama_seq_id seq_id, llama_pos p0, llama_pos p1, llama_pos shift) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::seq_div(llama_seq_id seq_id, llama_pos p0, llama_pos p1, int d) {\n",
+          "after": "void llama_memory_hybrid_idx::seq_div(llama_seq_id seq_id, llama_pos p0, llama_pos p1, int d) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::state_read(llama_io_read_i & io, llama_seq_id seq_id, llama_state_seq_flags flags) {\n",
+          "after": "void llama_memory_hybrid_idx::state_read(llama_io_read_i & io, llama_seq_id seq_id, llama_state_seq_flags flags) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "void llama_memory_hybrid_idx::state_drop(llama_seq_id seq_id) {\n",
+          "after": "void llama_memory_hybrid_idx::state_drop(llama_seq_id seq_id) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::kv_rows_set(llama_seq_id seq_id, llama_pos p0, uint32_t n, const uint8_t * src, uint32_t src_rows) {\n",
+          "after": "bool llama_memory_hybrid_idx::kv_rows_set(llama_seq_id seq_id, llama_pos p0, uint32_t n, const uint8_t * src, uint32_t src_rows) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::kv_rows_copy(llama_seq_id seq_src, llama_seq_id seq_dst, llama_pos p0, uint32_t n) {\n",
+          "after": "bool llama_memory_hybrid_idx::kv_rows_copy(llama_seq_id seq_src, llama_seq_id seq_dst, llama_pos p0, uint32_t n) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::kv_alloc(llama_seq_id seq_id, const llama_token * tokens, uint32_t n) {\n",
+          "after": "bool llama_memory_hybrid_idx::kv_alloc(llama_seq_id seq_id, const llama_token * tokens, uint32_t n) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::kv_cells_set(llama_seq_id seq_id, uint32_t i0, uint32_t n, const uint8_t * src, uint32_t src_rows) {\n",
+          "after": "bool llama_memory_hybrid_idx::kv_cells_set(llama_seq_id seq_id, uint32_t i0, uint32_t n, const uint8_t * src, uint32_t src_rows) {\n    q4r_shadow_update();\n"
+        },
+        {
+          "before": "bool llama_memory_hybrid_idx::kv_alloc_cells(llama_seq_id seq_id, const llama_strix_kv_cell * cells, uint32_t n) {\n",
+          "after": "bool llama_memory_hybrid_idx::kv_alloc_cells(llama_seq_id seq_id, const llama_strix_kv_cell * cells, uint32_t n) {\n    q4r_shadow_update();\n"
+        }
+      ]
+    },
+    {
+      "source": "src/llama-memory-hybrid-idx.h",
+      "baseline_blob": "dbc5f791185484ac99aa2c9a8d81a7cfcffca45e",
+      "edits": [
+        {
+          "before": "#include \"ggml-cpp.h\"\n",
+          "after": "#include \"ggml-cpp.h\"\n#include \"q4r_ranked_shadow.hpp\"\n"
+        },
+        {
+          "before": "    bool          kb_pos_dup() const;\n\n    // strixllama: IndexShare for a QSA MTP draft context",
+          "after": "    bool          kb_pos_dup() const;\n    // Research observation only; never changes the graph's cache admission.\n    void q4r_shadow_begin(const llama_ubatch & ubatch);\n    void q4r_shadow_write(const ggml_tensor * ids) const;\n    void q4r_shadow_submitted();\n    void q4r_shadow_abort();\n    void q4r_shadow_update();\n\n    // strixllama: IndexShare for a QSA MTP draft context"
+        },
+        {
+          "before": "    bool                                 kb_dup      = false;",
+          "after": "    bool                                 kb_dup      = false;\n    mutable q4r_ranked_shadow::Shadow q4r_shadow;"
+        },
+        {
+          "before": "    bool          kb_pos_dup() const;\n\n    // strixllama: IndexShare pass-throughs",
+          "after": "    bool          kb_pos_dup() const;\n    void q4r_shadow_write(const ggml_tensor * ids) const;\n\n    // strixllama: IndexShare pass-throughs"
+        }
+      ]
+    },
+    {
+      "source": "src/models/qwen4exp.cpp",
+      "baseline_sha256": "bcb84481b5e292422ff64d70a12e9f4e8fae8102b0d4e3da63027d58b3f98d31",
+      "edits": [
+        {
+          "before": "        mctx->get_idx()->set_input_k_idxs(k_idxs, ubatch);\n        llama_memory_hybrid_idx::qsa_kb_inputs kb;",
+          "after": "        mctx->get_idx()->set_input_k_idxs(k_idxs, ubatch);\n        mctx->q4r_shadow_write(k_idxs);\n        llama_memory_hybrid_idx::qsa_kb_inputs kb;"
+        },
+        {
+          "before": "        mctx->get_idx()->set_input_k_idxs(k_idxs, ubatch);\n        // strixllama: these keys are written without the indexer",
+          "after": "        mctx->get_idx()->set_input_k_idxs(k_idxs, ubatch);\n        mctx->q4r_shadow_write(k_idxs);\n        // strixllama: these keys are written without the indexer"
+        }
+      ]
+    }
+  ]
+}
