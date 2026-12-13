@@ -1,5 +1,7 @@
 # Qwen4-Rulith
 
+**Physical MTP2 observation (2026-12-13).** [Anonymized evidence](docs/TEST18_MTP2_ECHTSYSTEM_2026-12-13.md): nine real Studio requests, 126–135.5K occupied, 34.32 counted t/s, 29.53–40.02 displayed t/s, 59.65% acceptance, 953 clone skips, zero restore markers. Embedded MTP active despite auto-profile exclusion with mmproj. Target/verify dominates sampled cycle wall. Cold/append execution observed; matched AR/200K/restore/quality/Flash-Next/stability NOT_RUN. [MTP2 cycle research](research/mtp2_cycle/) stages independent default-off hidden-row deferral, first-candidate margin cap, and separately qualified R1 direct-scan; source anchors/reverse and 10 local helper cases PASS; full native CI pending, no new package. Preserve Test18 and prioritize target verification and image-aware QSA correctness.
+
 **Latest complete Windows diagnostic:** [Test18 portable ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48810593582/artifacts/16535602272) — QSA restore fix, explicit embedded MTP, role-aware QSA logging; native and portable CI PASS, physical GPU NOT_RUN. See [Portable](docs/PORTABLE.md) for fingerprints. Test16 and Test17 remain independent references.
 
 Independent native Windows x64 HIP llama.cpp backend for AMD Strix Halo gfx1151 and existing Unsloth Studio.

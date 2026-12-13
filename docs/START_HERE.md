@@ -1,8 +1,10 @@
-# START HERE — active handover (2026-12-12)
+# START HERE — active handover (2026-12-13)
+
+**Physical MTP2 observation (2026-12-13).** [Anonymized evidence](TEST18_MTP2_ECHTSYSTEM_2026-12-13.md): nine real Studio requests, 126–135.5K occupied, 34.32 counted t/s, 29.53–40.02 displayed t/s, 59.65% acceptance, 953 clone skips, zero restore markers. Embedded MTP active despite auto-profile exclusion with mmproj. Target/verify dominates sampled cycle wall. Cold/append execution observed; matched AR/200K/restore/quality/Flash-Next/stability NOT_RUN. [MTP2 cycle research](../research/mtp2_cycle/) stages independent default-off hidden-row deferral, first-candidate margin cap, and separately qualified R1 direct-scan; source anchors/reverse and 10 local helper cases PASS; full native CI pending, no new package. Preserve Test18 and prioritize target verification and image-aware QSA correctness.
 
 Active branch: `test16-topk-ties`. Read [STATUS](STATUS.md) (top snapshot is authoritative), [AGENTS](../AGENTS.md), [BASELINE](BASELINE.md), [BENCHMARK_PROTOCOL](BENCHMARK_PROTOCOL.md) and [review remediation ledger](REVIEW_REMEDIATION_2026-12-11.md) before engine changes.
 
-**Next step (2026-12-12).** Run the [Test18 Studio test plan](ECHTSYSTEM_TEST.md) with the updated Unsloth model already downloaded. Verify the actual model and embedded MTP path during evaluation. No new issue identified that requires a rebuild first. Physical results remain NOT_RUN. The [hardware follow-up](HARDWARE_RESEARCH_2026-12-12.md) explains the optional MTP 3/4 comparison after the off/fixed2 baseline.
+**Historical next step (2026-12-12).** Run the [Test18 Studio test plan](ECHTSYSTEM_TEST.md) with the updated Unsloth model already downloaded. Verify the actual model and embedded MTP path during evaluation. No new issue identified that requires a rebuild first. Physical results remain NOT_RUN. The [hardware follow-up](HARDWARE_RESEARCH_2026-12-12.md) explains the optional MTP 3/4 comparison after the off/fixed2 baseline.
 
 ## Goal and constraints
 

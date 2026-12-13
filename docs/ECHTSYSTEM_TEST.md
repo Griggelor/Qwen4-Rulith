@@ -1,5 +1,7 @@
 # Echtsystemtest — Test18, aktueller Diagnosekandidat
 
+**Physical MTP2 observation (2026-12-13).** [Anonymized evidence](TEST18_MTP2_ECHTSYSTEM_2026-12-13.md): nine real Studio requests, 126–135.5K occupied, 34.32 counted t/s, 29.53–40.02 displayed t/s, 59.65% acceptance, 953 clone skips, zero restore markers. Embedded MTP active despite auto-profile exclusion with mmproj. Target/verify dominates sampled cycle wall. Cold/append execution observed; matched AR/200K/restore/quality/Flash-Next/stability NOT_RUN. [MTP2 cycle research](../research/mtp2_cycle/) stages independent default-off hidden-row deferral, first-candidate margin cap, and separately qualified R1 direct-scan; source anchors/reverse and 10 local helper cases PASS; full native CI pending, no new package. Preserve Test18 and prioritize target verification and image-aware QSA correctness.
+
 **Entscheidung vom 12.12.2026** — Wir testen das vorhandene Paket auf Strix Halo unter Windows x64 mit HIP (gfx1151) in Unsloth Studio. Die Prüfung von Code, Tests und CI-Protokollen ergab keinen neuen Befund, der vor diesem Test einen weiteren Build erfordert. Die Freigabe für den Dauerbetrieb steht aus.
 
 Das aktualisierte Unsloth-Modell wurde laut Betreiber bereits heruntergeladen. Für den Test verwenden wir Qwen4-35B-A3B Q8_0 GGUF mit dem eingebetteten MTP-Head. Welche Dateien Studio tatsächlich lädt und ob der Head aktiv ist, bleibt zu prüfen. Für den ersten Lauf genügen die normalen Studio-Logs. Modell, bisherige Installation und Einstellungen bleiben erhalten.

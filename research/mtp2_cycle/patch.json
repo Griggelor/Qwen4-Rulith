@@ -18,8 +18,12 @@
       "after": "                const float * h_row = q4r_defer_hrow ? nullptr :\n                        llama_get_embeddings_nextn_ith(ctx_dft, i_last[seq_id]);"
     },
     {
+      "before": "                common_sampler_accept(smpl, id, true);",
+      "after": "                // Read existing candidates before changing sampler state.\n                const bool q4r_margin_stop = q4r_margin_cap && !dp.sample && !dp.result_q &&\n                        result.empty() && (dp.n_max <= 0 || dp.n_max >= 2) &&\n                        q4r_mtp2_low_margin(cur_p->data, cur_p->size);\n                common_sampler_accept(smpl, id, true);"
+    },
+    {
       "before": "                if (params.n_max <= (int) result.size() || (dp.n_max > 0 && dp.n_max <= (int) result.size())) {",
-      "after": "                // If the already-selected first proposal has a low top-1 margin,\n                // optionally avoid the second draft decode. The target still verifies\n                // every proposal and samples the bonus token with its existing path.\n                const bool q4r_margin_stop = q4r_margin_cap && !dp.sample && !dp.result_q &&\n                        result.size() == 1 && (dp.n_max <= 0 || dp.n_max >= 2) &&\n                        q4r_mtp2_low_margin(cur_p->data, cur_p->size);\n                if (q4r_margin_stop && !q4r_margin_logged) {\n                    q4r_margin_logged = true;\n                    SPC_INF(\"%s\", \"Q4R_MTP2_MARGIN_STOP schema=1 active=1\\n\");\n                }\n                if (q4r_margin_stop || params.n_max <= (int) result.size() || (dp.n_max > 0 && dp.n_max <= (int) result.size())) {"
+      "after": "                if (q4r_margin_stop && !q4r_margin_logged) {\n                    q4r_margin_logged = true;\n                    SPC_INF(\"%s\", \"Q4R_MTP2_MARGIN_STOP schema=1 active=1\\n\");\n                }\n                if (q4r_margin_stop || params.n_max <= (int) result.size() || (dp.n_max > 0 && dp.n_max <= (int) result.size())) {"
     },
     {
       "before": "                if (chain_heads) {\n                    // ref: https://github.com/ggml-org/llama.cpp/pull/24340#discussion_r3448031546",
