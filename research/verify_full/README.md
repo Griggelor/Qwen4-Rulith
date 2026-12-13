@@ -1,0 +1,18 @@
+# Full verify research — 2026-12-13
+
+One developer-only source stage for the previously compiled MTP2+R1 direct scan, R1 late tail+dependencies, R2 GDN+dependency, R3 QSA rank expansion, rank-order and wide pair, plus no-cache pooling views and greedy vision cap selection. **All opt-ins remain off.** No combination is promoted or enabled; use one experiment or paired allocator/dispatch group at a time. Reference-only ranked cache and canonical IndexShare gather are deliberately NOT staged into the engine.
+
+Qualification evidence inspected:
+- [Verify bundle 49101264458](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49101264458): job 151039714192 SUCCESS; 10085 rank cases, 360 pair cases, two sets of five Python tests, 49 replayed patches, exact inverse projections, common library built. Windows job 151040468176 exact staging/SDK success; native full build still running at inspection.
+- [No-cache pool and ranked references 49101883575](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49101883575): job 151041659560 SUCCESS, sanitizer reference 256 metadata +512 selection replay steps, actual 49 bitwise GGML CPU cases, actual changed Qwen4 graph library compiled. qwen4exp.cpp candidate 913afa14dc95fe53cc9487ba6564663339bd4da51f3252434751800b6c778f5f.
+- [Vision-adapt 49102118067](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49102118067): job 151042414073 SUCCESS, 163840 admission and four request cases, exact server-context.cpp candidate baa9dbc69c68d3ddc7fbd2036c84b76abdcbd60bd11907dd4468e94ad5a56c35. Actual server compilation not yet proven. Greedy only; current .6 sampled workload unchanged.
+
+Stage reuses exact verify bundle source reconstruction, pins its 9 source/header identities to host evidence, pins both new patch/header Git blobs, requires disjoint file ownership, exact baseline and final SHA256 and inverse proof, checks prior source bytes again after follow-ups. No new automatic policy, no changes to historical patch chain, no package. New workflow compiles actual server-context and dependencies on Linux. Before a new expensive native Windows HIP build it checks exact previous run ID, head SHA and repository; only a completed success admits native. Otherwise it skips the Windows job. Full-stage source and new CI pending at commit.
+
+## Device qualification order (when a complete qualified portable research package exists)
+1. All off, exact Test18 baseline comparison. Use same Q8_0 model shards, occupied context, seed, prompt and actual generation length. Verify original restore regression separately.
+2. On-device parity/check modes (graphs off if check requires it): direct scan planner/output, R1+R2 arithmetic and allocation dependencies, QSA rank four outputs, score wide pair reference, pool views graph/actual GPU outputs. Require actual admitted route markers; no marker is not a performance result.
+3. Timed runs with diagnostic checks off; individual switches / required paired dependencies first, then composition. 128K and 200K text plus images, repeated >512 outputs and same fixed width. MTP1–4 (5–7 only if runtime supports) separately; do not combine margin cap and greedy vision adapt initially.
+4. Greedy token/hash parity, natural sampled coding/quality and task completion separately. Image append, edits, rollback/rejection, EOS, cancellation, restore, long stability, Flash-Next regression. Only after these gates consider automatic profile promotion.
+
+No user-side setup scripts or intermediate operator binaries; any eventual portable test needs complete hip and sibling .kpack, exact dependency/license audit and new archive identity. The previous Test18 ZIP remains intact.

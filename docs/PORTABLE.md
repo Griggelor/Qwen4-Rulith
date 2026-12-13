@@ -1,5 +1,7 @@
 # Test18 portable review-remediation candidate — 2026-12-11
 
+**2026-12-13:** [Full verify research staging](../research/verify_full/) now includes CPU-bitwise-qualified no-cache pool views and source-host-qualified greedy vision cap. Previous verify native in progress; full build gated on predecessor. All new code default OFF, no new portable package; exact Test18 unchanged.
+
 **2026-12-13:** [Greedy vision-adapt source research](../research/vision_adapt/) default OFF, no native build/package yet; Test18 unchanged.
 
 **2026-12-13:** [Further QSA research](../research/qsa_ranked_reuse/) remains default-off, host qualification pending; no new portable package. Existing verify bundle native qualification in progress; Test18 exact archive unchanged.
