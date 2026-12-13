@@ -1,0 +1,50 @@
+name: Isolated MTP proposal penalty experiment, CPU only
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/mtp_presence/**'
+      - '.github/workflows/mtp-presence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reproduce the exact Test20 tree
+        run: |
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/test20_fresh_score/stage.py --engine work/engine
+          git -C work/engine diff --check
+          python research/test20_fresh_score/attest.py --engine work/engine --manifest work/source-manifest.json
+          python - <<'PY'
+          import hashlib,json
+          # attest.py verifies the real checkout. Compare all other fields against the native run.
+          m=json.load(open("work/source-manifest.json"))
+          m["project_commit"]="3debaae7f8999ad2ac5b4a0baf6998f6ef57bacd"
+          b=(json.dumps(m,sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode()
+          if hashlib.sha256(b).hexdigest()!="80f78851c1d344f3d3d99bc787267e616722793bd77919f46ec5ffcff4c18a3b":
+              raise ValueError("staged tree differs from native candidate")
+          PY
+      - name: Apply isolated proposal experiment and exercise original draw and rejection functions
+        run: |
+          python research/mtp_presence/stage.py work/engine work/sampler.inc
+          git -C work/engine diff --check
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 -Iwork research/mtp_presence/test.cpp -o work/test-proposal
+          work/test-proposal
+      - name: Compile real common and server-context sources on CPU
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          cmake --build work/build --target server-context -j 4

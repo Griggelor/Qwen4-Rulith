@@ -1,6 +1,10 @@
 # Current development — Test20 on Strix Halo
 
-**Current · 2026-12-13** Test20 fresh score in qualification. Test19b available. Matcher probe corrected. [Test19 evidence and next steps](TEST19_STUDIO.md).
+**Current · 2026-12-13** Test20 fresh score passed the structural matcher. HIP build pending. Test19b available. [Test19 evidence and next steps](TEST19_STUDIO.md).
+
+2026-12-13 · [Staged structural probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119836176/job/151098372756) PASS, 40 matched fresh graphs and 80 negative controls. Added independent [MTP proposal experiment](../research/mtp_presence) on CPU only. Local guard, eviction, tie and 600000 synthetic verifier draws PASS. No MTP proposal change in Test20. Model acceptance and efficacy unknown.
+
+> Historical checkpoints below reflect their original inspection times.
 
 2026-12-13 · [First structural job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49119750581) source validation PASS, probe extraction FAIL before execution. The direct-prefill patch replaces an upstream comment. Extract by real matcher signature and function boundary. Local replay including direct-prefill patch and syntax PASS. Engine unchanged.
 
