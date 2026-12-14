@@ -53,7 +53,8 @@ def patch(tree):
         path.write_bytes(out.encode())
         # Compile these exact two snippets in the host regression fixture.
         (tree.parent / ("capture22.inc" if old==capture else "proposal22.inc")).write_bytes(new.encode())
-    target.write_bytes((HERE / header).read_bytes())
+    # Normalize the project checkout's CRLF on Windows before hashing engine sources.
+    target.write_bytes((HERE / header).read_text(encoding="utf-8").encode("utf-8"))
 
 def main():
     parser = argparse.ArgumentParser()
