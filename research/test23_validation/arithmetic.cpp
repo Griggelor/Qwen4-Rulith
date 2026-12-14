@@ -12,7 +12,8 @@
 using half=_Float16;
 static inline half __float2half(float f){return (half)f;}
 static inline float __half2float(half h){return (float)h;}
-static inline float rsqrtf(float f){return 1.f/sqrtf(f);}
+#define rsqrtf q4r_host_rsqrtf
+static inline float q4r_host_rsqrtf(float f){return 1.f/sqrtf(f);}
 static struct {int x;} blockIdx,threadIdx;
 static int pass,index_q;
 static float vals[4][32],sumq[4];

@@ -1,6 +1,8 @@
 # Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** Test23 Windows HIP build underway. A single pool-fused ZIP will follow successful packaging. GPU timing pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 Windows HIP build underway. Host arithmetic fixture retrying after a libc name conflict. GPU pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-14 · The Linux CI host declares rsqrtf in its math headers. Named the local CPU substitute q4r_host_rsqrtf. Four local replay sizes passed again. No engine change. Rebind the profile to the qualified retry.
 
 2026-12-14 · Local profile package checks PASS (6). Derive only pool-fused from portable run 49337326385 after successful export, artifact verification, PathFix and Windows header probes. Physical device checks pending.
 

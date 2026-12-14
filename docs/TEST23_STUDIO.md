@@ -25,3 +25,5 @@ Test23 [engine run 49335827293](https://github.com/Griggelor/Qwen4-Rulith/action
 Keep the Test22 setup with the long image conversation, Qwen4-35B-A3B Q8_0, embedded MTP depth 2, one slot and unchanged sampling. Use the same context and similar generation length. Keep one ordinary server log. The profile marker confirms selection only. Look for Q4R_POOL23_CHECK with equal=1 followed by Q4R_POOL23_RUN in target layers. A mismatch or a ROCm error requires review. Compare total Q4R_REQUEST gen_ms divided by total verifies, reporting tokens/s and acceptance separately. The initial comparison cost is included. No second diagnostic profile is needed.
 
 Local profile package checks PASS (6). Waiting for the exact [portable parent](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49337326385) before extracting the derivative.
+
+The Linux CI host declares rsqrtf in its math headers. Named the local CPU substitute q4r_host_rsqrtf. Four local replay sizes passed again. No engine change. Rebind the profile to the qualified retry.
