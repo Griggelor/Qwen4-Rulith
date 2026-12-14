@@ -1,0 +1,168 @@
+name: Test23 exact research engine candidate
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/test23_pool/**'
+      - '.github/workflows/test23-engine-candidate.yml'
+  workflow_dispatch:
+concurrency:
+  group: q4r-test23-engine-candidate
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      source_sha: ${{ steps.attest.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Host gate and exact-source stage
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror research/mtp2_cycle/test_gate.cpp -o /tmp/q4r-mtp2-gate
+          /tmp/q4r-mtp2-gate
+          python research/mtp2_cycle/test_stage.py
+          python research/verify_bundle/test_compose.py
+          python research/test19_candidate/test_manifest.py
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror research/test20_fresh_score/test.cpp -o /tmp/q4r-fresh
+          /tmp/q4r-fresh
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror research/mtp_share_gather/test.cpp -o /tmp/q4r-share
+          /tmp/q4r-share
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror research/mask_tile_rearm/test.cpp -o /tmp/q4r-mask-rearm
+          /tmp/q4r-mask-rearm
+          g++ -std=c++17 -Wall -Wextra -Werror research/verify_bundle/test_guards.cpp -o /tmp/q4r-verify-host
+          /tmp/q4r-verify-host
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 research/test22_presence/test.cpp -o /tmp/q4r-depth
+          /tmp/q4r-depth
+          git config --global core.autocrlf false
+          git init work/engine
+          python - <<'PY'
+          import json,subprocess
+          p=json.load(open("source-lock.json"))["engine"]
+          subprocess.run(["git","-C","work/engine","fetch","--depth","1",p["url"],p["commit"]],check=True)
+          subprocess.run(["git","-C","work/engine","checkout","--detach","FETCH_HEAD"],check=True)
+          PY
+          python research/test23_pool/stage.py --engine work/engine
+          git -C work/engine diff --check
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iwork research/mtp_presence/test.cpp -o /tmp/q4r-presence
+          /tmp/q4r-presence
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -Iwork/engine/common -Iwork research/test22_presence/integration.cpp -o /tmp/q4r-integration
+          /tmp/q4r-integration
+      - name: Attest complete staged source on Linux
+        id: attest
+        run: python research/test23_pool/attest.py --engine work/engine --manifest work/source-manifest.json
+      - name: Compile actual server context and dependent graph/common libraries, CPU only
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          cmake --build work/build --target server-context -j 4
+      - name: Compare original F16 roundtrip and fresh identity graph twice per size
+        run: |
+          g++ -std=c++17 -O2 -Iwork/engine/ggml/include research/test20_fresh_score/test_graph.cpp -Lwork/build/bin -Wl,-rpath,$PWD/work/build/bin -lggml -lggml-cpu -lggml-base -o /tmp/q4r-fresh-graph
+          LD_LIBRARY_PATH="$PWD/work/build/bin" /tmp/q4r-fresh-graph
+          g++ -std=c++17 -O2 -Iwork/engine/ggml/include -Iwork/engine/ggml/src -Iwork research/test23_pool/test_graph.cpp -Lwork/build/bin -Wl,-rpath,$PWD/work/build/bin -lggml -lggml-cpu -lggml-base -o /tmp/q4r-pool23
+          LD_LIBRARY_PATH="$PWD/work/build/bin" /tmp/q4r-pool23
+  windows-hip:
+    needs: source-host
+    runs-on: windows-2022
+    timeout-minutes: 145
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/verify_bundle/test_compose.py
+          if ($LASTEXITCODE -ne 0) {throw 'composition tests'}
+          python research/test23_pool/stage.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'exact stage failed'}
+          git -C work/rulith/src/llama.cpp diff --check
+          if ($LASTEXITCODE -ne 0) {throw 'diff check'}
+      - name: Compare exact final Windows source to Linux
+        env:
+          SOURCE_SHA: ${{ needs.source-host.outputs.source_sha }}
+        run: |
+          if ($env:SOURCE_SHA -cnotmatch '^[0-9a-f]{64}$') {throw 'missing Linux source attestation'}
+          python research/test23_pool/attest.py --engine work/rulith/src/llama.cpp --manifest work/source-manifest.json --expected-sha $env:SOURCE_SHA
+          if ($LASTEXITCODE -ne 0) {throw 'cross-platform source mismatch'}
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Actual Windows HIP full build
+        working-directory: work/rulith
+        run: |
+          python ../../scripts/build_pinned.py --recipe . *> test23-build.log
+          $rc=$LASTEXITCODE
+          Get-Content test23-build.log -Tail 60
+          if ($rc -ne 0) {throw 'native build failed'}
+          Write-Host 'Q4R_TEST23_NATIVE_BUILD PASS physical_gpu=NOT_RUN package=NOT_RUN'
+      - name: Recheck exact sources and derive scoped research export policy
+        env:
+          SOURCE_SHA: ${{ needs.source-host.outputs.source_sha }}
+        run: |
+          python research/test23_pool/attest.py --engine work/rulith/src/llama.cpp --manifest work/source-manifest.json --expected-sha $env:SOURCE_SHA --trace work/trace-audit --export-policy work/test23-engine-policy.json
+          if ($LASTEXITCODE -ne 0) {throw 'source export gate failed'}
+      - name: Audit staged runtime and candidate contract
+        run: |
+          python scripts/stage_runtime.py --root work/rulith --stage work/staged-runtime --report work/runtime-audit --lock source-lock.json
+          if ($LASTEXITCODE -ne 0) {throw 'runtime audit failed'}
+          python scripts/engine_candidate.py create --staged work/staged-runtime --inventory work/runtime-audit/runtime-inventory.json --output work/engine-candidate --report work/runtime-audit/runtime-contract.json
+          if ($LASTEXITCODE -ne 0) {throw 'candidate contract failed'}
+          python scripts/engine_candidate.py verify --runtime work/staged-runtime --contract work/runtime-audit/runtime-contract.json
+          if ($LASTEXITCODE -ne 0) {throw 'runtime contract mismatch'}
+          python scripts/collect_license_evidence.py --root work/rulith --inventory work/runtime-audit/runtime-inventory.json --out work/runtime-audit/license-evidence.json
+          if ($LASTEXITCODE -ne 0) {throw 'license evidence failed'}
+      - name: No-model native startup smoke
+        working-directory: work/staged-runtime/bin/hip
+        run: |
+          & ./llama-server.exe --version
+          if ($LASTEXITCODE -ne 0) {throw 'version smoke failed'}
+      - name: Existing reviewed engine-only export gate plus final source attestation
+        run: |
+          python scripts/export_engine_test.py --candidate work/engine-candidate --audit work/runtime-audit --trace work/trace-audit --build work/rulith/src/llama.cpp/build --policy work/test23-engine-policy.json --output work/engine-test-delivery
+          if ($LASTEXITCODE -ne 0) {throw 'limited research export refused'}
+      - name: Retain audited engine only, no SDK or standalone package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen4-rulith-engine-only-test23-research
+          path: work/engine-test-delivery/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain audit and source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test23-research-build-metadata
+          path: |
+            work/source-manifest.json
+            work/test23-engine-policy.json
+            work/trace-audit/*.json
+            work/runtime-audit/*.json
+            work/rulith/test23-build.log
+          if-no-files-found: warn
+          retention-days: 30

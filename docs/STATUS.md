@@ -1,6 +1,8 @@
-# Current development — Test22 on Strix Halo
+# Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** [Download Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814). Windows packaging passed. One long Studio chat with MTP depth 2 is the next device check. Keep the Test21 rank cache on hold. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test23 pool-fused engine in CI. Test22 logged 63.32 ms/round. Physical Test23 results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-14 · Test22 Studio aggregate 1444 rounds, 35.92 tokens/s, draft acceptance 63.23%. Test23 extends RDNA3.5 mean4 through F16 conversion with a guarded reference comparison. No rank cache.
 
 2026-12-14 · [Native](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49253589980), [portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258329624) and [single-profile build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206) PASS. Downloaded and checked the three audit archives. All 292 base payload hashes match the derivative manifest, including the relocated launcher and guide. No Test22 hardware or throughput result.
 

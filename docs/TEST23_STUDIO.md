@@ -1,0 +1,15 @@
+# Test23 pool-fused · Windows gfx1151
+
+Test22 completed 14 Studio generations with 3284 tokens, 91437.878 ms generation time, 1444 verification rounds and 1826/2888 accepted drafts. That is 35.92 tokens/s and 63.32 ms/round. A subset of 714 continuous three-token rounds averaged 47.75 ms target decode and 11.05 ms draft. The 45 ms goal requires a 28.9% reduction in total generation time per round. Measure both latency and acceptance.
+
+## Scope
+
+Reproduce the exact 39 Test22 file hashes before touching two files. Keep MTP depth 2, the presence adjustment, Q8_0 and the existing post-image fresh-key path. Keep the Test21 rank cache excluded. Compare [upstream Qwen4](https://github.com/ggml-org/llama.cpp/blob/master/src/models/qwen4exp.cpp) and [Crucible](https://github.com/jaedync/crucible-strix-halo/blob/main/CHANGELOG.md). Persistent pooling depends on correct invalidation after image positions, rewind and restore. This experiment retains no key data across steps.
+
+The RDNA3.5 backend already recognizes four-row mean pooling. Extend its matcher to include RMSNorm, weight, IMRoPE and the final F16 conversion for eligible fresh keys with three queries. With 31680 blocks, avoiding three temporary F32 write/read pairs removes about 97 MB of logical tensor traffic per eligible layer. This is a byte count, not measured DRAM traffic or a time prediction.
+
+Q4R_EXPERIMENTAL_POOL23=1 opts in. Require an exact graph, compatible shape and non-overlapping inputs. Each participating layer on each worker thread/device first compares every output bit against the existing GPU path outside capture, keeping the original result. A mismatch disables the candidate there. Q4R_POOL23_CHECK carries one pair of diagnostic event times. Q4R_POOL23_RUN indicates subsequent dispatch. Absence of RUN leaves acceleration unconfirmed. Single-probe times are unsuitable for extrapolating end-to-end speed.
+
+## Evidence
+
+Source review and local graph fixture syntax PASS. CI build pending. GPU parity, dispatch, stability and 45 ms NOT_RUN.

@@ -1,6 +1,6 @@
-# Portable builds — Test22 and retained baselines
+# Portable builds — Test23 and retained baselines
 
-**Current · 2026-12-14** [Download Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814). Windows packaging passed. One long Studio chat with MTP depth 2 is the next device check. Keep the Test21 rank cache on hold. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test23 pool-fused engine in CI. Test22 logged 63.32 ms/round. Physical Test23 results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
