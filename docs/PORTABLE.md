@@ -1,6 +1,6 @@
 # Portable builds — Test22 and retained baselines
 
-**Current · 2026-12-14** Test22 has one profile, mtp-presence. The native engine and launcher checks are in progress. Hold the Test21 rank cache. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test22 uses one mtp-presence profile. Windows launcher tests passed. Engine build underway. Test21 rank cache on hold. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

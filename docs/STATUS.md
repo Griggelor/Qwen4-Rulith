@@ -1,6 +1,8 @@
 # Current development — Test22 on Strix Halo
 
-**Current · 2026-12-14** Test22 has one profile, mtp-presence. The native engine and launcher checks are in progress. Hold the Test21 rank cache. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test22 uses one mtp-presence profile. Windows launcher tests passed. Engine build underway. Test21 rank cache on hold. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+
+2026-12-14 · [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49252851568) Linux policy and Windows argument, environment and lifetime fixtures PASS. Test22 intake separates capacity, snapshot, both adjusted proposals and target dispatch. 21 local evidence tests PASS, all eleven prior logs give zero Test22 observations. No device claim.
 
 2026-12-14 · [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49252707662) staged and attested on Linux. New single-profile launcher policy PASS locally. The launcher rejects conflicting inherited switches and legacy profiles. Windows fixture pending.
 
