@@ -1,6 +1,6 @@
 # Portable builds — Test22 and retained baselines
 
-**Current · 2026-12-14** Test22 has a single mtp-presence profile. Linux and Windows source digests match. Windows HIP build in progress. No device results. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test22 has one mtp-presence profile. The launcher is qualified. The final ZIP requires both native and portable checks. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

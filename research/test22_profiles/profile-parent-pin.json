@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "base_run": 49258329624,
+  "base_commit": "e78cec8b71ee02b7aaf04c4a36014ca8679df251",
+  "base_workflow": ".github/workflows/windows-test22-portable.yml",
+  "base_artifact": "Qwen4-Rulith_Portable_gfx1151_Test22",
+  "base_member": "Qwen4-Rulith_Portable_gfx1151_Test22.zip",
+  "engine_commit": "109684f45b34a5c0675c9f8105c8172ceea09ed9",
+  "source_sha256": "1378d2bee94d020ac9c206f655ecf1c7567b8fe0a10f47f5c81959b7fbcb8677",
+  "launcher_run": 49252851568,
+  "launcher_commit": "e13f788f6492b3a9d83c9d8ef2ebbf090d014919",
+  "launcher_workflow": ".github/workflows/test22-profile-launcher.yml",
+  "compiler": "19.44.35230.0",
+  "profiles": [
+    "mtp-presence"
+  ]
+}
