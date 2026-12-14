@@ -1,6 +1,6 @@
 # Portable builds — Test22 and retained baselines
 
-**Current · 2026-12-14** Test22 isolates sampled MTP2 proposal adjustment on the Test20 fresh-score base. Hold the Test21 rank cache. Native and device validation pending. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test22 has one profile, mtp-presence. The native engine and launcher checks are in progress. Hold the Test21 rank cache. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

@@ -1,6 +1,8 @@
 # Current development — Test22 on Strix Halo
 
-**Current · 2026-12-14** Test22 isolates sampled MTP2 proposal adjustment on the Test20 fresh-score base. Hold the Test21 rank cache. Native and device validation pending. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test22 has one profile, mtp-presence. The native engine and launcher checks are in progress. Hold the Test21 rank cache. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+
+2026-12-14 · [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49252707662) staged and attested on Linux. New single-profile launcher policy PASS locally. The launcher rejects conflicting inherited switches and legacy profiles. Windows fixture pending.
 
 2026-12-14 · Test21 combined failed at GPU synchronization after incremental reuse. The restart ran without MTP. The MTP-only profile drafted two per round but admitted no history. Test22 checks the implementation depth and available capacity independently at both sites. Local boundary, synthetic slot and 600,000 verifier samples PASS.
 
