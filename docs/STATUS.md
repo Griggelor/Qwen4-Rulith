@@ -1,6 +1,8 @@
 # Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** Test23 Windows launcher fixtures retrying. Single-log parser ready. Engine build in progress. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 graph fixture, host simulation and Windows launcher passed. Native HIP compilation underway. GPU pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-14 · Test23 [engine run 49335827293](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49335827293) passed the Linux server build, target/MTP graph checks, and cross-platform staging of 39 files. Manifest SHA-256 `e5930e0a559759438e2670b653f736c2b690f7e2de3d24a9bc41663d273801fa`. The [launcher retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49336570218) passed native process checks. Benchmark client CI passed 312 tests. Local CPU replay of the HIP function body matched 18,043,008 synthetic F16 values across four block counts with contraction disabled. Local packaging fixtures passed 40 tests. Native build pending. The portable workflow requires successful export before obtaining the artifact ID, size and digest.
 
 2026-12-14 · Initial Windows fixture failed in Python setup before launching the child. Restored the original environment filter and kept the explicit Pool23 conflict check. Local benchmark evidence tests PASS (24). The parser separates probes, active layers and summed generation time per verification round. A Test22 replay with a synthetic profile header recovered 63.32 ms/round and correctly reported no pool dispatch.
 
