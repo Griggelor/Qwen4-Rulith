@@ -1,8 +1,10 @@
 # Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** Test23 Windows HIP build underway. Host arithmetic, graph, launcher and packaging fixtures passed. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** [Download Test23 pool-fused](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202/artifacts/16785598374). Windows packaging passed. Measure one long Studio chat at MTP depth 2 against the 63.32 ms/round Test22 baseline. Device results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
-2026-12-14 · Linux CI passed the four CPU arithmetic cases and 40 portable fixtures. The [portable retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49337945380) waits for the native engine. The pool-fused parent pin now selects this retry. Physical GPU results pending.
+2026-12-14 · [Test23 profile run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202) built one Windows x64 gfx1151 ZIP. Launcher, native startup and packaging PASS. Test22 source comparison confirms the only changes are qwen4exp.cpp and ggml-cuda.cu. Device dispatch, parity, stability, latency and the 45 ms target remain NOT_RUN.
+
+2026-12-14 · Linux CI passed the four CPU arithmetic cases and 56 portable tests. The [portable retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49337945380) waits for the native engine. The pool-fused parent pin now selects this retry. Physical GPU results pending.
 
 2026-12-14 · The Linux CI host declares rsqrtf in its math headers. Named the local CPU substitute q4r_host_rsqrtf. Four local replay sizes passed again. No engine change. Rebind the profile to the qualified retry.
 

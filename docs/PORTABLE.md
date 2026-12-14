@@ -1,6 +1,6 @@
 # Portable builds — Test23 and retained baselines
 
-**Current · 2026-12-14** Test23 Windows HIP build underway. Host arithmetic, graph, launcher and packaging fixtures passed. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** [Download Test23 pool-fused](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202/artifacts/16785598374). Windows packaging passed. Measure one long Studio chat at MTP depth 2 against the 63.32 ms/round Test22 baseline. Device results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
