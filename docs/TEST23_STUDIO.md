@@ -15,3 +15,5 @@ Q4R_EXPERIMENTAL_POOL23=1 opts in. Require an exact graph, compatible shape and 
 Source review and local graph fixture syntax PASS. CI build pending. GPU parity, dispatch, stability and 45 ms NOT_RUN.
 
 Test23 launcher host policy PASS. One pool-fused profile selects fresh score, MTP presence and guarded pooling. Retain the graph setting and reject inherited rank-cache switches. Windows and GPU results pending.
+
+Initial Windows fixture failed in Python setup before launching the child. Restored the original environment filter and kept the explicit Pool23 conflict check. Local benchmark evidence tests PASS (24). The parser separates probes, active layers and summed generation time per verification round. A Test22 replay with a synthetic profile header recovered 63.32 ms/round and correctly reported no pool dispatch.

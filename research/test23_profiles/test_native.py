@@ -18,7 +18,7 @@ class Launch(unittest.TestCase):
         self.exe=self.root/"llama-server.exe"
         shutil.copyfile(ROOT/"q4r-profile-launcher.exe",self.exe)
         shutil.copyfile(ROOT/"q4r-pathfix.exe",self.root/"q4r-pathfix.exe")
-        self.env={k:v for k,v in os.environ.items() if not k.startswith(("Q4R_EXPERIMENTAL_POOL23","0"),("Q4R_RANK_CACHE_CHECK","Q4R_EXPERIMENTAL_","Q4R_Q8_DIRECT_SCAN_","Q4R_Q8_EXPERT_REUSE_CHECK","Q4R_QSA_WAVE32_DECODE_CHECK","GGML_CUDA_DISABLE_GRAPHS","STRIX_IDX_SCORE_DEC"))}
+        self.env={k:v for k,v in os.environ.items() if not k.startswith(("Q4R_RANK_CACHE_CHECK","Q4R_EXPERIMENTAL_","Q4R_Q8_DIRECT_SCAN_","Q4R_Q8_EXPERT_REUSE_CHECK","Q4R_QSA_WAVE32_DECODE_CHECK","GGML_CUDA_DISABLE_GRAPHS","STRIX_IDX_SCORE_DEC"))}
     def profile(self,name):
         (self.root/"q4r-profile.txt").write_bytes((name+"\n").encode())
     def run_child(self,*args,env=None):

@@ -1,6 +1,8 @@
 # Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** Test23 engine and single-profile launcher in CI. Test22 remains the device baseline. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 Windows launcher fixtures retrying. Single-log parser ready. Engine build in progress. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-14 · Initial Windows fixture failed in Python setup before launching the child. Restored the original environment filter and kept the explicit Pool23 conflict check. Local benchmark evidence tests PASS (24). The parser separates probes, active layers and summed generation time per verification round. A Test22 replay with a synthetic profile header recovered 63.32 ms/round and correctly reported no pool dispatch.
 
 2026-12-14 · Test23 launcher host policy PASS. One pool-fused profile selects fresh score, MTP presence and guarded pooling. Retain the graph setting and reject inherited rank-cache switches. Windows and GPU results pending.
 
