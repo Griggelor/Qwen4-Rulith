@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "base_run": 49337326385,
+  "base_commit": "63f1abb331f61c7db872a792d414492d25f93ce5",
+  "base_workflow": ".github/workflows/windows-test23-portable.yml",
+  "base_artifact": "Qwen4-Rulith_Portable_gfx1151_Test23",
+  "base_member": "Qwen4-Rulith_Portable_gfx1151_Test23.zip",
+  "engine_commit": "2f2ef197f9d4958702175bce139ec8f09fc92b29",
+  "source_sha256": "e5930e0a559759438e2670b653f736c2b690f7e2de3d24a9bc41663d273801fa",
+  "launcher_run": 49336570218,
+  "launcher_commit": "eab576183019d671b1d13f4d4676d45bcc934d55",
+  "launcher_workflow": ".github/workflows/test23-profile-launcher.yml",
+  "compiler": "19.44.35230.0",
+  "profiles": [
+    "pool-fused"
+  ]
+}

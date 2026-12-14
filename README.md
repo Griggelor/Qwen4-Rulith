@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-14** Test23 graph fixture, host simulation and Windows launcher passed. Native HIP compilation underway. GPU pending. [Test23](docs/TEST23_STUDIO.md) · [Test22](docs/TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 Windows HIP build underway. A single pool-fused ZIP will follow successful packaging. GPU timing pending. [Test23](docs/TEST23_STUDIO.md) · [Test22](docs/TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
