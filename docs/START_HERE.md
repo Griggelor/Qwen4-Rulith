@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-14)
 
-**Current · 2026-12-14** Test23 Windows HIP build underway. Host arithmetic fixture retrying after a libc name conflict. GPU pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 Windows HIP build underway. Host arithmetic, graph, launcher and packaging fixtures passed. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
