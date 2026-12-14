@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-14)
 
-**Current · 2026-12-14** Test23 pool-fused engine in CI. Test22 logged 63.32 ms/round. Physical Test23 results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 engine and single-profile launcher in CI. Test22 remains the device baseline. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

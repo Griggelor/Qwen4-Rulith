@@ -1,0 +1,143 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
+#include <windows.h>
+#include "profiles.hpp"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <stdexcept>
+#include <optional>
+
+namespace fs=std::filesystem;
+using namespace q4r_profiles;
+struct Handle {
+    HANDLE value=nullptr;
+    explicit Handle(HANDLE h=nullptr):value(h){}
+    Handle(const Handle&)=delete;Handle& operator=(const Handle&)=delete;
+    ~Handle(){if(value&&value!=INVALID_HANDLE_VALUE)CloseHandle(value);}
+    bool valid()const{return value&&value!=INVALID_HANDLE_VALUE;}
+};
+[[noreturn]] static void fail(const char* stage){
+    const DWORD error=GetLastError();
+    std::fprintf(stderr,"Q4R_PROFILE_LAUNCHER schema=1 error=%s win32=%lu\n",stage,(unsigned long)error);
+    throw std::runtime_error(stage);
+}
+static fs::path directory(){
+    std::vector<wchar_t> b(32768);
+    DWORD n=GetModuleFileNameW(nullptr,b.data(),static_cast<DWORD>(b.size()));
+    if(!n||n>=b.size())fail("module_path");
+    return fs::path(std::wstring(b.data(),n)).parent_path();
+}
+static std::optional<std::wstring> env(const wchar_t* name){
+    SetLastError(ERROR_SUCCESS);
+    DWORD n=GetEnvironmentVariableW(name,nullptr,0);
+    if(!n){
+        const DWORD e=GetLastError();
+        if(e==ERROR_ENVVAR_NOT_FOUND)return std::nullopt;
+        if(e==ERROR_SUCCESS)return std::wstring();
+        fail("read_environment");
+    }
+    std::wstring b(n,L'\0');
+    DWORD got=GetEnvironmentVariableW(name,b.data(),n);
+    if(!got||got>=n)fail("environment_changed");
+    b.resize(got);return b;
+}
+static HANDLE stream_handle(DWORD id,bool input){
+    HANDLE result=nullptr;
+    HANDLE original=GetStdHandle(id);
+    if(original&&original!=INVALID_HANDLE_VALUE){
+        if(!DuplicateHandle(GetCurrentProcess(),original,GetCurrentProcess(),&result,0,TRUE,DUPLICATE_SAME_ACCESS))fail("std_handle_duplicate");
+        return result;
+    }
+    SECURITY_ATTRIBUTES sa{sizeof(sa),nullptr,TRUE};
+    result=CreateFileW(L"NUL",input?GENERIC_READ:GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(result==INVALID_HANDLE_VALUE)fail("std_handle_null");
+    return result;
+}
+struct Attributes {
+    std::vector<unsigned char> storage;
+    LPPROC_THREAD_ATTRIBUTE_LIST list=nullptr;
+    Attributes(){
+        SIZE_T bytes=0;
+        InitializeProcThreadAttributeList(nullptr,2,0,&bytes);
+        if(!bytes)fail("attributes_size");
+        storage.resize(bytes);
+        auto p=reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
+        if(!InitializeProcThreadAttributeList(p,2,0,&bytes))fail("attributes_init");
+        list=p;
+    }
+    ~Attributes(){if(list)DeleteProcThreadAttributeList(list);}
+};
+static BOOL WINAPI console_handler(DWORD type){
+    // The child shares the console and receives the same Ctrl+C/Break.
+    // Keep the wrapper alive until the child's ordinary shutdown finishes.
+    return type==CTRL_C_EVENT||type==CTRL_BREAK_EVENT;
+}
+static DWORD launch(){
+    const fs::path dir=directory(),child=dir/L"q4r-pathfix.exe";
+    std::ifstream in(dir/L"q4r-profile.txt",std::ios::binary);
+    char raw[64]{};
+    if(!in)fail("profile_missing");
+    in.read(raw,sizeof(raw));
+    if(in.gcount()<=0||in.gcount()>=sizeof(raw)||in.bad())fail("profile_size");
+    std::string name(raw,static_cast<size_t>(in.gcount()));
+    if(!name.empty()&&name.back()=='\n')name.pop_back();
+    if(!name.empty()&&name.back()=='\r')name.pop_back();
+    const Profile* p=find(name);
+    if(!p)fail("profile_not_allowed");
+    if(!fs::is_regular_file(child))fail("pathfix_missing");
+    for(size_t i=0;i<flags.size();++i){
+        auto v=env(flags[i].data());
+        if(!compatible(chosen(*p,i),v.has_value(),v?*v:std::wstring_view{}))fail("inherited_experiment_conflict");
+    }
+    const auto mode=env(L"STRIX_IDX_SCORE_DEC");
+    if(mode && *mode!=L"1")fail("inherited_score_conflict");
+    const auto graphs=env(L"GGML_CUDA_DISABLE_GRAPHS");
+    // The locked HIP backend disables graph capture on existence, even "0".
+    if(!compatible(p->graphs_off,graphs.has_value(),graphs?*graphs:std::wstring_view{}))fail("inherited_graph_conflict");
+    // Process-only settings; no registry, files, parent or global changes.
+    for(size_t i=0;i<flags.size();++i){
+        if(chosen(*p,i)&&!SetEnvironmentVariableW(flags[i].data(),L"1"))fail("set_experiment");
+    }
+    if(p->graphs_off&&!SetEnvironmentVariableW(L"GGML_CUDA_DISABLE_GRAPHS",L"1"))fail("set_graphs");
+    Handle job(CreateJobObjectW(nullptr,nullptr));
+    if(!job.valid())fail("job_create");
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if(!SetInformationJobObject(job.value,JobObjectExtendedLimitInformation,&limits,sizeof(limits)))fail("job_limits");
+    Handle stdin_h(stream_handle(STD_INPUT_HANDLE,true)),stdout_h(stream_handle(STD_OUTPUT_HANDLE,false)),
+           stderr_h(stream_handle(STD_ERROR_HANDLE,false));
+    HANDLE inherit[]={stdin_h.value,stdout_h.value,stderr_h.value};
+    HANDLE jobs[]={job.value};
+    Attributes attrs;
+    if(!UpdateProcThreadAttribute(attrs.list,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,inherit,sizeof(inherit),nullptr,nullptr))fail("handle_list");
+    // Atomic assignment at creation avoids a suspended orphan if Studio
+    // terminates this wrapper before an ordinary AssignProcessToJobObject.
+    if(!UpdateProcThreadAttribute(attrs.list,0,PROC_THREAD_ATTRIBUTE_JOB_LIST,jobs,sizeof(jobs),nullptr,nullptr))fail("job_list");
+    STARTUPINFOEXW si{};si.StartupInfo.cb=sizeof(si);si.StartupInfo.dwFlags=STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput=stdin_h.value;si.StartupInfo.hStdOutput=stdout_h.value;si.StartupInfo.hStdError=stderr_h.value;
+    si.lpAttributeList=attrs.list;
+    std::wstring command=L"\""+child.wstring()+L"\"";
+    command.append(args_tail(GetCommandLineW()));
+    PROCESS_INFORMATION pi{};
+    if(!SetConsoleCtrlHandler(console_handler,TRUE))fail("console_handler");
+    std::fprintf(stderr,"Q4R_TEST23_PROFILE schema=1 selected=%s graphs_off=%d\n",name.c_str(),int(p->graphs_off));
+    std::fflush(stderr);
+    if(!CreateProcessW(child.c_str(),command.data(),nullptr,nullptr,TRUE,
+            EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,nullptr,nullptr,&si.StartupInfo,&pi))fail("child_create");
+    Handle process(pi.hProcess),thread(pi.hThread);
+    if(ResumeThread(thread.value)==DWORD(-1))fail("child_resume");
+    if(WaitForSingleObject(process.value,INFINITE)!=WAIT_OBJECT_0)fail("child_wait");
+    DWORD code=0;
+    if(!GetExitCodeProcess(process.value,&code))fail("child_exit_code");
+    return code;
+}
+int main(){
+    try{ExitProcess(launch());}
+    catch(...){return 125;}
+}

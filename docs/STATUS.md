@@ -1,6 +1,8 @@
 # Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** Test23 pool-fused engine in CI. Test22 logged 63.32 ms/round. Physical Test23 results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-14** Test23 engine and single-profile launcher in CI. Test22 remains the device baseline. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-14 · Test23 launcher host policy PASS. One pool-fused profile selects fresh score, MTP presence and guarded pooling. Retain the graph setting and reject inherited rank-cache switches. Windows and GPU results pending.
 
 2026-12-14 · Test22 Studio aggregate 1444 rounds, 35.92 tokens/s, draft acceptance 63.23%. Test23 extends RDNA3.5 mean4 through F16 conversion with a guarded reference comparison. No rank cache.
 

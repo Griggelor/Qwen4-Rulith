@@ -13,3 +13,5 @@ Q4R_EXPERIMENTAL_POOL23=1 opts in. Require an exact graph, compatible shape and 
 ## Evidence
 
 Source review and local graph fixture syntax PASS. CI build pending. GPU parity, dispatch, stability and 45 ms NOT_RUN.
+
+Test23 launcher host policy PASS. One pool-fused profile selects fresh score, MTP presence and guarded pooling. Retain the graph setting and reject inherited rank-cache switches. Windows and GPU results pending.
