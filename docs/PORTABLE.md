@@ -1,6 +1,6 @@
-# Portable builds — Test21 and retained baselines
+# Portable builds — Test22 and retained baselines
 
-**Current · 2026-12-13** All six Test21 packages passed Windows packaging checks. Start with rank-cache-check. Strix Halo performance and Studio quality remain unmeasured. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-14** Test22 isolates sampled MTP2 proposal adjustment on the Test20 fresh-score base. Hold the Test21 rank cache. Native and device validation pending. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

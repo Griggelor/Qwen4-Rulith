@@ -1,6 +1,8 @@
-# Current development — Test21 on Strix Halo
+# Current development — Test22 on Strix Halo
 
-**Current · 2026-12-13** All six Test21 packages passed Windows packaging checks. Start with rank-cache-check. Strix Halo performance and Studio quality remain unmeasured. [Test21](TEST21_STUDIO.md) · [Test20 results](TEST20_STUDIO.md).
+**Current · 2026-12-14** Test22 isolates sampled MTP2 proposal adjustment on the Test20 fresh-score base. Hold the Test21 rank cache. Native and device validation pending. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+
+2026-12-14 · Test21 combined failed at GPU synchronization after incremental reuse. The restart ran without MTP. The MTP-only profile drafted two per round but admitted no history. Test22 checks the implementation depth and available capacity independently at both sites. Local boundary, synthetic slot and 600,000 verifier samples PASS.
 
 2026-12-13 · [Native build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49143714400), [CPU replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144222349), [portable base](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144104159) and [all six profiles](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49144140938) passed. Use rank-cache-check on the saved 126K image chat first. Require checked incremental reuse before benchmarking. No Test21 GPU or Studio results yet.
 
