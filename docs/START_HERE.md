@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-14)
 
-**Current · 2026-12-14** Test22 has one profile, mtp-presence. Linux compile and Windows launcher passed. Cross-platform source recheck pending. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** Test22 has a single mtp-presence profile. Linux and Windows source digests match. Windows HIP build in progress. No device results. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
