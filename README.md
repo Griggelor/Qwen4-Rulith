@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-14** Test22 has one mtp-presence profile. The launcher is qualified. The final ZIP requires both native and portable checks. [Test22](docs/TEST22_STUDIO.md) · [Test21](docs/TEST21_STUDIO.md).
+**Current · 2026-12-14** [Download Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814). Windows packaging passed. One long Studio chat with MTP depth 2 is the next device check. Keep the Test21 rank cache on hold. [Test22](docs/TEST22_STUDIO.md) · [Test21](docs/TEST21_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

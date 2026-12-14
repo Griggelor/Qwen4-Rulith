@@ -1,6 +1,8 @@
 # Current development — Test22 on Strix Halo
 
-**Current · 2026-12-14** Test22 has one mtp-presence profile. The launcher is qualified. The final ZIP requires both native and portable checks. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+**Current · 2026-12-14** [Download Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814). Windows packaging passed. One long Studio chat with MTP depth 2 is the next device check. Keep the Test21 rank cache on hold. [Test22](TEST22_STUDIO.md) · [Test21](TEST21_STUDIO.md).
+
+2026-12-14 · [Native](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49253589980), [portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258329624) and [single-profile build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206) PASS. Downloaded and checked the three audit archives. All 292 base payload hashes match the derivative manifest, including the relocated launcher and guide. No Test22 hardware or throughput result.
 
 2026-12-14 · [Canonical packaging](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258329624) and the single-profile job require successful parent runs and exact artifact metadata. Six local packaging fixtures PASS. The derivative preserves the base runtime and checks both profile selection and the local rocBLAS catalog before archiving.
 
