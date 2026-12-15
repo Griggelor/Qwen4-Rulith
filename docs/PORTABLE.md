@@ -1,6 +1,6 @@
 # Portable builds — Test24 and retained baselines
 
-**Current · 2026-12-15** Test24 verify-rms in CI. Test22 remains the device baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 engine and verify-rms launcher in CI. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

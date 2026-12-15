@@ -15,3 +15,5 @@ Each HIP backend owns up to 17 MiB for a bounded table of rotation factors on st
 ## Evidence
 
 Local arithmetic witness PASS. Host graph fixture syntax PASS. CI pending. Physical GPU parity, verified dispatch, speed, stability and 45 ms NOT_RUN.
+
+One Test24 profile selects fresh score, MTP presence and Pool24. Explicit Test23 or rank-cache settings are rejected. Local launcher policy PASS. Windows fixtures and device checks pending.

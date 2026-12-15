@@ -1,6 +1,8 @@
 # Current development — Test24 on Strix Halo
 
-**Current · 2026-12-15** Test24 verify-rms in CI. Test22 remains the device baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 engine and verify-rms launcher in CI. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · One Test24 profile selects fresh score, MTP presence and Pool24. Explicit Test23 or rank-cache settings are rejected. Local launcher policy PASS. Windows fixtures and device checks pending.
 
 2026-12-15 · Test23 ISA review and a synthetic CPU witness identify a contracted first sum-of-squares addition. Test24 enforces the rounded input to the butterfly, reuses exact rotation angles, and compares each stage on first use. Full GPU parity and timing pending.
 
