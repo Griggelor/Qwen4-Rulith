@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "base_run": 49590230686,
+  "base_commit": "358a03b175aa93b57cb0e6ae15794d30fc8fce64",
+  "base_workflow": ".github/workflows/windows-test26-portable.yml",
+  "base_artifact": "Qwen4-Rulith_Portable_gfx1151_Test26",
+  "base_member": "Qwen4-Rulith_Portable_gfx1151_Test26.zip",
+  "engine_commit": "7ce1ab8043cb2a7324e8fd13ee5bfcc8668a8826",
+  "source_sha256": "94ee3e92de3c08f70c5c137fd9a5c2411e989d01aca44fc23f257895f88ee8c2",
+  "launcher_run": 49588012598,
+  "launcher_commit": "1c0cad1a5d4ec719cb16077000f5a10279489319",
+  "launcher_workflow": ".github/workflows/test26-profile-launcher.yml",
+  "compiler": "19.44.35230.0",
+  "profiles": [
+    "auto-mtp"
+  ]
+}
