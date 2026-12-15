@@ -1,6 +1,8 @@
 # Current development — Test24 on Strix Halo
 
-**Current · 2026-12-15** Test24 verify-rms build in progress. Test22 remains the baseline until physical parity and timing are observed. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** [Download Test24 verify-rms](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563/artifacts/16861608596). Windows package and AMD instruction audit passed. GPU parity and 45 ms per round await one Studio run. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · [Test24 profile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563) built and verified. Both ZIP hashes, embedded manifest, 297 payload hashes and all 292 parent file hashes passed. The installed HIP object in this archive has separate first butterfly additions, an isolated legacy diagnostic branch and explicit F32 to F16 conversion. Physical GPU parity, dispatch, stability and 45 ms remain NOT_RUN.
 
 2026-12-15 · Local profile tests PASS (6). [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500515195) qualified. Require [portable workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501126566) to pass before deriving a single preselected profile.
 

@@ -1,5 +1,15 @@
 # Test24 verify-rms · Windows gfx1151
 
+[Download Test24 verify-rms](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563/artifacts/16861608596). GitHub sign-in may be required. Scheduled expiry 2027-01-14.
+
+Extract both ZIP layers into a separate directory. Keep `hip` alongside `.kpack`. Select the new `hip` directory in Unsloth Studio and reload the model. Keep Test22 as the baseline.
+
+## One Studio run
+
+Keep the same long image chat, Qwen4-35B-A3B Q8_0, MTP depth 2, single slot and unchanged sampling. The usual server log is enough. Compare total generation milliseconds divided by total verification rounds to Test22 (63.32 ms) and Test23 with fallback (62.88 ms). Report acceptance and throughput alongside latency. The 45 ms target is for the full round.
+
+Q4R_POOL24_CHECK includes mean, norm and rope FP32 difference counts. The legacy_norm count measures the emulated Test23 reduction versus the live reference. A positive legacy_norm with zero mean, norm, rope and half_diff supports the contraction diagnosis. The first field is the flat index of the first differing half, or -1. Only a subsequent Q4R_POOL24_RUN shows fused dispatch. No event timing is used for acceptance.
+
 ## Why the change
 
 The Test23 AMD code object in the shipped HIP DLL shows a rounding difference in the RMS sum of squares. In the 256-thread scalar reference the first XOR exchange feeds a separate FP32 add. In the Test23 kernel the peer receives a rounded square but the local square is contracted into the first butterfly add. For example, the quarter starting at channel zero uses a multiply at 0x5c4, a lane exchange at 0x5dc, then a dual FMAC at 0x604. The reference uses an FP32 add at 0x318. The final conversion also emitted mixed half-output instructions in Test23.
@@ -14,16 +24,13 @@ Each HIP backend owns up to 17 MiB for a bounded table of rotation factors on st
 
 ## Evidence
 
-Local arithmetic witness PASS. Host graph fixture syntax PASS. CI pending. Physical GPU parity, verified dispatch, speed, stability and 45 ms NOT_RUN.
+[Test24 profile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563) built and verified. Both ZIP hashes, embedded manifest, 297 payload hashes and all 292 parent file hashes passed. The installed HIP object in this archive has separate first butterfly additions, an isolated legacy diagnostic branch and explicit F32 to F16 conversion. Physical GPU parity, dispatch, stability and 45 ms remain NOT_RUN.
 
-One Test24 profile selects fresh score, MTP presence and Pool24. Explicit Test23 or rank-cache settings are rejected. Local launcher policy PASS. Windows fixtures and device checks pending.
+- [Native engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500387003) passed Linux host checks, exact source staging on both systems, Windows HIP compilation and no-model startup. Source manifest SHA-256 `d4bfa9f04b6c17d9d7a1a8d1c8b4a8b909dd103304a719eb7d07c901eb723697`.
+- The gfx1151 verification kernel has separate lane exchanges and FP32 additions at offsets 0x370, 0x37c and 0x394. The FMA at 0x560 is in the trace-only branch. The rotation now emits FP32 arithmetic before conversion. Disassembly of the original mean, RMS and rotation reference kernels matched Test23.
+- [Benchmark client](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500819353) passed 318 tests. [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500515195) passed Windows process tests. [Portable build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501126566) passed 59 packaging tests and the CPU replay of the actual new kernel bodies for 18,043,008 synthetic half values. Checks included changed and restored positions on each axis. Host checks cannot establish GPU parity.
 
-Local log tests PASS (30). The parser keeps legacy_norm separate from candidate mismatches, checks counts and first offset against row bounds, and requires verified subsequent dispatch. Prior Test23 failure replay preserved. Windows launcher passed its process tests.
+## SHA-256
 
-[Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500387003) passed Linux server compilation and the target/MTP graph fixture. The synthetic first-add witness reproduced nine differing half outputs here and in CI. Manifest SHA-256 `d4bfa9f04b6c17d9d7a1a8d1c8b4a8b909dd103304a719eb7d07c901eb723697` covers 40 files including the HIP context header. Local replay of the actual new kernel bodies matched 18,043,008 synthetic half outputs and tested hits, changes and rewinds on each axis. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500819353) PASS (318). Portable assembly requires the exact successful native export.
-
-## One Studio run
-
-Keep the same long image chat, Qwen4-35B-A3B Q8_0, MTP depth 2, single slot and unchanged sampling. The usual server log is enough. Compare total generation milliseconds divided by total verification rounds to Test22 (63.32 ms) and Test23 with fallback (62.88 ms). Report acceptance and throughput alongside latency. The 45 ms target is for the full round.
-
-Q4R_POOL24_CHECK includes mean, norm and rope FP32 difference counts. The legacy_norm count measures the emulated Test23 reduction versus the live reference. A positive legacy_norm with zero mean, norm, rope and half_diff supports the contraction diagnosis. The first field is the flat index of the first differing half, or -1. Only a subsequent Q4R_POOL24_RUN shows fused dispatch. No event timing is used for acceptance.
+- GitHub download (149791494 bytes) `1b26d92e1f428708885d2be5ffa2061c441491403121885b86682c01ab074a3e`
+- Inner profile ZIP (149791278 bytes) `4bc6c9043156f58bffe5c46aa50da9fac3d7b87dbe05570cb560c962dc81c90f`
