@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Windows launcher PASS. Engine in CI, GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host graph and launcher PASS. Windows HIP build in progress. Test25 GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

@@ -1,6 +1,8 @@
 # Current development — Test25 on Strix Halo
 
-**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Windows launcher PASS. Engine in CI, GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host graph and launcher PASS. Windows HIP build in progress. Test25 GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+
+2026-12-15 · [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49522951072) Linux server build PASS. Real ggml fixture matched both Flash routes and Qwen4 with invalid shapes and closure checks rejected. Manifest SHA-256 `205a397528f63fb60d40834572892f68b7cff255e591a41fd6f300ab4ff51179`. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523548413) 322 PASS. Portable local tests 46 PASS. Packaging requires a successful native export and real artifact digest.
 
 2026-12-15 · Windows launcher fixtures PASS in run 49523074707. Host replay PASS for 18,043,008 half values over four sizes. Log intake separates ordinary decode from MTP2, rejects unverified dispatch and mixed profiles. Local evidence suite 34/34 PASS. Replaying Test24 reproduced 1,890 rounds and 11 active layers. Test25 GPU NOT_RUN.
 

@@ -13,3 +13,5 @@ First device check should use Flash-Next EXL3, a single long chat above 32k cont
 Test25 engine input `2a6bf39c42f3a5576696a3c2455a63296bf819e8`. Host launcher policy PASS for one profile and 30 switches. Native transport fixtures pending. GPU NOT_RUN.
 
 Log intake reports throughput from completed requests. The MTP2 round metric requires two drafted tokens per verify across all requests. A RUN is attributed only after an exact matching CHECK for that model family, layer and query count. Neither marker measures the time saved.
+
+[Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49522951072) Linux server build PASS. Real ggml fixture matched both Flash routes and Qwen4 with invalid shapes and closure checks rejected. Manifest SHA-256 `205a397528f63fb60d40834572892f68b7cff255e591a41fd6f300ab4ff51179`. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523548413) 322 PASS. Portable local tests 46 PASS. Packaging requires a successful native export and real artifact digest.
