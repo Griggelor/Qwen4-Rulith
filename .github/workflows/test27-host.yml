@@ -1,0 +1,29 @@
+name: Test27 synthetic CPU
+on:
+  push:
+    branches: [test27-deepseek41]
+    paths:
+      - '.github/workflows/test27-host.yml'
+      - 'research/test27_deepseek/tiny.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 08c00f2becc85024ef5cb4d705e402bf9a65b0a0
+          path: work/llama
+          persist-credentials: false
+      - name: Build exact CPU server and run synthetic GGUF
+        run: |
+          cmake -S work/llama -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O0 -DNDEBUG" -DGGML_NATIVE=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_EXAMPLES=OFF
+          cmake --build work/build --target llama-server -j 4 > work/build.log || { tail -60 work/build.log; exit 1; }
+          python3 research/test27_deepseek/tiny.py work/build/bin/llama-server
