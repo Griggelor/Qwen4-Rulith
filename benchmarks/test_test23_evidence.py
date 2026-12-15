@@ -29,6 +29,23 @@ class Evidence(unittest.TestCase):
         self.assertFalse(report["test22"]["observations"])
         self.assertFalse(report["test21"]["observations"])
 
+    def test_invalid_event_pair_preserves_mismatch(self):
+        for field in ("520.11", "111.22"):
+            for value in ("-10.50", "0.00"):
+                check = CHECK.replace(field, value).replace("equal=1", "equal=0")
+                r = summarize(PRE+[check, REQ])["test23"]
+                self.assertEqual(r["issues"], ["F16_MISMATCH", "INVALID_POOL_TIMING"])
+                self.assertEqual(r["probes"][3], dict(blocks=31616, equal=False, ref_us=None, fused_us=None))
+                self.assertEqual(r["ms_per_round"], 50)
+                self.assertEqual(r["active_layers"], [])
+
+    def test_invalid_timing_does_not_invent_mismatch(self):
+        r = summarize(PRE+[CHECK.replace("520.11", "-0.01"), RUN, REQ])["test23"]
+        self.assertEqual(r["state"], "REVIEW_REQUIRED")
+        self.assertEqual(r["issues"], ["INVALID_POOL_TIMING"])
+        self.assertTrue(r["probes"][3]["equal"])
+        self.assertEqual(r["active_layers"], [3])
+
     def test_no_dispatch(self):
         for rows in [[], [CHECK], [CHECK.replace("layer=3","layer=40"),RUN.replace("layer=3","layer=40")],
                      ["Q4R_POOL23_SKIP schema=1 reason=layout"]]:

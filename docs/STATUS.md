@@ -1,6 +1,8 @@
 # Current development — Test23 on Strix Halo
 
-**Current · 2026-12-14** [Download Test23 pool-fused](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202/artifacts/16785598374). Windows packaging passed. Measure one long Studio chat at MTP depth 2 against the 63.32 ms/round Test22 baseline. Device results pending. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** [Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814) remains the baseline. Test23 failed all 11 GPU comparisons and stayed on the reference path. No repeat needed. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · Test23 Studio parity FAIL on 10 target layers and MTP layer 40, all at 31,680 blocks. No Q4R_POOL23_RUN. The original path completed 9 requests with 2,706 tokens in 74,386.464 ms over 1,183 rounds (62.88 ms/round, 36.38 tokens/s, 1,514/2,366 accepted). Three negative reference intervals invalidate kernel timing comparisons. The parser now preserves the independent equality flag and discards invalid timing pairs. Local evidence tests PASS (26), replay confirms all 11 mismatches. Keep the parity guard and use Test22 as the baseline.
 
 2026-12-14 · [Test23 profile run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202) built one Windows x64 gfx1151 ZIP. Launcher, native startup and packaging PASS. Test22 source comparison confirms the only changes are qwen4exp.cpp and ggml-cuda.cu. Device dispatch, parity, stability, latency and the 45 ms target remain NOT_RUN.
 

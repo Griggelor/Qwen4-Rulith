@@ -1,10 +1,20 @@
 # Test23 pool-fused · Windows gfx1151
 
-[Download the single Studio profile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202/artifacts/16785598374). GitHub sign-in may be required. Scheduled expiry 2027-01-13.
+## Device result · 2026-12-15
+
+**Hold Test23. Use [Test22](TEST22_STUDIO.md) as the baseline.** The first full-output comparison failed in all ten target layers and in the MTP layer. The engine kept the original output and disabled subsequent fused dispatch for those layers. The log has no Q4R_POOL23_RUN. The equality flag only indicates at least one differing bit per layer. It gives no location, magnitude or cause.
+
+The nine requests completed 1,183 rounds in 74,386.464 ms of generation, yielding 2,706 tokens at 36.38 tokens/s. MTP adjusted both positions and accepted 1,514 of 2,366 drafts (63.99%). The measured 62.88 ms/round includes the initial probes. The 0.44 ms difference from Test22 cannot be attributed to fusion. There is no evidence for the 45 ms target.
+
+Across 870 rounds in 18 continuous windows (three rows per pass, positive draft time, gap below 10 ms), target decode averaged 47.15 ms, drafting 10.73 ms, catch-up 1.98 ms and sampling 2.06 ms. Reference event times on layers 3, 7 and 40 were negative, so skip kernel speed estimates. The parser records INVALID_POOL_TIMING separately from F16_MISMATCH. Further diagnosis needs the first differing element and intermediate values before and after normalization and rotation. No repeat of this binary is needed.
+
+## Archived build
+
+[Original Studio package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202/artifacts/16785598374). GitHub sign-in may be required. Scheduled expiry 2027-01-13.
 
 Extract both ZIP layers into a separate directory. Keep `hip` and `.kpack` side by side. Select the new `hip` directory in Unsloth Studio, then reload the model. Keep Test22 available as a fallback.
 
-## One Studio run
+## Original comparison protocol
 
 Keep the Test22 setup with the long image conversation, Qwen4-35B-A3B Q8_0, embedded MTP depth 2, one slot and unchanged sampling. Use the same context and similar generation length. Keep one ordinary server log. The profile marker confirms selection only. Look for Q4R_POOL23_CHECK with equal=1 followed by Q4R_POOL23_RUN in target layers. A mismatch or a ROCm error requires review. Compare total Q4R_REQUEST gen_ms divided by total verifies, reporting tokens/s and acceptance separately. The initial comparison cost is included. No second diagnostic profile is needed.
 
@@ -22,7 +32,7 @@ Q4R_EXPERIMENTAL_POOL23=1 opts in. Require an exact graph, compatible shape and 
 
 ## Evidence
 
-[Test23 profile run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202) built one Windows x64 gfx1151 ZIP. Launcher, native startup and packaging PASS. Test22 source comparison confirms the only changes are qwen4exp.cpp and ggml-cuda.cu. Device dispatch, parity, stability, latency and the 45 ms target remain NOT_RUN.
+[Test23 profile run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49338047202) built one Windows x64 gfx1151 ZIP. Launcher, native startup and packaging PASS. Test22 source comparison confirms the only changes are qwen4exp.cpp and ggml-cuda.cu. GPU results are recorded above.
 
 - [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49335827293) passed the Linux server build, graph fixture, Windows HIP build and cross-platform SHA-256 verification of 39 source files. Source manifest `e5930e0a559759438e2670b653f736c2b690f7e2de3d24a9bc41663d273801fa`.
 - [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49336570218) passed the Windows argument, environment and process lifetime fixtures. [Benchmark client](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49336570063) passed 312 tests.

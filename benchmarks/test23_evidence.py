@@ -4,7 +4,8 @@ from test22_evidence import Test22Evidence, PROFILE as PREVIOUS
 
 PROFILE = "Q4R_TEST23_PROFILE schema=1 selected=pool-fused graphs_off=0"
 LAYER = r" schema=1 layer=([0-9]{1,2}) blocks=([0-9]{4,5})"
-CHECK = re.compile(r"Q4R_POOL23_CHECK"+LAYER+r" equal=([01]) ref_us=([0-9]{1,9}\.[0-9]{2}) fused_us=([0-9]{1,9}\.[0-9]{2})")
+EVENT_US = r"(-?[0-9]{1,9}\.[0-9]{2})"
+CHECK = re.compile(r"Q4R_POOL23_CHECK"+LAYER+r" equal=([01]) ref_us="+EVENT_US+r" fused_us="+EVENT_US)
 RUN = re.compile(r"Q4R_POOL23_RUN"+LAYER+r" fused=1")
 REQUEST = re.compile(r"Q4R_REQUEST schema=1 ctx=[0-9]{1,10} cached=[0-9]{1,10} pp=[0-9]{1,10} "
     r"gen=([0-9]{1,10}) drafted=([0-9]{1,10}) accepted=([0-9]{1,10}) verifies=([0-9]{1,10}) "
@@ -46,8 +47,14 @@ class Test23Evidence(Test22Evidence):
                         self.issues.add("REPEATED_PROBE")
                     if check[3] != "1":
                         self.issues.add("F16_MISMATCH")
+                    # The equality flag comes from a buffer comparison. Discard
+                    # the event pair together if either interval is unusable.
+                    ref, fused = float(check[4]), float(check[5])
+                    if min(ref, fused) <= 0:
+                        self.issues.add("INVALID_POOL_TIMING")
+                        ref = fused = None
                     self.probes[layer] = dict(blocks=int(check[2]), equal=check[3]=="1",
-                                              ref_us=float(check[4]), fused_us=float(check[5]))
+                                              ref_us=ref, fused_us=fused)
                 elif not self.probes.get(layer, {}).get("equal"):
                     self.issues.add("UNVERIFIED_DISPATCH")
                 else:
