@@ -1,6 +1,8 @@
 # Current development — Test25 on Strix Halo
 
-**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host graph, launcher and packaging fixtures PASS locally. Windows HIP pending. Test25 GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Windows HIP building. Separate gather preparation prototype under CPU review. Test25 GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+
+2026-12-15 · The measured Test24 target graph uses 2,051 selections for 3 queries at 126,720 cells. Isolated [gather preparation](../research/gather_prepare/) produced the expected rows and mask bits for 552,960 synthetic pairs under bounds and undefined-behavior checks. CPU graph comparison pending. This does not change [Test25](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523873352) binaries.
 
 2026-12-15 · Local profile tests 6 PASS. The single preselected profile requires the exact [launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523074707) and the fully qualified [portable parent](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523818846). The Studio guide prioritizes one long EXL3 image chat with ordinary text continuation.
 

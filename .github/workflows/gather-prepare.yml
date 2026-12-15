@@ -1,0 +1,44 @@
+name: Gather preparation CPU equivalence
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/gather_prepare/**'
+      - '.github/workflows/gather-prepare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Extract exact graph operations and verify pin
+        run: |
+          git init work/engine
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          p=json.load(open("source-lock.json"))["engine"]
+          def git(*args):
+              return subprocess.check_output(["git","-C","work/engine",*args])
+          git("fetch","--depth","1",p["url"],p["commit"])
+          git("checkout","--detach","FETCH_HEAD")
+          if git("rev-parse","HEAD").decode().strip()!=p["commit"]: raise ValueError("engine revision")
+          s=Path("work/engine/src/models/qwen4exp.cpp").read_text()
+          start=s.index("    ggml_tensor * idx = ggml_view_2d(ctx0, top_k, width, n_query, top_k->nb[1], 0);")
+          end=s.index("\n",s.index("    mask = ggml_cont(ctx0, ggml_reshape_4d(ctx0, mask, n_sel, 1, 1, n_query));",start))
+          raw=s[start:end+1].encode()
+          if hashlib.sha256(raw).hexdigest()!="734a212420f2108b03ae203b588251f899c0aaa058cb8df3d6b80531a9800269":
+              raise ValueError("gather preparation drift")
+          Path("work/gather_ref.inc").write_bytes(raw)
+          PY
+      - name: Compare both output buffers against the CPU graph
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build work/build --target ggml ggml-cpu -j 4
+          g++ -std=c++17 -O2 -DQ4R_GGML -Iwork -Iwork/engine/ggml/include research/gather_prepare/test.cpp -Lwork/build/bin -Wl,-rpath,$PWD/work/build/bin -lggml -lggml-cpu -lggml-base -o work/compare
+          LD_LIBRARY_PATH="$PWD/work/build/bin" work/compare

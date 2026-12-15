@@ -1,6 +1,6 @@
 # Portable builds — Test25 and retained baselines
 
-**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host graph, launcher and packaging fixtures PASS locally. Windows HIP pending. Test25 GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Windows HIP building. Separate gather preparation prototype under CPU review. Test25 GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

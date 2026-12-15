@@ -17,3 +17,5 @@ Log intake reports throughput from completed requests. The MTP2 round metric req
 [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49522951072) Linux server build PASS. Real ggml fixture matched both Flash routes and Qwen4 with invalid shapes and closure checks rejected. Manifest SHA-256 `205a397528f63fb60d40834572892f68b7cff255e591a41fd6f300ab4ff51179`. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523548413) 322 PASS. Portable local tests 46 PASS. Packaging requires a successful native export and real artifact digest.
 
 Local profile tests 6 PASS. The single preselected profile requires the exact [launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523074707) and the fully qualified [portable parent](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523818846). The Studio guide prioritizes one long EXL3 image chat with ordinary text continuation.
+
+The separate gather preparation prototype does not ship in this ZIP.
