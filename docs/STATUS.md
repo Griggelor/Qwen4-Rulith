@@ -1,6 +1,8 @@
 # Current development — Test25 on Strix Halo
 
-**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host launcher policy PASS. Windows and GPU pending. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Windows launcher PASS. Engine in CI, GPU NOT_RUN. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+
+2026-12-15 · Windows launcher fixtures PASS in run 49523074707. Host replay PASS for 18,043,008 half values over four sizes. Log intake separates ordinary decode from MTP2, rejects unverified dispatch and mixed profiles. Local evidence suite 34/34 PASS. Replaying Test24 reproduced 1,890 rounds and 11 active layers. Test25 GPU NOT_RUN.
 
 2026-12-15 · Test25 engine input `2a6bf39c42f3a5576696a3c2455a63296bf819e8`. Host launcher policy PASS for one profile and 30 switches. Native transport fixtures pending. GPU NOT_RUN.
 

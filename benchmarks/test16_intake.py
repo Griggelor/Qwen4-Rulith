@@ -44,10 +44,12 @@ def assess(report,expected):
     if counts.get("runtime.invalid") or counts.get("moe.defaults_invalid") or counts.get("perf.auto_invalid") or counts.get("qsa.route_invalid") or counts.get("q8.direct_scan_invalid") or counts.get("qsa.rank_native_invalid") or counts.get("gdn.alpha_native_invalid") or counts.get("hc.late_tail_native_invalid") or counts.get("fabric.alloc_invalid") or triage["signature_counts"].get("pathfix_unparsed"):
         issues.append("MALFORMED_KNOWN_MARKERS")
     if counts.get("kernel.parity_failure"):issues.append("NATIVE_PARITY_FAILURE_OBSERVED")
+    if counts.get("test25.research_observations"):issues.append("TEST25_DIAGNOSTIC_MARKERS_PRESENT")
     if counts.get("test24.research_observations"):issues.append("TEST24_DIAGNOSTIC_MARKERS_PRESENT")
     if counts.get("test23.research_observations"):issues.append("TEST23_DIAGNOSTIC_MARKERS_PRESENT")
     if counts.get("test22.research_observations"):issues.append("TEST22_DIAGNOSTIC_MARKERS_PRESENT")
     if counts.get("test21.research_observations"):issues.append("TEST21_DIAGNOSTIC_MARKERS_PRESENT")
+    if counts.get("test25.research_invalid"):issues.append("TEST25_DIAGNOSTIC_EVIDENCE_REQUIRES_REVIEW")
     if counts.get("test24.research_invalid"):issues.append("TEST24_DIAGNOSTIC_EVIDENCE_REQUIRES_REVIEW")
     if counts.get("test23.research_invalid"):issues.append("TEST23_DIAGNOSTIC_EVIDENCE_REQUIRES_REVIEW")
     if counts.get("test22.research_invalid"):issues.append("TEST22_DIAGNOSTIC_EVIDENCE_REQUIRES_REVIEW")
