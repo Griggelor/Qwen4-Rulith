@@ -7,8 +7,17 @@ static bool q4r_mask26_match(const ggml_cgraph * g, int i) {
         strcmp(z[10]->name,"q4r_mask26_rows")) return false;
     static const ggml_op ops[]={GGML_OP_CPY,GGML_OP_SCALE,GGML_OP_PAD,GGML_OP_UNARY,GGML_OP_LOG,
         GGML_OP_CPY,GGML_OP_RESHAPE,GGML_OP_CONT,GGML_OP_SCALE,GGML_OP_UNARY,GGML_OP_CPY};
-    const int outputs[]={i+7,i+10};
-    if (!ggml_can_fuse_subgraph(g,i,11,ops,outputs,2)) return false;
+    // A cast references itself via src[1]. GGML counts that edge, while
+    // can_fuse_subgraph only scans later nodes. Validate these two internal
+    // casts separately: exactly the self-edge and the one consumer below.
+    const int boundaries[]={i,i+5,i+7,i+10};
+    if (!ggml_can_fuse_subgraph(g,i,11,ops,boundaries,4)) return false;
+    for (int j : {0,5}) {
+        if (z[j]->src[1]!=z[j] || (z[j]->flags&GGML_TENSOR_FLAG_OUTPUT) ||
+            ggml_node_get_use_count(g,i+j)!=2) return false;
+    }
+    if (z[10]->src[1]!=z[10] || z[6]->view_src!=z[5]) return false;
+    for (int j=0;j<9;++j) if (z[2]->op_params[j]!=(j==1?253:0)) return false;
     auto * ids=z[0]->src[0];
     if (!ids || ids->type!=GGML_TYPE_I32 || ids->ne[0]!=2051 || ids->ne[1]<1 || ids->ne[1]>4 ||
         ids->ne[2]!=1 || ids->ne[3]!=1 || !ggml_is_contiguous(ids)) return false;

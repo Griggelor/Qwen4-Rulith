@@ -1,6 +1,8 @@
 # Current development — Test26 on Strix Halo
 
-**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host controller replay and Windows launcher PASS. Engine in CI. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host graph retry. Windows launcher and 325 benchmark tests PASS. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+
+2026-12-15 · [First graph run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49587867155) refused the valid mask graph before HIP compilation. GGML counts a cast's self-edge while its general fusion check counts later consumers only. Check both internal casts explicitly for exactly two uses and no exposed output. Added external reader and mutated padding regressions. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49588673896) 325 PASS.
 
 2026-12-15 · [Launcher fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49588012598) PASS. Local replay of the actual controller selected each synthetic winner at maximum 2 and 3. Checked clone logic for replay, partial rollback, insufficient RS and opt-out. Host evidence tests 37 PASS including Test25 EXL3 and Qwen4 regression replay checked separately. No Test26 GPU results.
 

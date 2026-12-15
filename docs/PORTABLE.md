@@ -1,6 +1,6 @@
 # Portable builds — Test26 and retained baselines
 
-**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host controller replay and Windows launcher PASS. Engine in CI. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host graph retry. Windows launcher and 325 benchmark tests PASS. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

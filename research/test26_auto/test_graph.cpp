@@ -21,10 +21,16 @@ int main(){
         int i=0;
         while(i<g->n_nodes && strcmp(g->nodes[i]->name,"q4r_mask26_cast")) ++i;
         if(!q4r_mask26_match(g,i)){
-            for(int j=0;j<g->n_nodes;j++) fprintf(stderr,"%d %s %s\n",j,ggml_op_name(g->nodes[j]->op),g->nodes[j]->name);
+            for(int j=0;j<g->n_nodes;j++) fprintf(stderr,"%d %s %s uses=%d\n",j,ggml_op_name(g->nodes[j]->op),g->nodes[j]->name,ggml_node_get_use_count(g,j));
             return 1;
         }
         assert(g->nodes[i+7]==att->src[3] && g->nodes[i+10]==att->src[8]->src[0]);
+        ++shifted->op_params[1];
+        assert(!q4r_mask26_match(g,i));
+        --shifted->op_params[1];
+        assert(q4r_mask26_match(g,i));
+        ggml_build_forward_expand(g,ggml_sqr(ctx0,g->nodes[i]));
+        assert(!q4r_mask26_match(g,i));
         ggml_set_output(shifted);
         assert(!q4r_mask26_match(g,i));
         ggml_free(ctx0);
