@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** [Download Test24 verify-rms](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563/artifacts/16861608596). Windows package and AMD instruction audit passed. GPU parity and 45 ms per round await one Studio run. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test25 Flash-Next EXL3/Q4 candidate staged. CI pending, GPU NOT_RUN. Test24 remains the measured Qwen4 baseline. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

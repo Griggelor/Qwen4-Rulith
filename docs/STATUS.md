@@ -1,6 +1,8 @@
-# Current development — Test24 on Strix Halo
+# Current development — Test25 on Strix Halo
 
-**Current · 2026-12-15** [Download Test24 verify-rms](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563/artifacts/16861608596). Windows package and AMD instruction audit passed. GPU parity and 45 ms per round await one Studio run. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test25 Flash-Next EXL3/Q4 candidate staged. CI pending, GPU NOT_RUN. Test24 remains the measured Qwen4 baseline. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+
+2026-12-15 · Test24 device evidence PASS for the observed 11/11 parity checks and dispatches, 42.60 tokens/s and 55.63 ms/round over 21 requests. Test25 adds native Flash F16 matching, per-width guards and dirty-lane angle refresh. CI pending, GPU NOT_RUN.
 
 2026-12-15 · [Test24 profile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501200563) built and verified. Both ZIP hashes, embedded manifest, 297 payload hashes and all 292 parent file hashes passed. The installed HIP object in this archive has separate first butterfly additions, an isolated legacy diagnostic branch and explicit F32 to F16 conversion. Physical GPU parity, dispatch, stability and 45 ms remain NOT_RUN.
 
