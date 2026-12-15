@@ -43,8 +43,8 @@
       ]
     },
     "host": {
-      "run": 49648325168,
-      "commit": "acffaee2453fe6a3260a91362f4dfc32295b9517",
+      "run": 49649253278,
+      "commit": "efdc076bf325b4d60f24e078816a0ecb9a7f6c90",
       "branch": "test27-deepseek41",
       "workflow": ".github/workflows/test27-host.yml",
       "paths": [

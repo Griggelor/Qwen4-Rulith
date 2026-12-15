@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Windows synthetic decode succeeded. Fixing temporary GGUF cleanup before ZIP export. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Rerunning native Studio checks after the synthetic file-release fix. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

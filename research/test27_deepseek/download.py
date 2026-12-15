@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 
 ROOT=Path(__file__).resolve().parents[2]
 repo=os.environ['GITHUB_REPOSITORY']
@@ -16,7 +17,12 @@ def check_source(commit,paths):
     subprocess.run(['git','diff','--exit-code','--no-ext-diff',commit,'HEAD','--',*paths],check=True)
 
 for name,item in pins['checks'].items():
-    run=api('runs/'+str(item['run']))
+    deadline=time.monotonic()+900
+    while True:
+        run=api('runs/'+str(item['run']))
+        if run['status']=='completed':break
+        if time.monotonic()>deadline:raise SystemExit(name+' qualification timeout')
+        time.sleep(20)
     if (run['head_sha']!=item['commit'] or run['head_branch']!=item['branch']
         or run['path']!=item['workflow'] or run['conclusion']!='success'
         or run['head_repository']['full_name']!=repo or run['repository']['full_name']!=repo):

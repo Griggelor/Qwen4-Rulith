@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Windows synthetic decode succeeded. Fixing temporary GGUF cleanup before ZIP export. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Rerunning native Studio checks after the synthetic file-release fix. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-15 · The package gate requires [host retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49649253278) at `efdc076bf325b4d60f24e078816a0ecb9a7f6c90` before the Windows smoke run. Engine and operator files unchanged.
 
 2026-12-15 · [First package run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49648957134) passed Windows launcher, PE, header and actual DS41 synthetic CPU HTTP checks. Temporary GGUF deletion raced the termination of the mapped child after the wrapper exited. Now check release of both files with a bounded retry and require architecture metadata independently from the router marker.
 
