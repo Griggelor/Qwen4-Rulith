@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** Test24 Linux graph and rounding checks passed. Windows HIP build underway. Device timing pending. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 verify-rms build in progress. Test22 remains the baseline until physical parity and timing are observed. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

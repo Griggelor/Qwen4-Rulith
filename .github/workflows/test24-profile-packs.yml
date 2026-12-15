@@ -1,0 +1,138 @@
+name: Test24 exact portable verify-rms profile
+on:
+  push:
+    branches: [test16-topk-ties]
+    paths:
+      - 'research/test24_profiles/profile-parent-pin.json'
+      - 'research/test24_profiles/package_profiles.py'
+      - 'research/test24_profiles/test_package_profiles.py'
+      - '.github/workflows/test24-profile-packs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: q4r-test24-profile-packs
+  cancel-in-progress: false
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python research/test24_profiles/test_package_profiles.py -v
+  parent:
+    needs: fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    outputs:
+      id: ${{ steps.pin.outputs.id }}
+      sha: ${{ steps.pin.outputs.sha }}
+      bytes: ${{ steps.pin.outputs.bytes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require exact launcher qualification and successful canonical Test24 ZIP
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,os,re,subprocess,time
+          p=json.load(open("research/test24_profiles/profile-parent-pin.json"))
+          repo=os.environ["GITHUB_REPOSITORY"]
+          def api(path):return json.loads(subprocess.check_output(["gh","api","repos/"+repo+path],text=True))
+          deadline=time.monotonic()+12600
+          for prefix in ("launcher","base"):
+              while True:
+                  r=api("/actions/runs/"+str(p[prefix+"_run"]))
+                  if r["head_sha"]!=p[prefix+"_commit"] or r["head_branch"]!="test16-topk-ties" or r["path"]!=p[prefix+"_workflow"] or r["repository"]["full_name"]!=repo or r["head_repository"]["full_name"]!=repo:
+                      raise SystemExit("workflow provenance drift")
+                  if r["status"]=="completed":
+                      if r["conclusion"]!="success":raise SystemExit(prefix+" qualification failed")
+                      break
+                  if time.monotonic()>=deadline:raise SystemExit("bounded parent wait exceeded")
+                  time.sleep(45)
+          matches=[a for a in api("/actions/runs/"+str(p["base_run"])+"/artifacts?per_page=100")["artifacts"] if a["name"]==p["base_artifact"] and not a["expired"]]
+          if len(matches)!=1:raise SystemExit("expected one exact unexpired canonical Test24")
+          a=matches[0]
+          if not re.fullmatch(r"sha256:[0-9a-f]{64}",a.get("digest","")) or a["workflow_run"]["head_sha"]!=p["base_commit"] or a["workflow_run"]["id"]!=p["base_run"] or not 0<a["size_in_bytes"]<=512*1024**2:
+              raise SystemExit("invalid parent metadata")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write(f'id={a["id"]}\nsha={a["digest"][7:]}\nbytes={a["size_in_bytes"]}\n')
+          print("Q4R_PROFILE_PARENT_PIN",a["id"],a["digest"],a["size_in_bytes"])
+          PY
+  profiles:
+    needs: parent
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Build exact previously qualified wrapper source with same compiler
+        run: |
+          $ErrorActionPreference='Stop'
+          $p=Get-Content research/test24_profiles/profile-parent-pin.json -Raw | ConvertFrom-Json
+          $files=@('launcher.cpp','profiles.hpp','CMakeLists.txt','test_policy.cpp','fixture.cpp','test_native.py')
+          foreach($f in $files) {
+            $rel="research/test24_profiles/$f"
+            $want=git rev-parse "$($p.launcher_commit):$rel"
+            $actual=git rev-parse "HEAD:$rel"
+            if ($LASTEXITCODE -ne 0 -or $want -cne $actual) {throw 'wrapper source drift'}
+          }
+          cmake -S research/test24_profiles -B work/profiles -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE -ne 0) {throw 'wrapper configure'}
+          $compilerFiles=@(Get-ChildItem work/profiles/CMakeFiles -Recurse -Filter CMakeCXXCompiler.cmake)
+          if ($compilerFiles.Count -ne 1 -or (Get-Content $compilerFiles[0].FullName -Raw) -notmatch ('set\(CMAKE_CXX_COMPILER_VERSION "'+[regex]::Escape($p.compiler)+'"\)')) {throw 'wrapper compiler differs from qualified build'}
+          cmake --build work/profiles --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) {throw 'wrapper build'}
+          & work/profiles/Release/q4r-profile-policy.exe
+          if ($LASTEXITCODE -ne 0) {throw 'wrapper policy'}
+          python research/test24_profiles/test_native.py work/profiles/Release
+          if ($LASTEXITCODE -ne 0) {throw 'wrapper process fixtures'}
+          python -c "import json,hashlib,pathlib; root=pathlib.Path('research/test24_profiles'); p=json.loads((root/'profile-parent-pin.json').read_text()); exe=pathlib.Path('work/profiles/Release/q4r-profile-launcher.exe'); names=('launcher.cpp','profiles.hpp','CMakeLists.txt','test_policy.cpp','fixture.cpp','test_native.py'); r=dict(project_commit=p['launcher_commit'],compiler=p['compiler'],fixture_run=p['launcher_run'],runtime='MSVC Release /MT',sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),bytes=exe.stat().st_size,sources={n:hashlib.sha256((root/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for n in names},scope='Original project launcher; MSVC runtime linked into executable; no new redistributable DLLs; diagnostic only; not license clearance',references=['https://learn.microsoft.com/en-us/cpp/windows/deployment-in-visual-cpp','https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files']); json.dump(r,open('work/wrapper-record.json','x'),indent=2)"
+          if ($LASTEXITCODE -ne 0) {throw 'wrapper provenance'}
+      - name: Download exact qualified canonical parent and freeze artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARENT_ID: ${{ needs.parent.outputs.id }}
+          PARENT_SHA: ${{ needs.parent.outputs.sha }}
+          PARENT_BYTES: ${{ needs.parent.outputs.bytes }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:PARENT_ID -notmatch '^[0-9]+$' -or $env:PARENT_SHA -cnotmatch '^[0-9a-f]{64}$' -or $env:PARENT_BYTES -notmatch '^[0-9]+$') {throw 'parent artifact identity'}
+          python -c "import os,json; json.dump(dict(id=int(os.environ['PARENT_ID']),sha256=os.environ['PARENT_SHA'],bytes=int(os.environ['PARENT_BYTES'])),open('work/parent-id.json','x'),indent=2)"
+          if ($LASTEXITCODE -ne 0) {throw 'parent pin'}
+          Invoke-WebRequest -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/artifacts/$env:PARENT_ID/zip" -Headers @{Authorization="Bearer $env:GH_TOKEN";Accept="application/vnd.github+json"} -OutFile work/parent.zip -MaximumRetryCount 4 -RetryIntervalSec 10
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE -ne 0) {throw 'PE audit dependency'}
+      - name: Derive complete profile variants and qualify real renamed PathFix
+        run: |
+          python research/test24_profiles/package_profiles.py --outer work/parent.zip --identity work/parent-id.json --pin research/test24_profiles/profile-parent-pin.json --wrapper work/profiles/Release/q4r-profile-launcher.exe --wrapper-record work/wrapper-record.json --work work/derivative --out work/profile-zips
+          if ($LASTEXITCODE -ne 0) {throw 'profile package gate failed'}
+      - name: Retain verify-rms complete diagnostic ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test24-verify-rms
+          path: work/profile-zips/Qwen4-Rulith_Portable_gfx1151_Test24-verify-rms.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain exact derivative audit
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test24-profile-derivative-audit
+          path: |
+            work/parent-id.json
+            work/wrapper-record.json
+            work/profile-zips/profile-audit.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,6 +1,8 @@
 # Current development — Test24 on Strix Halo
 
-**Current · 2026-12-15** Test24 Linux graph and rounding checks passed. Windows HIP build underway. Device timing pending. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 verify-rms build in progress. Test22 remains the baseline until physical parity and timing are observed. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · Local profile tests PASS (6). [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500515195) qualified. Require [portable workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49501126566) to pass before deriving a single preselected profile.
 
 2026-12-15 · [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500387003) passed Linux server compilation and the target/MTP graph fixture. The synthetic first-add witness reproduced nine differing half outputs here and in CI. Manifest SHA-256 `d4bfa9f04b6c17d9d7a1a8d1c8b4a8b909dd103304a719eb7d07c901eb723697` covers 40 files including the HIP context header. Local replay of the actual new kernel bodies matched 18,043,008 synthetic half outputs and tested hits, changes and rewinds on each axis. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500819353) PASS (318). Portable assembly requires the exact successful native export.
 

@@ -21,3 +21,9 @@ One Test24 profile selects fresh score, MTP presence and Pool24. Explicit Test23
 Local log tests PASS (30). The parser keeps legacy_norm separate from candidate mismatches, checks counts and first offset against row bounds, and requires verified subsequent dispatch. Prior Test23 failure replay preserved. Windows launcher passed its process tests.
 
 [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500387003) passed Linux server compilation and the target/MTP graph fixture. The synthetic first-add witness reproduced nine differing half outputs here and in CI. Manifest SHA-256 `d4bfa9f04b6c17d9d7a1a8d1c8b4a8b909dd103304a719eb7d07c901eb723697` covers 40 files including the HIP context header. Local replay of the actual new kernel bodies matched 18,043,008 synthetic half outputs and tested hits, changes and rewinds on each axis. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500819353) PASS (318). Portable assembly requires the exact successful native export.
+
+## One Studio run
+
+Keep the same long image chat, Qwen4-35B-A3B Q8_0, MTP depth 2, single slot and unchanged sampling. The usual server log is enough. Compare total generation milliseconds divided by total verification rounds to Test22 (63.32 ms) and Test23 with fallback (62.88 ms). Report acceptance and throughput alongside latency. The 45 ms target is for the full round.
+
+Q4R_POOL24_CHECK includes mean, norm and rope FP32 difference counts. The legacy_norm count measures the emulated Test23 reduction versus the live reference. A positive legacy_norm with zero mean, norm, rope and half_diff supports the contraction diagnosis. The first field is the flat index of the first differing half, or -1. Only a subsequent Q4R_POOL24_RUN shows fused dispatch. No event timing is used for acceptance.
