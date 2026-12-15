@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Synthetic two-shard HTTP test pending. Native compilation in progress. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Native HIP build and Windows launcher PASS. Rechecking synthetic CPU log evidence. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

@@ -135,7 +135,7 @@ def smoke(exe,env=None):
         cmd=[str(exe),"-m",str(path),"--port",str(port),"--host","127.0.0.1",
              "--device","none","-ngl","0","-c","512","-np","1","-b","128","-ub","128",
              "--cpu-moe","--load-mode","mmap","--lazy-mode","on","--no-warmup",
-             "--fit","off","--flash-attn","off","--threads","2","--spec-type","none"]
+             "--fit","off","--flash-attn","off","--threads","2","-lv","5","--spec-type","none"]
         with (Path(d)/"server.log").open("w+b") as log:
             proc=subprocess.Popen(cmd,cwd=d,stdout=log,stderr=subprocess.STDOUT,env=env)
             try:
@@ -153,7 +153,7 @@ def smoke(exe,env=None):
                 with urllib.request.urlopen(req,timeout=60) as r:
                     result=json.load(r)
                 if result.get("tokens_predicted")!=4:raise RuntimeError(str(result)[:800])
-                print("DS27 two-shard synthetic CPU HTTP decode PASS",result["tokens_predicted"])
+                print("HTTP completion length",result["tokens_predicted"])
             finally:
                 if proc.poll() is None:proc.terminate()
                 proc.wait(timeout=20)
@@ -162,5 +162,6 @@ def smoke(exe,env=None):
                 print(data[-4500:])
         if "deepseek41" not in data:raise RuntimeError("missing architecture")
         if env and "Q4R_DS27 " not in data:raise RuntimeError("missing dispatch")
+        print("DS27 two-shard synthetic CPU HTTP decode PASS",result["tokens_predicted"])
 if __name__=="__main__":
     smoke(Path(sys.argv[1]).resolve())

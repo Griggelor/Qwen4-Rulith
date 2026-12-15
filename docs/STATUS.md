@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Synthetic two-shard HTTP test pending. Native compilation in progress. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Native HIP build and Windows launcher PASS. Rechecking synthetic CPU log evidence. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-15 · Test27 [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49628655789) PASS at `b7af8cfe7f54fbab45ff13cfc9521e0ef6e8a8bd`, internal server 16923044236. [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49629922123) PASS on Linux and Windows. [First CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49630478690) returned 4 tokens but the architecture assertion failed with default verbosity. Request explicit metadata logging for this fixture only.
 
 2026-12-15 · [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49629922123) Linux policy PASS. Added a generated two-layer deepseek41 host fixture with a separately mapped Q5_K Engram table, shared KV and index layers plus IQ2_XXS, IQ3_XXS, IQ3_S and MXFP4 experts. No real weights or hardware measurements.
 
