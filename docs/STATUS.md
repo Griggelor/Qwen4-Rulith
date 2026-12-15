@@ -1,6 +1,8 @@
 # Current development — Test26 on Strix Halo
 
-**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host policy PASS. CI pending. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host launcher policy PASS. Engine and Windows fixtures running. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+
+2026-12-15 · Test26 [engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49587867155) at `a9fe4d420b49152206a5773a5aa7a82bed34c886`. Host profile selects Fresh-Score, MTP presence, Pool25 and Auto26. Launcher policy PASS for one profile and 31 flags.
 
 2026-12-15 · Test25 logs showed 12/12 Qwen4 and 24/24 EXL3 Pool25 matches with dispatch. 55.57 ms/round on Qwen4 MTP2 and 73.48 on EXL3 MTP3. Test26 adds a bounded 1–3 controller, guarded sampler clone reuse, Flash identity score checks and two-output gather preparation. Test26 GPU NOT_RUN.
 

@@ -16,3 +16,5 @@ Test25 Qwen4 Q8_0 completed 12 requests and 3,887 tokens over 1,718 MTP2 rounds 
 The separate experimental MTP/DFlash2 controller chooses one proposer per cycle. It requires a compatible external head, a second draft context and greedy text-only execution. This profile leaves it off and does not change multimodal cache or sampling semantics.
 
 Test26 physical GPU checks and latency are NOT_RUN.
+
+Test26 [engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49587867155) at `a9fe4d420b49152206a5773a5aa7a82bed34c886`. Host profile selects Fresh-Score, MTP presence, Pool25 and Auto26. Launcher policy PASS for one profile and 31 flags.
