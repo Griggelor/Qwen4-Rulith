@@ -18,3 +18,5 @@ The separate experimental MTP/DFlash2 controller chooses one proposer per cycle.
 Test26 physical GPU checks and latency are NOT_RUN.
 
 Test26 [engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49587867155) at `a9fe4d420b49152206a5773a5aa7a82bed34c886`. Host profile selects Fresh-Score, MTP presence, Pool25 and Auto26. Launcher policy PASS for one profile and 31 flags.
+
+[Launcher fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49588012598) PASS. Local replay of the actual controller selected each synthetic winner at maximum 2 and 3. Checked clone logic for replay, partial rollback, insufficient RS and opt-out. Host evidence tests 37 PASS including Test25 EXL3 and Qwen4 regression replay checked separately. No Test26 GPU results.

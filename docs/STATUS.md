@@ -1,6 +1,8 @@
 # Current development — Test26 on Strix Halo
 
-**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host launcher policy PASS. Engine and Windows fixtures running. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host controller replay and Windows launcher PASS. Engine in CI. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+
+2026-12-15 · [Launcher fixtures](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49588012598) PASS. Local replay of the actual controller selected each synthetic winner at maximum 2 and 3. Checked clone logic for replay, partial rollback, insufficient RS and opt-out. Host evidence tests 37 PASS including Test25 EXL3 and Qwen4 regression replay checked separately. No Test26 GPU results.
 
 2026-12-15 · Test26 [engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49587867155) at `a9fe4d420b49152206a5773a5aa7a82bed34c886`. Host profile selects Fresh-Score, MTP presence, Pool25 and Auto26. Launcher policy PASS for one profile and 31 flags.
 

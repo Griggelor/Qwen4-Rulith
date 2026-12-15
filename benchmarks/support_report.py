@@ -18,6 +18,7 @@ from fabric_alloc_report import FabricAllocEvidence
 from test19_evidence import Test19Evidence
 from test20_evidence import FreshScoreEvidence
 from test21_evidence import Test21Evidence
+from test26_evidence import Test26Evidence
 from test25_evidence import Test25Evidence
 from test24_evidence import Test24Evidence
 from test23_evidence import Test23Evidence
@@ -179,6 +180,7 @@ def summarize(lines):
     test19=Test19Evidence()
     fresh=FreshScoreEvidence()
     t21=Test21Evidence()
+    t26=Test26Evidence()
     t25=Test25Evidence()
     t24=Test24Evidence()
     t23=Test23Evidence()
@@ -199,6 +201,7 @@ def summarize(lines):
         triage.observe_line(line)
         fresh.observe(line)
         t21.observe(line)
+        t26.observe(line)
         t25.observe(line)
         t24.observe(line)
         t23.observe(line)
@@ -208,7 +211,7 @@ def summarize(lines):
         if marker < 0:
             continue
         s = line[marker:].strip()
-        if t25.consume(s) or t24.consume(s) or t23.consume(s) or t22.consume(s) or t21.consume(s) or fresh.consume(s) or test19.consume(s):
+        if t26.consume(s) or t25.consume(s) or t24.consume(s) or t23.consume(s) or t22.consume(s) or t21.consume(s) or fresh.consume(s) or test19.consume(s):
             continue
         if s.startswith("Q4R_FABRIC_ALLOC"):
             try:
@@ -627,15 +630,18 @@ def summarize(lines):
     test19_report=test19.summary(counts)
     fresh_report=fresh.summary(bool(test19_report["marker_counts"]))
     earlier=bool(fresh_report["marker_counts"] or test19_report["marker_counts"])
-    result25=t25.summary(earlier or bool(t21.n or t22.n or t23.n or t24.n))
-    result24=t24.summary(earlier or bool(t25.n or t21.n or t22.n or t23.n))
-    result23=t23.summary(earlier or bool(t25.n or t21.n or t22.n or t24.n))
-    result21=t21.summary(earlier or bool(t25.n or t22.n or t23.n or t24.n))
-    result22=t22.summary(earlier or bool(t25.n or result21["observations"] or t23.n or t24.n))
+    result26=t26.summary(earlier or bool(t21.n or t22.n or t23.n or t24.n or t25.n))
+    result25=t25.summary(earlier or bool(t26.n or t21.n or t22.n or t23.n or t24.n))
+    result24=t24.summary(earlier or bool(t26.n or t25.n or t21.n or t22.n or t23.n))
+    result23=t23.summary(earlier or bool(t26.n or t25.n or t21.n or t22.n or t24.n))
+    result21=t21.summary(earlier or bool(t26.n or t25.n or t22.n or t23.n or t24.n))
+    result22=t22.summary(earlier or bool(t26.n or t25.n or result21["observations"] or t23.n or t24.n))
+    if result26["observations"]:counts["test26.research_observations"]=result26["observations"]
     if result25["observations"]:counts["test25.research_observations"]=result25["observations"]
     if result24["observations"]:counts["test24.research_observations"]=result24["observations"]
     if result23["observations"]:counts["test23.research_observations"]=result23["observations"]
     if result22["observations"]:counts["test22.research_observations"]=result22["observations"]
+    if result26["issues"]:counts["test26.research_invalid"]=1
     if result25["issues"]:counts["test25.research_invalid"]=1
     if result24["issues"]:counts["test24.research_invalid"]=1
     if result23["issues"]:counts["test23.research_invalid"]=1
@@ -654,7 +660,7 @@ def summarize(lines):
             "dflash_adaptive_observed":dflash2_mixed and resets > 0 and dflash_caps > 0,
             "dflash_short_widths":[list(w) for w in sorted(widths)],
             "marker_counts":dict(sorted(counts.items())), "last_shapes":last_shapes,
-            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "hc_late_tail_native":hc_report, "fabric_alloc":fabric_report, "test19":test19_report, "test20":fresh_report, "test21":result21, "test22":result22, "test23":result23, "test24":result24, "test25":result25, "ignored_markers":ignored_markers,
+            "recent_adaptive":list(records), "dual_cycle_samples":dual_cycles.summary(), "qsa_last_pair_shapes_all_visible_hypothesis":qsa_work, "runtime":runtime.summary(), "triage":triage.summary(), "gpu_timeline":timeline.summary(), "direct_scan":direct_report, "qsa_rank_native":rank_report, "gdn_alpha_native":gdn_report, "hc_late_tail_native":hc_report, "fabric_alloc":fabric_report, "test19":test19_report, "test20":fresh_report, "test21":result21, "test22":result22, "test23":result23, "test24":result24, "test25":result25, "test26":result26, "ignored_markers":ignored_markers,
             "limitations":["Only allowlisted structured markers; no raw lines, paths or prompts.",
                            "Graph/host dispatch markers are not GPU launch counts or timing.",
                            "QSA route samples are bounded by geometry/width. Schema-1 graph/dispatch samples have no role; schema-2 uses fixed graph tags (unknown explicit for untagged dispatch).",
@@ -668,6 +674,8 @@ def require_feature_evidence(support, mode, phase, expected_family=1):
     if support.get("schema") != 1:
         raise ValueError("unsupported support evidence")
     counts = support.get("marker_counts", {})
+    if any(v and k.startswith("test26.") for k,v in counts.items()):
+        raise ValueError("Test26 diagnostic evidence is outside qualified production phases")
     if any(v and k.startswith("test25.") for k,v in counts.items()):
         raise ValueError("Test25 diagnostic evidence is outside qualified production phases")
     if any(v and k.startswith("test24.") for k,v in counts.items()):
