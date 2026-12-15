@@ -1,6 +1,8 @@
 # Current development — Test25 on Strix Halo
 
-**Current · 2026-12-15** Test25 Flash-Next EXL3/Q4 candidate staged. CI pending, GPU NOT_RUN. Test24 remains the measured Qwen4 baseline. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host launcher policy PASS. Windows and GPU pending. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+
+2026-12-15 · Test25 engine input `2a6bf39c42f3a5576696a3c2455a63296bf819e8`. Host launcher policy PASS for one profile and 30 switches. Native transport fixtures pending. GPU NOT_RUN.
 
 2026-12-15 · Test24 device evidence PASS for the observed 11/11 parity checks and dispatches, 42.60 tokens/s and 55.63 ms/round over 21 requests. Test25 adds native Flash F16 matching, per-width guards and dirty-lane angle refresh. CI pending, GPU NOT_RUN.
 

@@ -9,3 +9,5 @@ On first eligible use per family, layer and query count, the native output is re
 The angle update compares one position triple per lane, ballots across 32 lanes and recomputes only changed triples. At 31,680 blocks the update launches 248 thread blocks instead of 7,920. This is a work count, not a latency measurement. The first check also skips the old full FP32 diagnostic buffer. The explicit FP32 rounding boundaries remain.
 
 First device check should use Flash-Next EXL3, a single long chat above 32k context with an image, then normal text generation. Q4 GGUF can use the same profile. Device results for Test25 are NOT_RUN.
+
+Test25 engine input `2a6bf39c42f3a5576696a3c2455a63296bf819e8`. Host launcher policy PASS for one profile and 30 switches. Native transport fixtures pending. GPU NOT_RUN.

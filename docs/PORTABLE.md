@@ -1,6 +1,6 @@
 # Portable builds — Test25 and retained baselines
 
-**Current · 2026-12-15** Test25 Flash-Next EXL3/Q4 candidate staged. CI pending, GPU NOT_RUN. Test24 remains the measured Qwen4 baseline. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test25 · Flash-Next EXL3 and Q4 share one flash-pool profile. Test24 remains the measured Qwen4 baseline. Host launcher policy PASS. Windows and GPU pending. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
