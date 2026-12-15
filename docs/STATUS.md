@@ -1,6 +1,8 @@
 # Current development — Test26 on Strix Halo
 
-**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host graph retry. Windows launcher and 325 benchmark tests PASS. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host graph PASS. Windows HIP in progress, GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+
+2026-12-15 · [Host graph retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49589143415) PASS on both target layouts at widths 1–4 with mutated padding and extra consumer rejected. Linux server build PASS. Exact 40-file source manifest `94ee3e92de3c08f70c5c137fd9a5c2411e989d01aca44fc23f257895f88ee8c2`. Local packaging suite 49 PASS. Require real successful native export metadata before assembly.
 
 2026-12-15 · [First graph run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49587867155) refused the valid mask graph before HIP compilation. GGML counts a cast's self-edge while its general fusion check counts later consumers only. Check both internal casts explicitly for exactly two uses and no exposed output. Added external reader and mutated padding regressions. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49588673896) 325 PASS.
 
