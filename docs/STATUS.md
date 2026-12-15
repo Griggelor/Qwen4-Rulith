@@ -1,6 +1,8 @@
-# Current development — Test23 on Strix Halo
+# Current development — Test24 on Strix Halo
 
-**Current · 2026-12-15** [Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814) remains the baseline. Test23 failed all 11 GPU comparisons and stayed on the reference path. No repeat needed. [Test23](TEST23_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 verify-rms in CI. Test22 remains the device baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · Test23 ISA review and a synthetic CPU witness identify a contracted first sum-of-squares addition. Test24 enforces the rounded input to the butterfly, reuses exact rotation angles, and compares each stage on first use. Full GPU parity and timing pending.
 
 2026-12-15 · Test23 Studio parity FAIL on 10 target layers and MTP layer 40, all at 31,680 blocks. No Q4R_POOL23_RUN. The original path completed 9 requests with 2,706 tokens in 74,386.464 ms over 1,183 rounds (62.88 ms/round, 36.38 tokens/s, 1,514/2,366 accepted). Three negative reference intervals invalidate kernel timing comparisons. The parser now preserves the independent equality flag and discards invalid timing pairs. Local evidence tests PASS (26), replay confirms all 11 mismatches. Keep the parity guard and use Test22 as the baseline.
 

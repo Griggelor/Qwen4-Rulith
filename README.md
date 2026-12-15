@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-15** [Test22 mtp-presence](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49258389206/artifacts/16738240814) remains the baseline. Test23 failed all 11 GPU comparisons and stayed on the reference path. No repeat needed. [Test23](docs/TEST23_STUDIO.md) · [Test22](docs/TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 verify-rms in CI. Test22 remains the device baseline. [Test24](docs/TEST24_STUDIO.md) · [Test22](docs/TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
