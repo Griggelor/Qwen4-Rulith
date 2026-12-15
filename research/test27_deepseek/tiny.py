@@ -157,10 +157,21 @@ def smoke(exe,env=None):
             finally:
                 if proc.poll() is None:proc.terminate()
                 proc.wait(timeout=20)
+                # Waiting on a killed Windows wrapper does not wait on all
+                # job members. Observe the actual release of each mapped file.
+                for shard in Path(d).glob("tiny-*.gguf"):
+                    deadline=time.monotonic()+10
+                    while True:
+                        try:
+                            shard.unlink()
+                            break
+                        except PermissionError:
+                            if time.monotonic()>=deadline:raise
+                            time.sleep(.05)
                 log.seek(0)
                 data=log.read().decode(errors="replace")
                 print(data[-4500:])
-        if "deepseek41" not in data:raise RuntimeError("missing architecture")
+        if "deepseek41" not in data.replace("arch=deepseek41",""):raise RuntimeError("missing architecture metadata")
         if env and "Q4R_DS27 " not in data:raise RuntimeError("missing dispatch")
         print("DS27 two-shard synthetic CPU HTTP decode PASS",result["tokens_predicted"])
 if __name__=="__main__":
