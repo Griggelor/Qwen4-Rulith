@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "test_id": "Test24",
+  "engine_run": 49500387003,
+  "engine_commit": "4103ecf6f24cb3d5f3b5a7c541830e86a9f14bde",
+  "engine_branch": "test16-topk-ties",
+  "workflow_path": ".github/workflows/test24-engine-candidate.yml",
+  "artifact_name": "qwen4-rulith-engine-only-test24-research",
+  "source_sha256": "d4bfa9f04b6c17d9d7a1a8d1c8b4a8b909dd103304a719eb7d07c901eb723697",
+  "source_files": 40
+}

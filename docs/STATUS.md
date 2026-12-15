@@ -1,6 +1,8 @@
 # Current development — Test24 on Strix Halo
 
-**Current · 2026-12-15** Test24 Windows launcher passed. Backend compilation and device confirmation pending. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 Linux graph and rounding checks passed. Windows HIP build underway. Device timing pending. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · [Engine](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500387003) passed Linux server compilation and the target/MTP graph fixture. The synthetic first-add witness reproduced nine differing half outputs here and in CI. Manifest SHA-256 `d4bfa9f04b6c17d9d7a1a8d1c8b4a8b909dd103304a719eb7d07c901eb723697` covers 40 files including the HIP context header. Local replay of the actual new kernel bodies matched 18,043,008 synthetic half outputs and tested hits, changes and rewinds on each axis. [Benchmark tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49500819353) PASS (318). Portable assembly requires the exact successful native export.
 
 2026-12-15 · Local log tests PASS (30). The parser keeps legacy_norm separate from candidate mismatches, checks counts and first offset against row bounds, and requires verified subsequent dispatch. Prior Test23 failure replay preserved. Windows launcher passed its process tests.
 

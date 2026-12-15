@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-15** Test24 Windows launcher passed. Backend compilation and device confirmation pending. [Test24](docs/TEST24_STUDIO.md) · [Test22](docs/TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 Linux graph and rounding checks passed. Windows HIP build underway. Device timing pending. [Test24](docs/TEST24_STUDIO.md) · [Test22](docs/TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
