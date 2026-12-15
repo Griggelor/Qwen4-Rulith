@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Native HIP build and Windows launcher PASS. Rechecking synthetic CPU log evidence. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Synthetic CPU decode PASS. Dual-backend Studio package undergoing qualification. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-15 · [Synthetic host retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49648325168) PASS at `acffaee2453fe6a3260a91362f4dfc32295b9517`. Confirmed 4 output tokens over HTTP on 2 generated GGUF parts. Packaging preserves 295 Test26 payload files in place. Local staging PASS. Device, real 1214, Studio and DSpark inference NOT_RUN.
 
 2026-12-15 · Test27 [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49628655789) PASS at `b7af8cfe7f54fbab45ff13cfc9521e0ef6e8a8bd`, internal server 16923044236. [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49629922123) PASS on Linux and Windows. [First CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49630478690) returned 4 tokens but the architecture assertion failed with default verbosity. Request explicit metadata logging for this fixture only.
 

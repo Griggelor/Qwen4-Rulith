@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Native HIP build and Windows launcher PASS. Rechecking synthetic CPU log evidence. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](docs/TEST26_STUDIO.md) · [Test27](docs/TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Synthetic CPU decode PASS. Dual-backend Studio package undergoing qualification. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](docs/TEST26_STUDIO.md) · [Test27](docs/TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

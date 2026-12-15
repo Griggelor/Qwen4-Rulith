@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "parent": {
+      "run": 49590331233,
+      "commit": "0d5657e19a3c1c2e48c4ecd4e3dfb91c7f3f1ff6",
+      "branch": "test16-topk-ties",
+      "workflow": ".github/workflows/test26-profile-packs.yml",
+      "paths": [
+        "portable/package_portable.py",
+        "portable/profile_probe.py"
+      ],
+      "artifact": 16908976533,
+      "sha256": "6cf62b4af19066d4458da543d37279c094427eeb4541302e14f015223c5dc601",
+      "name": "Qwen4-Rulith_Portable_gfx1151_Test26-auto-mtp",
+      "bytes": 149799672
+    },
+    "native": {
+      "run": 49628655789,
+      "commit": "b7af8cfe7f54fbab45ff13cfc9521e0ef6e8a8bd",
+      "branch": "test27-deepseek41",
+      "workflow": ".github/workflows/test27-deepseek.yml",
+      "paths": [
+        "source-lock.json",
+        "research/test27_deepseek/build.py"
+      ],
+      "artifact": 16923044236,
+      "sha256": "acf9b43ec85ac76d6782f8f6fe4d7d550bd14b129f0b0329e61dbeeed0d239fd",
+      "name": "test27-internal-native",
+      "bytes": 33567046
+    },
+    "router": {
+      "run": 49629922123,
+      "commit": "1cfd1e39ec88a223b0c90d6aacd893b475f225a1",
+      "branch": "test27-deepseek41",
+      "workflow": ".github/workflows/test27-launcher.yml",
+      "paths": [
+        "research/test26_profiles",
+        "research/test27_deepseek/launcher.cpp",
+        "research/test27_deepseek/test_route.cpp",
+        "research/test27_deepseek/test_native27.py",
+        "research/test27_deepseek/route.hpp",
+        "research/test27_deepseek/CMakeLists.txt"
+      ]
+    },
+    "host": {
+      "run": 49648325168,
+      "commit": "acffaee2453fe6a3260a91362f4dfc32295b9517",
+      "branch": "test27-deepseek41",
+      "workflow": ".github/workflows/test27-host.yml",
+      "paths": [
+        "research/test27_deepseek/tiny.py"
+      ]
+    }
+  },
+  "llama_cpp": "08c00f2becc85024ef5cb4d705e402bf9a65b0a0",
+  "compiler": "19.44.35230.0",
+  "parent_inner": {
+    "bytes": 149799460,
+    "sha256": "7838582082f233b284e968c49c0681c20804b66dea9b38d848c5345a3b166988"
+  }
+}

@@ -1,0 +1,24 @@
+Test27 | Windows x64 | AMD Strix Halo gfx1151 | Experimentell
+
+Das gesamte Paket in einen neuen Ordner entpacken. Die Unterordner hip,
+ds41 und .kpack zusammen lassen. In Unsloth Studio nur hip auswaehlen.
+Das bisherige Test26-Paket als Rueckfall behalten.
+
+Qwen4 und Flash-Next EXL3 oder Q4 behalten Test26 Auto-MTP.
+Das GGUF-Feld general.architecture=deepseek41 startet das getrennte
+DeepSeek-Backend. Es eignet sich fuer lokale GGUF-Dateien. Alle Teile
+derselben Quantisierung im selben Verzeichnis auf einer schnellen NVMe
+ablegen. Den ersten Teil laden. Modell und Drafter sind nicht enthalten.
+
+Ein erster Lauf mit DeepSeek-V4.1-Flash-1214 von Unsloth
+UD-Q2_K_XL (7 Teile) oder vorhandenes UD-IQ2_XXS (6 Teile). 32768 Kontext,
+eine Sitzung, eine normale laengere Antwort. Falls vorhanden, den
+passenden DSpark-Drafter von 1214 verwenden. Kein Qwen-MTP fuer DeepSeek.
+Nur den normalen Server-Log aufheben. Q4R_DS27 zeigt die Cache-Planung.
+Die tatsaechliche Cache-Groesse und die Aktivierung von DSpark stehen im
+Server-Log. Kein Mischen der Releases 1017 und 1214.
+
+Der Launcher plant den GPU-Cache nur bei geeigneten Einstellungen.
+Kein automatischer Download. Direkte Vorgaben und Studio-Limits beachten.
+Die Zahl von 25 bis 30 Token/s ist ein Ziel. Ein Test auf echter Hardware
+mit dem 1214-Modell steht noch aus.

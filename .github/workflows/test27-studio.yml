@@ -1,0 +1,57 @@
+name: Test27 Studio
+on:
+  push:
+    branches: [test27-deepseek41]
+    paths:
+      - '.github/workflows/test27-studio.yml'
+      - 'research/test27_deepseek/package.py'
+      - 'research/test27_deepseek/download.py'
+      - 'research/test27_deepseek/pins.json'
+      - 'research/test27_deepseek/START_HIER.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require pinned builds and qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Path work
+          python research/test27_deepseek/download.py
+      - name: Rebuild verified router and exercise both process paths
+        run: |
+          cmake -S research/test27_deepseek -B work/router -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE) {throw 'configure'}
+          cmake --build work/router --config Release --parallel 2
+          if ($LASTEXITCODE) {throw 'compile'}
+          work/router/Release/test-route.exe
+          if ($LASTEXITCODE) {throw 'policy'}
+          python research/test26_profiles/test_native.py work/router/Release
+          if ($LASTEXITCODE) {throw 'original transport'}
+          python research/test27_deepseek/test_native27.py work/router/Release
+          if ($LASTEXITCODE) {throw 'DeepSeek transport'}
+          $file=Get-ChildItem work/router/CMakeFiles -Recurse -Filter CMakeCXXCompiler.cmake
+          $ver=(Get-Content research/test27_deepseek/pins.json -Raw | ConvertFrom-Json).compiler
+          if (-not (Select-String -Path $file.FullName -SimpleMatch ('set(CMAKE_CXX_COMPILER_VERSION "'+$ver+'")'))) {throw 'compiler drift'}
+      - name: Check both dependency trees and run the CPU fixture through the shipped executable
+        run: |
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE) {throw 'pefile'}
+          python research/test27_deepseek/package.py
+          if ($LASTEXITCODE) {throw 'package'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Qwen4-Rulith_Portable_gfx1151_Test27-Studio
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test27-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
