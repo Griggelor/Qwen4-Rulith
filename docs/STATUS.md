@@ -1,6 +1,8 @@
 # Current development — Test26 on Strix Halo
 
-**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host graph, launcher and local profile tests PASS. HIP building. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+**Current · 2026-12-15** [Test26 auto-mtp ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49590331233/artifacts/16908976533) for Flash-Next EXL3, Q4 GGUF and Qwen4. Windows and archive verification PASS. Test26 GPU NOT_RUN. First check with one long EXL3 image chat. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+
+2026-12-15 · Test26 [native build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49589143415), [portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49590230686) and [profile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49590331233) PASS. Download and embedded ZIP verified, all 297 payload hashes and all 292 parent payload hashes matched. Host controller replay and 120 Flash matcher cases passed. Device parity and performance pending.
 
 2026-12-15 · Local profile tests 6 PASS. The [launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49588012598) and exact [parent workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49590230686) are required. The installer-free package keeps the configured MTP maximum. The Studio guide asks for one long Flash-Next EXL3 chat.
 
