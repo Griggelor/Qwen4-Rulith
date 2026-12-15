@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** Test24 engine and verify-rms launcher in CI. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 Windows launcher passed. Backend compilation and device confirmation pending. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

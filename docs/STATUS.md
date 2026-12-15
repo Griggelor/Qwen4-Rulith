@@ -1,6 +1,8 @@
 # Current development — Test24 on Strix Halo
 
-**Current · 2026-12-15** Test24 engine and verify-rms launcher in CI. Keep Test22 as baseline. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+**Current · 2026-12-15** Test24 Windows launcher passed. Backend compilation and device confirmation pending. [Test24](TEST24_STUDIO.md) · [Test22](TEST22_STUDIO.md).
+
+2026-12-15 · Local log tests PASS (30). The parser keeps legacy_norm separate from candidate mismatches, checks counts and first offset against row bounds, and requires verified subsequent dispatch. Prior Test23 failure replay preserved. Windows launcher passed its process tests.
 
 2026-12-15 · One Test24 profile selects fresh score, MTP presence and Pool24. Explicit Test23 or rank-cache settings are rejected. Local launcher policy PASS. Windows fixtures and device checks pending.
 
