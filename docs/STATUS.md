@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Isolated Windows HIP build pending for DeepSeek 4.1 1214. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** Test27 on `test27-deepseek41`. Windows build and launcher gates pending. Local C++ policy PASS. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-15 · Test27 [native build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49628655789) started. Local bounded GGUF detector and cache planner PASS including 197 truncations. Dedicated DS41 process for the matching architecture only. Respect explicit placement, speculation, context and cache settings.
 
 2026-12-15 · Isolated Windows HIP build pending for DeepSeek 4.1 1214.
 
