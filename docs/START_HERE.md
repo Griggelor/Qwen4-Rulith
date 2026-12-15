@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** [Test25 flash-pool ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523873352/artifacts/16872437652) for Flash-Next EXL3, Q4 GGUF and Qwen4. Windows and archive verification PASS. Test25 GPU NOT_RUN. First check with one long EXL3 image chat. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host policy PASS. CI pending. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

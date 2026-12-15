@@ -1,0 +1,18 @@
+# Test26 · Studio Auto-MTP
+
+Experimental Windows HIP gfx1151 build. The previous [Test25 package](TEST25_STUDIO.md) remains the rollback point.
+
+## Measured baseline
+
+Test25 Qwen4 Q8_0 completed 12 requests and 3,887 tokens over 1,718 MTP2 rounds at 40.71 tokens/s and 55.57 ms per round. All 12 Pool25 tuples matched and ran. Flash-Next EXL3 4.05 bpw completed 11 requests and 3,191 tokens over 1,332 MTP3 rounds at 32.60 tokens/s and 73.48 ms per round. All 24 Pool25 tuples matched and ran. The Flash run took 1,332 sampler copies, zero restores and showed declined decode score matches at four and sixteen query rows. Acceptance was 46.25% over three proposal positions. The log cannot establish whether MTP2 wins.
+
+## Changes
+
+- One generating slot and an initialized pure MTP proposer can try depths 1 through the configured maximum of 2 or 3. Start with 2. Compare generated tokens per millisecond in generation-only steps. Ignore warm-up after a change, require eight samples for each probe, keep a 3% switching threshold, hold the winner for 32 steps and revisit stale alternatives. Respect remaining context, caller cap, minimum, slot tables, explicit opt-outs and fixed-seed sampled requests. Reset across tasks and context bands.
+- Skip Flash sampler clones only with the existing PART or bounded RS rollback proof. Replay, unknown rollback capacity and explicit overrides retain their original handling. This is separate from the Qwen4 MTP2 presence proposal.
+- After an image, Flash EXL3 and Q4 can use F16 identity gathers with Wave32 pair scoring. Compare the entire F32 score against the reference before reuse per family, layer and width. A mismatch keeps the normal chain. Retain the native clean-text cache.
+- Both targets can prepare 2,051 selections padded to 2,304 in one HIP pass. Require the exact closed graph and compare both the I32 rows and every F16 mask bit before reuse. Exclude the 2,115-entry MTP route.
+
+The separate experimental MTP/DFlash2 controller chooses one proposer per cycle. It requires a compatible external head, a second draft context and greedy text-only execution. This profile leaves it off and does not change multimodal cache or sampling semantics.
+
+Test26 physical GPU checks and latency are NOT_RUN.

@@ -1,6 +1,8 @@
-# Current development — Test25 on Strix Halo
+# Current development — Test26 on Strix Halo
 
-**Current · 2026-12-15** [Test25 flash-pool ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523873352/artifacts/16872437652) for Flash-Next EXL3, Q4 GGUF and Qwen4. Windows and archive verification PASS. Test25 GPU NOT_RUN. First check with one long EXL3 image chat. [Test25](TEST25_STUDIO.md) · [Test24](TEST24_STUDIO.md).
+**Current · 2026-12-15** Test26 · Auto-MTP, guarded Flash scoring and shared attention preparation. Host policy PASS. CI pending. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test25](TEST25_STUDIO.md).
+
+2026-12-15 · Test25 logs showed 12/12 Qwen4 and 24/24 EXL3 Pool25 matches with dispatch. 55.57 ms/round on Qwen4 MTP2 and 73.48 on EXL3 MTP3. Test26 adds a bounded 1–3 controller, guarded sampler clone reuse, Flash identity score checks and two-output gather preparation. Test26 GPU NOT_RUN.
 
 2026-12-15 · Test25 [native build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49522951072), [portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523818846) and [profile](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49523873352) PASS. Download and embedded ZIP verified, all 297 payload hashes and all 292 parent payload hashes matched. HIP spot checks show the rounded squares and wave mask branch. Separate [gather CPU check](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49524306095) PASS for 552,960 pairs. Device parity and performance pending.
 
