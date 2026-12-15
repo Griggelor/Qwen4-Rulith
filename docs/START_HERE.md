@@ -1,6 +1,6 @@
 # START HERE — active handover (2026-12-15)
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Rerunning native Studio checks after the synthetic file-release fix. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** [Test27 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49649321968/artifacts/16932335053) · Windows x64 gfx1151 · Qwen4 and Flash-Next EXL3/Q4 retain Test26. DeepSeek 4.1 adds a separate routed backend. Windows and Linux synthetic CPU decode PASS. Real models, GPU and timing NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-15** Test27 on `test27-deepseek41`. Rerunning native Studio checks after the synthetic file-release fix. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-15** [Test27 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49649321968/artifacts/16932335053) · Windows x64 gfx1151 · Qwen4 and Flash-Next EXL3/Q4 retain Test26. DeepSeek 4.1 adds a separate routed backend. Windows and Linux synthetic CPU decode PASS. Real models, GPU and timing NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-15 · Test27 on `test27-deepseek41` · [Windows package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49649321968) and [CPU fixture](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49649253278) PASS. Independent downloaded ZIP verification PASS for 576 files. 295 unchanged Test26 paths, 50 header cases, 45 PE files. First device check with one existing 1214 UD-Q2_K_XL or UD-IQ2_XXS chat. No throughput claim.
 
 2026-12-15 · The package gate requires [host retry](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49649253278) at `efdc076bf325b4d60f24e078816a0ecb9a7f6c90` before the Windows smoke run. Engine and operator files unchanged.
 
