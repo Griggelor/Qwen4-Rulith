@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** Test28 · `test28-auto-mtp` · Experimental Studio server. Build pending, GPU NOT_RUN. Last verified package [Test27.2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668). [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test28 · `test28-auto-mtp` · Windows build pending, GPU NOT_RUN. Two independent downstream patches prepared for Rulith review. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · Both proposed Rulith patches apply independently to a789d30. Extracted rollback and prompt-history guards PASS locally with UBSan. No upstream submission. Windows server and patch translation unit builds pending.
 
 2026-12-17 · Test26 Qwen4 reported eligible=0, 5332 proposals over 2666 rounds. Test25 Flash-Next predates Auto26. Studio may request probabilistic drafts. Log actual admission, keep fixed sampled seeds and unsupported probabilistic requests on the original path. Preserve configured caps and isolate the incumbent from the last probe. Staged host controller replay PASS with UBSan. Windows and GPU pending.
 

@@ -1,0 +1,28 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 336cd7b..cc06e14 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -7378,7 +7378,14 @@ private:
+ 
+             // verify and try to accept the draft
+             {
+-                common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));
++                // Verification always returns at least one token, even after EOG truncation.
++                // Thus rollback is at most n_draft. Only checkpoint replay restores the sampler.
++                const bool can_trim = ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_PART ||
++                        (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_draft <= llama_n_rs_seq(ctx_tgt));
++                common_sampler_ptr smpl_save;
++                if (slot.spec_is_replay || !can_trim) {
++                    smpl_save.reset(common_sampler_clone(slot.smpl.get()));
++                }
+ 
+                 GGML_ASSERT(spec_i_batch.size() == n_draft + 1);
+                 GGML_ASSERT(slot.spec_draft_q.empty() || (slot.spec_draft_q.size() == slot.spec_draft.size()));
+@@ -7456,6 +7463,7 @@ private:
+                         slot.mem.seq_rm(slot.id, ckpt.pos_max + 1, -1);
+ 
+                         slot.prompt.tokens.keep_first(ckpt.n_tokens);
++                        GGML_ASSERT(smpl_save);
+                         common_sampler_copy(smpl_save.get(), slot.smpl.get());
+ 
+                         return;

@@ -1,0 +1,49 @@
+name: Test28 Rulith contributions
+on:
+  push:
+    branches: [test28-auto-mtp]
+    paths: ['contrib/rulith/*.patch', 'contrib/rulith/check.py', '.github/workflows/test28-upstream.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        patch: [01-sampler-rollback, 02-mtp-history]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Apply one contribution to the pristine Rulith commit
+        run: |
+          git init work/engine
+          sha=$(jq -r .engine.commit source-lock.json)
+          git -C work/engine fetch --depth 1 "$(jq -r .engine.url source-lock.json)" "$sha"
+          git -C work/engine checkout --detach FETCH_HEAD
+          test "$(git -C work/engine rev-parse HEAD)" = "$sha"
+          patch="$PWD/contrib/rulith/${{ matrix.patch }}.patch"
+          git -C work/engine apply --check "$patch"
+          git -C work/engine apply "$patch"
+          git -C work/engine diff --check
+          python3 contrib/rulith/check.py work/engine ${{ matrix.patch }}
+      - name: Compile the modified translation units with upstream flags
+        run: |
+          cmake -S work/engine -B work/build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+          python3 - <<'PY'
+          import json,subprocess,shlex,pathlib
+          paths={"tools/server/server-context.cpp"}
+          if "${{ matrix.patch }}"=="02-mtp-history":paths.add("common/speculative.cpp")
+          for item in json.load(open("work/build/compile_commands.json")):
+              path=pathlib.Path(item["file"]).resolve()
+              rel=next((p for p in paths if path==pathlib.Path("work/engine",p).resolve()),None)
+              if not rel:continue
+              args=shlex.split(item["command"])
+              args[args.index("-o")+1]="/tmp/"+path.name+".o"
+              subprocess.run(args,cwd=item["directory"],check=True)
+              paths.remove(rel)
+          assert not paths,paths
+          PY

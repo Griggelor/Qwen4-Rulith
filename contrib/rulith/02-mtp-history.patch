@@ -1,0 +1,50 @@
+diff --git a/common/speculative.h b/common/speculative.h
+index 3af2969..e29a448 100644
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -56,6 +56,9 @@ common_speculative * common_speculative_init(common_params_speculative & params,
+ 
+ void common_speculative_free(common_speculative * spec);
+ 
++// Whether draft() needs the text history in common_speculative_draft_params::prompt.
++bool common_speculative_needs_prompt(const common_speculative * spec);
++
+ // strixllama: speculative sampling (see common_sampler_sample_and_accept_n_spec). A drafter that supports it (MTP)
+ // draws each draft token from q - its own top candidates through the target's top-k, top-p and min-p (at temperature 1,
+ // as the target's chain applies them) and the target's temperature times qscale - and records q's support
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index b48abc0..0d79849 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -3077,6 +3077,13 @@ common_speculative * common_speculative_init(common_params_speculative & params,
+     return result.release();
+ }
+ 
++bool common_speculative_needs_prompt(const common_speculative * spec) {
++    // MTP uses its own state and id_last. Check the actual implementations after
++    // initialization, since fallback proposers may dereference the history.
++    return !spec || spec->impls.size() != 1 ||
++            spec->impls.front()->type != COMMON_SPECULATIVE_TYPE_DRAFT_MTP;
++}
++
+ void common_speculative_free(common_speculative * spec) {
+     if (spec == nullptr) {
+         return;
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 336cd7b..3281323 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -5869,7 +5869,12 @@ private:
+                             slot.spec_ckpt.update_dft(ctx_dft, slot.id, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY);
+                         }
+ 
+-                        slot.spec_prompt = slot.prompt.tokens.get_text_tokens();
++                        if (common_speculative_needs_prompt(spec.get())) {
++                            slot.spec_prompt = slot.prompt.tokens.get_text_tokens();
++                        } else {
++                            // Keep a valid vector for diagnostics, even after a previous full copy.
++                            slot.spec_prompt.clear();
++                        }
+ 
+                         const bool spec_reject = slot.use_spec_rejection();
+ 
