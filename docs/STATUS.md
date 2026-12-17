@@ -1,6 +1,8 @@
-# Current development — Test27 on Strix Halo
+# Current development — Test28 on Strix Halo
 
-**Current · 2026-12-17** Test28 · `test28-auto-mtp` · Experimental Studio server. Build pending, GPU NOT_RUN. Last verified package [Test27.2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668). [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test28 · `test28-auto-mtp` · [Test28 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50113498565/artifacts/17144966221) · Qwen4 Q8_0 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test28 guide](TEST28_STUDIO.md) · [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · [Test28 native run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50113498565) PASS at 1afe14ed940a531dfcdf0d52f1b3a0992b07430a. Downloaded portable verified against Test27.2. Server DLL and guide changed, all previous GPU and ds41 payloads identical. Separate Rulith translation units and guard replay PASS. No PR sent. Studio and target GPU NOT_RUN.
 
 2026-12-17 · Windows compiled the server sources. Relinking against MSVC-generated import archives failed with unresolved exports. Use the same LLVM linker for import libraries and the server, and check original imported names before compilation. GPU NOT_RUN.
 

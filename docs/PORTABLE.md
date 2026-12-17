@@ -1,6 +1,6 @@
-# Portable builds — Test27 and retained baselines
+# Portable builds — Test28 and retained baselines
 
-**Current · 2026-12-17** Test28 · `test28-auto-mtp` · Experimental Studio server. Build pending, GPU NOT_RUN. Last verified package [Test27.2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668). [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test28 · `test28-auto-mtp` · [Test28 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50113498565/artifacts/17144966221) · Qwen4 Q8_0 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test28 guide](TEST28_STUDIO.md) · [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
