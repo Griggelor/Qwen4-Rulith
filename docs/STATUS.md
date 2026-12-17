@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.1 launcher qualification pending. Wait for the matched package before selecting ds41. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.1 launcher PASS, Studio packaging pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · [Test27.1 launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50044346446) Windows transport and Linux sanitizers PASS. Pin the verified router and exercise both Studio entry points with local DLLs and a two-shard synthetic CPU HTTP completion.
 
 2026-12-17 · Test27.1 launcher. A reported unknown deepseek41 architecture came from Rulith. The old profile marker cannot distinguish an old directory from failed detection. Add explicit ds41 selection, fit and cache policy on both paths, redacted route evidence and split metadata tests. Local ASan/UBSan policy PASS (leak detection disabled), Windows pending.
 

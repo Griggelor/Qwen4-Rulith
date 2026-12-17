@@ -17,7 +17,7 @@ from profile_probe import probe_native,write_fixture
 from tiny import smoke
 
 EXE="hip/llama-server.exe"
-NAME="Qwen4-Rulith_Portable_gfx1151_Test27-Studio.zip"
+NAME="Qwen4-Rulith_Portable_gfx1151_Test27.1-Studio.zip"
 pins=json.loads((HERE/"pins.json").read_bytes())
 
 def require(ok,reason):
@@ -83,6 +83,9 @@ def stage(work,root,launcher):
         if sub in required or sub in ("q4r-profile.txt","q4r-pathfix.exe"):continue
         require(sub.endswith(".dll") or sub.startswith(("rocblas/","hipblaslt/")),"unexpected runtime")
         put("ds41/"+sub,(root/rel).read_bytes())
+    # Give Studio two selectable entry points while keeping one native DS server.
+    (root/"ds41/llama-server.exe").rename(root/"ds41/q4r-ds41.exe")
+    put("ds41/llama-server.exe",launcher.read_bytes())
     for name,markers in {"llama.dll":[b"deepseek41",b"engram_kv"],
                          "llama-common.dll":[b"draft-dspark",b"--moe-cache-mib",b"--lazy-mode"],
                          "ggml-hip.dll":[b"gfx1151"]}.items():
@@ -96,14 +99,15 @@ def stage(work,root,launcher):
 def qualify(root):
     contract=json.loads((root/"licenses/original-runtime-contract.json").read_bytes())
     pe={name:check_pe(root/name,set(contract["external_imports"])) for name in ("hip","ds41")}
-    require(pe["hip"]["x64_pe_files"]==23 and pe["ds41"]["x64_pe_files"]==22,"PE inventory")
+    require(pe["hip"]["x64_pe_files"]==23 and pe["ds41"]["x64_pe_files"]==23,"PE inventory")
     env=smoke_environment(os.environ)
     env["ROCBLAS_TENSILE_LIBPATH"]=str(root/"bad-catalog")
     exe=(root/EXE).resolve()
+    dedicated=(root/"ds41/llama-server.exe").resolve()
     with tempfile.TemporaryDirectory() as cwd:
         ds=write_fixture(Path(cwd)/"probe 27.gguf",{"general.architecture":"deepseek41"})
-        def run(*argv):
-            r=subprocess.run([exe,*argv],cwd=cwd,env=env,capture_output=True,timeout=60)
+        def run(*argv,server=exe):
+            r=subprocess.run([server,*argv],cwd=cwd,env=env,capture_output=True,timeout=60)
             out=(r.stdout+r.stderr).decode(errors="replace")
             if r.returncode:raise RuntimeError(str(r.returncode)+" "+out[-1200:])
             return out
@@ -111,15 +115,22 @@ def qualify(root):
         require("Q4R_TEST26_PROFILE schema=1 selected=auto-mtp graphs_off=0" in base and
                 "Q4R_ROCBLAS_PATH schema=1 local=1 replaced=1" in base and "version:" in base,"pathfix")
         require("draft-dspark" in run("--help"),"Studio must see DSpark capability")
+        require("revision=27.1 route=rulith selector=hip" in base,"missing Rulith selection")
+        for option in ("--version","--help"):
+            direct=run(option,server=dedicated)
+            require("revision=27.1 route=ds41 selector=ds41 header=no_model" in direct
+                    and "Q4R_DS27 " in direct and "Q4R_TEST26_PROFILE " not in direct,"DS selector")
+            if option=="--help":require("draft-dspark" in direct and "--moe-cache-mib" in direct,"direct help")
         dshelp=run("--model",str(ds),"--help")
         require(all(s in dshelp for s in ("Q4R_DS27 ","draft-dspark","--moe-cache-mib","--lazy-mode"))
                 and "Q4R_TEST26_PROFILE " not in dshelp,"DeepSeek help")
     probe=probe_native(exe,env,moe=True,runtime=True,pair=True,integer=True,lowbit=True,embedded=True)
     require(len(probe["cases"])==50,"regression count")
     smoke(exe,env)
-    print("Test27 Windows PASS",pe)
+    smoke(dedicated,env)
+    print("Test27.1 Windows PASS",pe)
     return dict(pe=pe,profile_probe=probe,hostile_path="PASS",studio_help="PASS",
-                synthetic_ds41_cpu_http="PASS",gpu="NOT_RUN",studio="NOT_RUN")
+                synthetic_ds41_cpu_http="PASS",direct_ds41_cpu_http="PASS",gpu="NOT_RUN",studio="NOT_RUN")
 
 def main():
     require(os.name=="nt","requires Windows")
@@ -129,9 +140,9 @@ def main():
     wrapper=work/"router/Release/q4r-profile-launcher.exe"
     stage(work,root,wrapper)
     results=qualify(root)
-    records={p.relative_to(root).as_posix():entry(p,"Test27") for p in root.rglob("*") if p.is_file()}
+    records={p.relative_to(root).as_posix():entry(p,"Test27.1") for p in root.rglob("*") if p.is_file()}
     require(len(records)==len({s.lower() for s in records}),"case collisions")
-    manifest=canonical(dict(test_id="Test27",package_commit=os.environ["GITHUB_SHA"],sources=pins,
+    manifest=canonical(dict(test_id="Test27.1",package_commit=os.environ["GITHUB_SHA"],sources=pins,
                             checks=results,files=records,experimental=True))
     (root/"portable-manifest.json").write_bytes(manifest)
     archive=work/NAME
@@ -142,7 +153,7 @@ def main():
         require(set(z.namelist())==set(records)|{"portable-manifest.json"} and
                 len(z.namelist())==len(records)+1 and z.read("portable-manifest.json")==manifest,"archive")
         for rel,record in records.items():verify(z.read(rel),record)
-    print("Archive PASS",len(records),entry(archive,"Test27"))
+    print("Archive PASS",len(records),entry(archive,"Test27.1"))
 
 if __name__=="__main__":
     main()
