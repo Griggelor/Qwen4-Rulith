@@ -1,6 +1,8 @@
-# Current development — Test29 on Strix Halo
+# Current development — Test30 on Strix Halo
 
-**Current · 2026-12-17** Test29 · `test29-mtp-verify` · [Test29 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50140605396/artifacts/17156177976) · [Guide](TEST29_STUDIO.md) · Qwen4 Q8 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test28](TEST28_STUDIO.md).
+**Current · 2026-12-17** Test30 · `test30-mtp-rate` · Experimental single-slot MTP. CPU unit checks PASS. Windows export pending. GPU NOT_RUN. DeepSeek unchanged. [Test29](TEST29_STUDIO.md).
+
+2026-12-17 · Test30 starts from Test29 4891a22. Fit the proposal temperature against reached target rows per draft position and share conditional acceptance across depths while keeping costs width-specific. Test29 fallback via Q4R_ADAPT30=0. Existing target selection, rejection law, HIP kernels and loader unchanged. Local CPU replay PASS including 240,000 draws on synthetic distributions with partial support. Windows export and Studio device validation pending.
 
 2026-12-17 · [Test29 native run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50140605396) PASS at be8fe3d9fd0cf9e269f6ea3d80eebd0b59c54e5f. Downloaded portable verified against Test28. Only common and server runtime DLLs changed. Both device tests pending.
 

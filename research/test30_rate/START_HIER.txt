@@ -1,0 +1,11 @@
+Test30 Studio | Windows x64 | HIP gfx1151 | experimentell
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. hip, ds41 und .kpack zusammen lassen.
+Fuer Qwen4 Q8_0 und Flash-Next EXL3 oder Q4 in Studio den Ordner hip auswaehlen.
+Router 27.2 und der Profilname auto-mtp bleiben erhalten.
+Ein Slot, nur MTP, Minimum 0 oder 1, Flash-Next Maximum 3 und Qwen4 Maximum 2.
+Eine laengere Antwort mit Standard-Seed und den gewohnten Sampling-Einstellungen.
+Q4R_RATE30 zeigt die Freigabe und die Messwerte fuer die Tiefenwahl.
+Q4R_AUTO28_CHOICE meldet die gewaehlte Tiefe. Q4R_FIT30 meldet den lokalen Schaetzwert.
+Q4R_DRAW30 bestaetigt die tatsaechliche Nutzung einer geaenderten Entwurfstemperatur.
+Optional schaltet Q4R_ADAPT30=0 beide Neuerungen beim Prozessstart ab.
+GPU und Studio auf dem Zielgeraet stehen noch aus. DeepSeek in ds41 bleibt unveraendert.
