@@ -2,6 +2,8 @@
 
 **Current · 2026-12-17** Test28 · `test28-auto-mtp` · Experimental Studio server. Build pending, GPU NOT_RUN. Last verified package [Test27.2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668). [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
 
+2026-12-17 · Windows compiled the server sources. Relinking against MSVC-generated import archives failed with unresolved exports. Use the same LLVM linker for import libraries and the server, and check original imported names before compilation. GPU NOT_RUN.
+
 2026-12-17 · First Windows run passed source replay, controller and pinned input checks, then failed tool discovery before relinking. Use the vcvars tools installation directly. Independent upstream compile checks PASS in [50112212120](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50112212120). No device results.
 
 2026-12-17 · Both proposed Rulith patches apply independently to a789d30. Extracted rollback and prompt-history guards PASS locally with UBSan. No upstream submission. Windows server and patch translation unit builds pending.

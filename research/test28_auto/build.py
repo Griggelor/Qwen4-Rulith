@@ -43,17 +43,11 @@ def relink(build,env):
     skip=False
     names={"ggml","ggml-hip","ggml-cpu","ggml-base","llama","llama-common","mtmd"}
     seen=set()
-    # vcvars64 can return Path alongside Python's PATH. Resolve the matching
-    # x64 tool directly from its selected VC tools installation.
-    vc=next((v for k,v in env.items() if k.upper()=="VCTOOLSINSTALLDIR"),None)
-    candidates=([Path(vc)/"bin/Hostx64/x64/lib.exe"] if vc else [])+[
-        Path(env["ROCM_PATH"])/"lib/llvm/bin/llvm-lib.exe",
-        Path("C:/Program Files/LLVM/bin/llvm-lib.exe")]
-    candidates.extend(sorted(Path("C:/Program Files/Microsoft Visual Studio/2022").glob(
-        "*/VC/Tools/MSVC/*/bin/Hostx64/x64/lib.exe"),reverse=True))
-    tool=next((str(p) for p in candidates if p.is_file()),None)
-    require(tool,"missing x64 librarian")
-    print("librarian",tool)
+    llvm=Path(env["ROCM_PATH"])/"lib/llvm/bin"
+    linker=llvm/"lld-link.exe"
+    require(linker.is_file(),"missing pinned LLVM linker")
+    with pefile.PE(str(folder/"hip"/dll)) as old:
+        expected={d.dll.decode().lower():[i.name for i in d.imports if i.name] for d in old.DIRECTORY_ENTRY_IMPORT}
     for line in lines:
         if skip and line.startswith(" "):continue
         skip=False
@@ -76,8 +70,16 @@ def relink(build,env):
                     pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"]])
                     exports=[s.name.decode("ascii") for s in pe.DIRECTORY_ENTRY_EXPORT.symbols if s.name]
                 definition=lib.with_suffix(".def")
-                definition.write_text("LIBRARY "+dest[0].name+"\nEXPORTS\n"+"".join('  "' + s + '"\n' for s in exports),encoding="ascii")
-                subprocess.run([tool,"/nologo","/machine:x64","/def:"+str(definition),"/out:"+str(lib)],env=env,check=True)
+                # Use LLVM for both import archives and final linkage. Make sure
+                # every existing import is present as a COFF import symbol.
+                wanted=expected.get(dest[0].name.lower(),[])
+                require(exports and set(wanted)<=set(x.encode() for x in exports),"parent exports")
+                definition.write_bytes(("LIBRARY "+dest[0].name+"\nEXPORTS\n"+"\n".join(exports)+"\n").encode("ascii"))
+                subprocess.run([str(linker),"/lib","/nologo","/machine:x64","/def:"+str(definition),"/out:"+str(lib)],env=env,check=True)
+                symbols=lib.read_bytes()
+                missing=[x for x in wanted if b"__imp_"+x+b"\0" not in symbols]
+                print(name,len(exports),"exports",len(wanted),"required",len(symbols),"bytes",len(missing),"missing",missing[:2])
+                require(not missing,"incomplete import archive "+name)
                 result.append(line.split(": ",1)[0]+": phony")
                 skip=True
                 continue
