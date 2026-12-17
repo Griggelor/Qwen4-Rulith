@@ -1,6 +1,6 @@
 # Portable builds — Test30 and retained baselines
 
-**Current · 2026-12-17** Test30 · `test30-mtp-rate` · Experimental single-slot MTP. CPU unit checks PASS. Windows export pending. GPU NOT_RUN. DeepSeek unchanged. [Test29](TEST29_STUDIO.md).
+**Current · 2026-12-17** Test30 · `test30-mtp-rate` · [Test30 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) · [Guide](TEST30_STUDIO.md) · [Analysis](TEST30_ANALYSIS.md) · Qwen4 Q8 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test29](TEST29_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

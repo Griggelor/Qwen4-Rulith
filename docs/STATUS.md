@@ -1,6 +1,8 @@
 # Current development — Test30 on Strix Halo
 
-**Current · 2026-12-17** Test30 · `test30-mtp-rate` · Experimental single-slot MTP. CPU unit checks PASS. Windows export pending. GPU NOT_RUN. DeepSeek unchanged. [Test29](TEST29_STUDIO.md).
+**Current · 2026-12-17** Test30 · `test30-mtp-rate` · [Test30 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) · [Guide](TEST30_STUDIO.md) · [Analysis](TEST30_ANALYSIS.md) · Qwen4 Q8 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test29](TEST29_STUDIO.md).
+
+2026-12-17 · [Test30 export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861) PASS at 65f3b951. [Portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) independently verified against all 580 hashes, 5 staged file changes and the Test29 archive. Only common and server runtime DLLs changed. [Tests and device checklist](TEST30_STUDIO.md) · [Depth sensitivity and comparison](TEST30_ANALYSIS.md). In the synthetic grid the controller alone gained 0.45–1.69% over Test29 auto and could still trail fixed depth. No measured model throughput or 45 ms result. GPU and Studio NOT_RUN.
 
 2026-12-17 · Test30 starts from Test29 4891a22. Fit the proposal temperature against reached target rows per draft position and share conditional acceptance across depths while keeping costs width-specific. Test29 fallback via Q4R_ADAPT30=0. Existing target selection, rejection law, HIP kernels and loader unchanged. Local CPU replay PASS including 240,000 draws on synthetic distributions with partial support. Windows export and Studio device validation pending.
 
