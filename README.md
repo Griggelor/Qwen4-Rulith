@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.1 launcher PASS, Studio packaging pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](docs/TEST26_STUDIO.md) · [Test27](docs/TEST27_STUDIO.md).
+**Current · 2026-12-17** [Test27.1 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50044505424/artifacts/17110896946) · Windows x64 gfx1151. Select the new ds41 folder for DeepSeek 4.1 and hip for Qwen4 or Flash-Next. Both synthetic Windows CPU decode paths PASS. GPU NOT_RUN. [Test26](docs/TEST26_STUDIO.md) · [Test27](docs/TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

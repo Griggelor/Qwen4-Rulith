@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.1 launcher PASS, Studio packaging pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** [Test27.1 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50044505424/artifacts/17110896946) · Windows x64 gfx1151. Select the new ds41 folder for DeepSeek 4.1 and hip for Qwen4 or Flash-Next. Both synthetic Windows CPU decode paths PASS. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · [Test27.1 package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50044505424) on `test27-deepseek41` PASS. Both Windows selectors completed synthetic two-shard HTTP decode. External ZIP digest, 577 payload hashes, Test26 preservation, native export, and 50 profile cases PASS. See the Test27 guide for libosmos 0.31.0 source comparison. No changes to kernels or draft thresholds. Real 1214 hardware check pending.
 
 2026-12-17 · [Test27.1 launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50044346446) Windows transport and Linux sanitizers PASS. Pin the verified router and exercise both Studio entry points with local DLLs and a two-shard synthetic CPU HTTP completion.
 
