@@ -138,8 +138,9 @@ def package():
     records={p.relative_to(folder).as_posix():entry(p,"Test29") for p in folder.rglob("*") if p.is_file()}
     old=json.loads((folder/"licenses/test272-manifest.json").read_bytes())["files"]
     require({k for k in old if old[k]["sha256"]!=records[k]["sha256"]}=={"hip/"+dll,"hip/llama-common.dll","START_HIER.txt"},"unexpected payload delta")
-    manifest=canonical(dict(test_id="Test29",package_commit=os.environ["GITHUB_SHA"],sources=dict(parent=inner,source="licenses/test28-source.json"),
+    manifest=canonical(dict(test_id="Test29",package_commit=os.environ["GITHUB_SHA"],sources=dict(parent=inner,source="licenses/test29-source.json"),
                             checks=results,files=records,experimental=True))
+    require((folder/json.loads(manifest)["sources"]["source"]).read_bytes()==(work/"source29.json").read_bytes(),"embedded source record")
     archive=work/pkg.NAME.replace("27.2","29")
     with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for rel in sorted(records):z.write(folder/rel,rel)

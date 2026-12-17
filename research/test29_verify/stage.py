@@ -28,6 +28,23 @@ change("!sp.q4r_recent.empty() && n_seq==1 && n_embd==8192 && n_mtp_layers==1 &&
        "!sp.q4r_recent.empty() && n_seq==1 && (n_embd==8192 || n_embd==10240) && n_mtp_layers==1 &&")
 change("!is_mem_shared && !chain_heads && q4r_presence::depth_two(params.n_max,dp.n_max) &&",
        "!is_mem_shared && !chain_heads && params.n_max>=1 && params.n_max<=3 && dp.n_max>0 && result.size()<3 &&")
+change("                const float * h_row = q4r_defer_hrow ? nullptr :", """                // Native sampled MTP only. A finished draft has no consumer for
+                // its last nextn row. Fetch continuing rows at the original lazy site.
+                static const bool allow_defer29=[]{
+                    auto on=[](const char * name,bool absent){
+                        const char * v=std::getenv(name);
+                        return v ? !std::strcmp(v,"1") : absent;
+                    };
+                    return on("Q4R_EXPERIMENTAL_AUTO26",false) && on("Q4R_PROFILE",true) &&
+                           on("Q4R_MTP29",true) && !std::getenv("Q4R_EXPERIMENTAL_MTP2_DEFER_HROW");
+                }();
+                const bool defer29=q4r_defer_hrow || (allow_defer29 && n_seq==1 && n_mtp_layers==1 &&
+                        !is_mem_shared && !chain_heads && dparams.at(seq_id).sample &&
+                        dparams.at(seq_id).sample->q4r_recent.size()==64 &&
+                        dparams.at(seq_id).seed==LLAMA_DEFAULT_SEED &&
+                        (n_embd==8192 || n_embd==10240));
+                const float * h_row = defer29 ? nullptr :""")
+change("                if (q4r_defer_hrow) {","                if (defer29) {")
 change("static std::atomic<bool> observed[2]{};","static std::atomic<bool> observed[3]{};")
 change('std::fprintf(stderr,"Q4R_MTP_PRESENCE schema=1 position=%d adjusted=1\\n",int(result.size())+1);',
        'std::fprintf(stderr,"Q4R_MTP_PRESENCE schema=1 position=%d adjusted=1\\n",int(result.size())+1);\n'

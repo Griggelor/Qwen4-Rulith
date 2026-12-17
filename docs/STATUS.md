@@ -1,6 +1,8 @@
 # Current development — Test29 on Strix Halo
 
-**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Windows build pending, GPU NOT_RUN. Upstream submissions prepared with measured counts and separate workload estimates. [Test28](TEST28_STUDIO.md).
+**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Studio verification and MTP candidate. Windows build pending. GPU NOT_RUN. [Test28](TEST28_STUDIO.md).
+
+2026-12-17 · Review of the multi-token drafting loop identified an unconditional final nextn row getter. Defer it to the existing continuation site only for single-head sampled drafts with a valid penalty snapshot and default seed. Correct the embedded source path and verify it against the attested bytes. Local UBSan replay PASS.
 
 2026-12-17 · Independent Rulith contributions now document 20,240 clone skips across 173 completed downstream Qwen4 requests and estimated history scan volume for Qwen4 and Flash-Next. No isolated speedup claimed. No private inputs included.
 
