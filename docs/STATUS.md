@@ -1,6 +1,8 @@
 # Current development — Test29 on Strix Halo
 
-**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Studio verification and MTP candidate. Windows build pending. GPU NOT_RUN. [Test28](TEST28_STUDIO.md).
+**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Windows build pending, GPU NOT_RUN. Upstream submissions prepared with measured counts and separate workload estimates. [Test28](TEST28_STUDIO.md).
+
+2026-12-17 · Independent Rulith contributions now document 20,240 clone skips across 173 completed downstream Qwen4 requests and estimated history scan volume for Qwen4 and Flash-Next. No isolated speedup claimed. No private inputs included.
 
 2026-12-17 · The Test29 source replay passed. PowerShell split the dotted include directory in the Windows host-test command. Quote the path, leave the sources and tests unchanged.
 

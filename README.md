@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Studio verification and MTP candidate. Windows build pending. GPU NOT_RUN. [Test28](docs/TEST28_STUDIO.md).
+**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Windows build pending, GPU NOT_RUN. Upstream submissions prepared with measured counts and separate workload estimates. [Test28](docs/TEST28_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
