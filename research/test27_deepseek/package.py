@@ -14,7 +14,7 @@ ROOT=HERE.parents[1]
 sys.path.insert(0,str(ROOT/"portable"))
 from package_portable import entry,safe,verify,sha,check_pe,smoke_environment
 from profile_probe import probe_native,write_fixture
-from tiny import smoke,tiny
+from tiny import smoke,tiny,kv
 import re
 import socket
 import time
@@ -105,6 +105,13 @@ def prefill(exe,env,width):
     # CPU-only fixture checks transport and graph execution, not GPU speed.
     with tempfile.TemporaryDirectory() as tmp:
         path=tiny(Path(tmp))
+        # The server limits slots by the model window. Expand just the generated
+        # fixture field, preserving the original field width and tensor offsets.
+        ctx_key="deepseek41.context_length"
+        before,after=kv(ctx_key,4,512),kv(ctx_key,4,4096)
+        raw=path.read_bytes()
+        require(raw.count(before)==1 and len(before)==len(after),"fixture window")
+        path.write_bytes(raw.replace(before,after,1))
         with socket.socket() as sock:
             sock.bind(("127.0.0.1",0))
             port=sock.getsockname()[1]
@@ -145,6 +152,7 @@ def prefill(exe,env,width):
                 log.seek(0)
                 data=log.read().decode(errors="replace")
                 print(data[-1800:])
+        require("n_ctx_slot = 4096" in data,"synthetic server slot window")
         require(re.search(r"\bn_ubatch\s*=\s*"+str(width)+r"\b",data),"effective ubatch")
         require("route=ds41 selector=ds41" in data and "Q4R_PREFILL27 " in data,"prefill path")
         require(result.get("timings",{}).get("prompt_n")==len(prompt) and
