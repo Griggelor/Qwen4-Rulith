@@ -43,14 +43,24 @@ def relink(build,env):
     skip=False
     names={"ggml","ggml-hip","ggml-cpu","ggml-base","llama","llama-common","mtmd"}
     seen=set()
-    tool=shutil.which("lib.exe",path=env.get("PATH",env.get("Path")))
-    require(tool,"missing MSVC librarian")
+    # vcvars64 can return Path alongside Python's PATH. Resolve the matching
+    # x64 tool directly from its selected VC tools installation.
+    vc=next((v for k,v in env.items() if k.upper()=="VCTOOLSINSTALLDIR"),None)
+    candidates=([Path(vc)/"bin/Hostx64/x64/lib.exe"] if vc else [])+[
+        Path(env["ROCM_PATH"])/"lib/llvm/bin/llvm-lib.exe",
+        Path("C:/Program Files/LLVM/bin/llvm-lib.exe")]
+    candidates.extend(sorted(Path("C:/Program Files/Microsoft Visual Studio/2022").glob(
+        "*/VC/Tools/MSVC/*/bin/Hostx64/x64/lib.exe"),reverse=True))
+    tool=next((str(p) for p in candidates if p.is_file()),None)
+    require(tool,"missing x64 librarian")
+    print("librarian",tool)
     for line in lines:
         if skip and line.startswith(" "):continue
         skip=False
-        if line.startswith("build ") and ".dll:" in line[:250] or (line.startswith("build ") and ".dll " in line[:250]):
+        if line.startswith("build ") and ".dll" in line.split(": ",1)[0]:
             targets=line[6:].split(": ",1)[0].split()
             dest=[build/k for k in targets if k.endswith(".dll") and Path(k).stem in names]
+            if dest:print("Link edge",line[:145])
             if dest and "SHARED_LIBRARY_LINKER" in line:
                 print("Reusing",targets,flush=True)
                 name=dest[0].stem
