@@ -116,7 +116,7 @@ def prefill(exe,env,width):
             sock.bind(("127.0.0.1",0))
             port=sock.getsockname()[1]
         url=f"http://127.0.0.1:{port}"
-        args=[exe,"-m",str(path),"--port",str(port),"--host","127.0.0.1",
+        args=[exe,"-lv","4","-m",str(path),"--port",str(port),"--host","127.0.0.1",
               "--device","none","-ngl","0","-c","4096","-np","1","-b","2048",
               "--ubatch-size="+str(width),"--fit","off","--cpu-moe","--no-warmup",
               "--spec-type","none","--flash-attn","off","--ctx-checkpoints","0","--threads","2"]
@@ -151,6 +151,8 @@ def prefill(exe,env,width):
                             time.sleep(.05)
                 log.seek(0)
                 data=log.read().decode(errors="replace")
+                print("\n".join(line for line in data.splitlines() if
+                                "n_ubatch" in line or "Q4R_PREFILL27" in line or "n_ctx_slot" in line))
                 print(data[-1800:])
         require("n_ctx_slot = 4096" in data,"synthetic server slot window")
         require(re.search(r"\bn_ubatch\s*=\s*"+str(width)+r"\b",data),"effective ubatch")
