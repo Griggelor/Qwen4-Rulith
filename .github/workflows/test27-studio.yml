@@ -50,8 +50,8 @@ jobs:
           if ($LASTEXITCODE) {throw 'package'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Qwen4-Rulith_Portable_gfx1151_Test27.1-Studio
-          path: work/Qwen4-Rulith_Portable_gfx1151_Test27.1-Studio.zip
+          name: Qwen4-Rulith_Portable_gfx1151_Test27.2-Studio
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test27.2-Studio.zip
           compression-level: 0
           if-no-files-found: error
           retention-days: 30

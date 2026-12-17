@@ -29,8 +29,8 @@
       "bytes": 33567046
     },
     "router": {
-      "run": 50044346446,
-      "commit": "6aeec10eb5e12266f8c2b5d1cb27dec1d7954394",
+      "run": 50094675738,
+      "commit": "3cdaef0f01628ce6671476c6e0d2e39aaa0fef2e",
       "branch": "test27-deepseek41",
       "workflow": ".github/workflows/test27-launcher.yml",
       "paths": [

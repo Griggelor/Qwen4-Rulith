@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.2 experimental DeepSeek prefill policy under qualification. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.2 experimental prefill packaging pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · Require [Test27.2 launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50094675738) qualification before packaging. Add cold synthetic prefill checks for 512 and 2048 physical batch limits via the packaged Windows server, with full prompt accounting and greedy token comparison.
 
 2026-12-17 · Test27.2 launcher. Test27.1 device report confirms active expert cache and direct I/O but slow cold prefill. Try a 2048 physical batch on eligible deepseek41 runs and reserve the fit target before sizing the automatic cache. Explicit batch and cache choices retained. Local C++ ASan/UBSan policy PASS (leak detection off). Windows and performance pending.
 

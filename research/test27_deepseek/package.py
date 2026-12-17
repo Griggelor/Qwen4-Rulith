@@ -14,10 +14,14 @@ ROOT=HERE.parents[1]
 sys.path.insert(0,str(ROOT/"portable"))
 from package_portable import entry,safe,verify,sha,check_pe,smoke_environment
 from profile_probe import probe_native,write_fixture
-from tiny import smoke
+from tiny import smoke,tiny
+import re
+import socket
+import time
+import urllib.request
 
 EXE="hip/llama-server.exe"
-NAME="Qwen4-Rulith_Portable_gfx1151_Test27.1-Studio.zip"
+NAME="Qwen4-Rulith_Portable_gfx1151_Test27.2-Studio.zip"
 pins=json.loads((HERE/"pins.json").read_bytes())
 
 def require(ok,reason):
@@ -96,6 +100,59 @@ def stage(work,root,launcher):
     put("START_HIER.txt",(HERE/"START_HIER.txt").read_bytes())
     return m
 
+def prefill(exe,env,width):
+    # Exercise the actual physical cap across a logical batch boundary. This
+    # CPU-only fixture checks transport and graph execution, not GPU speed.
+    with tempfile.TemporaryDirectory() as tmp:
+        path=tiny(Path(tmp))
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1",0))
+            port=sock.getsockname()[1]
+        url=f"http://127.0.0.1:{port}"
+        args=[exe,"-m",str(path),"--port",str(port),"--host","127.0.0.1",
+              "--device","none","-ngl","0","-c","4096","-np","1","-b","2048",
+              "--ubatch-size="+str(width),"--fit","off","--cpu-moe","--no-warmup",
+              "--spec-type","none","--flash-attn","off","--ctx-checkpoints","0","--threads","2"]
+        with (Path(tmp)/"prefill.log").open("w+b") as log:
+            proc=subprocess.Popen(args,cwd=tmp,stdout=log,stderr=subprocess.STDOUT,env=env)
+            try:
+                for _ in range(240):
+                    if proc.poll() is not None:raise RuntimeError(f"server exited {proc.returncode}")
+                    try:
+                        with urllib.request.urlopen(url+"/health",timeout=1) as r:
+                            if r.status==200:break
+                    except OSError:pass
+                    time.sleep(.25)
+                else:raise RuntimeError("prefill health timeout")
+                prompt=[1]+[259,260]*1028
+                body=json.dumps(dict(prompt=prompt,n_predict=4,ignore_eos=True,temperature=0.0,
+                                     cache_prompt=False,return_tokens=True)).encode()
+                req=urllib.request.Request(url+"/completion",body,{"Content-Type":"application/json"})
+                with urllib.request.urlopen(req,timeout=180) as r:
+                    result=json.load(r)
+            finally:
+                if proc.poll() is None:proc.terminate()
+                proc.wait(timeout=20)
+                for shard in Path(tmp).glob("tiny-*.gguf"):
+                    deadline=time.monotonic()+10
+                    while True:
+                        try:
+                            shard.unlink()
+                            break
+                        except PermissionError:
+                            if time.monotonic()>=deadline:raise
+                            time.sleep(.05)
+                log.seek(0)
+                data=log.read().decode(errors="replace")
+                print(data[-1800:])
+        require(re.search(r"\bn_ubatch\s*=\s*"+str(width)+r"\b",data),"effective ubatch")
+        require("route=ds41 selector=ds41" in data and "Q4R_PREFILL27 " in data,"prefill path")
+        require(result.get("timings",{}).get("prompt_n")==len(prompt) and
+                result.get("tokens_predicted")==4 and len(result.get("tokens",[]))==4,
+                "prefill accounting "+str(result)[:700])
+        print("DS41 synthetic cold prefill PASS",width,len(prompt))
+        return result["tokens"]
+
 def qualify(root):
     contract=json.loads((root/"licenses/original-runtime-contract.json").read_bytes())
     pe={name:check_pe(root/name,set(contract["external_imports"])) for name in ("hip","ds41")}
@@ -115,10 +172,10 @@ def qualify(root):
         require("Q4R_TEST26_PROFILE schema=1 selected=auto-mtp graphs_off=0" in base and
                 "Q4R_ROCBLAS_PATH schema=1 local=1 replaced=1" in base and "version:" in base,"pathfix")
         require("draft-dspark" in run("--help"),"Studio must see DSpark capability")
-        require("revision=27.1 route=rulith selector=hip" in base,"missing Rulith selection")
+        require("revision=27.2 route=rulith selector=hip" in base,"missing Rulith selection")
         for option in ("--version","--help"):
             direct=run(option,server=dedicated)
-            require("revision=27.1 route=ds41 selector=ds41 header=no_model" in direct
+            require("revision=27.2 route=ds41 selector=ds41 header=no_model" in direct
                     and "Q4R_DS27 " in direct and "Q4R_TEST26_PROFILE " not in direct,"DS selector")
             if option=="--help":require("draft-dspark" in direct and "--moe-cache-mib" in direct,"direct help")
         dshelp=run("--model",str(ds),"--help")
@@ -128,8 +185,9 @@ def qualify(root):
     require(len(probe["cases"])==50,"regression count")
     smoke(exe,env)
     smoke(dedicated,env)
-    print("Test27.1 Windows PASS",pe)
-    return dict(pe=pe,profile_probe=probe,hostile_path="PASS",studio_help="PASS",
+    require(prefill(dedicated,env,512)==prefill(dedicated,env,2048),"synthetic token mismatch")
+    print("Test27.2 Windows PASS",pe)
+    return dict(pe=pe,profile_probe=probe,prefill_512_2048_cpu_http="PASS",hostile_path="PASS",studio_help="PASS",
                 synthetic_ds41_cpu_http="PASS",direct_ds41_cpu_http="PASS",gpu="NOT_RUN",studio="NOT_RUN")
 
 def main():
@@ -140,9 +198,9 @@ def main():
     wrapper=work/"router/Release/q4r-profile-launcher.exe"
     stage(work,root,wrapper)
     results=qualify(root)
-    records={p.relative_to(root).as_posix():entry(p,"Test27.1") for p in root.rglob("*") if p.is_file()}
+    records={p.relative_to(root).as_posix():entry(p,"Test27.2") for p in root.rglob("*") if p.is_file()}
     require(len(records)==len({s.lower() for s in records}),"case collisions")
-    manifest=canonical(dict(test_id="Test27.1",package_commit=os.environ["GITHUB_SHA"],sources=pins,
+    manifest=canonical(dict(test_id="Test27.2",package_commit=os.environ["GITHUB_SHA"],sources=pins,
                             checks=results,files=records,experimental=True))
     (root/"portable-manifest.json").write_bytes(manifest)
     archive=work/NAME
@@ -153,7 +211,7 @@ def main():
         require(set(z.namelist())==set(records)|{"portable-manifest.json"} and
                 len(z.namelist())==len(records)+1 and z.read("portable-manifest.json")==manifest,"archive")
         for rel,record in records.items():verify(z.read(rel),record)
-    print("Archive PASS",len(records),entry(archive,"Test27.1"))
+    print("Archive PASS",len(records),entry(archive,"Test27.2"))
 
 if __name__=="__main__":
     main()

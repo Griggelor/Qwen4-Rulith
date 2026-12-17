@@ -1,28 +1,21 @@
-Test27.1 | Windows x64 | AMD Strix Halo gfx1151 | Experimentell
+Test27.2 | DeepSeek Prefill | Windows x64 | AMD Strix Halo gfx1151
 
-Das gesamte Paket in einen neuen Ordner entpacken. Die Unterordner hip,
-ds41 und .kpack zusammen lassen. In Unsloth Studio als eigene Engine
-den zum Modell passenden Ordner der Version 27.1 auswaehlen.
+Beide ZIP-Ebenen entpacken. Die Unterordner hip, ds41 und .kpack in
+einem neuen gemeinsamen Ordner lassen. In Unsloth Studio als Engine
+fuer DeepSeek den Ordner ds41 aus Test27.2 waehlen.
+Qwen4 und Flash-Next verwenden weiterhin hip.
 
-DeepSeek-V4.1-Flash-1214    ds41
-Qwen4 und Flash-Next         hip
+Ein Lauf mit DeepSeek-V4.1-Flash-1214 UD-Q2_K_XL
+Wie bisher Teil 00001 oeffnen. Einen bekannten langen Textprompt mit
+leerer Prompt-Historie verwenden. Den Kontext, die Slots und die
+Sampling-Einstellungen beibehalten. Batch Size und Micro Batch Size in
+Studio auf Auto lassen. Falls Studio 512 fest vorgibt, Micro Batch Size
+(n_ubatch) vor dem Laden auf 2048 setzen. Batch Size mindestens 2048.
+Keinen neuen Drafter oder andere Modellvariante fuer diesen Vergleich.
 
-ds41 startet das getrennte DeepSeek-Backend auch bei Studio-Abfragen
-ohne Modellpfad. hip behaelt die automatische Erkennung lokaler
-DeepSeek-GGUFs und die bisherige Test26-Engine fuer Qwen und Flash.
-Das bisherige Test26-Paket als Rueckfall behalten.
+Q4R_PREFILL27 zeigt die Planung. Massgeblich ist im Serverlog n_ubatch
+= 2048. Der automatische Experten-Cache kann fuer die Speicherreserve
+kleiner ausfallen. Bei einem Ladeproblem Test27.1 als Rueckfall nutzen.
 
-Ein Test mit DeepSeek
-Alle sieben UD-Q2_K_XL-Teile im selben Verzeichnis auf schneller NVMe
-lassen. Teil 00001 laden. Kontext 32768, eine Sitzung, eine normale
-laengere Textantwort. Nur einen passenden 1214-DSpark-Drafter verwenden,
-falls vorhanden. Modell und Drafter sind nicht enthalten.
-
-Im Log des Modellstarts stehen Q4R_ROUTER27 mit revision=27.1 route=ds41
-selector=ds41 und Q4R_DS27 mit der Cache-Planung. Fehlt Q4R_ROUTER27,
-den ausgewaehlten Engine-Ordner pruefen. Die tatsaechliche Cache-Groesse
-und DSpark-Aktivierung im Server-Log pruefen.
-
-Kein automatischer Download. Direkte Vorgaben und Studio-Limits beachten.
-25 bis 30 Token/s sind ein Ziel. Eine Messung auf echter Hardware mit
-dem 1214-Modell steht noch aus.
+Experimentell. Keine Messung des neuen Profils auf der 8060S. Keine
+Modelle, automatische Downloads oder Aenderungen an der Installation.
