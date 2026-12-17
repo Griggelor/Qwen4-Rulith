@@ -1,6 +1,8 @@
 # Current development — Test29 on Strix Halo
 
-**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Studio verification and MTP candidate. Windows build pending. GPU NOT_RUN. [Test28](TEST28_STUDIO.md).
+**Current · 2026-12-17** Test29 · `test29-mtp-verify` · [Test29 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50140605396/artifacts/17156177976) · [Guide](TEST29_STUDIO.md) · Qwen4 Q8 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test28](TEST28_STUDIO.md).
+
+2026-12-17 · [Test29 native run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50140605396) PASS at be8fe3d9fd0cf9e269f6ea3d80eebd0b59c54e5f. Downloaded portable verified against Test28. Only common and server runtime DLLs changed. Both device tests pending.
 
 2026-12-17 · Review of the multi-token drafting loop identified an unconditional final nextn row getter. Defer it to the existing continuation site only for single-head sampled drafts with a valid penalty snapshot and default seed. Correct the embedded source path and verify it against the attested bytes. Local UBSan replay PASS.
 

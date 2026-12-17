@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-17** Test29 · `test29-mtp-verify` · Studio verification and MTP candidate. Windows build pending. GPU NOT_RUN. [Test28](docs/TEST28_STUDIO.md).
+**Current · 2026-12-17** Test29 · `test29-mtp-verify` · [Test29 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50140605396/artifacts/17156177976) · [Guide](docs/TEST29_STUDIO.md) · Qwen4 Q8 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test28](docs/TEST28_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
