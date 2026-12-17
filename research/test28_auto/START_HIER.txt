@@ -1,0 +1,9 @@
+Test28 Studio | Windows x64 | HIP gfx1151 | experimentell
+In ein neues Verzeichnis entpacken. hip und .kpack zusammen lassen.
+In Unsloth Studio fuer Qwen4 oder Flash-Next den Unterordner hip auswaehlen.
+Router 27.2 und Profilname auto-mtp bleiben erhalten. Test28 erkennt man im Serverlog an Q4R_AUTO28.
+Ein Slot, nur MTP, Minimum 0 oder 1, Qwen4 bis 2, Flash-Next bis 3.
+Fuer die Messung normale Sampling-Einstellungen und Standard-Seed beibehalten.
+Q4R_AUTO28_REQUEST zeigt die Freigabe. Q4R_AUTO28_CHOICE zeigt die gemessene Wahl.
+GPU und Studio auf dem Zielgeraet stehen noch aus.
+ds41 ist unveraendert. Details zu Test27.2 stehen in licenses/test272-guide.txt.

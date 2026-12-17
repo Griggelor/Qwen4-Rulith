@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** [Test27.2 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668) · Windows x64 gfx1151. Select ds41 for the experimental DeepSeek prefill profile, hip for unchanged Qwen4 and Flash-Next engines. Paired synthetic CPU prefill PASS. Test27.2 GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test28 · `test28-auto-mtp` · Experimental Studio server. Build pending, GPU NOT_RUN. Last verified package [Test27.2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668). [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · Test26 Qwen4 reported eligible=0, 5332 proposals over 2666 rounds. Test25 Flash-Next predates Auto26. Studio may request probabilistic drafts. Log actual admission, keep fixed sampled seeds and unsupported probabilistic requests on the original path. Preserve configured caps and isolate the incumbent from the last probe. Staged host controller replay PASS with UBSan. Windows and GPU pending.
 
 2026-12-17 · [Test27.2 package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553) on `test27-deepseek41` PASS. After correcting the synthetic slot limit, the default log level hid the physical batch. Enable verbosity 4 in the test. Verified full 2057-token synthetic prompts at widths 512 and 2048, equal four-token greedy outputs and all 577 downloaded payload files. No device performance claim.
 

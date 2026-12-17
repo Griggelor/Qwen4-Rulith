@@ -1,0 +1,77 @@
+name: Test28 Studio server
+on:
+  push:
+    branches: [test28-auto-mtp]
+    paths: ['research/test28_auto/**', '.github/workflows/test28-server.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-hip:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/verify_bundle/test_compose.py
+          if ($LASTEXITCODE -ne 0) {throw 'composition tests'}
+          python research/test26_auto/stage.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'exact stage failed'}
+          git -C work/rulith/src/llama.cpp diff --check
+          if ($LASTEXITCODE -ne 0) {throw 'diff check'}
+          $src='work/rulith/src/llama.cpp'
+          python research/test26_auto/attest.py --engine $src --manifest work/base.json
+          if ($LASTEXITCODE) {throw 'base'}
+          python research/test28_auto/stage.py $src
+          if ($LASTEXITCODE) {throw 'delta'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source28.json
+          if ($LASTEXITCODE) {throw 'source'}
+          python research/test26_validation/extract.py $src work/check
+          if ($LASTEXITCODE) {throw 'extract'}
+          clang++ -std=c++17 -Iwork/check research/test28_auto/test.cpp -o work/replay.exe
+          if ($LASTEXITCODE) {throw 'compile'}
+          work/replay.exe
+          if ($LASTEXITCODE) {throw 'replay'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE) {throw 'pefile'}
+      - name: Verify the exact portable input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test28_auto/build.py unpack
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Build server and verify integrated Studio package
+        run: python -u research/test28_auto/build.py build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test28-Studio-gfx1151
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test28-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
