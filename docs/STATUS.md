@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.2 experimental prefill packaging pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.2 launcher PASS, long synthetic prompt check pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · The first synthetic prefill request exceeded the fixture's 512-token slot limit despite a 4096 runtime window. Expand the generated fixture context field to 4096 and verify the actual slot window before comparing outputs. Original smoke tests unchanged.
 
 2026-12-17 · Require [Test27.2 launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50094675738) qualification before packaging. Add cold synthetic prefill checks for 512 and 2048 physical batch limits via the packaged Windows server, with full prompt accounting and greedy token comparison.
 
