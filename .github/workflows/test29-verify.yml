@@ -60,7 +60,7 @@ jobs:
           if ($LASTEXITCODE) {throw 'Test29 attestation'}
           python -c "from research.mtp_presence.stage import extract;from pathlib import Path; extract(Path('work/rulith/src/llama.cpp'),Path('work/check/sampler.inc'))"
           if ($LASTEXITCODE) {throw 'Test29 sampler extraction'}
-          clang++ -O2 -std=c++17 -Iwork/check -Iwork/rulith/src/llama.cpp/common research/test29_verify/test.cpp -o work/verify29.exe
+          clang++ -O2 -std=c++17 -I work/check -I "work/rulith/src/llama.cpp/common" research/test29_verify/test.cpp -o work/verify29.exe
           if ($LASTEXITCODE) {throw 'Test29 compile'}
           work/verify29.exe
           if ($LASTEXITCODE) {throw 'Test29 verify'}

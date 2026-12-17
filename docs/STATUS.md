@@ -2,6 +2,8 @@
 
 **Current · 2026-12-17** Test29 · `test29-mtp-verify` · Studio verification and MTP candidate. Windows build pending. GPU NOT_RUN. [Test28](TEST28_STUDIO.md).
 
+2026-12-17 · The Test29 source replay passed. PowerShell split the dotted include directory in the Windows host-test command. Quote the path, leave the sources and tests unchanged.
+
 2026-12-17 · Test26 sampled windows spend about 2 ms per round on host sampling. Test25 Flash-Next EXL3 uses a separate head and presence 1.5. Bound candidate construction before the native penalty sampler, preserve full fallback on ambiguity, compare first 8 eligible rows against native output. Extend the adjusted proposal with exact recorded q for unseeded requests. Skip history reconstruction only with verified singleton MTP. Reuse existing rollback guard. Local synthetic host parity on 239 eligible rows, 17 fallbacks, 600,000 synthetic verifier draws PASS. No end-to-end performance claim.
 
 2026-12-17 · [Test28 native run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50113498565) PASS at 1afe14ed940a531dfcdf0d52f1b3a0992b07430a. Downloaded portable verified against Test27.2. Server DLL and guide changed, all previous GPU and ds41 payloads identical. Separate Rulith translation units and guard replay PASS. No PR sent. Studio and target GPU NOT_RUN.
