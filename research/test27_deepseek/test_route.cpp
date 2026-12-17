@@ -20,11 +20,15 @@ static std::string header(std::string arch,uint32_t version=3) {
 }
 static bool ds(const std::string& s) {
     std::istringstream input(s);
-    return Header{input}.deepseek();
+    return Header{input}.architecture()==Arch::deepseek41;
 }
 int main() {
     auto h=header("deepseek41");
     assert(ds(h) && ds(header("deepseek41",2)));
+    auto meta=h;meta.replace(8,8,8,'\0');
+    assert(ds(meta));
+    std::istringstream other(header("qwen4exp"));
+    assert(Header{other}.architecture()==Arch::other);
     for (size_t i=0;i<h.size();++i) assert(!ds(h.substr(0,i)));
     assert(!ds(header("deepseek4")) && !ds(header("deepseek41",4)));
     for(auto arch:{"qwen4exp","qwen3","dflash","deepseek41x",""})assert(!ds(header(arch)));

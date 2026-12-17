@@ -169,9 +169,19 @@ static DWORD route(ds27::Argv args) {
     using namespace ds27;
     auto model=value(args,{L"--model",L"-m"});
     if(!model) model=env(L"LLAMA_ARG_MODEL");
-    if(!model || !is_deepseek(fs::path(*model)))return original();
-    auto backend=directory().parent_path()/L"ds41";
-    const auto child=backend/L"llama-server.exe";
+    const auto dir=directory();
+    const bool direct=_wcsicmp(dir.filename().c_str(),L"ds41")==0;
+    const auto arch=model ? inspect(fs::path(*model)) : Arch::unknown;
+    const bool reject=direct && arch==Arch::other;
+    const bool ds=direct || arch==Arch::deepseek41;
+    const char* header=arch==Arch::deepseek41 ? "ds41" : arch==Arch::other ? "other" :
+                       model ? "unresolved" : "no_model";
+    std::fprintf(stderr,"Q4R_ROUTER27 schema=1 revision=27.1 route=%s selector=%s header=%s\n",
+                 reject ? "reject" : ds ? "ds41" : "rulith",direct ? "ds41" : "hip",header);
+    if(reject){SetLastError(ERROR_INVALID_DATA);fail("ds41_wrong_arch_use_hip");}
+    if(!ds)return original();
+    const auto backend=dir.parent_path()/L"ds41";
+    const auto child=backend/L"q4r-ds41.exe";
     const auto catalog=backend/L"rocblas"/L"library";
     if(!fs::is_regular_file(child) || !fs::is_regular_file(catalog/L"gfx1151"/L"TensileLibrary_lazy_gfx1151.dat")
        || !fs::is_regular_file(backend.parent_path()/L".kpack"/L"blas_lib_gfx1151.kpack"))fail("deepseek_payload");

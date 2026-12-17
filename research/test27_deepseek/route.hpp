@@ -18,6 +18,7 @@ namespace fs = std::filesystem;
 
 // Only inspect GGUF v2/v3 metadata. Bound both the bytes traversed and
 // the number of variable-size records, even for sparse or corrupt files.
+enum class Arch { unknown, other, deepseek41 };
 struct Header {
     std::istream & in;
     uint64_t remaining = 32 * 1024 * 1024;
@@ -53,32 +54,35 @@ struct Header {
         }
         return type < width.size() && width[type] && n <= remaining/width[type] && skip(n*width[type]);
     }
-    bool deepseek() {
+    Arch architecture() {
         uint32_t magic, version;
+        // A metadata-only first shard can describe tensors stored in later parts.
+        // Leave validation of the full tensor set to the loader.
         uint64_t tensors, count;
         if (!get(magic) || magic != 0x46554747 || !get(version) || (version != 2 && version != 3)
-            || !get(tensors) || !tensors || !get(count) || count > 65536) return false;
+            || !get(tensors) || !get(count) || count > 65536) return Arch::unknown;
         for (uint64_t i=0; i<count; ++i) {
             std::string key;
             uint32_t type;
-            if (!string(key, 65535) || !get(type)) return false;
+            if (!string(key, 65535) || !get(type)) return Arch::unknown;
             if (key == "general.architecture") {
                 std::string arch;
-                return type == 8 && string(arch,128) && arch == "deepseek41";
+                if (type != 8 || !string(arch,128) || arch.empty()) return Arch::unknown;
+                return arch == "deepseek41" ? Arch::deepseek41 : Arch::other;
             }
             uint64_t n=1;
-            if (type == 9 && (!get(type) || !get(n))) return false;
-            if (!values(type,n)) return false;
+            if (type == 9 && (!get(type) || !get(n))) return Arch::unknown;
+            if (!values(type,n)) return Arch::unknown;
         }
-        return false;
+        return Arch::unknown;
     }
 };
 
-inline bool is_deepseek(const fs::path & file) {
+inline Arch inspect(const fs::path & file) {
     std::error_code ec;
-    if (file.empty() || !fs::is_regular_file(file, ec)) return false;
+    if (file.empty() || !fs::is_regular_file(file, ec)) return Arch::unknown;
     std::ifstream in(file, std::ios::binary);
-    return in && Header{in}.deepseek();
+    return in ? Header{in}.architecture() : Arch::unknown;
 }
 
 using Names = std::initializer_list<std::wstring_view>;
