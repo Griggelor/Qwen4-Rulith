@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.2 experimental prefill packaging pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](docs/TEST26_STUDIO.md) · [Test27](docs/TEST27_STUDIO.md).
+**Current · 2026-12-17** [Test27.2 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668) · Windows x64 gfx1151. Select ds41 for the experimental DeepSeek prefill profile, hip for unchanged Qwen4 and Flash-Next engines. Paired synthetic CPU prefill PASS. Test27.2 GPU NOT_RUN. [Test26](docs/TEST26_STUDIO.md) · [Test27](docs/TEST27_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 

@@ -1,6 +1,8 @@
 # Current development — Test27 on Strix Halo
 
-**Current · 2026-12-17** Test27 on `test27-deepseek41`. Test27.2 launcher PASS, long synthetic prompt check pending. Retain the verified Test26 package for Qwen4 and Flash-Next. GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+**Current · 2026-12-17** [Test27.2 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553/artifacts/17136386668) · Windows x64 gfx1151. Select ds41 for the experimental DeepSeek prefill profile, hip for unchanged Qwen4 and Flash-Next engines. Paired synthetic CPU prefill PASS. Test27.2 GPU NOT_RUN. [Test26](TEST26_STUDIO.md) · [Test27](TEST27_STUDIO.md).
+
+2026-12-17 · [Test27.2 package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50095661553) on `test27-deepseek41` PASS. After correcting the synthetic slot limit, the default log level hid the physical batch. Enable verbosity 4 in the test. Verified full 2057-token synthetic prompts at widths 512 and 2048, equal four-token greedy outputs and all 577 downloaded payload files. No device performance claim.
 
 2026-12-17 · The first synthetic prefill request exceeded the fixture's 512-token slot limit despite a 4096 runtime window. Expand the generated fixture context field to 4096 and verify the actual slot window before comparing outputs. Original smoke tests unchanged.
 
