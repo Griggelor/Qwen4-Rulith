@@ -115,22 +115,30 @@ inline unsigned number(const std::wstring & s, unsigned fallback) {
 // MiB, one Strix Halo GPU. Never add shared RAM to the reported free VRAM.
 // Conservative starting reserve for dense tensors, activations and KV.
 // Keep a quarter-GiB granularity and leave the rest for Windows/driver.
-inline unsigned budget(unsigned free_mib, unsigned context, bool draft, bool vision) {
+inline unsigned budget(unsigned free_mib, unsigned context, bool draft, bool vision,
+                       unsigned margin=0, unsigned ubatch=512) {
     unsigned bands = (std::min(context ? context : 1048576u,1048576u)+32767u)/32768u;
-    unsigned reserve = 16384u + bands*1024u + (draft ? 10240u : 0u) + (vision ? 2048u : 0u);
+    // A CPU MoE placement is already a tensor override. The upstream fitter
+    // cannot shrink it. Reserve its requested first-device margin here.
+    if (margin>=free_mib) return 0;
+    const unsigned scratch=ubatch>1024 ? 4096u : ubatch>512 ? 2048u : 0u;
+    const uint64_t reserve = std::max<uint64_t>(16384u,12288ull+scratch+margin) +
+                             bands*1024u + (draft ? 10240u : 0u) + (vision ? 2048u : 0u);
     if (free_mib < reserve+4096u) return 0;
-    return std::min(84u*1024u,(free_mib-reserve)/256u*256u);
+    return std::min(84u*1024u,unsigned((free_mib-reserve)/256u*256u));
 }
 
 struct Policy {
     Argv args;
     unsigned cache_mib=0;
     unsigned free_mib=0;
+    unsigned fit_mib=0, batch=0, ubatch=0;
+    bool auto_prefill=false;
     bool mapped=false, lazy=false, cpu_moe=false, auto_cache=false;
 };
 
 template<class Env, class Query>
-Policy plan(Argv args, Env env, Query query) {
+Policy plan(Argv args, Env env, Query query, bool known_model=true) {
     Policy p;
     auto option = [&](Names names,const wchar_t * var, const wchar_t * fallback=L"") {
         auto v=value(args,names);
@@ -170,6 +178,11 @@ Policy plan(Argv args, Env env, Query query) {
         args.emplace_back(L"--cpu-moe");
     }
     p.cpu_moe=has(args,{L"--cpu-moe",L"-cmoe"}) || env(L"LLAMA_ARG_CPU_MOE").value_or(L"0")==L"1";
+    // Respect explicit Studio options, including the caller's physical cap.
+    const auto ub=value(args,{L"-ub",L"--ubatch-size"});
+    const auto env_ub=env(L"LLAMA_ARG_UBATCH");
+    p.batch=number(option({L"-b",L"--batch-size"},L"LLAMA_ARG_BATCH",L"2048"),0);
+    p.ubatch=number(ub.value_or(env_ub.value_or(L"512")),0);
     if (cache==L"auto") {
         // Studio may pass the Unsloth extension "auto", upstream accepts an integer only.
         if (p.cpu_moe && p.mapped && p.lazy && !placement) {
@@ -178,7 +191,21 @@ Policy plan(Argv args, Env env, Query query) {
                     || env(L"LLAMA_ARG_SPEC_DRAFT_MODEL") || env(L"LLAMA_ARG_SPEC_DRAFT_HF_REPO");
             bool vision=has(args,{L"--mmproj",L"-mm",L"--mmproj-url"}) || env(L"LLAMA_ARG_MMPROJ");
             p.free_mib=query();
-            p.cache_mib=budget(p.free_mib,ctx,draft,vision);
+            const auto target=option({L"-fitt",L"--fit-target"},L"LLAMA_ARG_FIT_TARGET",L"1024");
+            const auto fit=option({L"-fit",L"--fit"},L"LLAMA_ARG_FIT",L"on");
+            if (fit!=L"off" && fit!=L"0") {
+                p.fit_mib=number(target.substr(0,target.find_first_of(L",/")),1024u);
+            }
+            // One large physical batch can reuse the same routed expert across
+            // more prompt rows. Do not expand unknown windows or draft graphs.
+            if (known_model && !ub && !env_ub && !draft && p.free_mib>=96u*1024 &&
+                ctx>=2048 && ctx<=131072 && p.batch>=2048 &&
+                budget(p.free_mib,ctx,false,vision,p.fit_mib,2048)>=56u*1024) {
+                p.ubatch=2048;
+                p.auto_prefill=true;
+                append(L"--ubatch-size",L"2048");
+            }
+            p.cache_mib=budget(p.free_mib,ctx,draft,vision,p.fit_mib,p.ubatch);
             p.auto_cache=true;
         }
         bool replaced=false;
@@ -199,6 +226,7 @@ Policy plan(Argv args, Env env, Query query) {
     for (auto & a:args) {
         auto sep=a.find(L'=');
         if (sep!=a.npos && key_is(a,{L"--model",L"--moe-cache-mib",L"--load-mode",L"--lazy-mode",
+                 L"-b",L"--batch-size",L"-ub",L"--ubatch-size",L"--fit-target",L"-fitt",
                  L"--parallel",L"--ctx-size",L"--model-draft",L"--spec-draft-model",L"--spec-type",
                  L"--n-cpu-moe",L"--device",L"--gpu-layers",L"--n-gpu-layers"})) {
             p.args.push_back(a.substr(0,sep));

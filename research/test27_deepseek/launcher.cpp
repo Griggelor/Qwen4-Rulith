@@ -176,7 +176,7 @@ static DWORD route(ds27::Argv args) {
     const bool ds=direct || arch==Arch::deepseek41;
     const char* header=arch==Arch::deepseek41 ? "ds41" : arch==Arch::other ? "other" :
                        model ? "unresolved" : "no_model";
-    std::fprintf(stderr,"Q4R_ROUTER27 schema=1 revision=27.1 route=%s selector=%s header=%s\n",
+    std::fprintf(stderr,"Q4R_ROUTER27 schema=1 revision=27.2 route=%s selector=%s header=%s\n",
                  reject ? "reject" : ds ? "ds41" : "rulith",direct ? "ds41" : "hip",header);
     if(reject){SetLastError(ERROR_INVALID_DATA);fail("ds41_wrong_arch_use_hip");}
     if(!ds)return original();
@@ -193,7 +193,7 @@ static DWORD route(ds27::Argv args) {
         auto self=directory()/L"llama-server.exe";
         DWORD mib=spawn(self,quote(self)+L" --q4r-ds27-query-free");
         return mib>=4096 && mib<=256*1024 ? unsigned(mib) : 0u;
-    });
+    },arch==Arch::deepseek41);
     if(env(L"LLAMA_ARG_MOE_CACHE_MIB")==std::optional<std::wstring>(L"auto")
        && !SetEnvironmentVariableW(L"LLAMA_ARG_MOE_CACHE_MIB",nullptr))fail("deepseek_env");
     std::wstring command=quote(child.wstring());
@@ -202,6 +202,8 @@ static DWORD route(ds27::Argv args) {
     std::fprintf(stderr,"Q4R_DS27 schema=1 arch=deepseek41 local_catalog=1 mmap=%d lazy=%d cpu_moe=%d "
                  "cache_auto=%d free_gpu_mib=%u cache_mib=%u\n",
                  int(p.mapped),int(p.lazy),int(p.cpu_moe),int(p.auto_cache),p.free_mib,p.cache_mib);
+    std::fprintf(stderr,"Q4R_PREFILL27 schema=1 auto=%d batch=%u ubatch=%u fit_mib=%u\n",
+                 int(p.auto_prefill),p.batch,p.ubatch,p.fit_mib);
     return spawn(child,std::move(command));
 }
 int wmain(int argc, wchar_t** argv){

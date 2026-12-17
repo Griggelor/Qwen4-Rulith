@@ -34,7 +34,7 @@ def main(binaries):
             assert p.returncode==code,(p.returncode,p.stderr)
             selector="ds41" if server==direct else "hip"
             route="reject" if ds_route is None else "ds41" if ds_route else "rulith"
-            marker=f"Q4R_ROUTER27 schema=1 revision=27.1 route={route} selector={selector}"
+            marker=f"Q4R_ROUTER27 schema=1 revision=27.2 route={route} selector={selector}"
             assert marker in p.stderr,p.stderr
             if header:assert marker+" header="+header in p.stderr
             if code!=17:return
@@ -65,6 +65,9 @@ def main(binaries):
         env["LLAMA_ARG_MODEL"]=str(model)
         check(["--help"],17,True,["--help"]+extra,exe,"ds41")
         del env["LLAMA_ARG_MODEL"]
+        explicit=["-m",str(model),"--batch-size=2048","--ubatch-size=512","--moe-cache-mib=0"]
+        check(explicit,17,True,["-m",str(model),"--batch-size","2048","--ubatch-size","512",
+                               "--moe-cache-mib","0"]+extra,direct,"ds41")
         pack.unlink()
         check(args,125,True)
         decoy=root/"DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL.gguf"
