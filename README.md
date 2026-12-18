@@ -13,6 +13,6 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 | Continue Auto-MTP | [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
 | Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test34](docs/TEST34.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
 
-Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging and synthetic Nano CPU checks passed for the revised Test34 package. GPU and Studio runs are pending. Test32 Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
+Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging and synthetic Nano CPU checks passed for the revised Test34 package. [First Nano Studio runs](docs/TEST34_RESULTS.md) completed at 2,048 / 512. Plain decoding reached 27.72 tok/s. The wide controller stayed inactive. Test32 Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
 
 [Development contract](AGENTS.md) · [Source lock](source-lock.json) · [Benchmark protocol](docs/BENCHMARK_PROTOCOL.md) · [Flash-Next PathFix](docs/FLASH_NEXT_ROCBLAS_REGRESSION.md) · [Earlier README](https://github.com/Griggelor/Qwen4-Rulith/blob/8e352418fbb0c3d5e8198786d26e3fd285196922/README.md)

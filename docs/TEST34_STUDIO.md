@@ -10,15 +10,15 @@ Beide Teile der vorhandenen Nano MXFP4_MOE im selben Modellordner lassen. Mit ei
 
 **Hinweis aus [Test33](TEST33_RESULTS.md)** Zwei kalte Nano-Prompts mit je 24.213 Tokens scheiterten bei Batch und physischer Batchgröße 8.192 in rocBLAS, einmal auch ohne MTP. Für den ersten kurzen Texttest im Log `Q4R_PROFILE ... mmproj=0` prüfen. Auch ein reiner Textchat kann den Projektor geladen haben. Bei aktivem Projektor ist Nano-Auto-MTP gesperrt. Die Absturzursache bleibt offen.
 
-Anschließend den langen Prompt ohne MTP testen. Falls der Fehler wieder auftritt, zuerst nur die physische Batchgröße auf 2.048 reduzieren. Falls Studio nur einen Regler anbietet, beide Werte gemeinsam reduzieren. Im ersten `Q4R_PREFILL33` des Hauptmodells zählt `actual`, nicht der Vorschlag `plan` oder die zweite Zeile des MTP-Kopfs. Bei Erfolg 4.096 separat prüfen. Für den Vergleich mit MTP die funktionierenden Werte beibehalten. Bei erneutem Fehler auf Stock zurückgehen.
+**[Erste Test34-Ergebnisse](TEST34_RESULTS.md)** Vier Sitzungen liefen bei Batch 2.048 und physischer Batchgröße 512 ohne Projektor. Für einen direkten Vergleich den langen Prompt bei ausgeschaltetem MTP ohne Cache-Wiederverwendung mit physischer Batchgröße 512, 1.024 und 2.048 testen. Die logische Batchgröße bei 2.048 belassen. Im ersten `Q4R_PREFILL33` des Hauptmodells zählt `actual`. Für den MTP-Vergleich die stabilen Werte beibehalten. Bei erneutem Fehler auf die funktionierende Einstellung oder Stock zurückgehen.
 
 | Durchlauf | In Studio einstellen | Prüfen |
 | --- | --- | --- |
 | 1 | Speculative Decoding aus | Kalter Prefill und fortlaufende Textausgabe, anschließend eine zweite Nachricht. |
-| 2 | Ausschließlich MTP, Minimum 0 oder 1, Maximum 3 | Eingebauter NextN-Kopf, kein externer Drafter, kein zusätzliches N-Gramm-Verfahren. Standard-Seed für die adaptive Auswahl. |
-| 3 | Ausschließlich MTP, Minimum 0 oder 1, Maximum 5 | Zusätzlicher Versuch mit mehr Speicherbedarf und ohne Prompt-Lookup. Bei knapper Speicherreserve zuerst bei 3 bleiben. |
+| 2 | Ausschließlich MTP, Minimum 0 oder 1, Maximum 2 | Eingebauter NextN-Kopf, kein externer Drafter, kein zusätzliches N-Gramm-Verfahren. Standard-Seed für die adaptive Auswahl. |
+| 3 | Ausschließlich MTP, Minimum 0 oder 1, Maximum 3 | Vergleich mit Maximum 2 bei gleichem Prompt und Ausgabelimit. |
 
-Die Auswahl **MTP** aktiviert das Draft-Verfahren. Rulith ermittelt die passende Tiefe intern. Das Studio-Menü „Auto“ kann ein anderes Verfahren wählen. Änderungen der Ladeparameter bei Bedarf mit erneutem Laden übernehmen. Für einen festen Vergleich bei einem einzigen Vorschlag Maximum 1 wählen.
+Die Auswahl **MTP** aktiviert das Draft-Verfahren. Bei erfolgreicher Freigabe ermittelt Rulith die passende Tiefe intern. Bei Maximum 4 und 5 blieb der breite Regler in den ersten Tests gesperrt. Trotz `pure=1` zeigten die Logs `mtp_only=0`, `Q4R_WIDE34 eligible=0` und `Q4R_MTP_LIMIT ... capacity=3`. Diese Läufe erlauben keine Aussage zur Geschwindigkeit mit vier oder fünf Vorschlägen. Das Studio-Menü „Auto“ kann ein anderes Verfahren wählen. Änderungen der Ladeparameter bei Bedarf mit erneutem Laden übernehmen. Für einen festen Vergleich bei einem einzigen Vorschlag Maximum 1 wählen.
 
 ## Log lesen
 
@@ -59,4 +59,4 @@ Für den normalen Test sind keine Umgebungsvariablen erforderlich. Prozessvariab
 | Test34-Studio-gfx1151.zip | 259868924 | `3108db1678ced75587dac94b500253ac423d4154b12b99ab457cef8f90875463` |
 | Qwen4-Rulith_Portable_gfx1151_Test34-Studio.zip | 259868716 | `119a4cf1d1c07ab4e0e66aee0376a08956c04095c0d756a4afe4481825360533` |
 
-Die Windows-Tests verwenden kleine synthetische Gewichte auf der CPU. Messwerte für echte Nano-Gewichte, HIP auf der 8060S und Studio stehen aus.
+Die Windows-Tests verwenden kleine synthetische Gewichte auf der CPU. Die [Messwerte auf der 8060S](TEST34_RESULTS.md) sind getrennt dokumentiert.
