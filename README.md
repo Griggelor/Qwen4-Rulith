@@ -1,12 +1,12 @@
 # Qwen4-Rulith
 
-**18 December 2026 · [Active development on test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup)**
+**18 December 2026 · [Active development on test33-unified-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test33-unified-hip)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test33-unified-hip/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test33-unified-hip/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test33-unified-hip/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test33-unified-hip/AGENTS.md)
+
+[**Test33 · single HIP engine**](https://github.com/Griggelor/Qwen4-Rulith/blob/test33-unified-hip/docs/TEST33_PLAN.md) · [Nano integration](https://github.com/Griggelor/Qwen4-Rulith/blob/test33-unified-hip/docs/MISTRAL_NANO.md) · [Windows builds](https://github.com/Griggelor/Qwen4-Rulith/actions/workflows/test33.yml). Priority is Nano, then Flash-Next. Qwen4 Q8_0 remains the regression baseline. Shared optimizations are independent of file quantization. No separate Q4 track. DeepSeek is frozen at Test31. The engine baseline on main stays pinned.
 
 [**Test32 Studio**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST32_STUDIO.md) · [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) · [Test32 measurements](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST32_RESULTS.md) · [Test33 plan](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST33_PLAN.md). The new build combines adaptive MTP depth with bounded prompt lookup for Qwen4 and Flash-Next. Windows export and package checks passed. Studio observations now cover Qwen4 Q8, Flash-Next and Qwen4 UD-Q4_K_XL. Controlled 200K qualification remains open.
-
-[**Mistral 5 Nano Preview**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/MISTRAL_NANO.md) is the next model to qualify. DeepSeek work is frozen at [Test31](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST31_STUDIO.md). Qwen4 Q8_0 remains primary. The engine baseline on `main` stays pinned.
 
 <details>
 <summary>Earlier handover snapshots, superseded</summary>
