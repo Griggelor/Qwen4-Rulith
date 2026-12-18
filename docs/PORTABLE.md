@@ -2,12 +2,12 @@
 
 | Build | Use | Evidence |
 | --- | --- | --- |
-| [Test33](TEST33_PLAN.md) | Single HIP candidate for Nano, Flash-Next and Qwen4 | Build pending. Use Test32 as fallback for Flash-Next and Qwen4. |
+| [Test33](TEST33_STUDIO.md) | **Nano, Flash-Next and Qwen4** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993), 586 payloads and [synthetic Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) verified. GPU and Studio NOT_RUN. |
 | [Test32](TEST32_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) and 583 payload hashes verified. [Studio observations](TEST32_RESULTS.md). Controlled qualification open. |
 | [Test30](TEST30_STUDIO.md) | Control · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) | Windows export and 580 payload hashes verified. Target GPU and Studio NOT_RUN. [Test29 rollback](TEST29_STUDIO.md). |
 | [Test31](TEST31_STUDIO.md) | DeepSeek frozen. Retained for reproducibility. | Windows export and 581 payload hashes verified. Same `hip` and `.kpack` as Test30. [Studio observations](TEST31_RESULTS.md). |
 
-Extract the GitHub ZIP and the inner portable ZIP into a fresh location. Keep `hip`, `.kpack` and `ds41` together. Choose **hip** in Unsloth Studio for Qwen4 or Flash-Next. Keep the installed engine for rollback. The linked guides list both ZIP hashes and retention dates. [Mistral Nano](MISTRAL_NANO.md) has no qualified package yet.
+Extract the GitHub ZIP and the inner portable ZIP into a fresh location. Keep `hip`, `.kpack` and `ds41` together. Choose **hip** in Unsloth Studio for Nano, Flash-Next or Qwen4. Keep the installed engine for rollback. The linked guides list both ZIP hashes and retention dates. Test33 supports experimental [Nano text](MISTRAL_NANO.md). Keep stock for Nano and Test32 for Flash-Next and Qwen4.
 
 <details>
 <summary>Historical packaging instructions and verification records from earlier builds</summary>

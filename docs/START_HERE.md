@@ -5,7 +5,7 @@ Work on [test33-unified-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test
 ## Decisions and next steps
 
 1. Prioritize **Nano**, then **Flash-Next**, in the same Rulith engine. Qwen4 Q8_0 remains the regression baseline. Preserve its 200K acceptance protocol. No dedicated Q4 tuning or benchmarks.
-2. [Test33](TEST33_PLAN.md) builds on Test32. Verify the Windows archive and start with Nano text and embedded MTP. Keep the existing Flash-Next sidecar and EXL3 tests.
+2. [Test33](TEST33_STUDIO.md) builds on Test32. [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993) and [synthetic CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) passed. Start with Nano text and embedded MTP on gfx1151. Keep the existing Flash-Next sidecar and EXL3 tests.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
@@ -18,6 +18,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Nano MXFP4_MOE, stock Vulkan, 21–23K | 29.30 tok/s | N/A | 5 requests, no generated drafts, [stock evidence](MISTRAL_NANO.md) |
 | Qwen4 Q8_0, Test32 | 41.23 tok/s | 51.56 ms | 22 requests, adaptive and lookup |
 | Flash-Next EXL3, Test32 | 35.77 tok/s | 61.91 ms | 13 requests, adaptive and lookup |
 | Qwen4 UD-Q4_K_XL, Test32 | 36.25 tok/s | 59.45 ms | 7 requests, fixed MTP2, F16 KV and smaller batches |
@@ -30,7 +31,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For a Studio smoke check use [Test32](TEST32_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For a Studio smoke check use [Test33](TEST33_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and Flash-Next image history. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 
