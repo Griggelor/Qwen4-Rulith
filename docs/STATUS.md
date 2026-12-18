@@ -1,6 +1,8 @@
 # Current development — Test31 on Strix Halo
 
-**Current · 2026-12-18** Test31 · `test31-ds41-prefill` · Experimental DeepSeek prefill via ds41. Windows export pending. GPU NOT_RUN. Qwen and Flash use unchanged hip. [Test30](TEST30_STUDIO.md).
+**Current · 2026-12-18** Test31 · `test31-ds41-prefill` · [Test31 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579/artifacts/17208663998) · [Guide and analysis](TEST31_STUDIO.md) · DeepSeek 4.1 via ds41. Windows checks PASS, GPU NOT_RUN. Qwen and Flash use unchanged hip. [Test30](TEST30_STUDIO.md).
+
+2026-12-18 · [Test31 Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579) PASS at 78c91ba5. [Portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579/artifacts/17208663998) downloaded and independently verified against all 581 hashes, three staged source deltas and Test30. New runtime files confined to the ds41 selector and llama.dll. Two synthetic CPU prompt pairs PASS, including 8,201 tokens at physical 2,048 and 8,192. Additional cache round-trip, corruption and eligibility tests PASS on mock storage. [Guide, Gufo comparison and sensitivity](TEST31_STUDIO.md). No GPU throughput claim. The 500 prefill and 30 decode targets remain unverified.
 
 2026-12-18 · Inspection of llama_kv_cache_dsv4_context and pruning_helper showed that the logical batch sets the earliest requested output across physical passes. Make room for up to 16,384 logical rows on compatible automatic launches with 4,096 or 8,192 physical rows. Permit cache admission on the shorter retained decoder tail from 64 rows. Local guarded cache and launcher tests PASS. Repeat wide CPU graph comparison under the new logical cap. No custom pruning or output-mask changes.
 

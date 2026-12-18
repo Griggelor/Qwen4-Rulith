@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Current · 2026-12-18** Test31 · `test31-ds41-prefill` · Experimental DeepSeek prefill via ds41. Windows export pending. GPU NOT_RUN. Qwen and Flash use unchanged hip. [Test30](docs/TEST30_STUDIO.md).
+**Current · 2026-12-18** Test31 · `test31-ds41-prefill` · [Test31 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579/artifacts/17208663998) · [Guide and analysis](docs/TEST31_STUDIO.md) · DeepSeek 4.1 via ds41. Windows checks PASS, GPU NOT_RUN. Qwen and Flash use unchanged hip. [Test30](docs/TEST30_STUDIO.md).
 
 > Historical checkpoints below reflect their original inspection times.
 
