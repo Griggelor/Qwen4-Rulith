@@ -4,7 +4,7 @@
 
 [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/AGENTS.md)
 
-[**Test32**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST32_PLAN.md) passed the Windows source replay of Test30. Adaptive selection between MTP and prompt lookup is planned. No Test32 binary is available. Use the [Test30 guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST30_STUDIO.md) for the experimental Qwen4 and Flash-Next package. Device qualification is pending.
+[**Test32 Studio**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST32_STUDIO.md) · [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) · [Test31 measurements](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST31_RESULTS.md). The new build combines adaptive MTP depth with bounded prompt lookup for Qwen4 and Flash-Next. Windows export and package checks passed. Test32 device qualification remains open.
 
 [**Mistral 5 Nano Preview**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/MISTRAL_NANO.md) is the next model to qualify. DeepSeek work is frozen at [Test31](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST31_STUDIO.md). Qwen4 Q8_0 remains primary. The engine baseline on `main` stays pinned.
 
