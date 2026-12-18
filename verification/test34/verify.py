@@ -81,10 +81,15 @@ def run(exe, path, depth, fa, on, chunks=False, sync=False, cache="f16"):
             require(re.search(r"accepted \d+/"+str(depth)+r" draft tokens",data),"full requested width missing")
     if chunks:
         require(any(g["idx"]>1 and g["score_max_bytes"]<=16384 for g in graphs if not g["draft"]),"strips")
-    if fa and on and os.environ.get('Q4R_NANO_GATHER34')!='0':
-        require(any(g["compact"] for g in graphs),"compact attention")
+    if fa and on:
+        if cache=="f16":
+            require(any(g["compact"] for g in graphs),"compact attention")
+        else:
+            require(not any(g["compact"] for g in graphs),"unexpected compact Q8_0")
+            require(any(g["mask"] and g["fa"] for g in graphs if not g["draft"] and g["rows"]<=6),
+                    "Q8_0 reference attention missing")
         require(not any(g["fused"] for g in graphs),"GPU gather on CPU")
-    print("PASS",tag,outputs,flush=True)
+    print("served",tag,outputs[0][:6],flush=True)
     return outputs
 
 
@@ -93,13 +98,15 @@ def check(exe):
         try:
             path=Path(d)/"nano.gguf"
             generate(path)
-            ref=run(exe,path,0,True,False,cache="q8_0")
-            for gate,small in [(0,True),(1,False),(1,True)]:
-                os.environ["Q4R_NANO_GATHER34"]=str(gate)
-                for depth in (0,5):
-                    out=run(exe,path,depth,True,True,small,cache="q8_0")
-                    print("DIAG gather",gate,"strips",small,"depth",depth,"equal",out==ref,flush=True)
-            os.environ["Q4R_NANO_GATHER34"]="1"
+            ar=run(exe,path,0,False,False)
+            require(ar==run(exe,path,3,False,False),"reference MTP")
+            for depth in (0,1,3,4,5):
+                require(ar==run(exe,path,depth,False,True,True,depth==3),"strip or rollback mismatch")
+            for cache in ("f16","q8_0"):
+                ref=run(exe,path,0,True,False,cache=cache)
+                for depth in (0,3,5):
+                    require(ref==run(exe,path,depth,True,True,True,cache=cache),"FA mismatch "+cache)
+                    print("matched",cache,depth,flush=True)
             path=Path(d)/"binary.gguf"
             generate(path,True)
             ref=run(exe,path,0,True,False)
@@ -115,7 +122,7 @@ def check(exe):
                         if time.monotonic()>=deadline:
                             raise
                         time.sleep(.05)
-    print("Test34 diagnosis complete")
+    print("Test34 paired CPU HTTP PASS")
 
 
 if __name__=="__main__":

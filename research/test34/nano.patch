@@ -59,7 +59,7 @@
 +        vc=mem->get_v(ctx0,il);
 +        gather = gather && kc->ne[3]==1 && vc->ne[3]==1 && kc->ne[1]==1 && vc->ne[1]==1 &&
 +                kc->nb[1]<=kc->nb[2] && vc->nb[1]<=vc->nb[2] && kc->type==vc->type &&
-+                (kc->type==GGML_TYPE_F16 || kc->type==GGML_TYPE_Q8_0);
++                kc->type==GGML_TYPE_F16; // Q8_0 retains native cache arithmetic after the paired parity check.
 +    }
 +    const bool sliced = band<n_tokens;
 +    if (store || gather || sliced) {

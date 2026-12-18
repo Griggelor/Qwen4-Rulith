@@ -2,7 +2,7 @@ name: Test34 Nano Windows CPU
 on:
   push:
     branches: [test34-nano-hip]
-    paths: ['verification/test34/**', '.github/workflows/test34-paired.yml']
+    paths: ['verification/test34/artifact.json']
 permissions:
   contents: read
   actions: read
@@ -21,13 +21,14 @@ jobs:
           @'
           from hashlib import sha256
           from pathlib import Path
-          import zipfile, subprocess, io
+          import zipfile, subprocess, io, json
+          pin=json.loads(Path("verification/test34/artifact.json").read_bytes())
           with Path("download.zip").open("xb") as out:
-              subprocess.run(["gh","api","repos/Griggelor/Qwen4-Rulith/actions/artifacts/17266755037/zip"],stdout=out,check=True)
-          assert sha256(Path("download.zip").read_bytes()).hexdigest()=="c334dde393a56b6d4ec993f0726ffe4e875f4cc4abec17fad24421f273ed7f68"
+              subprocess.run(["gh","api",f"repos/Griggelor/Qwen4-Rulith/actions/artifacts/{int(pin['id'])}/zip"],stdout=out,check=True)
+          assert sha256(Path("download.zip").read_bytes()).hexdigest()==pin["outer"]
           with zipfile.ZipFile("download.zip") as z:
               raw=z.read("Qwen4-Rulith_Portable_gfx1151_Test34-Studio.zip")
-          assert sha256(raw).hexdigest()=="d25c7601a1fe22fbd8c2a092ea4a2cc1be215fa1ce44fde741ea7d7605dd24cd"
+          assert sha256(raw).hexdigest()==pin["inner"]
           with zipfile.ZipFile(io.BytesIO(raw)) as z:z.extractall("staged")
           '@ | python -
       - name: Compare Nano AR and embedded NextN on CPU
