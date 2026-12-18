@@ -1,6 +1,6 @@
-# Current development — Test31 on Strix Halo
+# Current development — Test32 on Strix Halo
 
-**Current · 2026-12-18** Test31 · `test31-ds41-prefill` · [Test31 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579/artifacts/17208663998) · [Guide and analysis](TEST31_STUDIO.md) · DeepSeek 4.1 via ds41. Windows checks PASS, GPU NOT_RUN. Qwen and Flash use unchanged hip. [Test30](TEST30_STUDIO.md).
+**Current · 2026-12-18** Test32 · test32-adaptive-lookup · Source replay in progress for guarded adaptive lookup. No new binaries. GPU NOT_RUN. Previous [Test31](TEST31_STUDIO.md).
 
 2026-12-18 · [Test31 Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579) PASS at 78c91ba5. [Portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579/artifacts/17208663998) downloaded and independently verified against all 581 hashes, three staged source deltas and Test30. New runtime files confined to the ds41 selector and llama.dll. Two synthetic CPU prompt pairs PASS, including 8,201 tokens at physical 2,048 and 8,192. Additional cache round-trip, corruption and eligibility tests PASS on mock storage. [Guide, Gufo comparison and sensitivity](TEST31_STUDIO.md). No GPU throughput claim. The 500 prefill and 30 decode targets remain unverified.
 
@@ -1658,3 +1658,6 @@ At turn start the branch was already at 6045e86 with native experimental dual-se
 Added separate static 8-column x 4-row AIE worker design for one 8x256 output product at K2048. Sixteen input streams forward/multicast one paired 1280-byte block record each to two cores (one common activation/FP32 scale vector, two original weight/FP16 scale slices). All 32 cores own disjoint 8-column tiles, same activation bytes across all streams, local K-order FP32 epilogue, no split-K or cross-core float reduction. Four outputs join per column; explicit output words and status/padding verified by host runner's separate --synthetic-npu-array-proof mode. 1,310,720 input bytes per synthetic job versus 1,835,008 if sending 32 independent 896-byte records; no claim about model DDR bandwidth or actual throughput. Host fixture checks 96 output tiles, 6144 block records, every core ownership and common activation. Native CI compiles array only after uploading successful single-core artifact, separate research artifact. Both static designs require matching instruction/xclbin pair and explicit mode; never mix the two artifacts. Not production integration, no actual XDNA2 execution or evidence of DMA mapping/FP32 performance yet. Initial single-core compiler API fix eeec3659 native CI pending at implementation. Further optimize shared activation reuse across all streams only after physical qualification.
 
 
+
+
+2026-12-18 · Test32 · Source replay in progress for guarded adaptive lookup. No new binaries. GPU NOT_RUN.
