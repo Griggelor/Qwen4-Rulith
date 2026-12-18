@@ -143,7 +143,7 @@ def wide(exe,env,width):
             port=sock.getsockname()[1]
         url=f"http://127.0.0.1:{port}"
         args=[exe,"-lv","4","-m",str(path),"--port",str(port),"--host","127.0.0.1",
-              "--device","none","-ngl","0","-c","16384","-np","1","-b","8192",
+              "--device","none","-ngl","0","-c","16384","-np","1","-b","16384",
               "--ubatch-size="+str(width),"--fit","off","--cpu-moe","--no-warmup",
               "--spec-type","none","--flash-attn","off","--ctx-checkpoints","0","--threads","2"]
         with (Path(tmp)/"prefill.log").open("w+b") as log:

@@ -7,8 +7,9 @@
                             p.free_mib<(w==8192 ? 108u : 100u)*1024u ||
                             budget(p.free_mib,ctx,false,vision,p.fit_mib,w)<64u*1024u) continue;
                         if (!fixed_batch) {
-                            p.batch=w;
-                            append(L"--batch-size",std::to_wstring(w));
+                            // Let the existing DS41 pruning plan span consecutive physical blocks.
+                            p.batch=std::min(ctx,16384u);
+                            append(L"--batch-size",std::to_wstring(p.batch));
                         }
                         p.ubatch=w;
                         break;

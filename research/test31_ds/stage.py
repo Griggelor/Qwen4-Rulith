@@ -71,15 +71,15 @@ void llama_moe_cache::begin31() {
     if (!x.enabled31) return;
     x.copied31=x.stats_copy.bytes;
     x.read31=x.reader->bytes;
-    x.tensors31=x.seeded31=0;
+    x.tensors31=x.seeded31=x.tail31=0;
     x.start31=ggml_time_us();
 }
 void llama_moe_cache::end31() {
     auto & x=*pimpl;
     x.seed31.clear();
     if (!x.rows31 || !x.enabled31) return;
-    LLAMA_LOG_INFO("Q4R_DS31_IO rows=%lld tensors=%zu seeded=%zu direct_mib=%.2f reused_mib=%.2f submit_ms=%.2f\n",
-        (long long)x.rows31,x.tensors31,x.seeded31,double(x.reader->bytes-x.read31)/1048576.,
+    LLAMA_LOG_INFO("Q4R_DS31_IO rows=%lld tensors=%zu seeded=%zu tail_seeded=%zu direct_mib=%.2f reused_mib=%.2f submit_ms=%.2f\n",
+        (long long)x.rows31,x.tensors31,x.seeded31,x.tail31,double(x.reader->bytes-x.read31)/1048576.,
         double(x.stats_copy.bytes-x.copied31)/1048576.,double(ggml_time_us()-x.start31)/1000.);
 }
 """

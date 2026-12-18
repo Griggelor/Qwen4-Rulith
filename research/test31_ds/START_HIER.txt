@@ -3,7 +3,7 @@ Beide ZIP-Ebenen in einen neuen Ordner entpacken. ds41, hip und .kpack zusammen 
 DeepSeek im Ordner ds41 starten. Qwen4 und Flash-Next nutzen hip wie in Test30.
 Fuer den Vergleich denselben UD-Q2_K_XL mit einem Slot und frischem langen Text laden.
 Keine neuen Draft-Optionen. Batch und Microbatch auf automatisch, bei fest vorgegebenen
-Werten nur mit genug freiem Speicher beide auf 8192 setzen. Bestehende Grenzen gelten.
+Werten nur mit genug freiem Speicher Batch 16384 und Microbatch 8192 verwenden. Bestehende Grenzen gelten.
 Q4R_PREFILL27 build=31 zeigt den Plan, n_batch und n_ubatch zeigen die wirksamen Grenzen.
 Q4R_DS31_CHECK prueft Kopien. Q4R_DS31_IO meldet gelesene und wiederverwendete Gewichte.
 Q4R_DS31=0 vor Prozessstart schaltet die neuen Automatiken ab.

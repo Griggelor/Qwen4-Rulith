@@ -17,10 +17,10 @@ emit("CMakeLists.txt",source("CMakeLists.txt"))
 test=source("test_route.cpp")
 test=change(test,"    auto wide=plan(opts,noenv,big);",r"""    auto wide=plan(opts,noenv,big);
     auto flat=plan({L"-c",L"65536"},noenv,big);
-    assert(flat.auto_prefill && flat.batch==8192 && flat.ubatch==8192 && flat.cache_mib==73*1024);
-    assert(value(flat.args,{L"--batch-size"})==L"8192" && value(flat.args,{L"-ub",L"--ubatch-size"})==L"8192");
+    assert(flat.auto_prefill && flat.batch==16384 && flat.ubatch==8192 && flat.cache_mib==73*1024);
+    assert(value(flat.args,{L"--batch-size"})==L"16384" && value(flat.args,{L"-ub",L"--ubatch-size"})==L"8192");
     auto medium=plan({L"-c",L"65536"},noenv,[](){return 101u*1024;});
-    assert(medium.batch==4096 && medium.ubatch==4096);
+    assert(medium.batch==16384 && medium.ubatch==4096);
     auto stop=[](const wchar_t * k)->std::optional<std::wstring>{
         if(std::wstring_view(k)==L"Q4R_DS31")return L"0";
         return {};

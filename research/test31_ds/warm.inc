@@ -2,11 +2,11 @@
     bool enabled31=false;
     unsigned checked31=0;
     int64_t rows31=0, start31=0;
-    size_t read31=0, copied31=0, seeded31=0, tensors31=0;
+    size_t tail31=0, read31=0, copied31=0, seeded31=0, tensors31=0;
 
     void warm31(ggml_backend_t backend, const ggml_tensor * w, ggml_tensor * src,
                 const ggml_tensor * idx, const std::vector<int32_t> & data) {
-        if (!enabled31 || !reader || !reader->ok || !idx || idx->ne[1]<256) return;
+        if (!enabled31 || !reader || !reader->ok || !idx || idx->ne[1]<64) return;
         ++tensors31;
         rows31=std::max(rows31,idx->ne[1]);
         const auto it=bindings.find(w);
@@ -68,5 +68,6 @@
         if (published) {
             g.dev.host_newer=true;
             seeded31+=count;
+            if (idx->ne[1]<256) tail31+=count;
         }
     }
