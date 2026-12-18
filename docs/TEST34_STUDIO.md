@@ -8,6 +8,10 @@ Das GitHub-Archiv und die darin enthaltene ZIP-Datei in einen neuen Ordner entpa
 
 Beide Teile der vorhandenen Nano MXFP4_MOE im selben Modellordner lassen. Mit einem Slot und ohne Bildprojektor testen. Die ersten Vergleiche mit identischen KV-Einstellungen, unverändertem Sampling, gleichem Prompt, gleichem Kontext und gleicher Ausgabegrenze durchführen. Der bestehende Q8_0-Cache ist geeignet. Bei F16 ist zusätzlich kompaktes Lesen möglich. Ein Wechsel des Cache-Formats verändert den Vergleich.
 
+**Hinweis aus [Test33](TEST33_RESULTS.md)** Zwei kalte Nano-Prompts mit je 24.213 Tokens scheiterten bei Batch und physischer Batchgröße 8.192 in rocBLAS, einmal auch ohne MTP. Für den ersten kurzen Texttest im Log `Q4R_PROFILE ... mmproj=0` prüfen. Auch ein reiner Textchat kann den Projektor geladen haben. Bei aktivem Projektor ist Nano-Auto-MTP gesperrt. Die Absturzursache bleibt offen.
+
+Anschließend den langen Prompt ohne MTP testen. Falls der Fehler wieder auftritt, zuerst nur die physische Batchgröße auf 2.048 reduzieren. Falls Studio nur einen Regler anbietet, beide Werte gemeinsam reduzieren. Im ersten `Q4R_PREFILL33` des Hauptmodells zählt `actual`, nicht der Vorschlag `plan` oder die zweite Zeile des MTP-Kopfs. Bei Erfolg 4.096 separat prüfen. Für den Vergleich mit MTP die funktionierenden Werte beibehalten. Bei erneutem Fehler auf Stock zurückgehen.
+
 | Durchlauf | In Studio einstellen | Prüfen |
 | --- | --- | --- |
 | 1 | Speculative Decoding aus | Kalter Prefill und fortlaufende Textausgabe, anschließend eine zweite Nachricht. |
@@ -32,9 +36,9 @@ Die Auswahl **MTP** aktiviert das Draft-Verfahren. Rulith ermittelt die passende
 
 ## Vergleich und Fehlerfall
 
-Zunächst denselben längeren Chat mit etwa 21–23K belegten Tokens wie beim [Nano-Stock-Test](MISTRAL_NANO.md) verwenden. Frischen Text und eine gezielte Dateibearbeitung getrennt auswerten. Pro Versuch mindestens 256 neue Tokens anfordern. Für belastbare Zahlen Test33 und Test34 abwechseln, aufwärmen, mindestens dreimal messen und Median und Streuung dokumentieren. Kalten Prefill, Zeit bis zum ersten Token, Decode, volle Runde und gesamte Antwortzeit getrennt erfassen. Bei der Decode-Rate pro Antwort ein Token abziehen, weil das erste im Prefill entsteht. Stoppen, erneutes Öffnen und Weiterführen eines Chats mitprüfen. Die Schritte für längere Kontexte stehen im [Messprotokoll](BENCHMARK_PROTOCOL.md).
+Nach dem Kurztest denselben längeren Chat mit etwa 21–23K belegten Tokens wie beim [Nano-Stock-Test](MISTRAL_NANO.md) verwenden. Frischen Text und eine gezielte Dateibearbeitung getrennt auswerten. Pro Versuch mindestens 256 neue Tokens anfordern. Für belastbare Zahlen Test33 und Test34 abwechseln, aufwärmen, mindestens dreimal messen und Median und Streuung dokumentieren. Kalten Prefill, Zeit bis zum ersten Token, Decode, volle Runde und gesamte Antwortzeit getrennt erfassen. Bei der Decode-Rate pro Antwort ein Token abziehen, weil das erste im Prefill entsteht. Stoppen, erneutes Öffnen und Weiterführen eines Chats mitprüfen. Die Schritte für längere Kontexte stehen im [Messprotokoll](BENCHMARK_PROTOCOL.md).
 
-Bei abweichender Ausgabe, Speicherproblemen oder einem stillen Neustart zuerst den ursprünglichen Chat mit deaktiviertem MTP vergleichen. Bei Bedarf Test33 oder die Stock-Engine separat auswählen. Keine privaten Chats, Gewichte oder Rohlogs ins Repository stellen.
+Bei abweichender Ausgabe, Speicherproblemen oder einem stillen Neustart zuerst den ursprünglichen Chat mit deaktiviertem MTP vergleichen. Bei Nano-Prefill-Fehlern die Stock-Engine separat auswählen. Keine privaten Chats, Gewichte oder Rohlogs ins Repository stellen.
 
 ## Optionale Diagnose für die Entwicklung
 

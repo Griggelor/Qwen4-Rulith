@@ -2,7 +2,7 @@
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-Use the revised experimental [Test34 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) and [setup guide](TEST34_STUDIO.md). [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS. GPU, real weights, long context and Studio NOT_RUN. Retain [Test33](TEST33_STUDIO.md) for rollback. Discard the first Test34 artifact (17266755037) due to Q8_0 divergence.
+Use the revised experimental [Test34 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) and [setup guide](TEST34_STUDIO.md). [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS. GPU, real weights, long context and Studio NOT_RUN. See [Test33 Studio observations](TEST33_RESULTS.md). Keep stock for Nano following the Test33 HIP prefill failures. Discard the first Test34 artifact (17266755037) due to Q8_0 divergence.
 
 ## 18 December · Initial Nano changes
 
@@ -27,3 +27,7 @@ The [first Windows run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/5
 Staged controller replay with synthetic costs PASS. The [offline summary](../verification/test34/summarize.py) and [two local tests](../verification/test34/test_summary.py) cover numeric request timing, incomplete records, cache-only graphs and depth decisions. Run `python -m unittest discover -s verification/test34` locally for the parser. Keep raw Studio logs outside Git.
 
 Next, compare Test33 and Test34 on the 8060S following the [Studio procedure](TEST34_STUDIO.md). Verify real device dispatch and quality before making speed claims or promoting the [next experiments](TEST35_CANDIDATES.md).
+
+## 19 December · Test33 device evidence received after Test34 packaging
+
+[Six Studio logs](TEST33_RESULTS.md) on the 8060S. Test33 Nano load PASS, cold prefill FAIL twice at 24,213 tokens with and without MTP. No Nano decode measurement. Auto-MTP blocked by projector. Qwen4 Q8_0 and Flash-Next EXL3 completed 3 and 21 requests respectively. Test34 GPU status remains open. Prioritize a plain text prefill check before tuning MTP. The [Studio guide](TEST34_STUDIO.md) includes a batch isolation procedure.

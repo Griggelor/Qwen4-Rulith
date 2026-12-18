@@ -5,7 +5,7 @@ Work on [test34-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test34-
 ## Decisions and next steps
 
 1. Prioritize **Nano**, then **Flash-Next**, in the same Rulith engine. Qwen4 Q8_0 remains the regression baseline. Preserve its 200K acceptance protocol. No dedicated Q4 tuning or benchmarks.
-2. [Test34](TEST34.md) passed [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765). Validate Nano with real weights in [Studio](TEST34_STUDIO.md) on gfx1151. Compare MTP off, adaptive up to 3, then up to 5. Keep [Test33](TEST33_STUDIO.md) for rollback and preserve Flash-Next sidecar and EXL3 tests. Rank [Test35 candidates](TEST35_CANDIDATES.md) by device evidence.
+2. [Test34](TEST34.md) passed [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765). Validate Nano with real weights in [Studio](TEST34_STUDIO.md) on gfx1151. Compare MTP off, adaptive up to 3, then up to 5. Check [Test33 prefill failures and device measurements](TEST33_RESULTS.md), keep stock for Nano and preserve Flash-Next sidecar and EXL3 tests. Rank [Test35 candidates](TEST35_CANDIDATES.md) by device evidence.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
@@ -18,6 +18,10 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Qwen4 Q8_0, Test33 at 25–26K | 47.26 tok/s | 52.78 ms | 3 requests at effective depth 3, [Test33](TEST33_RESULTS.md) |
+| Flash-Next EXL3, Test33 at 27K | 42.78 tok/s | 53.80 ms | 2 requests, Auto up to 3 |
+| Flash-Next EXL3, Test33 at 128–149K | 28.69 tok/s | 77.85 ms | 12 requests, Auto up to 3 |
+| Flash-Next EXL3, Test33 at 128–133K | 31.83 tok/s | 65.83 ms | 7 requests, Auto up to 2 |
 | Nano MXFP4_MOE, stock Vulkan, 21–23K | 29.30 tok/s | N/A | 5 requests, no generated drafts, [stock evidence](MISTRAL_NANO.md) |
 | Qwen4 Q8_0, Test32 | 41.23 tok/s | 51.56 ms | 22 requests, adaptive and lookup |
 | Flash-Next EXL3, Test32 | 35.77 tok/s | 61.91 ms | 13 requests, adaptive and lookup |
