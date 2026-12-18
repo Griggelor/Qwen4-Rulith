@@ -1,13 +1,12 @@
 # Start here · 18 December 2026
 
-Work on [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+Work on [test33-unified-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test33-unified-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
 ## Decisions and next steps
 
-1. **Qwen4 stays primary.** Optimize long coding sessions at roughly 200K occupied tokens in a 262,144-token window. Minimum target 50 generated tokens/s, stretch 60–80. Preserve sampling, precision, context, direct reads and Flash-Next GGUF, mixed and EXL3 behavior.
-2. **Plan [Test33](TEST33_PLAN.md)** from the [Test32 device observations](TEST32_RESULTS.md). Bundle quantization-independent admission, memory-aware prefill planning and GPU diagnostics. Preserve separate controls. No implementation yet.
-3. **Add [Mistral 5 Nano Preview](MISTRAL_NANO.md)** as the next model to qualify. First establish a text baseline and memory fit on gfx1151. Keep this work separate from the Test32 comparison.
-4. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
+1. Prioritize **Nano**, then **Flash-Next**, in the same Rulith engine. Qwen4 Q8_0 remains the regression baseline. Preserve its 200K acceptance protocol. No dedicated Q4 tuning or benchmarks.
+2. [Test33](TEST33_PLAN.md) builds on Test32. Verify the Windows archive and start with Nano text and embedded MTP. Keep the existing Flash-Next sidecar and EXL3 tests.
+3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
 

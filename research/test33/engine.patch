@@ -1,0 +1,703 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -7,6 +7,7 @@
+ # llama
+ 
+ file(GLOB LLAMA_MODELS_SOURCES "models/*.cpp")
++set_source_files_properties(models/nemochonk.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+ 
+ set(LLAMA_CORE_SOURCES
+     llama.cpp
+--- a/src/llama-arch.cpp
++++ b/src/llama-arch.cpp
+@@ -150,6 +150,7 @@
+     { LLM_ARCH_MISTRAL3,         "mistral3"         },
+     { LLM_ARCH_EAGLE3,           "eagle3"           },
+     { LLM_ARCH_DFLASH,           "dflash"           },
++    { LLM_ARCH_NEMOCHONK, "nemochonk" },
+     { LLM_ARCH_MISTRAL4,         "mistral4"         },
+     { LLM_ARCH_PADDLEOCR,        "paddleocr"        },
+     { LLM_ARCH_MIMO2,            "mimo2"            },
+@@ -229,6 +230,7 @@
+     { LLM_KV_EXPERT_WEIGHTS_NORM,               "%s.expert_weights_norm"               },
+     { LLM_KV_EXPERT_LATENT_LENGTH,              "%s.expert_latent_length"              },
+     { LLM_KV_EXPERT_GATING_FUNC,                "%s.expert_gating_func"                },
++    { LLM_KV_ROUTER_BIAS_SPACE,                 "%s.router_bias_space"                 },
+     { LLM_KV_EXPERT_GROUP_SCALE,                "%s.expert_group_scale"                },
+     { LLM_KV_EXPERTS_PER_GROUP,                 "%s.experts_per_group"                 },
+     { LLM_KV_MOE_EVERY_N_LAYERS,                "%s.moe_every_n_layers"                },
+@@ -361,6 +363,7 @@
+     { LLM_KV_SPLIT_TENSORS_COUNT, "split.tensors.count" },
+ 
+     { LLM_KV_SSM_CONV_KERNEL,    "%s.ssm.conv_kernel"    },
++    { LLM_KV_SSM_DECAY_MIN,      "%s.ssm.decay_min"      },
+     { LLM_KV_SSM_INNER_SIZE,     "%s.ssm.inner_size"     },
+     { LLM_KV_SSM_STATE_SIZE,     "%s.ssm.state_size"     },
+     { LLM_KV_SSM_TIME_STEP_RANK, "%s.ssm.time_step_rank" },
+@@ -605,6 +608,14 @@
+     { LLM_TENSOR_ATTN_KV_NORM,                           "blk.%d.attn_kv_a_norm" },
+     { LLM_TENSOR_ATTN_OUT_A,                             "blk.%d.attn_output_a" },
+     { LLM_TENSOR_ATTN_OUT_B,                             "blk.%d.attn_output_b" },
++    { LLM_TENSOR_HC_HEAD_READ, "hc_head_read" },
++    { LLM_TENSOR_HC_MOE_READ, "blk.%d.hc_moe_read" },
++    { LLM_TENSOR_HC_ATTN_MIX, "blk.%d.hc_attn_mix" },
++    { LLM_TENSOR_HC_ATTN_READ, "blk.%d.hc_attn_read" },
++    { LLM_TENSOR_HC_ATTN_WRITE, "blk.%d.hc_attn_write" },
++    { LLM_TENSOR_HC_FFN_MIX, "blk.%d.hc_ffn_mix" },
++    { LLM_TENSOR_HC_FFN_READ, "blk.%d.hc_ffn_read" },
++    { LLM_TENSOR_HC_FFN_WRITE, "blk.%d.hc_ffn_write" },
+     { LLM_TENSOR_HC_HEAD_FN,                             "output_hc_fn" },
+     { LLM_TENSOR_HC_HEAD_BASE,                           "output_hc_base" },
+     { LLM_TENSOR_HC_HEAD_SCALE,                          "output_hc_scale" },
+@@ -881,6 +892,14 @@
+     {LLM_TENSOR_ATTN_KV_NORM,               {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+     {LLM_TENSOR_ATTN_OUT_A,                 {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_ATTN_OUT_B,                 {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_HEAD_READ, {LLM_TENSOR_LAYER_OUTPUT, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_MOE_READ, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_ATTN_MIX, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_ATTN_READ, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_ATTN_WRITE, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_FFN_MIX, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_FFN_READ, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_HC_FFN_WRITE, {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_HC_HEAD_FN,                 {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_HC_HEAD_BASE,               {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_ADD}},
+     {LLM_TENSOR_HC_HEAD_SCALE,              {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL}},
+@@ -1243,6 +1262,7 @@
+         case LLM_ARCH_NEMOTRON_H:
+         case LLM_ARCH_NEMOTRON_H_MOE:
+         case LLM_ARCH_QWEN3NEXT:
++        case LLM_ARCH_NEMOCHONK:
+         case LLM_ARCH_KIMI_LINEAR:
+         case LLM_ARCH_BAILINGMOE3:
+         case LLM_ARCH_KIMI_K3:
+@@ -1272,6 +1292,7 @@
+ 
+ bool llm_arch_supports_rs_rollback(const llm_arch & arch) {
+     switch (arch) {
++        case LLM_ARCH_NEMOCHONK:
+         case LLM_ARCH_KIMI_K3:
+         case LLM_ARCH_QWEN35:
+         case LLM_ARCH_QWEN35MOE:
+@@ -1330,6 +1351,7 @@
+         case LLM_ARCH_MINIMAX_01:
+         case LLM_ARCH_MINIMAX_M2:
+         case LLM_ARCH_MINIMAX_M3:
++        case LLM_ARCH_NEMOCHONK:
+         case LLM_ARCH_MISTRAL4:
+         case LLM_ARCH_KIMI_LINEAR:
+         case LLM_ARCH_BAILINGMOE3:
+--- a/src/llama-arch.h
++++ b/src/llama-arch.h
+@@ -150,6 +150,7 @@
+     LLM_ARCH_RND1,
+     LLM_ARCH_PANGU_EMBED,
+     LLM_ARCH_MISTRAL3,
++    LLM_ARCH_NEMOCHONK,
+     LLM_ARCH_MISTRAL4,
+     LLM_ARCH_PADDLEOCR,
+     LLM_ARCH_MIMO2,
+@@ -234,6 +235,7 @@
+     LLM_KV_EXPERT_WEIGHTS_NORM,
+     LLM_KV_EXPERT_LATENT_LENGTH,
+     LLM_KV_EXPERT_GATING_FUNC,
++    LLM_KV_ROUTER_BIAS_SPACE,
+     LLM_KV_EXPERT_GROUP_SCALE,
+     LLM_KV_EXPERTS_PER_GROUP,
+     LLM_KV_MOE_EVERY_N_LAYERS,
+@@ -367,6 +369,7 @@
+ 
+     LLM_KV_SSM_INNER_SIZE,
+     LLM_KV_SSM_CONV_KERNEL,
++    LLM_KV_SSM_DECAY_MIN,
+     LLM_KV_SSM_STATE_SIZE,
+     LLM_KV_SSM_TIME_STEP_RANK,
+     LLM_KV_SSM_GROUP_COUNT,
+@@ -649,6 +652,14 @@
+     LLM_TENSOR_ATTN_V_B,
+     LLM_TENSOR_ATTN_Q_A_NORM,
+     LLM_TENSOR_ATTN_KV_A_NORM,
++    LLM_TENSOR_HC_HEAD_READ,
++    LLM_TENSOR_HC_MOE_READ,
++    LLM_TENSOR_HC_ATTN_MIX,
++    LLM_TENSOR_HC_ATTN_READ,
++    LLM_TENSOR_HC_ATTN_WRITE,
++    LLM_TENSOR_HC_FFN_MIX,
++    LLM_TENSOR_HC_FFN_READ,
++    LLM_TENSOR_HC_FFN_WRITE,
+     LLM_TENSOR_HC_HEAD_FN,
+     LLM_TENSOR_HC_HEAD_BASE,
+     LLM_TENSOR_HC_HEAD_SCALE,
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2029,6 +2029,13 @@
+     return { Qcur, Kcur, Vcur };
+ }
+ 
++static ggml_tensor * build_relu_clamp(ggml_context * ctx, ggml_tensor * x, float limit) {
++    if (limit > 0) {
++        x = ggml_scale(ctx, ggml_tanh(ctx, ggml_scale(ctx, x, 1.0f/limit)), limit);
++    }
++    return ggml_relu(ctx, x);
++}
++
+ ggml_tensor * llm_graph_context::build_ffn(
+          ggml_tensor * cur,
+          ggml_tensor * up,
+@@ -2176,7 +2183,7 @@
+             } break;
+         case LLM_FFN_RELU_SQR:
+             {
+-                cur = ggml_relu(ctx0, cur);
++                cur = build_relu_clamp(ctx0, cur, hparams.relu_clamp);
+                 cb(cur, "ffn_relu", il);
+ 
+                 cur = ggml_sqr(ctx0, cur);
+@@ -2371,7 +2378,7 @@
+     // leave probs unbiased as it's later used to get expert weights
+     ggml_tensor * selection_probs = probs;
+     if (exp_probs_b != nullptr) {
+-        selection_probs = ggml_add(ctx0, probs, exp_probs_b);
++        selection_probs = ggml_add(ctx0, hparams.router_bias_on_logits ? logits : probs, exp_probs_b);
+         cb(selection_probs, "ffn_moe_probs_biased", il);
+     }
+ 
+@@ -2603,7 +2610,7 @@
+                 // TODO: add support for gated squared relu
+                 GGML_ABORT("fatal error: gated squared relu not implemented");
+             } else {
+-                cur = ggml_relu(ctx0, cur);
++                cur = build_relu_clamp(ctx0, cur, hparams.relu_clamp);
+                 cur = ggml_sqr(ctx0, cur);
+                 cb(cur, "ffn_moe_relu_sqr", il);
+             } break;
+@@ -3337,7 +3344,8 @@
+         ggml_tensor * sinks,
+         ggml_tensor * v_mla, // TODO: remove
+             float     kq_scale,
+-            int       il) const {
++            int       il,
++        ggml_tensor * mask) const {
+     GGML_ASSERT(v_mla == nullptr);
+ 
+     if (inp->self_k_rot) {
+@@ -3380,7 +3388,7 @@
+         v = mctx_cur->get_v(ctx0, il);
+     }
+ 
+-    ggml_tensor * kq_mask = inp->get_kq_mask();
++    ggml_tensor * kq_mask = mask ? mask : inp->get_kq_mask();
+ 
+     ggml_tensor * cur = build_attn_mha(q, k, v, kq_b, kq_mask, sinks, v_mla, 0, kq_scale, il);
+     cb(cur, "kqv_out", il);
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -1339,7 +1339,8 @@
+             ggml_tensor * sinks, // [n_head_q]
+             ggml_tensor * v_mla, // [n_embd_head_v_mla, n_embd_head_v, n_head_v] // TODO: remove
+                   float   kq_scale,
+-                    int   il) const;
++                    int   il,
++            ggml_tensor * mask = nullptr) const;
+ 
+     llm_graph_input_attn_k  * build_attn_inp_k() const;
+ 
+--- a/src/llama-hparams.cpp
++++ b/src/llama-hparams.cpp
+@@ -223,6 +223,11 @@
+         return 3 * (ssm_d_conv > 0 ? ssm_d_conv - 1 : 3) * d_inner;
+     }
+ 
++    if (ssm_householder_count) {
++        const uint32_t q = ssm_n_group * ssm_d_state;
++        return (ssm_d_conv - 1) * (q + ssm_householder_count * (q + ssm_d_inner));
++    }
++
+     // TODO: maybe support other convolution strides than 1
+     // NOTE: since the first column of the conv_state is shifted out each time, it's not actually needed
+     // Corresponds to Mamba's conv_states size
+@@ -253,6 +258,10 @@
+         return n_embd_head_la * n_embd_head_la * n_head();  // 128 * 128 * 64 = 1048576
+     }
+ 
++    if (ssm_householder_count) {
++        return ssm_d_state * ssm_d_state * ssm_n_group;
++    }
++
+     // corresponds to Mamba's ssm_states size
+     return ssm_d_state * ssm_d_inner;
+ }
+--- a/src/llama-hparams.h
++++ b/src/llama-hparams.h
+@@ -205,6 +205,10 @@
+     uint32_t ssm_d_inner = 0;
+     uint32_t ssm_d_state = 0;
+     uint32_t ssm_dt_rank = 0;
++    bool router_bias_on_logits = false;
++    float relu_clamp = 0.0f;
++    uint32_t ssm_householder_count = 0;
++    float ssm_decay_min = 0.0f;
+     uint32_t ssm_n_group = 0;
+ 
+     // for MiniMax-Text-01 linear attention
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -351,6 +351,8 @@
+             return new llama_model_clef(params);
+         case LLM_ARCH_VLLM_DECISION2:
+             return new llama_model_vllm_decision2(params);
++        case LLM_ARCH_NEMOCHONK:
++            return new llama_model_nemochonk(params);
+         case LLM_ARCH_QWEN4EXP:
+             return new llama_model_qwen4exp(params);
+         case LLM_ARCH_MISTRAL3:
+@@ -1667,10 +1669,11 @@
+     // models may route a different number of experts per layer, so validate the maximum
+     uint32_t n_expert_used_max = hparams.n_expert_used_max();
+ 
+-    GGML_ASSERT(hparams.n_expert <= LLAMA_MAX_EXPERTS);
+-    GGML_ASSERT(n_expert_used_max <= hparams.n_expert);
++    if (hparams.n_expert > LLAMA_MAX_EXPERTS || n_expert_used_max > hparams.n_expert ||
++            (hparams.n_expert > 0 && n_expert_used_max == 0)) {
++        throw std::runtime_error(format("invalid expert count: %u experts, %u used", hparams.n_expert, n_expert_used_max));
++    }
+     if (hparams.n_expert > 0) {
+-        GGML_ASSERT(n_expert_used_max > 0);
+         GGML_ASSERT(hparams.n_expert_groups < hparams.n_expert);
+         if (hparams.n_expert_groups > 1) {
+             GGML_ASSERT(hparams.n_expert % hparams.n_expert_groups == 0);
+@@ -1678,7 +1681,6 @@
+             GGML_ASSERT(hparams.n_group_used < hparams.n_expert_groups);
+         }
+     } else {
+-        GGML_ASSERT(n_expert_used_max == 0);
+         GGML_ASSERT(hparams.n_expert_groups == 0);
+     }
+ 
+@@ -3522,7 +3524,7 @@
+                     // only the sparse-attention architectures use llama_memory_hybrid_idx
+                     // a null filter_idx means the GGUF has no indexer tensors
+                     llama_memory_hybrid::layer_filter_cb filter_idx  = nullptr;
+-                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP);
++                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_NEMOCHONK);
+                     if (arch == LLM_ARCH_FALCON_H1) {
+                         filter_attn = [&](uint32_t) { return true; };
+                         filter_recr = [&](uint32_t) { return true; };
+@@ -3533,7 +3535,7 @@
+                         filter_recr = [&](uint32_t il) {
+                             return hparams.is_recr(il) && hparams.n_ff(il) == 0;
+                         };
+-                    } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_MINIMAX_01) {
++                    } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || needs_mem_idx || arch == LLM_ARCH_MINIMAX_01) {
+                         filter_attn = [&](uint32_t il) {
+                             return il < hparams.n_layer() && !hparams.is_recr(il);
+                         };
+@@ -3541,7 +3543,7 @@
+                             return il < hparams.n_layer() && hparams.is_recr(il);
+                         };
+ 
+-                        if (arch == LLM_ARCH_QWEN4EXP && hparams.indexer_head_size > 0) {
++                        if (needs_mem_idx && hparams.indexer_head_size > 0) {
+                             // QSA runs on the dense-attention layers only
+                             filter_idx = [&](uint32_t il) {
+                                 return il < hparams.n_layer() && !hparams.is_recr(il);
+@@ -3549,7 +3551,7 @@
+                         }
+ 
+                         // the MTP draft context holds the MTP block alone: its attention and indexer, no recurrent layer
+-                        if (arch == LLM_ARCH_QWEN4EXP && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
++                        if (needs_mem_idx && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
+                             filter_attn = [&](uint32_t il) { return il >= hparams.n_layer(); };
+                             filter_recr = [&](uint32_t)    { return false; };
+                             if (filter_idx) {
+@@ -3897,6 +3899,7 @@
+         case LLM_ARCH_RWKV7:
+         case LLM_ARCH_ARWKV7:
+         case LLM_ARCH_WAVTOKENIZER_DEC:
++        case LLM_ARCH_NEMOCHONK:
+         case LLM_ARCH_NEMOTRON_H:
+         case LLM_ARCH_NEMOTRON_H_MOE:
+         case LLM_ARCH_KIMI_LINEAR:
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -551,6 +551,15 @@
+ 
+     // DeepSeek-V4
+     struct ggml_tensor * attn_kv_norm = nullptr;
++    struct ggml_tensor * hc_moe_read = nullptr;
++    struct ggml_tensor * hc_attn_mix = nullptr;
++    struct ggml_tensor * hc_attn_read = nullptr;
++    struct ggml_tensor * hc_attn_write = nullptr;
++    struct ggml_tensor * hc_ffn_mix = nullptr;
++    struct ggml_tensor * hc_ffn_read = nullptr;
++    struct ggml_tensor * hc_ffn_write = nullptr;
++    struct ggml_tensor * indexer_q_norm = nullptr;
++    struct ggml_tensor * indexer_q_norm_b = nullptr;
+     struct ggml_tensor * hc_attn_fn   = nullptr;
+     struct ggml_tensor * hc_attn_base = nullptr;
+     struct ggml_tensor * hc_attn_scale = nullptr;
+@@ -763,6 +772,7 @@
+ 
+     // DeepSeek-V4
+     struct ggml_tensor * hc_head_fn    = nullptr;
++    struct ggml_tensor * hc_head_read  = nullptr;
+     struct ggml_tensor * hc_head_base  = nullptr;
+     struct ggml_tensor * hc_head_scale = nullptr;
+ 
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1,3 +1,4 @@
++#include "q4r33.h"
+ #include "llama-context.h"
+ 
+ #include "ggml.h"
+@@ -226,6 +227,14 @@
+     }
+ 
+     cparams.n_rs_seq = params.n_rs_seq;
++    if (model.arch == LLM_ARCH_NEMOCHONK && cparams.n_rs_seq) {
++        const char * mode = std::getenv("Q4R_NANO_ROLLBACK");
++        if (cparams.n_rs_seq > 3 || cparams.n_seq_max != 1 || (mode && std::strcmp(mode, "1"))) {
++            cparams.n_rs_seq = 0;
++        }
++        LLAMA_LOG_INFO("Q4R_GDP33 rollback_tokens=%u planes=%lld\n", cparams.n_rs_seq,
++            (long long) (1 + q4r33::plane(cparams.n_rs_seq, hparams.ssm_householder_count)));
++    }
+     if (cparams.n_rs_seq > 0 && !llm_arch_supports_rs_rollback(model.arch)) {
+         LLAMA_LOG_DEBUG("%s: n_rs_seq=%u requested but model does not support recurrent partial rollback; clamping to 0\n",
+                         __func__, cparams.n_rs_seq);
+@@ -379,6 +388,22 @@
+     cparams.n_batch = cparams.causal_attn ? std::min(cparams.n_ctx, params.n_batch) : params.n_batch;
+ 
+     cparams.n_ubatch = std::min(cparams.n_batch, params.n_ubatch == 0 ? params.n_batch : params.n_ubatch);
++
++    if ((model.arch == LLM_ARCH_NEMOCHONK || model.arch == LLM_ARCH_QWEN4EXP) &&
++        !hparams.vocab_only && !hparams.no_alloc && !model.devices.empty()) {
++        size_t available = 0, total = 0;
++        ggml_backend_dev_memory(model.devices.front().dev, &available, &total);
++        const uint32_t wanted = cparams.n_ubatch;
++        const uint32_t floor = std::max<uint32_t>(512, cparams.n_rs_seq + 1);
++        const uint32_t plan = q4r33::prefill(wanted, cparams.n_ctx, available, floor);
++        const char * mode = std::getenv("Q4R_PREFILL33");
++        if (mode && std::strcmp(mode, "1") == 0 && cparams.causal_attn && cparams.n_seq_max == 1) {
++            cparams.n_ubatch = plan;
++        }
++        LLAMA_LOG_INFO("Q4R_PREFILL33 batch=%u requested=%u plan=%u actual=%u free_mib=%llu kv=%d,%d\n",
++            cparams.n_batch, wanted, plan, cparams.n_ubatch, (unsigned long long)(available >> 20),
++            (int)params.type_k, (int)params.type_v);
++    }
+ 
+     cparams.n_outputs_max = params.n_outputs_max == 0 || llama_model_has_encoder(&model) ? cparams.n_batch : params.n_outputs_max;
+     cparams.n_outputs_max_per_seq = params.n_outputs_max_per_seq == 0 ?
+@@ -2690,6 +2715,7 @@
+         model.arch == LLM_ARCH_QWEN35 ||
+         model.arch == LLM_ARCH_QWEN35MOE ||
+         model.arch == LLM_ARCH_CLEF ||
++        model.arch == LLM_ARCH_NEMOCHONK ||
+         model.arch == LLM_ARCH_QWEN4EXP ||
+         model.arch == LLM_ARCH_DEEPSEEK4 ||
+         (model.arch == LLM_ARCH_DFLASH && model.hparams.dsv4_hc_mult > 0) ||
+@@ -2925,6 +2951,43 @@
+     auto status = ggml_backend_sched_graph_compute_async(sched.get(), gf);
+     if (status != GGML_STATUS_SUCCESS) {
+         LLAMA_LOG_ERROR("%s: ggml_backend_sched_graph_compute_async failed with error %d\n", __func__, status);
++    }
++
++    // Sample placement only on submitted graphs. No extra GPU synchronization.
++    static const bool trace33 = [] {
++        const char * mode = std::getenv("Q4R_TRACE33");
++        return mode && std::strcmp(mode, "1") == 0;
++    }();
++    if (trace33 && status == GGML_STATUS_SUCCESS) {
++        static thread_local uint64_t count33 = 0;
++        if (++count33 <= 8 || count33 % 128 == 0) {
++            int gpu = 0, cpu = 0, unknown = 0, expert = 0, recurrent = 0, index = 0, fa = 0;
++            const char * weights = "none";
++            int64_t rows = 0;
++            for (int i = 0; i < ggml_graph_n_nodes(gf); ++i) {
++                auto * t = ggml_graph_node(gf, i);
++                switch (t->op) {
++                    case GGML_OP_MUL_MAT_ID:
++                        ++expert;
++                        weights = ggml_type_name(t->src[0]->type);
++                        rows = t->ne[2];
++                        break;
++                    case GGML_OP_GATED_DELTA_NET: ++recurrent; break;
++                    case GGML_OP_LIGHTNING_INDEXER: ++index; break;
++                    case GGML_OP_FLASH_ATTN_EXT: ++fa; break;
++                    default: continue;
++                }
++                auto * backend = ggml_backend_sched_get_tensor_backend(sched.get(), t);
++                auto * device = backend ? ggml_backend_get_device(backend) : nullptr;
++                if (device && ggml_backend_dev_type(device)==GGML_BACKEND_DEVICE_TYPE_CPU) ++cpu;
++                else if (device && (ggml_backend_dev_type(device)==GGML_BACKEND_DEVICE_TYPE_GPU ||
++                                    ggml_backend_dev_type(device)==GGML_BACKEND_DEVICE_TYPE_IGPU)) ++gpu;
++                else ++unknown;
++            }
++            LLAMA_LOG_INFO("Q4R_PLACE33 rows=%lld last_expert_type=%s expert=%d gdn=%d indexer=%d fa=%d gpu=%d cpu=%d other=%d splits=%d\n",
++                    (long long)rows, weights, expert, recurrent, index, fa, gpu, cpu, unknown,
++                    ggml_backend_sched_get_n_splits(sched.get()));
++        }
+     }
+ 
+     // fprintf(stderr, "splits: %d\n", ggml_backend_sched_get_n_splits(sched));
+--- a/src/llama-memory-hybrid-idx.cpp
++++ b/src/llama-memory-hybrid-idx.cpp
+@@ -90,7 +90,7 @@
+     // strixllama: block-key cache, one F16 [idx_dim, kv_size + 1] tensor per indexer layer, allocated next to
+     // that layer's indexer keys (LLAMA_QSA_BLOCK_KEY_CACHE=0 turns it off and restores the full rebuild)
+     const char * kb_env = getenv("LLAMA_QSA_BLOCK_KEY_CACHE");
+-    if (mem_idx && (kb_env == nullptr || atoi(kb_env) != 0)) {
++    if (model.arch != LLM_ARCH_NEMOCHONK && mem_idx && (kb_env == nullptr || atoi(kb_env) != 0)) {
+         const uint32_t kv_size = mem_idx->get_size();
+         const int64_t  idx_dim = model.hparams.indexer_head_size;
+         const uint32_t n_layer = model.hparams.n_layer_all;
+--- a/src/llama-memory-recurrent.cpp
++++ b/src/llama-memory-recurrent.cpp
+@@ -1,3 +1,4 @@
++#include "q4r33.h"
+ #include "llama-memory-recurrent.h"
+ 
+ #if defined(__x86_64__) || defined(_M_X64)
+@@ -133,7 +134,9 @@
+             throw std::runtime_error("failed to create ggml context for rs cache");
+         }
+ 
+-        const uint32_t n_rows = mem_size * (1 + n_rs_seq);
++        const int64_t planes = 1 + q4r33::plane(n_rs_seq, hparams.ssm_householder_count);
++        if (planes * mem_size > INT32_MAX) { throw std::runtime_error("recurrent cache too large"); }
++        const uint32_t n_rows = mem_size * planes;
+         ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, hparams.n_embd_r(), n_rows);
+         ggml_tensor * s = ggml_new_tensor_2d(ctx, type_s, hparams.n_embd_s(), n_rows);
+         ggml_format_name(r, "cache_r_l%d", i);
+@@ -707,7 +710,7 @@
+     GGML_ASSERT((uint32_t) seq_id < n_seq_max);
+     GGML_ASSERT(idx <= n_rs_seq);
+ 
+-    rs_idx[seq_id] = idx;
++    rs_idx[seq_id] = q4r33::plane(idx, hparams.ssm_householder_count);
+ }
+ 
+ std::map<ggml_backend_buffer_type_t, size_t> llama_memory_recurrent::memory_breakdown() const {
+--- a/src/llama-vocab.cpp
++++ b/src/llama-vocab.cpp
+@@ -419,6 +419,13 @@
+                 regex_exprs = {
+                     " ?[^(\\s|.,!?…。，、।۔،)]+",
+                     "\\p{N}",
++                };
++                break;
++            case LLAMA_VOCAB_PRE_TYPE_TEKKEN_NUM3:
++                // same as tekken, but numbers are split into right-aligned groups of 3 digits
++                // "...|\\p{N}{1,3}(?=(?:\\p{N}{3})*(?!\\p{N}))|\\p{N}{1,2}|..."
++                regex_exprs = {
++                    "[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}\\p{M}])([^a-z]))*((?=[\\p{L}\\p{M}])([^A-Z]))+|[^\\r\\n\\p{L}\\p{N}]?((?=[\\p{L}\\p{M}])([^a-z]))+((?=[\\p{L}\\p{M}])([^A-Z]))*|\\p{N}{1,3}(?=(?:\\p{N}{3})*(?!\\p{N}))|\\p{N}{1,2}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+",
+                 };
+                 break;
+             case LLAMA_VOCAB_PRE_TYPE_TEKKEN:
+@@ -2583,6 +2590,12 @@
+                 tokenizer_pre == "jais") {
+                 pre_type = LLAMA_VOCAB_PRE_TYPE_JAIS;
+             } else if (
++                tokenizer_pre == "tekken-num3") {
++                pre_type = LLAMA_VOCAB_PRE_TYPE_TEKKEN_NUM3;
++                clean_spaces = false;
++                ignore_merges = true;
++                add_bos = true;
++            } else if (
+                 tokenizer_pre == "tekken" ||
+                 tokenizer_pre == "pixtral") {
+                 pre_type = LLAMA_VOCAB_PRE_TYPE_TEKKEN;
+--- a/src/llama-vocab.h
++++ b/src/llama-vocab.h
+@@ -71,6 +71,7 @@
+     LLAMA_VOCAB_PRE_TYPE_MMBERT            = 60,
+     LLAMA_VOCAB_PRE_TYPE_K2_HORIZON        = 61,
+     LLAMA_VOCAB_PRE_TYPE_FLINT             = 62,
++    LLAMA_VOCAB_PRE_TYPE_TEKKEN_NUM3       = 66,
+     LLAMA_VOCAB_PRE_TYPE_DOMYN_SMALL       = 63,
+ };
+ 
+--- a/src/models/models.h
++++ b/src/models/models.h
+@@ -3074,3 +3074,21 @@
+ 
+     std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+ };
++
++struct llama_model_nemochonk : public llama_model_base {
++    using llama_model_base::llama_model_base;
++    void load_arch_hparams(llama_model_loader & ml) override;
++    void load_arch_tensors(llama_model_loader & ml) override;
++    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
++
++    struct graph : public llm_build_delta_net_base {
++        const llama_model & model;
++        graph(const llama_model & model, const llm_graph_params & params);
++        ggml_tensor * build_trunk(llm_graph_input_mem_hybrid * inp);
++        ggml_tensor * build_mtp(llm_graph_input_mem_hybrid * inp);
++        ggml_tensor * build_mqa(llm_graph_input_mem_hybrid * inp, ggml_tensor * x, int il);
++        ggml_tensor * build_moe(ggml_tensor * x, ggml_tensor * routed, int il);
++        ggml_tensor * build_indexer_mask(llm_graph_input_mem_hybrid * inp, ggml_tensor * x, int il);
++        ggml_tensor * build_gdp(llm_graph_input_rs * inp, ggml_tensor * x, int il);
++    };
++};
+--- a/src/models/delta-net-base.cpp
++++ b/src/models/delta-net-base.cpp
+@@ -1,3 +1,4 @@
++#include "q4r33.h"
+ #include "models.h"
+ 
+ #include "llama-impl.h"
+@@ -500,7 +501,7 @@
+ 
+         for (int64_t t = 1; t <= K; ++t) {
+             const int64_t s_idx  = std::max<int64_t>(0, conv_input->ne[0] - conv_states->ne[0] - K + t);
+-            const int64_t s_slot = K - t;
++            const int64_t s_slot = q4r33::plane(K - t, hparams.ssm_householder_count);
+ 
+             ggml_tensor * conv_state_last =
+                 ggml_view_3d(ctx0, conv_input,
+@@ -559,7 +560,7 @@
+     }
+ 
+     const int64_t D = S_v * S_v * H_v;
+-    const int64_t K = cparams.n_rs_seq + 1;
++    const int64_t K = q4r33::plane(cparams.n_rs_seq, hparams.ssm_householder_count) + 1;
+ 
+     // state s is 4D [S_v, S_v, H_v, n_seqs]; K snapshot slots are written into the output.
+     ggml_tensor * gdn_out = ggml_gated_delta_net(ctx0, q, k, v, g, b, s, K);
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -18,6 +18,7 @@
+ #include "log.h"
+ #include "sampling.h"
+ #include "speculative.h"
++#include "q4r33.h"
+ #include "q4r_presence_depth.hpp"
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
+@@ -2192,15 +2193,19 @@
+         return eligible && (master == -1 || master == 1) && (feature == -1 || feature == 1);
+     }
+ 
+-    static bool q4r_q8_family(const llama_model * model) {
+-        if (!model) { return false; }
+-        char arch[32] = {}, ftype[16] = {};
+-        return llama_model_meta_val_str(model, "general.architecture", arch, sizeof(arch)) == 8 &&
+-               strcmp(arch, "qwen4exp") == 0 &&
+-               llama_model_meta_val_str(model, "general.file_type", ftype, sizeof(ftype)) == 1 &&
+-               strcmp(ftype, "7") == 0 && llama_model_n_layer(model) == 40 &&
+-               llama_model_n_embd(model) == 2048 && llama_model_n_head(model) == 16 &&
+-               llama_model_n_head_kv(model) == 2;
++    static q4r33::family q4r_family33(const llama_model * model) {
++        if (!model) return q4r33::other;
++        char arch[32] = {};
++        if (llama_model_meta_val_str(model,"general.architecture",arch,sizeof(arch)) <= 0) return q4r33::other;
++        auto meta = [&](const char * name) {
++            char value[16] = {};
++            std::string key = std::string(arch) + "." + name;
++            const int len = llama_model_meta_val_str(model,key.c_str(),value,sizeof(value));
++            return len>0 && len<(int)sizeof(value) ? std::atoi(value) : -1;
++        };
++        return q4r33::identify(arch,llama_model_n_layer(model),llama_model_n_embd(model),
++            llama_model_n_head(model),llama_model_n_head_kv(model),meta("expert_count"),
++            meta("expert_used_count"),llama_vocab_n_tokens(llama_model_get_vocab(model)));
+     }
+ 
+     // An explicitly seeded sampled run must not choose widths from wall-clock
+@@ -2211,8 +2216,16 @@
+ 
+     void q4r_configure_profile(bool has_mmproj) {
+         const llama_model * head = ctx_dft ? llama_get_model(ctx_dft) : nullptr;
+-        const bool target_ok = q4r_q8_family(model_tgt);
+-        const bool head_ok = q4r_q8_family(head) && llama_model_n_layer_nextn(head) > 0;
++        const auto family33 = q4r_family33(model_tgt);
++        const bool match33 = head && q4r33::compatible(family33,q4r_family33(head),
++                llama_model_n_layer_nextn(head),head==model_tgt,has_mmproj) &&
++                llama_model_n_embd_out(head)==llama_model_n_embd_out(model_tgt);
++        const bool target_ok = family33==q4r33::qwen;
++        const bool head_ok = target_ok && match33;
++        const bool nano33 = family33==q4r33::nano;
++        SRV_INF("Q4R_FAMILY33 family=%s matched=%d embedded=%d rollback=%u\n",
++                nano33?"nano":family33==q4r33::flash?"flash":target_ok?"qwen":"other",
++                int(match33),int(head && head==model_tgt),llama_n_rs_seq(ctx_tgt));
+         const bool mtp_only = params_base.speculative.types.size() == 1 &&
+                 params_base.speculative.types.front() == COMMON_SPECULATIVE_TYPE_DRAFT_MTP;
+         q4r_profile_eligible = target_ok && head_ok && spec && ctx_dft && mtp_only &&
+@@ -2227,12 +2240,12 @@
+         const bool requested26=q4r_env_state("Q4R_EXPERIMENTAL_AUTO26")==1;
+         const bool safe26=requested26 && ctx_dft && params_base.n_gpu_layers!=0 &&
+                 q4r_feature_on(true,master,q4r_env_state("Q4R_SINGLE_ADAPT")) &&
+-                q4r_auto26::eligible(target_ok||flash26,common_speculative_q4r_pure_mtp(spec.get()),
++                q4r_auto26::eligible(match33,common_speculative_q4r_pure_mtp(spec.get()),
+                         params_base.n_parallel,params_base.speculative.draft.n_min,max26,
+                         params_base.speculative.has_synth(),params_base.speculative.draft.probabilistic,bool(q4r_dual));
+         const bool pure28=common_speculative_q4r_pure_mtp(spec.get());
+         const auto & draft28=params_base.speculative.draft;
+-        const char * blocked28=q4r_auto28::gate(target_ok||flash26,pure28,
++        const char * blocked28=q4r_auto28::gate(match33,pure28,
+                 ctx_dft && params_base.n_gpu_layers!=0,params_base.n_parallel,draft28.n_min,max26,
+                 params_base.speculative.has_synth(),bool(q4r_dual),
+                 requested26 && q4r_feature_on(true,master,q4r_env_state("Q4R_SINGLE_ADAPT")) && spec_adapt_on());
+@@ -2243,7 +2256,7 @@
+                     int(draft28.probabilistic),int(params_base.n_parallel),int(draft28.n_min),max26);
+         }
+         // Keep the original replay, PART/RS and rollback guards at the point of use.
+-        const bool eligible29=requested26 && pure28 && (target_ok || flash26) && !q4r_dual &&
++        const bool eligible29=requested26 && pure28 && match33 && !q4r_dual &&
+                 !params_base.speculative.has_synth() && ctx_dft && params_base.n_parallel==1 &&
+                 params_base.n_gpu_layers!=0 && max26>=1 && max26<=3 &&
+                 q4r_feature_on(true,master,q4r_env_state("Q4R_MTP29"));
+@@ -2255,7 +2268,7 @@
+                 llama_model_n_embd_out(head)==llama_model_n_embd_out(model_tgt) &&
+                 q4r_env_state("Q4R_EXPERIMENTAL_MTP_PRESENCE")==1;
+         if(requested26) SRV_INF("Q4R_MTP29 family=%s history=%d proposal=%d flash_clone_guard=%d\n",
+-                flash26?"flash":target_ok?"qwen":"other",int(q4r_history29),int(q4r_proposal29),int(q4r_clone26));
++                nano33?"nano":flash26?"flash":target_ok?"qwen":"other",int(q4r_history29),int(q4r_proposal29),int(q4r_clone26));
+         if(requested26) {
+             SRV_INF("Q4R_AUTO26 schema=1 eligible=%d flash=%d max=%d clone_guard=%d\n",
+                     int(q4r_auto_active26),int(flash26),max26,int(q4r_clone26));
+@@ -6899,7 +6912,7 @@
+                                 const bool depth2=q4r_presence::depth_two(configured,n_draft_max);
+                                 // Preserve Test28's seeded proposal, even on a Flash sidecar.
+                                 const bool extend=q4r_proposal29 && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED;
+-                                if (pure && ((depth2 && q4r_q8_family(model_tgt)) || extend) && params_base.n_parallel==1) {
++                                if (pure && ((depth2 && q4r_proposal29 && q4r_family33(model_tgt)==q4r33::qwen && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED) || extend) && params_base.n_parallel==1) {
+                                     q4r_presence_snapshot(slot.smpl.get(),model_tgt,slot.spec_sample.q4r_recent);
+                                 }
+                                 const bool ready=slot.spec_sample.q4r_recent.size()==64;
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
+@@ -1210,12 +1210,17 @@
+         char b[32]={};
+         return llama_model_meta_val_str(model,k,b,sizeof(b))==int(std::strlen(s)) && std::strcmp(b,s)==0;
+     };
+-    const bool qwen=eq("general.file_type","7") && eq("qwen4exp.block_count","41") &&
++    const bool qwen=llama_model_n_embd(model)==2048 && llama_model_n_head(model)==16 &&
++        llama_model_n_head_kv(model)==2 && eq("qwen4exp.block_count","41") &&
+         eq("qwen4exp.expert_count","256") && eq("qwen4exp.nextn_predict_layers","1");
+     const bool flash=llama_model_n_embd(model)==2560 && llama_model_n_head(model)==24 &&
+         llama_model_n_head_kv(model)==2 && llama_model_n_layer(model)==48 &&
+         eq("qwen4exp.expert_count","512");
+-    if (!eq("general.architecture","qwen4exp") || !(qwen || flash)) return;
++    const int vocab33=llama_vocab_n_tokens(llama_model_get_vocab(model));
++    const bool nano=eq("general.architecture","nemochonk") && llama_model_n_embd(model)==3072 &&
++        llama_model_n_layer(model)==40 && llama_model_n_head(model)==16 && vocab33==262144 &&
++        eq("nemochonk.expert_count","512") && eq("nemochonk.nextn_predict_layers","1");
++    if (!nano && (!eq("general.architecture","qwen4exp") || !(qwen || flash) || vocab33!=248320)) return;
+     for (int i=0;i<64;++i) recent.push_back(smpl->prev.rat(i));
+ }
+ 
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2045,7 +2045,7 @@
+                     const llama_token_data_array * proposal = cur_p;
+                     std::array<llama_token_data,10> storage;
+                     llama_token_data_array adjusted{};
+-                    const bool eligible30=sp.q4r_recent.size()==64 && n_seq==1 && (n_embd==8192 || n_embd==10240) && n_mtp_layers==1 &&
++                    const bool eligible30=sp.q4r_recent.size()==64 && n_seq==1 && (n_embd==8192 || n_embd==10240 || n_embd==3072) && n_mtp_layers==1 &&
+                         !is_mem_shared && !chain_heads && params.n_max>=1 && params.n_max<=3 && dp.n_max>0 && result.size()<3 &&
+                         !dp.result_q && sp.qscale==1.0f && result.size()==sp.q->size();
+                     if (eligible30 && q4r_presence::adjust(cur_p->data,cur_p->size,sp.q4r_recent,result,storage)) {

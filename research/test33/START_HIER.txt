@@ -1,0 +1,11 @@
+Test33 | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. hip, ds41 und .kpack zusammen lassen.
+In Unsloth Studio fuer Nano, Flash-Next und Qwen4 immer denselben Ordner hip auswaehlen.
+Nano zuerst als Textmodell ohne Projektor, MXFP4_MOE mit integriertem NextN, beide GGUF-Teile.
+Ein Slot. Zuerst Spekulation aus, dann explizit nur MTP ohne externen Drafter, Minimum 0 oder 1.
+Maximum 1 als Kontrolle, danach 3 fuer adaptive Tiefe. Keine zusaetzlichen N-Gramme.
+Flash-Next wie Test32 mit passendem MTP-Head bis 3, Qwen4 Q8 als Kontrolle bis 2.
+Standard-Seed, Sampling beibehalten. Q4R_FAMILY33, Q4R_GDP33, Q4R_GATE32 und Q4R_RESULT32 pruefen.
+Optionale Prozessvariablen vor dem Start
+Q4R_NANO_ROLLBACK=0 fuer Checkpoints, Q4R_TRACE33=1 fuer Platzierung, Q4R_PREFILL33=1 fuer das Ubatch-Limit.
+Bei Problemen Test32 separat fuer Flash-Next und Qwen4, Stock fuer Nano. GPU und Studio noch ungeprueft.

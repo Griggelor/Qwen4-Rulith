@@ -1,15 +1,15 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). The primary target is **Unsloth Qwen4-35B-A3B Q8_0 GGUF** for long coding sessions. We aim for at least 50 generated tokens/s with about 200,000 tokens in use in a 262,144-token window. The stretch goal is 60–80.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). Test33 prioritizes Mistral Nano, followed by Flash-Next. Qwen4 Q8_0 remains the regression baseline.
 
-**18 December 2026 · [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup)**
+**18 December 2026 · [test33-unified-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test33-unified-hip)**
 
 | What you need | Where to go |
 | --- | --- |
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Run Qwen4 or Flash-Next | [Test32 Studio guide and experimental ZIP](docs/TEST32_STUDIO.md) · [Delivery and rollback](docs/PORTABLE.md) |
 | Continue Auto-MTP | [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
-| Next model | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. Engine support is pending. DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
+| Next model | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test33](docs/TEST33_PLAN.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
 
 Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging passed for Test32. Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
 
