@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"research/test27_deepseek"))
 from tiny import kv, string, u64
 
-def generate(path):
+def generate(path,binary=False):
     vocab=["<unk>","<s>","</s>"]+[f"<0x{i:02X}>" for i in range(256)]+list("abcdefghijklm")
     meta=[("general.architecture",8,"nemochonk"),("general.name",8,"Test33"),
         ("tokenizer.ggml.model",8,"llama"),("tokenizer.ggml.tokens",8,vocab),
@@ -96,12 +96,18 @@ def generate(path):
         elif "hc_" in name: values=[0.35]*n
         elif "ssm_a." in name: values=[-1.0]*n
         else: values=[rng.uniform(-0.06,0.06) for _ in range(n)]
+        # Restrict both heads to two opposite rows for a second fixture.
+        # This increases the probability of mixed acceptance and partial rollback.
+        if binary and name=="output.weight":
+            row=values[:128]
+            values=[0.0]*n
+            values[259*128:261*128]=row+[-x for x in row]
         payload+=struct.pack("<%df"%n,*values)
         payload+=bytes(-len(payload)%32)
     path.write_bytes(header+bytes(-len(header)%32)+payload)
 
-def run(exe,path,depth,rollback):
-    print("depth",depth,"rollback",rollback,flush=True)
+def run(exe,path,depth,rollback,mixed=False):
+    print("fixture",path.name,"depth",depth,"rollback",rollback,flush=True)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
@@ -134,11 +140,16 @@ def run(exe,path,depth,rollback):
             proc.wait(timeout=20)
             log.seek(0)
             data=log.read().decode(errors="replace")
-            print(data[-5200:],flush=True)
+            print(data[-3200:],flush=True)
+            print([line for line in data.splitlines() if "Q4R_GDP33" in line],flush=True)
         if depth:
             if f"Q4R_GDP33 rollback_tokens={depth*rollback} " not in data:raise RuntimeError("rollback mode")
             if not (result.get("timings",{}).get("draft_n",0)>0 or re.search(r"#gen tokens =\s*[1-9]|accepted\s+\d+/\s*[1-9]",data)):
                 raise RuntimeError("no actual draft")
+            if mixed:
+                rounds=[(int(a),int(b)) for a,b in re.findall(r"accepted (\d+)/(\d+) draft tokens",data)]
+                print("accepted/generated",rounds,flush=True)
+                if not any(0<a<b for a,b in rounds):raise RuntimeError("no partial acceptance")
         return result["tokens"]
 
 def check(exe):
@@ -148,6 +159,19 @@ def check(exe):
         baseline=run(exe,path,0,0)
         for depth,rollback in [(1,0),(1,1),(3,1)]:
             if run(exe,path,depth,rollback)!=baseline:raise RuntimeError("Nano greedy mismatch")
+        other=Path(d)/"binary.gguf"
+        generate(other,True)
+        if run(exe,other,0,0)!=run(exe,other,3,1,True):raise RuntimeError("partial mismatch")
+        # A terminated Windows wrapper can exit before the server releases its mappings.
+        for file in Path(d).iterdir():
+            deadline=time.monotonic()+15
+            while True:
+                try:
+                    file.unlink()
+                    break
+                except PermissionError:
+                    if time.monotonic()>=deadline:raise
+                    time.sleep(.05)
         print("Test33 Nano CPU synthetic AR, MTP1 checkpoint, MTP1 and MTP3 rollback PASS",baseline)
 
 if __name__=="__main__":check(Path(sys.argv[1]).resolve())
