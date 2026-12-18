@@ -5,7 +5,7 @@ Work on [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/
 ## Decisions and next steps
 
 1. **Qwen4 stays primary.** Optimize long coding sessions at roughly 200K occupied tokens in a 262,144-token window. Minimum target 50 generated tokens/s, stretch 60–80. Preserve sampling, precision, context, direct reads and Flash-Next GGUF, mixed and EXL3 behavior.
-2. **Continue [Test32](TEST32_PLAN.md).** The Windows workflow replayed the Test30 source and host checks. Next audit the verifier, MTP state and rollback paths before adding a choice between MTP and prompt lookup. There is no Test32 executable to try in Studio.
+2. **Qualify [Test32](TEST32_STUDIO.md).** Compare the experimental MTP/lookup selector to Test31 HIP on free generation and edits. The [Test31 logs](TEST31_RESULTS.md) show Auto28 active but the Test30 estimator disabled. Inspect the new admission and copy counters.
 3. **Add [Mistral 5 Nano Preview](MISTRAL_NANO.md)** as the next model to qualify. First establish a text baseline and memory fit on gfx1151. Keep this work separate from the Test32 comparison.
 4. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
@@ -19,14 +19,16 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Qwen4 Q8_0, Test31 | 39.60 tok/s | 49.75 ms | 9 requests, Auto28 up to two |
+| Flash-Next EXL3, Test31 | 35.08 tok/s | 58.25 ms | 10 requests, Auto28 up to three |
 | Qwen4 Q8_0, Test26 | 42.19 tok/s | 55.72 ms | 24 requests, two drafts, Auto26 ineligible |
 | Flash-Next EXL3, Test25 | 32.49 tok/s | 73.48 ms | 11 requests, three drafts |
 
-[Timing analysis](TEST30_ANALYSIS.md) excludes the first token of each request because prefill produced it. [Earlier server totals](TEST28_STUDIO.md) include it. These workloads differ and neither establishes Test30 or Test32 performance at 200K. The 45 ms Qwen4 target refers to a full MTP2 round. In the sampled windows, target decode took 40.27 ms per round. Profile that interval on device alongside the proposer work.
+[Timing analysis](TEST30_ANALYSIS.md) excludes the first token of each request because prefill produced it. [Earlier server totals](TEST28_STUDIO.md) include it. These workloads differ and do not establish Test32 performance at 200K. The 45 ms Qwen4 target refers to a full MTP2 round. In Test26 sampled windows, target decode took 40.27 ms per round. Profile that interval on device alongside the proposer work.
 
 ## Measurement method
 
-- For a Studio smoke check use [Test30](TEST30_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For a Studio smoke check use [Test32](TEST32_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and Flash-Next image history. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 

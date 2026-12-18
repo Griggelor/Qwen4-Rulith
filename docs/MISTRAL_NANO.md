@@ -8,6 +8,12 @@ Mistral lists 95.2B parameters with 6.7B active. The [ggml-org GGUF](https://hug
 
 **Hypothesis** — more of the model may stay resident than in the [DeepSeek streaming workload](TEST31_STUDIO.md), reducing dependence on repeated storage reads. File size alone cannot establish memory fit or speed. Measure available shared memory, actual device placement, KV and scratch allocations, expert traffic and paging at the intended context. Establish Nano's own baseline before setting throughput goals.
 
+## First device candidate
+
+Use a native MXFP4 expert GGUF with its embedded MTP head. The device reported 110,505 MiB (107.9 GiB) to ROCm in the [Test31 session](TEST31_RESULTS.md). An approximately 59.9 GB file represents 55.8 GiB. The difference is only a gross budget, before other allocations. A hypothetical all-BF16 version of 95.2B parameters would require about 177.3 GiB for weights alone. A BF16 vision projector is a separate choice.
+
+The pinned source contains [MXFP4 vector products](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d4c35743a88fe3278cea4937/ggml/src/ggml-cuda/mmvq.cu#L51) and [matrix dispatch](https://github.com/rulith-dev/llama.cpp/blob/a789d30647934854d4c35743a88fe3278cea4937/ggml/src/ggml-cuda/mmq.cu#L73-L81). Verify the actual HIP route including expert selection, activation type and any fallback. Do not infer native FP4 hardware throughput from the weight format.
+
 ## Compatibility gap
 
 | Source | Finding |

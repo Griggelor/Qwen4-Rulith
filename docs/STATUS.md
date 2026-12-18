@@ -2,6 +2,10 @@
 
 **Current · 2026-12-18 · [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup)** · [Start here](START_HERE.md) · [Test32 plan](TEST32_PLAN.md) · [Nano integration](MISTRAL_NANO.md) · [Portable packages](PORTABLE.md)
 
+2026-12-18 · [Test32 Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) PASS at `3875d5e9`. [Portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) verified against both ZIP hashes, all 583 payload entries and the [Test31 control](TEST31_RESULTS.md). Changed HIP common and server implementation DLLs only at runtime. Test32 synthetic lookup dispatch, native target draws, synthetic carry/restore and packaging checks PASS on host. Target GPU, full-model parity and Studio NOT_RUN. [Device checklist](TEST32_STUDIO.md).
+
+2026-12-18 · [Test31 Studio evidence](TEST31_RESULTS.md) from 19 completed long-chat requests. Qwen4 39.60 and Flash-Next 35.08 timed decode tok/s. Auto28 ran, RATE30 stayed disabled. DeepSeek prefill canceled on the earlier HIP selector plan. No decode measurement or further run scheduled.
+
 2026-12-18 · Test32 implementation staged after Test31 Studio observations. Auto28 ran for 19 requests but all had RATE30 disabled. Separate depth learning from proposal fitting. Add a request-local, capped lookup source using the native target draw and MTP catch-up. Local exact sampler comparison (100,000 draws), long-history, bounds, cooldown and shadow checks PASS. Windows export pending. GPU and Studio NOT_RUN for Test32. DeepSeek stays frozen.
 
 2026-12-18 · [Test32 Windows replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50311330463) PASS at `8e352418`. Test30 sources and host fixtures only. The sole artifact `staged-source-check` contains source files. Adaptive MTP versus lookup selection is planned. Test32 native export, archive, GPU and Studio NOT_RUN. [Test30](TEST30_STUDIO.md) remains the experimental Qwen4 and Flash-Next control.

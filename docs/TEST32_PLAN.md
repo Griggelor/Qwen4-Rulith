@@ -1,8 +1,15 @@
 # Test32 · Adaptive MTP and prompt lookup
 
-**18 December 2026 · Design only.** [Windows replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50311330463) passed at [8e352418](https://github.com/Griggelor/Qwen4-Rulith/commit/8e352418fbb0c3d5e8198786d26e3fd285196922). The [workflow](../.github/workflows/test32-lookup.yml) stages Test26, applies Test28–30 and runs host fixtures. Its only artifact is `staged-source-check`. The [initial delta from Test31](https://github.com/Griggelor/Qwen4-Rulith/compare/281bee27ef04e071be1bcc2088c05e836a2a2380...8e352418fbb0c3d5e8198786d26e3fd285196922) contains documentation and the workflow. No new selector, native export, Studio package or device result exists for Test32.
+**18 December 2026 · Experimental implementation.** [Test32 Studio guide and verification](TEST32_STUDIO.md) · [Test31 measurements](TEST31_RESULTS.md). The [initial source replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50311330463) supplied the Test30 source hashes. The [workflow](../.github/workflows/test32-lookup.yml) now applies and checks the [Test32 delta](../research/test32_adaptive/stage.py) before relinking the two HIP host DLLs against the unchanged Test31 package.
 
-## Where the current controller stops
+## Implemented scope
+
+- The [request-local index](../research/test32_adaptive/lookup.inc) stores the latest prior position per six-token hash and checks token equality before any use. Negative image placeholders break matches and continuations. The pending sampled token participates in the query. Only committed history enters the index. Context shifts invalidate positions. End-of-generation proposals are cut before use.
+- On eligible native sampled requests the server chooses a single proposal source before drawing. Lookup explores available depths within the previous one-to-three token capacity. Two measurements per new class/width start the comparison against the best measured MTP rate with at least four observations. The threshold is 3% above that rate. After a first-token miss, four steps stay on MTP. Occasional exploration can still cost time. Learning resets across context bands and requests. Wider windows, separate DFlash chains and greedy lookup are outside this build.
+- Lookup skips the MTP draft computation and uses one empty proposal distribution per position. The existing `spec_select` draws from the target and checks for equality. The outer dispatcher retains the MTP owner. Target verification drives the normal head catch-up via `process`. The accepted prefix selects the carried hidden state via `accept`. The original checkpoint, replay, sampler, grammar and KV paths stay in place. Copy evidence never enters MTP fitting or depth statistics.
+- The [host test](../research/test32_adaptive/test.cpp) compared 100,000 target draws and RNG states, checked 5,000 long-history queries, caps, media boundaries, partial rejection, cooldown, shadow and band reset. GCC ASan/UBSan PASS locally, leak detection off. [Extracted state test](../verification/test32/state.py) PASS for all nine accepted prefix lengths across widths 1–3, including invalidation, restore and MTP re-entry with synthetic rows. Device KV parity, actual dispatch, exact timing and end-to-end stability are open.
+
+## Inherited MTP controls
 
 | Layer | Implemented behavior | Evidence in a normal log |
 | --- | --- | --- |
@@ -16,9 +23,9 @@ A cap is a maximum. Choice scores estimate throughput. Confirm actual proposals,
 
 [Nibbler 0.4.2](https://github.com/HelgeMagnusKeck/Nibbler/blob/a215d4e7d9afe7c1ab7922f2ea65eb182af508cd/README.md) chooses between DFlash 2 and prompt lookup on RTX Spark with NVFP4. Its [engine notes](https://github.com/HelgeMagnusKeck/Nibbler/blob/a215d4e7d9afe7c1ab7922f2ea65eb182af508cd/src/engine/README.md) describe learning verification costs, grouping matches by length and extending a copy only after successful rounds. Its peak rewrite rate reflects copying. New code, edits and free-form chat need separate measurements.
 
-**Proposed adaptation for Rulith** — compare the existing MTP path with one deterministic lookup candidate per round. Score each allowed source and depth by expected committed tokens divided by full round milliseconds. Include lookup search, draft, target verification, sampling and state repair. A longer proposal is useful only when its additional yield justifies its cost. Learn timings on gfx1151. Leave CUDA-specific kernels, widths and timing constants upstream.
+**Design objective for Rulith** — compare the existing MTP path with one deterministic lookup candidate per round. Score each allowed source and depth by expected committed tokens divided by full round milliseconds. Include lookup search, draft, target verification, sampling and state repair. A longer proposal is useful only when its additional yield justifies its cost. Learn timings on gfx1151. Leave CUDA-specific kernels, widths and timing constants upstream.
 
-## Implementation and acceptance order
+## Qualification checklist
 
 1. **Audit state first.** Trace `common/speculative.cpp`, `common/sampling.cpp`, `tools/server/server-context.cpp` and `src/llama-context.cpp` in the replay. Establish how a lookup round will advance or restore the MTP head, target KV, recurrent state, sampler history and pending token. Cover partial rejection, budget limits, EOS, cancellation and cache resume.
 2. **Observe before switching.** Index only committed tokens within the request. Match the current suffix against earlier text and propose its observed continuation. Mask invalid history and image boundaries. Begin with shadow decisions and bounded widths within verified capacity and explicit user limits. Track search cost separately. Shadow matches alone cannot establish real verification time.
