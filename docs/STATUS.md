@@ -1,6 +1,8 @@
-# Current development — Test30 on Strix Halo
+# Current development — Test31 on Strix Halo
 
-**Current · 2026-12-17** Test30 · `test30-mtp-rate` · [Test30 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) · [Guide](TEST30_STUDIO.md) · [Analysis](TEST30_ANALYSIS.md) · Qwen4 Q8 and Flash-Next Q4 / EXL3 via hip. Windows checks PASS, GPU NOT_RUN. DeepSeek unchanged. [Test29](TEST29_STUDIO.md).
+**Current · 2026-12-18** Test31 · `test31-ds41-prefill` · Experimental DeepSeek prefill via ds41. Windows export pending. GPU NOT_RUN. Qwen and Flash use unchanged hip. [Test30](TEST30_STUDIO.md).
+
+2026-12-18 · Test31 starts from 4ee1f13. Add guarded cache seeding from staged expert projections on large direct-I/O batches, 16 workers with 1 MiB pieces, per-graph read and reuse evidence and guarded automatic widths up to 8192 on the ds41 selector. Original target math, DSpark and hip payload preserved. CPU cache and route unit tests PASS locally with ASan and UBSan, leak detection off. Windows, actual GPU dispatch and performance pending.
 
 2026-12-17 · [Test30 export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861) PASS at 65f3b951. [Portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) independently verified against all 580 hashes, 5 staged file changes and the Test29 archive. Only common and server runtime DLLs changed. [Tests and device checklist](TEST30_STUDIO.md) · [Depth sensitivity and comparison](TEST30_ANALYSIS.md). In the synthetic grid the controller alone gained 0.45–1.69% over Test29 auto and could still trail fixed depth. No measured model throughput or 45 ms result. GPU and Studio NOT_RUN.
 

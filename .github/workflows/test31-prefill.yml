@@ -1,0 +1,82 @@
+name: Test31 DeepSeek prefill
+on:
+  push:
+    branches: [test31-ds41-prefill]
+    paths: ['research/test31_ds/**', '.github/workflows/test31-prefill.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-hip:
+    runs-on: windows-2022
+    timeout-minutes: 130
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and build recipe
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          $sha='08c00f2becc85024ef5cb4d705e402bf9a65b0a0'
+          git -C work/rulith/src/llama.cpp fetch --depth 1 https://github.com/ggml-org/llama.cpp.git $sha
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $sha) {throw 'engine drift'}
+      - name: Check cache admission and selector on Windows
+        run: |
+          $src="work/rulith/src/llama.cpp"
+          python research/test31_ds/stage.py $src
+          if ($LASTEXITCODE) {throw 'source'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'whitespace'}
+          clang++ -O2 -std=c++17 -I work/rulith/src research/test31_ds/test.cpp -o work/cache.exe
+          if ($LASTEXITCODE) {throw 'cache compile'}
+          work/cache.exe
+          if ($LASTEXITCODE) {throw 'cache tests'}
+          python research/test31_ds/router.py
+          if ($LASTEXITCODE) {throw 'launcher delta'}
+          cmake -S research/test31_ds -B work/router -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE) {throw 'configure'}
+          cmake --build work/router --config Release --parallel 2
+          if ($LASTEXITCODE) {throw 'compile'}
+          work/router/Release/test-route.exe
+          if ($LASTEXITCODE) {throw 'policy'}
+          python research/test26_profiles/test_native.py work/router/Release
+          if ($LASTEXITCODE) {throw 'original transport'}
+          python research/test27_deepseek/test_native27.py work/router/Release
+          if ($LASTEXITCODE) {throw 'DeepSeek transport'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE) {throw 'pefile'}
+      - name: Verify Test30 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test31_ds/build.py unpack
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Relink DS41 core and test full Studio package
+        run: python -u research/test31_ds/build.py build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test31-Studio-gfx1151
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test31-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
