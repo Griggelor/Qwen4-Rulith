@@ -2,7 +2,9 @@
 
 [Qwen4-Rulith_Portable_gfx1151_Test31-Studio.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50258181579/artifacts/17208663998) · experimental Windows x64 gfx1151 · [Test30 fallback](TEST30_STUDIO.md)
 
-## One hardware run
+> **Frozen on 18 December 2026.** The following procedure is preserved for reproducibility. No further DeepSeek run is requested. See [current priorities](START_HERE.md) and [Mistral Nano](MISTRAL_NANO.md).
+
+## Historical hardware procedure
 
 Extract both ZIP layers into a clean directory, with ds41, hip and .kpack together. Choose **ds41** in Studio. Keep hip for Qwen4 and Flash-Next. The hip folder still has Test30's automatic selector and batch planner, so use the dedicated ds41 selector to get the new automatic widths.
 

@@ -1,8 +1,17 @@
-# Portable builds — Test32 and retained baselines
+# Portable builds · 18 December 2026
 
-**Current · 2026-12-18** Test32 · test32-adaptive-lookup · Source replay in progress for guarded adaptive lookup. No new binaries. GPU NOT_RUN. Previous [Test31](TEST31_STUDIO.md).
+| Build | Use | Evidence |
+| --- | --- | --- |
+| Test32 | Development only. [Plan](TEST32_PLAN.md) | [Windows replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50311330463) produced `staged-source-check` only. No engine ZIP. |
+| [Test30](TEST30_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) | Windows export and 580 payload hashes verified. Target GPU and Studio NOT_RUN. [Test29 rollback](TEST29_STUDIO.md). |
+| [Test31](TEST31_STUDIO.md) | DeepSeek frozen. Retained for reproducibility. | Windows export and 581 payload hashes verified. Same `hip` and `.kpack` as Test30. Target GPU and Studio NOT_RUN. |
 
-> Historical checkpoints below reflect their original inspection times.
+Extract the GitHub ZIP and the inner portable ZIP into a fresh location. Keep `hip`, `.kpack` and `ds41` together. Choose **hip** in Unsloth Studio for Qwen4 or Flash-Next. Keep the installed engine for rollback. The linked guides list both ZIP hashes and retention dates. [Mistral Nano](MISTRAL_NANO.md) has no qualified package yet.
+
+<details>
+<summary>Historical packaging instructions and verification records from earlier builds</summary>
+
+
 
 **Checked current qualification checkpoint (2026-12-13).** [295/295 benchmark client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110512386) actual Windows job 151068942420 SUCCESS, seven new Test19 marker tests and previous clients PASS. [Profile derivative 49110276674](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276674) actual fixtures job 151068189255 SUCCESS, five tests: exact payload preservation, mandatory native smoke before archive, bad outer digest, unexpected/unsafe member and wrong engine commit rejected. Parent gate running. Corrected [native launcher 49109958307](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49109958307) both jobs SUCCESS; unchanged launcher also requalified [49110276594](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276594) SUCCESS because new packaging files shared its path trigger (small fixture rebuild, not HIP). All three former native predecessors now SUCCESS. [Test19 native 49106884807](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106884807) actual Windows staging, source cross-platform comparison and pinned SDK completed, HIP compile running at inspection; no engine export or complete Test19 ZIP yet. Portable 49108698707 and four profile variants 49110276674 gated on actual successful parent. First profile set deliberately limited to reference, reference-graphs-off, direct-scan-check, direct-scan; avoids shipping 21 unqualified profile archives. Existing Test18 and frozen Test19 engine source unchanged. No physical GPU, quality, speed or Studio compatibility claim; ranked actual key reuse remains open.
 
@@ -180,3 +189,5 @@ New distinct workflow .github/workflows/windows-test04-portable.yml and portable
 ## Test05 portable baseline and kernel qualification — 2026-12-09
 
 Portable [48285951979](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48285951979) PASS, all exact provenance, runtime, PE, isolated startup and archive upload steps verified. Artifact [16273532829](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48285951979/artifacts/16273532829), 148206153 bytes, outer ZIP SHA256 76f94ee49d4f2e398fe95581a69c623abcf9ba16eb31de0e3c4d937575a2909e. Audit 16275170072 SHA256 91532baa144ef63ea326d42a3a0c72b09738d3ea9867a7ae9f6cd240ba0d5e37. [Policy 48285951925](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48285951925) PASS. Metadata/jobs checked, ZIP not independently downloaded in this turn. No actual model/hardware run. Keep this exact package as Test05 baseline; engine and pinned reviewed policy unchanged.
+
+</details>
