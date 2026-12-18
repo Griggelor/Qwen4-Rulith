@@ -15,3 +15,5 @@ The Windows run at `f10a90764e6a5aeb0d6447ac66a2074ed4d61df1` verified all 588 p
 [First paired CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408351470) FAIL. Plain and MTP5 F16 continuations matched. The Q8_0 compact + segmented plain run diverged. Hold the candidate and isolate the two paths before selecting a default.
 
 [Isolated runs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408483761) reproduced the difference with compact Q8_0 both with and without strips. Strips alone matched at depths 0 and 5. Restrict both compact variants to F16 caches. Keep native attention over Q8_0 caches, without changing user-selected cache or weight types. Rebuild and recheck all comparisons including depth 3. Pin the paired workflow to the revised archive only.
+
+[Revised Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) PASS at `477d4f659cdf8a78ffda91920e585366d79d5a02`. All 588 payload hashes checked. The CPU workflow reopens the exact archive and verifies both ZIP digests.
