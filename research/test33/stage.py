@@ -21,7 +21,8 @@ if base:
             raise ValueError("Test32 input drift "+name)
 if any((src/p).exists() for p in new) or len(set(targets))!=19:
     raise ValueError("Test33 input/scope")
-subprocess.run(["git","apply","--whitespace=error",str(patch)],cwd=src,check=True)
+subprocess.run(["git","apply","--whitespace=error","-"],cwd=src,check=True,
+               input=patch.read_bytes().replace(b"\r\n",b"\n"))
 for path, source in new.items():
     shutil.copyfile(here/source,src/path)
 if base:
