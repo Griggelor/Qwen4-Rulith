@@ -1,8 +1,8 @@
 # Test34 · Nano HIP
 
-18 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
+19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-[Native Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50383941919) and initial synthetic CPU checks PASS. Extended paired tests pending. Keep [Test33](TEST33_STUDIO.md) available. Test34 is experimental. GPU, real weights, long context and Studio NOT_RUN.
+Use the revised experimental [Test34 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) and [setup guide](TEST34_STUDIO.md). [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS. GPU, real weights, long context and Studio NOT_RUN. Retain [Test33](TEST33_STUDIO.md) for rollback. Discard the first Test34 artifact (17266755037) due to Q8_0 divergence.
 
 ## 18 December · Initial Nano changes
 
@@ -10,7 +10,7 @@ Add a cache-only graph for the single NextN layer, strip the prompt index and at
 
 ## 19 December · Windows export
 
-The Windows run at `f10a90764e6a5aeb0d6447ac66a2074ed4d61df1` verified all 588 payloads and the launcher. Packaged CPU greedy continuations agreed for plain generation, MTP1 checkpoint and MTP1/3 rollback. [Paired checks](../verification/test34/verify.py) pin both ZIP hashes and exercise larger prompts, cache reuse, MTP4/5 and compact attention. The local staged [controller replay](../verification/test34/replay.cpp) passed all winners, task and context resets, contaminated rounds and seed guards.
+The [first Windows run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50383941919) at `f10a90764e6a5aeb0d6447ac66a2074ed4d61df1` verified all 588 payloads and the launcher. Packaged CPU greedy continuations agreed for plain generation, MTP1 checkpoint and MTP1/3 rollback. [Paired checks](../verification/test34/verify.py) pin both ZIP hashes and exercise larger prompts, cache reuse, MTP4/5 and compact attention. The local staged [controller replay](../verification/test34/replay.cpp) passed all winners, task and context resets, contaminated rounds and seed guards.
 
 [First paired CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408351470) FAIL. Plain and MTP5 F16 continuations matched. The Q8_0 compact + segmented plain run diverged. Hold the candidate and isolate the two paths before selecting a default.
 
@@ -18,4 +18,12 @@ The Windows run at `f10a90764e6a5aeb0d6447ac66a2074ed4d61df1` verified all 588 p
 
 [Revised Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) PASS at `477d4f659cdf8a78ffda91920e585366d79d5a02`. All 588 payload hashes checked. The CPU workflow reopens the exact archive and verifies both ZIP digests.
 
-[Revised archive verification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50409961287) FAIL at the test's global Q8_0 assertion. Q8_0 plain matched. The rejected depth-three sample was a draft graph. The draft has a separate default F16 cache (common_params_speculative_draft and common_params_from_speculative). Verify each context independently. Add explicit Q8_0 for both caches at depths 3 and 5, retaining the mixed default cases, full token comparisons and the same artifact hashes.
+[Revised archive verification](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50409961287) FAIL at the test's global Q8_0 assertion. Q8_0 plain matched. The rejected depth-three sample was a draft graph. The draft has a separate default F16 cache (common_params_speculative_draft and common_base_params_to_speculative). Verify each context independently. Add explicit Q8_0 for both caches at depths 3 and 5, retaining the mixed default cases, full token comparisons and the same artifact hashes.
+
+## 19 December · Revised archive verified
+
+[Paired CPU workflow](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS on artifact 17277195672 after checking both [pinned digests](../verification/test34/artifact.json). Two generated models, 19 server launches, 38 HTTP completions. Each launch used prompts of 141 and 144 tokens with a shared prefix and 24 greedy output tokens per request. All comparisons matched their respective plain reference token IDs. Without Flash Attention the optimized runs covered depths 0, 1, 3, 4 and 5. With Flash Attention both F16 and Q8_0 caches passed at 0, 3 and 5. Depths 3 and 5 passed with Q8_0 target and F16 draft and with both caches set to Q8_0. The graph checks required compact F16 and native Q8_0 attention independently for each context. A second fixture exercised mixed acceptance at 5. No direct HIP gather was tested.
+
+Staged controller replay with synthetic costs PASS. The [offline summary](../verification/test34/summarize.py) and [two local tests](../verification/test34/test_summary.py) cover numeric request timing, incomplete records, cache-only graphs and depth decisions. Run `python -m unittest discover -s verification/test34` locally for the parser. Keep raw Studio logs outside Git.
+
+Next, compare Test33 and Test34 on the 8060S following the [Studio procedure](TEST34_STUDIO.md). Verify real device dispatch and quality before making speed claims or promoting the [next experiments](TEST35_CANDIDATES.md).
