@@ -1,13 +1,21 @@
 # Qwen4-Rulith
 
+**18 December 2026 · [Active development on test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup)**
+
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/AGENTS.md)
+
+[**Test32**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST32_PLAN.md) passed the Windows source replay of Test30. Adaptive selection between MTP and prompt lookup is planned. No Test32 binary is available. Use the [Test30 guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST30_STUDIO.md) for the experimental Qwen4 and Flash-Next package. Device qualification is pending.
+
+[**Mistral 5 Nano Preview**](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/MISTRAL_NANO.md) is the next model to qualify. DeepSeek work is frozen at [Test31](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/TEST31_STUDIO.md). Qwen4 Q8_0 remains primary. The engine baseline on `main` stays pinned.
+
+<details>
+<summary>Earlier handover snapshots, superseded</summary>
+
 **2026-12-13 · [Active development on test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties)**
 
 [Test21 downloads and operator guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST21_STUDIO.md) · [Test20 results](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/TEST20_STUDIO.md) · [Current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md)
 
 Test20 reached 33.36 tokens/s with the reference and 32.94 with fresh-score on the long image history. Test21 separates incremental target key reuse from MTP proposal adjustment. All six Windows profiles passed packaging checks. Start with **rank-cache-check** on the saved chat and confirm checked incremental reuse before timing. Keep the existing reference until Strix Halo performance and Studio quality are measured.
-
-<details>
-<summary>Earlier handover snapshots, superseded</summary>
 
 > **2026-12-13 Test19 current checkpoint:** [Native Test19](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49106884807) all predecessors passed, Windows HIP build running. [Canonical portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49108698707) 44 fixtures PASS, export gate running. [Script-free profiles](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties/research/test19_profiles) 21 fixed profiles/22 flags, [corrected native launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49109958307) process fixtures PASS; [four initial complete profile derivatives](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110276674) five package fixtures PASS, exact canonical ZIP required. [295 benchmark client tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/49110512386) PASS, including new Test19 marker intake. Ranked shadow successor host/model compile PASS, actual key reuse open. No Test19 ZIP, physical GPU, performance, quality or Studio launch/cancel proof yet; Test18 preserved. See [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md).
 
@@ -45,12 +53,10 @@ P1 — graph and HIP backend instrumentation implemented and compiled; baseline 
 
 Candidate engine source: [Rulith llama.cpp](https://github.com/rulith-dev/llama.cpp/tree/a789d30647934854d4c35743a88fe3278cea4937), pinned by the [Rulith v0.9.0 patch manifest](https://github.com/rulith-dev/rulith-inference/blob/v0.9.0/bootstrap/UPSTREAM.json). This is a candidate reproducible baseline, not a verified match to an existing installation.
 
-**Start with [the active handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/START_HERE.md)**, then [current development status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md) and [active contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/AGENTS.md).
-
 ## Independence and licensing
 
 This is an independent project, not an official Rulith or Unsloth product. Upstream code and third-party components retain their respective licenses and notices. No model weights or private production logs are distributed. Runtime redistribution and dependency licensing must be verified before binary releases.
 
-First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).
+First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).
 
 Earlier research progress · [R1–R7 implementation and verified evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/DEVELOPMENT_R1_R7.md). Production Test16 unchanged.
