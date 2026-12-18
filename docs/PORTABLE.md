@@ -2,7 +2,7 @@
 
 | Build | Use | Evidence |
 | --- | --- | --- |
-| [Test32](TEST32_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) and 583 payload hashes verified. Target GPU and Studio NOT_RUN. |
+| [Test32](TEST32_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) and 583 payload hashes verified. [Studio observations](TEST32_RESULTS.md). Controlled qualification open. |
 | [Test30](TEST30_STUDIO.md) | Control · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) | Windows export and 580 payload hashes verified. Target GPU and Studio NOT_RUN. [Test29 rollback](TEST29_STUDIO.md). |
 | [Test31](TEST31_STUDIO.md) | DeepSeek frozen. Retained for reproducibility. | Windows export and 581 payload hashes verified. Same `hip` and `.kpack` as Test30. [Studio observations](TEST31_RESULTS.md). |
 

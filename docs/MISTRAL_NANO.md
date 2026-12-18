@@ -2,6 +2,27 @@
 
 **Decision · 18 December 2026.** [NemoChonk-Nano-95B-A7B-Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) is the next model for Strix Halo optimization. Qwen4 Q8_0 remains the acceptance baseline. DeepSeek development is frozen at [Test31](TEST31_STUDIO.md). No Nano runtime, automatic route, device result or qualified ZIP exists here yet.
 
+## Operator reference and engineering estimate
+
+18 December 2026 · The operator reports a stock LM Studio run on Nano. The screenshot shows **28.31 tok/s**, 3,840 tokens, 0.29 s, EOS and **46.4% draft acceptance**. It does not identify the exact GGUF, runtime, draft method, width, occupied context or prefill rate. Speculation was already in use. Treat this as one external reference. No Rulith gain has been measured.
+
+**Recommended first route** — build a separate upstream-based Windows HIP backend in an isolated folder in the same portable package. Reuse the Studio launcher and qualification approach, with an explicit selector initially. Verify DLL isolation, runtime dependencies, template and model recognition before considering automatic routing. Preserve the pinned Qwen4 and Flash-Next runtime. Keep [Test33](TEST33_PLAN.md) independently measurable.
+
+Estimated cumulative engineering effort for one experienced developer with working CI, a compatible GGUF, access to the target device and prompt feedback. These ranges are planning estimates, excluding external wait time.
+
+| Milestone | Person-days from start | Evidence required |
+| --- | ---: | --- |
+| First text smoke test | 1–2 | GPU load, short response, correct stop and repeatable launch |
+| Studio package and fixed native MTP | 3–5 | AR versus MTP off/on with depth 1 and 2, actual acceptance, memory and restore |
+| Portable build with shared optimizations | 5–9 | Adapt timing, lookup, prefill planning and diagnostics to the upstream sampler and state lifecycle. Validate fallback and parity. |
+| Broader qualification | 8–15 | Long context, image input, cancellation, resumed sessions, regression tests and one profiling-led optimization pass |
+
+New specialized HIP kernels or major upstream compatibility fixes need separate estimates. Do not copy Qwen4 vocabulary, QSA layout, Q8 reuse or Flash EXL3 assumptions into Nano. The [Nano graph](https://github.com/ggml-org/llama.cpp/blob/3ea58b123c87a5a9f414fd9cd7476092655e6b8f/src/models/nemochonk.cpp) combines recurrent state, indexed attention, MoE routing and an MTP layer. A new draft source must reproduce the accepted prefix across all of them.
+
+**Direct backport risk.** In a read-only comparison of commit `80ca635` with pinned Rulith `a789d306`, only 11 of 32 original hunk contexts in ten existing `src/` files matched verbatim. This counts unchanged and removed lines together, excluding new files, conversion, tests and vision tools. It measures source drift only. No patch application or compilation was attempted. The core changes include cache row selection, activation clamping and routing bias semantics. An isolated build avoids making those changes in the established backend before the Nano baseline is known.
+
+For comparison record the exact model revision, actual runtime/backend, offload, template, occupied context, KV types, seed and sampler, draft mode and width. Separate cold prefill and time to first token from decode. Compare fixed MTP against adaptive MTP and then add lookup with the same model and workloads. Include edits and free generation. Match LM Studio's token accounting or report both conventions. No throughput target follows from one screenshot.
+
 ## Why investigate Nano
 
 Mistral lists 95.2B parameters with 6.7B active. The [ggml-org GGUF](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF) lists approximately 59.9 GB for MXFP4 with original expert weights and an embedded MTP head. This is the first candidate to evaluate. The smaller IQ2_M variant changes expert precision. Keep it separate.

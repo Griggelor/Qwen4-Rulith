@@ -5,7 +5,7 @@ Work on [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/
 ## Decisions and next steps
 
 1. **Qwen4 stays primary.** Optimize long coding sessions at roughly 200K occupied tokens in a 262,144-token window. Minimum target 50 generated tokens/s, stretch 60–80. Preserve sampling, precision, context, direct reads and Flash-Next GGUF, mixed and EXL3 behavior.
-2. **Qualify [Test32](TEST32_STUDIO.md).** Compare the experimental MTP/lookup selector to Test31 HIP on free generation and edits. The [Test31 logs](TEST31_RESULTS.md) show Auto28 active but the Test30 estimator disabled. Inspect the new admission and copy counters.
+2. **Plan [Test33](TEST33_PLAN.md)** from the [Test32 device observations](TEST32_RESULTS.md). Bundle quantization-independent admission, memory-aware prefill planning and GPU diagnostics. Preserve separate controls. No implementation yet.
 3. **Add [Mistral 5 Nano Preview](MISTRAL_NANO.md)** as the next model to qualify. First establish a text baseline and memory fit on gfx1151. Keep this work separate from the Test32 comparison.
 4. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
@@ -19,6 +19,9 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Qwen4 Q8_0, Test32 | 41.23 tok/s | 51.56 ms | 22 requests, adaptive and lookup |
+| Flash-Next EXL3, Test32 | 35.77 tok/s | 61.91 ms | 13 requests, adaptive and lookup |
+| Qwen4 UD-Q4_K_XL, Test32 | 36.25 tok/s | 59.45 ms | 7 requests, fixed MTP2, F16 KV and smaller batches |
 | Qwen4 Q8_0, Test31 | 39.60 tok/s | 49.75 ms | 9 requests, Auto28 up to two |
 | Flash-Next EXL3, Test31 | 35.08 tok/s | 58.25 ms | 10 requests, Auto28 up to three |
 | Qwen4 Q8_0, Test26 | 42.19 tok/s | 55.72 ms | 24 requests, two drafts, Auto26 ineligible |

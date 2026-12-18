@@ -2,6 +2,10 @@
 
 **Current · 2026-12-18 · [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup)** · [Start here](START_HERE.md) · [Test32 plan](TEST32_PLAN.md) · [Nano integration](MISTRAL_NANO.md) · [Portable packages](PORTABLE.md)
 
+2026-12-18 · [Test32 Studio observations](TEST32_RESULTS.md) on 42 requests. Q8 41.23, Flash EXL3 35.77 and Q4_K_XL 36.25 timed decode tok/s. Q4 loaded and used fixed MTP2. Its family guard, KV type and physical batch differ. Controlled parity and 200K acceptance remain open. [Test33 scope](TEST33_PLAN.md) agreed for planning. [Nano effort and stock LM Studio reference](MISTRAL_NANO.md) recorded separately. No new code, build or local Nano qualification.
+
+## Earlier checkpoints
+
 2026-12-18 · [Test32 Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) PASS at `3875d5e9`. [Portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) verified against both ZIP hashes, all 583 payload entries and the [Test31 control](TEST31_RESULTS.md). Changed HIP common and server implementation DLLs only at runtime. Test32 synthetic lookup dispatch, native target draws, synthetic carry/restore and packaging checks PASS on host. Target GPU, full-model parity and Studio NOT_RUN. [Device checklist](TEST32_STUDIO.md).
 
 2026-12-18 · [Test31 Studio evidence](TEST31_RESULTS.md) from 19 completed long-chat requests. Qwen4 39.60 and Flash-Next 35.08 timed decode tok/s. Auto28 ran, RATE30 stayed disabled. DeepSeek prefill canceled on the earlier HIP selector plan. No decode measurement or further run scheduled.
