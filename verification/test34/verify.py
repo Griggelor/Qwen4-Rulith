@@ -19,7 +19,7 @@ def require(ok, what):
         raise RuntimeError(what)
 
 
-def run(exe, path, depth, fa, on, chunks=False, sync=False, cache="f16"):
+def run(exe, path, depth, fa, on, chunks=False, sync=False, cache="f16",draft_cache=None):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
@@ -31,7 +31,9 @@ def run(exe, path, depth, fa, on, chunks=False, sync=False, cache="f16"):
          "--spec-type","draft-mtp" if depth else "none"]
     if depth:
         cmd+=["--spec-draft-n-max",str(depth),"--spec-draft-n-min","0"]
-    tag=f"{path.stem}-{depth}-fa{int(fa)}-on{int(on)}-strips{int(chunks)}-{cache}"
+        if draft_cache:
+            cmd+=["-ctkd",draft_cache,"-ctvd",draft_cache]
+    tag=f"{path.stem}-{depth}-fa{int(fa)}-on{int(on)}-strips{int(chunks)}-{cache}-draft{draft_cache or 'default'}"
     env=dict(os.environ,Q4R_NANO34=str(int(on)),Q4R_NANO_ROLLBACK="1",
              Q4R_NANO_SYNC34=str(int(sync)),Q4R_TEST34_SMALL=str(int(chunks)))
     print("START",tag,flush=True)
@@ -82,12 +84,17 @@ def run(exe, path, depth, fa, on, chunks=False, sync=False, cache="f16"):
     if chunks:
         require(any(g["idx"]>1 and g["score_max_bytes"]<=16384 for g in graphs if not g["draft"]),"strips")
     if fa and on:
-        if cache=="f16":
-            require(any(g["compact"] for g in graphs),"compact attention")
-        else:
-            require(not any(g["compact"] for g in graphs),"unexpected compact Q8_0")
-            require(any(g["mask"] and g["fa"] for g in graphs if not g["draft"] and g["rows"]<=6),
-                    "Q8_0 reference attention missing")
+        # The target and NextN have independent KV settings. Inspect each context.
+        for draft,kind in [(0,cache)]+([(1,draft_cache or "f16")] if depth else []):
+            tiny=[g for g in graphs if g["draft"]==draft and g["rows"]<=6 and g["fa"]]
+            print("attention",tag,"draft",draft,kind,"samples",len(tiny),
+                  "compact",sum(g["compact"] for g in tiny),flush=True)
+            require(tiny,"missing small attention sample")
+            if kind=="f16":
+                require(any(g["compact"] for g in tiny),"compact F16 attention missing")
+            else:
+                require(not any(g["compact"] for g in graphs if g["draft"]==draft),"unexpected compact Q8_0")
+                require(any(g["mask"] for g in tiny),"Q8_0 reference attention missing")
         require(not any(g["fused"] for g in graphs),"GPU gather on CPU")
     print("served",tag,outputs[0][:6],flush=True)
     return outputs
@@ -107,6 +114,11 @@ def check(exe):
                 for depth in (0,3,5):
                     require(ref==run(exe,path,depth,True,True,True,cache=cache),"FA mismatch "+cache)
                     print("matched",cache,depth,flush=True)
+                if cache=="q8_0":
+                    for depth in (3,5):
+                        require(ref==run(exe,path,depth,True,True,True,cache=cache,draft_cache=cache),
+                                "target and draft Q8_0 mismatch")
+                        print("matched both Q8_0",depth,flush=True)
             path=Path(d)/"binary.gguf"
             generate(path,True)
             ref=run(exe,path,0,True,False)
