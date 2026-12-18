@@ -11,3 +11,5 @@ Add a cache-only graph for the single NextN layer, strip the prompt index and at
 ## 19 December · Windows export
 
 The Windows run at `f10a90764e6a5aeb0d6447ac66a2074ed4d61df1` verified all 588 payloads and the launcher. Packaged CPU greedy continuations agreed for plain generation, MTP1 checkpoint and MTP1/3 rollback. [Paired checks](../verification/test34/verify.py) pin both ZIP hashes and exercise larger prompts, cache reuse, MTP4/5 and compact attention. The local staged [controller replay](../verification/test34/replay.cpp) passed all winners, task and context resets, contaminated rounds and seed guards.
+
+[First paired CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408351470) FAIL. Plain and MTP5 F16 continuations matched. The Q8_0 compact + segmented plain run diverged. Hold the candidate and isolate the two paths before selecting a default.
