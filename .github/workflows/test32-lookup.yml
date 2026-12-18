@@ -78,16 +78,34 @@ jobs:
           if ($LASTEXITCODE) {throw 'Test30 compile'}
           work/test30.exe 2> work/fit30.log
           if ($LASTEXITCODE) {Get-Content work/fit30.log -Tail 10;throw 'Test30 replay'}
+          python research/test32_adaptive/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test32 source'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test32 whitespace'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source32.json
+          if ($LASTEXITCODE) {throw 'Test32 attestation'}
+          clang++ -O2 -std=c++17 -I work/check30 research/test32_adaptive/test.cpp -o work/test32.exe
+          if ($LASTEXITCODE) {throw 'Test32 compile'}
+          work/test32.exe
+          if ($LASTEXITCODE) {throw 'Test32 replay'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE) {throw 'pefile'}
+      - name: Verify the exact portable input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test32_adaptive/build.py unpack
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Build server and verify integrated Studio package
+        run: python -u research/test32_adaptive/build.py build
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: staged-source-check
-          path: |
-            work/rulith/src/llama.cpp/LICENSE
-            work/rulith/src/llama.cpp/common/speculative.*
-            work/rulith/src/llama.cpp/common/sampling.*
-            work/rulith/src/llama.cpp/common/q4r_presence.hpp
-            work/rulith/src/llama.cpp/tools/server/server-context.cpp
-            work/rulith/src/llama.cpp/tools/server/server-common.h
-            work/rulith/src/llama.cpp/src/llama-context.cpp
-            work/rulith/src/llama.cpp/common/common.h
-          retention-days: 1
+          name: Test32-Studio-gfx1151
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test32-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

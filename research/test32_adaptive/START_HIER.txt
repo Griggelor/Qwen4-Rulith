@@ -1,0 +1,10 @@
+Test32 Studio | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. hip, ds41 und .kpack zusammen lassen.
+Fuer Qwen4 Q8_0 und Flash-Next EXL3 oder Q4 in Studio den Ordner hip auswaehlen.
+Ein Slot, nur MTP, Minimum 0 oder 1, Flash-Next Maximum 3 und Qwen4 Maximum 2.
+Standard-Seed und bisheriges Sampling beibehalten. DFlash und separate N-Gramme aus.
+Zuerst eine laengere freie Antwort, dann eine Datei mit kleinen Aenderungen komplett ausgeben lassen.
+Q4R_GATE32 zeigt die Freigabe. Q4R_LOOKUP32 und Q4R_RESULT32 belegen Kopierversuche und Annahmen.
+Q4R_RATE30 misst die Tiefenwahl, Q4R_FIT30 ist optional und bleibt bei Grammatik aus.
+Q4R_TEST32=0 vor Prozessstart stellt die Test30-Regeln wieder her.
+GPU und Studio auf dem Zielgeraet stehen noch aus. DeepSeek ist eingefroren. Kein Mistral-Support.

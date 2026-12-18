@@ -2,6 +2,8 @@
 
 **Current · 2026-12-18 · [test32-adaptive-lookup](https://github.com/Griggelor/Qwen4-Rulith/tree/test32-adaptive-lookup)** · [Start here](START_HERE.md) · [Test32 plan](TEST32_PLAN.md) · [Nano integration](MISTRAL_NANO.md) · [Portable packages](PORTABLE.md)
 
+2026-12-18 · Test32 implementation staged after Test31 Studio observations. Auto28 ran for 19 requests but all had RATE30 disabled. Separate depth learning from proposal fitting. Add a request-local, capped lookup source using the native target draw and MTP catch-up. Local exact sampler comparison (100,000 draws), long-history, bounds, cooldown and shadow checks PASS. Windows export pending. GPU and Studio NOT_RUN for Test32. DeepSeek stays frozen.
+
 2026-12-18 · [Test32 Windows replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50311330463) PASS at `8e352418`. Test30 sources and host fixtures only. The sole artifact `staged-source-check` contains source files. Adaptive MTP versus lookup selection is planned. Test32 native export, archive, GPU and Studio NOT_RUN. [Test30](TEST30_STUDIO.md) remains the experimental Qwen4 and Flash-Next control.
 
 2026-12-18 · Freeze DeepSeek 4.1 Flash at Test31 (`78c91ba5` export). Retain ds41 for rollback. Pause its performance work and device requests. Add Mistral 5 Nano Preview as the next integration target. Pinned Rulith lacks the NemoChonk registry entry. Qwen4 Q8_0 remains primary. [Nibbler comparison and verification plan](TEST32_PLAN.md) recorded separately from implemented behavior.
