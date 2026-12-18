@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). Test33 prioritizes Mistral Nano, followed by Flash-Next. Qwen4 Q8_0 remains the regression baseline.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test34](docs/TEST34.md) prioritizes Mistral Nano, followed by Flash-Next. Qwen4 Q8_0 remains the regression baseline.
 
-**18 December 2026 · [test33-unified-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test33-unified-hip)**
+**18 December 2026 · [test34-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test34-nano-hip)**
 
 | What you need | Where to go |
 | --- | --- |

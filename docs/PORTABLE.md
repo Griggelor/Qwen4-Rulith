@@ -2,6 +2,7 @@
 
 | Build | Use | Evidence |
 | --- | --- | --- |
+| [Test34](TEST34.md) | Nano HIP | Native export pending. Keep Test33 available. |
 | [Test33](TEST33_STUDIO.md) | **Nano, Flash-Next and Qwen4** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993), 586 payloads and [synthetic Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) verified. GPU and Studio NOT_RUN. |
 | [Test32](TEST32_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) and 583 payload hashes verified. [Studio observations](TEST32_RESULTS.md). Controlled qualification open. |
 | [Test30](TEST30_STUDIO.md) | Control · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) | Windows export and 580 payload hashes verified. Target GPU and Studio NOT_RUN. [Test29 rollback](TEST29_STUDIO.md). |

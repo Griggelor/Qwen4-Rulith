@@ -1,0 +1,11 @@
+Test34 | Nano | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. hip, ds41 und .kpack zusammen lassen.
+In Unsloth Studio hip aus Test34 auswaehlen. Keine Dateien in bestehende Engines kopieren.
+Nano MXFP4_MOE, beide GGUF-Teile, Text ohne Projektor, ein Slot. Zuerst Spekulation aus.
+Danach MTP allein mit eingebautem Head, Minimum 0 oder 1, Maximum 3, Standard-Seed.
+Optional Maximum 5 fuer den breiteren Regler ohne Lookup. Keine weiteren Draft-Verfahren.
+Q4R_NANO34, Q4R_FAMILY33, Q4R_GDP33, Q4R_REQUEST, Q4R_GATE32 oder Q4R_WIDE34 und Q4R_CHOICE34 pruefen.
+Optionale Prozessvariablen vor dem Start
+Q4R_NANO34=0 fuer den alten Rechenweg. Q4R_NANO_SYNC34=1 nur zur Diagnose, nicht fuer Benchmarks.
+Bei Problemen Test33 separat oder Stock auswaehlen. GPU und Studio noch ungeprueft.
+Flash-Next und Qwen4 bleiben auf demselben hip-Backend. DeepSeek bleibt eingefroren.

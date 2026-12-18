@@ -1,11 +1,11 @@
 # Start here · 18 December 2026
 
-Work on [test33-unified-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test33-unified-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+Work on [test34-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test34-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
 ## Decisions and next steps
 
 1. Prioritize **Nano**, then **Flash-Next**, in the same Rulith engine. Qwen4 Q8_0 remains the regression baseline. Preserve its 200K acceptance protocol. No dedicated Q4 tuning or benchmarks.
-2. [Test33](TEST33_STUDIO.md) builds on Test32. [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993) and [synthetic CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) passed. Start with Nano text and embedded MTP on gfx1151. Keep the existing Flash-Next sidecar and EXL3 tests.
+2. Current work is [Test34 Nano](TEST34.md). [Test33](TEST33_STUDIO.md) builds on Test32. [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993) and [synthetic CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) passed. Start with Nano text and embedded MTP on gfx1151. Keep the existing Flash-Next sidecar and EXL3 tests.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
