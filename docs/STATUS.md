@@ -2,7 +2,7 @@
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). Native verification pending. [Test37 implementation](TEST37.md).
+**Current branch** · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). [Experimental Test37 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide](TEST37_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) · [Evidence and hashes](TEST37.md). Package, synthetic HTTP and offline tests PASS. Original models and 8060S performance NOT_RUN.
 
 **Test36 reference** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Experimental Test36 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) · [Studio guide](TEST36_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) · [Checks and hashes](TEST36.md). Windows build, [mixed DFlash-2 acceptance](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248), synthetic CPU checks and downloaded archive PASS. Original Muse INT4 and DFlash-2, Nano MXFP4 and 8060S speed NOT_RUN. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
 
@@ -119,3 +119,7 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-19 · Test37 Muse transfer evidence
 
 [First Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50527574203) compiled and passed the mixed pair. Its two-row startup used the only transfer log entry. The separate check required a four-row transfer and stopped publication. Record the first transfer per context and width, plus anchor guard diagnostics. Keep the four-row assertion. Local strict staging, controller and layout replays and C++ syntax checks passed again.
+
+### 2026-12-19 · Test37 Windows qualification and predictor review
+
+[Build 197ca447](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) and [artifact 17326865356](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) PASS. Independently verified both ZIP layers, all 594 file hashes and eleven source changes. The packaged DLL rejects the incompatible tiny pair. The isolated DLL tests DFlash-2 with compact transport and anchor projection on and off on the mixed-acceptance fixture. The additional offline tests check the source counters, pattern coverage and 60,000 target sampling rounds. See [QA and outstanding device tests](TEST37.md) and [Studio runs G0, G2, N0, N3, N4](TEST37_STUDIO.md). No measured Test37 device gain yet.
