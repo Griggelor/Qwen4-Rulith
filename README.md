@@ -1,8 +1,10 @@
 # Qwen4-Rulith
 
-**19 December 2026 · [Active development on test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip)**
+**20 December 2026 · [Active development on test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test37-muse-nano-hip/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test37-muse-nano-hip/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test37-muse-nano-hip/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test37-muse-nano-hip/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/AGENTS.md)
+
+[**Test38 · Muse DFlash-2 prefix projection, Nano Auto-MTP and chat lexicon**](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/docs/TEST38.md) · [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/docs/TEST38_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) · [Latest 8060S measurements from Test37](https://github.com/Griggelor/Qwen4-Rulith/blob/test38-muse-nano-hip/docs/TEST37_RESULTS.md). Windows packaging, synthetic CPU checks and archive audit passed. Test38 device qualification remains open.
 
 [**Test37 · Compact Muse DFlash-2 and Nano chat drafts**](https://github.com/Griggelor/Qwen4-Rulith/blob/test37-muse-nano-hip/docs/TEST37.md) · [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test37-muse-nano-hip/docs/TEST37_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269). Windows packaging and synthetic CPU checks passed. Original-model qualification on the Radeon 8060S remains open.
 
