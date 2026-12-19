@@ -262,12 +262,13 @@
      void set_embeddings_layer_inp(uint32_t lid, bool enable);
      void set_embeddings_layer_inp_hc_mixed(bool enable);
      void set_nextn_layer_offset(int32_t offset);
-@@ -324,6 +325,8 @@
+@@ -324,6 +325,9 @@
      // populated only when cparams.embeddings_nextn is enabled and the model graph
      // sets llm_graph_result::t_h_nextn
      buffer_view<float> embd_nextn = {nullptr, 0};
 +    size_t muse_pack37_rows = 0;
 +    size_t muse_pack37_width = 0;
++    uint32_t muse_pack37_seen = 0;
  
      // host buffers for output layer input embeddings, per layer
      // populated when cparams.output_layer_inp[il] is true
@@ -322,7 +323,7 @@
      // strixllama: a small batch's PLE gather comes after the batch preparation: wake the drive now
      if (!batch_inp.tokens.empty() && batch_inp.tokens.size() <= 64) {
          extern void qwen4exp_ple_wake(const llama_model & model);
-@@ -2437,7 +2454,27 @@
+@@ -2437,7 +2454,29 @@
                  float * embd_nextn_out = embd_nextn.data + offset*n_embd;
  
                  GGML_ASSERT((offset + n_rows)*n_embd <= (int64_t) embd_nextn.size);
@@ -340,8 +341,10 @@
 +                    ggml_backend_tensor_get_async(backend_h, t_h_nextn, embd_nextn_out, 0, n_rows*width*sizeof(float));
 +                    muse_pack37_rows = size_t(n_rows);
 +                    muse_pack37_width = width;
-+                    static std::atomic<bool> reported{false};
-+                    if (!reported.exchange(true)) {
++                    // A small warm-up batch can precede the configured block.
++                    const uint32_t bit37 = n_rows >= 2 && n_rows <= 16 ? 1u << unsigned(n_rows) : 0u;
++                    if (bit37 && !(muse_pack37_seen & bit37)) {
++                        muse_pack37_seen |= bit37;
 +                        LLAMA_LOG_INFO("Q4R_MUSE_PACK37 active=1 rows=%zu width=%zu padded=%u transfers=1\n",
 +                                size_t(n_rows), width, n_embd);
 +                    }
@@ -351,7 +354,7 @@
                  extract_all_idxs = extract_all_idxs || !masked;
              }
          }
-@@ -2733,6 +2770,7 @@
+@@ -2733,6 +2772,7 @@
  }
  
  void llama_context::output_reorder() {
@@ -359,7 +362,7 @@
      const uint64_t n_vocab     = model.vocab.n_tokens();
      const uint64_t n_embd      = model.hparams.n_embd;
      const uint64_t n_embd_out  = model.hparams.n_embd_out();
-@@ -4723,6 +4761,10 @@
+@@ -4723,6 +4763,10 @@
      return ctx->get_embeddings_seq(seq_id);
  }
  
@@ -424,7 +427,7 @@
              !model.d2t && !model.dspark_markov_w1 && !model.lilicorr_pass_hidden_proj &&
              !cparams.embeddings && cparams.embeddings_nextn && !cparams.embeddings_nextn_masked &&
              n_outputs == 0 && samplers.empty() && ubatch.n_seqs_unq == 1 &&
-@@ -1094,13 +1102,27 @@
+@@ -1094,13 +1102,36 @@
              hparams.dflash_selector_top_k == 16 &&
              llama_model_meta_val_str(&model, "dflash.target_feature", q4r_feature, sizeof(q4r_feature)) == 8 &&
              std::strcmp(q4r_feature, "hc_mixed") == 0;
@@ -441,6 +444,15 @@
 +            n_outputs == 0 && samplers.empty() && ubatch.n_seqs_unq == 1 &&
 +            n_tokens >= 2 && n_tokens <= 16 && n_tokens <= hparams.dflash_block_size &&
 +            cur->ne[0]==n_embd && cur->ne[1]==n_tokens && ggml_is_contiguous(cur);
++    if (cparams.muse_pack37 && allow_anchor37 && !anchor37 && n_tokens >= 2 && n_tokens <= 16) {
++        static std::atomic<unsigned> declined{0};
++        const unsigned bit = 1u << unsigned(n_tokens);
++        if (!(declined.fetch_or(bit, std::memory_order_relaxed) & bit)) {
++            LLAMA_LOG_INFO("Q4R_MUSE_ANCHOR37 skipped=0 rows=%lld outputs=%lld samplers=%zu embeddings=%d sequences=%lld contiguous=%d\n",
++                    (long long) n_tokens, (long long) n_outputs, samplers.size(), int(cparams.embeddings),
++                    (long long) ubatch.n_seqs_unq, int(ggml_is_contiguous(cur)));
++        }
++    }
 +    const bool q4r_compact = legacy_anchor || anchor37;
      if (q4r_compact) {
          GGML_ASSERT(cur->ne[0] == n_embd && cur->ne[1] == n_tokens && ggml_is_contiguous(cur));

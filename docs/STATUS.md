@@ -115,3 +115,7 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-19 · Test37 candidate
 
 [Parent fa60cfb9](https://github.com/Griggelor/Qwen4-Rulith/commit/fa60cfb984971841a96dbba8e681d93be655b0e2). Added an online predictor and single-edit phrase search for Nano after exact misses. Added a narrow Muse DFlash-2 transfer and optional omission of the anchor projection. Preserved the verifier and the padded public output layout. All eight patched inputs match the Test36 source manifest. Local staging, drift rejection, controller replay, prediction, edit and row layout tests PASS. Windows export, real device and performance NOT_RUN.
+
+### 2026-12-19 · Test37 Muse transfer evidence
+
+[First Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50527574203) compiled and passed the mixed pair. Its two-row startup used the only transfer log entry. The separate check required a four-row transfer and stopped publication. Record the first transfer per context and width, plus anchor guard diagnostics. Keep the four-row assertion. Local strict staging, controller and layout replays and C++ syntax checks passed again.
