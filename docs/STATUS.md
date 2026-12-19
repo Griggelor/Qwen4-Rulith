@@ -2,7 +2,7 @@
 
 20 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip). [Test38 implementation](TEST38.md). Native verification pending. Use Test37 until verified.
+**Current branch** · [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip). [Test38 implementation](TEST38.md). [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide](TEST38_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275). PASS Windows export, synthetic CPU tests and independent package audit. NOT_RUN on the Radeon 8060S for Test38. Keep Test37 for A/B and stock for rollback.
 
 **Test37 reference** · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). [Experimental Test37 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide](TEST37_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) · [Evidence and hashes](TEST37.md). Package, synthetic HTTP and offline tests PASS. [First 8060S Studio results](TEST37_RESULTS.md) PASS for Muse INT4, DFlash-2, Nano MXFP4 and Auto-MTP. A distinct N4 run, matched performance pairs and output parity remain open.
 
@@ -139,3 +139,9 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 [First job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553028191) FAIL after PASS for the native package, CPU HTTP, mixed DFlash-2 continuation and counters. Windows denied removal of a temporary synthetic weight after process exit. The new parser and capped-prefix checks were skipped and no artifact was exported. [Fixture wrapper](../verification/test38/fixture.py) retries only bounded temporary directory deletion on Windows access or sharing errors. A test failure is never retried. Export still requires all checks.
 
 The phrase index now reuses the last three checked IDs. On the [synthetic 25K history](../verification/analysis38/history.py) it reads 16,423 entries instead of 65,572 in the first Test38 implementation, with the same two-token match. Host drift rejection and controller, sampling and analysis checks PASS. The [new analyzer](../verification/analysis38/evidence38.py) also checks the initialized Nano width. Second native build and device validation pending.
+
+### 2026-12-20 · Test38 Windows export and independent checks
+
+[Build a0d9ff79](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) PASS including the packaged parser, synthetic HTTP, isolated Muse continuations and capped prefix comparisons. The [downloaded artifact](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) matches its GitHub digest. Verified 596 payloads, the manifest, dependency checks and all 15 source changes. See [hashes and verification scope](TEST38.md) and [Studio runs](TEST38_STUDIO.md). The analysis and pointer update after export changes no shipped code.
+
+[Offline source comparison](../verification/analysis38/sources.py) on two public text pairs gives 299/376 to 346/443 correct first suggestions. More positions are covered with a lower hit rate per offer. The exact-only and isolated-source cases are documented with startup time and memory cost. No new hardware speed measurement. Original model parity, real GPU dispatch, confirmed N4, chat benefit, long context and controlled throughput remain open.
