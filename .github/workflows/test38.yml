@@ -146,6 +146,10 @@ jobs:
           if ($LASTEXITCODE) {throw 'target sampling regression'}
           python -m unittest discover -s verification/analysis37
           if ($LASTEXITCODE) {throw 'log tests'}
+          python -m unittest discover -s verification/analysis38
+          if ($LASTEXITCODE) {throw 'Test38 evidence'}
+          python verification/analysis38/history.py clang++
+          if ($LASTEXITCODE) {throw 'Test38 history'}
           python -m pip install pefile==2024.8.26
           if ($LASTEXITCODE) {throw 'pefile'}
       - name: Verify the exact portable input
@@ -187,30 +191,31 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: |
-          python -u verification/test36/muse_pair.py "work/Test38 Studio/hip/llama-server.exe"
+          python -u verification/test38/fixture.py verification/test36/muse_pair.py "work/Test38 Studio/hip/llama-server.exe"
           if ($LASTEXITCODE) {throw 'incorrect assistant accepted'}
       - name: Exercise Muse DFlash-2 decoder and verify greedy continuation on isolated small pair
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'
-        run: python -u verification/test36/muse_pair.py "work/synthetic36/hip/llama-server.exe"
+        run: python -u verification/test38/fixture.py verification/test36/muse_pair.py "work/synthetic36/hip/llama-server.exe"
       - name: Confirm accepted and rejected Muse drafts against the target
         env:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'
-        run: python -u verification/test36/mixed.py "work/synthetic36/hip/llama-server.exe"
+        run: python -u verification/test38/fixture.py verification/test36/mixed.py "work/synthetic36/hip/llama-server.exe"
       - name: Confirm Muse selector transfer and anchor projection against the unmodified path
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'
-        run: python -u verification/test37/transport.py "work/synthetic36/hip/llama-server.exe"
+        run: python -u verification/test38/fixture.py verification/test37/transport.py "work/synthetic36/hip/llama-server.exe"
       - name: Check capped Muse projections, parser precedence and phase diagnostics
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'
-        run: python -u verification/test38/native.py "work/synthetic36/hip/llama-server.exe" "work/Test38 Studio/hip/llama-server.exe"
+        run: python -u verification/test38/fixture.py verification/test38/native.py "work/synthetic36/hip/llama-server.exe" "work/Test38 Studio/hip/llama-server.exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success() && !contains(github.event.head_commit.message, '[verify only]')
         with:

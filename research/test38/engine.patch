@@ -144,7 +144,7 @@
                  if (e.count[k] < 3 || 4 * int(e.count[k]) < 3 * int(e.total) ||
 --- a/common/chat37.h
 +++ b/common/chat37.h
-@@ -5,10 +5,10 @@
+@@ -5,41 +5,43 @@
  // The helpers are request-local. They neither sample nor mutate model state.
  namespace q4r37 {
  struct phrases {
@@ -158,28 +158,48 @@
      int cursor=3;
      template<class H>
      int predict(const H & h,int last,int limit,int * out) {
-@@ -22,16 +22,16 @@
-                 if (t<0) return -1;
-                 v=(v^uint32_t(t))*16777619u;
+         const int n=int(h.size());
+         if (n<12 || n>1048576 || limit<1 || limit>3 || last<0 || !out) return 0;
+         auto at=[&](int i) -> int { return i==n ? last : h[i]; };
+-        auto hash=[&](int end) {
++        auto hash=[](int a,int b,int c) {
++            if (a<0 || b<0 || c<0) return -1;
+             uint32_t v=2166136261u;
+-            for (int i=end-3;i<end;++i) {
+-                const int t=at(i);
+-                if (t<0) return -1;
+-                v=(v^uint32_t(t))*16777619u;
++            for (int t : {a,b,c}) v=(v^uint32_t(t))*16777619u;
++            return int((v^(v>>16))&16383u);
++        };
++        // The wrapper checks token validity through the vocabulary. Slide the
++        // last three checked IDs even across sentinels, but never index one.
++        cursor=std::max(cursor,n-16384);
++        if (cursor<n) {
++            int x=at(cursor-3), y=at(cursor-2), z=at(cursor-1);
++            for (;cursor<n;++cursor) {
++                const int next=at(cursor), key=hash(x,y,z);
++                x=y; y=z; z=next;
++                if (key<0 || next<0) continue;
++                auto & b=index[key];
++                for (int i=3;i>0;--i) b.ends[i]=b.ends[i-1];
++                b.ends[0]=cursor;
              }
 -            return int((v^(v>>16))&4095u);
-+            return int((v^(v>>16))&16383u);
-         };
-         // Bounded startup even on a large cached prefix.
+-        };
+-        // Bounded startup even on a large cached prefix.
 -        cursor=std::max(cursor,n-4096);
-+        cursor=std::max(cursor,n-16384);
-         for (;cursor<n;++cursor) {
-             const int key=hash(cursor);
-             if (key<0 || at(cursor)<0) continue;
-             auto & b=index[key];
+-        for (;cursor<n;++cursor) {
+-            const int key=hash(cursor);
+-            if (key<0 || at(cursor)<0) continue;
+-            auto & b=index[key];
 -            b.previous=b.latest;
 -            b.latest=cursor;
-+            for (int i=3;i>0;--i) b.ends[i]=b.ends[i-1];
-+            b.ends[0]=cursor;
          }
-         const int key=hash(n+1);
+-        const int key=hash(n+1);
++        const int key=hash(at(n-2),at(n-1),last);
          if (key<0) return 0;
-@@ -39,7 +39,7 @@
+         auto match=[&](int i,int j) {
              return i>=0 && j>=0 && at(i)>=0 && at(i)==at(j);
          };
          int best=0, score=0;
@@ -188,7 +208,7 @@
              if (end<6 || end>=n) continue;
              int k=0;
              while(k<6 && match(end-1-k,n-k)) ++k;
-@@ -74,7 +74,8 @@
+@@ -74,7 +76,8 @@
      Lookup learned, phrase;
      bool use_lex=false, use_echo=false;
      int which=exact;

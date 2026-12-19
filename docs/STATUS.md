@@ -133,3 +133,9 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-20 · Test38 implementation and local verification
 
 [Changes](TEST38.md) address the [Test37 device findings](TEST37_RESULTS.md). The original noncausal Muse block stays intact. Only the consumed proposal prefix needs projection. Trace the cap inputs and CLI precedence. Nano gets an anonymous timing prior for strict append-only follow-ups, narrower initial probes and a longer two-way lexicon with a four-position phrase index. Phase timing is opt-in. PASS local staging with input-drift rejection, C++ replays, controller resets, bounded tables, 60,000 sampling rounds and core syntax. Windows, actual GPU dispatch, quantized parity and device rates remain open.
+
+### 2026-12-20 · Test38 first Windows run and follow-up
+
+[First job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553028191) FAIL after PASS for the native package, CPU HTTP, mixed DFlash-2 continuation and counters. Windows denied removal of a temporary synthetic weight after process exit. The new parser and capped-prefix checks were skipped and no artifact was exported. [Fixture wrapper](../verification/test38/fixture.py) retries only bounded temporary directory deletion on Windows access or sharing errors. A test failure is never retried. Export still requires all checks.
+
+The phrase index now reuses the last three checked IDs. On the [synthetic 25K history](../verification/analysis38/history.py) it reads 16,423 entries instead of 65,572 in the first Test38 implementation, with the same two-token match. Host drift rejection and controller, sampling and analysis checks PASS. The [new analyzer](../verification/analysis38/evidence38.py) also checks the initialized Nano width. Second native build and device validation pending.
