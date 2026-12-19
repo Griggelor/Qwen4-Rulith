@@ -1,12 +1,13 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test36](docs/TEST36.md) targets the original Muse Glimmer 1.5 INT4 GGUF and its DFlash-2 assistant plus Nano Auto-MTP. Native packaging and device qualification are pending.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test36](docs/TEST36.md) targets the original Muse Glimmer 1.5 INT4 GGUF and its DFlash-2 assistant plus Nano Auto-MTP. Windows packaging and synthetic CPU checks passed. Original-model qualification on the Radeon 8060S remains open.
 
 **19 December 2026 · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip)**
 
 | What you need | Where to go |
 | --- | --- |
-| Review Test35 and plan Test36 | [Device results and causes](docs/TEST35_RESULTS.md) · [Test36 priorities and acceptance tests](docs/TEST36_PLAN.md) · Documentation only, no new binary |
+| Try Test36 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) · [Studio guide in German](docs/TEST36_STUDIO.md) · [Checks and hashes](docs/TEST36.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) |
+| Review Test35 and the Test36 plan | [Device results and causes](docs/TEST35_RESULTS.md) · [Test36 priorities and acceptance tests](docs/TEST36_PLAN.md) |
 | Try Test35 for Nano | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) · [Studio guide in German](docs/TEST35_STUDIO.md) · [Build evidence and hashes](docs/TEST35.md) |
 | Decide what to optimize | [Architecture audit in German](docs/TEST35_ARCHITECTURE_AUDIT.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
 | Build Test35 | [Windows candidate](.github/workflows/test35.yml) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) |
@@ -15,7 +16,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |
 | Roll back Qwen4 or Flash-Next | [Test32 Studio guide and experimental ZIP](docs/TEST32_STUDIO.md) · [Delivery and rollback](docs/PORTABLE.md) |
 | Flash-Next and Qwen4 scope | Auto-MTP, a small projector eligibility check where feasible, and regression coverage. Qwen4 Q8_0 stays the reference. [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
-| Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test35](docs/TEST35.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
+| Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test36](docs/TEST36.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
 
 Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging and synthetic Nano CPU checks passed for the revised Test34 package. [First Nano Studio runs](docs/TEST34_RESULTS.md) completed at 2,048 / 512. [Follow-up at 2,048 / 2,048](docs/TEST34_AUTO_ANALYSIS.md) measured 292.51 tok/s cold prefill and 27.64 tok/s plain decoding. The wide controller stayed inactive. Test32 Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
 

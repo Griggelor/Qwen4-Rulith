@@ -2,7 +2,9 @@
 
 19. Dezember 2026 · [Test35-Messungen](TEST35_RESULTS.md) · [Architekturanalyse](TEST35_ARCHITECTURE_AUDIT.md) · [Experimentregister](TEST35_CANDIDATES.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol)
 
-**Ursprünglicher Plan.** Der [Umsetzungsstand](TEST36.md) und die [Statusübersicht](STATUS.md) haben Vorrang bei der Auswertung. Test35 bleibt unverändert. Der erste Kandidat soll den Muse-Start reparieren und bei Nano die Wirkung der einzelnen Auto-MTP-Funktionen sichtbar machen. Änderungen an HIP-Kernels bleiben getrennt messbar. Die folgenden Aufgaben sind nach Abhängigkeit und erwartetem Erkenntnisgewinn geordnet.
+**Historischer Plan vor der Umsetzung.** Die Tabelle zeigt den damaligen Stand. Für die aktuellen Prüfungen siehe [Windows-Paket](TEST36.md) und [Studio-Anleitung](TEST36_STUDIO.md).
+
+Der [Umsetzungsstand](TEST36.md) und die [Statusübersicht](STATUS.md) haben Vorrang bei der Auswertung. Test35 bleibt unverändert. Der erste Kandidat soll den Muse-Start reparieren und bei Nano die Wirkung der einzelnen Auto-MTP-Funktionen sichtbar machen. Änderungen an HIP-Kernels bleiben getrennt messbar. Die folgenden Aufgaben sind nach Abhängigkeit und erwartetem Erkenntnisgewinn geordnet.
 
 | Priorität | Arbeit und Entscheidung | Stand |
 | --- | --- | --- |

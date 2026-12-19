@@ -2,12 +2,12 @@
 
 Work on [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test36](TEST36.md) and [Test35 evidence](TEST35_RESULTS.md). The Test36 source candidate is staged. Verify the Windows export, synthetic checks and archive before Studio tests. Keep Test35 for Nano and stock for Muse.
+Start with [Test36](TEST36.md) and [Test35 evidence](TEST35_RESULTS.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) passed packaging and synthetic CPU checks. Next run [G0, G2 and the three Nano comparisons](TEST36_STUDIO.md) on the 8060S. Keep Test35 for Nano and stock for Muse.
 
 ## Decisions and next steps
 
 1. Check Muse tokenization and plain generation before the DFlash-2 assistant. Compare Nano with and without lookup and the short adaptive controller at identical physical batch and KV type. See the [Test36 plan](TEST36_PLAN.md).
-2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Defer chat dictionary expansion and any separate Qwen4 Q4 work.
+2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Test36 adds a second per-request suffix candidate. Defer cross-request persistence and separate Qwen4 Q4 work.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
