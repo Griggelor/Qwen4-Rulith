@@ -6,6 +6,8 @@
 
 The first [portable](TEST35_STUDIO.md) contains part of 35.1, the short-controller correction in 35.2, two guarded final-block experiments and a guarded Muse assistant read path. It combines separately switchable changes in one experimental build. Windows packaging and small CPU comparisons passed. The baseline comparisons on the actual device in 35.0 are still needed. The later gates below remain in force. See [verified scope](TEST35.md) for what has run.
 
+Before implementation, consult the [post-build source audit](TEST35_ARCHITECTURE_AUDIT.md). It refines N1/N2 and M2/M3 with checked dispatch predicates, a current device-row implementation and a quantitative screen. The first experiment after the device checks should isolate an observed cost. No new package is implied.
+
 ## Product decision
 
 The two performance targets are **Mistral 5 Nano Preview** and **Muse Glimmer 1.5 30B**. Keep the existing Windows x64 gfx1151 Rulith engine, GGUFs and Unsloth Studio workflow. The first deliverable should tell us where time goes on both models and make safe Auto-MTP admission reliable. It should also establish whether the current binary can already run Muse text and DFlash-2. The second deliverable depends on those results.

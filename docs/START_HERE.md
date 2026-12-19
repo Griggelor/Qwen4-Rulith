@@ -4,6 +4,8 @@ Work on [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/te
 
 Start with [Test35 in Studio](TEST35_STUDIO.md) and its [Windows and CPU evidence](TEST35.md). Next collect matched plain and drafted results on the 8060S. Treat the two final-layer changes as experiments until quantized output and timings agree with the controls.
 
+Use the [post-build audit](TEST35_ARCHITECTURE_AUDIT.md) for the next comparison. Confirm Muse draft execution per request. For Nano, verify actual MXFP4 tile dispatch, GDP preparation and residual costs before selecting the first HIP change.
+
 ## Decisions and next steps
 
 1. Prioritize **Mistral Nano** and **Muse Glimmer 1.5 30B** in one HIP engine. Read the [Windows and Gufo analysis](HIP_ENGINE_REVIEW.md), [Test35 sequence](TEST35_PLAN.md) and [experiments](TEST35_CANDIDATES.md). Compare with an unchanged Muse GGUF and DFlash-2 compatibility check and the Nano cold baseline at 2,048 / 2,048. Muse runtime qualification is open.

@@ -21,6 +21,8 @@
 
 **Auto-MTP** läuft im Backend, sobald MTP ausgewählt ist und die Prüfungen erfüllt sind. Die Studio-Option „Auto“ kann ein anderes Verfahren wählen. Bei Nano bleibt der Projektor für diese Versuche aus. Ist N3 stabil, zusätzlich Maximum **4** mit denselben Parametern prüfen. Bei drei verfügbaren Positionen soll der kurze Regler weiterhin wählen können. Vier eingestellte Vorschläge garantieren keine vier ausgeführten. Der separate breite Nano-Regler erfordert zusätzliche Bedingungen.
 
+**G2 nur bei nachgewiesenem Drafting werten.** Bei `failed to initialize speculative decoding context` kann der Server die Anfrage trotzdem mit dem Hauptmodell beantworten. Im selben Prozess die Freigabe, eine Zeile mit `Q4R_MUSE35 block_rows=...` und in der passenden `Q4R_REQUEST`-Zeile positive Werte für `drafted` und `verifies` prüfen. Bei einer Fehlermeldung oder fehlendem Nachweis den Lauf als ungeklärt markieren. Die gelernte Blockgröße 16, der tatsächliche Wert `block_rows` und die Anzahl der vom Hauptmodell geprüften Tokens können sich unterscheiden. Für diesen Vergleich die Einstellungen aus dem Vulkan-Lauf beibehalten.
+
 **Muse** verwendet einen externen Assistenten. Ein dokumentiertes Unsloth-Paar ist `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` mit `dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf`. Für den Vergleich genau die bisherige [Paarung](HIP_ENGINE_REVIEW.md) verwenden. Der Architekturcheck ersetzt die Prüfung der Modellversion nicht. Falls Studio die Zuordnung für diese Engine nicht anbietet oder der Ladevorgang abbricht, G0 separat sichern. Für G2 reichen dann die Dateinamen ohne Pfade, das gewählte Verfahren und die erste Fehlermeldung. MTP ist für Muse kein Ersatz für DFlash.
 
 ## Das Serverlog lesen
@@ -33,6 +35,8 @@
 | `Q4R_CROP35` | Beim Graphaufbau konnten Ausgabezeilen eingespart werden. Allein daraus folgt kein Zeitgewinn. Bei Nano mit MTP kann die Meldung wegen benötigter Zwischenwerte fehlen. |
 | `Q4R_MUSE35` | `block_rows`, `offered` und `cap` unterscheiden den Draft-Block vom Angebot und der Grenze für die Prüfung. Zeitangaben sind kumulativ. Nur den letzten Stand je Prozess auswerten. |
 | `Q4R_REQUEST` | Für Prefill und Ausgabe zählen die frischen Tokens und die tatsächlichen Zeiten. `drafted`, `accepted`, `verifies` und `restores` zeigen, was pro Anfrage geschah. |
+
+Weitere Einzelheiten zu diesen Signalen stehen in der [Architekturanalyse](TEST35_ARCHITECTURE_AUDIT.md).
 
 ## Nur danach
 

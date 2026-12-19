@@ -7,7 +7,8 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 | What you need | Where to go |
 | --- | --- |
 | Try Test35 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) · [Studio guide in German](docs/TEST35_STUDIO.md) · [Build evidence and hashes](docs/TEST35.md) |
-| Build Test35 | [Windows candidate](.github/workflows/test35.yml) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
+| Decide what to optimize | [Architecture audit in German](docs/TEST35_ARCHITECTURE_AUDIT.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
+| Build Test35 | [Windows candidate](.github/workflows/test35.yml) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) |
 | Roll back Nano to Test34 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Studio setup](docs/TEST34_STUDIO.md) · [Auto-MTP analysis](docs/TEST34_AUTO_ANALYSIS.md) |
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |
