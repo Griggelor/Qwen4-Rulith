@@ -1,0 +1,11 @@
+Test36 | Nano und Muse Glimmer 1.5 | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. hip, ds41 und .kpack zusammen lassen.
+In Unsloth Studio hip aus Test36 auswaehlen. Keine Dateien in bestehende Engines kopieren.
+Ein Slot, Standard-Seed, Text ohne Projektor, gleiche KV- und Sampling-Einstellungen.
+Muse G0 zuerst mit Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf ohne Draft und mit Folgefrage.
+G2 mit demselben Ziel und dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf. Nur DFlash.
+Q4R_MUSE36 active=1, Q4R_MUSE35 block_rows und Q4R_REQUEST drafted/verifies pruefen.
+Nano MXFP4 MoE wie zuvor, Batch und physischer Batch 2048, F16 KV. Erst ohne Draft,
+dann nur eingebautes MTP mit Minimum 0, Maximum 3. Danach Maximum 4 vergleichen.
+Q4R_NANO36, Q4R_GATE32, Q4R_ROUND36, Q4R_TOTAL36 und Q4R_REQUEST beachten.
+Rueckweg Nano Test35 oder Stock, Muse Stock. Reale Modell- und GPU-Tests stehen aus.

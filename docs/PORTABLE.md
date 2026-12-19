@@ -1,6 +1,6 @@
 # Portable builds · 19 December 2026
 
-Use [Test35 for Nano](TEST35_STUDIO.md) and keep Test34 for rollback. Original Muse INT4 fails in the Test35 tokenizer. Keep the working stock engine for Muse. [Device results](TEST35_RESULTS.md) · [Test36 plan](TEST36_PLAN.md). No new ZIP.
+[Test36 source candidate](TEST36.md) pending Windows export. Keep [Test35 for Nano](TEST35_STUDIO.md) and stock for Muse until verified.
 
 | Build | Use | Evidence |
 | --- | --- | --- |

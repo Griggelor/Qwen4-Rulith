@@ -1,0 +1,524 @@
+--- a/src/llama-vocab.cpp
++++ b/src/llama-vocab.cpp
+@@ -2640,6 +2640,11 @@
+             } else if (
+                 tokenizer_pre == "megrez") {
+                 pre_type = LLAMA_VOCAB_PRE_TYPE_QWEN2;
++            } else if (tokenizer_pre == "inkling2") {
++                pre_type = LLAMA_VOCAB_PRE_TYPE_GPT4O;
++                special_bos_id = LLAMA_TOKEN_NULL;
++                clean_spaces = false;
++                ignore_merges = true;
+             } else if (
+                 tokenizer_pre == "gpt-4o" ||
+                 tokenizer_pre == "llama4" ||
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -55,6 +55,7 @@
+ common_speculative * common_speculative_init(common_params_speculative & params, uint32_t n_seq);
+ 
+ bool common_speculative_q4r_pure_mtp(const common_speculative * spec);
++bool common_speculative_q4r_muse36(const common_speculative * spec);
+ void common_speculative_free(common_speculative * spec);
+ 
+ // strixllama: speculative sampling (see common_sampler_sample_and_accept_n_spec). A drafter that supports it (MTP)
+@@ -75,6 +76,7 @@
+     float q4r_scale30[3]={1.f,1.f,1.f};
+     llama_token lookup32[3]{};
+     int width32=0;
++    bool q4r_bounded_short36=false;
+ };
+ 
+ struct common_speculative_draft_params {
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -83,6 +83,9 @@
+     {"draft-eagle3",  COMMON_SPECULATIVE_TYPE_DRAFT_EAGLE3},
+     {"draft-mtp",     COMMON_SPECULATIVE_TYPE_DRAFT_MTP},
+     {"draft-dflash",  COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH},
++    // Both names use the existing DFlash loader. The model metadata, not
++    // the spelling of the option, selects and validates the DFlash2 lattice.
++    {"draft-dflash2", COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH},
+     {"draft-dspark",  COMMON_SPECULATIVE_TYPE_DRAFT_DSPARK},
+     {"ngram-simple",  COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE},
+     {"ngram-map-k",   COMMON_SPECULATIVE_TYPE_NGRAM_MAP_K},
+@@ -1199,6 +1202,11 @@
+         }
+         this->n_max = this->params.n_max;
+ 
++        if (q4r_muse35 && !q4r_muse35_block_fits(this->params.n_max,
++                llama_n_batch(ctx_dft), llama_n_ubatch(ctx_dft), llama_n_ctx_seq(ctx_dft))) {
++            throw std::runtime_error("Q4R_MUSE35: configured DFlash block must fit in one draft physical batch and context");
++        }
++
+         batch        = common_batch(ctx_dft);
+         batch_inject = common_batch(ctx_dft);
+ 
+@@ -1481,6 +1489,10 @@
+                 }
+             }
+             const int32_t n_block_tokens = is_lilicorr ? block_size : n_draft + (is_dspark && sample_from_anchor ? 0 : 1);
++            if (q4r_muse35 && (n<0 || int64_t(n)+n_block_tokens>llama_n_ctx_seq(ctx_dft))) {
++                SPC_WRN("Q4R_MUSE36 draft skipped near context end pos=%d rows=%d\n", n, n_block_tokens);
++                return; // Muse contract requires one slot. Target-only catch-up remains active.
++            }
+             if (q4r_muse35_trace && n_block_tokens > 0 && n_block_tokens <= 16) {
+                 ++q4r_muse35_rounds;
+                 ++q4r_muse35_width[n_block_tokens];
+@@ -1531,9 +1543,20 @@
+                 GGML_ASSERT(lattice && "DFlash2 selector produced no lattice");
+ 
+                 int32_t predecessor = 0;
+-                for (int32_t i = 1; i < (is_dflash2 ? n_block_tokens : params.n_max + 1); ++i) {
++                // Keep all noncausal rows in the model. Only the CPU walk may
++                // stop at the prefix that the verifier can actually consume.
++                int32_t stop = is_dflash2 ? n_block_tokens : params.n_max + 1;
++                if (q4r_muse35 && dp.n_max > 0 && dp.n_max >= params.n_min && dp.n_max < stop-1)
++                    stop = dp.n_max+1;
++                for (int32_t i = 1; i < stop; ++i) {
+                     const float * row = lattice + (size_t) (beg + i) * n_embd_dec;
+                     const int32_t top_k = is_dflash2 ? selector_top_k : lilicorr_top_k;
++                    if (q4r_muse35 && !q4r_muse35_selector_row_valid(row, top_k, predecessor,
++                            llama_vocab_n_tokens(llama_model_get_vocab(llama_get_model(ctx_dft))))) {
++                        SPC_ERR("Q4R_MUSE35 invalid selector lattice at row=%d; discarding draft\n", i);
++                        result.clear();
++                        break;
++                    }
+                     const float * scores = row + top_k + (size_t) predecessor * top_k;
+ 
+                     predecessor = (int32_t) std::distance(scores,
+@@ -2163,7 +2186,8 @@
+                     std::array<llama_token_data,10> storage;
+                     llama_token_data_array adjusted{};
+                     const bool eligible30=sp.q4r_recent.size()==64 && n_seq==1 && (n_embd==8192 || n_embd==10240 || n_embd==3072) && n_mtp_layers==1 &&
+-                        !is_mem_shared && !chain_heads && params.n_max>=1 && params.n_max<=3 && dp.n_max>0 && result.size()<3 &&
++                        !is_mem_shared && !chain_heads && params.n_max>=1 && dp.n_max>0 && result.size()<3 &&
++                        (params.n_max<=3 || (sp.q4r_bounded_short36 && n_embd==3072 && params.n_max==4 && dp.n_max<=3)) &&
+                         !dp.result_q && sp.qscale==1.0f && result.size()==sp.q->size();
+                     if (eligible30 && q4r_presence::adjust(cur_p->data,cur_p->size,sp.q4r_recent,result,storage)) {
+                         adjusted={storage.data(),cur_p->size,-1,true};
+@@ -4216,6 +4240,12 @@
+            spec->impls.front()->type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP;
+ }
+ 
++bool common_speculative_q4r_muse36(const common_speculative * spec) {
++    return spec && spec->impls.size()==1 &&
++           spec->impls.front()->type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH &&
++           static_cast<const common_speculative_impl_draft_dflash *>(spec->impls.front().get())->q4r_muse35;
++}
++
+ void common_speculative_free(common_speculative * spec) {
+     if (spec == nullptr) {
+         return;
+@@ -4271,9 +4301,9 @@
+ 
+         for (auto & dp : dparams) {
+             GGML_ASSERT(!dp.drafting || dp.result->empty());
+-            // Null history is permitted only for the exact MTP-only implementation.
+-            GGML_ASSERT(!dp.drafting || dp.prompt || (spec->impls.size() == 1 &&
+-                        spec->impls.front()->type == COMMON_SPECULATIVE_TYPE_DRAFT_MTP));
++            // Only these single drivers read pos0/id_last instead of the full token vector.
++            GGML_ASSERT(!dp.drafting || dp.prompt || common_speculative_q4r_pure_mtp(spec) ||
++                        common_speculative_q4r_muse36(spec));
+ 
+             if (dp.drafting) {
+                 n_drafting++;
+--- a/common/muse35.h
++++ b/common/muse35.h
+@@ -1,6 +1,8 @@
+ #pragma once
+ 
+ #include <algorithm>
++#include <cmath>
++#include <cstddef>
+ #include <cstdint>
+ 
+ // Reference contract for the text-only Muse Glimmer 1.5 DFlash-2 pair.
+@@ -22,3 +24,22 @@
+         c.target_vocab == 202048 && c.draft_vocab == c.target_vocab && c.mask == 201818 &&
+         c.tap_count == 5 && c.taps && std::equal(taps, taps + 5, c.taps);
+ }
++
++// Noncausal attention and the dynamic filters must see the entire configured
++// block in one physical batch; splitting it changes the model's computation.
++inline bool q4r_muse35_block_fits(int32_t drafts, uint32_t batch, uint32_t ubatch, uint32_t ctx) {
++    return drafts > 0 && drafts <= 15 && uint32_t(drafts + 1) <= batch &&
++        uint32_t(drafts + 1) <= ubatch && uint32_t(drafts + 1) <= ctx;
++}
++
++inline bool q4r_muse35_selector_row_valid(const float * row, int32_t top_k, int32_t predecessor,
++        int32_t vocab) {
++    if (!row || top_k <= 0 || predecessor < 0 || predecessor >= top_k || vocab <= 0) return false;
++    const float * scores = row + top_k + std::size_t(predecessor) * top_k;
++    for (int32_t k = 0; k < top_k; ++k) {
++        if (!std::isfinite(scores[k])) return false;
++        const float token = row[k];
++        if (!std::isfinite(token) || token < 0 || token >= float(vocab) || std::floor(token) != token) return false;
++    }
++    return true;
++}
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -253,6 +253,8 @@
+ 
+ #include "q4r_vision_adapt.hpp"
+ #include "auto35.h"
++#include "nano36.h"
++#include "round36.h"
+ #include <algorithm>
+ #include <cstring>
+ namespace q4r_auto28 {
+@@ -704,7 +706,9 @@
+         }
+     };
+     cell by_match[2][4];
+-    std::vector<int> index;
++    std::vector<int> index, previous36;
++    bool second36=false;
++    int recovered36=0, longer36=0;
+     int indexed=0, last_size=0, band=-1, cooldown=0, cls=0, width=0;
+     int candidate[3]{};
+     bool enabled=false, shadow=false;
+@@ -713,6 +717,7 @@
+     int64_t search_us=0, verify_us=0;
+     void invalidate() {
+         index.clear();
++        previous36.clear();
+         indexed=last_size=width=0;
+     }
+     template<class History>
+@@ -722,7 +727,10 @@
+         if (n<12 || n>1048576 || limit<1 || limit>3 || last<0) return 0;
+         if (n<last_size) invalidate();
+         last_size=n;
+-        if (index.empty()) index.assign(1<<17,-1);
++        if (index.empty()) {
++            index.assign(1<<17,-1);
++            if (second36) previous36.assign(index.size(),-1);
++        }
+         auto token=[&](int i)->int {return i==n ? last : h[i];};
+         auto key=[&](int end)->int {
+             uint32_t v=2166136261u;
+@@ -736,15 +744,28 @@
+         // Include only suffixes with a known continuation in committed history.
+         for(int end=std::max(6,indexed);end<n;++end) {
+             int k=key(end);
+-            if (k>=0 && token(end)>=0) index[k]=end;
++            if (k>=0 && token(end)>=0) {
++                if (second36) previous36[k]=index[k];
++                index[k]=end;
++            }
+         }
+         indexed=n;
+         const int k=key(n+1);
+         if(k<0 || index[k]<6) return 0;
+-        const int end=index[k];
+-        int len=0;
+-        while(len<16 && len<end && token(end-1-len)>=0 &&
+-                token(end-1-len)==token(n-len)) ++len;
++        auto suffix=[&](int at) {
++            int m=0;
++            while(m<16 && m<at && token(at-1-m)>=0 && token(at-1-m)==token(n-m)) ++m;
++            return m;
++        };
++        int end=index[k], len=suffix(end);
++        if (second36 && len<16 && previous36[k]>=6) {
++            const int alt=previous36[k], other=suffix(alt);
++            if (other>=6 && other>len) {
++                if (len<6) ++recovered36; else ++longer36;
++                len=other;
++                end=alt;
++            }
++        }
+         if(len<6) return 0; // hash collision
+         cls=int(len>=12);
+         int d=0;
+@@ -850,6 +871,7 @@
+     bool enabled30=false, live30=false;
+     bool fit_allowed32=false;
+     q4r_lookup32 lookup32;
++    q4r_round36 rounds36;
+     common_speculative_sample_params spec_sample;   // its q is spec_draft_q (above)
+     std::mt19937 spec_draft_rng;
+     std::mt19937 spec_verify_rng;
+@@ -1804,6 +1826,20 @@
+ 
+         if (strixllama_spec_timing::runtime_log()) {
+             const auto & lk=lookup32;
++            if (rounds36.on) {
++                static const char * names36[]={"target","mtp","lookup","dflash2","replay","restore"};
++                for (int kind=0;kind<q4r_round36::count;++kind) for (int w=0;w<=16;++w) {
++                    const auto & b=rounds36.by[kind][w];
++                    if (!b.rounds) continue;
++                    SLT_INF(*this,"Q4R_ROUND36 source=%s width=%d rounds=%lld offered=%lld kept=%lld through_us=%lld reached=%lld,%lld,%lld hit=%lld,%lld,%lld\n",
++                        names36[kind], w, (long long)b.rounds, (long long)b.offered, (long long)b.kept,
++                        (long long)b.through_us,(long long)b.reach[0],(long long)b.reach[1],(long long)b.reach[2],
++                        (long long)b.hit[0],(long long)b.hit[1],(long long)b.hit[2]);
++                }
++                SLT_INF(*this,"Q4R_TOTAL36 rounds=%lld verified_yield=%lld timed=%lld second=%d recovered=%d longer=%d\n",
++                        (long long)rounds36.complete,(long long)rounds36.tokens,(long long)stats.n_gen-1,
++                        int(lk.second36),lk.recovered36,lk.longer36);
++            }
+             if(lk.enabled) {
+                 SLT_INF(*this,"Q4R_RESULT32 searches=%d matches=%d offers=%d verified=%d drafted=%d accepted=%d restores=%d classes=%d,%d widths=%d,%d,%d reached=%d,%d,%d hit=%d,%d,%d search_us=%lld through_accept_us=%lld\n",
+                     lk.searches,lk.matches,lk.offers,lk.verified,lk.proposed,lk.kept,lk.repairs,
+@@ -2173,6 +2209,7 @@
+         int     single_task = -1;
+         int     single_band = -1;
+         bool    single_sampled = false;
++        bool    tune36 = false;
+     } spec_adapt;
+ 
+     // Model-scoped Test03 profile. Do not mutate process-wide upstream environment flags.
+@@ -2184,6 +2221,8 @@
+     bool q4r_vision_adapt = false;
+     bool q4r_auto_active26=false, q4r_clone26=false;
+     bool q4r_history29=false, q4r_proposal29=false;
++    bool q4r_nano_short36=false, q4r_nano36_active=false;
++    bool q4r_muse36=false, q4r_muse_skip36=false;
+     bool q4r_vision_history = false;
+ 
+     // 0/1 explicitly override; absent selects automatic; invalid values fail closed.
+@@ -2275,14 +2314,20 @@
+                     int(q4r_auto_active26),wide34 ? "wide34" : blocked28 ? blocked28 : "ready",int(flash26),int(pure28),
+                     int(draft28.probabilistic),int(params_base.n_parallel),int(draft28.n_min),max26);
+         }
++        q4r_nano36_active=nano33;
++        q4r_nano_short36=q4r_feature_on(q4r_nano36::eligible(nano33,q4r_auto_active26,int(draft28.n_max),max26),
++                master,q4r_env_state("Q4R_NANO_BOUND36"));
++        spec_adapt.tune36=q4r_feature_on(nano33 && q4r_auto_active26,master,q4r_env_state("Q4R_NANO_LEARN36"));
++        if (nano33) SRV_INF("Q4R_NANO36 bound=%d learn=%d configured=%d rollback=%u\n",
++                int(q4r_nano_short36),int(spec_adapt.tune36),max26,llama_n_rs_seq(ctx_tgt));
+         // Keep the original replay, PART/RS and rollback guards at the point of use.
+         const bool eligible29=requested26 && pure28 && match33 && !q4r_dual &&
+                 !params_base.speculative.has_synth() && ctx_dft && params_base.n_parallel==1 &&
+-                params_base.n_gpu_layers!=0 && max26>=1 && max26<=3 &&
++                params_base.n_gpu_layers!=0 && ((max26>=1 && max26<=3) || q4r_nano_short36) &&
+                 q4r_feature_on(true,master,q4r_env_state("Q4R_MTP29"));
+         q4r_clone26=(safe26 || eligible29) && flash26 && q4r_env_state("Q4R_SKIP_SAMPLER_CLONE")==-1;
+-        if (nano33 && nano34::enabled() && (eligible29 || wide34) && llama_n_rs_seq(ctx_tgt)>=unsigned(max26)
+-                && q4r_env_state("Q4R_SKIP_SAMPLER_CLONE")==-1) q4r_clone26=true;
++        if (nano33 && nano34::enabled() && (((eligible29 || wide34) && llama_n_rs_seq(ctx_tgt)>=unsigned(max26)) ||
++                (eligible29 && q4r_nano_short36)) && q4r_env_state("Q4R_SKIP_SAMPLER_CLONE")==-1) q4r_clone26=true;
+         q4r_history29=q4r_feature_on(eligible29,master,q4r_env_state("Q4R_MTP_NO_HISTORY_COPY")) &&
+                 (!has_mmproj || q4r_env_state("Q4R_EXPERIMENTAL_MTP_VISION_HISTORY")==-1 ||
+                                 q4r_env_state("Q4R_EXPERIMENTAL_MTP_VISION_HISTORY")==1);
+@@ -2424,7 +2469,7 @@
+         // a stall (another program, a disk read) is not this cap's time
+         if (q4r_auto_active26 && sa.t_ng==1 && (ms<=0 || tok>sa.t_d+1)) return;
+         if (ms < 2000.0 && (n < 4 || ms < 3.0 * m)) {
+-            n = std::min(n + 1, 24);
++            n = std::min(n + 1, sa.tune36 && sa.t_ng==1 ? 12 : 24);
+             m += (ms - m) / n;
+             t += ((double) tok - t) / n;
+             sa.at[sa.t_ng][sa.t_d] = sa.step;
+@@ -2457,14 +2502,20 @@
+         const int d_prev = (sa.d_ng == ng && sa.d >= d_min && sa.d <= d_max) ? sa.d : std::min(std::max(table_d, d_min), d_max);
+         // a cap to probe: one never measured here, else the stalest one past 256 steps
+         const bool auto26=ng==1 && q4r_auto_active26;
+-        int probe = auto26 ? q4r_auto26::probe(d_max,sa.n[1]) : -1;
++        const bool nano36 = auto26 && sa.tune36;
++        int probe = auto26 && !nano36 ? q4r_auto26::probe(d_max,sa.n[1]) : -1;
++        if (nano36) {
++            // Depth two first. Establish a cheap depth-one reference before
++            // measuring the more expensive third position. Only clean rounds count.
++            for (int d : {2,1,3}) if (d<=d_max && sa.n[1][d]<4) { probe=d; break; }
++        }
+         for (int d = d_min; d <= d_max && probe < 0; ++d) {
+             if (sa.n[ng][d] < 2) {
+                 probe = d;
+             }
+         }
+         if (probe < 0) {
+-            int64_t oldest = 256;
++            int64_t oldest = nano36 ? 96 : 256;
+             for (int d = d_min; d <= d_max; ++d) {
+                 if (d != d_prev && sa.step - sa.at[ng][d] > oldest) {
+                     oldest = sa.step - sa.at[ng][d];
+@@ -2530,7 +2581,7 @@
+         sa.probing = probe >= 0;
+         sa.d    = d_go;
+         sa.d_ng = ng;
+-        sa.left = sa.probing ? (auto26 ? 8 : 3) : (auto26 ? 31 : 15);
++        sa.left = nano36 ? (sa.probing ? 4 : 15) : sa.probing ? (auto26 ? 8 : 3) : (auto26 ? 31 : 15);
+         sa.t_ng = ng;
+         sa.t_d  = d_go;
+         return d_go;
+@@ -2817,6 +2868,16 @@
+         }
+ 
+         vocab = llama_model_get_vocab(model_tgt);
++        char arch36[32]{};
++        llama_model_meta_val_str(model_tgt,"general.architecture",arch36,sizeof(arch36));
++        const bool muse36 = std::strcmp(arch36,"muse-glimmer")==0;
++        const bool require_muse36 = muse36 && spec_dflash;
++        if (require_muse36 && (!has_draft || !q4r_dual_path.empty() || params_base.speculative.has_synth() ||
++                !q4r_auto35::owner(params_base.speculative.types, COMMON_SPECULATIVE_TYPE_NONE,
++                        COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH,true))) {
++            SRV_ERR("%s","Q4R_MUSE36 requires one DFlash-2 assistant and a single draft method\n");
++            return false;
++        }
+ 
+         try {
+             decision.init(model_tgt);
+@@ -3018,8 +3079,20 @@
+             }
+         }
+ 
++        q4r_muse36 = require_muse36 && common_speculative_q4r_muse36(spec.get());
++        if (require_muse36 && (!q4r_muse36 || !ctx_dft || common_speculative_n_max(spec.get())<1)) {
++            SRV_ERR("%s","Q4R_MUSE36 failed to initialize Muse DFlash-2. Check the matching assistant, selector and one-slot configuration.\n");
++            return false;
++        }
++        q4r_muse_skip36 = q4r_feature_on(q4r_muse36 && !has_mmproj, q4r_env_state("Q4R_PROFILE"),
++                                        q4r_env_state("Q4R_MUSE_COPY_SKIP36"));
+         if (ctx_dft) {
+             ctx_dft_seq_rm_type = common_context_can_seq_rm(ctx_dft);
++        }
++        if (muse36) {
++            SRV_INF("Q4R_MUSE36 schema=1 required=%d active=%d history_skip=%d max=%d target_rm=%d draft_rm=%d\n",
++                    int(require_muse36),int(q4r_muse36),int(q4r_muse_skip36),common_speculative_n_max(spec.get()),
++                    int(ctx_tgt_seq_rm_type),int(ctx_dft_seq_rm_type));
+         }
+ 
+         if (spec) {
+@@ -4486,6 +4559,12 @@
+ 
+                 slot.enabled30=slot.live30=false;
+                 slot.lookup32=q4r_lookup32{};
++                slot.lookup32.second36=q4r_feature_on(q4r_nano36_active && q4r_auto_active26,
++                        q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_NANO_SUFFIX36"));
++                slot.rounds36=q4r_round36{};
++                slot.rounds36.on=strixllama_spec_timing::runtime_log() && slots.size()==1 &&
++                        (q4r_muse36 || (q4r_nano36_active && (!spec || common_speculative_q4r_pure_mtp(spec.get()))));
++                slot.rounds36.normal=q4r_muse36 ? q4r_round36::muse : q4r_round36::mtp;
+                 slot.spec_sample.width32=0;
+                 slot.fit_allowed32=false;
+                 slot.fit30=q4r_fit30{};
+@@ -6646,6 +6725,8 @@
+     }
+ 
+     void pre_decode() {
++        if (slots.size()==1 && slots.front().rounds36.on)
++            slots.front().rounds36.start=slots.front().state==SLOT_STATE_GENERATING ? ggml_time_us() : 0;
+         if (spec && spec_adapt_on()) {
+             spec_adapt_tick();
+         }
+@@ -6929,14 +7010,17 @@
+                         // not the full text history. Keep every other drafter and multimodal path unchanged.
+                         const bool q4r_vision_skip = q4r_vision_history &&
+                                 slot.prompt.tokens.has_mtmd && common_speculative_q4r_pure_mtp(spec.get());
+-                        const bool q4r_no_history_copy = (q4r_history29 && common_speculative_q4r_pure_mtp(spec.get())) ||
++                        const bool bounded36=q4r_nano36::bounded(q4r_nano_short36,q4r_single,slot.spec_is_replay,n_draft_max);
++                        const bool q4r_no_history_copy = (q4r_muse_skip36 && !slot.prompt.tokens.has_mtmd &&
++                                !slot.spec_is_replay && common_speculative_q4r_muse36(spec.get())) ||
++                            (q4r_history29 && (!q4r_nano_short36 || bounded36) && common_speculative_q4r_pure_mtp(spec.get())) ||
+                             (((q4r_profile_history && !slot.prompt.tokens.has_mtmd) || q4r_vision_skip) &&
+                             params_base.speculative.types.size() == 1 &&
+                             params_base.speculative.types.front() == COMMON_SPECULATIVE_TYPE_DRAFT_MTP);
+                         if (q4r_no_history_copy) {
+                             slot.spec_prompt.clear();
+                             static std::atomic<bool> announced{false};
+-                            if (!announced.exchange(true, std::memory_order_relaxed)) {
++                            if (!q4r_muse36 && !announced.exchange(true, std::memory_order_relaxed)) {
+                                 SRV_INF("Q4R_MTP_COPY skipped=1 ctx=%lld\n", (long long) slot.prompt.n_tokens());
+                             }
+                             if(q4r_vision_skip){
+@@ -6974,7 +7058,7 @@
+                                 const int configured=common_speculative_n_max(spec.get());
+                                 const bool depth2=q4r_presence::depth_two(configured,n_draft_max);
+                                 // Preserve Test28's seeded proposal, even on a Flash sidecar.
+-                                const bool extend=q4r_proposal29 && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED;
++                                const bool extend=q4r_proposal29 && (!q4r_nano_short36 || bounded36) && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED;
+                                 if (pure && ((depth2 && q4r_proposal29 && q4r_family33(model_tgt)==q4r33::qwen && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED) || extend) && params_base.n_parallel==1) {
+                                     q4r_presence_snapshot(slot.smpl.get(),model_tgt,slot.spec_sample.q4r_recent);
+                                 }
+@@ -6988,7 +7072,8 @@
+                                 }
+                             }
+                             auto & lk=slot.lookup32;
+-                            if(lk.width!=n_draft_max || !q4r_single || slot.spec_is_replay) lk.width=0;
++                            if(lk.width<0 || lk.width>3 || lk.width!=n_draft_max || !q4r_single || slot.spec_is_replay) lk.width=0;
++                            slot.spec_sample.q4r_bounded_short36=bounded36;
+                             slot.spec_sample.width32=lk.width;
+                             for(int i=0;i<lk.width;++i) slot.spec_sample.lookup32[i]=lk.candidate[i];
+                             slot.live30=slot.fit_allowed32 && !lk.width && q4r_single && !slot.spec_is_replay &&
+@@ -8490,6 +8575,8 @@
+             // here we have synchronized the llama_context (due to the sampling above), so we can do time measurement
+             const int64_t t_now = ggml_time_us();
+ 
++            if (slot.rounds36.start && slot.stats.n_gen>0)
++                slot.rounds36.finish(q4r_round36::target,0,0,ggml_time_us());
+             slot.stats.n_gen += 1;
+ 
+             if (slot.stats.n_gen == 1) {
+@@ -8609,6 +8696,7 @@
+                             ++slot.lookup32.repairs;
+                             slot.lookup32.width=0;
+                         }
++                        if (q4r_nano36_active) spec_adapt.t_d=-1;
+                         slot.spec_is_replay = true;
+                         slot.spec_draft = std::move(accepted);
+ 
+@@ -8627,6 +8715,7 @@
+ 
+                         slot.prompt.tokens.keep_first(ckpt.n_tokens);
+                         GGML_ASSERT(smpl_save);
++                        if (slot.rounds36.start) slot.rounds36.finish(q4r_round36::restore,int(n_draft),0,ggml_time_us());
+                         ++slot.q4r_restore_count;
+                         common_sampler_copy(smpl_save.get(), slot.smpl.get());
+ 
+@@ -8639,6 +8728,15 @@
+                 }
+ 
+                 common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
++                auto & r36=slot.rounds36;
++                if (r36.start) {
++                    r36.finish(slot.spec_is_replay ? q4r_round36::replay : slot.lookup32.width ?
++                            q4r_round36::lookup : r36.normal,int(n_draft),int(accepted.size())-1,ggml_time_us());
++                    if (r36.complete && r36.complete%128==0) {
++                        SLT_INF(slot,"Q4R_PROGRESS36 rounds=%lld verified_yield=%lld mtp_kept=%lld lookup_kept=%lld\n",
++                                (long long)r36.complete,(long long)r36.tokens,(long long)r36.direct,(long long)r36.copied);
++                    }
++                }
+                 if (slot.lookup32.width && !slot.spec_is_replay)
+                     slot.lookup32.commit(int(accepted.size())-1,ggml_time_us()-spec_adapt.t0);
+ 
+--- a/src/nano34.h
++++ b/src/nano34.h
+@@ -24,6 +24,11 @@
+ inline bool compact(int64_t rows, int64_t cells, int64_t width) {
+     return rows>0 && rows<=6 && width>0 && cells>=2*width && cells>=rows*width;
+ }
++// Compact attention consumes the complete query. Strip attention uses a
++// query view per band, so retain its sparse fallback when both could apply.
++inline bool compact_unsliced(int64_t rows, int64_t cells, int64_t width, int64_t band) {
++    return band == rows && compact(rows, cells, width);
++}
+ inline int ceiling(int configured, int user, int table, int remaining) {
+     return std::max(0,std::min({5,configured,user,table,remaining}));
+ }
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -199,6 +199,12 @@
+         throw std::runtime_error("missing NemoChonk weights for the requested context");
+     }
+     auto * inp = build_inp_mem_hybrid();
++    // build_mtp expands the cache writes in a zero-output graph. No
++    // caller consumes an output row, so avoid constructing the output head.
++    if (draft && !cparams.embeddings && cache_only34() && nano34::flag("Q4R_NANO_STORE_HEAD36")) {
++        build_mtp(inp);
++        return;
++    }
+     auto * ids = build_inp_out_ids();
+     // A final block no longer needs the rows that only populated the cache.
+     // Preserve all rows whenever NextN consumes the unmasked trunk outputs.
+@@ -342,7 +348,7 @@
+             nano34::strip(n_tokens,cells, nano34::flag("Q4R_TEST34_SMALL",false) ? 4096 : 64LL*1024*1024) : n_tokens;
+     bool gather = single && nano34::enabled() && nano34::flag("Q4R_NANO_GATHER34") &&
+             cparams.flash_attn && !hparams.attn_soft_cap && hparams.f_max_alibi_bias==0.0f &&
+-            nano34::compact(n_tokens,cells,width);
++            nano34::compact_unsliced(n_tokens,cells,width,band);
+     ggml_tensor * kc=nullptr, * vc=nullptr;
+     if (!store && (gather || band<n_tokens)) {
+         kc=mem->get_k(ctx0,il);

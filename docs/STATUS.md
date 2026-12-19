@@ -1,8 +1,8 @@
-# Test35 · Nano and Muse Glimmer 1.5
+# Test36 · Nano and Muse Glimmer 1.5
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test35-nano-muse-hip). [Test35 observations](TEST35_RESULTS.md) · Nano Studio text PASS on the 8060S. Muse INT4 target FAIL at `inkling2`, DFlash-2 BLOCKED. [Test36 plan](TEST36_PLAN.md) covers the tokenizer, bounded Nano Auto-MTP and paired timing. No Test36 build. Keep the [Test35 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) for [Nano](TEST35_STUDIO.md), [Test34](TEST34_STUDIO.md) for rollback and stock for Muse.
+**Current branch** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Test36](TEST36.md) native verification pending. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
 
 **Post-build audit** · [Analysis, comparison method and open risks](TEST35_ARCHITECTURE_AUDIT.md). After G0 passes, verify actual Muse drafting even when text generation succeeds. The [offline screening tool](../verification/test35/opportunity.py) needs no installation on the Studio system.
 
@@ -85,3 +85,7 @@ Added [screening calculations](../verification/test35/opportunity.py) and [host 
 Nano plain text and short Auto-MTP PASS for generation. Timed rates were 28.95 tok/s pooled plain, 35.37 with maximum 3 and 31.45 with maximum 4. Both used an effective limit of three. Lookup accounts for 173 of 420 accepted proposals at maximum 3. At maximum 4 lookup and related optimizations were off, and physical batch changed from 2,048 to 512. The 52.86 and 53.05 ms mean cycles yielded 1.870 and 1.668 timed tokens. These observations do not establish a paired speedup.
 
 [Next steps](TEST36_PLAN.md) separate the tokenizer repair, Nano bounds and safety, lookup, profiling and controlled comparisons. Quantized parity, actual four-wide verification, fixed-workload comparisons and long-context qualification remain NOT_RUN. Documentation only. No raw logs, engine edits, new build or change of artifact pins.
+
+## 19 December · Test36 source candidate
+
+Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6b3e8959a41f0ab27bd87e2f57ef60a64b7ab3ca). Added the inkling2 loader, explicit Muse DFlash-2 startup checks, bounded Nano optimizations and request evidence. Local strict staging, byte comparison for the nine affected files, second application rejection, Test34/35 replay and four Test36 C++ checks PASS. The Windows job independently verifies the full source inventory, pins and archive. Device parity and speed NOT_RUN.

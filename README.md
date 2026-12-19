@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). The current development targets are Mistral 5 Nano Preview and Muse Glimmer 1.5 30B. [Test35](docs/TEST35.md) passed Windows packaging and synthetic CPU comparisons. On the 8060S, Nano completed four responses. The original Muse INT4 GGUF stops at the unsupported `inkling2` pre-tokenizer. Keep the original file and use the working stock engine for Muse until G0 passes.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test36](docs/TEST36.md) targets the original Muse Glimmer 1.5 INT4 GGUF and its DFlash-2 assistant plus Nano Auto-MTP. Native packaging and device qualification are pending.
 
-**19 December 2026 · [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test35-nano-muse-hip)**
+**19 December 2026 · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip)**
 
 | What you need | Where to go |
 | --- | --- |
