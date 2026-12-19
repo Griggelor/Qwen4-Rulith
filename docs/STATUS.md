@@ -89,3 +89,7 @@ Nano plain text and short Auto-MTP PASS for generation. Timed rates were 28.95 t
 ## 19 December · Test36 source candidate
 
 Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6b3e8959a41f0ab27bd87e2f57ef60a64b7ab3ca). Added the inkling2 loader, explicit Muse DFlash-2 startup checks, bounded Nano optimizations and request evidence. Local strict staging, byte comparison for the nine affected files, second application rejection, Test34/35 replay and four Test36 C++ checks PASS. The Windows job independently verifies the full source inventory, pins and archive. Device parity and speed NOT_RUN.
+
+### 2026-12-19 · Test36 · contiguous Muse features and verification
+
+[First Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50516186533) compiled the server, then stopped at the combined selector/CLI byte check before HTTP qualification. The new check uses an emitted diagnostic and exercises both CLI spellings through the actual server. Added a guarded no-copy input view and paired reference tests, Nano graph shape diagnostics and optional synchronized phase probes. Extended the inventory with two pinned engine inputs. All 13 changed files matched local staging, including drift refusal. Added the short-controller replay and five sanitized evidence tests. Windows verification pending, device measurements NOT_RUN.

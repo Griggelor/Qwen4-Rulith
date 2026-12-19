@@ -122,6 +122,10 @@ jobs:
           if ($LASTEXITCODE) {throw 'Test36 diff'}
           python verification/test36/replay.py $src clang++
           if ($LASTEXITCODE) {throw 'Test36 host checks'}
+          python verification/analysis36/short_replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'short policy replay'}
+          python -m unittest discover -s verification/analysis36
+          if ($LASTEXITCODE) {throw 'log tests'}
           python -m pip install pefile==2024.8.26
           if ($LASTEXITCODE) {throw 'pefile'}
       - name: Verify the exact portable input
@@ -135,12 +139,15 @@ jobs:
           python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
           if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
       - name: Build server and verify integrated Studio package
+        id: build
         run: python -u research/test36/build.py build
       - name: Compare baseline and embedded Nano draft on the packaged Windows server
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
         run: python -u verification/test33/smoke.py "work/Test36 Studio/hip/llama-server.exe"
       - name: Paired Nano and Muse CPU HTTP tests on the packaged server
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
         run: |
@@ -148,15 +155,22 @@ jobs:
           if ($LASTEXITCODE) {throw 'paired Nano'}
           python -u verification/test35/muse_smoke.py "work/Test36 Studio/hip/llama-server.exe"
           if ($LASTEXITCODE) {throw 'paired Muse'}
-      - name: Validate inkling2, templates and production rejection of wrong Muse assistant
+      - name: Validate inkling2 and templates
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
         run: |
           python -u verification/test36/inkling.py "work/Test36 Studio/hip/llama-server.exe"
           if ($LASTEXITCODE) {throw 'inkling2'}
+      - name: Check packaged rejection of incompatible draft
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
           python -u verification/test36/muse_pair.py "work/Test36 Studio/hip/llama-server.exe"
           if ($LASTEXITCODE) {throw 'incorrect assistant accepted'}
       - name: Exercise Muse DFlash-2 decoder and verify greedy continuation on isolated small pair
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'

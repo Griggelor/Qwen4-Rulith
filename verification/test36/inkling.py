@@ -126,7 +126,7 @@ def run(exe, model, pre, bos):
                 assert tok('xyz', add=True) == ([0] if bos else []) + raw('xyz')
                 for s in ('<|begin_of_text|>', '<|end_of_text|>', '<|eot_id|>'):
                     assert tok(s, parse=True) == [IDS[s]]
-                    assert tok(s, parse=False) == raw(s)
+                    assert tok(s, parse=False) == raw(s), (s,tok(s, parse=False),raw(s))
                 prompt = post(url, '/apply-template', {'messages': [{'role': 'user', 'content': 'xyz'},
                               {'role': 'assistant', 'content': 'hello'}, {'role': 'user', 'content': '4'}],
                               'add_generation_prompt': True})['prompt']
@@ -134,8 +134,11 @@ def run(exe, model, pre, bos):
                             '<|start_header_id|>assistant<|end_header_id|>\n\nhello<|eot_id|>'
                             '<|start_header_id|>user<|end_header_id|>\n\n4<|eot_id|>'
                             '<|start_header_id|>assistant<|end_header_id|>\n\n')
-                assert prompt == expected, repr(prompt)
-                ids = tok(prompt, parse=True)
+                # The renderer strips a literal leading BOS when the tokenizer
+                # is configured to insert one. Check the actual server pipeline.
+                rendered = expected.removeprefix(SPECIAL[0]) if bos else expected
+                assert prompt == rendered, (repr(prompt), repr(rendered))
+                ids = tok(prompt, add=True, parse=True)
                 assert ids.count(IDS['<|eot_id|>']) == 3 and ids.count(IDS['<|start_header_id|>']) == 4
                 assert ids.count(IDS['<|begin_of_text|>']) == 1 and IDS['<|end_of_text|>'] not in ids
             print('PASS', pre, 'bos=', bos, flush=True)

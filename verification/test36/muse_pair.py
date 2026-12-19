@@ -81,7 +81,7 @@ def generate_draft(path):
     path.write_bytes(header + bytes(-len(header) % 32) + payload)
 
 
-def run(exe, root, pair, expected_success):
+def run(exe, root, pair, expected_success, direct=True, skip=True):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
@@ -90,12 +90,12 @@ def run(exe, root, pair, expected_success):
            '--device', 'none', '-ngl', '0', '-c', '256', '-np', '1', '-b', '128', '-ub', '128',
            '--no-warmup', '--fit', 'off', '--flash-attn', 'off', '--threads', '2', '-lv', '5']
     if pair:
-        cmd += ['--model-draft', str(root / 'draft.gguf'), '--spec-type', 'draft-dflash2',
+        cmd += ['--model-draft', str(root / 'draft.gguf'), '--spec-type', 'draft-dflash2' if direct else 'draft-dflash',
                 '--spec-draft-n-max', '3', '--spec-draft-n-min', '1']
     else:
         cmd += ['--spec-type', 'none']
     label = 'pair' if pair else 'target'
-    env = dict(os.environ, Q4R_MUSE35_TRACE='1', Q4R_PHASE35='1')
+    env = dict(os.environ, Q4R_MUSE35_TRACE='1', Q4R_PHASE35='1', Q4R_MUSE_ROWS36=str(int(direct)), Q4R_MUSE_COPY_SKIP36=str(int(skip)))
     outputs = []
     with (root / (label + '.log')).open('w+b') as log:
         proc = subprocess.Popen(cmd, cwd=root, stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -139,6 +139,8 @@ def run(exe, root, pair, expected_success):
         if 'Q4R_MUSE35: incompatible Muse 1.5 DFlash2 text pair or configuration' not in data:
             raise RuntimeError('pair failed before the expected admission guard')
     if pair and expected_success:
+        if f"Q4R_MUSE36 borrowed={int(direct)} " not in data:
+            raise RuntimeError("incorrect Muse feature path")
         if not re.search(r'Q4R_MUSE35\s+version=1\s+admitted=1\b', data):
             raise RuntimeError('missing pair admission')
         if not re.search(r'Q4R_MUSE35\s+block_rows=[1-9]\d*\b', data):
@@ -163,6 +165,11 @@ def check(exe):
         generate_draft(root / 'draft.gguf')
         target = run(exe, root, False, True)
         paired = run(exe, root, True, tiny)
+        if tiny:
+            legacy = run(exe, root, True, True, direct=False, skip=False)
+            old_rows = run(exe, root, True, True, direct=False, skip=True)
+            if legacy != target or old_rows != target:
+                raise RuntimeError('reference paths differ from target')
         if tiny and target != paired:
             raise RuntimeError('greedy continuation differs between target-only and draft')
     print('PASS: synthetic ' + ('G2 execution and greedy parity' if tiny else 'production incompatible pair rejection'), flush=True)

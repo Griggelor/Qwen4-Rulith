@@ -51,8 +51,8 @@ def package():
     require(b"Q4R_NANO34" in core and b"Q4R_NANO_GATHER34" in core and b"Q4R_NANO_STORE34" in core,"graph markers")
     require(b"Q4R_NANO34" in (folder/"hip/llama-common.dll").read_bytes(),"draft marker")
     require(all(tag in core for tag in (b"Q4R_CROP35", b"Q4R_GRAPH35", b"Q4R_PHASE35",
-            b"Q4R_NANO_CROP35", b"Q4R_MUSE_CROP35", b"inkling2", b"Q4R_NANO_STORE_HEAD36")), "missing Test36 core")
-    require(all(x in (folder/"hip/llama-common.dll").read_bytes() for x in (b"Q4R_MUSE35",b"draft-dflash2")), "missing Muse selector")
+            b"Q4R_NANO_CROP35", b"Q4R_MUSE_CROP35", b"inkling2", b"Q4R_NANO_STORE_HEAD36", b"Q4R_SHAPE36")), "missing Test36 core")
+    require(all(x in (folder/"hip/llama-common.dll").read_bytes() for x in (b"Q4R_MUSE35",b"Q4R_MUSE36 borrowed=")), "missing Muse selector")
     checks=pkg.qualify(folder)
     records={p.relative_to(folder).as_posix():entry(p,"Test36") for p in folder.rglob("*") if p.is_file()}
     old=json.loads((folder/"licenses/test35-manifest.json").read_bytes())["files"]

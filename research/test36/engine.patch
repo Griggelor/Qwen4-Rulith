@@ -32,7 +32,14 @@
  struct common_speculative_draft_params {
 --- a/common/speculative.cpp
 +++ b/common/speculative.cpp
-@@ -83,6 +83,9 @@
+@@ -1,5 +1,6 @@
+ #include "nano34.h"
+ #include "muse35.h"
++#include "../src/muse36.h"
+ #include "speculative.h"
+ #include "q4r_presence_depth.hpp"
+ #include "q4r_presence.hpp"
+@@ -83,6 +84,9 @@
      {"draft-eagle3",  COMMON_SPECULATIVE_TYPE_DRAFT_EAGLE3},
      {"draft-mtp",     COMMON_SPECULATIVE_TYPE_DRAFT_MTP},
      {"draft-dflash",  COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH},
@@ -42,7 +49,15 @@
      {"draft-dspark",  COMMON_SPECULATIVE_TYPE_DRAFT_DSPARK},
      {"ngram-simple",  COMMON_SPECULATIVE_TYPE_NGRAM_SIMPLE},
      {"ngram-map-k",   COMMON_SPECULATIVE_TYPE_NGRAM_MAP_K},
-@@ -1199,6 +1202,11 @@
+@@ -1043,6 +1047,7 @@
+     bool    q4r_short_block_eligible = false;
+     uint32_t q4r_width_seen = 0;
+     bool q4r_feature_batch_logged = false;
++    bool q4r_muse36_borrow_logged = false;
+     int32_t q4r_prefill_skip_rows = 0; // scoped by the cold-ring adapter only
+     bool    is_mrope       = false;
+     int32_t selector_top_k = 0;
+@@ -1199,6 +1204,11 @@
          }
          this->n_max = this->params.n_max;
  
@@ -54,7 +69,48 @@
          batch        = common_batch(ctx_dft);
          batch_inject = common_batch(ctx_dft);
  
-@@ -1481,6 +1489,10 @@
+@@ -1408,12 +1418,34 @@
+                 if (q4r_muse35_trace) q4r_muse35_gather_us += llama_time_us() - gather_start;
+                 const int64_t inject_start = q4r_muse35_trace ? llama_time_us() : 0;
+                 batch_inject.clear();
+-                for (int32_t i = 0; i < n_chunk; ++i) {
+-                    const llama_pos p = batch_in.tokens[i_batch_beg[seq_id] + offset + i].pos[0];
+-                    const llama_pos pos_arr[4] = { p, p, p, 0 };
+-                    batch_inject.add_embd({ features_buf.data() + (size_t) i * n_embd_enc, 1, (size_t) n_embd_enc }, pos_arr, seq_id, false);
+-                }
+-                const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch_inject.get());
++                const int32_t first = i_batch_beg[seq_id] + offset;
++                const llama_pos pos0 = batch_in.tokens[first].pos[0];
++                static const bool borrow36 = [] {
++                    const char * s = std::getenv("Q4R_MUSE_ROWS36");
++                    return !s || std::strcmp(s,"1")==0;
++                }();
++                bool direct36 = q4r_muse35 && q4r_feature_batch && borrow36 && !is_mrope && seq_id==0;
++                for (int32_t i=0; direct36 && i<n_chunk; ++i) {
++                    const auto & t = batch_in.tokens[first+i];
++                    direct36 = t.seq_ids_extra.empty() && t.pos[0]==int64_t(pos0)+i &&
++                            t.id!=LLAMA_TOKEN_NULL && !t.embd.data && !t.state.data;
++                }
++                auto * ext36 = batch_inject.batch.get();
++                direct36 = direct36 && llama_muse36_features(ext36,features_buf.data(),n_chunk,n_embd_enc,pos0);
++                if (!direct36) {
++                    for (int32_t i = 0; i < n_chunk; ++i) {
++                        const llama_pos p = batch_in.tokens[first+i].pos[0];
++                        const llama_pos pos_arr[4] = { p, p, p, 0 };
++                        batch_inject.add_embd({ features_buf.data() + (size_t) i * n_embd_enc, 1, (size_t) n_embd_enc }, pos_arr, seq_id, false);
++                    }
++                    ext36 = batch_inject.get();
++                }
++                if (q4r_muse35 && !q4r_muse36_borrow_logged) {
++                    q4r_muse36_borrow_logged=true;
++                    SPC_INF("Q4R_MUSE36 borrowed=%d rows=%d width=%d\n", int(direct36),n_chunk,n_embd_enc);
++                }
++                const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, ext36);
++                if (direct36) llama_batch_ext_clear(ext36);
+                 if (q4r_muse35_trace) {
+                     q4r_muse35_inject_us += llama_time_us() - inject_start;
+                     q4r_muse35_rows += n_chunk;
+@@ -1481,6 +1513,10 @@
                  }
              }
              const int32_t n_block_tokens = is_lilicorr ? block_size : n_draft + (is_dspark && sample_from_anchor ? 0 : 1);
@@ -65,7 +121,7 @@
              if (q4r_muse35_trace && n_block_tokens > 0 && n_block_tokens <= 16) {
                  ++q4r_muse35_rounds;
                  ++q4r_muse35_width[n_block_tokens];
-@@ -1531,9 +1543,20 @@
+@@ -1531,9 +1567,20 @@
                  GGML_ASSERT(lattice && "DFlash2 selector produced no lattice");
  
                  int32_t predecessor = 0;
@@ -87,7 +143,7 @@
                      const float * scores = row + top_k + (size_t) predecessor * top_k;
  
                      predecessor = (int32_t) std::distance(scores,
-@@ -2163,7 +2186,8 @@
+@@ -2163,7 +2210,8 @@
                      std::array<llama_token_data,10> storage;
                      llama_token_data_array adjusted{};
                      const bool eligible30=sp.q4r_recent.size()==64 && n_seq==1 && (n_embd==8192 || n_embd==10240 || n_embd==3072) && n_mtp_layers==1 &&
@@ -97,7 +153,16 @@
                          !dp.result_q && sp.qscale==1.0f && result.size()==sp.q->size();
                      if (eligible30 && q4r_presence::adjust(cur_p->data,cur_p->size,sp.q4r_recent,result,storage)) {
                          adjusted={storage.data(),cur_p->size,-1,true};
-@@ -4216,6 +4240,12 @@
+@@ -2826,7 +2874,7 @@
+         for (int i = 0; i < COMMON_SPECULATIVE_TYPE_COUNT; i++) {
+             types.push_back((common_speculative_type) i);
+         }
+-        return common_speculative_type_name_str(types);
++        return common_speculative_type_name_str(types) + ",draft-dflash2";
+     }();
+     return all_types_str.c_str();
+ }
+@@ -4216,6 +4264,12 @@
             spec->impls.front()->type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP;
  }
  
@@ -110,7 +175,7 @@
  void common_speculative_free(common_speculative * spec) {
      if (spec == nullptr) {
          return;
-@@ -4271,9 +4301,9 @@
+@@ -4271,9 +4325,9 @@
  
          for (auto & dp : dparams) {
              GGML_ASSERT(!dp.drafting || dp.result->empty());
@@ -522,3 +587,148 @@
      ggml_tensor * kc=nullptr, * vc=nullptr;
      if (!store && (gather || band<n_tokens)) {
          kc=mem->get_k(ctx0,il);
+--- a/src/llama-batch.h
++++ b/src/llama-batch.h
+@@ -145,6 +145,8 @@
+     // strixllama: the state rows read where they are (llama_batch_ext_set_state_rows): n_embd_state floats an entry, in
+     // entry order, valid until the batch is processed; null: the rows are in `state`
+     const float * state_rows = nullptr;
++    // Private, contiguous embedding-only rows for one Muse feature injection.
++    float * muse_rows36 = nullptr;
+ 
+     llama_batch_ext(llama_context * ctx);
+ 
+--- a/src/llama-batch.cpp
++++ b/src/llama-batch.cpp
+@@ -1,4 +1,5 @@
+ #include "llama-batch.h"
++#include "muse36.h"
+ 
+ #include "llama-impl.h"
+ #include "llama-vocab.h"
+@@ -84,6 +85,8 @@
+         return false;
+     }
+ 
++    if (batch_inp.muse_rows36 && (n_embd_only!=n_tok || has_state ||
++            !batch_inp.embd.empty() || batch_inp.n_embd!=batch_inp.n_embd_inp_enc)) return false;
+     const bool mixed = n_tok_only > 0 && n_embd_only > 0;
+ 
+     if (mixed && !allow_mixed) {
+@@ -129,7 +132,7 @@
+                 std::copy(src, src + n_embd, embd_vec.data() + (size_t) i*n_embd);
+             }
+         }
+-    } else if (has_embd) {
++    } else if (has_embd && !batch_inp.muse_rows36) {
+         embd_vec = batch_inp.embd;
+     }
+ 
+@@ -236,7 +239,7 @@
+ 
+     batch.n_tokens = n_tok;
+     batch.token    = has_token ? token_vec.data() : nullptr;
+-    batch.embd     = has_embd  ? embd_vec.data()  : nullptr;
++    batch.embd     = batch_inp.muse_rows36 ? batch_inp.muse_rows36 : has_embd ? embd_vec.data() : nullptr;
+     batch.pos      = pos.data();
+     batch.n_seq_id = n_seq_id.data();
+     batch.seq_id   = seq_id.data();
+@@ -1432,6 +1435,7 @@
+     embd  .clear();
+     state .clear();
+     state_rows = nullptr;
++    muse_rows36 = nullptr;
+     n_embd = 0;
+ }
+ 
+@@ -1581,6 +1585,28 @@
+ }
+ 
+ // llama_batch_ext C API
++
++// Exact embedding-only counterpart of common_batch::get_sub_batch. No token,
++// no sampling output, no shared sequence, no sparse positions, no state input.
++bool llama_muse36_features(llama_batch_ext * batch, float * rows,
++        size_t count, size_t width, llama_pos start) {
++    if (!batch || !rows || !count || !width || count>batch->n_tokens_max ||
++            batch->n_seq_max!=1 || batch->n_pos_per_embd!=1 || batch->n_embd_state ||
++            width!=batch->n_embd_inp || width!=batch->n_embd_inp_enc ||
++            start<0 || count>size_t(INT32_MAX-start) || count>SIZE_MAX/width) return false;
++    batch->clear();
++    for (size_t i=0; i<count; ++i) {
++        const auto idx=batch->add_token(0);
++        if (idx!=int32_t(i)) { batch->clear(); return false; }
++        auto & item=batch->tokens[i];
++        item.pos[0]=start+int32_t(i);
++        item.has_embd=true;
++        item.embd_off=i*width;
++    }
++    batch->n_embd=width;
++    batch->muse_rows36=rows;
++    return true;
++}
+ 
+ llama_batch_ext * llama_batch_ext_init(llama_context * ctx) {
+     return new llama_batch_ext(ctx);
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1672,9 +1672,18 @@
+     static thread_local bool probed35[4]{};
+     const int group35 = ubatch.n_tokens >= 32 ? 2 : ubatch.n_tokens > 1 ? 1 : 0;
+     const unsigned seq35 = family35 && trace35 ? ++seen35[family35][draft35][group35] : 0;
+-    const bool sample35 = seq35 && (seq35 <= (group35 == 2 ? 24u : 4u) || seq35 % 128 == 0);
+-    const bool probe35 = phase35 && family35 && !draft35 && !cparams.cb_eval &&
+-            group35 == 2 && !probed35[family35] && cparams.n_seq_max == 1;
++    // Distinguish single-token decode and 2..4 row target verification.
++    // The fenced probe is opt-in. The shape sample never reads device data.
++    static const bool verify36 = nano34::flag("Q4R_VERIFY_PHASE36", false);
++    static thread_local unsigned seen36[5]{};
++    const bool small36 = family35==1 && !draft35 && cparams.n_seq_max==1 &&
++            ubatch.n_tokens>=1 && ubatch.n_tokens<=4 && n_outputs==int32_t(ubatch.n_tokens);
++    const unsigned run36 = small36 && (trace35 || verify36) ? ++seen36[ubatch.n_tokens] : 0;
++    const bool probe36 = verify36 && !cparams.cb_eval && run36==3;
++    const bool sample35 = (seq35 && (seq35 <= (group35 == 2 ? 24u : 4u) || seq35 % 128 == 0)) ||
++            (trace35 && run36>0 && run36<=3);
++    const bool probe35 = probe36 || (phase35 && family35 && !draft35 && !cparams.cb_eval &&
++            group35 == 2 && !probed35[family35] && cparams.n_seq_max == 1);
+     const auto reused35 = n_reused;
+     const int64_t dt_t0 = dt || sample35 ? ggml_time_us() : 0;
+ 
+@@ -1759,7 +1768,7 @@
+         return graph_compute(res->get_gf(), ubatch.n_tokens > 1);
+     }();
+     if (probe35 && status == GGML_STATUS_SUCCESS) {
+-        probed35[family35] = true;
++        if (!probe36) probed35[family35] = true;
+         const auto * u = phases35.us;
+         LLAMA_LOG_INFO("Q4R_PHASE35 family=%s rows=%u gdp_us=%lld moe_us=%lld mm_us=%lld index_us=%lld attn_us=%lld other_us=%lld segments=%d source=fenced_host\n",
+             label35, unsigned(ubatch.n_tokens), (long long)u[q4r_phase35::gdp], (long long)u[q4r_phase35::moe],
+@@ -1769,12 +1778,17 @@
+     if (sample35 && status == GGML_STATUS_SUCCESS) {
+         const int64_t host35 = ggml_time_us() - submit35;
+         int n35[q4r_phase35::kinds]{};
++        int mx36=0, indexed36=0;
+         int gpu35 = 0, cpu35 = 0, other35 = 0, small35 = 0, large35 = 0;
+         for (int i = 0; i < ggml_graph_n_nodes(gf); ++i) {
+             auto * node = ggml_graph_node(gf, i);
+             const auto cls = q4r_phase35::classify(node->op);
+             if (cls == q4r_phase35::other) continue;
+             ++n35[cls];
++            if (cls==q4r_phase35::moe && node->src[0] && node->src[0]->type==GGML_TYPE_MXFP4) {
++                ++mx36;
++                if (node->src[2]) ++indexed36;
++            }
+             if (cls == q4r_phase35::mm && node->src[0] && node->src[1] && ggml_is_quantized(node->src[0]->type)) {
+                 if (node->src[1]->ne[1] <= 8) ++small35;
+                 else ++large35;
+@@ -1785,6 +1799,10 @@
+             else if (dev && (ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_GPU ||
+                     ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_IGPU)) ++gpu35;
+             else ++other35;
++        }
++        if (family35==1 && !draft35 && (run36==1 || probe36 || group35==2)) {
++            LLAMA_LOG_INFO("Q4R_SHAPE36 rows=%u outputs=%d mx_id=%d with_ids=%d fenced=%d source=graph\n",
++                    unsigned(ubatch.n_tokens),int(n_outputs),mx36,indexed36,int(probe35));
+         }
+         LLAMA_LOG_INFO("Q4R_GRAPH35 family=%s draft=%d rows=%u outputs=%d reused=%d build_us=%lld input_us=%lld submit_us=%lld gpu=%d cpu=%d other=%d gdp=%d moe=%d mm=%d fa=%d index=%d q_le8=%d q_gt8=%d fenced=%d\n",
+             label35, int(draft35), unsigned(ubatch.n_tokens), int(n_outputs), int(n_reused != reused35),
