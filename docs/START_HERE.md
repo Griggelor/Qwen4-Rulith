@@ -4,8 +4,8 @@ Work on [test34-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test34-
 
 ## Decisions and next steps
 
-1. Prioritize **Nano**, then **Flash-Next**, in the same Rulith engine. Qwen4 Q8_0 remains the regression baseline. Preserve its 200K acceptance protocol. No dedicated Q4 tuning or benchmarks.
-2. [Test34](TEST34.md) passed [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765). Read the [device analysis](TEST34_AUTO_ANALYSIS.md) and follow the [Test35 plan](TEST35_PLAN.md). Start with Nano profiling and effective Auto-MTP limits. Keep adaptive drafting available across turns and projector states when qualified. Check [Test33 prefill failures and device measurements](TEST33_RESULTS.md), keep stock for Nano and preserve Flash-Next sidecar and EXL3 tests. Rank [Test35 candidates](TEST35_CANDIDATES.md) by device evidence.
+1. Prioritize **Mistral Nano** and **Muse Glimmer 1.5 30B** in one HIP engine. Read the [Windows and Gufo analysis](HIP_ENGINE_REVIEW.md), [Test35 sequence](TEST35_PLAN.md) and [experiments](TEST35_CANDIDATES.md). Start with an unchanged Muse GGUF and DFlash-2 compatibility check and the Nano cold baseline at 2,048 / 2,048. Muse runtime qualification is open.
+2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Defer chat dictionary expansion and any separate Qwen4 Q4 work.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery

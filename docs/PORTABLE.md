@@ -1,8 +1,10 @@
 # Portable builds · 19 December 2026
 
+[Test35](TEST35_PLAN.md) is a plan for Nano and Muse Glimmer 1.5. No Test35 package has been built. Muse is unverified in Test34.
+
 | Build | Use | Evidence |
 | --- | --- | --- |
-| [Test34](TEST34_STUDIO.md) | **Nano HIP** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) | [Revised Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012), 588 payloads and [paired Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) verified. [Nano Studio observations](TEST34_RESULTS.md) at physical batch 512. Wide controller inactive. |
+| [Test34](TEST34_STUDIO.md) | **Nano HIP** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) | [Revised Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012), 588 payloads and [paired Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) verified. [Nano Studio observations](TEST34_RESULTS.md) at physical batch 512 and [follow-up through 2,048](TEST34_AUTO_ANALYSIS.md). Wide controller inactive. |
 | [Test33](TEST33_STUDIO.md) | **Nano, Flash-Next and Qwen4** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993), 586 payloads and [synthetic Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) verified. [Studio evidence](TEST33_RESULTS.md) includes two Nano prefill failures. |
 | [Test32](TEST32_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) and 583 payload hashes verified. [Studio observations](TEST32_RESULTS.md). Controlled qualification open. |
 | [Test30](TEST30_STUDIO.md) | Control · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50147979861/artifacts/17161111855) | Windows export and 580 payload hashes verified. Target GPU and Studio NOT_RUN. [Test29 rollback](TEST29_STUDIO.md). |

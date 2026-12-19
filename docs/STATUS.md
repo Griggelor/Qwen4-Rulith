@@ -1,6 +1,8 @@
-# Test34 · Nano HIP
+# Test34 evidence and Test35 planning
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
+
+**Current direction** · [Test35](TEST35_PLAN.md) prioritizes Nano and Muse Glimmer 1.5. Read the [Gufo and Windows HIP review](HIP_ENGINE_REVIEW.md) and [experiment register](TEST35_CANDIDATES.md). Flash-Next and Qwen4 are limited to Auto-MTP, regression coverage and an inexpensive projector check. No Test35 binary exists. Muse on this engine remains NOT_RUN.
 
 Use the revised experimental [Test34 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) and [setup guide](TEST34_STUDIO.md). [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS. [First Nano Studio runs](TEST34_RESULTS.md) on the 8060S PASS for text generation at 25–27K with physical batch 512. Adaptive 1–2 observed. [Latest analysis](TEST34_AUTO_ANALYSIS.md) covers Nano at 2,048 / 2,048 and 28 Flash-Next Auto requests with and without images. [Test35](TEST35_PLAN.md) is planned only. Wide admission BLOCKED. Controlled qualification and the previous 8,192 failure case remain open. See [Test33 Studio observations](TEST33_RESULTS.md). Keep stock for Nano following the Test33 HIP prefill failures. Discard the first Test34 artifact (17266755037) due to Q8_0 divergence.
 
@@ -44,4 +46,12 @@ Next, compare Test33 and Test34 on the 8060S following the [Studio procedure](TE
 
 [Three further Studio logs](TEST34_AUTO_ANALYSIS.md), 29 completed replies. Nano plain 292.51 cold prefill and 27.64 decode tok/s. Flash-Next Auto 1–3 reached 39.45 tok/s without the projector and 36.53 with image history. All 28 Flash-Next requests allowed adaptation and reset timing. Lookup32 accepted 507 of 738 proposals. The recorded conversation ID was empty throughout. No evidence that simply reusing the index or disabling MTP on images improves throughput.
 
-[Implementation plan](TEST35_PLAN.md) prioritizes Nano profiling, reliable Auto admission, bounded learning across compatible turns and an isolated continuation dictionary. Prioritize automatic operation wherever safe and requested. No engine, package or sampling changes. Test35 NOT_RUN.
+[Earlier implementation plan](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_PLAN.md) prioritized Nano profiling, reliable Auto admission, bounded learning across compatible turns and an isolated continuation dictionary. Prioritize automatic operation wherever safe and requested. No engine, package or sampling changes. Test35 NOT_RUN.
+
+## 19 December · Focus moved to Nano and Muse Glimmer 1.5
+
+[Research review](HIP_ENGINE_REVIEW.md) completed against the pinned Rulith sources and published Gufo, Gufo-win, model extensions, Crucible, Maya and llama.cpp evidence. The inspected Nano and Muse extension manifests target Linux. Upstream Gufo has a native Windows build. The pinned Rulith tree includes a Muse text graph and DFlash selector. Compatibility of the 1.5 target, assistant, template and installed Studio invocation is unverified.
+
+Studio Vulkan orientation supplied for Muse with DFlash-2 is about 380 prompt and 30 generated tok/s. No matched Muse log or HIP run in this review. Keep GGUF and packed safetensors measurements separate. Prioritize matched cold prompt measurements, GPU phase timing, Nano Auto admission and a full Muse block followed by measured prefix verification. Chat persistence and additional model work are deferred.
+
+[Updated plan](TEST35_PLAN.md) replaces the earlier order. Source inspection and documentation only. Test35 implementation, CPU tests, Windows export, device dispatch and quality/performance qualification NOT_RUN. No package, model, engine, sampler or source lock change.

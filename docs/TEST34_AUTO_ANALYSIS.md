@@ -89,7 +89,7 @@ The [Test32 index](../research/test32_adaptive/lookup.inc) rebuilds from committ
 - First-position hits were 267/336. At positions two and three the conditional hits were 174/212 and 66/81 respectively. Only 81 third positions were reached. Longer blind copies can raise verification cost even when later conditional acceptance looks high.
 - The two replies exceeding 1,000 generated tokens had only 9/39 accepted copy proposals across 18 of 1,135 rounds. The other 26 replies had 498/699 across 318 of 2,497 rounds. Both long replies came last in their sessions. Treat this as a signal to measure change of subject and repetition, not a length-based disable rule.
 - Recorded search time is about 3.31 microseconds per search and 0.006% of aggregate generation time. Reusing the index alone cannot explain a large speedup. More valuable candidates are repeated identifiers, paths, phrases and code spans where a single last occurrence is ambiguous. A vocabulary hit without a reliable continuation is weak evidence.
-- All 28 Flash-Next requests logged an empty conversation ID. A slot number, shared system prompt or model name cannot identify the chat. Start from the exact visible history and prove continuity before reusing mutable state. See the [isolation and evaluation design](TEST35_PLAN.md).
+- All 28 Flash-Next requests logged an empty conversation ID. A slot number, shared system prompt or model name cannot identify the chat. Start from the exact visible history and prove continuity before reusing mutable state. See the [isolation and evaluation design](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_PLAN.md).
 
 ## Reproduction notes
 
