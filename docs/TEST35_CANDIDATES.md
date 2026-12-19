@@ -1,8 +1,8 @@
 # Test35 experiment register
 
-19 December 2026 · [Sequence and gates](TEST35_PLAN.md) · [HIP and model review](HIP_ENGINE_REVIEW.md) · [Current package](TEST34_STUDIO.md)
+19 December 2026 · [Sequence and gates](TEST35_PLAN.md) · [HIP and model review](HIP_ENGINE_REVIEW.md) · [Current package](TEST35_STUDIO.md)
 
-All experiments below are **NOT_RUN**. Use the existing [device evidence](TEST34_AUTO_ANALYSIS.md) as a starting point. The earlier [candidate list](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_CANDIDATES.md) and [adaptive design](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_PLAN.md) remain available for provenance.
+The [first build](TEST35.md) passed Windows packaging and synthetic target checks. Host tests cover short Auto-MTP admission and Muse shape checks. It also includes optional phase diagnostics, early row selection in the two final blocks and batched Muse feature reads. All **device experiments** below remain **NOT_RUN**. Use the existing [device evidence](TEST34_AUTO_ANALYSIS.md) as a starting point. The earlier [candidate list](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_CANDIDATES.md) and [adaptive design](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_PLAN.md) remain available for provenance.
 
 ## First decision per model
 

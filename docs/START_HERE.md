@@ -2,6 +2,8 @@
 
 Work on [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test35-nano-muse-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
+Start with [Test35 in Studio](TEST35_STUDIO.md) and its [Windows and CPU evidence](TEST35.md). Next collect matched plain and drafted results on the 8060S. Treat the two final-layer changes as experiments until quantized output and timings agree with the controls.
+
 ## Decisions and next steps
 
 1. Prioritize **Mistral Nano** and **Muse Glimmer 1.5 30B** in one HIP engine. Read the [Windows and Gufo analysis](HIP_ENGINE_REVIEW.md), [Test35 sequence](TEST35_PLAN.md) and [experiments](TEST35_CANDIDATES.md). Compare with an unchanged Muse GGUF and DFlash-2 compatibility check and the Nano cold baseline at 2,048 / 2,048. Muse runtime qualification is open.

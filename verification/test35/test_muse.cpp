@@ -5,6 +5,14 @@ int main() {
     q4r_muse35_contract c = {true, true, true, false, false, true,
         52, 6656, 32, 2, 5, 6656, 32, 8, 16, 16, 202048, 202048, 201818, 1, 5, taps};
     assert(q4r_muse35_valid(c));
+    for (auto field : {&c.target_layers, &c.target_embd, &c.target_heads, &c.target_kv_heads,
+                       &c.draft_heads, &c.draft_kv_heads, &c.block, &c.top_k, &c.draft_vocab, &c.mask}) {
+        --*field;
+        assert(!q4r_muse35_valid(c));
+        ++*field;
+    }
+    c.dspark = true; assert(!q4r_muse35_valid(c)); c.dspark = false;
+    c.tap_count = 4; assert(!q4r_muse35_valid(c)); c.tap_count = 5;
     c.target_arch = false; assert(!q4r_muse35_valid(c)); c.target_arch = true;
     c.draft_arch = false; assert(!q4r_muse35_valid(c)); c.draft_arch = true;
     c.dflash2 = false; assert(!q4r_muse35_valid(c)); c.dflash2 = true;

@@ -15,11 +15,13 @@ int main() {
         assert(!q4r33::compatible(family,q4r33::other,1,true,false));
     }
     assert(q4r33::compatible(q4r33::flash,q4r33::flash,1,false,true));
+    assert(q4r33::compatible(q4r33::qwen,q4r33::qwen,1,false,true));
+    assert(!q4r33::compatible(q4r33::qwen,q4r33::flash,1,false,true));
     assert(!q4r33::compatible(q4r33::nano,q4r33::nano,1,true,true));
     assert(owner(std::vector<Type>{MTP}, NONE, MTP, true));
     assert(owner(std::vector<Type>{NONE,MTP}, NONE, MTP, true));
     for (auto v : {std::vector<Type>{NONE}, {MTP,NGRAM}, {NONE,MTP,NGRAM},
-                   {MTP,NONE}, {NONE,NONE,MTP}, {UNKNOWN}})
+                   {MTP,MTP}, {MTP,NONE}, {NONE,NONE,MTP}, {UNKNOWN}})
         assert(!owner(v,NONE,MTP,true));
     assert(!owner(std::vector<Type>{MTP},NONE,MTP,false));
     auto ready=[](bool f, bool o, bool gpu, int slots, int mn, int cfg, int init, bool synth, bool dual, bool en) {
@@ -55,6 +57,7 @@ int main() {
         }
         if (cap>=2) assert(q4r_auto28::winner(rates,cap,2)==2);
     }
+    assert(q4r_auto35::ceiling(INT_MAX,INT_MAX,INT_MAX,INT_MAX,INT_MAX)==3);
     assert(q4r_auto35::ceiling(5,2,5,5,5)==2);
     assert(q4r_auto35::ceiling(5,5,5,3,3)==3);
     assert(q4r_auto35::ceiling(5,5,5,3,-1)==0);

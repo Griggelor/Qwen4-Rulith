@@ -1,6 +1,10 @@
 # Test35 · Nano and Muse Glimmer 1.5
 
-19 December 2026 · **Research and plan only** · [HIP source review](HIP_ENGINE_REVIEW.md) · [Experiment register](TEST35_CANDIDATES.md) · [Test34 evidence](TEST34_AUTO_ANALYSIS.md) · [Rollback](TEST34_STUDIO.md)
+19 December 2026 · [First Windows candidate](TEST35.md) · [Studio guide](TEST35_STUDIO.md) · [HIP source review](HIP_ENGINE_REVIEW.md) · [Experiment register](TEST35_CANDIDATES.md) · [Test34 evidence](TEST34_AUTO_ANALYSIS.md) · [Rollback](TEST34_STUDIO.md)
+
+## Implementation checkpoint
+
+The first [portable](TEST35_STUDIO.md) contains part of 35.1, the short-controller correction in 35.2, two guarded final-block experiments and a guarded Muse assistant read path. It combines separately switchable changes in one experimental build. Windows packaging and small CPU comparisons passed. The baseline comparisons on the actual device in 35.0 are still needed. The later gates below remain in force. See [verified scope](TEST35.md) for what has run.
 
 ## Product decision
 
@@ -123,4 +127,4 @@ For scale, the packed reference reports 66.9 ms for one target row at depth 2K, 
 - Promote a speed change only if its matched gain exceeds observed variation on the intended workload and total time or first-answer latency improves without unexplained regression on controls. Reliability and eligibility fixes may pass independently of a throughput gain. Leave conditional kernels off when evidence is insufficient.
 - Test34 reused four GGML DLLs. A GGML/HIP kernel change requires a new matching native backend build and manifest. Check that the actual binary contains and dispatches the change. Verify imports, runtime dependency closure, DLL and kernel package identity, source attestations and notices. No mixing ABI-incompatible payloads. Validate one complete ZIP with `hip/` and sibling `.kpack/`, fresh extraction, Studio selection and rollback. No extra setup for the operator.
 
-Record evidence separately for source, host replay, packaged CPU, Windows export, real GPU dispatch, Studio compatibility, quality and speed in [STATUS](STATUS.md). The present update is documentation only. Test35 implementation and all new runtime checks remain NOT_RUN.
+Record evidence separately for source, host replay, packaged CPU, Windows export, real GPU dispatch, Studio compatibility, quality and speed in [STATUS](STATUS.md). Use the current [build evidence](TEST35.md) to distinguish synthetic checks from open device measurements.
