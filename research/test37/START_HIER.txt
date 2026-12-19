@@ -1,0 +1,11 @@
+Test37 | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen entpacken. hip, .kpack und ds41 zusammen in einem neuen Ordner lassen.
+In Unsloth Studio dessen hip-Verzeichnis als eigene Engine auswaehlen.
+Ein Slot, Standard-Seed, Text ohne Projektor, gleiche KV- und Sampling-Einstellungen.
+G0 Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf ohne Draft, dann mit Folgefrage.
+G2 dasselbe Ziel plus dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf als DFlash.
+Auf Q4R_MUSE_PACK37 active=1, Q4R_MUSE_ANCHOR37 und echte Verifikationen achten.
+N0 Nano MXFP4 MoE wie zuvor, KV F16, Batch und physischer Batch jeweils 2048, ohne Draft.
+N3 nur internes MTP mit Minimum 0, Maximum 3. Danach N4 mit Maximum 4 vergleichen.
+Wiederholte Phrasen und freie Texte getrennt pruefen. Q4R_CHAT37, Q4R_ROUND36 und Q4R_REQUEST.
+Test36 fuer einen gezielten Vergleich behalten. Stock als Rueckweg. Echte Modelltests offen.

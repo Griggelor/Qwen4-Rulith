@@ -1,8 +1,10 @@
-# Test36 · Nano and Muse Glimmer 1.5
+# Test37 · Muse Glimmer 1.5 and Nano
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Experimental Test36 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) · [Studio guide](TEST36_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) · [Checks and hashes](TEST36.md). Windows build, [mixed DFlash-2 acceptance](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248), synthetic CPU checks and downloaded archive PASS. Original Muse INT4 and DFlash-2, Nano MXFP4 and 8060S speed NOT_RUN. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
+**Current branch** · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). Native verification pending. [Test37 implementation](TEST37.md).
+
+**Test36 reference** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Experimental Test36 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) · [Studio guide](TEST36_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) · [Checks and hashes](TEST36.md). Windows build, [mixed DFlash-2 acceptance](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248), synthetic CPU checks and downloaded archive PASS. Original Muse INT4 and DFlash-2, Nano MXFP4 and 8060S speed NOT_RUN. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
 
 **Post-build audit** · [Analysis, comparison method and open risks](TEST35_ARCHITECTURE_AUDIT.md). After G0 passes, verify actual Muse drafting even when text generation succeeds. The [offline screening tool](../verification/test35/opportunity.py) needs no installation on the Studio system.
 
@@ -109,3 +111,7 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-19 · Test36 mixed DFlash-2 verification
 
 [Supplemental Windows run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248) PASS with unchanged engine sources. The synthetic pair accepted 12/55 and 16/43 proposals in 19 and 15 verification steps. Greedy continuations agreed with the 32-token target reference on both requests for each of the three feature/history paths. The second request reused 81 prompt tokens. Independently checked request accounting on both fixtures. Nine analyzer tests passed. See the [complete evidence](TEST36.md). This run intentionally exported no new artifact. Use only the [verified Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680). Original model acceptance and Radeon throughput remain NOT_RUN.
+
+### 2026-12-19 · Test37 candidate
+
+[Parent fa60cfb9](https://github.com/Griggelor/Qwen4-Rulith/commit/fa60cfb984971841a96dbba8e681d93be655b0e2). Added an online predictor and single-edit phrase search for Nano after exact misses. Added a narrow Muse DFlash-2 transfer and optional omission of the anchor projection. Preserved the verifier and the padded public output layout. All eight patched inputs match the Test36 source manifest. Local staging, drift rejection, controller replay, prediction, edit and row layout tests PASS. Windows export, real device and performance NOT_RUN.

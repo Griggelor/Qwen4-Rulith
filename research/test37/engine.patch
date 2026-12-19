@@ -1,0 +1,455 @@
+--- a/common/round36.h
++++ b/common/round36.h
+@@ -6,7 +6,7 @@
+ // Endpoint is the verifier decision. A restore attempt and its replay are
+ // separate work; do not treat rejected rows on the first attempt as output.
+ struct q4r_round36 {
+-    enum source { target, mtp, lookup, muse, replay, restore, count };
++    enum source { target, mtp, lookup, muse, replay, restore, lexicon, phrase, count };
+     struct bin {
+         int64_t rounds=0, offered=0, kept=0, through_us=0;
+         int64_t reach[3]{}, hit[3]{};
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -255,6 +255,7 @@
+ #include "auto35.h"
+ #include "nano36.h"
+ #include "round36.h"
++#include "chat37.h"
+ #include <algorithm>
+ #include <cstring>
+ namespace q4r_auto28 {
+@@ -871,6 +872,7 @@
+     bool enabled30=false, live30=false;
+     bool fit_allowed32=false;
+     q4r_lookup32 lookup32;
++    q4r37::session<q4r_lookup32> chat37;
+     q4r_round36 rounds36;
+     common_speculative_sample_params spec_sample;   // its q is spec_draft_q (above)
+     std::mt19937 spec_draft_rng;
+@@ -1432,6 +1434,9 @@
+             spec_ckpt.clear();
+         }
+         generated_tokens.clear();
++        // These helpers carry token IDs. Drop them at release, including abort.
++        chat37={};
++        lookup32=q4r_lookup32{};
+         generated_token_probs.clear();
+         json_schema = json();
+ 
+@@ -1827,7 +1832,7 @@
+         if (strixllama_spec_timing::runtime_log()) {
+             const auto & lk=lookup32;
+             if (rounds36.on) {
+-                static const char * names36[]={"target","mtp","lookup","dflash2","replay","restore"};
++                static const char * names36[]={"target","mtp","lookup","dflash2","replay","restore","lexicon","phrase"};
+                 for (int kind=0;kind<q4r_round36::count;++kind) for (int w=0;w<=16;++w) {
+                     const auto & b=rounds36.by[kind][w];
+                     if (!b.rounds) continue;
+@@ -1839,6 +1844,16 @@
+                 SLT_INF(*this,"Q4R_TOTAL36 rounds=%lld verified_yield=%lld timed=%lld second=%d recovered=%d longer=%d\n",
+                         (long long)rounds36.complete,(long long)rounds36.tokens,(long long)stats.n_gen-1,
+                         int(lk.second36),lk.recovered36,lk.longer36);
++            }
++            if(lk.enabled && (chat37.use_lex || chat37.use_echo)) {
++                const auto & a=chat37.learned;
++                const auto & b=chat37.phrase;
++                const auto * e=chat37.storage.empty() ? nullptr : &chat37.storage.front().model.evidence;
++                SLT_INF(*this,"Q4R_CHAT37 lex=%d phrase=%d shadow=%d lex_search=%d lex_match=%d lex_verified=%d lex_draft=%d lex_keep=%d phrase_search=%d phrase_match=%d phrase_verified=%d phrase_draft=%d phrase_keep=%d repairs=%d search_us=%lld updates=%llu collisions=%llu skipped=%llu\n",
++                        int(chat37.use_lex),int(chat37.use_echo),int(lk.shadow),a.searches,a.matches,a.verified,a.proposed,a.kept,
++                        b.searches,b.matches,b.verified,b.proposed,b.kept,a.repairs+b.repairs,(long long)chat37.search_us,
++                        (unsigned long long)(e ? e->observations : 0),(unsigned long long)(e ? e->collisions : 0),
++                        (unsigned long long)(e ? e->skipped : 0));
+             }
+             if(lk.enabled) {
+                 SLT_INF(*this,"Q4R_RESULT32 searches=%d matches=%d offers=%d verified=%d drafted=%d accepted=%d restores=%d classes=%d,%d widths=%d,%d,%d reached=%d,%d,%d hit=%d,%d,%d search_us=%lld through_accept_us=%lld\n",
+@@ -2222,7 +2237,7 @@
+     bool q4r_auto_active26=false, q4r_clone26=false;
+     bool q4r_history29=false, q4r_proposal29=false;
+     bool q4r_nano_short36=false, q4r_nano36_active=false;
+-    bool q4r_muse36=false, q4r_muse_skip36=false;
++    bool q4r_muse36=false, q4r_muse_skip36=false, q4r_projector37=false;
+     bool q4r_vision_history = false;
+ 
+     // 0/1 explicitly override; absent selects automatic; invalid values fail closed.
+@@ -2315,6 +2330,7 @@
+                     int(draft28.probabilistic),int(params_base.n_parallel),int(draft28.n_min),max26);
+         }
+         q4r_nano36_active=nano33;
++        q4r_projector37=has_mmproj;
+         q4r_nano_short36=q4r_feature_on(q4r_nano36::eligible(nano33,q4r_auto_active26,int(draft28.n_max),max26),
+                 master,q4r_env_state("Q4R_NANO_BOUND36"));
+         spec_adapt.tune36=q4r_feature_on(nano33 && q4r_auto_active26,master,q4r_env_state("Q4R_NANO_LEARN36"));
+@@ -4559,6 +4575,7 @@
+ 
+                 slot.enabled30=slot.live30=false;
+                 slot.lookup32=q4r_lookup32{};
++                slot.chat37={};
+                 slot.lookup32.second36=q4r_feature_on(q4r_nano36_active && q4r_auto_active26,
+                         q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_NANO_SUFFIX36"));
+                 slot.rounds36=q4r_round36{};
+@@ -4608,6 +4625,11 @@
+                     slot.fit_allowed32=slot.enabled30 && fit_ok;
+                     slot.lookup32.enabled=test32 && slot.enabled30 && (mode==-1 || mode==1);
+                     slot.lookup32.shadow=shadow;
++                    const bool allow37=q4r_nano36_active && q4r_auto_active26 && slot.lookup32.enabled &&
++                            !slot.prompt.tokens.has_mtmd && !q4r_projector37 && sp.seed==LLAMA_DEFAULT_SEED;
++                    const int master37=q4r_env_state("Q4R_PROFILE");
++                    slot.chat37.use_lex=q4r_feature_on(allow37,master37,q4r_env_state("Q4R_NANO_LEX37"));
++                    slot.chat37.use_echo=q4r_feature_on(allow37,master37,q4r_env_state("Q4R_NANO_PHRASE37"));
+                     if (q4r_auto_active26) {
+                         SLT_INF(slot,"Q4R_RATE30 enabled=%d\n",int(slot.enabled30));
+                         SLT_INF(slot,"Q4R_GATE32 rate=%d fit=%d lookup=%d shadow=%d sampler_fit=%d fixed=%d pure=%d proposal=%d qscale_override=%d adapt30=%d mode=%d test32=%d\n",
+@@ -6636,8 +6658,8 @@
+             }
+         }
+         if (spec && spec_adapt_on()) {
+-            if(slots.size()==1 && slots.front().lookup32.width) {
+-                auto & lk=slots.front().lookup32;
++            if(slots.size()==1 && slots.front().chat37.active(slots.front().lookup32).width) {
++                auto & lk=slots.front().chat37.active(slots.front().lookup32);
+                 const auto & sa=spec_adapt;
+                 const int64_t sent=spec_adapt_tokens_so_far()-sa.t_gen0;
+                 if(sa.t_pure && sa.t_gen_rows==lk.width+1 && sent>=1 && sent<=lk.width+1 &&
+@@ -6775,6 +6797,7 @@
+                 n_discard = std::clamp(n_discard, 0, std::max(0, n_left - 1));
+ 
+                 slot.lookup32.invalidate();
++                slot.chat37.invalidate();
+                 SLT_WRN(slot, "slot context shift, n_keep = %d, n_left = %d, n_discard = %d\n", n_keep, n_left, n_discard);
+ 
+                 slot.mem.seq_rm (slot.id, n_keep            , n_keep + n_discard);
+@@ -6821,7 +6844,10 @@
+         int n_draft_cap_sampled = INT_MAX;
+         int n_gen               = 0;
+         bool q4r_single = false;
+-        if (slots.size()==1) slots.front().lookup32.width=0;
++        if (slots.size()==1) {
++            slots.front().lookup32.width=0;
++            slots.front().chat37.begin();
++        }
+         if (spec) {
+             auto table = [](const char * name) {
+                 std::vector<int> v;
+@@ -6903,6 +6929,7 @@
+                         if(lk.enabled && slot.spec_sampling && d_max<=3 && !slot.spec_is_replay) {
+                             const int64_t start32=ggml_time_us();
+                             int available=lk.find(slot.prompt.tokens,slot.sampled,d_max);
++                            const bool miss37=available==0;
+                             for(int i=0;i<available;++i) {
+                                 if(lk.candidate[i]>=llama_vocab_n_tokens(vocab) || llama_vocab_is_eog(vocab,lk.candidate[i]))
+                                     available=i;
+@@ -6912,12 +6939,21 @@
+                             for(int d=1;d<=d_max;++d)
+                                 if(sa.n[1][d]>=4 && sa.ms[1][d]>0)
+                                     baseline=std::max(baseline,sa.tok[1][d]/sa.ms[1][d]);
+-                            const int width=lk.choose(available,baseline,sa.single_band);
+-                            lk.search_us+=ggml_time_us()-start32;
++                            int width=lk.choose(available,baseline,sa.single_band);
++                            const auto end32=ggml_time_us();
++                            lk.search_us+=end32-start32;
++                            if (miss37 && !width && (slot.chat37.use_lex || slot.chat37.use_echo) &&
++                                    !slot.prompt.tokens.has_mtmd && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED) {
++                                const int count37=llama_vocab_n_tokens(vocab);
++                                width=slot.chat37.fallback(slot.prompt.tokens,slot.sampled,d_max,baseline,sa.single_band,
++                                    lk.shadow,[&](int t) { return t>=0 && t<count37 && !llama_vocab_is_eog(vocab,t)
++                                            && !llama_vocab_is_control(vocab,t); });
++                                slot.chat37.search_us+=ggml_time_us()-end32;
++                            }
+                             if(width) {
+                                 n_draft_cap=n_draft_cap_sampled=width;
+                                 sa.t_d=-1; // never train the MTP estimator on a copy
+-                                if(lk.verified<4 || lk.verified%64==0)
++                                if(!slot.chat37.which && (lk.verified<4 || lk.verified%64==0))
+                                     SRV_INF("Q4R_LOOKUP32 class=%d width=%d mtp_tps=%.2f\n",lk.cls,width,1000*baseline);
+                             }
+                         }
+@@ -7071,7 +7107,7 @@
+                                             configured,int(n_draft_max),int(params_base.n_parallel));
+                                 }
+                             }
+-                            auto & lk=slot.lookup32;
++                            auto & lk=slot.chat37.active(slot.lookup32);
+                             if(lk.width<0 || lk.width>3 || lk.width!=n_draft_max || !q4r_single || slot.spec_is_replay) lk.width=0;
+                             slot.spec_sample.q4r_bounded_short36=bounded36;
+                             slot.spec_sample.width32=lk.width;
+@@ -8692,9 +8728,10 @@
+                         }
+ 
+                         // partial acceptance is not supported by the context -> truncate the draft and restore the state
+-                        if(slot.lookup32.width) {
+-                            ++slot.lookup32.repairs;
+-                            slot.lookup32.width=0;
++                        auto & lk37=slot.chat37.active(slot.lookup32);
++                        if(lk37.width) {
++                            ++lk37.repairs;
++                            lk37.width=0;
+                         }
+                         if (q4r_nano36_active) spec_adapt.t_d=-1;
+                         slot.spec_is_replay = true;
+@@ -8730,15 +8767,19 @@
+                 common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
+                 auto & r36=slot.rounds36;
+                 if (r36.start) {
+-                    r36.finish(slot.spec_is_replay ? q4r_round36::replay : slot.lookup32.width ?
+-                            q4r_round36::lookup : r36.normal,int(n_draft),int(accepted.size())-1,ggml_time_us());
++                    const auto src37=slot.spec_is_replay ? q4r_round36::replay :
++                            slot.chat37.learned.width ? q4r_round36::lexicon :
++                            slot.chat37.phrase.width ? q4r_round36::phrase :
++                            slot.lookup32.width ? q4r_round36::lookup : r36.normal;
++                    r36.finish(src37,int(n_draft),int(accepted.size())-1,ggml_time_us());
+                     if (r36.complete && r36.complete%128==0) {
+                         SLT_INF(slot,"Q4R_PROGRESS36 rounds=%lld verified_yield=%lld mtp_kept=%lld lookup_kept=%lld\n",
+                                 (long long)r36.complete,(long long)r36.tokens,(long long)r36.direct,(long long)r36.copied);
+                     }
+                 }
+-                if (slot.lookup32.width && !slot.spec_is_replay)
+-                    slot.lookup32.commit(int(accepted.size())-1,ggml_time_us()-spec_adapt.t0);
++                auto & lk37=slot.chat37.active(slot.lookup32);
++                if (lk37.width && !slot.spec_is_replay)
++                    lk37.commit(int(accepted.size())-1,ggml_time_us()-spec_adapt.t0);
+ 
+                 slot.spec_draft = std::move(accepted);
+             }
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,6 +1,7 @@
+ #include "nano34.h"
+ #include "muse35.h"
+ #include "../src/muse36.h"
++#include "../src/muse37.h"
+ #include "speculative.h"
+ #include "q4r_presence_depth.hpp"
+ #include "q4r_presence.hpp"
+@@ -1252,6 +1253,10 @@
+ 
+         // DFlash2 reads its selector lattice from h_nextn and never consumes raw logits.
+         llama_set_embeddings_nextn(ctx_dft, true, /*masked*/ !is_dflash2 && !is_lilicorr);
++        const char * pack37 = std::getenv("Q4R_MUSE_PACK37");
++        const bool pack37_enabled = q4r_muse35 && (!pack37 || std::strcmp(pack37, "0") != 0);
++        llama_set_muse_pack37(ctx_dft, pack37_enabled);
++        if (q4r_muse35) SPC_INF("Q4R_MUSE_PACK37 admitted=1 enabled=%d\n", int(pack37_enabled));
+         llama_set_causal_attn(ctx_dft, causal_attn); // DFlash needs non-causal attention unless the model says otherwise
+     }
+ 
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -39,6 +39,7 @@
+     bool embeddings;
+     bool embeddings_nextn;        // also extract the hidden state before the final output norm
+     bool embeddings_nextn_masked; // extract for only rows where batch.logits != 0
++    bool muse_pack37 = false;    // private admitted DFlash2 selector transport
+     bool causal_attn;
+     bool offload_kqv;
+     bool flash_attn;
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -938,6 +938,7 @@
+             cparams.embeddings              == other.cparams.embeddings              &&
+             cparams.embeddings_nextn        == other.cparams.embeddings_nextn        &&
+             cparams.embeddings_nextn_masked == other.cparams.embeddings_nextn_masked &&
++            cparams.muse_pack37             == other.cparams.muse_pack37             &&
+             cparams.causal_attn             == other.cparams.causal_attn             &&
+             arch  == other.arch  &&
+             gtype == other.gtype &&
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -120,6 +120,7 @@
+ 
+     void set_embeddings (bool value);
+     void set_embeddings_nextn(bool value, bool masked);
++    void set_muse_pack37(bool value);
+     void set_embeddings_layer_inp(uint32_t lid, bool enable);
+     void set_embeddings_layer_inp_hc_mixed(bool enable);
+     void set_nextn_layer_offset(int32_t offset);
+@@ -324,6 +325,8 @@
+     // populated only when cparams.embeddings_nextn is enabled and the model graph
+     // sets llm_graph_result::t_h_nextn
+     buffer_view<float> embd_nextn = {nullptr, 0};
++    size_t muse_pack37_rows = 0;
++    size_t muse_pack37_width = 0;
+ 
+     // host buffers for output layer input embeddings, per layer
+     // populated when cparams.output_layer_inp[il] is true
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1,3 +1,4 @@
++#include "muse37.h"
+ #include "nano34.h"
+ #include "phase35.h"
+ #include "q4r33.h"
+@@ -988,6 +989,14 @@
+         }
+     }
+ 
++    // The single compact transfer has completed. Restore the public NextN
++    // layout before any accessor or output reordering can inspect it.
++    if (muse_pack37_rows) {
++        GGML_ASSERT(embd_nextn.data && muse_pack37_width > 0);
++        q4r_muse37_expand(embd_nextn.data, muse_pack37_rows, muse_pack37_width, model.hparams.n_embd_out());
++        muse_pack37_rows = muse_pack37_width = 0;
++    }
++
+     // strixllama: a small batch's GPU work is done; the next one's PLE gather will want the drive up
+     if (n_queued_tokens > 0 && n_queued_tokens <= 64) {
+         extern void qwen4exp_ple_wake(const llama_model & model);
+@@ -1477,6 +1486,12 @@
+ 
+     cparams.embeddings_nextn        = value;
+     cparams.embeddings_nextn_masked = masked;
++}
++
++void llama_context::set_muse_pack37(bool value) {
++    if (muse_pack37_rows) synchronize();
++    if (cparams.muse_pack37 != value) sched_need_reserve = true;
++    cparams.muse_pack37 = value;
+ }
+ 
+ void llama_context::set_embeddings_layer_inp(uint32_t lid, bool enable) {
+@@ -1860,6 +1875,7 @@
+ }
+ 
+ int llama_context::encode(const llama_batch_ext & batch_inp) {
++    if (muse_pack37_rows) synchronize();
+     if (batch_inp.tokens.empty()) {
+         LLAMA_LOG_ERROR("%s: n_tokens == 0\n", __func__);
+         return -1;
+@@ -2099,6 +2115,7 @@
+ }
+ 
+ int llama_context::decode(const llama_batch_ext & batch_inp) {
++    if (muse_pack37_rows) synchronize();
+     // strixllama: a small batch's PLE gather comes after the batch preparation: wake the drive now
+     if (!batch_inp.tokens.empty() && batch_inp.tokens.size() <= 64) {
+         extern void qwen4exp_ple_wake(const llama_model & model);
+@@ -2437,7 +2454,27 @@
+                 float * embd_nextn_out = embd_nextn.data + offset*n_embd;
+ 
+                 GGML_ASSERT((offset + n_rows)*n_embd <= (int64_t) embd_nextn.size);
+-                ggml_backend_tensor_get_async(backend_h, t_h_nextn, embd_nextn_out, 0, n_rows*n_embd*sizeof(float));
++                const bool compact37 = cparams.muse_pack37 && model.arch == LLM_ARCH_DFLASH &&
++                    model.dflash_selector_hidden && !masked && t_h_nextn->ne[0] != n_embd;
++                if (compact37) {
++                    const size_t width = size_t(t_h_nextn->ne[0]);
++                    GGML_ASSERT(q4r_muse37_width_valid(n_embd, hparams.dflash_selector_top_k));
++                    GGML_ASSERT(width == size_t(hparams.dflash_selector_top_k) * (hparams.dflash_selector_top_k + 1));
++                    GGML_ASSERT(n_tokens_prev == 0 && n_rows == n_tokens_all && ubatch.n_seqs_unq == 1);
++                    GGML_ASSERT(t_h_nextn->type == GGML_TYPE_F32 && ggml_is_contiguous(t_h_nextn));
++                    GGML_ASSERT(ggml_nelements(t_h_nextn) == n_rows * int64_t(width));
++                    GGML_ASSERT(muse_pack37_rows == 0);
++                    ggml_backend_tensor_get_async(backend_h, t_h_nextn, embd_nextn_out, 0, n_rows*width*sizeof(float));
++                    muse_pack37_rows = size_t(n_rows);
++                    muse_pack37_width = width;
++                    static std::atomic<bool> reported{false};
++                    if (!reported.exchange(true)) {
++                        LLAMA_LOG_INFO("Q4R_MUSE_PACK37 active=1 rows=%zu width=%zu padded=%u transfers=1\n",
++                                size_t(n_rows), width, n_embd);
++                    }
++                } else {
++                    ggml_backend_tensor_get_async(backend_h, t_h_nextn, embd_nextn_out, 0, n_rows*n_embd*sizeof(float));
++                }
+                 extract_all_idxs = extract_all_idxs || !masked;
+             }
+         }
+@@ -2733,6 +2770,7 @@
+ }
+ 
+ void llama_context::output_reorder() {
++    if (muse_pack37_rows) synchronize();
+     const uint64_t n_vocab     = model.vocab.n_tokens();
+     const uint64_t n_embd      = model.hparams.n_embd;
+     const uint64_t n_embd_out  = model.hparams.n_embd_out();
+@@ -4723,6 +4761,10 @@
+     return ctx->get_embeddings_seq(seq_id);
+ }
+ 
++void llama_set_muse_pack37(llama_context * ctx, bool value) {
++    ctx->set_muse_pack37(value);
++}
++
+ void llama_set_embeddings_nextn(llama_context * ctx, bool value, bool masked) {
+     ctx->set_embeddings_nextn(value, masked);
+ }
+--- a/src/models/dflash.cpp
++++ b/src/models/dflash.cpp
+@@ -1,4 +1,6 @@
+ #include "models.h"
++
++#include "../muse37.h"
+ 
+ #include "llama-impl.h"
+ #include "llama-kv-cache.h"
+@@ -579,6 +581,12 @@
+     const int64_t source_rows = tokens_per_block - (compact ? 1 : 0);
+     const int64_t block_size = std::min<int64_t>(tokens_per_block, hparams.dflash_block_size);
+     const int64_t row_used   = top_k + top_k * top_k;
++    const bool compact37 = g.cparams.muse_pack37 && g.cparams.embeddings_nextn &&
++        !g.cparams.embeddings_nextn_masked && g.cparams.pooling_type == LLAMA_POOLING_TYPE_NONE &&
++        n_blocks == 1 && tokens_per_block >= 2 && tokens_per_block <= hparams.dflash_block_size &&
++        hparams.n_embd_out() == n_embd &&
++        q4r_muse37_width_valid(n_embd, top_k);
++    const int64_t packed_width = compact37 ? row_used : n_embd;
+ 
+     ggml_tensor * candidates  = ggml_top_k(ctx0, res->t_logits, top_k);
+     ggml_tensor * logits_rows = ggml_reshape_3d(ctx0, res->t_logits, 1, res->t_logits->ne[0], projected);
+@@ -629,11 +637,11 @@
+         ggml_tensor * row = ggml_concat(ctx0,
+                 ggml_cast(ctx0, cand_run, GGML_TYPE_F32),
+                 ggml_reshape_3d(ctx0, score, top_k * top_k, n_pos, n_blocks), 0);
+-        return ggml_pad(ctx0, row, n_embd - row_used, 0, 0, 0);
++        return compact37 ? row : ggml_pad(ctx0, row, n_embd - row_used, 0, 0, 0);
+     };
+ 
+     ggml_tensor * packed = ggml_fill(ctx0,
+-            ggml_new_tensor_3d(ctx0, GGML_TYPE_F32, n_embd, 1, n_blocks), 0.0f);
++            ggml_new_tensor_3d(ctx0, GGML_TYPE_F32, packed_width, 1, n_blocks), 0.0f);
+ 
+     if (block_size > 1) {
+         // Position 1 alone: its predecessor is the anchor token, one id per
+@@ -650,7 +658,7 @@
+         packed = ggml_concat(ctx0, packed, score_run(2, block_size - 2, prev_ids), 1);
+     }
+ 
+-    packed = ggml_reshape_2d(ctx0, packed, n_embd, block_size * n_blocks);
++    packed = ggml_reshape_2d(ctx0, packed, packed_width, block_size * n_blocks);
+     g.cb(packed, "dflash2_lattice", -1);
+     res->t_h_nextn = packed;
+     ggml_build_forward_expand(g.gf, packed);
+@@ -1086,7 +1094,7 @@
+         return e && std::strcmp(e, "1") == 0;
+     }();
+     char q4r_feature[32] = {};
+-    const bool q4r_compact = q4r_anchor_requested && model.dflash_selector_hidden &&
++    const bool legacy_anchor = q4r_anchor_requested && model.dflash_selector_hidden &&
+             !model.d2t && !model.dspark_markov_w1 && !model.lilicorr_pass_hidden_proj &&
+             !cparams.embeddings && cparams.embeddings_nextn && !cparams.embeddings_nextn_masked &&
+             n_outputs == 0 && samplers.empty() && ubatch.n_seqs_unq == 1 &&
+@@ -1094,13 +1102,27 @@
+             hparams.dflash_selector_top_k == 16 &&
+             llama_model_meta_val_str(&model, "dflash.target_feature", q4r_feature, sizeof(q4r_feature)) == 8 &&
+             std::strcmp(q4r_feature, "hc_mixed") == 0;
++    // Muse uses a known anchor ID for the first transition. Only omit its
++    // output projection after completing the noncausal attention block.
++    static const bool allow_anchor37 = [] {
++        const char * v=std::getenv("Q4R_MUSE_ANCHOR37");
++        const char * legacy=std::getenv("Q4R_DFLASH_SKIP_ANCHOR");
++        return (!v || std::strcmp(v,"1")==0) && (!legacy || std::strcmp(legacy,"1")==0);
++    }();
++    const bool anchor37 = cparams.muse_pack37 && allow_anchor37 && model.dflash_selector_hidden &&
++            !model.d2t && !model.dspark_markov_w1 && !model.lilicorr_pass_hidden_proj &&
++            !cparams.embeddings && cparams.embeddings_nextn && !cparams.embeddings_nextn_masked &&
++            n_outputs == 0 && samplers.empty() && ubatch.n_seqs_unq == 1 &&
++            n_tokens >= 2 && n_tokens <= 16 && n_tokens <= hparams.dflash_block_size &&
++            cur->ne[0]==n_embd && cur->ne[1]==n_tokens && ggml_is_contiguous(cur);
++    const bool q4r_compact = legacy_anchor || anchor37;
+     if (q4r_compact) {
+         GGML_ASSERT(cur->ne[0] == n_embd && cur->ne[1] == n_tokens && ggml_is_contiguous(cur));
+         cur = ggml_view_2d(ctx0, cur, n_embd, n_tokens - 1, cur->nb[1], cur->nb[1]);
+         static std::atomic<unsigned> seen{0};
+         const unsigned bit = 1u << (unsigned) n_tokens;
+         if (!(seen.fetch_or(bit, std::memory_order_relaxed) & bit)) {
+-            LLAMA_LOG_INFO("Q4R_DFLASH_ANCHOR skipped=1 rows=%lld projected=%lld\n",
++            LLAMA_LOG_INFO(anchor37 ? "Q4R_MUSE_ANCHOR37 skipped=1 rows=%lld projected=%lld\n" : "Q4R_DFLASH_ANCHOR skipped=1 rows=%lld projected=%lld\n",
+                     (long long) n_tokens, (long long) n_tokens - 1);
+         }
+     }
