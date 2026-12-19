@@ -7,7 +7,6 @@ tree and a disposable copy. No switch for this exists in the shipped engine.
 from pathlib import Path
 import shutil
 import subprocess
-import tempfile
 
 
 def fixture(build, env, src, folder, ninja, dll):
@@ -44,7 +43,11 @@ def fixture(build, env, src, folder, ninja, dll):
         if b"TEST_ONLY_36" not in lib or b"TEST_ONLY_36" in (folder/"hip/llama-common.dll").read_bytes():
             raise ValueError("synthetic isolation failed")
         dest=folder.parent/"synthetic36"
-        shutil.copytree(folder/"hip",dest/"hip")
+        # The portable launcher verifies its sibling rocBLAS bundle even in
+        # CPU mode. Keep the exact directory layout and isolate the test DLL.
+        shutil.copytree(folder, dest)
+        if not (dest/".kpack").is_dir():
+            raise ValueError("isolated launcher missing sibling runtime")
         (dest/"hip/llama-common.dll").write_bytes(lib)
         if not (dest/"hip"/dll).is_file():
             raise ValueError("missing server")

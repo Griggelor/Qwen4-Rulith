@@ -93,3 +93,7 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-19 · Test36 · contiguous Muse features and verification
 
 [First Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50516186533) compiled the server, then stopped at the combined selector/CLI byte check before HTTP qualification. The new check uses an emitted diagnostic and exercises both CLI spellings through the actual server. Added a guarded no-copy input view and paired reference tests, Nano graph shape diagnostics and optional synchronized phase probes. Extended the inventory with two pinned engine inputs. All 13 changed files matched local staging, including drift refusal. Added the short-controller replay and five sanitized evidence tests. Windows verification pending, device measurements NOT_RUN.
+
+### 2026-12-19 · Test36 · isolated launcher correction
+
+[Second Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50517409328) passed the Windows build, 592-file archive audit, Nano baselines, Muse target, inkling2, templates and wrong-assistant rejection. The synthetic copy lacked the sibling .kpack directory. The launcher reported incomplete_local_bundle before loading the synthetic target. No artifact published. The isolated test now copies the complete tree, checks its own DLL marker and verifies both history paths. The original package and engine source are unchanged. Added a sanitized host test for row lifetimes, dimensions, positions, unsupported layouts and cleanup. Full recheck pending.

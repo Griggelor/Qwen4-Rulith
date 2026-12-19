@@ -134,11 +134,19 @@ def run(exe, root, pair, expected_success, direct=True, skip=True):
             proc.wait(timeout=20)
             log.seek(0)
             data = log.read().decode(errors='replace')
-            print(data[-8000:], flush=True)
+            # Startup markers may be outside the log tail. Preserve them in
+            # memory for the assertions and show only scoped synthetic evidence.
+            print(data[-5200:], flush=True)
+            print("Fixture", label, "direct", direct, "skip", skip, flush=True)
+            for line in data.splitlines():
+                if any(mark in line for mark in ("Q4R_MUSE36", "Q4R_MUSE35 block_rows", "Q4R_REQUEST", "Q4R_ROUND36", "Q4R_TOTAL36", "TEST_ONLY_36")):
+                    print("CHECK", line, flush=True)
     if pair and not expected_success:
         if 'Q4R_MUSE35: incompatible Muse 1.5 DFlash2 text pair or configuration' not in data:
             raise RuntimeError('pair failed before the expected admission guard')
     if pair and expected_success:
+        if "TEST_ONLY_36 Q4R_MUSE35" not in data or f"history_skip={int(skip)} " not in data:
+            raise RuntimeError("incorrect isolated driver or Muse history path")
         if f"Q4R_MUSE36 borrowed={int(direct)} " not in data:
             raise RuntimeError("incorrect Muse feature path")
         if not re.search(r'Q4R_MUSE35\s+version=1\s+admitted=1\b', data):
