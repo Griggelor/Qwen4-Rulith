@@ -1,8 +1,8 @@
-# Test34 · first Nano Studio measurements
+# Test34 · Nano and Flash-Next Studio measurements
 
 19 December 2026 · [Setup](TEST34_STUDIO.md) · [Design](TEST34.md) · [Test35 candidates](TEST35_CANDIDATES.md)
 
-## Device evidence
+## Nano device evidence, first five processes
 
 Five supplied processes on the Radeon 8060S. One ended during weight loading before a request, without a logged ROCm exception. Four reached idle after five completed, untruncated replies. No repeat of the [Test33 Sgemm failure](TEST33_RESULTS.md) at the settings below. The failing 8,192 physical batch configuration is still unverified on Test34. Prompt, projector, batch and build all changed. No evidence yet of a general fix.
 
@@ -47,3 +47,32 @@ For each MTP process, 12 full prefill batches of 2,048 tokens show mean `MTP_PRO
 1. Hold logical batch at 2,048 and MTP off. Repeat the same uncached prompt at physical batch 512, 1,024 and 2,048. Check actual target settings and repeat at least three times. If stable, test larger batches separately. Keep stock available.
 2. At the best stable batch compare plain, fixed 1, adaptive 2 and adaptive 3 on the same text and output budget. Separate prose and edits. Measure full response time, acceptance and quality. Keep seed and timing eligibility visible.
 3. Before testing 4 or 5 again, verify both controller admission and effective capacity in Studio. Validate an opt-out to plain decoding when measured speculation loses, with re-probing and correct cache continuity. No such change has shipped in Test34.
+
+## Flash-Next without the projector
+
+A subsequent Flash-Next EXL3 4.05 bpw session used the matching MTP sidecar, one slot, Q8_0 target KV, F16 draft KV, batch and physical batch 8,192. The cold 145,452-token prompt took 111.174 s (1,308.33 tok/s). Nine completed replies, 145,545–152,020 occupied tokens, 2,922 timed tokens in 75.164 s, **38.87 tok/s**. Individual replies ranged from 33.13 to 47.56 tok/s. No restores. Runtime settings identify the paths in this log. Exact binary hashes were not logged.
+
+**Fixed MTP.** With `mmproj=0`, maximum 4 was outside the Flash-Next adaptive range. Auto28 logged `eligible=0 reason=bounds`, capacity was 3 and there were no adaptive choices. All nine replies had exactly three proposals per verification. 1,797 of 3,375 proposals were accepted (53.24%) across 1,125 verifications. The wider Test34 controller is specific to Nano.
+
+### Comparison at overlapping context
+
+Restrict both sessions to replies ending at 145,000 through 149,999 tokens. Compute throughput from total timed tokens and generation time. The mean round here is the complete generation interval divided by verifications, distinct from sampled window timings.
+
+| Session | Replies | Timed tokens | Decode tok/s | Acceptance | Proposals per round | Emitted per round | ms per round |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Test33](TEST33_RESULTS.md), projector and image history, adaptive up to 3 | 5 | 1,892 | 27.59 | 57.14% | 1.90 | 2.08 | 75.52 |
+| Test34, no projector, fixed 3 | 5 | 1,165 | 40.78 | 56.98% | 3.00 | 2.71 | 66.43 |
+
+The observed difference is +47.8%. Acceptance percentages were similar. The new session emitted more tokens per verification and had lower time per round. Controller, image history, build, prompt content, prefix reuse and response lengths differ. The measurements do not isolate projector cost or establish a preferred MTP policy.
+
+### Loaded projector versus actual input
+
+The two Test33 Flash-Next sessions with `mmproj=1` admitted Auto28 for all 21 requests at maxima 2 and 3. They logged 22 image decode batches across six requests, excluding warm-up. Four of those six requests logged a non-probe adaptive choice during text generation. The first two text replies in the maximum-3 session also showed adaptive decisions before any image was processed. Older `Q4R_PROFILE adapt=0` alone cannot diagnose Auto28. Check `Q4R_AUTO28`, `Q4R_AUTO28_REQUEST`, `Q4R_ADAPT` and `Q4R_AUTO28_CHOICE` alongside actual proposal counts.
+
+The server distinguishes a projector being available from media chunks in the effective prompt. Image batches can reduce physical batch size for dense inputs. Both earlier sessions recorded limits down to 1,024 during image processing. Media work during prefill does not by itself establish the cause of the decode gap. There is no evidence here that disabling MTP on image requests improves overall time. Nano has a separate projector restriction. See the [Test35 comparison plan](TEST35_CANDIDATES.md).
+
+## Nano physical batch follow-up
+
+Two additional sessions with MTP off and no projector. At logical batch 1,024 and physical batch 512 the server restored 18,432 tokens. Evaluating the remaining 6,842 took 25.040 s (273.24 tok/s). Decode was 27.71 tok/s. Exclude this partial prompt from cold comparisons.
+
+At logical batch 2,048 and physical batch 1,024 the full 25,274-token cold prompt took 89.110 s (283.63 tok/s). Compared with the earlier 512 physical batch, this saved 6.33 s and increased throughput by 7.1% over one equal-length observation per setting. The cold reply decoded at 27.66 tok/s. All four replies combined yielded 27.59 tok/s. Next test 2,048 / 2,048 on an uncached prompt, then repeat for variance.

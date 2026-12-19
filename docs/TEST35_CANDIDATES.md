@@ -20,6 +20,15 @@ These are open experiments. Rank them by wall time on the actual 8060S workload.
 | 2 | Long accepted runs still pay high catch-up time | Study full-accept overlap and next-head scheduling from [Maya](https://github.com/mw00/project-maya/releases/tag/v1.2.24). Keep a clean fallback when the head, sampler or state differs. | Same hidden-state anchor, no skipped cache writes, forced-rejection parity and a net reduction in complete round time. |
 | Later | Evidence transfers to Flash-Next | Check its existing gather, cache-only head, EXL3 and vision path first. Evaluate residual bandwidth only with an explicit precision comparison. | Existing EXL3 loader, image history, sampled and seeded outputs. Keep Qwen4 Q8_0 as a regression control. |
 
+## Flash-Next and projector handling
+
+[Observed behavior](TEST34_RESULTS.md) already permits adaptive MTP on Flash-Next with the projector loaded, including text generation after image input. Preserve that option. Nano currently excludes a loaded projector at model matching. Qualify Nano independently before allowing a text-only request through that gate.
+
+1. With the same build and text, compare projector unloaded and loaded at MTP maximum 3. Keep the sidecar, prompt, occupied context, KV types, batch, sampling, output limit and cache state constant. Verify actual choices and time per emitted token. Compare the observed fixed-three setup separately.
+2. With the projector loaded, separate text-only, freshly processed image input and text following cached image history. Do not equate server capability (`has_mtmd`) with actual input. Inspect `find_next_media_chunk`, the retained prefix after cache selection and actual chunk processing. Treat replay of an old image after cache eviction separately from a new attachment whenever provenance is available.
+3. For an optional comparison, suppress proposals only for the reply with fresh image processing. Distinguish plain target decoding from a fixed depth. Preserve the target sampler, synchronize draft state before resuming, invalidate stale proposals and keep image prefill time out of the depth estimator. Never silently change explicit user settings.
+4. Test text → image → text, restored history, a fresh chat, cancellation and repeated images. Record numeric media counts, policy reason, runtime cap, verification time, actual draft counts and response quality. Expect zero proposals on an explicitly suppressed reply and renewed eligibility on the next safe text reply without a model reload. Compare against always-adaptive before choosing a default. This is a proposed experiment.
+
 ## Comparison discipline
 
 Separate cold prompts, reused prompts, prose, code and exact copies. Distinguish greedy and normal sampling, one stream and aggregate throughput, and 16K versus 130K occupied context. Crucible's [reported figures](https://github.com/jaedync/crucible-strix-halo/blob/main/docs/BENCHMARKS.md) use other model layouts and serving conditions. Maya's Gorgon Halo and discrete-GPU numbers are separate hardware. Keep power mode and temperatures with the local measurements.

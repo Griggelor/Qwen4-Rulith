@@ -18,6 +18,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Flash-Next EXL3, Test34 at 145–152K | 38.87 tok/s | 66.75 ms | 9 replies without projector, fixed depth 3, [comparison](TEST34_RESULTS.md) |
 | Nano MXFP4_MOE, Test34 at 25–27K | 27.72 tok/s | 36.08 ms | Plain generation, [first Studio results](TEST34_RESULTS.md) |
 | Nano MXFP4_MOE, Test34 at 26K | 26.51 tok/s | 56.47 ms | Adaptive up to 2, one reply |
 | Qwen4 Q8_0, Test33 at 25–26K | 47.26 tok/s | 52.78 ms | 3 requests at effective depth 3, [Test33](TEST33_RESULTS.md) |
