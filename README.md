@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test37](docs/TEST37.md) adds compact DFlash-2 output for Muse Glimmer 1.5 and verified chat-based drafts for Mistral Nano. Windows packaging and synthetic CPU checks passed. Original-model qualification on the Radeon 8060S remains open.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test37](docs/TEST37.md) adds compact DFlash-2 output for Muse Glimmer 1.5 and verified chat-based drafts for Mistral Nano. Windows packaging and synthetic CPU checks passed. [First Radeon 8060S results](docs/TEST37_RESULTS.md) confirm Muse DFlash-2 and Nano Auto-MTP. A distinct Nano max-4 run and controlled comparisons remain open.
 
-**19 December 2026 · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip)**
+**20 December 2026 · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip)**
 
 | What you need | Where to go |
 | --- | --- |

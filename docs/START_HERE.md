@@ -1,12 +1,12 @@
-# Start here · 19 December 2026
+# Start here · 20 December 2026
 
 Work on [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test37](TEST37.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) passed packaging and synthetic CPU checks. Next run [G0, G2 and the three Nano comparisons](TEST37_STUDIO.md) on the 8060S. Keep [Test36](TEST36.md) for A/B tests and stock for rollback.
+Start with [Test37](TEST37.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) passed packaging and synthetic CPU checks. Read the [first Studio results on the 8060S](TEST37_RESULTS.md) before repeating the [comparison runs](TEST37_STUDIO.md). Keep [Test36](TEST36.md) for A/B tests and stock for rollback.
 
 ## Decisions and next steps
 
-1. Check Muse tokenization and plain generation before the DFlash-2 assistant. Compare Nano with and without lookup and the short adaptive controller at identical physical batch and KV type. See the [Test37 design and tests](TEST37.md) and [remaining Test36 plan](TEST36_PLAN.md).
+1. Trace the Muse limit of three verified proposals in a five-row block. Resolve the duplicate Nano maximum argument before comparing N3 and N4. Profile target verification and compare lookup sources at identical physical batch and KV type. See the [Test37 design and tests](TEST37.md) and [remaining Test36 plan](TEST36_PLAN.md).
 2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Test37 adds request-local continuation prediction and one-edit phrase matching. Defer cross-request persistence and separate Qwen4 Q4 work.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 

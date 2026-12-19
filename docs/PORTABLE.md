@@ -1,10 +1,10 @@
-# Portable builds · 19 December 2026
+# Portable builds · 20 December 2026
 
 [Test37 build, checksums and scope](TEST37.md) · [Studio guide](TEST37_STUDIO.md). Keep [Test36](TEST36_STUDIO.md) for controlled comparisons and stock for device rollback.
 
 | Build | Use | Evidence |
 | --- | --- | --- |
-| [Test37](TEST37_STUDIO.md) | **Muse DFlash-2 and Nano chat drafts** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269), [CPU tests and 594 payloads](TEST37.md) verified. Original models and device performance open. |
+| [Test37](TEST37_STUDIO.md) | **Muse DFlash-2 and Nano chat drafts** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269), [CPU tests and 594 payloads](TEST37.md) verified. [First Studio runs on the 8060S](TEST37_RESULTS.md) passed for Muse DFlash-2 and Nano Auto-MTP. N4 pending. |
 | [Test36](TEST36_STUDIO.md) | **Muse Glimmer 1.5 + DFlash-2, Nano** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891), [CPU tests and 592 payloads](TEST36.md) verified. [Mixed DFlash-2 check](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248) passed. Original models and device performance open. |
 | [Test35](TEST35_STUDIO.md) | **Nano** · Muse INT4 blocked · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260), 590 payloads and [synthetic Nano and Muse target checks](TEST35.md) verified. |
 | [Test34](TEST34_STUDIO.md) | **Nano HIP** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) | [Revised Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012), 588 payloads and [paired Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) verified. [Nano Studio observations](TEST34_RESULTS.md) at physical batch 512 and [follow-up through 2,048](TEST34_AUTO_ANALYSIS.md). Wide controller inactive. |

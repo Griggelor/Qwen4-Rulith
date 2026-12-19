@@ -10,6 +10,12 @@
 2. **Ein Slot, Standard-Seed, Text ohne Projektor.** Nach Änderungen der Ladeparameter neu laden. Innerhalb eines Vergleichs dieselben Gewichte, dieselbe Vorlage, KV-Typen, Sampling, Ausgabelänge und denselben Kontext behalten. Kein Zusatzskript und keine manuelle Aktivierung der neuen Funktionen erforderlich.
 3. Pro Modell zuerst kurz antworten lassen und eine Folgefrage stellen. Erst bei korrekten Antworten die Zeit messen. Startlog, erste Fehlermeldung und Abschlusszähler getrennt je Prozess sichern. Private Inhalte und lokale Pfade vor einer Weitergabe entfernen.
 
+## Hinweise aus der ersten Messserie
+
+Die [Gerätemessung vom 20. Dezember](TEST37_RESULTS.md) bestätigt G0, G2, N0 und N3. Für **N4** nach dem Neuladen zuerst im Log `Q4R_AUTO35 stage=admission` prüfen. Steht dort wieder `requested=3 initialized=3`, ist dies ein weiterer N3-Lauf. Bei mehrfach gesetztem `--spec-draft-n-max` gilt der letzte Wert. Die Warnung und die Freigabezeile für die Diagnose aufheben. Eine längere N4-Messung lohnt erst bei `requested=4 initialized=4`.
+
+Bei **G2** die Zeile `Q4R_MUSE35 block_rows=5 offered=3 cap=3` getrennt vom konfigurierten Maximum vier lesen. Bei diesem Ergebnis ist DFlash-2 aktiv. Drei Vorschläge erreichen den Verifizierer. Für den Vergleich die Breite im Rundenbericht festhalten.
+
 ## Die fünf Läufe
 
 | Lauf | In Studio | Woran der Lauf zu erkennen ist |
