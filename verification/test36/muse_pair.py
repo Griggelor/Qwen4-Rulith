@@ -81,7 +81,7 @@ def generate_draft(path):
     path.write_bytes(header + bytes(-len(header) % 32) + payload)
 
 
-def run(exe, root, pair, expected_success, direct=True, skip=True):
+def run(exe, root, pair, expected_success, direct=True, skip=True, stats=None):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
@@ -156,6 +156,8 @@ def run(exe, root, pair, expected_success, direct=True, skip=True):
         requests = re.findall(r'Q4R_REQUEST[^\n]*\bdrafted=(\d+)\s+accepted=(\d+)\s+verifies=(\d+)', data)
         if len(requests)!=2 or not all(int(a) > 0 and int(c) > 0 for a, b, c in requests):
             raise RuntimeError('missing drafted/verifies in completed requests')
+        if stats is not None:
+            stats.extend(tuple(map(int, row)) for row in requests)
         if "Q4R_MUSE36 schema=1 required=1 active=1" not in data or "Q4R_ROUND36 source=dflash2" not in data:
             raise RuntimeError("no verified DFlash2 source")
         if 'failed to initialize speculative decoding context' in data:

@@ -175,7 +175,13 @@ jobs:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'
         run: python -u verification/test36/muse_pair.py "work/synthetic36/hip/llama-server.exe"
+      - name: Confirm accepted and rejected Muse drafts against the target
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test36/mixed.py "work/synthetic36/hip/llama-server.exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success() && !contains(github.event.head_commit.message, '[verify only]')
         with:
           name: Test36-Studio-gfx1151
           path: work/Qwen4-Rulith_Portable_gfx1151_Test36-Studio.zip

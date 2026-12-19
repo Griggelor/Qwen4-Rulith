@@ -2,7 +2,7 @@
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Test36](TEST36.md) native verification pending. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
+**Current branch** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Test36 Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) and [Studio artifact](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) PASS for packaging, synthetic CPU parity and DFlash rejection. Supplemental mixed acceptance test pending. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
 
 **Post-build audit** · [Analysis, comparison method and open risks](TEST35_ARCHITECTURE_AUDIT.md). After G0 passes, verify actual Muse drafting even when text generation succeeds. The [offline screening tool](../verification/test35/opportunity.py) needs no installation on the Studio system.
 
@@ -97,3 +97,7 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-19 · Test36 · isolated launcher correction
 
 [Second Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50517409328) passed the Windows build, 592-file archive audit, Nano baselines, Muse target, inkling2, templates and wrong-assistant rejection. The synthetic copy lacked the sibling .kpack directory. The launcher reported incomplete_local_bundle before loading the synthetic target. No artifact published. The isolated test now copies the complete tree, checks its own DLL marker and verifies both history paths. The original package and engine source are unchanged. Added a sanitized host test for row lifetimes, dimensions, positions, unsupported layouts and cleanup. Full recheck pending.
+
+### 2026-12-19 · Test36 · Windows archive verified, additional synthetic acceptance coverage
+
+[Windows build 67a3f19d](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) PASS. Independent download verified the full 592-file payload, source delta, predecessor manifest and absence of the test-only module. Synthetic Muse G2 issued and verified 87 draft tokens over 30 rounds per request, two requests on each of three paths. None were accepted with the random pair. Add a second fixture that shares a two-token output projection, requires both acceptance and rejection and checks the follow-up. No changes to the engine, package or release archive. Extend the offline analyzer with monotonic progress intervals, last observed Muse timings and separate graph samples. Nine tests passed locally.
