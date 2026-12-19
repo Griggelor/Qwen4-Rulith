@@ -2,11 +2,11 @@
 
 Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). The current development targets are Mistral 5 Nano Preview and Muse Glimmer 1.5 30B. [Test34](docs/TEST34.md) remains the experimental Nano build. Muse support in this package is unverified.
 
-**19 December 2026 · [test34-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test34-nano-hip)**
+**19 December 2026 · [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test35-nano-muse-hip)**
 
 | What you need | Where to go |
 | --- | --- |
-| Plan Test35 | [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
+| Build Test35 | [Windows candidate](.github/workflows/test35.yml) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
 | Run Nano with Test34 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Studio setup](docs/TEST34_STUDIO.md) · [Auto-MTP analysis](docs/TEST34_AUTO_ANALYSIS.md) |
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |

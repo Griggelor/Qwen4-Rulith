@@ -1,6 +1,6 @@
 # Portable builds · 19 December 2026
 
-[Test35](TEST35_PLAN.md) is a plan for Nano and Muse Glimmer 1.5. No Test35 package has been built. Muse is unverified in Test34.
+[Test35](TEST35_PLAN.md) is in development for Nano and Muse Glimmer 1.5. Test35 export pending. Muse is unverified in Test34.
 
 | Build | Use | Evidence |
 | --- | --- | --- |

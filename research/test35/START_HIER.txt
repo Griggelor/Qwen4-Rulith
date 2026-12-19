@@ -1,0 +1,11 @@
+Test35 | Nano und Muse Glimmer 1.5 | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. hip, ds41 und .kpack zusammen lassen.
+In Unsloth Studio hip aus Test35 auswaehlen. Keine Dateien in bestehende Engines kopieren.
+Ein Slot, Standard-Seed, Text ohne Projektor, gleiche KV- und Sampling-Einstellungen.
+Nano MXFP4_MOE, beide GGUF-Teile. Batch und physischer Batch 2048. Erst ohne Draft,
+dann nur eingebautes MTP mit Minimum 0 oder 1, Maximum 3. Danach Maximum 4 vergleichen.
+Muse Glimmer 1.5 30B GGUF zuerst ohne Draft, dann mit passendem 1.5 DFlash-2-GGUF.
+Die bisherigen Vulkan-Einstellungen beibehalten. DFlash und MTP getrennt testen.
+Q4R_GRAPH35, Q4R_CROP35, Q4R_AUTO35, Q4R_MUSE35 und Q4R_REQUEST im Serverlog beachten.
+Flash-Next und Qwen4 nur Auto-MTP. Die Auswahl MTP startet den internen Regler.
+Bei Problemen Test34 oder Stock separat auswaehlen. Echte GPU-Tests stehen aus.
