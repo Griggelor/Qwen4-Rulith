@@ -1,8 +1,10 @@
-# Test37 · Muse Glimmer 1.5 and Nano
+# Test38 · Muse Glimmer 1.5 and Nano
 
 20 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). [Experimental Test37 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide](TEST37_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) · [Evidence and hashes](TEST37.md). Package, synthetic HTTP and offline tests PASS. [First 8060S Studio results](TEST37_RESULTS.md) PASS for Muse INT4, DFlash-2, Nano MXFP4 and Auto-MTP. A distinct N4 run, matched performance pairs and output parity remain open.
+**Current branch** · [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip). [Test38 implementation](TEST38.md). Native verification pending. Use Test37 until verified.
+
+**Test37 reference** · [test37-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test37-muse-nano-hip). [Experimental Test37 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide](TEST37_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) · [Evidence and hashes](TEST37.md). Package, synthetic HTTP and offline tests PASS. [First 8060S Studio results](TEST37_RESULTS.md) PASS for Muse INT4, DFlash-2, Nano MXFP4 and Auto-MTP. A distinct N4 run, matched performance pairs and output parity remain open.
 
 **Test36 reference** · [test36-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test36-nano-muse-hip). [Experimental Test36 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) · [Studio guide](TEST36_STUDIO.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) · [Checks and hashes](TEST36.md). Windows build, [mixed DFlash-2 acceptance](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248), synthetic CPU checks and downloaded archive PASS. Original Muse INT4 and DFlash-2, Nano MXFP4 and 8060S speed NOT_RUN. [Test35](TEST35_RESULTS.md) remains the Nano fallback. Use the working stock engine for Muse until G0 passes.
 
@@ -127,3 +129,7 @@ Branch from [Test35 findings](https://github.com/Griggelor/Qwen4-Rulith/commit/6
 ### 2026-12-20 · Test37 first Studio results on the 8060S
 
 [Six process records and 20 completed requests](TEST37_RESULTS.md) checked against the timing and accounting counters. Muse 13.35 tok/s plain and 21.23 with DFlash-2. Compact retrieval and reduced projection observed. All 622 rounds offered three proposals despite four configured. Nano 28.50 plain and 30.90 across two max-3 processes. Both reported a duplicated maximum argument. N4 NOT_RUN as a distinct configuration. Exact lookup contributed 52 accepted tokens, lexicon 12 and phrase matching 2. Most measured time was in target decode. Matched comparisons and device parity remain open. Documentation only, no binary or engine changes.
+
+### 2026-12-20 · Test38 implementation and local verification
+
+[Changes](TEST38.md) address the [Test37 device findings](TEST37_RESULTS.md). The original noncausal Muse block stays intact. Only the consumed proposal prefix needs projection. Trace the cap inputs and CLI precedence. Nano gets an anonymous timing prior for strict append-only follow-ups, narrower initial probes and a longer two-way lexicon with a four-position phrase index. Phase timing is opt-in. PASS local staging with input-drift rejection, C++ replays, controller resets, bounded tables, 60,000 sampling rounds and core syntax. Windows, actual GPU dispatch, quantized parity and device rates remain open.

@@ -1,0 +1,668 @@
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -1,4 +1,5 @@
+ #include "arg.h"
++#include "draftmax38.h"
+ 
+ #include "build-info.h"
+ #include "chat.h"
+@@ -821,6 +822,7 @@
+         }
+     };
+ 
++    q4r_draftmax38 max38;
+     auto parse_cli_args = [&]() {
+         std::set<std::string> seen_args;
+ 
+@@ -862,6 +864,7 @@
+                 std::string val = argv[++i];
+                 if (opt.handler_int) {
+                     opt.handler_int(params, std::stoi(val));
++                    if (arg == "--spec-draft-n-max") max38.observe(params.speculative.draft.n_max);
+                     continue;
+                 }
+                 if (opt.handler_string) {
+@@ -887,6 +890,16 @@
+ 
+     // parse all CLI args now, so that -hf is available below for remote preset resolution
+     parse_cli_args();
++    if (ctx_arg.ex == LLAMA_EXAMPLE_SERVER && max38.count) {
++        auto & draft = params.speculative.draft;
++        const auto & types = params.speculative.types;
++        const bool mtp = (types.size()==1 || (types.size()==2 && types.front()==COMMON_SPECULATIVE_TYPE_NONE)) &&
++                types.back()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP;
++        const bool first = max38.prefer_first(std::getenv("Q4R_DUPLICATE_MAX38"), mtp, draft.n_min, draft.n_max);
++        if (first) draft.n_max = max38.first;
++        LOG_INF("Q4R_MAX38 count=%d first=%d last=%d conflict=%d mtp=%d override=%d parsed=%d\n",
++                max38.count, max38.first, max38.last, int(max38.conflict), int(mtp), int(first), int(draft.n_max));
++    }
+ 
+     postprocess_cpu_params(params.cpuparams,       nullptr);
+     postprocess_cpu_params(params.cpuparams_batch, &params.cpuparams);
+--- a/common/lex37.h
++++ b/common/lex37.h
+@@ -13,14 +13,15 @@
+ // verification. Clear on a new request, reset, or any non-append history edit.
+ // A shrink is also detected automatically. No ownership of h is retained.
+ class lexicon {
+-    static constexpr int orders = 4, slots = 2048, budget = 128;
++    static constexpr int orders = 4, slots = 8192, budget = 128;
+     struct entry {
+         int key[5]{};
+         int follower[2]{};
+         uint8_t count[2]{}, total = 0;
+         bool used = false;
+     };
+-    std::array<std::array<entry, slots>, orders> table_{};
++    struct bucket { entry way[2]{}; uint8_t recent = 0; };
++    std::array<std::array<bucket, slots>, orders> table_{};
+     std::size_t indexed_ = 2, last_size_ = 0;
+ 
+     static uint32_t hash(const int * key, int order) {
+@@ -38,8 +39,14 @@
+         return true;
+     }
+     void learn(const int * key, int order, int next) {
+-        entry & e = table_[order - 2][hash(key, order)];
++        bucket & b = table_[order - 2][hash(key, order)];
++        int way = equal(b.way[0], key, order) ? 0 :
++                  equal(b.way[1], key, order) ? 1 :
++                  !b.way[0].used ? 0 : !b.way[1].used ? 1 : 1 - b.recent;
++        entry & e = b.way[way];
++        b.recent = uint8_t(way);
+         if (!equal(e, key, order)) {
++            // Count only a destructive replacement, not a bucket conflict.
+             if (e.used) ++evidence.collisions;
+             e = entry{};
+             e.used = true;
+@@ -68,7 +75,11 @@
+     } evidence;
+ 
+     // Clears learned tokens and all counters. Also use before a slot is reused.
+-    void clear() { table_ = {}; indexed_ = 2; last_size_ = 0; evidence = {}; }
++    void clear() {
++        // Clear in small units; do not materialize a multi-megabyte stack temporary.
++        for (auto & row : table_) for (auto & b : row) b = bucket{};
++        indexed_ = 2; last_size_ = 0; evidence = {};
++    }
+ 
+     template<class H>
+     int predict(const H & h, int last, int limit, int * out, bool warm=false) {
+@@ -80,23 +91,27 @@
+             n > std::size_t(std::numeric_limits<int>::max())) return 0;
+ 
+         // Bound both startup and every subsequent call, including large jumps.
+-        const std::size_t cost = warm && evidence.calls==1 ? 2048 : budget;
++        const std::size_t cost = warm && evidence.calls==1 ? 16384 : budget;
+         if (n > indexed_ && n - indexed_ > cost) {
+             evidence.skipped += n - indexed_ - cost;
+             indexed_ = n - cost;
+         }
+-        for (; indexed_ < n; ++indexed_) {
+-            const int next = int(h[indexed_]);
+-            if (next < 0) continue;
+-            int key[5];
+-            for (int order = 2; order <= 5; ++order) {
+-                if (indexed_ < std::size_t(order)) continue;
+-                bool valid = true;
+-                for (int j = 0; j < order; ++j) {
+-                    key[j] = int(h[indexed_ - order + j]);
+-                    if (key[j] < 0) valid = false;
++        // A vocabulary boundary check can call into the model DLL. Read each
++        // new history token once, reusing a five-token rolling window for
++        // all four orders. Prime it again after any bounded catch-up jump.
++        if (indexed_ < n) {
++            int key[5] = {-1,-1,-1,-1,-1};
++            const auto back = std::min<std::size_t>(indexed_,5);
++            for (std::size_t j=0;j<back;++j) key[5-back+j] = int(h[indexed_-back+j]);
++            for (; indexed_ < n; ++indexed_) {
++                const int next = int(h[indexed_]);
++                if (next >= 0 && key[4] >= 0) {
++                    for (int order=2;order<=5 && key[5-order]>=0;++order) {
++                        learn(key+5-order, order, next);
++                    }
+                 }
+-                if (valid) learn(key, order, next);
++                for (int j=1;j<5;++j) key[j-1]=key[j];
++                key[4]=next;
+             }
+         }
+         int produced = 0;
+@@ -112,8 +127,11 @@
+                     if (key[j] < 0) valid = false;
+                 }
+                 if (!valid) continue;
+-                const entry & e = table_[order - 2][hash(key, order)];
+-                if (!equal(e, key, order)) continue;
++                const bucket & b = table_[order - 2][hash(key, order)];
++                const entry * found_entry = equal(b.way[0], key, order) ? &b.way[0] :
++                                            equal(b.way[1], key, order) ? &b.way[1] : nullptr;
++                if (!found_entry) continue;
++                const entry & e = *found_entry;
+                 const int k = e.count[1] > e.count[0] ? 1 : 0;
+                 // Counts are conservative after replacement and decay.
+                 if (e.count[k] < 3 || 4 * int(e.count[k]) < 3 * int(e.total) ||
+--- a/common/chat37.h
++++ b/common/chat37.h
+@@ -5,10 +5,10 @@
+ // The helpers are request-local. They neither sample nor mutate model state.
+ namespace q4r37 {
+ struct phrases {
+-    // Two recent end positions per final trigram. Check the underlying token IDs
++    // Four recent end positions per final trigram. Check the underlying token IDs
+     // before comparing up to five contiguous tokens and three before one edit.
+-    struct bucket { int latest=0, previous=0; };
+-    std::array<bucket,4096> index{};
++    struct bucket { int ends[4]{}; };
++    std::array<bucket,16384> index{};
+     int cursor=3;
+     template<class H>
+     int predict(const H & h,int last,int limit,int * out) {
+@@ -22,16 +22,16 @@
+                 if (t<0) return -1;
+                 v=(v^uint32_t(t))*16777619u;
+             }
+-            return int((v^(v>>16))&4095u);
++            return int((v^(v>>16))&16383u);
+         };
+         // Bounded startup even on a large cached prefix.
+-        cursor=std::max(cursor,n-4096);
++        cursor=std::max(cursor,n-16384);
+         for (;cursor<n;++cursor) {
+             const int key=hash(cursor);
+             if (key<0 || at(cursor)<0) continue;
+             auto & b=index[key];
+-            b.previous=b.latest;
+-            b.latest=cursor;
++            for (int i=3;i>0;--i) b.ends[i]=b.ends[i-1];
++            b.ends[0]=cursor;
+         }
+         const int key=hash(n+1);
+         if (key<0) return 0;
+@@ -39,7 +39,7 @@
+             return i>=0 && j>=0 && at(i)>=0 && at(i)==at(j);
+         };
+         int best=0, score=0;
+-        for (int end : {index[key].latest,index[key].previous}) {
++        for (int end : index[key].ends) {
+             if (end<6 || end>=n) continue;
+             int k=0;
+             while(k<6 && match(end-1-k,n-k)) ++k;
+@@ -74,7 +74,8 @@
+     Lookup learned, phrase;
+     bool use_lex=false, use_echo=false;
+     int which=exact;
+-    int64_t search_us=0;
++    int64_t search_us=0, startup38=0;
++    int starts38=0;
+     std::size_t last_size=0;
+     int tail=-1;
+ 
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1543,6 +1543,16 @@
+             return;
+         }
+ 
++        if (q4r_muse35 && n_seq == 1 && dparams.size() == 1) {
++            static const bool allow38 = [] {
++                const char * flag = std::getenv("Q4R_MUSE_PREFIX38");
++                return !flag || std::strcmp(flag, "1") == 0;
++            }();
++            const auto & dp = dparams[0];
++            const int cap = allow38 && dp.drafting && dp.n_max >= params.n_min &&
++                    dp.n_max > 0 && dp.n_max < n_block[0]-1 ? dp.n_max : 0;
++            llama_set_muse_prefix38(ctx_dft, cap);
++        }
+         // decode all sequence's noise block in a single batch
+         const int64_t draft_start = q4r_muse35_trace ? llama_time_us() : 0;
+         int ret = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch.get());
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,4 +1,5 @@
+ #include "nano34.h"
++#include "muse38.h"
+ #include "server-context.h"
+ #include <atomic>
+ #include <thread>
+@@ -254,6 +255,7 @@
+ #include "q4r_vision_adapt.hpp"
+ #include "auto35.h"
+ #include "nano36.h"
++#include "nano38.h"
+ #include "round36.h"
+ #include "chat37.h"
+ #include <algorithm>
+@@ -1849,6 +1851,11 @@
+                 const auto & a=chat37.learned;
+                 const auto & b=chat37.phrase;
+                 const auto * e=chat37.storage.empty() ? nullptr : &chat37.storage.front().model.evidence;
++                SLT_INF(*this,"Q4R_LEX38 warm_limit=16384 phrase_limit=16384 ways=2 table_bytes=%zu starts=%d startup_us=%lld orders=%llu,%llu,%llu,%llu\n",
++                        chat37.storage.empty() ? size_t(0) : sizeof(chat37.storage.front()),chat37.starts38,
++                        (long long)chat37.startup38, (unsigned long long)(e ? e->by_order[0] : 0),
++                        (unsigned long long)(e ? e->by_order[1] : 0), (unsigned long long)(e ? e->by_order[2] : 0),
++                        (unsigned long long)(e ? e->by_order[3] : 0));
+                 SLT_INF(*this,"Q4R_CHAT37 lex=%d phrase=%d shadow=%d lex_search=%d lex_match=%d lex_verified=%d lex_draft=%d lex_keep=%d phrase_search=%d phrase_match=%d phrase_verified=%d phrase_draft=%d phrase_keep=%d repairs=%d search_us=%lld updates=%llu collisions=%llu skipped=%llu\n",
+                         int(chat37.use_lex),int(chat37.use_echo),int(lk.shadow),a.searches,a.matches,a.verified,a.proposed,a.kept,
+                         b.searches,b.matches,b.verified,b.proposed,b.kept,a.repairs+b.repairs,(long long)chat37.search_us,
+@@ -2225,6 +2232,11 @@
+         int     single_band = -1;
+         bool    single_sampled = false;
+         bool    tune36 = false;
++        // Metadata only; resident tokens remain owned by the existing slot.
++        bool nano38_enabled = false, nano38_completed = false, nano38_pending = false;
++        bool nano38_truncated = false;
++        int nano38_slot = -1, nano38_cap = -1;
++        size_t nano38_resident = 0;
+     } spec_adapt;
+ 
+     // Model-scoped Test03 profile. Do not mutate process-wide upstream environment flags.
+@@ -2334,6 +2346,9 @@
+         q4r_nano_short36=q4r_feature_on(q4r_nano36::eligible(nano33,q4r_auto_active26,int(draft28.n_max),max26),
+                 master,q4r_env_state("Q4R_NANO_BOUND36"));
+         spec_adapt.tune36=q4r_feature_on(nano33 && q4r_auto_active26,master,q4r_env_state("Q4R_NANO_LEARN36"));
++        spec_adapt.nano38_enabled = q4r_feature_on(spec_adapt.tune36 && !has_mmproj && !wide34,
++                master, q4r_env_state("Q4R_NANO_LEARN38"));
++        if (nano33) SRV_INF("Q4R_NANO38 enabled=%d\n", int(spec_adapt.nano38_enabled));
+         if (nano33) SRV_INF("Q4R_NANO36 bound=%d learn=%d configured=%d rollback=%u\n",
+                 int(q4r_nano_short36),int(spec_adapt.tune36),max26,llama_n_rs_seq(ctx_tgt));
+         // Keep the original replay, PART/RS and rollback guards at the point of use.
+@@ -2410,18 +2425,33 @@
+                 q4r_env_state("LLAMA_MTP_INDEX_SHARE"), q4r_env_state("LLAMA_MTP_QSA"));
+     }
+ 
+-    void q4r_single_reset(const server_slot & slot) {
++    void q4r_single_reset(const server_slot & slot, int cap) {
+         auto & sa = spec_adapt;
+         const auto ctx = slot.prompt.n_tokens();
+-        const int band = ctx < 16384 ? 0 : ctx < 65536 ? 1 : ctx < 131072 ? 2 : ctx < 200000 ? 3 : 4;
+-        if (sa.single_task == slot.task->id && sa.single_band == band && sa.single_sampled == slot.spec_sampling) {
++        const int band = q4r_nano38::band(ctx);
++        const bool active38 = sa.nano38_enabled && slot.task->params.sampling.seed == LLAMA_DEFAULT_SEED;
++        if (sa.single_task == slot.task->id && sa.single_band == band && sa.single_sampled == slot.spec_sampling && (!active38 || (sa.nano38_cap == cap && sa.nano38_truncated == slot.truncated))) {
+             return;
+         }
++        const bool prior = active38 && sa.nano38_pending && sa.single_band == band &&
++                sa.single_sampled == slot.spec_sampling && sa.nano38_cap == cap && !slot.truncated;
++        sa.nano38_pending = false;
++        int kept38 = 0;
+         for (int d = 0; d < spec_adapt_t::ND; ++d) {
+-            sa.ms[1][d] = sa.tok[1][d] = 0;
+-            sa.n[1][d] = 0;
++            const bool keep = prior && d >= 1 && d <= cap && d <= 3 &&
++                    q4r_nano38::timing_prior(sa.ms[1][d], sa.n[1][d]);
++            // One pseudo-observation anchors cost only; no previous acceptance
++            // is retained. It is quickly outweighed by current measured rounds.
++            kept38 += int(keep);
++            if (!keep) sa.ms[1][d] = 0;
++            sa.tok[1][d] = keep ? 1 : 0;
++            sa.n[1][d] = keep ? 1 : 0;
+             sa.at[1][d] = 0;
+         }
++        if (active38) SRV_INF("Q4R_NANO38 reset=1 prior=%d widths=%d band=%d cap=%d\n",
++                int(prior), kept38, band, cap);
++        sa.nano38_cap = cap;
++        sa.nano38_truncated = slot.truncated;
+         sa.held28 = 0;
+         sa.rate30={};
+         sa.single_task = slot.task->id;
+@@ -2519,11 +2549,14 @@
+         // a cap to probe: one never measured here, else the stalest one past 256 steps
+         const bool auto26=ng==1 && q4r_auto_active26;
+         const bool nano36 = auto26 && sa.tune36;
++        const bool active38 = nano36 && sa.nano38_enabled && slots[0].task &&
++                slots[0].task->params.sampling.seed == LLAMA_DEFAULT_SEED;
+         int probe = auto26 && !nano36 ? q4r_auto26::probe(d_max,sa.n[1]) : -1;
+         if (nano36) {
+-            // Depth two first. Establish a cheap depth-one reference before
+-            // measuring the more expensive third position. Only clean rounds count.
+-            for (int d : {2,1,3}) if (d<=d_max && sa.n[1][d]<4) { probe=d; break; }
++            // Start at one on eligible Test38 requests. Preserve the old probe
++            // order for explicit opt-out, seeded requests and other profiles.
++            if (active38) probe = q4r_nano38::probe(d_max, sa.n[1]);
++            else for (int d : {2,1,3}) if (d<=d_max && sa.n[1][d]<4) { probe=d; break; }
+         }
+         for (int d = d_min; d <= d_max && probe < 0; ++d) {
+             if (sa.n[ng][d] < 2) {
+@@ -2531,7 +2564,7 @@
+             }
+         }
+         if (probe < 0) {
+-            int64_t oldest = nano36 ? 96 : 256;
++            int64_t oldest = nano36 ? (active38 ? 192 : 96) : 256;
+             for (int d = d_min; d <= d_max; ++d) {
+                 if (d != d_prev && sa.step - sa.at[ng][d] > oldest) {
+                     oldest = sa.step - sa.at[ng][d];
+@@ -4398,6 +4431,48 @@
+     }
+ 
+     bool launch_slot_with_task(server_slot & slot, server_task && task) {
++        auto & a38 = spec_adapt;
++        const auto & sp38 = task.params.sampling;
++        const auto * prev38 = slot.task_prev.get();
++        // Only ordinary unconstrained sampling with the same serialized request
++        // settings is comparable. Exact floats below avoid serialization rounding.
++        bool cfg38 = false;
++        if (a38.nano38_enabled && a38.nano38_completed && prev38 && sp38.seed == LLAMA_DEFAULT_SEED &&
++                prev38->params.sampling.seed == LLAMA_DEFAULT_SEED &&
++                common_grammar_value(sp38.grammar).empty() &&
++                common_grammar_value(prev38->params.sampling.grammar).empty() &&
++                sp38.logit_bias.empty() && prev38->params.sampling.logit_bias.empty() &&
++                sp38.reasoning_budget_tokens == -1 && prev38->params.sampling.reasoning_budget_tokens == -1 &&
++                !sp38.reasoning_control && !prev38->params.sampling.reasoning_control &&
++                task.params.lora.empty() && prev38->params.lora.empty()) {
++            const auto & p = prev38->params.sampling;
++            cfg38 = task.params.to_json(false) == prev38->params.to_json(false) &&
++                sp38.n_prev == p.n_prev && sp38.n_probs == p.n_probs && sp38.min_keep == p.min_keep &&
++                sp38.top_k == p.top_k && sp38.penalty_last_n == p.penalty_last_n &&
++                sp38.dry_allowed_length == p.dry_allowed_length &&
++                sp38.dry_penalty_last_n == p.dry_penalty_last_n && sp38.mirostat == p.mirostat &&
++                sp38.ignore_eos == p.ignore_eos && sp38.backend_sampling == p.backend_sampling &&
++                sp38.temp == p.temp && sp38.top_p == p.top_p && sp38.min_p == p.min_p &&
++                sp38.typ_p == p.typ_p && sp38.xtc_probability == p.xtc_probability &&
++                sp38.xtc_threshold == p.xtc_threshold && sp38.top_n_sigma == p.top_n_sigma &&
++                sp38.dynatemp_range == p.dynatemp_range && sp38.dynatemp_exponent == p.dynatemp_exponent &&
++                sp38.penalty_repeat == p.penalty_repeat && sp38.penalty_freq == p.penalty_freq &&
++                sp38.penalty_present == p.penalty_present && sp38.dry_multiplier == p.dry_multiplier &&
++                sp38.dry_base == p.dry_base && sp38.adaptive_target == p.adaptive_target &&
++                sp38.adaptive_decay == p.adaptive_decay && sp38.mirostat_tau == p.mirostat_tau &&
++                sp38.mirostat_eta == p.mirostat_eta && sp38.samplers == p.samplers &&
++                sp38.dry_sequence_breakers == p.dry_sequence_breakers;
++        }
++        const size_t resident38 = slot.prompt.tokens.size();
++        const size_t common38 = a38.nano38_enabled && a38.nano38_completed && cfg38 && resident38 && !task.tokens.empty() ?
++                slot.prompt.tokens.get_common_prefix(task.tokens) : 0;
++        a38.nano38_pending = q4r_nano38::continuation(
++                a38.nano38_enabled,
++                a38.nano38_completed, !slot.spec_is_replay, cfg38,
++                task.params.cache_prompt, !slot.prompt.tokens.has_mtmd && !task.tokens.has_mtmd,
++                a38.nano38_slot == slot.id, resident38, a38.nano38_resident,
++                task.tokens.size(), common38);
++        a38.nano38_completed = false; // any failed or cancelled launch invalidates it
+         if (q4r_dual) {
+             // A new task has an entirely new prefix identity. No stale
+             // single-context checkpoint may be reused, even at equal length.
+@@ -4949,6 +5024,13 @@
+     }
+ 
+     void send_final_response(server_slot & slot) {
++        auto & a38 = spec_adapt;
++        a38.nano38_completed = a38.nano38_enabled && slot.task && a38.single_task == slot.task->id &&
++                !slot.truncated && !slot.spec_is_replay && !slot.prompt.tokens.has_mtmd &&
++                slot.q4r_restore_count == 0 && slot.task->params.sampling.seed == LLAMA_DEFAULT_SEED &&
++                q4r_nano38::band(slot.prompt.n_tokens()) == a38.single_band;
++        a38.nano38_slot = slot.id;
++        a38.nano38_resident = slot.prompt.tokens.size();
+         auto res = std::make_unique<server_task_result_cmpl_final>();
+ 
+         res->id      = slot.task->id;
+@@ -6843,6 +6925,8 @@
+         int n_draft_cap         = INT_MAX;
+         int n_draft_cap_sampled = INT_MAX;
+         int n_gen               = 0;
++        int muse_table_greedy = INT_MAX, muse_table_sampled = INT_MAX;
++        bool muse_table_set = false, muse_sampled_table_set = false;
+         bool q4r_single = false;
+         if (slots.size()==1) {
+             slots.front().lookup32.width=0;
+@@ -6870,6 +6954,10 @@
+             n_draft_cap_sampled = n_gen > 0 && !by_slots_sampled.empty()
+                 ? by_slots_sampled[std::min<size_t>(n_gen, by_slots_sampled.size()) - 1]
+                 : n_draft_cap;
++            muse_table_greedy = n_draft_cap;
++            muse_table_sampled = n_draft_cap_sampled;
++            muse_table_set = !by_slots.empty();
++            muse_sampled_table_set = !by_slots_sampled.empty();
+             const int user_cap = g_strix_draft_cap.load(std::memory_order_relaxed);
+             n_draft_cap         = std::min(n_draft_cap, user_cap);
+             n_draft_cap_sampled = std::min(n_draft_cap_sampled, user_cap);
+@@ -6913,7 +7001,7 @@
+                         }
+                     }
+                     if (d_max >= 2) {
+-                        q4r_single_reset(slot);
++                        q4r_single_reset(slot, d_max);
+                         n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(1, d_max, std::min(table_cap, d_max), q4r_dflash_adapt);
+                         q4r_single = true;
+                         if (q4r_auto_active26) {
+@@ -6945,10 +7033,16 @@
+                             if (miss37 && !width && (slot.chat37.use_lex || slot.chat37.use_echo) &&
+                                     !slot.prompt.tokens.has_mtmd && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED) {
+                                 const int count37=llama_vocab_n_tokens(vocab);
++                                const bool cold38 = slot.chat37.storage.empty();
+                                 width=slot.chat37.fallback(slot.prompt.tokens,slot.sampled,d_max,baseline,sa.single_band,
+                                     lk.shadow,[&](int t) { return t>=0 && t<count37 && !llama_vocab_is_eog(vocab,t)
+                                             && !llama_vocab_is_control(vocab,t); });
+-                                slot.chat37.search_us+=ggml_time_us()-end32;
++                                const auto elapsed38=ggml_time_us()-end32;
++                                slot.chat37.search_us+=elapsed38;
++                                if (cold38 && !slot.chat37.storage.empty()) {
++                                    ++slot.chat37.starts38;
++                                    slot.chat37.startup38+=elapsed38;
++                                }
+                             }
+                             if(width) {
+                                 n_draft_cap=n_draft_cap_sampled=width;
+@@ -7011,13 +7105,33 @@
+ 
+                 int cap = slot.spec_sampling ? n_draft_cap_sampled : n_draft_cap;
+                 slot.spec_len_arm = -1;
+-                if (!q4r_single && slot.spec_sampling && n_gen == 1 && cap >= 2 && cap < n_draft_limit && cap < slot.get_n_draft_max() &&
++                if (!q4r_muse36 && !q4r_single && slot.spec_sampling && n_gen == 1 && cap >= 2 && cap < n_draft_limit && cap < slot.get_n_draft_max() &&
+                         spec_len_on()) {
+                     slot.spec_len_arm = choose_spec_len(slot);
+                     cap += slot.spec_len_arm;
+                     slot.spec_len_used[slot.spec_len_arm]++;
+                 }
+-                const int n_draft_max = std::min(slot.get_n_draft_max(), cap);
++                const int remaining = slot.get_n_draft_max();
++                const int runtime_cap = g_strix_draft_cap.load(std::memory_order_relaxed);
++                const int table_cap = slot.spec_sampling ? muse_table_sampled : muse_table_greedy;
++                const int n_draft_max = q4r_muse36
++                    ? muse38_proposal_cap(params_base.speculative.draft.n_max,
++                            common_speculative_n_max(spec.get()), runtime_cap,
++                            std::min(table_cap, cap), remaining, llama_n_batch(ctx_tgt),
++                            params_base.speculative.draft.n_min)
++                    : std::min(remaining, cap);
++                if (q4r_muse36) {
++                    // Log bounded numeric state only, including whether the sampled
++                    // table was inherited; INT_MAX represents an unset limit.
++                    static thread_local uint64_t muse_limit_count = 0;
++                    if (++muse_limit_count <= 4 || muse_limit_count % 128 == 0) {
++                        SLT_INF(slot, "Q4R_MUSE38_LIMIT schema=1 requested=%d initialized=%d runtime=%d table=%d table_set=%d sampled_table_set=%d sampled=%d remaining=%d target_batch=%u selected=%d chosen=%d gpu_layers=%d\n",
++                                int(params_base.speculative.draft.n_max), common_speculative_n_max(spec.get()),
++                                runtime_cap, table_cap, int(muse_table_set), int(muse_sampled_table_set),
++                                int(slot.spec_sampling), remaining, llama_n_batch(ctx_tgt), cap, n_draft_max,
++                                params_base.n_gpu_layers);
++                    }
++                }
+ 
+                 if (n_draft_max > 0) {
+                     GGML_ASSERT(slot.can_speculate());
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -39,6 +39,7 @@
+     bool embeddings;
+     bool embeddings_nextn;        // also extract the hidden state before the final output norm
+     bool embeddings_nextn_masked; // extract for only rows where batch.logits != 0
++    int32_t muse_prefix38 = 0;  // 0 keeps the configured projection
+     bool muse_pack37 = false;    // private admitted DFlash2 selector transport
+     bool causal_attn;
+     bool offload_kqv;
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -939,6 +939,7 @@
+             cparams.embeddings_nextn        == other.cparams.embeddings_nextn        &&
+             cparams.embeddings_nextn_masked == other.cparams.embeddings_nextn_masked &&
+             cparams.muse_pack37             == other.cparams.muse_pack37             &&
++            cparams.muse_prefix38           == other.cparams.muse_prefix38 &&
+             cparams.causal_attn             == other.cparams.causal_attn             &&
+             arch  == other.arch  &&
+             gtype == other.gtype &&
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -121,6 +121,7 @@
+     void set_embeddings (bool value);
+     void set_embeddings_nextn(bool value, bool masked);
+     void set_muse_pack37(bool value);
++    void set_muse_prefix38(int32_t value);
+     void set_embeddings_layer_inp(uint32_t lid, bool enable);
+     void set_embeddings_layer_inp_hc_mixed(bool enable);
+     void set_nextn_layer_offset(int32_t offset);
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1,6 +1,7 @@
+ #include "muse37.h"
+ #include "nano34.h"
+ #include "phase35.h"
++#include "phase38.h"
+ #include "q4r33.h"
+ #include "llama-context.h"
+ 
+@@ -1486,6 +1487,17 @@
+ 
+     cparams.embeddings_nextn        = value;
+     cparams.embeddings_nextn_masked = masked;
++}
++
++void llama_set_muse_prefix38(llama_context * ctx, int32_t value) {
++    ctx->set_muse_prefix38(value);
++}
++
++void llama_context::set_muse_prefix38(int32_t value) {
++    // The full-size graph was reserved at admission. Prefix size is part
++    // of can_reuse; changes only narrow the head and selector.
++    if (muse_pack37_rows) synchronize();
++    cparams.muse_prefix38 = cparams.muse_pack37 ? value : 0;
+ }
+ 
+ void llama_context::set_muse_pack37(bool value) {
+@@ -1695,9 +1707,16 @@
+             ubatch.n_tokens>=1 && ubatch.n_tokens<=4 && n_outputs==int32_t(ubatch.n_tokens);
+     const unsigned run36 = small36 && (trace35 || verify36) ? ++seen36[ubatch.n_tokens] : 0;
+     const bool probe36 = verify36 && !cparams.cb_eval && run36==3;
+-    const bool sample35 = (seq35 && (seq35 <= (group35 == 2 ? 24u : 4u) || seq35 % 128 == 0)) ||
++    // Separate diagnostic run only; bounded independently for each family and
++    // row bucket, with user callbacks taking precedence.
++    static const bool phase38 = nano34::flag("Q4R_PHASE38", false);
++    static thread_local q4r_phase38::Budget budget38;
++    const bool probe38 = phase38 && cparams.n_seq_max == 1 &&
++            budget38.select(family35, draft35, cparams.cb_eval != nullptr,
++                            ubatch.n_tokens, int32_t(n_outputs));
++    const bool sample35 = probe38 || (seq35 && (seq35 <= (group35 == 2 ? 24u : 4u) || seq35 % 128 == 0)) ||
+             (trace35 && run36>0 && run36<=3);
+-    const bool probe35 = probe36 || (phase35 && family35 && !draft35 && !cparams.cb_eval &&
++    const bool probe35 = probe38 || probe36 || (phase35 && family35 && !draft35 && !cparams.cb_eval &&
+             group35 == 2 && !probed35[family35] && cparams.n_seq_max == 1);
+     const auto reused35 = n_reused;
+     const int64_t dt_t0 = dt || sample35 ? ggml_time_us() : 0;
+@@ -1780,11 +1799,20 @@
+     const int64_t submit35 = sample35 ? ggml_time_us() : 0;
+     const auto status = [&]() {
+         q4r_phase35::Scope scope(probe35 ? sched.get() : nullptr, phases35);
+-        return graph_compute(res->get_gf(), ubatch.n_tokens > 1);
++        const auto result = graph_compute(res->get_gf(), ubatch.n_tokens > 1);
++        // Include work after the final marked node in the final host segment.
++        if (probe38) ggml_backend_sched_synchronize(sched.get());
++        return result;
+     }();
+     if (probe35 && status == GGML_STATUS_SUCCESS) {
+-        if (!probe36) probed35[family35] = true;
++        if (!probe36 && !probe38) probed35[family35] = true;
+         const auto * u = phases35.us;
++        if (probe38) {
++            LLAMA_LOG_INFO("Q4R_PHASE38 family=%s rows=%u outputs=%d bucket=%d reused=%d gdp_us=%lld moe_us=%lld mm_us=%lld index_us=%lld attn_us=%lld other_us=%lld segments=%d source=fenced_host diagnostic_only=1\n",
++                label35, unsigned(ubatch.n_tokens), int(n_outputs), q4r_phase38::bucket(ubatch.n_tokens, int32_t(n_outputs)), int(n_reused != reused35),
++                (long long)u[q4r_phase35::gdp], (long long)u[q4r_phase35::moe], (long long)u[q4r_phase35::mm],
++                (long long)u[q4r_phase35::index], (long long)u[q4r_phase35::attn], (long long)u[q4r_phase35::other], phases35.boundaries);
++        }
+         LLAMA_LOG_INFO("Q4R_PHASE35 family=%s rows=%u gdp_us=%lld moe_us=%lld mm_us=%lld index_us=%lld attn_us=%lld other_us=%lld segments=%d source=fenced_host\n",
+             label35, unsigned(ubatch.n_tokens), (long long)u[q4r_phase35::gdp], (long long)u[q4r_phase35::moe],
+             (long long)u[q4r_phase35::mm], (long long)u[q4r_phase35::index], (long long)u[q4r_phase35::attn],
+@@ -1815,7 +1843,7 @@
+                     ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_IGPU)) ++gpu35;
+             else ++other35;
+         }
+-        if (family35==1 && !draft35 && (run36==1 || probe36 || group35==2)) {
++        if (family35==1 && !draft35 && (run36==1 || probe36 || probe38 || group35==2)) {
+             LLAMA_LOG_INFO("Q4R_SHAPE36 rows=%u outputs=%d mx_id=%d with_ids=%d fenced=%d source=graph\n",
+                     unsigned(ubatch.n_tokens),int(n_outputs),mx36,indexed36,int(probe35));
+         }
+--- a/src/muse37.h
++++ b/src/muse37.h
+@@ -7,6 +7,14 @@
+ 
+ // Internal core/common contract. Only the already-admitted Muse owner enables it.
+ LLAMA_API void llama_set_muse_pack37(struct llama_context * ctx, bool value);
++
++LLAMA_API void llama_set_muse_prefix38(struct llama_context * ctx, int32_t value);
++
++// Count only the proposals visible to the verifier. Attention and KV see all
++// positions. This never narrows unadmitted graphs or a request for raw logits.
++inline int64_t muse38_projected(bool anchor, int64_t rows, int32_t cap) {
++    return anchor && rows >= 3 && rows <= 16 && cap > 0 && cap < rows-1 ? cap : rows-1;
++}
+ 
+ inline bool q4r_muse37_width_valid(int64_t padded, int64_t top_k) {
+     return top_k > 0 && top_k <= 65535 && padded > 0 && top_k * (top_k + 1) < padded;
+--- a/src/models/dflash.cpp
++++ b/src/models/dflash.cpp
+@@ -571,15 +571,18 @@
+     const int64_t n_blocks = g.ubatch.n_seqs_unq;
+     GGML_ASSERT(n_blocks > 0 && n_tokens % n_blocks == 0);
+     GGML_ASSERT(!compact || (n_blocks == 1 && n_tokens > 1));
+-    const int64_t projected = n_tokens - (compact ? 1 : 0);
++    const int64_t projected = compact ?
++            muse38_projected(g.cparams.muse_pack37, n_tokens, g.cparams.muse_prefix38) : n_tokens;
+     GGML_ASSERT(res->t_logits->ne[1] == projected);
+     if (!tokens) {
+         return;
+     }
+ 
+     const int64_t tokens_per_block = n_tokens / n_blocks;
+-    const int64_t source_rows = tokens_per_block - (compact ? 1 : 0);
+-    const int64_t block_size = std::min<int64_t>(tokens_per_block, hparams.dflash_block_size);
++    const int64_t source_rows = compact ? projected : tokens_per_block;
++    const int64_t logical_rows = std::min<int64_t>(tokens_per_block, hparams.dflash_block_size);
++    const int64_t block_size = compact ? projected + 1 : logical_rows;
++    GGML_ASSERT(block_size <= logical_rows);
+     const int64_t row_used   = top_k + top_k * top_k;
+     const bool compact37 = g.cparams.muse_pack37 && g.cparams.embeddings_nextn &&
+         !g.cparams.embeddings_nextn_masked && g.cparams.pooling_type == LLAMA_POOLING_TYPE_NONE &&
+@@ -659,6 +662,11 @@
+     }
+ 
+     packed = ggml_reshape_2d(ctx0, packed, packed_width, block_size * n_blocks);
++    if (block_size < logical_rows) {
++        GGML_ASSERT(compact && n_blocks == 1 && g.cparams.muse_pack37);
++        // Keep the existing NextN stride and row count for the decoder.
++        packed = ggml_pad(ctx0, packed, 0, logical_rows - block_size, 0, 0);
++    }
+     g.cb(packed, "dflash2_lattice", -1);
+     res->t_h_nextn = packed;
+     ggml_build_forward_expand(g.gf, packed);
+@@ -1127,12 +1135,21 @@
+     const bool q4r_compact = legacy_anchor || anchor37;
+     if (q4r_compact) {
+         GGML_ASSERT(cur->ne[0] == n_embd && cur->ne[1] == n_tokens && ggml_is_contiguous(cur));
+-        cur = ggml_view_2d(ctx0, cur, n_embd, n_tokens - 1, cur->nb[1], cur->nb[1]);
++        const int64_t projected38 = muse38_projected(anchor37, n_tokens, cparams.muse_prefix38);
++        cur = ggml_view_2d(ctx0, cur, n_embd, projected38, cur->nb[1], cur->nb[1]);
++        if (projected38 < n_tokens - 1) {
++            static std::atomic<unsigned> cuts38[17]{};
++            const unsigned cut = 1u << unsigned(projected38);
++            if (!(cuts38[n_tokens].fetch_or(cut, std::memory_order_relaxed) & cut)) {
++                LLAMA_LOG_INFO("Q4R_MUSE38_PREFIX rows=%lld projected=%lld omitted=%lld\n",
++                        (long long)n_tokens, (long long)projected38, (long long)(n_tokens-1-projected38));
++            }
++        }
+         static std::atomic<unsigned> seen{0};
+         const unsigned bit = 1u << (unsigned) n_tokens;
+-        if (!(seen.fetch_or(bit, std::memory_order_relaxed) & bit)) {
++        if (projected38 == n_tokens-1 && !(seen.fetch_or(bit, std::memory_order_relaxed) & bit)) {
+             LLAMA_LOG_INFO(anchor37 ? "Q4R_MUSE_ANCHOR37 skipped=1 rows=%lld projected=%lld\n" : "Q4R_DFLASH_ANCHOR skipped=1 rows=%lld projected=%lld\n",
+-                    (long long) n_tokens, (long long) n_tokens - 1);
++                    (long long) n_tokens, (long long) projected38);
+         }
+     }
+     cur = build_lora_mm(output, cur, output_s);
