@@ -2,13 +2,11 @@
 
 Work on [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test35-nano-muse-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test35 in Studio](TEST35_STUDIO.md) and its [Windows and CPU evidence](TEST35.md). Next collect matched plain and drafted results on the 8060S. Treat the two final-layer changes as experiments until quantized output and timings agree with the controls.
-
-Use the [post-build audit](TEST35_ARCHITECTURE_AUDIT.md) for the next comparison. Confirm Muse draft execution per request. For Nano, verify actual MXFP4 tile dispatch, GDP preparation and residual costs before selecting the first HIP change.
+Read the [Test35 results](TEST35_RESULTS.md) and [Test36 plan](TEST36_PLAN.md) first. Original Muse INT4 fails on `inkling2` before tensor execution. Do not retry G2 on Test35. Nano ran with and without Auto-MTP. Maximum 4 still used the short controller, lost lookup and changed physical batch. Keep the [Test35 ZIP for Nano](TEST35_STUDIO.md) and stock for Muse.
 
 ## Decisions and next steps
 
-1. Prioritize **Mistral Nano** and **Muse Glimmer 1.5 30B** in one HIP engine. Read the [Windows and Gufo analysis](HIP_ENGINE_REVIEW.md), [Test35 sequence](TEST35_PLAN.md) and [experiments](TEST35_CANDIDATES.md). Compare with an unchanged Muse GGUF and DFlash-2 compatibility check and the Nano cold baseline at 2,048 / 2,048. Muse runtime qualification is open.
+1. Fix and verify the Muse tokenizer against a known-good reference, then qualify the target before its DFlash-2 assistant. In parallel isolate Nano lookup and short Auto-MTP at identical physical batch and KV type. Use the [source audit](TEST35_ARCHITECTURE_AUDIT.md), [experiment register](TEST35_CANDIDATES.md) and [HIP review](HIP_ENGINE_REVIEW.md) for profiling. There is no Test36 build yet.
 2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Defer chat dictionary expansion and any separate Qwen4 Q4 work.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
@@ -22,6 +20,9 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Nano MXFP4 MoE, Test35 plain | 28.95 tok/s | 34.54 ms | Two responses, F16 KV, [observations](TEST35_RESULTS.md) |
+| Nano Test35 Auto max 3 | 35.37 tok/s | 52.86 ms | One response, lookup on, physical batch 2,048 |
+| Nano Test35 Auto max 4 | 31.45 tok/s | 53.05 ms | One response, effective cap 3, lookup off, physical batch 512 |
 | Nano MXFP4_MOE, Test34 2,048 / 2,048 | 27.64 tok/s | 36.18 ms | Plain, 292.51 tok/s cold prefill, [analysis](TEST34_AUTO_ANALYSIS.md) |
 | Flash-Next EXL3, Test34 at 145–157K | 39.45 tok/s | 48.01 ms | Auto 1–3, no projector, four-row window limit |
 | Flash-Next EXL3, Test34 at 128–142K | 36.53 tok/s | 60.78 ms | Auto 1–3 with image history, four-row window limit |
@@ -45,7 +46,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For a Studio smoke check use [Test34](TEST34_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For a Nano Studio smoke check use [Test35](TEST35_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and Flash-Next image history. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 

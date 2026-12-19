@@ -2,13 +2,13 @@
 
 19 December 2026 · [Sequence and gates](TEST35_PLAN.md) · [HIP and model review](HIP_ENGINE_REVIEW.md) · [Current package](TEST35_STUDIO.md)
 
-The [first build](TEST35.md) passed Windows packaging and synthetic target checks. Host tests cover short Auto-MTP admission and Muse shape checks. It also includes optional phase diagnostics, early row selection in the two final blocks and batched Muse feature reads. All **device experiments** below remain **NOT_RUN**. Use the existing [device evidence](TEST34_AUTO_ANALYSIS.md) as a starting point. The earlier [candidate list](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_CANDIDATES.md) and [adaptive design](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_PLAN.md) remain available for provenance.
+The [first build](TEST35.md) passed Windows packaging and synthetic target checks. Host tests cover short Auto-MTP admission and Muse shape checks. It also includes optional phase diagnostics, early row selection in the two final blocks and batched Muse feature reads. The [first Test35 device logs](TEST35_RESULTS.md) show real Nano generation and an early Muse tokenizer failure. Controlled comparisons below remain open. Follow the [Test36 sequence](TEST36_PLAN.md) before resuming the original register. The earlier [candidate list](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_CANDIDATES.md) and [adaptive design](https://github.com/Griggelor/Qwen4-Rulith/blob/6afa19a75dd94277122df3cdc10af7eb31386973/docs/TEST35_PLAN.md) remain available for provenance.
 
 ## Findings after the first build
 
 Read the [source audit and screening method](TEST35_ARCHITECTURE_AUDIT.md) before selecting a kernel. The historical 25,274-token Nano run already entered WY. Its first twelve full batches could not use the positive-output final-layer crop. For Muse, confirm that a rejected assistant has not left a target-only run. Check slot rollback near the first actual KV overwrite. Separately reproduce the optional Nano F16 compact plus sliced query corner before broadening that path.
 
-## First decision per model
+## Original Test35 decisions per model
 
 | Priority | Start with | What decides the next change |
 | --- | --- | --- |

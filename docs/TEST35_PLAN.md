@@ -2,6 +2,8 @@
 
 19 December 2026 · [First Windows candidate](TEST35.md) · [Studio guide](TEST35_STUDIO.md) · [HIP source review](HIP_ENGINE_REVIEW.md) · [Experiment register](TEST35_CANDIDATES.md) · [Test34 evidence](TEST34_AUTO_ANALYSIS.md) · [Rollback](TEST34_STUDIO.md)
 
+**Device update** · [Test35 observations](TEST35_RESULTS.md) identified a Muse vocabulary failure and a difference between the Nano short controller and lookup gates. Follow the [Test36 plan](TEST36_PLAN.md) for current priorities. This document retains the original Test35 sequence.
+
 ## Implementation checkpoint
 
 The first [portable](TEST35_STUDIO.md) contains part of 35.1, the short-controller correction in 35.2, two guarded final-block experiments and a guarded Muse assistant read path. It combines separately switchable changes in one experimental build. Windows packaging and small CPU comparisons passed. The baseline comparisons on the actual device in 35.0 are still needed. The later gates below remain in force. See [verified scope](TEST35.md) for what has run.

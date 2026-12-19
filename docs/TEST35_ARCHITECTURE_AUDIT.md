@@ -2,7 +2,7 @@
 
 19. Dezember 2026 · [Paket und Prüfsummen](TEST35.md) · [Testanleitung](TEST35_STUDIO.md) · [Versuchsregister](TEST35_CANDIDATES.md) · [Vergleich der Engines](HIP_ENGINE_REVIEW.md)
 
-**Für Nano hat die Messung der tatsächlich rechnenden GPU-Arbeitsgruppen pro Experte Priorität.** Bei Muse prüfen wir zuerst, ob der angeforderte Assistent wirklich läuft. Dann testen wir die Übergabe der fünf Zwischenwerte auf der GPU. Beide Experimente haben eine funktionierende Referenz im bisherigen Code. Das Test35-ZIP bleibt für die laufenden Vergleiche unverändert.
+**Nach den [ersten Gerätetests](TEST35_RESULTS.md) gilt der [Test36-Plan](TEST36_PLAN.md).** Bei Muse blockiert der Tokenizer bereits das Zielmodell. Bei Nano trennen wir zuerst den Einfluss der Wiederverwendung von Tokenfolgen, der MTP-Tiefe und der physischen Batchgröße. Die folgenden Architekturversuche bleiben für das anschließende Profiling relevant. Das Test35-ZIP bleibt unverändert.
 
 Untersucht wurden der [Test35-Build](https://github.com/Griggelor/Qwen4-Rulith/commit/456b36115764ab6e5eb2b3d5f440772d4a496752), die [gestuften Änderungen](../research/test35/engine.patch) und die [festgelegte Engine](../source-lock.json). Funktionsnamen beziehen sich auf den zusammengesetzten Quellstand. Links in den externen Repositories zeigen auf festgelegte Revisionen. Grundlage der Zahlen sind frühere Test34-Logs, Quellcode und ausdrücklich gekennzeichnete Rechenbeispiele. Neue Gerätewerte für Test35 stehen aus.
 

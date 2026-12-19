@@ -1,10 +1,10 @@
 # Portable builds · 19 December 2026
 
-Use [Test35](TEST35_STUDIO.md) for the next Nano and Muse Glimmer 1.5 tests. Keep Test34 as the Nano rollback. Real Muse and DFlash-2 qualification is open.
+Use [Test35 for Nano](TEST35_STUDIO.md) and keep Test34 for rollback. Original Muse INT4 fails in the Test35 tokenizer. Keep the working stock engine for Muse. [Device results](TEST35_RESULTS.md) · [Test36 plan](TEST36_PLAN.md). No new ZIP.
 
 | Build | Use | Evidence |
 | --- | --- | --- |
-| [Test35](TEST35_STUDIO.md) | **Nano and Muse 1.5** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260), 590 payloads and [synthetic Nano and Muse target checks](TEST35.md) verified. |
+| [Test35](TEST35_STUDIO.md) | **Nano** · Muse INT4 blocked · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260), 590 payloads and [synthetic Nano and Muse target checks](TEST35.md) verified. |
 | [Test34](TEST34_STUDIO.md) | **Nano HIP** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) | [Revised Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012), 588 payloads and [paired Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) verified. [Nano Studio observations](TEST34_RESULTS.md) at physical batch 512 and [follow-up through 2,048](TEST34_AUTO_ANALYSIS.md). Wide controller inactive. |
 | [Test33](TEST33_STUDIO.md) | **Nano, Flash-Next and Qwen4** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993), 586 payloads and [synthetic Nano CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50360912859) verified. [Studio evidence](TEST33_RESULTS.md) includes two Nano prefill failures. |
 | [Test32](TEST32_STUDIO.md) | **Qwen4 and Flash-Next** · [Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831/artifacts/17241880654) | [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50328877831) and 583 payload hashes verified. [Studio observations](TEST32_RESULTS.md). Controlled qualification open. |

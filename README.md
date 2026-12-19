@@ -1,12 +1,13 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). The current development targets are Mistral 5 Nano Preview and Muse Glimmer 1.5 30B. [Test35](docs/TEST35.md) passed Windows packaging and synthetic CPU comparisons. Both real models and the Muse DFlash-2 pair still need device checks.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). The current development targets are Mistral 5 Nano Preview and Muse Glimmer 1.5 30B. [Test35](docs/TEST35.md) passed Windows packaging and synthetic CPU comparisons. On the 8060S, Nano completed four responses. The original Muse INT4 GGUF stops at the unsupported `inkling2` pre-tokenizer. Keep the original file and use the working stock engine for Muse until G0 passes.
 
 **19 December 2026 · [test35-nano-muse-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test35-nano-muse-hip)**
 
 | What you need | Where to go |
 | --- | --- |
-| Try Test35 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) · [Studio guide in German](docs/TEST35_STUDIO.md) · [Build evidence and hashes](docs/TEST35.md) |
+| Review Test35 and plan Test36 | [Device results and causes](docs/TEST35_RESULTS.md) · [Test36 priorities and acceptance tests](docs/TEST36_PLAN.md) · Documentation only, no new binary |
+| Try Test35 for Nano | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) · [Studio guide in German](docs/TEST35_STUDIO.md) · [Build evidence and hashes](docs/TEST35.md) |
 | Decide what to optimize | [Architecture audit in German](docs/TEST35_ARCHITECTURE_AUDIT.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
 | Build Test35 | [Windows candidate](.github/workflows/test35.yml) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) |
 | Roll back Nano to Test34 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Studio setup](docs/TEST34_STUDIO.md) · [Auto-MTP analysis](docs/TEST34_AUTO_ANALYSIS.md) |
