@@ -2,6 +2,8 @@
 
 **Experiment für Windows x64, Radeon 8060S (gfx1151).** [Test34-Studio-gfx1151.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) · [CPU-Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) · [Änderungen](TEST34.md) · [Test33](TEST33_STUDIO.md)
 
+**[Aktuelle Messungen](TEST34_AUTO_ANALYSIS.md)** Nano erreichte bei 2.048 / 2.048 ohne MTP 292,51 tok/s im kalten Prefill. Bei Flash-Next EXL3 mit passendem MTP-Kopf, einem Slot und Standard-Seed ist Maximum 3 die geprüfte adaptive Einstellung mit oder ohne Projektor. Ein Maximum von 4 schaltete in diesem Build bei Flash-Next auf eine feste effektive Tiefe von 3. Die [Erweiterungen für Test35](TEST35_PLAN.md) sind geplant.
+
 ## Start
 
 Das GitHub-Archiv und die darin enthaltene ZIP-Datei in einen neuen Ordner entpacken. Die Unterordner `hip`, `.kpack` und `ds41` zusammenlassen. In Studio den Ordner **hip** aus Test34 wählen. Die bisherige Installation behalten. Keine Skripte oder zusätzlichen DLLs erforderlich.

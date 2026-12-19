@@ -6,7 +6,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 
 | What you need | Where to go |
 | --- | --- |
-| Run Nano with Test34 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Studio setup](docs/TEST34_STUDIO.md) · [Test35 candidates](docs/TEST35_CANDIDATES.md) |
+| Run Nano with Test34 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Studio setup](docs/TEST34_STUDIO.md) · [Auto-MTP analysis](docs/TEST34_AUTO_ANALYSIS.md) · [Test35 plan](docs/TEST35_PLAN.md) |
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |
 | Roll back Qwen4 or Flash-Next | [Test32 Studio guide and experimental ZIP](docs/TEST32_STUDIO.md) · [Delivery and rollback](docs/PORTABLE.md) |

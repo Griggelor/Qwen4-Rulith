@@ -2,11 +2,11 @@
 
 19 December 2026 · [Current design](TEST34.md) · [Device procedure](TEST34_STUDIO.md)
 
-These are open experiments. Rank them by wall time on the actual 8060S workload. Preserve explicit settings and a same-package fallback. Compare both quality and time to complete the task.
+The [implementation plan](TEST35_PLAN.md) sets the sequence and acceptance checks based on the [latest analysis](TEST34_AUTO_ANALYSIS.md). These are open experiments. Rank them by wall time on the actual 8060S workload. Preserve explicit settings and a same-package fallback. Compare both quality and time to complete the task.
 
 | Priority | Measurement or trigger | Next change | Acceptance check |
 | --- | --- | --- | --- |
-| 0 | [Test34 plain prefill](TEST34_RESULTS.md) at 264.81 tok/s | Hold logical batch 2,048 and measure physical batch 512, 1,024 and 2,048 without MTP. Profile target GPU work separately from the NextN synchronization wait. | Same cold prompt, repeatability, time to first token, memory and stability. |
+| 0 | [Test34 plain prefill](TEST34_AUTO_ANALYSIS.md) at 292.51 tok/s | Repeat the 2,048 / 2,048 baseline, then isolate logical and physical batch changes at 4,096. Profile target GPU work separately from the NextN synchronization wait. | Same cold prompt, repeatability, time to first token, memory and stability. |
 | 0 | Wide controller inactive and observed capacity 3 | Trace requested and instantiated types, leading NONE, sampled table and effective caps independently. Test embedded Nano as Studio launches it. | Preserve explicit overrides, mixed configurations and seed rules. Demonstrate eligible probes above 3 on device when permitted. |
 | 1 | Plain beats speculation on low acceptance text | Compare total time per emitted token including a plain option. Test a fallback with periodic re-probes and correct draft resumption. | Preserve the sampling contract, cache continuity and explicit minima. Test prose, edits, rejection and cancellation. |
 | 0 | [Test33 Nano Sgemm failure](TEST33_RESULTS.md) recurs on Test34 | Isolate the first failed operation on the 8060S with no projector or MTP. Vary physical batch 2,048 / 4,096 / 8,192. Capture dimensions, strides, types and synchronization status. | Complete a cold 24,213-token prefill and continuation before comparing MTP. Check both short and long inputs and avoid silent setting changes. |
@@ -22,7 +22,7 @@ These are open experiments. Rank them by wall time on the actual 8060S workload.
 
 ## Flash-Next and projector handling
 
-[Observed behavior](TEST34_RESULTS.md) already permits adaptive MTP on Flash-Next with the projector loaded, including text generation after image input. Preserve that option. Nano currently excludes a loaded projector at model matching. Qualify Nano independently before allowing a text-only request through that gate.
+[Observed behavior](TEST34_AUTO_ANALYSIS.md) already permits adaptive MTP on Flash-Next with the projector loaded, including text generation after image input. Preserve that option. Nano currently excludes a loaded projector at model matching. Qualify Nano independently before allowing a text-only request through that gate.
 
 1. With the same build and text, compare projector unloaded and loaded at MTP maximum 3. Keep the sidecar, prompt, occupied context, KV types, batch, sampling, output limit and cache state constant. Verify actual choices and time per emitted token. Compare the observed fixed-three setup separately.
 2. With the projector loaded, separate text-only, freshly processed image input and text following cached image history. Do not equate server capability (`has_mtmd`) with actual input. Inspect `find_next_media_chunk`, the retained prefix after cache selection and actual chunk processing. Treat replay of an old image after cache eviction separately from a new attachment whenever provenance is available.

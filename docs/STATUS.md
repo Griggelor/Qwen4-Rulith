@@ -2,7 +2,7 @@
 
 19 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-Use the revised experimental [Test34 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) and [setup guide](TEST34_STUDIO.md). [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS. [First Nano Studio runs](TEST34_RESULTS.md) on the 8060S PASS for text generation at 25–27K with physical batch 512. Adaptive 1–2 observed. [Follow-up logs](TEST34_RESULTS.md) show Nano at physical batch 1,024 and Flash-Next at fixed depth 3 without a projector. Wide admission BLOCKED. Controlled qualification and the previous 8,192 failure case remain open. See [Test33 Studio observations](TEST33_RESULTS.md). Keep stock for Nano following the Test33 HIP prefill failures. Discard the first Test34 artifact (17266755037) due to Q8_0 divergence.
+Use the revised experimental [Test34 Studio ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) and [setup guide](TEST34_STUDIO.md). [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765) PASS. [First Nano Studio runs](TEST34_RESULTS.md) on the 8060S PASS for text generation at 25–27K with physical batch 512. Adaptive 1–2 observed. [Latest analysis](TEST34_AUTO_ANALYSIS.md) covers Nano at 2,048 / 2,048 and 28 Flash-Next Auto requests with and without images. [Test35](TEST35_PLAN.md) is planned only. Wide admission BLOCKED. Controlled qualification and the previous 8,192 failure case remain open. See [Test33 Studio observations](TEST33_RESULTS.md). Keep stock for Nano following the Test33 HIP prefill failures. Discard the first Test34 artifact (17266755037) due to Q8_0 divergence.
 
 ## 18 December · Initial Nano changes
 
@@ -39,3 +39,9 @@ Next, compare Test33 and Test34 on the 8060S following the [Studio procedure](TE
 ## 19 December · Flash-Next text run and two more Nano sessions
 
 [Device observations](TEST34_RESULTS.md) cover nine Flash-Next replies at 145–152K averaging 38.87 tok/s. Maximum 4 gave capacity 3, Auto28 ineligible. Prior Test33 adaptive choices with the projector loaded were confirmed on text and image-bearing requests. Added a [media-aware comparison](TEST35_CANDIDATES.md) for Test35. Nano plain cold prefill at 2,048 / 1,024 reached 283.63 tok/s. A separate 1,024 / 512 run reused a checkpoint. No engine or package changes.
+
+## 19 December · Physical batch 2,048 and adaptive Flash-Next
+
+[Three further Studio logs](TEST34_AUTO_ANALYSIS.md), 29 completed replies. Nano plain 292.51 cold prefill and 27.64 decode tok/s. Flash-Next Auto 1–3 reached 39.45 tok/s without the projector and 36.53 with image history. All 28 Flash-Next requests allowed adaptation and reset timing. Lookup32 accepted 507 of 738 proposals. The recorded conversation ID was empty throughout. No evidence that simply reusing the index or disabling MTP on images improves throughput.
+
+[Implementation plan](TEST35_PLAN.md) prioritizes Nano profiling, reliable Auto admission, bounded learning across compatible turns and an isolated continuation dictionary. Prioritize automatic operation wherever safe and requested. No engine, package or sampling changes. Test35 NOT_RUN.

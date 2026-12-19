@@ -5,7 +5,7 @@ Work on [test34-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test34-
 ## Decisions and next steps
 
 1. Prioritize **Nano**, then **Flash-Next**, in the same Rulith engine. Qwen4 Q8_0 remains the regression baseline. Preserve its 200K acceptance protocol. No dedicated Q4 tuning or benchmarks.
-2. [Test34](TEST34.md) passed [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765). Read the [first device results](TEST34_RESULTS.md). Measure physical batch scaling in [Studio](TEST34_STUDIO.md) with MTP off. Investigate wide admission and the independent depth ceiling. Check [Test33 prefill failures and device measurements](TEST33_RESULTS.md), keep stock for Nano and preserve Flash-Next sidecar and EXL3 tests. Rank [Test35 candidates](TEST35_CANDIDATES.md) by device evidence.
+2. [Test34](TEST34.md) passed [Windows export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012) and [paired CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50410181765). Read the [device analysis](TEST34_AUTO_ANALYSIS.md) and follow the [Test35 plan](TEST35_PLAN.md). Start with Nano profiling and effective Auto-MTP limits. Keep adaptive drafting available across turns and projector states when qualified. Check [Test33 prefill failures and device measurements](TEST33_RESULTS.md), keep stock for Nano and preserve Flash-Next sidecar and EXL3 tests. Rank [Test35 candidates](TEST35_CANDIDATES.md) by device evidence.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
@@ -18,6 +18,9 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Nano MXFP4_MOE, Test34 2,048 / 2,048 | 27.64 tok/s | 36.18 ms | Plain, 292.51 tok/s cold prefill, [analysis](TEST34_AUTO_ANALYSIS.md) |
+| Flash-Next EXL3, Test34 at 145–157K | 39.45 tok/s | 48.01 ms | Auto 1–3, no projector, four-row window limit |
+| Flash-Next EXL3, Test34 at 128–142K | 36.53 tok/s | 60.78 ms | Auto 1–3 with image history, four-row window limit |
 | Flash-Next EXL3, Test34 at 145–152K | 38.87 tok/s | 66.75 ms | 9 replies without projector, fixed depth 3, [comparison](TEST34_RESULTS.md) |
 | Nano MXFP4_MOE, Test34 at 25–27K | 27.72 tok/s | 36.08 ms | Plain generation, [first Studio results](TEST34_RESULTS.md) |
 | Nano MXFP4_MOE, Test34 at 26K | 26.51 tok/s | 56.47 ms | Adaptive up to 2, one reply |

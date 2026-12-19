@@ -2,6 +2,8 @@
 
 19 December 2026 · [Setup](TEST34_STUDIO.md) · [Design](TEST34.md) · [Test35 candidates](TEST35_CANDIDATES.md)
 
+[Latest device analysis](TEST34_AUTO_ANALYSIS.md) adds physical batch 2,048 and both adaptive Flash-Next runs. See the [Test35 implementation plan](TEST35_PLAN.md).
+
 ## Nano device evidence, first five processes
 
 Five supplied processes on the Radeon 8060S. One ended during weight loading before a request, without a logged ROCm exception. Four reached idle after five completed, untruncated replies. No repeat of the [Test33 Sgemm failure](TEST33_RESULTS.md) at the settings below. The failing 8,192 physical batch configuration is still unverified on Test34. Prompt, projector, batch and build all changed. No evidence yet of a general fix.
@@ -75,4 +77,4 @@ The server distinguishes a projector being available from media chunks in the ef
 
 Two additional sessions with MTP off and no projector. At logical batch 1,024 and physical batch 512 the server restored 18,432 tokens. Evaluating the remaining 6,842 took 25.040 s (273.24 tok/s). Decode was 27.71 tok/s. Exclude this partial prompt from cold comparisons.
 
-At logical batch 2,048 and physical batch 1,024 the full 25,274-token cold prompt took 89.110 s (283.63 tok/s). Compared with the earlier 512 physical batch, this saved 6.33 s and increased throughput by 7.1% over one equal-length observation per setting. The cold reply decoded at 27.66 tok/s. All four replies combined yielded 27.59 tok/s. Next test 2,048 / 2,048 on an uncached prompt, then repeat for variance.
+At logical batch 2,048 and physical batch 1,024 the full 25,274-token cold prompt took 89.110 s (283.63 tok/s). Compared with the earlier 512 physical batch, this saved 6.33 s and increased throughput by 7.1% over one equal-length observation per setting. The cold reply decoded at 27.66 tok/s. All four replies combined yielded 27.59 tok/s. The [2,048 / 2,048 follow-up](TEST34_AUTO_ANALYSIS.md) completed at 292.51 tok/s. Repeated trials remain open.
