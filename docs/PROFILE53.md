@@ -1,9 +1,16 @@
-# Test53 experimental profile
+# Test53 · Modellprofile und Vorrang
 
-The Windows standalone server applies Test53 defaults only to recognized Flash Next, Muse Glimmer and Nano headers, with local GPU model admission and the existing profile conditions. Test53 is experimental and requires real model and device qualification. It does not assert a performance improvement or promote a kernel to a stable default.
+Der Windows-Server liest beim Start den Header eines lokalen GPU-Ziels. Die neuen Modellvorgaben erfordern einen Slot ohne Projektor, Embedding-Modus, Metadatenüberschreibungen, LoRA und Steuervektoren. Der Prozess behält jede explizite Einstellung bei, auch eine Null. Andere Modellfamilien erhalten keine neuen Vorgaben. Die Anwendung der Schalter ist durch den eigentlichen Anfrage-, Modell- und Graphpfad begrenzt.
 
-For eligible Nano, it defaults `Q4R_NANO_MASK49` and `Q4R_NANO_Q849` to 1; each retains its graph, cache and backend checks. Eligible families default `Q4R_MATCH49` and `Q4R_DEPTH47` to 1. Nano and Muse default `Q4R_PAUSE43` to 1; Nano defaults `Q4R_NANO46` and Muse defaults `Q4R_MUSE39_ADAPT` to 1. Existing sampler, request, drafter, context and geometry checks remain mandatory. A user-requested Flash dual experiment also defaults `Q4R_DUAL52` to 1, retaining its sidecar, transaction and capacity checks. No drafter or dual experiment is requested by this profile.
+| Modell | Standard im Test53-Paket |
+| --- | --- |
+| Alle drei | `Q4R_MATCH49=1` für die Auswahl nach Trefferklasse, `Q4R_DEPTH47=1` für bestätigte exakte Kopien und `Q4R_PREFIX48=1` für den residenten Präfixindex. |
+| Flash Next | Bei explizit gewähltem Dualversuch zusätzlich `Q4R_DUAL52=1`. Bis zu sieben exakte Kopien bei passender Kapazität und bestätigter Fortsetzung. Die Modellarme bleiben bei höchstens drei. |
+| Muse Glimmer | `Q4R_MUSE39_ADAPT=1` und `Q4R_PAUSE43=1` für die zugelassene adaptive Tiefe und Pause. |
+| Mistral Nano | `Q4R_PAUSE43=1`, `Q4R_NANO46=1`, `Q4R_NANO_MASK49=1` und `Q4R_NANO_Q849=1`. Die kompakte Zeilenauswahl greift nur bei passendem Q8_0-KV. Es wird kein Cache umquantisiert. |
 
-Explicit feature values take precedence. `Q4R_TEST53=0`, `Q4R_PROFILE=0`, or `Q4R_COMPAT45=1` suppress these new defaults, leaving Test52 policy and manual feature settings in place. Set `Q4R_TEST53=0` when rerunning tests that assume Test52 defaults. `Q4R_TEST53` in the startup log identifies the build; `Q4R_PROFILE53` reports admission and effective environment settings (-1 means unset). The profile does not enable Test52 branch, disk or NPU paths.
+[Die Kopiertiefe](DEPTH47.md) hängt von der jeweiligen Verifikationsroute ab. Insbesondere gibt es keine pauschale Siebenerfreigabe für Muse. [Der residente Index](PREFIX48.md) setzt unter anderem Text, Prompt-Cache und fehlende spekulative Decodierung voraus. [Die begrenzte Zweigprüfung](BRANCH53.md) hat eigene Laufzeitsperren. Der [NPU-Versuch](NPU53.md) benötigt eine freigegebene lokale Bibliothek.
 
-Host policy tests are synthetic; real model outputs, HIP dispatch and device performance remain NOT_RUN pending separate qualification.
+`Q4R_TEST53=0` stellt die Vorgaben vor Test53 wieder her. `Q4R_PROFILE=0`, `Q4R_PERF_AUTO=0` und `Q4R_COMPAT45=1` verhindern die neuen Modellvorgaben. Der exakte Binärvergleich verwendet das unveränderte Test52-Archiv. `Q4R_TEST53 build` nennt den Quellstand. `Q4R_PROFILE53` gibt die Zulassung und wirksame Umgebung aus. `-1` bedeutet hier nicht gesetzt. Eine Eins belegt noch keine Ausführung.
+
+Der Server wählt weder neue Modellgewichte noch einen Drafter. Der [DFlash-Gather](GATHER48.md) war in der Hostmessung langsamer. Er bleibt manuell, ebenso Eingriffe in die Modellarithmetik und der positionsabhängige experimentelle MTP-Fit. [Persistente Zustände](DISK52.md) können vertrauliche Eingaben enthalten und erfordern weiterhin einen ausdrücklich festgelegten privaten Speicherort und die Freigabe. Frühere Versuche bleiben im Code erhalten.

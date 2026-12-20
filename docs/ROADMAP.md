@@ -1,8 +1,19 @@
-# Entwicklungsroadmap · Test46 bis Test52
+# Entwicklungsroadmap · Test46 bis Test53
 
 [Entwicklungsstand](STATUS.md) · [Regler und Schalter](TEST48.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Frühere Abnahmeanforderungen](REGRESSION45.md)
 
-**Entwicklungsstand ist [Test52](TEST52.md).** Test49 bleibt seine unveränderte Quell- und Paketbasis. Der [Vergleich der vier Originalarchive](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382) prüft Test52 zusätzlich gegen Test45, Test48 und Test49. Der [Prüfplan](CASES52.md) trennt Softwarekontrollen und Geräteabnahme. Test46 und Test47 sind getrennt geprüfte Quellstufen. Test48 und Test49 sind eigenständige portable Windows-Bauten. Test50 ist eine Prüfserie auf dem unveränderten Test49-Paket und ein separater Rechenversuch. [Test51](TEST51.md) verifiziert zwei Sequenzen mit geteiltem Präfix in einem Zielbatch. Der Echtsystemtest bleibt zurückgestellt. Die frühere Test45-Fassung und ihre Rezepte bleiben erhalten. Der [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) bestätigt die Gleichheit der synthetischen Muse-Zielausgabe und der Nano-Ausgabe mit und ohne MTP über die drei Originalarchive.
+**Entwicklungsstand ist [Test53](TEST53.md).** Die aktive Entwicklungsfassung nutzt das vollständige Test52-Inventar. [Modellprofile](PROFILE53.md), [Zweigkosten](BRANCH53.md), [NPU-Steuerung](NPU53.md) und [Prüfungen](../verification/analysis53/README.md) sind getrennt dokumentiert. Die Geräteabnahme bleibt offen.
+
+| Test53 | Softwarestand | Offene Abnahme |
+| --- | --- | --- |
+| Flash Next | Automatische Trefferklassen, bestätigte längere exakte Kopien und breiter Dualpfad bei expliziter Dualwahl. Beide Q8_0-Drafter einzeln im CPU-Lader geprüft. | Das konkrete EXL3-Ziel mit Inco, MTP und beiden Köpfen gemeinsam prüfen. |
+| Muse | Adaptive Modellbreite, Pausen, Trefferklassen und begrenzte Zweigsuche. | Freie Codeausgabe und Kopien innerhalb und außerhalb des Draftfensters mit realem Modell. |
+| Nano | Zeitwerte, Pausen, Q8_0-Zeilenauswahl und Positionsmaske unter den jeweiligen Schutzbedingungen. | 7.359-Token-Fall und reale HIP-Ausführung einschließlich Rückfall. |
+| Geräteaufteilung | Wiederverwendbare Sitzung und Gewichte. Automatische Aufteilung nach drei vollständigen Vergleichen. Kein vollständiger MatMul im getesteten geteilten Graphen. | Tatsächlicher Vitis-AI-Aufruf, numerische Gleichheit, zeitliche Überlappung und Gesamtdauer einschließlich Vorbereitung und Transfers. |
+
+### Vergleichsbasis
+
+[Test52](TEST52.md) baut auf Test49 auf. Der [Vergleich der vier Originalarchive](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382) prüft Test52 zusätzlich gegen Test45, Test48 und Test49. Der [Prüfplan](CASES52.md) trennt Softwarekontrollen und Geräteabnahme. Test46 und Test47 sind getrennt geprüfte Quellstufen. Test48 und Test49 sind eigenständige portable Windows-Bauten. Test50 ist eine Prüfserie auf dem unveränderten Test49-Paket und ein separater Rechenversuch. [Test51](TEST51.md) verifiziert zwei Sequenzen mit geteiltem Präfix in einem Zielbatch. Der Echtsystemtest bleibt zurückgestellt. Die frühere Test45-Fassung und ihre Rezepte bleiben erhalten. Der [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) bestätigt die Gleichheit der synthetischen Muse-Zielausgabe und der Nano-Ausgabe mit und ohne MTP über die drei Originalarchive.
 
 ## Erhalt bestehender Funktionen
 
@@ -10,7 +21,7 @@
 | --- | --- | --- |
 | Wörterbuch und Vorrangregeln | Test46 stellt die gekoppelte und kurze Suche wieder her. Alle sechs Konfigurationen und die zusätzliche Schatten- und Exaktprüfung liefen mit synthetischem Muse-Server gegen direkte Greedy-Ausgabe. | Gleiche Schalter mit echten Flash- und Nano-Köpfen und im Flash-Dualbetrieb prüfen. |
 | Regler | Test46 trennt Pausen, Muse-Tiefenwahl, MTP-Fit und [Nano-Zeitwerte](NANO46.md). Test49 ergänzt die Auswahl nach Trefferklasse. Beide Muse-Tiefenregler mit Sampling und die Modellbeobachtung wurden am synthetischen Server ausgeführt. | MTP-Fit mit vollständiger Historie und Nano-Fortsetzungen auf passenden realen Modellen. Vergleich mit identischer Eingabe, Aufwand pro ausgegebenem Token und tatsächlicher Pause. |
-| [Kopiertiefe](DEPTH47.md) | Einzelpfade getrennt zuschaltbar. Der reale Index liefert unter vorgegebener Bestätigung Vorschläge bis sieben. [Dualprüfung mit simulierten Zuständen](DUAL49.md) deckt Tiefen 1 bis 7 ab. | Tatsächlich verifizierte Positionen 4 bis 7 bei Flash und Muse beziehungsweise 4 bis 5 bei Nano. Bei Flash Dual bleiben drei der Standard. [Test52](DUAL52.md) ermöglicht längere exakte Kopien nur auf ausdrückliche Anforderung. Der Nachweis mit allen drei realen Modellen steht aus. |
+| [Kopiertiefe](DEPTH47.md) | Einzelpfade getrennt zuschaltbar. Der reale Index liefert unter vorgegebener Bestätigung Vorschläge bis sieben. [Dualprüfung mit simulierten Zuständen](DUAL49.md) deckt Tiefen 1 bis 7 ab. | Tatsächlich verifizierte Positionen 4 bis 7 bei Flash und Muse beziehungsweise 4 bis 5 bei Nano. Bei explizitem Flash-Dualbetrieb öffnet Test53 den [breiteren Kopierpfad](DUAL52.md), wenn alle Grenzen es erlauben. Der Nachweis mit allen drei realen Modellen steht aus. |
 | Diagnose | Ausgeführte Runden pro Quelle und Breite, alle vier TLAR-Vergleiche im Server, Grenzen bis 200.000 Tokens im Hosttest, Lexikon und Phrasen einschließlich Schattenbetrieb. | Vergleich der Fehlerraten und Suchkosten bei freier Sprache, Programmcode, Werkzeugaufrufen und entfernten Kopien. |
 | Verifikation | [Hosttests](../verification/analysis49/README.md) für Auswahl, Rücknahme, Kontrollgrenzen und 1,4 Millionen Stichproben der Auswahlfunktion. | Gesamte Sampling-Kette mit Grammatik, echten Logits, Abbruch, Fortsetzung und Ressourcenmessung. |
 
@@ -47,7 +58,7 @@ Die folgenden Messungen werden je mit demselben Template, Gewichtssatz, Kontext,
 | [Radix und Checkpoints](PREFIX48.md) | Begrenzter Index über Anfragen im laufenden Prozess. Die Paketprüfung bestätigt die Wiederherstellung bei 2.048 Tokens. [Test52](DISK52.md) ergänzt eigenständige, vollständige Zustände über Neustarts mit eigener Speichergrenze. Einsparungen und Aufwand für große Modelle bleiben zu messen. |
 | [Zwei Vorschläge](BRANCH48.md) | Getrennte Referenzaufrufe bestanden. [Test51](TEST51.md) prüfte die gemeinsame Zielverifikation und Zustandsauswahl außerhalb des Servers in 32 Fällen. [Test52](FORK52.md) verbindet zwei echte exakte Treffer mit der Serversteuerung. Gesamtkosten und Geräteparität bleiben zu messen. |
 | [Nano-Maske](MASK49.md) und [Q8-Prefill](Q849.md) | Q8_0 mit tatsächlich ausgeführter kompakter Attention und CPU-Greedy-Parität im Test49-Bau bestätigt. Die Positionsmaske blieb auf CPU korrekt aus. Vor Leistungsfreigabe tatsächliche HIP-Auswahl, numerische Gleichheit, Rückfall und Arbeitssatz kontrollieren. |
-| [NPU/GPU](TEST50.md) | Projektion mit getrennten GGML-Graphen auf zwei CPU-Instanzen geprüft. [Test52](GRAPH52.md) integriert einen begrenzten Vitis-AI-Pfad mit vollständiger GPU-Gegenrechnung. Der echte NPU-Einsatz und eine arbeitssparende Aufteilung bleiben unbestätigt. |
+| [NPU/GPU](TEST50.md) | Projektion mit getrennten GGML-Graphen auf zwei CPU-Instanzen geprüft. [Test52](GRAPH52.md) integriert einen begrenzten Vitis-AI-Pfad mit vollständiger GPU-Gegenrechnung. [Test53](NPU53.md) spart im geteilten Prüfgraphen die betreffenden Spalten ein. Die Ausführung auf der echten NPU bleibt unbestätigt. |
 
 ## Vier Arbeitspakete vor der Geräteabnahme
 
@@ -58,7 +69,7 @@ Die folgenden Messungen werden je mit demselben Template, Gewichtssatz, Kontext,
 | Breite Flash-Kopien | [Dualpfad](DUAL52.md) mit Grenzen aller Kontexte und Hostprüfung der Rücknahme. [Prüfprogramm](../verification/analysis52/trio.py) für beide gleichzeitig geladenen Köpfe vorbereitet. | Beide Köpfe zusammen mit echtem Flash-Ziel, Übernahme von Positionen vier bis sieben, Ablehnung, Fortsetzung und Endzeit. |
 | NPU/GPU | [Vitis-AI-Anbindung](ORT52.md) und [Graph](GRAPH52.md) mit Gegenrechnung. Der getrennte CPU-Lauf prüft ONNX und die Ablehnung eines fehlenden NPU-Anbieters. | Unterstützte Datentypen und Geräteausführung mit AMD-Laufzeit, Transferkosten, numerische Gleichheit und Leistung. |
 
-Die [Eingaben und Kontrollen](CASES52.md) sind vorab festgeschrieben. Für keine der vier Optionen gibt es eine Standardfreigabe. Die [Test52-Prüfungen](../verification/analysis52/README.md) halten die früheren Teststufen aktiv.
+Die [Eingaben und Kontrollen](CASES52.md) sind vorab festgeschrieben. Test53 erprobt drei der vier Bereiche automatisch unter Bedingungen. Die persistente Ablage bleibt ausdrücklich zuzuschalten. Eine Leistungsfreigabe steht bei allen vier Punkten aus. Die [Test52-Prüfungen](../verification/analysis52/README.md) halten die früheren Teststufen aktiv.
 
 ## Ausgangsplan Test44 · historisch
 

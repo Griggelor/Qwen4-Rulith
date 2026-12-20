@@ -2,6 +2,12 @@
 
 **Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
 
+[Test53](docs/TEST53.md) ist der aktuelle Versuch. [Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Prüfsummen](docs/PORTABLE.md) · [Modellprofile](docs/PROFILE53.md) · [NPU-Aufteilung](docs/NPU53.md) · [Reproduktion](verification/analysis53/README.md)
+
+Bei passenden lokalen Modellen sind die neuen Profile voreingestellt. `Q4R_TEST53=0` stellt die vorherigen Vorgaben wieder her. Die Geräteabnahme mit den echten Zielen und der NPU ist offen.
+
+## Vergleichsstand Test52
+
 [Test52](docs/TEST52.md) integriert die Auswahl zwischen zwei Kopiervorschlägen, persistente Präfixzustände, breitere exakte Flash-Dual-Kopien und eine begrenzte NPU-Gegenrechnung. Die vier Optionen bleiben aus, bis sie ausdrücklich aktiviert werden. [Prüfmatrix](docs/CASES52.md) · [Reproduktion und Grenzen](verification/analysis52/README.md)
 
 [Test52 Windows-ZIP mit Prüfsummen](docs/PORTABLE.md) · [Kontrollen für Test52](verification/analysis52/controls.json) · [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382) · [Geprüfter Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/1af8cb6e1db169e7ea60b1270f37dfd4051c50fd)

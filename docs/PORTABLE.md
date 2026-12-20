@@ -1,5 +1,18 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test53
+
+[Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819) · [Quellstand 972451c3](https://github.com/Griggelor/Qwen4-Rulith/tree/972451c3210324c97c670224f96e1f2aedffd75a) · [Prüfbericht](../verification/analysis53/package.json) · [Schalter](TEST53.md)
+
+Das Entwicklungsartefakt enthält die vollständige Studio-Distribution. GitHub nennt als Ablaufdatum den 20.01.2027 um 00:47 Uhr MEZ. Den inneren ZIP-Inhalt zusammen entpacken und in Unsloth Studio den Ordner `hip` wählen. `.kpack` bleibt daneben. Die installierte Engine getrennt halten. Für die normale Nutzung ist keine zusätzliche NPU-Laufzeit erforderlich. Die Geräteabnahme steht aus.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 149974738 | `29f2c04393184ed69ef65a5ed275899fc1e46898ce58020408e3565c0dd85a5f` |
+| `Qwen4-Rulith_Portable_gfx1151_Test53-Studio.zip` | 149974530 | `464dc5462f4902ed9b64edfffe4fedb7b0a1020bafc0224a5c912dc693a39619` |
+
+Das Archiv enthält 335 Einträge. Alle 113 Quelldateien, die vier unveränderten Test44-GGML-Bibliotheken, die übrigen Test43-Laufzeitdateien, die Lizenz und die PE-Importe wurden unabhängig abgeglichen.
+
 ## Test52
 
 [GitHub-Artefakt 17392788780](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725/artifacts/17392788780) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725) · [Quellstand 1af8cb6e](https://github.com/Griggelor/Qwen4-Rulith/tree/1af8cb6e1db169e7ea60b1270f37dfd4051c50fd) · [Prüfbericht](../verification/analysis52/package.json) · [Schalter](TEST52.md) · [Vier Originalarchive im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382)

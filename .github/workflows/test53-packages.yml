@@ -1,0 +1,32 @@
+name: Test53 compare five original distributions
+on:
+  push:
+    branches: [test53-profiles-npu-split]
+    paths: ['.github/workflows/test53-packages.yml','verification/analysis53/compare.py','verification/analysis53/package.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the five archived builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/analysis53/compare.py fetch 17394985285
+      - name: Require greedy equality with Test45, Test48, Test49 and Test52
+        run: python -u verification/test38/fixture.py verification/analysis53/compare.py run
+      - name: Confirm the Test49 Q8 prefill path in the downloaded package
+        run: python -u verification/test49/q8.py "$pwd/version53/hip/llama-server.exe"
+      - name: Repeat the disk integrity and interruption suite on another runner
+        run: python -u verification/test38/fixture.py verification/test52/disk.py "$pwd/version53/hip/llama-server.exe"
+      - name: Confirm automatic defaults from the archived launch binary
+        run: python -u verification/test53/profiles.py "$pwd/version53/hip/llama-server.exe"

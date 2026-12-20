@@ -1,12 +1,21 @@
-# Test53 · Experimenteller Entwicklungskandidat
+# Test53 · Windows-Kandidat vor der Geräteabnahme
 
-Am 21.12.2026 auf [Test52](TEST52.md) aufgebaut. Der [Versuch](TEST53.md) ergänzt automatische Modellprofile, begrenzte Zweigprüfung, wiederverwendbare ONNX-Sitzung und teilbare Prefill-Projektion. Die lokale CPU-Kontrolle überprüfte die 64- und 128-Spalten-Teilung ohne vollständige Multiplikation, die Sperre bei Abweichung und die Wiederherstellung nach simuliertem Ausfall. Native Windows- und Paketkontrollen sind ausstehend. Echte Modelle, Studio, HIP und Vitis-Gerät sind NOT_RUN.
+[Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Prüfsummen](PORTABLE.md) · [Schalter](TEST53.md) · [Roadmap](ROADMAP.md) · [NPU](NPU53.md)
 
-Der [Windows-Lauf mit ONNX Runtime](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712807) hat die CPU-Ablehnung sowie die Wiederverwendung und Invalidierung der Sitzungen bestanden. Das lokale Replay der 113 Dateien, Linux-Syntaxkontrollen und zusätzliche [F16-, Q8_0- und Q4_0-Versuche](../verification/analysis53/encoded.cpp) bestanden einschließlich der nativen Wiederherstellung und erneuten Freigabeprüfung. Die [Aufteilung](NPU53.md) bleibt ein Geräteversuch.
+**Bau `972451c3210324c97c670224f96e1f2aedffd75a`** auf Test52. Echte Zielmodelle, gemeinsame Flash-EXL3-Inferenz, HIP-Gerät, Vitis-AI-Gerät und Studio sind NOT_RUN. Die Prüfergebnisse begründen keine Geschwindigkeitsangabe.
 
-[Direktes Linux-Staging](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696059402) scheiterte am historischen Test40-Inventar. Der neue Ablauf erzeugt die Quelldifferenz unter Windows, prüft sie per SHA-256 und prüft auf Linux zusätzlich alle 113 Dateien. Kein historischer Prüfschlüssel wurde geändert.
+| Prüfung | Ergebnis | Umfang |
+| --- | --- | --- |
+| Windows x64 HIP und Archiv | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819) | [Prüfbericht](../verification/analysis53/package.json) mit 335 Einträgen und 113 Quelldateien. Neun neue Header- und Schalterfälle, historische Start-, Nano-, Checkpoint- und Zweigprüfungen. |
+| Server und CPU | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712817) | [16 Kontrollanfragen](../verification/analysis53/controls.json) mit 512 ausgegebenen Tokens, vier Zweigprüfungen mit einer Wahl der Alternative und zwei Neustarts mit jeweils 2.048 wiederverwendeten Tokens. Beide tatsächlichen Flash-Drafter separat geladen. |
+| ONNX Runtime | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712807) | Der Produktionspfad verweigert die reine CPU-DLL. Separate CPU-Kontrolle bestätigt Sitzungstreffer, Änderungen an Form und Gewicht und korrekte Werte. |
+| Linux und GGML | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696196936) | Unveränderte 113 Hashes, historische Suite, Profil, Zweigbudget, geteilte Graphen mit 64 und 128 Spalten, bitgleiche Ausgabe bei ganzzahligen Testwerten, Fehlerfall, kodierte Wiederherstellung und erneute Freigabeprüfung. |
+
+**Numerische Grenze** Beim kleinen synthetischen Muse-Server ergab der Vergleich der skalaren CPU-Kontrolle mit dem nativen Ergebnis bei 81 Zeilen und 32 Spalten `exact=0 next=disabled`. Der Server behielt die vollständige Referenz und die ausgegebenen Tokens stimmten überein. Das ist ein belegter Rückfall. Eine erfolgreiche Freigabe der Teilung für Muse ist damit offen.
 
 ## Chronik
+
+Am 21.12.2026 entstand Test53 direkt aus Test52. Die vier neuen Header und fünf Änderungen an bestehenden Dateien betreffen die [Profile](PROFILE53.md), das [Zweigbudget](BRANCH53.md) und die [Aufteilung](NPU53.md). Die erste [unmittelbare Linux-Vorbereitung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696059402) scheiterte am historischen Test40-Inventar. Die korrigierte Prüfung übernimmt den verifizierten Windows-Quellunterschied und prüft das vollständige Inventar erneut unter Linux. Die früheren Hashes und alle Test52-Rezepte blieben unverändert.
 
 # Test52 · Windows-Kandidat vor der Geräteabnahme
 
