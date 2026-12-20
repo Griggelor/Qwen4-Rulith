@@ -1,12 +1,12 @@
 # Qwen4-Rulith
 
-**20 December 2026 · [Active development on test43-muse-nano-ram-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test43-muse-nano-ram-prefill)**
+**20 December 2026 · [Active development on test45-realtime-flash-muse-nano](https://github.com/Griggelor/Qwen4-Rulith/tree/test45-realtime-flash-muse-nano)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/AGENTS.md)
 
-[**Test44 development roadmap**](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/ROADMAP.md) · [Flash Next agent session](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/TEST44_FLASH.md) · [Nano sparse attention](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/TEST44_SPARSE.md) · [Rulith contribution plan](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/contrib/rulith/README.md)
+[**Test45 · Flash Next, Muse and Nano**](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/TEST45.md) · [Experimental Windows ZIP for gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/ROADMAP.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769) · [CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026688)
 
-Test43 remains the current package on Rulith 0.9.0. Integration of 0.10.0 and Test44 device measurements are pending.
+Rulith 0.10.0. Windows packaging and offline checks passed. Radeon, Studio and full target-model qualification remain open.
 
 [**Test43 · Muse and Nano memory and prefill**](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/TEST43.md) · [Complete experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941) · [Independent copy depth including Flash Next](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/TEST43_COPY.md) · [Archive and log checks](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/verification/analysis43/README.md)
 
