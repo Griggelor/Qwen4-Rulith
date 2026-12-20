@@ -2,6 +2,10 @@
 
 **20. Dezember 2026 · Integrationsstand vor Windows-Abnahme.** Der [neue Kandidat](TEST52.md) enthält die Serververifikation zweier Vorschläge, vollständige Checkpoints für Neustarts, breitere exakte Flash-Dualkopien und eine begrenzte NPU-Gegenrechnung im Modellgraphen. Alle vier Funktionen sind standardmäßig aus. Test49 bleibt die geprüfte Vergleichsbasis. Das Inventar umfasst 109 Dateien. Hostkontrollen für die Zweigauswahl, GGML-Referenz und Fehlerfall sowie Dualgrenzen bestanden. Windows, Gesamtparität und Hardwareeinsatz bleiben bis zum jeweiligen Nachweis offen.
 
+## 20. Dezember 2026 · Unterschiede zwischen CPU und Windows-Paket
+
+Der [erste CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938761) bestand vollständig. Beim [ersten Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938736) kam es nach Neustart zu einem Cache-Miss. Die Hauptprüfung hat diesen Kandidaten zurückgehalten. Der [separate Laufzeittest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50691703107) scheiterte vor der Kompilierung am fehlenden Arbeitsverzeichnis. Der isolierte Job legt es jetzt selbst an.
+
 ## 20. Dezember 2026 · Separater ONNX-Vergleich
 
 Die [Windows-Kontrolle](../.github/workflows/test52-runtime.yml) verwendet eine über SHA-256 fixierte CPU-Laufzeit ausschließlich im isolierten Prüfprozess. Die Produktionsschnittstelle muss diese als NPU ablehnen. Der unabhängige CPU-Aufruf muss den vom unveränderten Header erzeugten ONNX-Graphen laden und vier vorab festgelegte Ergebnisse liefern. Der Test ändert das Studio-Paket nicht.
