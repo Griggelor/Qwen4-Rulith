@@ -2,10 +2,11 @@
 """Compile the production Flash admission block with model API test doubles."""
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
-root = Path(__file__).resolve().parents[3]
-src = (root / 'engine/common/speculative.cpp').read_text()
+root = Path(sys.argv[1]) if len(sys.argv)>1 else Path('work/rulith/src/llama.cpp')
+src = (root / 'common/speculative.cpp').read_text()
 start = src.index('        const bool flash_shape =')
 end = src.index('        // The metadata architecture', start)
 block = src[start:end]
@@ -26,6 +27,8 @@ int llama_model_n_head(const Model *m) { return m->heads; }
 int llama_model_n_head_kv(const Model *m) { return m->kv; }
 const Model * llama_model_get_vocab(const Model *m) { return m; }
 int llama_vocab_n_tokens(const Model *m) { return m->vocab; }
+int window=2048;
+int llama_model_q4r_dflash_ring_window(const Model *) { return window; }
 int llama_vocab_mask(const Model *m) { return m->mask; }
 bool q4r_muse35_vocab_equal(const Model *a, const Model *b) { return a->vocab == b->vocab; }
 int llama_model_meta_val_str(const Model *m, const char *k, char *out, size_t n) {
@@ -59,6 +62,7 @@ int main() {
  assert(!admit(t,d,taps,1,8,16,true)); assert(!admit(t,d,taps,1,8,16,false,"hc_mixed"));
  assert(!admit(t,d,taps,1,8,16,false,"",true));
  assert(!admit(t,d,taps,1,8,16,false,"",false,false));
+ window=1024; assert(!admit(t,d,taps)); window=2048;
  auto x=d; x.mask=0; assert(!admit(t,x,taps));
  x=d; x.meta.erase("dflash.selector_rank"); assert(!admit(t,x,taps));
  x=d; x.heads=31; assert(!admit(t,x,taps));
@@ -68,7 +72,7 @@ int main() {
 '''
 assert 'common_speculative_q4r_flash45(spec)' in src
 assert 'dp.n_max <= params.n_max' in src
-assert 'ggml_is_exl3(output->type)' in (root / 'engine/src/models/dflash.cpp').read_text()
+assert 'ggml_is_exl3(output->type)' in (root / 'src/models/dflash.cpp').read_text()
 with tempfile.TemporaryDirectory() as tmp:
     cpp=Path(tmp)/'flash.cpp'; exe=Path(tmp)/'flash'; cpp.write_text(harness)
     subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror',str(cpp),'-o',str(exe)],check=True)

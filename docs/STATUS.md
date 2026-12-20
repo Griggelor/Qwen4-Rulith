@@ -1,5 +1,9 @@
 # Test45 · Flash Next, Muse, Nano
 
+## 20. Dezember 2026 · Automatik und Rücknahme
+
+Die [erste CPU-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682271927) bestand den Greedy-Vergleich mit dem isolierten Muse-Paar im Beobachtungs- und Aktivmodus. Die [GGUF-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682497600) bestätigt beide SHA-256, fünf Schichtpositionen, SWA-Fenster und identische Tokenlisten. Neu hinzugekommen sind die offizielle Inco-Datei im Dual-Modus, die automatische Auswahl bei passenden Textanfragen, acht interne Flash-Rauschen-Zeilen, die Sicherung des SWA-Zustands und separate Lade- und Nano-Laufzeitprüfungen. Windows-Nachprüfung läuft.
+
 ## 20. Dezember 2026 · GGUF-Prüfung
 
 [Metadatenprüfung](../verification/test45/sidecars.py) für beide gleichnamigen Flash-Next-GGUFs. Prüfsumme vor dem Parsen, keine Modellgewichte in Git oder Artefakten. Die Windows-Läufe der ersten Integration sind gestartet.

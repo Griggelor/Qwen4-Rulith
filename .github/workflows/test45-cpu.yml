@@ -2,7 +2,7 @@ name: Test45 synthetic CPU controls
 on:
   push:
     branches: [test45-realtime-flash-muse-nano]
-    paths: ['.github/workflows/test45*.yml', 'verification/test45/**', 'research/test45/**']
+    paths: ['.github/workflows/test45-cpu.yml', 'verification/test45/**', 'research/test45/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,9 +47,22 @@ jobs:
         env:
           TEST36_TINY_CONTRACT: '1'
           Q4R_MUSE_CHAT39: '0'
+          Q4R_REALTIME45: '0'
           PYTHONUTF8: '1'
         run: |
           foreach ($case in 'test36/muse_pair','test36/mixed','test43/native','test45/realtime') {
             python -u verification/test38/fixture.py "verification/$case.py" "work/synthetic36/hip/llama-server.exe"
             if ($LASTEXITCODE) {throw $case}
           }
+      - name: Load real pinned Flash draft models on CPU without a target
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/test45/loader.py
+      - name: Verify isolated Nano realtime MTP on generated weights
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/test38/fixture.py verification/test45/nano_route.py

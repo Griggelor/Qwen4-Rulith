@@ -2,7 +2,7 @@ name: Test45 portable Windows HIP
 on:
   push:
     branches: [test45-realtime-flash-muse-nano]
-    paths: ['.github/workflows/test45*.yml', 'verification/test45/**', 'research/test45/**']
+    paths: ['.github/workflows/test45.yml', 'research/test45/**']
   workflow_dispatch:
 permissions:
   contents: read

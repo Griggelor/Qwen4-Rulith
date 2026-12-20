@@ -31,6 +31,8 @@ with tempfile.TemporaryDirectory() as d:
         finally:
             lines=(root/'pair.log').read_text(encoding='utf-8',errors='replace').splitlines()
             for line in lines:
-                if 'Q4R_' in line and '45 ' in line: print(line)
+                if "Q4R_" in line and "45" in line: print(line)
         assert any('Q4R_REALTIME45 active=1 model=2 dict=1 advanced=1 shadow='+shadow in l for l in lines)
         print('Test45 realtime synthetic greedy parity PASS',shadow)
+        assert any('Q4R_PREFILL45_BUFFER active=1' in l for l in lines)
+        assert any('Q4R_ROUTE45 source=3 ' in l for l in lines)==(shadow=='0')

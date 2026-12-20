@@ -72,12 +72,12 @@
     "sha256": "7eec343fb0f58cd672486172fc036199a11228c8d67a9e1a708b6eda0037e205"
   },
   "common/speculative.cpp": {
-    "bytes": 212214,
-    "sha256": "277d702b7bab943c886b97f9aa686366f1b3a1b44b25abb0e8d6a02d27443d85"
+    "bytes": 212977,
+    "sha256": "213ff4cd0512450ce81a7134497976249abdb89fd1ee96c43da7715e337ca881"
   },
   "common/speculative.h": {
-    "bytes": 13644,
-    "sha256": "2aef6716c604e100239b579403623b91c46ee56d5b2295894c6d049142e99f4b"
+    "bytes": 13573,
+    "sha256": "ec3e7d67504bd52b4e6b010f9c13b236cbe326477baeb259a7aa92c40a610a4d"
   },
   "ggml/include/ggml.h": {
     "bytes": 126551,
@@ -272,8 +272,8 @@
     "sha256": "8fec479ecf253bbca991a1705f40a8da9b58aa0dc7bdd051149ec175cda11a57"
   },
   "src/models/dflash.cpp": {
-    "bytes": 77881,
-    "sha256": "eed06efded1379e0c4abf3c6b3afc76120cd7a7a0d6d460227a21c93f79fe113"
+    "bytes": 78190,
+    "sha256": "747ddfd687705e68b10ebdcf5e49003c679703e81f7b63a861eacb12f284b231"
   },
   "src/models/models.h": {
     "bytes": 122531,
@@ -388,8 +388,8 @@
     "sha256": "0adb890bda807fa5f9792b60fe4da939550130e8d42f30930334adb3f1f613df"
   },
   "tools/server/server-context.cpp": {
-    "bytes": 590054,
-    "sha256": "3a911a3fd011cb346c312f902d0d3dd441647f45f2da461e0b648e6d7eb2a33d"
+    "bytes": 591305,
+    "sha256": "8699c058a47985eda3922ea94b924d25a60dd4a656e6c946a257fa28b857767d"
   },
   "tools/server/server.cpp": {
     "bytes": 47091,

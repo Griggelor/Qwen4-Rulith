@@ -3,11 +3,14 @@
 from pathlib import Path
 import os
 
-root = Path(__file__).resolve().parents[3]
-source = Path(os.environ.get('Q4R_DUAL_SOURCE', root / 'engine'))
+root = Path('work/rulith/src/llama.cpp')
+source = Path(os.environ.get('Q4R_DUAL_SOURCE', root))
 c = (source / 'common/speculative.cpp').read_text()
 h = (source / 'common/speculative.h').read_text()
 s = (source / 'tools/server/server-context.cpp').read_text()
+assert '541f4d6ee230747a34d4a2c6890e6e08cc8b19c461226dc1829701a544e46e8a' in s
+assert 'q4r_dual_flash && params_base.speculative.draft.n_min>1' in s
+assert '!flash_family_ && window == 2048' in c
 assert '65d12cda9c658a7cb6f63abf0bc73ade5c33b4f8511161a8a203dabfa5bf8f8c' in s
 assert 'Q4R_DMTP_EXPERIMENT' in s and 'Q4R_DMTP_DFLASH_MODEL' in s
 assert 'common_speculative_q4r_flash45(dflash_.get())' in c
