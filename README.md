@@ -1,8 +1,12 @@
 # Qwen4-Rulith
 
-**20 December 2026 · [Active development on test45-realtime-flash-muse-nano](https://github.com/Griggelor/Qwen4-Rulith/tree/test45-realtime-flash-muse-nano)**
+**20 December 2026 · [Active development on test49-nano-match-controls](https://github.com/Griggelor/Qwen4-Rulith/tree/test49-nano-match-controls)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/AGENTS.md)
+
+[**Test49 · Windows candidate for Flash Next, Muse and Nano**](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/docs/TEST48.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/docs/ROADMAP.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50687365708) · [CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688517928) · [Test50 archive comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) · [Test51 two-branch verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test49-nano-match-controls/docs/TEST51.md)
+
+Test46 and Test47 are source stages. Test48 and Test49 are separately verified Windows packages. Test50 and Test51 exercise the existing packages. The two-branch verifier runs outside the server. Full-model Radeon and Studio tests remain deferred.
 
 [**Test45 · Flash Next, Muse and Nano**](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/TEST45.md) · [Experimental Windows ZIP for gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test45-realtime-flash-muse-nano/docs/ROADMAP.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769) · [CPU checks](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026688)
 
