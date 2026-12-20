@@ -10,12 +10,15 @@
 | Server und CPU | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712817) | [16 Kontrollanfragen](../verification/analysis53/controls.json) mit 512 ausgegebenen Tokens, vier Zweigprüfungen mit einer Wahl der Alternative und zwei Neustarts mit jeweils 2.048 wiederverwendeten Tokens. Beide tatsächlichen Flash-Drafter separat geladen. |
 | ONNX Runtime | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712807) | Der Produktionspfad verweigert die reine CPU-DLL. Separate CPU-Kontrolle bestätigt Sitzungstreffer, Änderungen an Form und Gewicht und korrekte Werte. |
 | Linux und GGML | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696196936) | Unveränderte 113 Hashes, historische Suite, Profil, Zweigbudget, geteilte Graphen mit 64 und 128 Spalten, bitgleiche Ausgabe bei ganzzahligen Testwerten, Fehlerfall, kodierte Wiederherstellung und erneute Freigabeprüfung. |
+| Fünf Originalarchive | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) | Identische Greedy-Tokens für synthetisches Muse direkt und Nano mit F16- und Q8_0-KV jeweils direkt und mit MTP in Test45, Test48, Test49, Test52 und Test53. Das heruntergeladene Test53 wiederholte zusätzlich Q8-Prefill, Checkpoint-, Neustart- und neun Profilprüfungen. |
 
 **Numerische Grenze** Beim kleinen synthetischen Muse-Server ergab der Vergleich der skalaren CPU-Kontrolle mit dem nativen Ergebnis bei 81 Zeilen und 32 Spalten `exact=0 next=disabled`. Der Server behielt die vollständige Referenz und die ausgegebenen Tokens stimmten überein. Das ist ein belegter Rückfall. Eine erfolgreiche Freigabe der Teilung für Muse ist damit offen.
 
 ## Chronik
 
 Am 21.12.2026 entstand Test53 direkt aus Test52. Die vier neuen Header und fünf Änderungen an bestehenden Dateien betreffen die [Profile](PROFILE53.md), das [Zweigbudget](BRANCH53.md) und die [Aufteilung](NPU53.md). Die erste [unmittelbare Linux-Vorbereitung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696059402) scheiterte am historischen Test40-Inventar. Die korrigierte Prüfung übernimmt den verifizierten Windows-Quellunterschied und prüft das vollständige Inventar erneut unter Linux. Die früheren Hashes und alle Test52-Rezepte blieben unverändert.
+
+Der unabhängige [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) wurde am 21.12.2026 nach der Archivprüfung abgeschlossen. Gegenüber Test52 blieben 328 von 334 Manifestdateien bytegleich. Geändert wurden vier Engine-DLLs, der Einstiegszettel und die versionierte Quellübersicht. Die Test52-Rezepte und deren Paket blieben auf dem ursprünglichen Zweig erhalten.
 
 # Test52 · Windows-Kandidat vor der Geräteabnahme
 

@@ -21,6 +21,10 @@ python3 verification/analysis53/archive.py Test53.zip "$OUTER_DIGEST" "$BUILD_CO
 
 Das erste Programm gibt nur aggregierte Zähler aus. Das zweite prüft das GitHub-Archiv und alle Nutzlastdateien, Herkunft, Testmarker, Ausschluss der isolierten Testkennungen, Bibliotheken, Lizenz und PE-Importe. Für die spätere Geräteprüfung gelten [Modellfälle](../../docs/CASES52.md) und [NPU-Bedingungen](../../docs/NPU53.md). Weder die CPU-Kontrolle noch der Start einer HIP-Distribution auf einem Windows-Runner belegen GPU- oder NPU-Ausführung.
 
+## Vergleich der archivierten Distributionen
+
+Der [Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) lud alle fünf Originalarchive über ihre festen IDs, verglich die äußeren und inneren Hashes und prüfte den Inhalt jeder Manifestdatei. [compare.py](compare.py) verwendete für alle dieselben erzeugten Gewichte und dieselben Test50-Methoden. Muse direkt und Nano direkt sowie mit MTP bei F16 und Q8_0 stimmten überein. Für Test53 wurden zusätzlich die kompakte Q8_0-Auswahl, die Wiederherstellung und neun Profilfälle erneut am heruntergeladenen Paket geprüft. Die synthetischen CPU-Modelle erreichen die realen GPU-Headerbedingungen nicht. Die neun Profilfälle prüfen deshalb zusätzlich die Auswahl am tatsächlichen Launcher anhand synthetischer Header.
+
 ## Lokale Auswertung eines Gerätelaufs
 
 [Die Auswertung](npu.py) liest die Zähler eines einzelnen lokalen Serverprotokolls und gibt keine Originalzeilen aus. Sie trennt Vergleichsfehler von Wiederherstellungsversuchen und aggregiert Graphzeiten pro Phase. Ein fehlender Geräteaufruf, eine CPU-Kontrolle oder ein kurzer Ausschnitt dürfen nicht als Nachweis eines NPU-Gewinns interpretiert werden. Die [Parserprüfung](test_npu.py) prüft ungültige Zeilen, Modusvermischung und den Ausschluss von Originaltext.

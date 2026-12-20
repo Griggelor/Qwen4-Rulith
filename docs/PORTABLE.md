@@ -2,7 +2,7 @@
 
 ## Test53
 
-[Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819) · [Quellstand 972451c3](https://github.com/Griggelor/Qwen4-Rulith/tree/972451c3210324c97c670224f96e1f2aedffd75a) · [Prüfbericht](../verification/analysis53/package.json) · [Schalter](TEST53.md)
+[Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819) · [Quellstand 972451c3](https://github.com/Griggelor/Qwen4-Rulith/tree/972451c3210324c97c670224f96e1f2aedffd75a) · [Prüfbericht](../verification/analysis53/package.json) · [Schalter](TEST53.md) · [Vergleich von fünf älteren und aktuellen Paketen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391)
 
 Das Entwicklungsartefakt enthält die vollständige Studio-Distribution. GitHub nennt als Ablaufdatum den 20.01.2027 um 00:47 Uhr MEZ. Den inneren ZIP-Inhalt zusammen entpacken und in Unsloth Studio den Ordner `hip` wählen. `.kpack` bleibt daneben. Die installierte Engine getrennt halten. Für die normale Nutzung ist keine zusätzliche NPU-Laufzeit erforderlich. Die Geräteabnahme steht aus.
 

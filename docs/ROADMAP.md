@@ -2,7 +2,7 @@
 
 [Entwicklungsstand](STATUS.md) · [Regler und Schalter](TEST48.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Frühere Abnahmeanforderungen](REGRESSION45.md)
 
-**Entwicklungsstand ist [Test53](TEST53.md).** Die aktive Entwicklungsfassung nutzt das vollständige Test52-Inventar. [Modellprofile](PROFILE53.md), [Zweigkosten](BRANCH53.md), [NPU-Steuerung](NPU53.md) und [Prüfungen](../verification/analysis53/README.md) sind getrennt dokumentiert. Die Geräteabnahme bleibt offen.
+**Entwicklungsstand ist [Test53](TEST53.md).** Die aktive Entwicklungsfassung nutzt das vollständige Test52-Inventar. [Modellprofile](PROFILE53.md), [Zweigkosten](BRANCH53.md), [NPU-Steuerung](NPU53.md) und [Prüfungen](../verification/analysis53/README.md) sind getrennt dokumentiert. Der [Vergleich der fünf archivierten Windows-Pakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) belegt identische Greedy-Ausgabe auf den synthetischen Muse- und Nano-Fällen. Die Geräteabnahme bleibt offen.
 
 | Test53 | Softwarestand | Offene Abnahme |
 | --- | --- | --- |
