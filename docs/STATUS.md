@@ -1,5 +1,11 @@
 # Test43 · Muse and Nano memory, prefill and independent copy depth
 
+## 20 December 2026 · Research after Test43
+
+[Results and integration plan](TEST44_ANALYSE.md) · [Reproducible checks](../verification/analysis44/README.md). The Test43 cap is a workaround. Muse completed 8,192 in Test40. Two graph input copies of dense masks account for an estimated 4,192 MiB of the 4,784.42 MiB Muse host compute reservation at 4,096. SSD paging remains unverified. Rulith 0.10.0 adds a wide Muse BLAS path and replaces Nano's extremely wide residual products. The exact failing GPU operation is still unknown.
+
+PASS for archive comparison, source inventory, 611 synthetic visibility cases, two synthetic Nano layout comparisons and 42 existing analysis tests. Of 29 overlapping upstream files, 13 have text conflicts and one is an independent addition on both sides. A combined Windows build, HIP execution, real model parity and speed tests are NOT_RUN. The shipped Test43 engine and build pins are unchanged.
+
 ## 20 December 2026 · Test43 portable verified
 
 [Complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) · [Job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941) · [Build](https://github.com/Griggelor/Qwen4-Rulith/commit/c3216560bf3a21323cda680be94fe744de83b0b8) · [Digests, controls and comparison plan](TEST43.md) · [Analysis](../verification/analysis43/README.md). Windows build, isolated synthetic split-prefill comparison in both gather orders, process counter checks and launcher tests PASS. Downloaded both ZIP layers and independently checked 332 entries, 91 staged source records, 23 x64 images and 4276 local symbol imports. Verified unchanged GGML HIP libraries, packs and inherited notices. No ds41 or synthetic server in the package.

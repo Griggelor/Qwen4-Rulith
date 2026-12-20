@@ -1,0 +1,147 @@
+{
+  "common/arg.cpp": [
+    "c663a69b2cfc9d55b9f31c7f2bce01ddbd10c5ff",
+    "3be5368f98ca48d4ec43358e3d4ded1db4fbedb3c9d5c6b4160d3365c636a7ae",
+    "53ccaec503f5c1ecfe2681eab0bd124402034f6407f21523e1d67c69d95a14f1"
+  ],
+  "common/speculative.cpp": [
+    "b48abc0239bc4be548b4ab74fcdb2925c0249ac6",
+    "5a4bf536ec67af37f7214ebe1ba503ecfefea2474ba1cdbc3b6003ba3b6d06ce",
+    "6fefed972c5687ce67c1fa04ce01746b53157fd3fd0103969b494d7586332b35"
+  ],
+  "ggml/src/ggml-cuda/fattn.cu": [
+    "4f0ed4532b6b36eba54376cfac016ce9fcabb219",
+    "65c936d10f88aaecc265c447ab3be10633b94037b53356095c3335de96558fc3",
+    "a68d3e6e57d5430213ed8b493864a90c63d69a99a2fa2359771ec1121712d46b"
+  ],
+  "ggml/src/ggml-cuda/gated_delta_net.cu": [
+    "e4f33f6006195cedc03aa85e7480a37a8cd96712",
+    "cc13ef2e1f2e193beaaa0ea6c2b69d76ed139b22021dc866d742e41d96dee77b",
+    "ff224b45171057d81462d7dd744991509b9e3a11d877ca50037f5671041f1115"
+  ],
+  "ggml/src/ggml-cuda/ggml-cuda.cu": [
+    "86a03d6d5cad9df802d00ce836f7959b2c38fbd9",
+    "eebf6b070f6bf691ddfe8f809f0f9eb55e32e2c11546347540500d1d981dc715",
+    "f072c59e0c22fa4e3581c55eb82d7211cfabd5ff337dc9b67553bc2e7fca28c3"
+  ],
+  "ggml/src/ggml-cuda/mmq.cu": [
+    "bdac3fb9115590cfac4466b90389741b517170d8",
+    "79064c9d5a3ce4844af1e43b2d129470a5e02daf5d6e9ff2e8a1376525fd3859",
+    "899341b25726b627646a6790b81212874586b6e0f94c63f8adfb7c2f34ed7d69"
+  ],
+  "ggml/src/ggml-cuda/mmq.cuh": [
+    "e5ec1ed86dead20a395e1a59536adba5097c5d46",
+    "5d67fedef74597b41cd60f5aba9a8f990e46954f65c12007c95f124b3ac655b9",
+    "30daf4dbec720a41718b24fd65d25936be1b7ad9cf64fbd9dc3c407389e41984"
+  ],
+  "ggml/src/ggml-cuda/mmvq.cu": [
+    "1176c6c2fac169d81c8320b0ee5423ed99883ba5",
+    "003ce48cec120206417206458c2dd80caffc310562b3fa534eeaf6eea21fad6d",
+    "108549af00a6abc1dd3ce0f696575b7aa3fe572f8bdb146809c20e0f41c5391b"
+  ],
+  "src/llama-arch.cpp": [
+    "2233d5822b61cc059f4b2b3d4e81d89b27410cf8",
+    "8694d346a76a66bee94daaff1a917d40b4cffb03134188847f2de466bf6d4259",
+    "32c3132061327ec445bfa0b36bb8fd352f294bc2fb6ff5e04cb9a6d693b5896e"
+  ],
+  "src/llama-arch.h": [
+    "0faef19b068f36e9b5029eba1703cd584f3e65d3",
+    "c018c022ba2932a64cfaeb09dbc2fd38b11eb2fdd3b90e429d42ad06eef30551",
+    "7b24d1cf161783a51daf670e2f4506e894614c7af967776f5fb056867d85bcd2"
+  ],
+  "src/llama-context.cpp": [
+    "2dd1e6ee97a65373fbda110c30a108cadb2d8d94",
+    "3a2e39de4ca8c54bc7b704bde29bc41716c784f46ab212956715e49e3dc71f88",
+    "abcd404cb199ff53f90b7d9526d904c33a8ea4770b5f94bcb671e9df79790007"
+  ],
+  "src/llama-graph.cpp": [
+    "61b505b9baded7db69d00a1e7c6fbe13e1555ccd",
+    "f9522f916f5ef00967fb3b0c554ba764c0d1914a4405f0022a0953eb0107fab5",
+    "2e21bf3bb3750d7a8812558d8ed1ffaff54df286c965a6e664d7dafb74e5f3fa"
+  ],
+  "src/llama-graph.h": [
+    "0d0f4fd6b89a115f0e5e1de0e6751358d9323e94",
+    "66e995e9e9a285114799e7052a3b9472292a4312505a7cf0d877de6b1a70a420",
+    "afc83487f29bc2ca3ca006b793f15628cda0c03f4e8556a08f94dd26c72413de"
+  ],
+  "src/llama-hparams.cpp": [
+    "b83f45ba9efe50a6f9e8d9187eb3df33385db866",
+    "e8302c410fd2c6dab22965da703fe981af1f830e21c2f36f637a7a90fee9d0b6",
+    "92b56125ecc4bb33ca132fe7c9e819df976de332de5696d66f16d574a508e055"
+  ],
+  "src/llama-hparams.h": [
+    "719d7081dd219de295a72650d2489cdbb6dbea76",
+    "971356bf4548c85f6f307e31a2e609ca4e1c055c7703094088086516155ecdad",
+    "8ffc34eb8d8e64cf130962088f8793e43acac1fcf11286e432fb70b46df551e8"
+  ],
+  "src/llama-lazy-reader.h": [
+    "5c15dec6e1cd3c7bdb91a4fe270bde3153b83e4a",
+    "6941f425d97443be3ceae6e0f3621afb35f9efe1aef1a268de575de02a80e61c",
+    "61915fa692a63280c6c0afa2a19f2ee7cecbe59ff956d73eb2e64028233fd7c4"
+  ],
+  "src/llama-memory-hybrid-idx.cpp": [
+    "e5580a8e8353d6a118bfeac4d2d8a8d9fc07f524",
+    "1a3e7daa092d85d39e8adce91ef233469738c9d333d8ddb491fe90f3b73f5a8a",
+    "a4342d9a02f7b9d306532e033d68a077c5a66e88e3f1ed50b241bb25a1ede6f7"
+  ],
+  "src/llama-memory-recurrent.cpp": [
+    "a665eff697deab97639ad73dd364df39656c65af",
+    "3208b8083cd9b0c77616b978c69637a4c46bcdc3a73aa0ed05d763e333c164c3",
+    "044cfb39108bbedf618b515b7ae533847763500c9cd79164bf78bbc7f15a51c3"
+  ],
+  "src/llama-model.cpp": [
+    "3edc6a133755ce64d6b12fb80d001e84d8cba863",
+    "f67f2f06e39dd27d326826c455a481dbddd2e8a088191587c103168049c3948f",
+    "41b2530cf20c83393fc22bca7d2d93ff9d2eeb9d8c4af201f44c88c46ce9207f"
+  ],
+  "src/llama-model.h": [
+    "e6e32fbb29bd09db7e9c7e6b9924a2778978fa76",
+    "090eab2fa30b1f4d17501e7e9617879c998bb92dd9c2f24c1052558d98e24582",
+    "cdee6f62d81b087548a14464d194a8adb9c0d61e5ee89620a772d0c88881aae0"
+  ],
+  "src/llama-vocab.cpp": [
+    "c22750d42353f71ed779db8e2adc6b5ad00ad9cd",
+    "b55c066a0b1c878671ce56849f685962dd32d191a10f751752c78cbb8ec131ea",
+    "329983ee923a7ca1420bbf491bd3027f053b47dcf5c7e5dea2732fb9bd7ea14b"
+  ],
+  "src/models/delta-net-base.cpp": [
+    "e2711e07ba082e1a68ee22b4b9e821aed02fe675",
+    "8fec479ecf253bbca991a1705f40a8da9b58aa0dc7bdd051149ec175cda11a57",
+    "684cd96c4ce0019f169c1476bec96cffba2a03b2a8291e6b8e5982473e1d3af2"
+  ],
+  "src/models/dflash.cpp": [
+    "e15af6afdc74548bd5bdb4c94aca7241f78797ab",
+    "1efa89bd931732bd66ffba0eae93a7a802b4e4ced46a33cd1e937993acfcdaaa",
+    "c39444ac007a5a8e8dc05653c9f51b74a73f5f2282af4153c77e22d95cfd0314"
+  ],
+  "src/models/models.h": [
+    "8996259b0e31c579fb9a0191e33d0ee1a4ca1a03",
+    "a4f57b42bfbac18770d4a00161ed743126bbc5c8b33e0575c3f7c134e46cb0a5",
+    "c9fc56c806c8f192495ff93dd23a1e105d28f751d498e1356d9e512112ce73d6"
+  ],
+  "src/models/muse-glimmer.cpp": [
+    "2f84d6f98013a0482f53927c1e00f9580efe64bb",
+    "7de6fbf12a6fd78a93a843bfba97ad4f116cb9d07d76011c4aca5b17c912cc6d",
+    "61fe1c8ce0e238774129f875832eecf87d3fffc284219f37a86ead691550bb31"
+  ],
+  "src/models/nemochonk.cpp": [
+    null,
+    "4395606c9f1402d5642265005c65fbb49b1bab1d0c317bf6cb2401b13354b320",
+    "3093095def067bb2f76468a050aa1d36a0bc127e5f096bffce02d3f86fa5c606"
+  ],
+  "src/models/qwen4exp.cpp": [
+    "ccb615ceec9d5eda22a8b8d5418f95a52edcf013",
+    "8334940a2f14211a0d8895f72b7773e4b47efd5565242fdf1858874075cad8e8",
+    "1a5fac657a6e1f11d25d7cf817bb3461439025fdd44bb3814997677bf1576aea"
+  ],
+  "tools/server/server-context.cpp": [
+    "336cd7bdc7089a0e58551e5f05068a2f6c255061",
+    "b0c341650ecd7b65586ac52e0f579427ea4a87062ac1bb9bee1cc12f01b2d1b0",
+    "b2b96a5d8b4d6c9157122f29cc971d23f71ac70fdfe80276cb47766d29d8f202"
+  ],
+  "tools/server/server.cpp": [
+    "fcc6561284f28bb4404bd73efcad8ce310cabe22",
+    "9e99284504573e20d68d4cc18218d54c86664f40dd34f89625fc88403770a472",
+    "48a21b9dc5ff4613585250b23ea334e6b88b897c6a019a18b65b66d054d50a62"
+  ]
+}

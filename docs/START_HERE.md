@@ -10,6 +10,8 @@ Keep [Test41](TEST41.md) for rollback and [Test40](TEST40_RESULTS.md) for the pr
 
 ## Decisions and next steps
 
+[Research for the next build](TEST44_ANALYSE.md) · [Source checks and CPU experiments](../verification/analysis44/README.md). Use Rulith 0.10.0 as a separate reference. Compare the Muse BLAS route and the Nano residual kernels independently. Preserve explicit batch requests and test compact causal masks. The checks below apply to the existing Test43 package.
+
 See [the Test42 decision on model formats](TEST42_QUANT.md), [draft behavior](TEST42_DRAFT.md) and [host checks](../verification/analysis42/README.md). Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
 
 1. Compare Muse INT4 and DFlash-2 with Test42 at 2,048 / 2,048 and Auto up to 3. Repeat with a 4,096 request and verify the applied limit, cold prefill, process snapshots and continuation. Separate free text from exact repetition. Use the synchronized prefill mode only for diagnosis.
