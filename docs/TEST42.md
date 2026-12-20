@@ -5,7 +5,7 @@ Experiment für Unsloth Studio unter Windows x64 auf gfx1151. Windows-Bau und Do
 ## Was automatisch läuft
 
 - Muse Glimmer 1.5 mit INT4 und passendem DFlash-2 kann die Eingabe für Gate und Up bei der Verifikation einmal gemeinsam quantisieren. Bei geeigneten Restblöcken im Prefill greift jetzt ebenfalls die bisherige gemeinsame Quantisierung.
-- Der neue Muse-Regler vergleicht bestätigte Ausgabetoken pro Zeit. Kurze Wechselproben prüfen, ob eine andere Tiefe sich lohnt. Wörterbuchrunden gehen separat in die Auswertung ein.
+- Der [neue Muse-Regler](TEST42_DRAFT.md) vergleicht bestätigte Ausgabetoken pro Zeit. Kurze Wechselproben prüfen, ob eine andere Tiefe sich lohnt. Wörterbuchrunden gehen separat in die Auswertung ein.
 - Bei geeigneten Anfragen prüft die Engine längere exakte Treffer sowie Fortsetzungen. Die maximale Länge bleibt durch Studio, Modell, Batch, verfügbare Rücksetzpositionen und Restbudget begrenzt. Bis zu sieben Positionen bei Muse und Flash Next, bis zu fünf bei Nano. Text um Bilder bleibt bei Flash durch Sperrpositionen getrennt. Das Zielmodell verifiziert jeden Vorschlag.
 - Q4R_COPY42=0 schaltet die Erweiterung ab. Q4R_DRAFT42=0 wählt den bisherigen Muse-Regler. Q4R_MUSE42_VERIFY=0 und Q4R_MUSE42_TAIL=0 schalten die neuen automatischen HIP-Pfade ab. Die Experimente Q4R_MUSE42_VERIFY=2, Q4R_MUSE42_VERIFY=3 und Q4R_MUSE42_PREFILL=1 sind separat zuschaltbar und noch ohne Gerätenachweis.
 

@@ -61,6 +61,20 @@ int main() {
         if (i>=600 && w==1) ++tail1;
     }
     assert(tail1>70);
+    // Clear degradation triggers a local probe at two even when the previous
+    // leader still scores higher. A successful trial should not force width 1.
+    muse42::policy shock;
+    shock.current=3; shock.attempted=14;
+    for(int w=1;w<=3;w++) {
+        shock.a[w].n=24; shock.a[w].us=100000; shock.a[w].yield=w==3 ? 4 : 1;
+    }
+    for(int i=0;i<12;i++) shock.observe(3,1,100000);
+    assert(shock.nearer==3 && shock.choose(1,3)==2);
+    assert(shock.nearer==0 && shock.score(3)==shock.rate(3));
+    // Exploratory bonuses never change the measured dictionary baseline.
+    muse42::policy probe;
+    probe.a[2].n=3; probe.a[2].us=100000; probe.a[2].yield=2;
+    assert(probe.score(2)>probe.rate(2) && probe.baseline()==1000*probe.rate(2));
     // A lasting >3x time increase is not filtered forever as an outlier.
     muse42::policy slow; int slow_tail1=0;
     for (int i=0;i<800;++i) {

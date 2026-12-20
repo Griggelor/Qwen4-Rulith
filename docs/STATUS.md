@@ -1,5 +1,9 @@
 # Test42 · Muse HIP, draft depth and extended text prediction
 
+## 20 December 2026 · Draft controller qualification
+
+The first controller switched to depth one too often on simulated acceptance drops. [Paired transition tests](TEST42_DRAFT.md) motivated separate cost and yield smoothing, a decay of exploratory bonuses and a shorter local probe after substantial losses. The revised controller uses depth three in 33.26% of late rounds versus 42.59% with Test41 under a synthetic 30% scenario, with essentially equal modeled throughput. No GPU speed claim. Host checks PASS. The earlier workflow at 3cac36c predates this controller revision. Its HIP source is unchanged in the new candidate.
+
 ## 20 December 2026 · Muse correction reuse
 
 Optional VERIFY mode 3 forms the two exact eight-value Q8 sums for each lane during activation packing. Both Q4_K products reuse them across all rows. Kept mode 1 as the profile default. The CPU fixture passed 29,120 signed sums, 116,480 dot argument comparisons, 315 launch cases and the simulated per-lane accumulations. Mode 3 introduces no model conversion. Windows and GPU qualification pending. The initial workflow at 68ca4d4 predates this mode.
