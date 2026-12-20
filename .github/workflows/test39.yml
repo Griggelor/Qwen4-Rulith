@@ -1,0 +1,247 @@
+name: Test39 Muse chat and adaptive width, Nano timing and HIP prefill
+on:
+  push:
+    branches: [test39-muse-nano-hip]
+    paths: ['research/test39/**', 'verification/test39/**', '.github/workflows/test39.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-hip:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          python research/verify_bundle/test_compose.py
+          if ($LASTEXITCODE -ne 0) {throw 'composition tests'}
+          python research/test26_auto/stage.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE -ne 0) {throw 'exact stage failed'}
+          git -C work/rulith/src/llama.cpp diff --check
+          if ($LASTEXITCODE -ne 0) {throw 'diff check'}
+          $src='work/rulith/src/llama.cpp'
+          python research/test26_auto/attest.py --engine $src --manifest work/base.json
+          if ($LASTEXITCODE) {throw 'base'}
+          python research/test28_auto/stage.py $src
+          if ($LASTEXITCODE) {throw 'delta'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source28.json
+          if ($LASTEXITCODE) {throw 'source'}
+          python research/test26_validation/extract.py $src work/check
+          if ($LASTEXITCODE) {throw 'extract'}
+          clang++ -std=c++17 -Iwork/check research/test28_auto/test.cpp -o work/replay.exe
+          if ($LASTEXITCODE) {throw 'compile'}
+          work/replay.exe
+          if ($LASTEXITCODE) {throw 'replay'}
+          python research/test29_verify/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test29 source'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source29.json
+          if ($LASTEXITCODE) {throw 'Test29 attestation'}
+          python -c "from research.mtp_presence.stage import extract;from pathlib import Path; extract(Path('work/rulith/src/llama.cpp'),Path('work/check/sampler.inc'))"
+          if ($LASTEXITCODE) {throw 'Test29 sampler extraction'}
+          clang++ -O2 -std=c++17 -I work/check -I "work/rulith/src/llama.cpp/common" research/test29_verify/test.cpp -o work/verify29.exe
+          if ($LASTEXITCODE) {throw 'Test29 compile'}
+          work/verify29.exe
+          if ($LASTEXITCODE) {throw 'Test29 verify'}
+          python research/test30_rate/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test30 source'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test30 diff'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source30.json
+          if ($LASTEXITCODE) {throw 'Test30 attestation'}
+          python research/test26_validation/extract.py $src work/check30
+          if ($LASTEXITCODE) {throw 'Test30 controller'}
+          python -c "from research.mtp_presence.stage import extract;from pathlib import Path; extract(Path('work/rulith/src/llama.cpp'),Path('work/check30/sampler.inc'))"
+          if ($LASTEXITCODE) {throw 'Test30 sampler'}
+          clang++ -O2 -std=c++17 -I work/check30 research/test30_rate/test.cpp -o work/test30.exe
+          if ($LASTEXITCODE) {throw 'Test30 compile'}
+          work/test30.exe 2> work/fit30.log
+          if ($LASTEXITCODE) {Get-Content work/fit30.log -Tail 10;throw 'Test30 replay'}
+          python research/test32_adaptive/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test32 source'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test32 whitespace'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source32.json
+          if ($LASTEXITCODE) {throw 'Test32 attestation'}
+          clang++ -O2 -std=c++17 -I work/check30 research/test32_adaptive/test.cpp -o work/test32.exe
+          if ($LASTEXITCODE) {throw 'Test32 compile'}
+          work/test32.exe
+          if ($LASTEXITCODE) {throw 'Test32 replay'}
+          python research/test33/stage.py $src work/source32.json
+          if ($LASTEXITCODE) {throw 'Test33 port'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test33 diff'}
+          clang++ -O2 -std=c++17 research/test33/test.cpp -o work/test33.exe
+          if ($LASTEXITCODE) {throw 'Test33 compile'}
+          work/test33.exe
+          if ($LASTEXITCODE) {throw 'Test33 tests'}
+          python research/test34/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test34 source'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test34 diff'}
+          clang++ -O2 -std=c++17 research/test34/test.cpp -o work/test34.exe
+          if ($LASTEXITCODE) {throw 'Test34 compile'}
+          work/test34.exe
+          if ($LASTEXITCODE) {throw 'Test34 tests'}
+          python verification/test34/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test34 staged adaptive replay'}
+          python research/test35/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test35 scope or patch'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test35 diff'}
+          python verification/test35/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test35 policy replay'}
+          python verification/test34/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test35 timer replay'}
+          python -m unittest discover -s verification/test35 -p test_summary.py
+          if ($LASTEXITCODE) {throw 'Test35 log summary'}
+          python research/test36/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test36 source'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test36 diff'}
+          python verification/test36/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test36 host checks'}
+          python verification/analysis36/short_replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'short policy replay'}
+          python -m unittest discover -s verification/analysis36
+          if ($LASTEXITCODE) {throw 'log tests'}
+          python research/test37/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test37 stage'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test37 diff'}
+          python verification/test36/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'regression replay'}
+          python verification/analysis36/short_replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'short control'}
+          python verification/test37/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test37 replay'}
+          python research/test38/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test38 scope'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test38 diff'}
+          python verification/test38/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test38 controller and lookup'}
+          python verification/analysis37/verifier.py $src clang++
+          if ($LASTEXITCODE) {throw 'target sampling regression'}
+          python -m unittest discover -s verification/analysis37
+          if ($LASTEXITCODE) {throw 'log tests'}
+          python -m unittest discover -s verification/analysis38
+          if ($LASTEXITCODE) {throw 'Test38 evidence'}
+          python verification/analysis38/history.py clang++
+          if ($LASTEXITCODE) {throw 'Test38 history'}
+          python research/test39/stage.py $src
+          if ($LASTEXITCODE) {throw 'Test39 scope'}
+          git -C $src diff --check
+          if ($LASTEXITCODE) {throw 'Test39 diff'}
+          python verification/test39/replay.py $src clang++
+          if ($LASTEXITCODE) {throw 'Test39 replay'}
+          python -m pip install pefile==2024.8.26
+          if ($LASTEXITCODE) {throw 'pefile'}
+      - name: Verify the exact portable input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test39/build.py unpack
+      - name: Pinned SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE -ne 0) {throw 'SDK install'}
+      - name: Build server and verify integrated Studio package
+        id: build
+        run: python -u research/test39/build.py build
+      - name: Compare baseline and embedded Nano draft on the packaged Windows server
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -u verification/test33/smoke.py "work/Test39 Studio/hip/llama-server.exe"
+      - name: Paired Nano and Muse CPU HTTP tests on the packaged server
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -u verification/test34/verify.py "work/Test39 Studio/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'paired Nano'}
+          python -u verification/test35/muse_smoke.py "work/Test39 Studio/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'paired Muse'}
+      - name: Validate inkling2 and templates
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -u verification/test36/inkling.py "work/Test39 Studio/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'inkling2'}
+      - name: Check packaged rejection of incompatible draft
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -u verification/test38/fixture.py verification/test36/muse_pair.py "work/Test39 Studio/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'incorrect assistant accepted'}
+      - name: Exercise Muse DFlash-2 decoder and verify greedy continuation on isolated small pair
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST36_TINY_CONTRACT: '1'
+          Q4R_MUSE_CHAT39: '0'
+        run: python -u verification/test38/fixture.py verification/test36/muse_pair.py "work/synthetic36/hip/llama-server.exe"
+      - name: Confirm accepted and rejected Muse drafts against the target
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST36_TINY_CONTRACT: '1'
+          Q4R_MUSE_CHAT39: '0'
+        run: python -u verification/test38/fixture.py verification/test36/mixed.py "work/synthetic36/hip/llama-server.exe"
+      - name: Confirm Muse selector transfer and anchor projection against the unmodified path
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST36_TINY_CONTRACT: '1'
+          Q4R_MUSE_CHAT39: '0'
+        run: python -u verification/test38/fixture.py verification/test37/transport.py "work/synthetic36/hip/llama-server.exe"
+      - name: Check capped Muse projections, parser precedence and phase diagnostics
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST36_TINY_CONTRACT: '1'
+          Q4R_MUSE_CHAT39: '0'
+        run: python -u verification/test38/fixture.py verification/test38/native.py "work/synthetic36/hip/llama-server.exe" "work/Test39 Studio/hip/llama-server.exe"
+      - name: Test39 paired cache-only Muse prefill on production server
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -u verification/test38/fixture.py verification/test39/muse_store39_parity.py "work/Test39 Studio/hip/llama-server.exe"
+      - name: Test39 native Muse lexicon with DFlash-2 and rollback accounting
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test38/fixture.py verification/test39/native.py "work/synthetic36/hip/llama-server.exe"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success() && !contains(github.event.head_commit.message, '[verify only]')
+        with:
+          name: Test39-Studio-gfx1151
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test39-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,740 @@
+--- a/common/lex37.h
++++ b/common/lex37.h
+@@ -133,8 +133,10 @@
+                 if (!found_entry) continue;
+                 const entry & e = *found_entry;
+                 const int k = e.count[1] > e.count[0] ? 1 : 0;
+-                // Counts are conservative after replacement and decay.
+-                if (e.count[k] < 3 || 4 * int(e.count[k]) < 3 * int(e.total) ||
++                // Two unanimous observations suffice for a context of at least
++                // three tokens. Shorter or contested contexts still need three.
++                // Counts remain conservative after replacement and decay.
++                if (e.count[k] < (order >= 3 && e.total == 2 ? 2 : 3) || 4 * int(e.count[k]) < 3 * int(e.total) ||
+                     int(e.count[k]) < 2 * int(e.count[1-k])) continue;
+                 out[produced++] = e.follower[k];
+                 ++evidence.by_order[order - 2];
+--- a/common/nano38.h
++++ b/common/nano38.h
+@@ -7,11 +7,22 @@
+ namespace q4r_nano38 {
+ // No session identifier is assumed. The only reusable observation is a weak
+ // anonymous timing prior; token yield, reach, sampler and proposal state reset.
++// A numeric bit mask identifies every failed admission gate; 0 means eligible.
++// This diagnostic contains no request text, token values, or grammar content.
++inline unsigned continuation_reason(bool enabled, bool completed, bool clean, bool config,
++        bool cached, bool text, bool same_slot, size_t resident, size_t saved,
++        size_t incoming, size_t common) {
++    return (!enabled ? 1u : 0u) | (!completed ? 2u : 0u) |
++        (!clean ? 4u : 0u) | (!config ? 8u : 0u) | (!cached ? 16u : 0u) |
++        (!text ? 32u : 0u) | (!same_slot ? 64u : 0u) |
++        (!(saved > 0 && resident == saved) ? 128u : 0u) |
++        (!(incoming > resident) ? 256u : 0u) | (!(common == resident) ? 512u : 0u);
++}
+ inline bool continuation(bool enabled, bool completed, bool clean, bool config,
+         bool cached, bool text, bool same_slot, size_t resident, size_t saved,
+         size_t incoming, size_t common) {
+-    return enabled && completed && clean && config && cached && text && same_slot &&
+-        saved > 0 && resident == saved && incoming > resident && common == resident;
++    return continuation_reason(enabled, completed, clean, config, cached, text, same_slot,
++        resident, saved, incoming, common) == 0;
+ }
+ inline int band(size_t ctx) {
+     return ctx < 16384 ? 0 : ctx < 65536 ? 1 : ctx < 131072 ? 2 : ctx < 200000 ? 3 : 4;
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1489,6 +1489,20 @@
+ 
+         batch.clear();
+ 
++        // A matched continuation needs no diffusion pass. Leave both q vectors
++        // empty as on the original DFlash2 lattice path. The ordinary driver
++        // still sets impl_last, processes target features and handles rollback.
++        if (q4r_muse35 && n_seq == 1 && dparams.size() == 1 && dparams[0].muse_chat39) {
++            auto & dp = dparams[0];
++            const llama_token * offer = dp.muse_chat39;
++            dp.muse_chat39 = nullptr;
++            GGML_ASSERT(dp.drafting && dp.n_max >= 1 && dp.n_max <= 3 &&
++                    dp.n_max >= params.n_min && dp.n_max <= params.n_max && !dp.result_q &&
++                    (!dp.sample || (dp.sample->q && dp.sample->q->empty())));
++            dp.result->assign(offer, offer + dp.n_max);
++            return;
++        }
++
+         // build one batch holding every drafting sequence's noise block into a single decode)
+         // record where each block starts and its size
+         std::vector<int32_t> i_block_beg(n_seq, -1);
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -108,6 +108,9 @@
+ 
+     // strixllama: set to draw the draft (nullptr: each step's top candidate, as before)
+     const common_speculative_sample_params * sample = nullptr;
++
++    // Single-use borrowed deterministic Muse offer, exactly n_max entries.
++    const llama_token * muse_chat39 = nullptr;
+ };
+ 
+ common_speculative_draft_params & common_speculative_get_draft_params(common_speculative * spec, llama_seq_id seq_id);
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1734,7 +1734,23 @@
+     // in order to correctly reuse a graph, it's full topology has to be uniquely determined by these parameters
+     const auto gparams = graph_params(res, ubatch, mctx, gtype);
+ 
+-    if (!graph_reuse_disable && gf_res_prev_active == res && res->can_reuse(gparams)) {
++    // A diagnostic sample never probes inactive graphs: can_reuse rebinds input
++    // contexts, while scheduler allocations belong only to the active graph.
++    static const bool trace_reuse39 = nano34::flag("Q4R_GRAPH_REUSE39", false);
++    static thread_local unsigned reuse39_seen[4][2][3]{};
++    const bool sample_reuse39 = trace_reuse39 && family35 && cparams.n_seq_max == 1 &&
++        reuse39_seen[family35][draft35][group35] < 16;
++    if (sample_reuse39) { ++reuse39_seen[family35][draft35][group35]; }
++    const char * reuse_reason39 = graph_reuse_disable ? "disabled" :
++        gf_res_prev_active == nullptr ? "no_active" :
++        gf_res_prev_active != res ? "other_slot_active" : "compatible";
++    const bool reuse39 = !graph_reuse_disable && gf_res_prev_active == res &&
++        res->can_reuse(gparams, sample_reuse39 ? &reuse_reason39 : nullptr);
++    if (sample_reuse39) {
++        LLAMA_LOG_INFO("Q4R_GRAPH_REUSE39 family=%s draft=%d rows=%u outputs=%d reused=%d reason=%s\n",
++            label35, int(draft35), unsigned(ubatch.n_tokens), int(n_outputs), int(reuse39), reuse_reason39);
++    }
++    if (reuse39) {
+         //LLAMA_LOG_DEBUG("%s: reusing previous graph\n", __func__);
+ 
+         ggml_backend_sched_prepare_inputs(sched.get());
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1547,8 +1547,8 @@
+     }
+ }
+ 
+-bool llm_graph_result::can_reuse(const llm_graph_params & params) {
+-    if (!this->params.allow_reuse(params)) {
++bool llm_graph_result::can_reuse(const llm_graph_params & params, const char ** reason) {
++    if (!this->params.allow_reuse(params, reason)) {
+         if (debug > 1) {
+             LLAMA_LOG_DEBUG("%s: cannot reuse graph due to incompatible graph parameters\n", __func__);
+         }
+@@ -1573,6 +1573,7 @@
+             LLAMA_LOG_DEBUG("%s: can_reuse = %d\n", "placeholder", cur);
+         }
+ 
++        if (!cur && res && reason) { *reason = typeid(*input).name(); }
+         res = res && cur;
+     }
+ 
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -861,7 +861,8 @@
+ 
+     // return true if the "other" params would result in a graph with the same topology as with the current params
+     //   having the same topology allows us to reuse the graph in some cases
+-    bool allow_reuse(const llm_graph_params & other) const {
++    bool allow_reuse(const llm_graph_params & other, const char ** reason = nullptr) const {
++        if (reason) { *reason = "compatible"; }
+         // first check the ubatch
+         // strixllama: a ragged ubatch builds its per-sequence parts per group of token counts; it carries a prompt, so
+         // a graph built for it is not worth keeping
+@@ -895,19 +896,23 @@
+         }
+ 
+         if (!can_reuse_ubatch) {
++            if (reason) { *reason = "ubatch"; }
+             return false;
+         }
+ 
+         if (n_outputs != other.n_outputs) {
++            if (reason) { *reason = "outputs"; }
+             return false;
+         }
+ 
+         if (!samplers_equal(samplers, other.samplers)) {
++            if (reason) { *reason = "samplers"; }
+             return false;
+         }
+ 
+         if (samplers.size() > 0) {
+             if (!ubatch.data || !other.ubatch.data) {
++                if (reason) { *reason = "sampler_data"; }
+                 return false;
+             }
+ 
+@@ -915,6 +920,7 @@
+             for (uint32_t i = 0; i < ubatch.n_tokens; ++i) {
+                 if (ubatch.output[i]    != other.ubatch.output[i] ||
+                     ubatch.seq_id[i][0] != other.ubatch.seq_id[i][0]) {
++                    if (reason) { *reason = "sampler_output"; }
+                     return false;
+                 }
+             }
+@@ -922,19 +928,22 @@
+ 
+         // TODO: https://github.com/ggml-org/llama.cpp/pull/24340#discussion_r3448035248
+         if (cparams.nextn_layer_offset != other.cparams.nextn_layer_offset) {
++            if (reason) { *reason = "nextn_layer"; }
+             return false;
+         }
+ 
+         // strixllama: a draft step that reuses the captured selection builds a different graph (IndexShare)
+         if (cparams.mtp_share_reuse != other.cparams.mtp_share_reuse) {
++            if (reason) { *reason = "mtp_share"; }
+             return false;
+         }
+         if (cparams.embeddings_layer_inp_hc_mixed != other.cparams.embeddings_layer_inp_hc_mixed ||
+             cparams.embeddings_layer_inp != other.cparams.embeddings_layer_inp) {
++            if (reason) { *reason = "embedding_layer"; }
+             return false;
+         }
+ 
+-        return
++        const bool same =
+             cparams.embeddings              == other.cparams.embeddings              &&
+             cparams.embeddings_nextn        == other.cparams.embeddings_nextn        &&
+             cparams.embeddings_nextn_masked == other.cparams.embeddings_nextn_masked &&
+@@ -946,6 +955,8 @@
+             cvec  == other.cvec  &&
+             loras == other.loras &&
+             cross == other.cross;
++        if (!same && reason) { *reason = "graph_flags"; }
++        return same;
+     }
+ };
+ 
+@@ -984,7 +995,7 @@
+     //   would be identical to the existing graph. in that case, we simply have to update the memory
+     //   contexts of the input tensors of the graph and we can reuse it for another computation
+     // return true if the graph was updated and can be reused
+-    bool can_reuse(const llm_graph_params & params);
++    bool can_reuse(const llm_graph_params & params, const char ** reason = nullptr);
+ 
+     llm_graph_input_i * add_input(llm_graph_input_ptr input);
+ 
+--- a/src/models/muse-glimmer.cpp
++++ b/src/models/muse-glimmer.cpp
+@@ -1,5 +1,7 @@
+ #include "models.h"
+ #include "llama-impl.h"
++#include "llama-kv-cache.h"
++#include "llama-kv-cache-iswa.h"
+ #include "nano34.h"
+ 
+ void llama_model_muse_glimmer::load_arch_hparams(llama_model_loader & ml) {
+@@ -104,6 +106,39 @@
+ 
+             auto [Qcur, Kcur, Vcur] = build_qkv(model.layers[il], cur,
+                     n_embd_head, n_head, n_head_kv, il);
++
++            // Experimental zero-output prompt path: the final layer must populate
++            // its KV cache, but its attention and output cannot affect earlier
++            // layer-input taps. Keep all other context modes on the normal graph.
++            const bool final_tap = cparams.embeddings_layer_inp.size() > size_t(n_layer) &&
++                    cparams.embeddings_layer_inp[n_layer];
++            static const bool store39 = nano34::flag("Q4R_MUSE_STORE39", false);
++            const bool kv_only39 = store39 && il == n_layer - 1 && n_outputs == 0 &&
++                    !cparams.training && !cparams.embeddings && !cparams.embeddings_nextn &&
++                    !final_tap && cparams.causal_attn && cparams.n_seq_max == 1;
++
++            if (kv_only39) {
++                Kcur = build_norm(Kcur, model.layers[il].attn_k_norm, NULL, LLM_NORM_RMS, il);
++                if (use_rope) {
++                    Kcur = ggml_rope_ext(ctx0, Kcur, inp_pos, nullptr,
++                            n_rot, rope_type, n_ctx_orig, freq_base_l, freq_scale_l,
++                            ext_factor, attn_factor, beta_fast, beta_slow);
++                }
++                auto * k_rot = use_rope ? inp_attn->self_k_rot_swa : inp_attn->self_k_rot;
++                auto * v_rot = use_rope ? inp_attn->self_v_rot_swa : inp_attn->self_v_rot;
++                if (k_rot) Kcur = llama_mul_mat_hadamard(ctx0, Kcur, k_rot);
++                if (v_rot) Vcur = llama_mul_mat_hadamard(ctx0, Vcur, v_rot);
++                const auto * cache = use_rope ? inp_attn->mctx->get_swa() : inp_attn->mctx->get_base();
++                ggml_build_forward_expand(gf, Kcur);
++                ggml_build_forward_expand(gf, Vcur);
++                ggml_build_forward_expand(gf, cache->cpy_k(ctx0, Kcur,
++                        use_rope ? inp_attn->get_k_idxs_swa() : inp_attn->get_k_idxs(), il));
++                ggml_build_forward_expand(gf, cache->cpy_v(ctx0, Vcur,
++                        use_rope ? inp_attn->get_v_idxs_swa() : inp_attn->get_v_idxs(), il));
++                static thread_local unsigned hits39 = 0;
++                if (++hits39 <= 8) LLAMA_LOG_INFO("Q4R_MUSE_STORE39 active=1 rows=%lld\n", (long long) n_tokens);
++                return;
++            }
+ 
+             // QK-norm. attn_q_norm weight was synthesized at conversion to broadcast
+             // qk_scale_factor across head_dim; attn_k_norm is identity (ones).
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,5 +1,6 @@
+ #include "nano34.h"
+ #include "muse38.h"
++#include "muse39.h"
+ #include "server-context.h"
+ #include <atomic>
+ #include <thread>
+@@ -691,6 +692,13 @@
+     return e && *e ? std::max(0, atoi(e)) : INT_MAX;
+ }() };
+ 
++// A POST is authoritative even when it sets the same number as a startup default.
++static std::atomic<bool> g_muse39_runtime_updated{false};
++static bool muse39_sync_requested() {
++    const char * width = getenv("Q4R_MUSE39_SYNC_DEFAULTS");
++    return width && strcmp(width,"4")==0; // operator confirms both startup 3s are defaults
++}
++
+ // Request-local text index. Never retain a prompt pointer or ingest unverified drafts.
+ struct q4r_lookup32 {
+     struct cell {
+@@ -717,7 +725,7 @@
+     bool enabled=false, shadow=false;
+     int searches=0, matches=0, offers=0, verified=0, proposed=0, kept=0, repairs=0;
+     int by_class[2]{}, by_depth[4]{}, reach[3]{}, hit[3]{};
+-    int64_t search_us=0, verify_us=0;
++    int64_t search_us=0, verify_us=0, muse_start39=0;
+     void invalidate() {
+         index.clear();
+         previous36.clear();
+@@ -2185,6 +2193,9 @@
+     // step's time and of the tokens the step produced. A cap not yet seen there is tried first, one not seen for 256
+     // steps again, in probing blocks of a few steps; otherwise the best holds for a block of 16 steps, and moves only for
+     // one 3% ahead. One conversation keeps the table (and issue #18's choice)
++    muse39::policy muse39_width;
++    int muse39_round_width = 0;
++    int64_t muse39_round_start = 0;
+     struct spec_adapt_t {
+         static constexpr int NG = 9;   // 1 (opt-in), or 2 .. 8 (more count as 8)
+         static constexpr int ND = 8;   // DFlash2 opt-in 1 .. 7; MTP single 1 .. 4; multi 0 .. 3
+@@ -2234,8 +2245,9 @@
+         bool    tune36 = false;
+         // Metadata only; resident tokens remain owned by the existing slot.
+         bool nano38_enabled = false, nano38_completed = false, nano38_pending = false;
++        unsigned nano38_reason = 0;
+         bool nano38_truncated = false;
+-        int nano38_slot = -1, nano38_cap = -1;
++        int nano38_slot = -1, nano38_cap = -1, nano38_stop = -1;
+         size_t nano38_resident = 0;
+     } spec_adapt;
+ 
+@@ -2433,6 +2445,11 @@
+         if (sa.single_task == slot.task->id && sa.single_band == band && sa.single_sampled == slot.spec_sampling && (!active38 || (sa.nano38_cap == cap && sa.nano38_truncated == slot.truncated))) {
+             return;
+         }
++        const unsigned reason38 = sa.nano38_reason | (!active38 ? 1024u : 0u) |
++                (sa.single_band != band ? 2048u : 0u) |
++                (sa.single_sampled != slot.spec_sampling ? 4096u : 0u) |
++                (sa.nano38_cap != cap ? 8192u : 0u) | (slot.truncated ? 16384u : 0u) |
++                (!sa.nano38_pending && sa.nano38_reason == 0 ? 32768u : 0u);
+         const bool prior = active38 && sa.nano38_pending && sa.single_band == band &&
+                 sa.single_sampled == slot.spec_sampling && sa.nano38_cap == cap && !slot.truncated;
+         sa.nano38_pending = false;
+@@ -2448,8 +2465,8 @@
+             sa.n[1][d] = keep ? 1 : 0;
+             sa.at[1][d] = 0;
+         }
+-        if (active38) SRV_INF("Q4R_NANO38 reset=1 prior=%d widths=%d band=%d cap=%d\n",
+-                int(prior), kept38, band, cap);
++        if (active38) SRV_INF("Q4R_NANO38 reset=1 prior=%d widths=%d band=%d cap=%d reason=%u\n",
++                int(prior), kept38, band, cap, reason38);
+         sa.nano38_cap = cap;
+         sa.nano38_truncated = slot.truncated;
+         sa.held28 = 0;
+@@ -4434,19 +4451,30 @@
+         auto & a38 = spec_adapt;
+         const auto & sp38 = task.params.sampling;
+         const auto * prev38 = slot.task_prev.get();
+-        // Only ordinary unconstrained sampling with the same serialized request
+-        // settings is comparable. Exact floats below avoid serialization rounding.
++        // Only timing observations may cross requests; grammar and sampler state
++        // are always constructed afresh. Require the same constraints and passive
++        // (unlimited, with matching control mode) reasoning on both requests.
+         bool cfg38 = false;
+         if (a38.nano38_enabled && a38.nano38_completed && prev38 && sp38.seed == LLAMA_DEFAULT_SEED &&
+                 prev38->params.sampling.seed == LLAMA_DEFAULT_SEED &&
+-                common_grammar_value(sp38.grammar).empty() &&
+-                common_grammar_value(prev38->params.sampling.grammar).empty() &&
+                 sp38.logit_bias.empty() && prev38->params.sampling.logit_bias.empty() &&
+-                sp38.reasoning_budget_tokens == -1 && prev38->params.sampling.reasoning_budget_tokens == -1 &&
+-                !sp38.reasoning_control && !prev38->params.sampling.reasoning_control &&
++                (sp38.reasoning_budget_tokens == -1 || sp38.reasoning_budget_tokens == INT_MAX) &&
++                sp38.reasoning_budget_tokens == prev38->params.sampling.reasoning_budget_tokens &&
++                sp38.reasoning_control == prev38->params.sampling.reasoning_control &&
+                 task.params.lora.empty() && prev38->params.lora.empty()) {
+             const auto & p = prev38->params.sampling;
++            bool triggers_equal38 = sp38.grammar_triggers.size() == p.grammar_triggers.size();
++            for (size_t i = 0; triggers_equal38 && i < sp38.grammar_triggers.size(); ++i) {
++                const auto & a = sp38.grammar_triggers[i];
++                const auto & b = p.grammar_triggers[i];
++                triggers_equal38 = a.type == b.type && a.value == b.value && a.token == b.token;
++            }
+             cfg38 = task.params.to_json(false) == prev38->params.to_json(false) &&
++                sp38.grammar.type == p.grammar.type && common_grammar_value(sp38.grammar) == common_grammar_value(p.grammar) &&
++                sp38.grammar_lazy == p.grammar_lazy && triggers_equal38 && sp38.preserved_tokens == p.preserved_tokens &&
++                sp38.generation_prompt == p.generation_prompt &&
++                sp38.reasoning_budget_start == p.reasoning_budget_start && sp38.reasoning_budget_end == p.reasoning_budget_end &&
++                sp38.reasoning_budget_forced == p.reasoning_budget_forced && sp38.reasoning_budget_message == p.reasoning_budget_message &&
+                 sp38.n_prev == p.n_prev && sp38.n_probs == p.n_probs && sp38.min_keep == p.min_keep &&
+                 sp38.top_k == p.top_k && sp38.penalty_last_n == p.penalty_last_n &&
+                 sp38.dry_allowed_length == p.dry_allowed_length &&
+@@ -4466,12 +4494,15 @@
+         const size_t resident38 = slot.prompt.tokens.size();
+         const size_t common38 = a38.nano38_enabled && a38.nano38_completed && cfg38 && resident38 && !task.tokens.empty() ?
+                 slot.prompt.tokens.get_common_prefix(task.tokens) : 0;
+-        a38.nano38_pending = q4r_nano38::continuation(
++        a38.nano38_reason = q4r_nano38::continuation_reason(
+                 a38.nano38_enabled,
+                 a38.nano38_completed, !slot.spec_is_replay, cfg38,
+                 task.params.cache_prompt, !slot.prompt.tokens.has_mtmd && !task.tokens.has_mtmd,
+                 a38.nano38_slot == slot.id, resident38, a38.nano38_resident,
+                 task.tokens.size(), common38);
++        a38.nano38_pending = a38.nano38_reason == 0;
++        if (a38.nano38_enabled) SRV_INF("Q4R_NANO39 admission=1 reason=%u stop=%d\n", a38.nano38_reason,
++                a38.nano38_stop);
+         a38.nano38_completed = false; // any failed or cancelled launch invalidates it
+         if (q4r_dual) {
+             // A new task has an entirely new prefix identity. No stale
+@@ -4713,6 +4744,23 @@
+                             int(q4r_proposal29),int(std::getenv("STRIX_SPEC_QSCALE")!=nullptr),q4r_env_state("Q4R_ADAPT30"),mode,int(test32));
+                     }
+                 }
++                if (q4r_muse36) {
++                    const auto & cfg39 = task.params.sampling;
++                    const bool allow39 = slots.size()==1 && common_speculative_q4r_muse36(spec.get()) &&
++                            task.type==SERVER_TASK_TYPE_COMPLETION && !task.is_parent() && !task.is_child() &&
++                            task.params.n_cmpl==1 && !task.tokens.has_mtmd && !slot.prompt.tokens.has_mtmd &&
++                            !q4r_projector37 && !q4r_dual && common_speculative_get_synth_probs(spec.get()).empty() &&
++                            !cfg39.backend_sampling && cfg39.seed==LLAMA_DEFAULT_SEED &&
++                            (cfg39.temp==0.f || (cfg39.temp>0.f && slot.spec_sampling)) &&
++                            q4r_feature_on(true,q4r_env_state("Q4R_TEST32"),q4r_env_state("Q4R_LOOKUP32"));
++                    auto & base39 = slot.lookup32;
++                    base39.enabled = q4r_feature_on(allow39,q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_MUSE_CHAT39"));
++                    base39.shadow = q4r_env_state("Q4R_SHADOW32")==1;
++                    base39.second36 = slot.chat37.use_lex = slot.chat37.use_echo = base39.enabled;
++                    if (strixllama_spec_timing::runtime_log())
++                        SLT_INF(slot,"Q4R_MUSE_CHAT39 enabled=%d sampled=%d shadow=%d\n",
++                                int(base39.enabled),int(slot.spec_sampling),int(base39.shadow));
++                }
+             }
+         } else {
+             slot.smpl.reset();
+@@ -5025,7 +5073,8 @@
+ 
+     void send_final_response(server_slot & slot) {
+         auto & a38 = spec_adapt;
+-        a38.nano38_completed = a38.nano38_enabled && slot.task && a38.single_task == slot.task->id &&
++        a38.nano38_stop = int(slot.stop);
++        a38.nano38_completed = a38.nano38_enabled && slot.stop != STOP_TYPE_NONE && slot.task && a38.single_task == slot.task->id &&
+                 !slot.truncated && !slot.spec_is_replay && !slot.prompt.tokens.has_mtmd &&
+                 slot.q4r_restore_count == 0 && slot.task->params.sampling.seed == LLAMA_DEFAULT_SEED &&
+                 q4r_nano38::band(slot.prompt.n_tokens()) == a38.single_band;
+@@ -6744,7 +6793,7 @@
+                 auto & lk=slots.front().chat37.active(slots.front().lookup32);
+                 const auto & sa=spec_adapt;
+                 const int64_t sent=spec_adapt_tokens_so_far()-sa.t_gen0;
+-                if(sa.t_pure && sa.t_gen_rows==lk.width+1 && sent>=1 && sent<=lk.width+1 &&
++                if(!lk.muse_start39 && sa.t_pure && sa.t_gen_rows==lk.width+1 && sent>=1 && sent<=lk.width+1 &&
+                         !slots.front().spec_is_replay)
+                     lk.by_match[lk.cls][lk.width].add(lk.width,int(sent),(ggml_time_us()-sa.t0)/1e3);
+             }
+@@ -6829,6 +6878,8 @@
+     }
+ 
+     void pre_decode() {
++        muse39_round_width = 0;
++        muse39_round_start = 0;
+         if (slots.size()==1 && slots.front().rounds36.on)
+             slots.front().rounds36.start=slots.front().state==SLOT_STATE_GENERATING ? ggml_time_us() : 0;
+         if (spec && spec_adapt_on()) {
+@@ -6926,10 +6977,20 @@
+         int n_draft_cap_sampled = INT_MAX;
+         int n_gen               = 0;
+         int muse_table_greedy = INT_MAX, muse_table_sampled = INT_MAX;
++        // Use the same cap snapshot for pool reservation and the actual proposal.
++        const int raw_runtime39 = g_strix_draft_cap.load(std::memory_order_acquire);
++        const bool changed39 = g_muse39_runtime_updated.load(std::memory_order_acquire);
++        const bool sync39 = q4r_muse36 && slots.size()==1 && muse39_sync_requested() &&
++                q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),-1);
++        int user_cap = raw_runtime39;
++        int muse_raw_greedy = INT_MAX, muse_raw_sampled = INT_MAX;
+         bool muse_table_set = false, muse_sampled_table_set = false;
+         bool q4r_single = false;
+         if (slots.size()==1) {
+             slots.front().lookup32.width=0;
++            slots.front().lookup32.muse_start39=0;
++            slots.front().chat37.learned.muse_start39=0;
++            slots.front().chat37.phrase.muse_start39=0;
+             slots.front().chat37.begin();
+         }
+         if (spec) {
+@@ -6954,11 +7015,18 @@
+             n_draft_cap_sampled = n_gen > 0 && !by_slots_sampled.empty()
+                 ? by_slots_sampled[std::min<size_t>(n_gen, by_slots_sampled.size()) - 1]
+                 : n_draft_cap;
++            muse_raw_greedy = n_draft_cap;
++            muse_raw_sampled = n_draft_cap_sampled;
++            // This changes only the attested manager defaults, never zero or other limits.
++            const int req39 = params_base.speculative.draft.n_max;
++            const int init39 = common_speculative_n_max(spec.get());
++            n_draft_cap = muse39::startup_limit(n_draft_cap, sync39, true, true, false, req39, init39);
++            n_draft_cap_sampled = muse39::startup_limit(n_draft_cap_sampled, sync39, true, true, false, req39, init39);
+             muse_table_greedy = n_draft_cap;
+             muse_table_sampled = n_draft_cap_sampled;
+             muse_table_set = !by_slots.empty();
+             muse_sampled_table_set = !by_slots_sampled.empty();
+-            const int user_cap = g_strix_draft_cap.load(std::memory_order_relaxed);
++            user_cap = muse39::startup_limit(raw_runtime39, sync39, true, true, changed39, req39, init39);
+             n_draft_cap         = std::min(n_draft_cap, user_cap);
+             n_draft_cap_sampled = std::min(n_draft_cap_sampled, user_cap);
+             if (n_gen >= 2 && spec_adapt_on()) {
+@@ -7055,7 +7123,7 @@
+                 }
+             }
+         }
+-        const int n_draft_limit = spec ? std::min(common_speculative_n_max(spec.get()), g_strix_draft_cap.load(std::memory_order_relaxed)) : 0;
++        const int n_draft_limit = spec ? std::min(common_speculative_n_max(spec.get()), user_cap) : 0;
+ 
+         // strixllama: the cells this step's answers take so far (see pool_guard_on)
+         int64_t n_pool_step = 0;
+@@ -7112,15 +7180,41 @@
+                     slot.spec_len_used[slot.spec_len_arm]++;
+                 }
+                 const int remaining = slot.get_n_draft_max();
+-                const int runtime_cap = g_strix_draft_cap.load(std::memory_order_relaxed);
++                const int raw_runtime_cap = raw_runtime39;
++                const int runtime_cap = user_cap;
+                 const int table_cap = slot.spec_sampling ? muse_table_sampled : muse_table_greedy;
+-                const int n_draft_max = q4r_muse36
++                int n_draft_max = q4r_muse36
+                     ? muse38_proposal_cap(params_base.speculative.draft.n_max,
+                             common_speculative_n_max(spec.get()), runtime_cap,
+                             std::min(table_cap, cap), remaining, llama_n_batch(ctx_tgt),
+                             params_base.speculative.draft.n_min)
+                     : std::min(remaining, cap);
++                // Keep greedy fixture paths unchanged. Train only on ordinary sampled Muse
++                // verification, never replay, multimodal, synthetic or chat proposals.
++                const bool adapt39 = q4r_muse36 && slots.size()==1 && n_gen==1 &&
++                        slot.task && slot.task->type != SERVER_TASK_TYPE_TTS &&
++                        slot.spec_sampling && slot.task->params.sampling.seed==LLAMA_DEFAULT_SEED &&
++                        params_base.speculative.draft.n_min <= 7 && !slot.prompt.tokens.has_mtmd &&
++                        !params_base.speculative.has_synth() && spec_adapt_on() &&
++                        !slot.spec_is_replay && slot.spec_draft.empty() &&
++                        !q4r_dflash_adapt && !q4r_projector37 && !q4r_dual &&
++                        q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_MUSE39_ADAPT"));
++                if (adapt39 && n_draft_max > 0) {
++                    muse39_width.reset(slot.task->id, q4r_nano38::band(slot.prompt.n_tokens()),
++                            slot.spec_sampling, slot.truncated);
++                    n_draft_max = muse39_width.choose(std::max(1, params_base.speculative.draft.n_min), n_draft_max);
++                    muse39_round_width = n_draft_max;
++                    muse39_round_start = ggml_time_us();
++                }
+                 if (q4r_muse36) {
++                    static thread_local unsigned log39=0;
++                    if (++log39<=4 || log39%128==0) {
++                        SLT_INF(slot, "Q4R_MUSE39_LIMIT schema=1 raw_runtime=%d runtime=%d sync=%d runtime_updated=%d raw_table=%d table=%d adaptive=%d chosen=%d\n",
++                                raw_runtime_cap, runtime_cap, int(sync39),
++                                int(changed39),
++                                slot.spec_sampling ? muse_raw_sampled : muse_raw_greedy,
++                                table_cap, int(adapt39), n_draft_max);
++                    }
+                     // Log bounded numeric state only, including whether the sampled
+                     // table was inherited; INT_MAX represents an unset limit.
+                     static thread_local uint64_t muse_limit_count = 0;
+@@ -7236,6 +7330,56 @@
+                             common_speculative_get_draft_params(spec.get(), slot.id).sample = &slot.spec_sample;
+                         }
+ 
++                        // Search committed text only. Never route via MTP width32 or
++                        // create empty per-token q rows (that changes the sampler).
++                        if (q4r_muse36 && slot.lookup32.enabled && !slot.spec_is_replay &&
++                                !slot.prompt.tokens.has_mtmd && !slot.audio_stream && n_gen==1 &&
++                                n_draft_max>=1 && params_base.speculative.draft.n_min<=3) {
++                            auto & dp39 = common_speculative_get_draft_params(spec.get(),slot.id);
++                            auto & base39 = slot.lookup32;
++                            auto & chat39 = slot.chat37;
++                            const auto & h39 = slot.prompt.tokens;
++                            const int limit39 = std::min(n_draft_max,3);
++                            const int count39 = llama_vocab_n_tokens(vocab);
++                            const auto valid39 = [&](int t) {
++                                return t>=0 && t<count39 && !llama_vocab_is_eog(vocab,t) && !llama_vocab_is_control(vocab,t);
++                            };
++                            // Treat control tokens in suffix keys and continuations as boundaries.
++                            struct checked39 {
++                                const server_tokens & h;
++                                const decltype(valid39) & valid;
++                                size_t size() const { return h.size(); }
++                                int operator[](size_t i) const { return valid(h[i]) ? h[i] : -1; }
++                            } seen39{h39,valid39};
++                            const int64_t start39 = ggml_time_us();
++                            const double rate39 = muse39_round_width>0 ? muse39_width.baseline() : 0.0;
++                            const int band39 = int(h39.size()/32768);
++                            if (!base39.indexed && h39.size()<=1048576)
++                                base39.indexed = std::max(0,int(h39.size())-16384);
++                            const int exact39 = valid39(slot.sampled) ? base39.find(seen39,slot.sampled,limit39) : 0;
++                            int w39 = base39.choose(exact39,rate39,band39);
++                            const int64_t end39 = ggml_time_us();
++                            base39.search_us += end39-start39;
++                            if (!exact39) {
++                                const bool cold39 = chat39.storage.empty();
++                                w39 = chat39.fallback(h39,slot.sampled,limit39,rate39,band39,base39.shadow,valid39);
++                                const auto elapsed39 = ggml_time_us()-end39;
++                                chat39.search_us += elapsed39;
++                                if (cold39 && !chat39.storage.empty()) {
++                                    ++chat39.starts38;
++                                    chat39.startup38 += elapsed39;
++                                }
++                            }
++                            auto & src39 = chat39.active(base39);
++                            if (w39>0 && w39<=limit39 && w39>=params_base.speculative.draft.n_min &&
++                                    !dp39.result_q && std::all_of(src39.candidate,src39.candidate+w39,valid39)) {
++                                src39.muse_start39 = start39;
++                                dp39.n_max = w39;
++                                dp39.muse_chat39 = src39.candidate;
++                            } else {
++                                src39.width = 0;
++                            }
++                        }
+                         drafting.push_back(&slot);
+                     }
+                 }
+@@ -8848,6 +8992,7 @@
+                             lk37.width=0;
+                         }
+                         if (q4r_nano36_active) spec_adapt.t_d=-1;
++                        muse39_round_width=0;
+                         slot.spec_is_replay = true;
+                         slot.spec_draft = std::move(accepted);
+ 
+@@ -8865,6 +9010,10 @@
+                         slot.mem.seq_rm(slot.id, ckpt.pos_max + 1, -1);
+ 
+                         slot.prompt.tokens.keep_first(ckpt.n_tokens);
++                        if (q4r_muse36 && slot.lookup32.enabled) {
++                            slot.lookup32.invalidate();
++                            slot.chat37.invalidate();
++                        }
+                         GGML_ASSERT(smpl_save);
+                         if (slot.rounds36.start) slot.rounds36.finish(q4r_round36::restore,int(n_draft),0,ggml_time_us());
+                         ++slot.q4r_restore_count;
+@@ -8878,6 +9027,20 @@
+                     SLT_INF(slot, "accepted %2zu/%2zu draft tokens\n", accepted.size() - 1, n_draft);
+                 }
+ 
++                if (muse39_round_width > 0 && !slot.spec_is_replay &&
++                        !slot.chat37.active(slot.lookup32).width &&
++                        int(n_draft)<=muse39_round_width && !llama_vocab_is_eog(vocab, accepted.back())) {
++                    const auto elapsed39 = ggml_time_us()-muse39_round_start;
++                    muse39_width.observe(muse39_round_width, int(accepted.size()), double(elapsed39));
++                    const auto & arm39 = muse39_width.a[muse39_round_width];
++                    static thread_local unsigned reports39=0;
++                    if (++reports39<=24 || reports39%128==0) {
++                        SLT_INF(slot, "Q4R_MUSE39_LEARN chosen=%d offered=%d yield=%d us=%lld samples=%d best_tps=%.3f\n",
++                                muse39_round_width, int(n_draft), int(accepted.size()), (long long)elapsed39,
++                                arm39.n, muse39_width.baseline()*1000.);
++                    }
++                }
++                muse39_round_width=0;
+                 common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
+                 auto & r36=slot.rounds36;
+                 if (r36.start) {
+@@ -8892,8 +9055,12 @@
+                     }
+                 }
+                 auto & lk37=slot.chat37.active(slot.lookup32);
+-                if (lk37.width && !slot.spec_is_replay)
+-                    lk37.commit(int(accepted.size())-1,ggml_time_us()-spec_adapt.t0);
++                if (lk37.width && !slot.spec_is_replay) {
++                    const auto elapsed39 = ggml_time_us()-(lk37.muse_start39 ? lk37.muse_start39 : spec_adapt.t0);
++                    lk37.commit(int(accepted.size())-1,elapsed39);
++                    if (lk37.muse_start39)
++                        lk37.by_match[lk37.cls][lk37.width].add(lk37.width,int(accepted.size()),elapsed39/1e3);
++                }
+ 
+                 slot.spec_draft = std::move(accepted);
+             }
+@@ -9636,7 +9803,8 @@
+         return res;
+     }
+     const int n = std::max(0, body.at("draft_max").get<int>());
+-    g_strix_draft_cap.store(n, std::memory_order_relaxed);
++    g_muse39_runtime_updated.store(true, std::memory_order_release);
++    g_strix_draft_cap.store(n, std::memory_order_release);
+     SRV_INF("draft length set to %d\n", n);
+     res->ok({ { "draft_max", n } });
+     return res;
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -35,7 +35,7 @@
+ // narrower than the kernel guards; it does not replace those guards.
+ enum class q4r_perf_family { none=0, qwen4_q8=1, flash_next=2 };
+ struct q4r_perf_header {
+-    bool arch=false;
++    bool arch=false, nano39=false, muse39=false;
+     uint32_t file_type=UINT32_MAX, layers=0, nextn=0, embd=0, heads=0, kv_heads=0, experts=0, picks=0;
+ };
+ static q4r_perf_family q4r_perf_classify(const q4r_perf_header & h) {
+@@ -116,6 +116,15 @@
+     if (!std::filesystem::is_regular_file(std::filesystem::u8path(path),ec) || ec) return h;
+     std::unique_ptr<gguf_context,decltype(&gguf_free)> g(gguf_init_from_file(path.c_str(),{true,nullptr}),&gguf_free);
+     if (!g) return h;
++    h.nano39=q4r_perf_string(g.get(),"general.architecture","nemochonk") &&
++            q4r_perf_u32(g.get(),"nemochonk.block_count")==41 &&
++            q4r_perf_u32(g.get(),"nemochonk.nextn_predict_layers")==1 &&
++            q4r_perf_u32(g.get(),"nemochonk.embedding_length")==3072 &&
++            q4r_perf_u32(g.get(),"nemochonk.expert_count")==512 &&
++            q4r_perf_u32(g.get(),"nemochonk.expert_used_count")==10;
++    h.muse39=q4r_perf_string(g.get(),"general.architecture","muse-glimmer") &&
++            q4r_perf_u32(g.get(),"muse-glimmer.block_count")==52 &&
++            q4r_perf_u32(g.get(),"muse-glimmer.embedding_length")==6656;
+     h.arch=q4r_perf_string(g.get(),"general.architecture","qwen4exp");
+     h.file_type=q4r_perf_u32(g.get(),"general.file_type");
+     h.layers=q4r_perf_u32(g.get(),"qwen4exp.block_count");
+@@ -169,7 +178,7 @@
+ static bool q4r_perf_configure(const common_params & p) {
+     const int master=q4r_perf_env_state(std::getenv("Q4R_PERF_AUTO"));
+     q4r_perf_family family=q4r_perf_family::none;
+-    bool mtp=false,dflash=false;
++    bool mtp=false,dflash=false,nano39=false,muse39=false;
+     if ((master==-1 || master==1) && q4r_perf_local(p.model) && p.n_gpu_layers!=0 &&
+             !p.embedding && p.kv_overrides.empty() && p.lora_adapters.empty() && p.control_vectors.empty()) {
+         try {
+@@ -179,6 +188,10 @@
+             // Do not create a drafter, increase its cap, change sampling, or
+             // enable dual mode. Native target/head checks remain authoritative.
+             const int spec_master=q4r_perf_env_state(std::getenv("Q4R_PROFILE"));
++            if (p.n_parallel==1 && p.mmproj.empty() && (spec_master==-1 || spec_master==1)) {
++                nano39=target.nano39;
++                muse39=target.muse39;
++            }
+             const bool embedded=q4r_embedded_mtp_requested(p);
+             const bool can_spec=family==q4r_perf_family::qwen4_q8 && p.n_parallel==1 &&
+                     p.mmproj.empty() && !s.has_synth() && !s.draft.probabilistic &&
+@@ -197,7 +210,7 @@
+             }
+         } catch (const std::exception &) {
+             family=q4r_perf_family::none;
+-            mtp=dflash=false;
++            mtp=dflash=nano39=muse39=false;
+         }
+     }
+     const auto mask=q4r_perf_mask(family,master,mtp,dflash);
+@@ -219,6 +232,24 @@
+         if (!enable || std::getenv(name)) return true;
+         return set(name,"1") && read(name,"1")==1;
+     };
++    // This portable is built for gfx1151. MMB can change arithmetic, so require
++    // an explicit architecture-specific opt-in. The HIP backend checks actual
++    // tensor types, shape, layout and minimum row count at dispatch.
++    if (nano39 || muse39) {
++        const bool want=nano39 && read("Q4R_NANO_MMB39","gfx1151")==1;
++        const bool trace=read("Q4R_GPU_TRACE39","1")==1;
++        const bool add=want && !std::getenv("LLAMA_MMB");
++        const auto configure=[&](const char * name, const char * value) {
++            return !trace || std::getenv(name) || (set(name,value) && read(name,value)==1);
++        };
++        if (!set_default("LLAMA_MMB",want) || !configure("STRIX_GPU_TIMELINE_ROWS","4097") ||
++                !configure("STRIX_GPU_TIMELINE_PRINT","1") || !configure("STRIX_GPU_TIMELINE","1")) {
++            SRV_ERR("%s","Q4R_PREFILL39 environment update failed\n");
++            return false;
++        }
++        SRV_INF("Q4R_PREFILL39 nano=%d muse=%d mmb_requested=%d mmb_added=%d mmb_env=%d trace_requested=%d trace_env=%d\n",
++                int(nano39),int(muse39),int(want),int(add),read("LLAMA_MMB","1"),int(trace),read("STRIX_GPU_TIMELINE","1"));
++    }
+     if (!set_default("Q4R_FLASH_COMPACT_MOE",mask && family==q4r_perf_family::flash_next) ||
+             !set_default("Q4R_MOE_DESCRIPTOR_SCAN",mask!=0)) {
+         SRV_ERR("%s","Q4R_MOE_DEFAULTS environment update failed\n");
