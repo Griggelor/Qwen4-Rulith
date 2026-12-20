@@ -2,6 +2,10 @@
 
 **20. Dezember 2026 · Integrationsstand vor Windows-Abnahme.** Der [neue Kandidat](TEST52.md) enthält die Serververifikation zweier Vorschläge, vollständige Checkpoints für Neustarts, breitere exakte Flash-Dualkopien und eine begrenzte NPU-Gegenrechnung im Modellgraphen. Alle vier Funktionen sind standardmäßig aus. Test49 bleibt die geprüfte Vergleichsbasis. Das Inventar umfasst 109 Dateien. Hostkontrollen für die Zweigauswahl, GGML-Referenz und Fehlerfall sowie Dualgrenzen bestanden. Windows, Gesamtparität und Hardwareeinsatz bleiben bis zum jeweiligen Nachweis offen.
 
+## 20. Dezember 2026 · Zweite Prüfung von Test52
+
+Der [erste CPU-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938761) hat die Auswahl des zweiten Zweigs, die Ausführung des CPU-Kontrollknotens, den Neustart und den Rückfall nach Beschädigung bestätigt. Die Nachprüfung erweitert den Schutz gegen Modellwechsel während der Initialisierung und prüft einen geänderten Präfix sowie den Prozessabbruch nach Beginn der Ausgabe. Bei einem vollständig restaurierten Präfix ist kein Zurückspulen auf einen älteren Teilzustand erforderlich. Der optionale ONNX-Ausgabepuffer überlebt nun die Freigabe des zugehörigen Tensorobjekts. Das [Entwicklungsprogramm für drei Modelle](../verification/analysis52/trio.py) bleibt bis zur Geräteabnahme unbenutzt. Die Überprüfung seiner Auswertung mit zwei positiven und sieben negativen Fällen bestand.
+
 ## Bisheriger Nachweisstand bis Test51
 
 **20. Dezember 2026. Entwicklung vor der Geräteabnahme.** [Roadmap](ROADMAP.md) · [Schalter](TEST48.md) · [Pakete und Prüfsummen](PORTABLE.md) · [Prüfverfahren](../verification/analysis49/README.md)

@@ -204,12 +204,12 @@
 +    if (!x || !w || !out || !ort52_detail::dimensions(k, m, n)) return false;
 +    try {
 +        std::lock_guard<std::mutex> guard(ort52_detail::mutex());
++        std::vector<float> result(static_cast<std::size_t>(n) * m);
 +        ort52_detail::runtime r; if (!r.init()) return false;
 +        auto model = ort52_detail::model(w, k, m, n);
 +        if (!r.ok(r.api->CreateSessionFromArray(r.env, model.data(), model.size(), r.options, &r.session)) ||
 +            !r.ok(r.api->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &r.memory))) return false;
 +        const int64_t in_shape[] = {n, k}, out_shape[] = {n, m};
-+        std::vector<float> result(static_cast<std::size_t>(n) * m);
 +        if (!r.ok(r.api->CreateTensorWithDataAsOrtValue(r.memory, const_cast<float*>(x), static_cast<std::size_t>(n)*k*sizeof(float), in_shape, 2, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &r.input)) ||
 +            !r.ok(r.api->CreateTensorWithDataAsOrtValue(r.memory, result.data(), result.size()*sizeof(float), out_shape, 2, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &r.output))) return false;
 +        const char* input_names[] = {"X"}; const char* output_names[] = {"Y"};
@@ -467,7 +467,7 @@
 +}
 --- /dev/null
 +++ b/tools/server/disk52.h
-@@ -0,0 +1,249 @@
+@@ -0,0 +1,251 @@
 +#pragma once
 +
 +#include <algorithm>
@@ -622,6 +622,7 @@
 +            if (!own || it->is_symlink(ec) || ec || !it->is_regular_file(ec) || ec) continue;
 +            auto size = it->file_size(ec); if (ec) break;
 +            auto time = it->last_write_time(ec); if (ec) break;
++            if (size > UINT64_MAX - used) throw std::runtime_error("disk52 size overflow");
 +            entries.push_back({it->path(), time, size}); used += size;
 +        }
 +        if (ec) throw std::runtime_error("disk52 directory scan failed");
@@ -686,6 +687,7 @@
 +            const auto dst = path(head.key);
 +            std::error_code ec;
 +            if (fs::exists(dst, ec) && !ec) {
++                if (fs::is_symlink(dst, ec) || ec || !fs::is_regular_file(dst, ec) || ec) return false;
 +                std::vector<uint8_t> previous;
 +                if (load(tokens, n, previous)) return true;
 +                if (!fs::remove(dst, ec) || ec) return false;
@@ -706,7 +708,7 @@
 +            std::error_code ec;
 +            if (fs::is_symlink(p, ec) || ec || !fs::is_regular_file(p, ec) || ec) return false;
 +            const auto length = fs::file_size(p, ec);
-+            if (ec || length < sizeof(header) || length > entry_max) return false;
++            if (ec || length <= sizeof(header) || length > entry_max) return false;
 +            std::ifstream in(p, std::ios::binary); header head{};
 +            if (!in.read(reinterpret_cast<char *>(&head), sizeof(head)) || memcmp(head.magic, "Q4R52V1", 8) || head.count != n || head.key != k || head.bytes != length - sizeof(head)) return false;
 +            data.resize(size_t(head.bytes));
@@ -761,12 +763,15 @@
  
  #include <array>
  #include <cmath>
-@@ -2349,6 +2352,60 @@
+@@ -2349,6 +2352,67 @@
      bool q4r_auto_active26=false, q4r_clone26=false;
      bool q4r_history29=false, q4r_proposal29=false;
      bool q4r_text40=false, q4r_profile40=false;
 +    std::unique_ptr<q4r52::store> disk52;
 +    bool disk52_tried = false;
++    bool disk52_model_stat_valid = false;
++    uintmax_t disk52_model_size = 0;
++    std::filesystem::file_time_type disk52_model_time;
 +    void disk52_init() {
 +        if (disk52_tried) return;
 +        disk52_tried = true;
@@ -776,7 +781,7 @@
 +            params_base.n_parallel != 1 || params_base.fit_params ||
 +            params_base.ctx_shift || params_base.embedding || params_base.sleep_idle_seconds > 0 ||
 +            !params_base.mmproj.empty() || !params_base.lora_adapters.empty() || !params_base.control_vectors.empty() ||
-+            !params_base.kv_overrides.empty() || ctx_dft || spec || q4r_dual || mctx ||
++            !params_base.kv_overrides.empty() || params_base.speculative.has_synth() || ctx_dft || spec || q4r_dual || mctx ||
 +            (prompt_cache && prompt_cache->has_disk())) return;
 +        std::string devices;
 +        int gpu_count = 0;
@@ -800,6 +805,10 @@
 +            for (auto device : params_base.devices) if (device) ++selected;
 +            if (selected > 1) return;
 +        }
++        std::error_code stat_error;
++        const auto model52=std::filesystem::u8path(params_base.model.path);
++        if (!disk52_model_stat_valid || std::filesystem::file_size(model52,stat_error)!=disk52_model_size || stat_error ||
++            std::filesystem::last_write_time(model52,stat_error)!=disk52_model_time || stat_error) return;
 +        char split[32]{};
 +        const int split_len = llama_model_meta_val_str(model_tgt, "split.count", split, sizeof(split));
 +        if (split_len >= 0 && strcmp(split, "1") != 0) return;
@@ -816,13 +825,29 @@
 +    bool disk52_safe(const server_slot & slot) const {
 +        return disk52 && disk52->healthy() && slot.task && slot.task->type == SERVER_TASK_TYPE_COMPLETION &&
 +            !slot.task->is_parent() && !slot.task->is_child() && slot.task->params.n_cmpl == 1 &&
-+            slot.task->params.cache_prompt && !slot.task->is_stateless() && slot.task->params.n_cache_reuse == 0 &&
++            slot.task->params.cache_prompt && !slot.task->is_stateless() && slot.task->params.n_cache_reuse == 0 && slot.task->decision.order.empty() &&
 +            !slot.task->tokens.has_mtmd && !slot.prompt.tokens.has_mtmd && lora_get_enabled_ids(slot.lora).empty();
 +    }
      q4r48::PrefixIndex prefix48;
      static bool prefix48_on() {
          static const bool on = q4r_env_state("Q4R_PREFIX48")==1 && q4r_env_state("Q4R_COMPAT45")!=1 && q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),-1);
-@@ -2938,7 +2995,12 @@
+@@ -2901,6 +2965,15 @@
+         const bool is_resume = sleeping;
+ 
+         params_base = params;
++        disk52.reset();
++        disk52_tried = disk52_model_stat_valid = false;
++        if (q4r_env_state("Q4R_DISK52")==1) {
++            std::error_code ec;
++            const auto path52=std::filesystem::u8path(params_base.model.path);
++            disk52_model_size=std::filesystem::file_size(path52,ec);
++            if (!ec) disk52_model_time=std::filesystem::last_write_time(path52,ec);
++            disk52_model_stat_valid=!ec;
++        }
+         q4r_dual_path.clear();
+         q4r_dual_sidecar_kind = 0;
+         q4r_dual_flash = false;
+@@ -2938,7 +3011,12 @@
              params_base.slot_save_path.clear();
              SRV_INF("%s", "Q4R_DUAL_CONFIG experimental=1 resident_prefix=1 disk_restore=0 shift=0 greedy=1\n");
          }
@@ -836,7 +861,7 @@
          params_base.n_outputs_max = output_limits.total;
          params_base.n_outputs_max_per_seq = output_limits.per_seq;
  
-@@ -6891,7 +6953,7 @@
+@@ -6891,7 +6969,7 @@
          // For Flash, dictionary proposals are separate from model arms. They
          // use the anchor as the last token and the same target transaction.
          if (q4r_dual_flash) {
@@ -845,7 +870,7 @@
                  static bool reported47=false;
                  if (!reported47) {
                      reported47=true;
-@@ -6905,7 +6967,20 @@
+@@ -6905,7 +6983,20 @@
              rt.compat46=q4r_env_state("Q4R_COMPAT45")==1;
              const auto route46=q4r46::select(q4r_feature_on(true,q4r_env_state("Q4R_TEST32"),q4r_env_state("Q4R_LOOKUP32")) &&
                      q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),-1),rt.compat46);
@@ -867,7 +892,7 @@
              rt.dictionary=dict_cap>0 && q4r_feature_on(true,q4r_env_state("Q4R_REALTIME45"),q4r_env_state("Q4R_FLASH_CHAT41"));
              rt.extra=rt.dictionary && q4r_env_state("Q4R_EXACT_ONLY44")!=1 &&
                  q4r_feature_on(true,-1,q4r_env_state("Q4R_ADVANCED45"));
-@@ -6952,7 +7027,7 @@
+@@ -6952,7 +7043,7 @@
              slot.stats.n_draft_tokens += draft.size();
              slot.stats.n_draft_accepted += accepted;
              ++slot.stats.n_draft_verif_steps;
@@ -876,7 +901,7 @@
              for (size_t i=0;i<accepted;++i) ++slot.n_accepted_per_pos[i];
          }
          int emitted = 0;
-@@ -7592,6 +7667,45 @@
+@@ -7592,6 +7683,45 @@
                      if (rt.copy()) {
                          w=q4r_depth47::chosen(wide47,rt.source==q4r45::arm::exact,w,cap45);
                          rt.requested=w;
@@ -922,12 +947,20 @@
                      }
                      if(rt.pause46) slot.pause43.allow(rt.copy());
                      if(rt.muse46 && !rt.copy() && w>0) {
-@@ -8359,6 +8473,25 @@
+@@ -8284,6 +8414,7 @@
+ 
+                         // keep track how many tokens we can reuse from the previous state
+                         int n_past = 0;
++                        int restored52 = 0;
+                         const size_t resident40 = slot.prompt.tokens.size();
+                         int64_t common40 = -1, scan40_us = 0;
+ 
+@@ -8359,6 +8490,26 @@
                              } else if (slot.task->params.cache_prompt && !slot.task->is_stateless()) {
                                  // reuse any previously computed tokens that are common with the new prompt
                                  const int64_t begin40 = q4r_profile40 ? ggml_time_us() : 0;
 +                                disk52_init();
-+                                if (disk52_safe(slot) && input_tokens.size() > 2048) {
++                                if (disk52_safe(slot) && input_tokens.size() > 2048 && n_decision_first < 0 && slot.task->n_tokens_shared == 0) {
 +                                    const auto tokens = input_tokens.get_text_tokens();
 +                                    const size_t resident = q4r40::prefix(slot.prompt.tokens, input_tokens, q4r_text40);
 +                                    for (size_t n = ((tokens.size() - 1) / 2048) * 2048; n > resident; n -= 2048) {
@@ -937,6 +970,7 @@
 +                                        const size_t read = llama_state_seq_set_data_ext(ctx_tgt, data.data(), data.size(), slot.id, LLAMA_STATE_SEQ_FLAGS_NONE);
 +                                        if (read == data.size() && llama_memory_seq_pos_max(llama_get_memory(ctx_tgt), slot.id) == (llama_pos) n - 1) {
 +                                            for (size_t i = 0; i < n; ++i) slot.prompt.tokens.push_back(tokens[i]);
++                                            restored52=int(n);
 +                                            SLT_INF(slot, "Q4R_DISK52 restored %zu tokens\n", n);
 +                                            break;
 +                                        }
@@ -948,7 +982,18 @@
                                  n_past = q4r40::prefix(slot.prompt.tokens, input_tokens, q4r_text40);
                                  common40 = n_past;
                                  if (q4r_profile40) scan40_us = ggml_time_us() - begin40;
-@@ -8953,8 +9086,8 @@
+@@ -8546,7 +8697,9 @@
+                                     }
+                                 }
+ 
+-                                if (regen_logits.empty() && pos_min >= pos_min_thold) {
++                                // Full restart snapshots are already at the required prefix. A
++                                // late recurrent pos_min only matters when rewinding further.
++                                if (regen_logits.empty() && pos_min >= pos_min_thold && restored52 != n_past) {
+                                     // search for a context checkpoint
+                                     auto usable = [&](const auto & cur) {
+                                         // guarantee that a checkpoint will result in at least one token being processed [TAG_PROMPT_LOGITS]
+@@ -8953,8 +9106,8 @@
  
                          // Stop at a cadence boundary so the next batch can checkpoint
                          // the already decoded resident state at exactly that position.
@@ -959,7 +1004,7 @@
  
                          // break at the last user message (see ckpt_anchors); with the anchors, also at the first one
                          // and at the other turn starts far enough from the last checkpoint
-@@ -9091,6 +9224,23 @@
+@@ -9091,6 +9244,23 @@
                      const auto pos_min = llama_memory_seq_pos_min(llama_get_memory(ctx_tgt), slot.id);
                      const auto pos_max = llama_memory_seq_pos_max(llama_get_memory(ctx_tgt), slot.id);
  

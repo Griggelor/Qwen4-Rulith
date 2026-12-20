@@ -15,9 +15,14 @@ import nano
 exe = Path(sys.argv[1]).resolve()
 
 
-def start(root, model, directory, port, logname):
+def start(root, model, directory, port, logname, settings=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith(('Q4R_', 'STRIX_', 'GGML_', 'LLAMA_'))}
     env.update(Q4R_DISK52='1', Q4R_DISK52_DIR=str(directory), Q4R_NANO_MASK49='1')
+    for key, value in (settings or {}).items():
+        if value is None:
+            env.pop(key, None)
+        else:
+            env[key] = value
     env['PATH'] = str(exe.parent) + os.pathsep + env.get('PATH', '')
     cmd = [str(exe), '-m', str(model), '--port', str(port), '--host', '127.0.0.1',
            '--device', 'none', '-ngl', '0', '-c', '3072', '-np', '1', '-b', '192', '-ub', '192',
@@ -114,4 +119,52 @@ with tempfile.TemporaryDirectory() as d:
     nano.require('Q4R_DISK52 restored' not in corrupt_log, 'corrupt checkpoint restored')
     nano.require(fallback['timings']['cache_n'] == 0, 'corrupt checkpoint reused')
     nano.require(fallback['tokens'] == cold['tokens'], 'corrupt fallback differs from cold output')
-    print('PASS restart reuse, edited suffix, cold parity and corruption fallback', flush=True)
+    # Different first 2048 tokens must never hit the previously saved state.
+    altered = edited.copy()
+    altered[1000] = 270
+    proc, log, url = start(root, model, directory, port, 'altered.log')
+    try:
+        modified = completion(url, altered, True)
+        modified_cold = completion(url, altered, False)
+    finally:
+        altered_log = stop(proc, log)
+    nano.require(modified['timings']['cache_n'] == 0 and 'Q4R_DISK52 restored' not in altered_log,
+                 'reused state with a different token in the prefix')
+    nano.require(modified['tokens'] == modified_cold['tokens'], 'changed prefix parity')
+    # Remove all entries as after eviction. Interrupt a fresh streamed request
+    # once its first token has arrived. Only fully published snapshots may survive.
+    for path in directory.glob('q4r52-*.bin'):
+        path.unlink()
+    proc, log, url = start(root, model, directory, port, 'interrupted.log')
+    try:
+        payload = json.dumps(dict(prompt=original,n_predict=512,ignore_eos=True,stream=True,
+                                  cache_prompt=True,temperature=0.,return_tokens=True)).encode()
+        with urlopen(Request(url+'/completion',payload,{'Content-Type':'application/json'}),timeout=180) as r:
+            first = next((line for line in r if line.startswith(b'data:') and b'content' in line),None)
+            nano.require(first and not json.loads(first[5:]).get('stop'), 'missing streamed token')
+            proc.terminate()
+    finally:
+        stop(proc, log)
+    proc, log, url = start(root, model, directory, port, 'resume.log')
+    try:
+        recovered = completion(url, edited, True)
+    finally:
+        resumed = stop(proc, log)
+    nano.require('Q4R_DISK52 restored 2048 tokens' in resumed and recovered['timings']['cache_n']==2048,
+                 'published prefix missing after interruption')
+    nano.require(recovered['tokens']==cold['tokens'], 'post-interruption parity')
+    print('PASS changed prefix, removal, interrupted stream and restart parity', flush=True)
+    for name, settings in (
+        ('default', {'Q4R_DISK52': None}),
+        ('profile', {'Q4R_PROFILE': '0'}),
+        ('compat', {'Q4R_COMPAT45': '1'}),
+        ('branch', {'Q4R_BRANCH52': '1'}),
+    ):
+        proc, log, url = start(root, model, directory, port, name + '.log', settings)
+        try:
+            completion(url, [1] + [259] * 16, True)
+        finally:
+            disabled_log = stop(proc, log)
+        nano.require('Q4R_DISK52 ready' not in disabled_log and 'Q4R_DISK52 saved' not in disabled_log,
+                     name + ' did not disable disk52')
+    print('PASS restart reuse, edited suffix, cold parity, corruption fallback and opt-out controls', flush=True)
