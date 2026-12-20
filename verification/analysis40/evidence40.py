@@ -20,7 +20,7 @@ def require(ok):
         raise ValueError('inconsistent observation')
 
 
-def analyze(lines):
+def analyze(lines, *, tlar_models=('muse', 'nano')):
     config, prefixes, launches, shadows, plans = [], [], [], [], []
     bad = requests = 0
     trace = False
@@ -111,7 +111,7 @@ def analyze(lines):
                 elif tag == 'TLAR40':
                     if 'model' in values:
                         require(current is None)
-                        current = dict(model=model(), variants=[], **numbers('searches collisions search_us ingest_us'))
+                        current = dict(model=symbol('model', tlar_models), variants=[], **numbers('searches collisions search_us ingest_us'))
                     else:
                         x = numbers('variant offered first false_first prefix complete incomplete target draft text replay')
                         require(current is not None and x['variant'] == len(current['variants']))

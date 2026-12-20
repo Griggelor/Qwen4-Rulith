@@ -6,6 +6,8 @@ Work on [test41-flash-chat-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/t
 
 ## Decisions and next steps
 
+Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
+
 1. Check Muse with DFlash-2 and the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
 2. Check Nano with identical follow-ups, N3 and N4. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.
 3. Check the Flash Next dictionary separately with text and image history. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
@@ -20,6 +22,9 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Muse INT4 Test40 DFlash-2 | 23.28 tok/s | 98.01 ms | Six responses, [device results](TEST40_RESULTS.md) |
+| Nano MXFP4 Test40 MTP | 32.99 tok/s | 54.84 ms | Six responses, [device results](TEST40_RESULTS.md) |
+| Flash Next Test40 short / long | 52.63 / 35.92 tok/s | 51.61 / 65.44 ms | Three text responses and fifteen responses with image history, [device results](TEST40_RESULTS.md) |
 | Muse INT4 Test38 DFlash-2 | 20.98 tok/s raw | 115.83 ms | 38 responses with mixed load. [Measurements and estimates](TEST38_RESULTS.md) |
 | Nano MXFP4 MoE Test38 Auto | 31.48 tok/s | 58.26 ms | Eight responses across N3 and N4, [device results](TEST38_RESULTS.md) |
 | Muse INT4 Test37 DFlash-2 | 21.23 tok/s | 102.44 ms | Six responses, [device results](TEST37_RESULTS.md) |

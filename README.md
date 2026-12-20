@@ -6,6 +6,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 
 | What you need | Where to go |
 | --- | --- |
+| Architecture and performance | [Test40 on Radeon 8060S](docs/TEST40_RESULTS.md) · [Muse and GPU timing](docs/TEST41_ARCHITEKTUR.md) · [Nano, verification and experiments](docs/TEST41_VERFAHREN.md) |
 | **Try Test40** | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio guide in German](docs/TEST40_STUDIO.md) · [Checks and hashes](docs/TEST40.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676) |
 | Compare with Test39 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide in German](docs/TEST39_STUDIO.md) · [Checks and hashes](docs/TEST39.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) |
 | Compare with Test38 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide in German](docs/TEST38_STUDIO.md) · [Checks and hashes](docs/TEST38.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) |
