@@ -1,6 +1,6 @@
 # Vor Test44 · Ursachen und nächste Versuche auf gfx1151
 
-20. Dezember 2026 · [Test43](TEST43.md) · [Gerätedaten A01–A15](TEST42_RESULTS.md) · [Wiederholbare Prüfungen](../verification/analysis44/README.md)
+20. Dezember 2026 · [Aktuelle Roadmap](ROADMAP.md) · [Flash-Agentenlauf](TEST44_FLASH.md) · [Nano und Sparse Attention](TEST44_SPARSE.md) · [Test43](TEST43.md) · [Gerätedaten A01–A15](TEST42_RESULTS.md) · [Wiederholbare Prüfungen](../verification/analysis44/README.md)
 
 **Empfehlung.** Die pauschale Grenze von 2.048 aus Test43 durch getrennte Entscheidungen für Speicher, Muse-Matrixprodukte und Nano-Residualverbindungen ersetzen. Explizite Batchvorgaben sollen erhalten bleiben. Die beste neue Vergleichsbasis ist [Rulith 0.10.0 vom 19. Dezember](https://github.com/rulith-dev/rulith-inference/releases/tag/v0.10.0). Beide Stände haben dieselbe llama.cpp-Basis und denselben Windows-ROCm-Versionspin. Die Test43-DLLs enthalten die neuen Rulith-Rechenwege noch nicht.
 

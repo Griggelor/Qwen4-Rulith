@@ -119,6 +119,8 @@ In addition to full cold-prefill and long decode, developer-only `benchmarks/fla
 
 # Benchmark and acceptance protocol
 
+> For the current Muse, Nano and Flash Next comparisons use the [Test44 workload matrix and release criteria](ROADMAP.md). The Qwen4-35B Q8_0 targets below belong to the earlier qualification program. The common requirements for matched inputs, repeated measurements, dispatch and correctness remain applicable.
+
 Use the same model file hashes, effective request sampling, prompt/template, context size, KV types, offload, slots and output budget for A/B. Baseline A is the currently installed engine; B is the independently reproduced build. Distinguish their revisions.
 
 Primary model for all comparisons and release acceptance: Unsloth Qwen4-35B-A3B Q8_0 GGUF. Pin actual local model revision and file hashes before comparing. Record whether the integrated MTP head or a compatible sidecar is used and its identity. Do not mix weight quantization with KV quantization; record both separately. No EXL3 requirement.

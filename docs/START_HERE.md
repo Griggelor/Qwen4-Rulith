@@ -8,11 +8,13 @@ Work on [test43-muse-nano-ram-prefill](https://github.com/Griggelor/Qwen4-Rulith
 
 Keep [Test41](TEST41.md) for rollback and [Test40](TEST40_RESULTS.md) for the previous six-session measurements. Earlier build pins and main engine sources remain unchanged.
 
-## Decisions and next steps
+## Development priorities
 
-[Research for the next build](TEST44_ANALYSE.md) · [Source checks and CPU experiments](../verification/analysis44/README.md). Use Rulith 0.10.0 as a separate reference. Compare the Muse BLAS route and the Nano residual kernels independently. Preserve explicit batch requests and test compact causal masks. The checks below apply to the existing Test43 package.
+Follow the [Test44 roadmap](ROADMAP.md). First reproduce Rulith 0.10.0 separately from the verified Test43 package. Port the drafter and dictionary with isolated controls. Keep Muse first and Nano in parallel. Compare short verification and long prefill separately using [the Nano analysis](TEST44_SPARSE.md). The [129-response Flash session](TEST44_FLASH.md) establishes coupled copy behavior only. See [Rulith contributions](../contrib/rulith/README.md) for existing drafts and planned proposals. No Test44 package has been built.
 
 See [the Test42 decision on model formats](TEST42_QUANT.md), [draft behavior](TEST42_DRAFT.md) and [host checks](../verification/analysis42/README.md). Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
+
+## Pending Test43 checks
 
 1. Compare Muse INT4 and DFlash-2 with Test42 at 2,048 / 2,048 and Auto up to 3. Repeat with a 4,096 request and verify the applied limit, cold prefill, process snapshots and continuation. Separate free text from exact repetition. Use the synchronized prefill mode only for diagnosis.
 2. Start Nano at 2,048 / 2,048. Repeat the 7,359-token input under the new cap. Check token accounting, pauses, rollback, output parity and peak memory. A successful capped run would establish a workaround for that input. The underlying GPU launch remains unqualified.
@@ -45,6 +47,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 | Nano MXFP4_MOE, Test34 at 25–27K | 27.72 tok/s | 36.08 ms | Plain generation, [first Studio results](TEST34_RESULTS.md) |
 | Nano MXFP4_MOE, Test34 at 26K | 26.51 tok/s | 56.47 ms | Adaptive up to 2, one reply |
 | Qwen4 Q8_0, Test33 at 25–26K | 47.26 tok/s | 52.78 ms | 3 requests at effective depth 3, [Test33](TEST33_RESULTS.md) |
+| Flash Next, coupled copy cap 3 | 41.91 tok/s | 60.73 ms | [129 answers up to 152,666 occupied tokens](TEST44_FLASH.md), package version unconfirmed |
 | Flash-Next EXL3, Test33 at 27K | 42.78 tok/s | 53.80 ms | 2 requests, Auto up to 3 |
 | Flash-Next EXL3, Test33 at 128–149K | 28.69 tok/s | 77.85 ms | 12 requests, Auto up to 3 |
 | Flash-Next EXL3, Test33 at 128–133K | 31.83 tok/s | 65.83 ms | 7 requests, Auto up to 2 |
@@ -61,7 +64,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For Muse and Nano Studio smoke checks use [Test43](TEST43.md) after export with the [existing Studio settings](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For Muse and Nano Studio smoke checks use the verified [Test43 package](TEST43.md) with the [existing Studio settings](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and edited prompt prefixes. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 

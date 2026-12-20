@@ -1,5 +1,7 @@
 # Portable builds · 20 December 2026
 
+[Test44 roadmap](ROADMAP.md) · Test43 is the latest experimental Windows package. No Test44 artifact is available.
+
 [Test43 setup and checksums](TEST43.md) · [Independent download audit](../verification/analysis43/portable.py) PASS. Keep Test42 available for comparison.
 
 [Test42 setup and checksums](TEST42.md) · [Independent audit](../verification/analysis42/portable.py) PASS. Preserve Test41 as a control.

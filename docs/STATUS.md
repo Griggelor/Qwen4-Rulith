@@ -1,5 +1,15 @@
 # Test43 · Muse and Nano memory, prefill and independent copy depth
 
+## 20 December 2026 · Current snapshot and Test44 roadmap
+
+[Roadmap](ROADMAP.md) · [Flash agent workload](TEST44_FLASH.md) · [Nano sparse attention](TEST44_SPARSE.md) · [Developer checks](../verification/analysis44/README.md) · [Rulith contributions](../contrib/rulith/README.md)
+
+- **Current package** · [Test43](TEST43.md) is pinned to 0.9.0. Windows export and independent package audit PASS. Matched Studio and Radeon qualification for Test43 remains open.
+- **Observed** · 129 completed Flash answers, 74,045 timed tokens at 41.91 tok/s. The dictionary contributed 9,571 accepted tokens. Copy cap three throughout, no verified Test43 wide copy. The log does not identify an exact package.
+- **Local PASS** · The source-bound sparse selection check covered 182 synthetic shapes. The two existing sampler and MTP history proposals applied separately to the 0.10.0 target files and passed their extracted guard tests.
+- **Next** · Build unmodified 0.10.0 as a reference. Carry forward adaptive drafting and text proposals. Measure Muse BLAS and memory, Nano residual stability and sparse attention separately. Review results against the established Flash QSA and history paths.
+- **NOT_RUN** · Combined Test44 integration, native build, device dispatch, model parity, performance and packaging. No new contributions submitted.
+
 ## 20 December 2026 · Research after Test43
 
 [Results and integration plan](TEST44_ANALYSE.md) · [Reproducible checks](../verification/analysis44/README.md). The Test43 cap is a workaround. Muse completed 8,192 in Test40. Two graph input copies of dense masks account for an estimated 4,192 MiB of the 4,784.42 MiB Muse host compute reservation at 4,096. SSD paging remains unverified. Rulith 0.10.0 adds a wide Muse BLAS path and replaces Nano's extremely wide residual products. The exact failing GPU operation is still unknown.

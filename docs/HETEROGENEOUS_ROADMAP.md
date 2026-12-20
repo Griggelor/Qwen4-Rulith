@@ -1,3 +1,5 @@
+> The [current development roadmap](ROADMAP.md) covers Test44. This document preserves the earlier heterogeneous inference research.
+
 > Updated source/literature survey and ranked remaining work: [2026-12-10 performance research](PERFORMANCE_RESEARCH_2026-12-10.md). Earlier evidence below is retained.
 
 # Strix Halo heterogeneous inference roadmap — 2026-12-08

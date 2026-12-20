@@ -8,6 +8,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 
 | What you need | Where to go |
 | --- | --- |
+| **[Development roadmap · Test44](docs/ROADMAP.md)** | [Flash agent run](docs/TEST44_FLASH.md) · [Nano sparse attention](docs/TEST44_SPARSE.md) · [Contributions to Rulith](contrib/rulith/README.md) |
 | Research after Test43 | [Muse, Nano, RAM and Rulith 0.10.0](docs/TEST44_ANALYSE.md) · [CPU checks](verification/analysis44/README.md) |
 | **Try Test43** | [**Complete Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) · [Setup, controls and hashes](docs/TEST43.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941) |
 | Test43 verification | [RAM](docs/TEST43_MEMORY.md) · [Prefill](docs/TEST43_PREFILL.md) · [Model pauses](docs/TEST43_PAUSE.md) · [Exact text copies](docs/TEST43_COPY.md) · [Log and archive checks](verification/analysis43/README.md) |
