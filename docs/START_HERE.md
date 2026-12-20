@@ -8,7 +8,7 @@ Work on [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/t
 
 ## Decisions and next steps
 
-Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
+See [the Test42 decision on model formats](TEST42_QUANT.md), [draft behavior](TEST42_DRAFT.md) and [host checks](../verification/analysis42/README.md). Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
 
 1. Check Muse with DFlash-2 and the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
 2. Check Nano with identical follow-ups, N3 and N4. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.

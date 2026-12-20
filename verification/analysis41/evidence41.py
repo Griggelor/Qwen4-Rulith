@@ -24,7 +24,7 @@ def fields(text, keys, binary=False):
     return {k:int(v) for k,v in raw.items()}
 
 
-def analyze(lines, *, expect_flash=False):
+def analyze(lines, *, expect_flash=False, copy_requests=None):
     markers, indexes, seen_gates = [], [], []
     pending = index = gate = None
     bad = shadow_count = 0
@@ -76,7 +76,7 @@ def analyze(lines, *, expect_flash=False):
         bad += 1
     if expect_flash and not any(markers):
         incomplete = True
-    for q, marker, idx, gate_shadow in zip(s['requests'], markers, indexes, seen_gates):
+    for request_index, (q, marker, idx, gate_shadow) in enumerate(zip(s['requests'], markers, indexes, seen_gates)):
         if not marker:
             if tagged and gate_shadow is not None:
                 incomplete = True
@@ -88,7 +88,8 @@ def analyze(lines, *, expect_flash=False):
             active = bool(marker['active'])
             gate32 = q['gate']
             check(gate32 and str(marker['shadow']) == gate_shadow)
-            check(not active or (gate32['rate']==1 and gate32['lookup']==1))
+            copy = copy_requests is not None and request_index < len(copy_requests) and copy_requests[request_index]
+            check(not active or (gate32['lookup']==1 and (gate32['rate']==1 or (copy and gate32['rate']==0))))
             check(active == (idx is not None))
             check(bool(q['chat37']) == bool(marker['lex'] or marker['phrase']))
             if q['chat37']:
@@ -104,7 +105,7 @@ def analyze(lines, *, expect_flash=False):
                     check(sum(r[k] for r in q['rounds'] if r['source']=='lookup') == lk[field])
                 for r in q['rounds']:
                     if r['source'] in ('lookup','lexicon','phrase'):
-                        check(1 <= r['width'] <= (2 if r['source']=='phrase' else 3))
+                        check(1 <= r['width'] <= (7 if r['source']=='lookup' and copy else 2 if r['source']=='phrase' else 3))
                 if active and not idx['builds']:
                     check(lk['verified']==0 and not q.get('chat_draft_observed'))
             else:

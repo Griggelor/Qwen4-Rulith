@@ -2,17 +2,36 @@
 
 Experiment für Unsloth Studio unter Windows x64 auf gfx1151. Windows-Bau und Downloadprüfung stehen aus. [Test41](TEST41.md) bleibt zum Vergleich erhalten.
 
+[Quantisierung](TEST42_QUANT.md) · [Gate und Up bei der Ausgabe](TEST42_MUSE.md) · [Große Prefill-Blöcke](TEST42_PANEL.md) · [Draft-Regler und 30 % Annahme](TEST42_DRAFT.md) · [Wörterbuch](TEST42_COPY.md)
+
 ## Was automatisch läuft
 
-- Muse Glimmer 1.5 mit INT4 und passendem DFlash-2 kann die Eingabe für Gate und Up bei der Verifikation einmal gemeinsam quantisieren. Bei geeigneten Restblöcken im Prefill greift jetzt ebenfalls die bisherige gemeinsame Quantisierung.
-- Der [neue Muse-Regler](TEST42_DRAFT.md) vergleicht bestätigte Ausgabetoken pro Zeit. Kurze Wechselproben prüfen, ob eine andere Tiefe sich lohnt. Wörterbuchrunden gehen separat in die Auswertung ein.
-- Bei geeigneten Anfragen prüft die Engine längere exakte Treffer sowie Fortsetzungen. Die maximale Länge bleibt durch Studio, Modell, Batch, verfügbare Rücksetzpositionen und Restbudget begrenzt. Bis zu sieben Positionen bei Muse und Flash Next, bis zu fünf bei Nano. Text um Bilder bleibt bei Flash durch Sperrpositionen getrennt. Das Zielmodell verifiziert jeden Vorschlag.
-- Q4R_COPY42=0 schaltet die Erweiterung ab. Q4R_DRAFT42=0 wählt den bisherigen Muse-Regler. Q4R_MUSE42_VERIFY=0 und Q4R_MUSE42_TAIL=0 schalten die neuen automatischen HIP-Pfade ab. Die Experimente Q4R_MUSE42_VERIFY=2, Q4R_MUSE42_VERIFY=3 und Q4R_MUSE42_PREFILL=1 sind separat zuschaltbar und noch ohne Gerätenachweis.
+- **Muse Glimmer 1.5** mit INT4 und passendem DFlash-2 teilt die Eingabequantisierung von Gate und Up bei zwei bis acht passenden Prüfzeilen. Bei passenden Restblöcken im Prefill greift jetzt ebenfalls die bisherige gemeinsame Quantisierung. Der neue Regler bewertet die ausgegebenen Token pro Zeit und untersucht bei starkem Ertragsverlust eine kürzere Tiefe.
+- **Muse, Flash Next und Nano** erhalten bei geeigneten Anfragen längere exakte Treffer und fortlaufend überprüfte Kopien. Die maximale Länge bleibt durch Studio, Modell, Batch, verfügbare Rücksetzpositionen und Restbudget begrenzt. Bis zu sieben Positionen bei Muse und Flash Next, bis zu fünf bei Nano. Text um Bilder bleibt bei Flash durch Sperrpositionen getrennt. Das Zielmodell verifiziert die Vorschläge weiterhin selbst.
+- **Das vorhandene Modellpaar beibehalten.** Ein Qualitäts- oder Tempovorteil eines anderen Gewichtsformats ist auf dieser Maschine offen. Die letzte Gerätebasis sind die [Test40-Messungen](TEST40_RESULTS.md). Beim ähnlichen ersten Kurzauftrag lagen die aktiven Zeiten bei 37,98 Sekunden für Flash und 76,04 bzw. 88,47 Sekunden für Muse. Die Ausgabelängen unterscheiden sich.
 
-## Zusätzliche Wiederverwendung
+## In Studio ausprobieren
 
-Modus 3 berechnet die beiden ganzzahligen Teilsummen der Eingabe pro Lane direkt beim Packen. Das spart die wiederholte Bildung derselben Korrektursummen in Gate und Up für jede Ausgabezeile. Die CPU-Prüfung mit 29.120 Summen hat bestanden. Die zusätzliche Last durch einen größeren Eingabepuffer und die Geräteparität sind separat zu messen.
+1. Beide ZIP-Ebenen in einen neuen Ordner entpacken. `hip` und `.kpack` bleiben nebeneinander. In Unsloth Studio `hip` als eigene Engine wählen und den Server neu starten. Das Paket enthält eine HIP-Engine ohne separaten DeepSeek-Starter.
+2. Zuerst dasselbe INT4-Ziel und DFlash-2 wie bei Test40 verwenden. Ein Slot, Text ohne Projektor, Standard-Seed, K und V F16, Batch und physischer Batch 2.048. Für die Vergleichsmessung Sampling, Kontext, Offload und Aufgabenfolge beibehalten. Danach Nano mit internem MTP und Flash Next mit passendem MTP-Kopf sowie bei Bedarf seinem bisherigen Projektor. [Bestehende Einstellungen](TEST40_STUDIO.md) und [Flash-Prüfung](TEST41.md).
+3. Zuerst ohne manuelle Schalter testen. Pro Modell den frischen ersten Prompt und zwei Folgefragen messen, dann einen früheren Abschnitt bearbeiten. Bei Flash auch Text vor und nach Bildern prüfen. Dasselbe mit Test41 in wechselnder Reihenfolge mindestens dreimal durchführen. Ausgabequalität, Prompt- und Antwortlänge, kalten Prefill, Zeit bis zur ersten Ausgabe, Decode und gesamte Aktivzeit getrennt vergleichen.
+4. `Q4R_COPY42` zeigt die tatsächliche Obergrenze `cap` und mit `wide` die Zahl verifizierter breiter Kopien. `Q4R_ROUND36` trennt die Quellen und Breiten. In den letzten Gerätesitzungen war die effektive Grenze drei, auch bei geladenem Maximum vier. `Q4R_DRAFT42` belegt die Reglerwahl. `Q4R_MUSE42_VERIFY_LAUNCH` und `Q4R_MUSE42_TAIL_LAUNCH` zeigen die eingereihten HIP-Pfade. Ein Schalter allein belegt keine Ausführung.
+
+## Getrennte Kontrollen
+
+Optionale Umgebungswerte vor dem Start setzen und den Serverprozess vollständig neu starten. Je Vergleich nur eine Variable ändern. Kein Skript für den normalen Studio-Betrieb erforderlich.
+
+| Schalter | Verhalten |
+| --- | --- |
+| `Q4R_COPY42=0` | Längere exakte Suche und Fortsetzungen ausschalten. Der bisherige Wörterbuchpfad bleibt verfügbar. |
+| `Q4R_DRAFT42=0` | Vorheriger Muse-Regler. Ein Vergleich ohne DFlash-2 ist ein gesonderter Lauf. |
+| `Q4R_MUSE42_VERIFY=0` | Ursprüngliche Prüfung. Standard im passenden Profil ist 1 mit gemeinsam gepacktem Eingang. |
+| `Q4R_MUSE42_TAIL=0` | Bisherige Prefill-Breiten für Gate und Up. |
+| `Q4R_MUSE42_VERIFY=2` oder `3` | Optionaler Doppelkernel. Modus 3 bildet die beiden ganzzahligen Q8-Teilsummen pro Lane einmal für alle Ausgabezeilen. Vor Zeitmessungen beide Ergebnisse mit `Q4R_MUSE42_CHECK=1` ohne Graphaufnahme abgleichen. |
+| `Q4R_MUSE42_PREFILL=1` | Optionaler Versuch für volle Blöcke mit gemeinsamer Aktivierungskachel. `Q4R_G5_UP` vollständig weglassen. Vor Zeitmessungen ohne Graphaufnahme mit `Q4R_MUSE42_PREFILL_CHECK=1` prüfen. |
+
+Für die optionalen Kernel zuerst numerische Diagnose und Endausgabe vergleichen. Bei ausgelassenem Vergleich oder fehlendem Startmarker ist der jeweilige Versuch offen. Kontrollläufe mit Prüfschaltern enthalten zusätzliche Synchronisation und dürfen nicht als Zeitmessung eingehen. Bei Fehlern zur bisherigen Engine zurückwechseln.
 
 ## Evidenz
 
-Der Aufbau beginnt beim geprüften [Test41-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e). Die 84 Eingabedateien werden einzeln geprüft. Die lokale CPU-Prüfung mit UBSan bestand 13.026 zufällige Textspannen, die beiden Übergaben, Reglerfälle, 116.480 Argumentvergleiche für die Skalarprodukte und 14.336 simulierte Threadabläufe des Prefill-Kernels. Reale Modelltests, GPU-Parität und Laufzeit stehen aus. Die [Test40-Messungen](TEST40_RESULTS.md) sind die letzte Gerätebasis.
+Der Aufbau beginnt beim geprüften [Test41-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e). Die 84 Eingabedateien werden einzeln geprüft. Die 12 Änderungen ergeben 88 erfasste Quellen. [Lokale Prüfungen und Auswertung](../verification/analysis42/README.md) mit 29 Parser-Tests, allen sechs historischen Sitzungen, 13.026 zufälligen Textspannen, 17.920 Prüfungen der Verifikation, 29.120 vorberechneten Summen und 14.336 simulierten Threadabläufen des Prefill-Kernels bestanden. Reale Modelltests, GPU-Parität und Laufzeit stehen aus.

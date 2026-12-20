@@ -1,5 +1,9 @@
 # Test42 · Muse HIP, draft depth and extended text prediction
 
+## 20 December 2026 · Source and host verification
+
+[Studio and experiment guide](TEST42.md) · [Quantization decision](TEST42_QUANT.md) · [Reproduction](../verification/analysis42/README.md). Local UBSan fixtures PASS across Muse, Flash and Nano. The sampler fixtures cover every width 1–7 and first mismatch, including target RNG advancement on the MTP path and rollback decision boundaries. 29 log analysis tests and six historical Test40 sessions PASS. New diagnostic checks exclude timing, host launch reports are sparse. [Windows validation](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) pending. GPU, real-model parity and Studio NOT_RUN.
+
 ## 20 December 2026 · Draft controller qualification
 
 The first controller switched to depth one too often on simulated acceptance drops. [Paired transition tests](TEST42_DRAFT.md) motivated separate cost and yield smoothing, a decay of exploratory bonuses and a shorter local probe after substantial losses. The revised controller uses depth three in 33.26% of late rounds versus 42.59% with Test41 under a synthetic 30% scenario, with essentially equal modeled throughput. No GPU speed claim. Host checks PASS. The earlier workflow at 3cac36c predates this controller revision. Its HIP source is unchanged in the new candidate.

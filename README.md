@@ -6,6 +6,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 
 | What you need | Where to go |
 | --- | --- |
+| Test42 analysis | [Model formats](docs/TEST42_QUANT.md) · [Muse verification](docs/TEST42_MUSE.md) · [Prefill](docs/TEST42_PANEL.md) · [Draft policy](docs/TEST42_DRAFT.md) · [Text proposals](docs/TEST42_COPY.md) · [Offline checks](verification/analysis42/README.md) |
 | Architecture and performance | [Test40 on Radeon 8060S](docs/TEST40_RESULTS.md) · [Muse and GPU timing](docs/TEST41_ARCHITEKTUR.md) · [Nano, verification and experiments](docs/TEST41_VERFAHREN.md) |
 | Compare with Test41 | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) · [Studio, controls and hashes](docs/TEST41.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230) · [Experiments and reproduction](verification/analysis41/README.md) |
 | Compare with Test40 | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio guide in German](docs/TEST40_STUDIO.md) · [Checks and hashes](docs/TEST40.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676) |
@@ -22,7 +23,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |
 | Roll back Qwen4 or Flash-Next | [Test32 Studio guide and experimental ZIP](docs/TEST32_STUDIO.md) · [Delivery and rollback](docs/PORTABLE.md) |
-| Flash-Next and Qwen4 scope | Flash Next gets the Test41 dictionary. Qwen4 Q8_0 stays the reference. [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
+| Flash-Next and Qwen4 scope | Flash Next gets the [Test42 dictionary](docs/TEST42_COPY.md). Qwen4 Q8_0 stays the reference. [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
 | Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test40](docs/TEST40.md). The separate DeepSeek engine is absent from Test40. |
 
 Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging and synthetic Nano CPU checks passed for the revised Test34 package. [First Nano Studio runs](docs/TEST34_RESULTS.md) completed at 2,048 / 512. [Follow-up at 2,048 / 2,048](docs/TEST34_AUTO_ANALYSIS.md) measured 292.51 tok/s cold prefill and 27.64 tok/s plain decoding. The wide controller stayed inactive. Test32 Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
