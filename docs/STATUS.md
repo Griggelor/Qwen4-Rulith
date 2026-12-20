@@ -1,4 +1,12 @@
-# Test45 · Aktueller Stand am 20. Dezember 2026
+# Test48 · Entwicklung am 20. Dezember 2026
+
+[Übersicht und Grenzen](TEST48.md) · [Roadmap](ROADMAP.md) · [Bau](../.github/workflows/test48.yml) · [CPU-Kontrollen](../.github/workflows/test48-cpu.yml)
+
+## 20. Dezember 2026 · Test46 bis Test48 integriert
+
+Die Stufen enthalten die Schalterkorrektur, getrennt prüfbare Regler, erweiterte Kopiergrenzen im Einzelbetrieb und zwei optionale Prefill-Versuche. Der Nachbau über Test45 stimmt mit 101, 102 und 104 Inventareinträgen überein. C++17-Syntaxprüfung der integrierten Serversteuerung, Spekulation und Nano-Modellquelle bestanden. Windows-Bau und synthetische Serverläufe stehen zur Prüfung an. Echtsystem und Studio bleiben zurückgestellt.
+
+## Archiv · Test45
 
 **[Geprüftes Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693)** · [Bedienung](TEST45.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Entwicklung](START_HERE.md)
 

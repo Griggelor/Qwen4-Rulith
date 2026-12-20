@@ -1,0 +1,139 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2179,7 +2179,8 @@
+             const llama_token * offer = dp.muse_chat39;
+             dp.muse_chat39 = nullptr;
+             if (dp.drafting && !dp.sample && !dp.result_q && dp.temp == 0.0f &&
+-                    dp.n_max >= 1 && dp.n_max <= 7 && dp.n_max <= params.n_max) {
++                    dp.n_max >= 1 && dp.n_max <= 7 && params.n_max > 0 &&
++                    (dp.n_max <= params.n_max || dp.q4r_copy47)) {
+                 dp.result->assign(offer, offer + dp.n_max);
+                 return;
+             }
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -112,6 +112,8 @@
+ 
+     // Single-use borrowed deterministic Muse offer, exactly n_max entries.
+     const llama_token * muse_chat39 = nullptr;
++    // Set only for a server-admitted, independently bounded exact copy.
++    bool q4r_copy47 = false;
+ };
+ 
+ common_speculative_draft_params & common_speculative_get_draft_params(common_speculative * spec, llama_seq_id seq_id);
+--- /dev/null
++++ b/tools/server/depth47.h
+@@ -0,0 +1,19 @@
++#pragma once
++#include <algorithm>
++#include <cstdlib>
++#include <cstring>
++namespace q4r_depth47 {
++// Strict opt-in; all existing COPY43 and request admission checks still apply.
++inline bool enabled() {
++    const char * s=std::getenv("Q4R_DEPTH47");
++    return (!std::getenv("Q4R_COMPAT45") || std::strcmp(std::getenv("Q4R_COMPAT45"),"1")) && s && std::strcmp(s,"1")==0;
++}
++inline int limit(bool wide, int bounded, int family, bool greedy_mtp, int model_cap) {
++    int n=wide ? bounded : std::min(family,bounded);
++    if (!wide && greedy_mtp) n=std::min(n,model_cap);
++    return std::max(0,n);
++}
++inline int chosen(bool wide, bool exact, int width, int model_cap) {
++    return wide && !exact ? std::min(width,model_cap) : width;
++}
++}
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4,6 +4,7 @@
+ #include "draft42.h"
+ #include "pause43.h"
+ #include "control46.h"
++#include "depth47.h"
+ #include "realtime45.h"
+ #include "prefix40.h"
+ #include "server-context.h"
+@@ -6868,6 +6869,13 @@
+         // For Flash, dictionary proposals are separate from model arms. They
+         // use the anchor as the last token and the same target transaction.
+         if (q4r_dual_flash) {
++            if (q4r_depth47::enabled()) {
++                static bool reported47=false;
++                if (!reported47) {
++                    reported47=true;
++                    SLT_INF(slot,"%s", "Q4R_DEPTH47 path=flash_dual active=0 copy_cap=3 reason=dual_catchup_unqualified\n");
++                }
++            }
+             auto & rt=slot.rt45;
+             rt.enabled=true;
+             rt.model=type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH?q4r45::arm::dflash:
+@@ -7517,8 +7525,24 @@
+                         const char * s=llama_vocab_get_text(vocab,t);
+                         return s && s[0]>='0' && s[0]<='9' && !s[1] ? int(s[0]-'0') : -1;
+                     };
+-                    int lim=std::min(family_cap45,copy_limit42(slot,user_cap,table45,slot.get_n_draft_max()));
+-                    if(!slot.spec_sampling && rt.model==q4r45::arm::mtp) lim=std::min(lim,cap45);
++                    const int bounded47=copy_limit42(slot,user_cap,table45,slot.get_n_draft_max());
++                    const bool flash47=q4r_family33(model_tgt)==q4r33::flash;
++                    const bool mtp47=rt.model==q4r45::arm::mtp && !slot.spec_sampling &&
++                        common_speculative_q4r_pure_mtp(spec.get()) && (flash47 || q4r_nano36_active);
++                    const bool df47=flash47 && common_speculative_q4r_flash45(spec.get());
++                    const bool wide47=q4r_depth47::enabled() && slot.lookup32.independent43 &&
++                        (mtp47 || df47) && (slot.spec_sampling || !slot.use_spec_rejection());
++                    int lim=q4r_depth47::limit(wide47,bounded47,family_cap45,
++                        !slot.spec_sampling && rt.model==q4r45::arm::mtp,cap45);
++                    if(q4r_depth47::enabled() && (mtp47 || df47)) {
++                        static thread_local int last47=-1;
++                        if(last47!=lim) {
++                            last47=lim;
++                            SLT_INF(slot,"Q4R_DEPTH47 path=%s active=%d model_cap=%d copy_cap=%d outputs=%u reason=%s\n",
++                                df47?"flash_dflash":"greedy_mtp",int(wide47),cap45,lim,
++                                llama_copy43_outputs(ctx_tgt),wide47?"bounded":"guard");
++                        }
++                    }
+                     const int band46=q4r_nano38::band(slot.prompt.n_tokens());
+                     if (rt.nano_prior_pending && (rt.nano_prior_cap!=cap45 || rt.nano_context_band!=band46 ||
+                             slot.truncated || slot.q4r_restore_count)) rt.nano_prior_pending=false;
+@@ -7537,8 +7561,12 @@
+                     const auto & chat46=slot.chat37;
+                     const bool cool46=slot.lookup32.cooldown || chat46.learned.cooldown || chat46.phrase.cooldown;
+                     const int matches46=chat46.learned.matches+chat46.phrase.matches;
+-                    const int w=rt.begin(width46,lim,slot.prompt.tokens,slot.sampled,valid,digit,
++                    int w=rt.begin(width46,lim,slot.prompt.tokens,slot.sampled,valid,digit,
+                         slot.lookup32,slot.chat37,[](){return ggml_time_us();},pause46 || probe46 || rt.muse46);
++                    if (rt.copy()) {
++                        w=q4r_depth47::chosen(wide47,rt.source==q4r45::arm::exact,w,cap45);
++                        rt.requested=w;
++                    }
+                     if(rt.pause46) slot.pause43.allow(rt.copy());
+                     if(rt.muse46 && !rt.copy() && w>0) {
+                         muse39_round_width=w;
+@@ -7969,7 +7997,13 @@
+                             if(slot.spec_sampling && rt.model==q4r45::arm::mtp) {
+                                 slot.spec_sample.width32=rt.requested;
+                                 std::copy_n(rt.copies,rt.requested,slot.spec_sample.lookup32);
+-                            } else dp43.muse_chat39=rt.copies;
++                            } else {
++                                dp43.muse_chat39=rt.copies;
++                                dp43.q4r_copy47=q4r_depth47::enabled() && rt.source==q4r45::arm::exact &&
++                                    slot.lookup32.independent43 && rt.model==q4r45::arm::mtp &&
++                                    !slot.spec_sampling && common_speculative_q4r_pure_mtp(spec.get()) &&
++                                    (q4r_family33(model_tgt)==q4r33::flash || q4r_nano36_active);
++                            }
+                             slot.live30=false;
+                         }
+                         const bool eligible43 = !routed45 && slots.size()==1 && n_gen==1 && !q4r_dual && spec_adapt_on() &&
+@@ -9719,8 +9753,12 @@
+                 slot.spec_draft = std::move(accepted);
+             }
+ 
+-            if(slot.rt45.start && !slot.spec_is_replay && slot.rt45.source==q4r45::arm::exact)
++            if(slot.rt45.start && !slot.spec_is_replay && slot.rt45.source==q4r45::arm::exact) {
++                if(q4r_depth47::enabled() && n_draft>3)
++                    SLT_INF(slot,"Q4R_DEPTH47 stage=verified offered=%zu accepted=%zu emitted=%zu\n",
++                        n_draft,slot.spec_draft.size()-1,slot.spec_draft.size());
+                 slot.lookup32.copy42.commit(int(n_draft),int(slot.spec_draft.size())-1);
++            }
+             const bool replay40 = slot.spec_is_replay;
+             const auto ids = std::move(slot.spec_draft);
+ 

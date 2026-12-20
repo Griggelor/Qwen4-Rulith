@@ -1,0 +1,352 @@
+--- /dev/null
++++ b/tools/server/control46.h
+@@ -0,0 +1,14 @@
++#pragma once
++#include "copy42.h"
++#include "copy43.h"
++namespace q4r46 {
++struct route { int mode, limit; };
++inline route select(bool allowed, bool compat) {
++    if (!allowed) return {0,0};
++    const int independent=q4r_copy43::setting();
++    if (independent) return {3,independent};
++    if (compat) return {0,0};
++    const int coupled=q4r42::setting(std::getenv("Q4R_COPY42"),std::getenv("Q4R_COPY42_MAX"));
++    return coupled ? route{2,coupled} : route{1,3};
++}
++}
+--- a/tools/server/policy45.h
++++ b/tools/server/policy45.h
+@@ -2,6 +2,7 @@
+ #define Q4R45_POLICY45_H
+ 
+ #include <cstdint>
++#include <cmath>
+ 
+ namespace q4r45 {
+ enum class arm { ar = 0, mtp = 1, dflash = 2, exact = 3, lex = 4,
+@@ -13,6 +14,7 @@
+   struct observation {
+     double cost = 0;
+     unsigned count = 0;
++    unsigned measured = 0;
+     unsigned failures = 0;
+     std::uint64_t last_sample = 0;
+   };
+@@ -124,11 +126,23 @@
+     else o.cost += 0.2 * (sample - o.cost);
+     o.last_sample = tick_;
+     if (o.count != ~0u) ++o.count;
++    if (o.measured != ~0u) ++o.measured;
+   }
+   void record(arm source, int width, int accepted, int emitted,
+               std::int64_t total_us) {
+     record_requested(source, width, width, accepted, emitted, total_us);
+   }
++  // Copy only measured Nano MTP timing costs; no acceptance or other state.
++  // One pseudo-observation is gradually outweighed by new measurements.
++  void import_nano_timing(const policy &old, int cap) {
++    for (int w = 1; w <= limit(cap) && w <= 3; ++w) {
++      const observation &o = old.data_[1][w];
++      if (o.measured && std::isfinite(o.cost) && o.cost > 0 && o.cost < 2000000.) {
++        data_[1][w].cost = o.cost;
++        data_[1][w].count = 1;
++      }
++    }
++  }
+   void reset() { *this = policy{}; }
+ };
+ }  // namespace q4r45
+--- a/tools/server/realtime45.h
++++ b/tools/server/realtime45.h
+@@ -18,6 +18,13 @@
+     int requested=0, offered=-1, distance=0, copies[7]{}, pending=-1;
+     int64_t start=0, search_us=0;
+     int searches=0, probes[4]{}, veto=0, restores=0, band=-1;
++    bool pause46=false, muse46=false, miss46=false, compat46=false;
++    int hits46[9]{}, misses46=0, blocked46=0, class46[2]{}, fits46=0;
++    bool nano_prior_pending=false;
++    int nano_prior_band=-1, nano_prior_cap=-1;
++    int nano_context_band=-1, nano_context_cap=-1;
++    bool nano_context_changed=false;
++    policy nano_prior;
+     bin by[9][8]{}, span[6]{};
+     static int bucket(int d) {
+         return (d>512)+(d>2048)+(d>8192)+(d>32768)+(d>131072);
+@@ -25,12 +32,17 @@
+     template<class History,class Valid,class Digit,class Base,class Chat,class Clock>
+     int begin(int cap,int limit,const History & h,int last,Valid valid,Digit digit,
+               Base & base,Chat & chat,Clock now,bool dual=false) {
+-        start=now(); offered=pending=-1; distance=0;
++        miss46=false; start=now(); offered=pending=-1; distance=0;
+         const int group=int(h.size()/32768);
+         if(group!=band) { cost.reset(); band=group; }
++        if(nano_prior_pending) {
++            if(group==nano_prior_band && cap==nano_prior_cap)
++                cost.import_nano_timing(nano_prior,cap);
++            nano_prior_pending=false;
++        }
+         requested=dual?cost.follow(model,cap):cost.choose(model,cap);
+         source=requested?model:arm::ar;
+-        if(!dictionary || limit<1 || !valid(last) || h.size()>1048576) return requested;
++        if(!dictionary || limit<1 || !valid(last) || h.size()>1048576) { ++blocked46; return requested; }
+         const int n=int(h.size());
+         struct checked {
+             const History & tokens;
+@@ -60,6 +72,8 @@
+                 }
+             }
+         }
++        miss46=count==0;
++        if(miss46) ++misses46; else ++hits46[int(kind)];
+         // Bench counters and model statistics stay independent of copy outcomes.
+         if(count>0 && count<=limit && count<=7 && std::all_of(ids,ids+count,valid)) {
+             if(!shadow && cost.use(kind,count,model,cap)) {
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -3,6 +3,7 @@
+ #include "muse39.h"
+ #include "draft42.h"
+ #include "pause43.h"
++#include "control46.h"
+ #include "realtime45.h"
+ #include "prefix40.h"
+ #include "server-context.h"
+@@ -2329,6 +2330,10 @@
+         bool nano38_truncated = false;
+         int nano38_slot = -1, nano38_cap = -1, nano38_stop = -1;
+         size_t nano38_resident = 0;
++        bool nano46_completed = false;
++        int nano46_slot = -1, nano46_band = -1, nano46_cap = -1, nano46_context_band = -1;
++        size_t nano46_resident = 0;
++        q4r45::policy nano46_cost;
+     } spec_adapt;
+ 
+     // Model-scoped Test03 profile. Do not mutate process-wide upstream environment flags.
+@@ -4623,7 +4628,7 @@
+         // are always constructed afresh. Require the same constraints and passive
+         // (unlimited, with matching control mode) reasoning on both requests.
+         bool cfg38 = false;
+-        if (a38.nano38_enabled && a38.nano38_completed && prev38 && sp38.seed == LLAMA_DEFAULT_SEED &&
++        if (a38.nano38_enabled && (a38.nano38_completed || a38.nano46_completed) && prev38 && sp38.seed == LLAMA_DEFAULT_SEED &&
+                 prev38->params.sampling.seed == LLAMA_DEFAULT_SEED &&
+                 sp38.logit_bias.empty() && prev38->params.sampling.logit_bias.empty() &&
+                 (sp38.reasoning_budget_tokens == -1 || sp38.reasoning_budget_tokens == INT_MAX) &&
+@@ -4660,7 +4665,7 @@
+                 sp38.dry_sequence_breakers == p.dry_sequence_breakers;
+         }
+         const size_t resident38 = slot.prompt.tokens.size();
+-        const size_t common38 = a38.nano38_enabled && a38.nano38_completed && cfg38 && resident38 && !task.tokens.empty() ?
++        const size_t common38 = a38.nano38_enabled && (a38.nano38_completed || a38.nano46_completed) && cfg38 && resident38 && !task.tokens.empty() ?
+                 q4r40::prefix(slot.prompt.tokens, task.tokens, q4r_text40) : 0;
+         a38.nano38_reason = q4r_nano38::continuation_reason(
+                 a38.nano38_enabled,
+@@ -4669,6 +4674,13 @@
+                 a38.nano38_slot == slot.id, resident38, a38.nano38_resident,
+                 task.tokens.size(), common38);
+         a38.nano38_pending = a38.nano38_reason == 0;
++        const bool prior46 = q4r_env_state("Q4R_COMPAT45")!=1 && q4r_env_state("Q4R_NANO46") == 1 &&
++            q4r_nano38::continuation(a38.nano38_enabled, a38.nano46_completed,
++                !slot.spec_is_replay, cfg38, task.params.cache_prompt,
++                !slot.prompt.tokens.has_mtmd && !task.tokens.has_mtmd,
++                a38.nano46_slot == slot.id, resident38, a38.nano46_resident,
++                task.tokens.size(), common38);
++        a38.nano46_completed = false;
+         if (a38.nano38_enabled) SRV_INF("Q4R_NANO39 admission=1 reason=%u stop=%d\n", a38.nano38_reason,
+                 a38.nano38_stop);
+         a38.nano38_completed = false; // any failed or cancelled launch invalidates it
+@@ -4999,24 +5011,43 @@
+                     cfg45.seed==LLAMA_DEFAULT_SEED && !std::getenv("STRIX_SPEC_QSCALE")));
+                 if(rt.enabled) {
+                     rt.model=df45?q4r45::arm::dflash:q4r45::arm::mtp;
++                    if (prior46 && family45==q4r33::nano && mtp45 && slot.spec_sampling && !slot.truncated) {
++                        rt.nano_prior_pending=true;
++                        rt.nano_prior=a38.nano46_cost;
++                        rt.nano_prior_band=a38.nano46_band;
++                        rt.nano_prior_cap=a38.nano46_cap;
++                        rt.nano_context_band=a38.nano46_context_band;
++                    }
+                     auto & base=slot.lookup32;
+                     const int dict45=q4r_env_state(q4r_muse36?"Q4R_MUSE_CHAT39":
+                         family45==q4r33::flash?"Q4R_FLASH_CHAT41":"Q4R_NANO_CHAT45");
+-                    rt.dictionary=q4r_feature_on(true,q4r_env_state("Q4R_TEST32"),q4r_env_state("Q4R_LOOKUP32")) &&
+-                        (dict45==-1 || dict45==1) && q4r_copy43::setting()>0;
++                    rt.compat46=q4r_env_state("Q4R_COMPAT45")==1;
++                    const auto route46=q4r46::select(q4r_feature_on(true,q4r_env_state("Q4R_TEST32"),
++                        q4r_env_state("Q4R_LOOKUP32")) && (dict45==-1 || dict45==1),rt.compat46);
++                    rt.dictionary=route46.mode!=0;
+                     rt.extra=rt.dictionary && q4r_env_state("Q4R_EXACT_ONLY44")!=1 &&
+                         q4r_feature_on(true,-1,q4r_env_state("Q4R_ADVANCED45"));
+                     rt.shadow=q4r_env_state("Q4R_SHADOW32")==1;
+                     base.enabled=rt.dictionary;
+                     base.second36=q4r_muse36 || q4r_feature_on(true,-1,
+                         q4r_env_state(family45==q4r33::flash?"Q4R_FLASH_SUFFIX41":"Q4R_NANO_SUFFIX36"));
+-                    base.copy42.limit=base.independent43=rt.dictionary?q4r_copy43::setting():0;
++                    base.copy42.limit=route46.mode>=2?route46.limit:0;
++                    base.independent43=route46.mode==3?route46.limit:0;
+                     slot.chat37.use_lex=rt.dictionary && (q4r_muse36 || q4r_feature_on(true,-1,
+                         q4r_env_state(family45==q4r33::flash?"Q4R_FLASH_LEX41":"Q4R_NANO_LEX37")));
+                     slot.chat37.use_echo=rt.dictionary && (q4r_muse36 || q4r_feature_on(true,-1,
+                         q4r_env_state(family45==q4r33::flash?"Q4R_FLASH_PHRASE41":"Q4R_NANO_PHRASE37")));
+                     q4r_dictionary44(slot.chat37.use_lex,slot.chat37.use_echo);
+-                    slot.enabled30=slot.fit_allowed32=false;
++                    const bool sampled46=!rt.compat46 && slot.spec_sampling && cfg45.temp>0.f && cfg45.seed==LLAMA_DEFAULT_SEED;
++                    rt.pause46=sampled46 && (q4r_muse36 || (q4r_nano36_active && mtp45)) && q4r_env_state("Q4R_PAUSE43")==1;
++                    rt.muse46=sampled46 && q4r_muse36 && !q4r_dflash_adapt && !q4r_projector37 &&
++                        q4r_feature_on(true,-1,q4r_env_state("Q4R_MUSE39_ADAPT")) &&
++                        (q4r_env_state("Q4R_MUSE39_ADAPT")==1 || q4r_env_state("Q4R_DRAFT42")==1);
++                    slot.enabled30=false;
++                    slot.fit_allowed32=sampled46 && mtp45 && slot.fit_allowed32 && q4r_env_state("Q4R_ADAPT30")==1;
++                    SLT_INF(slot,"Q4R_CONTROL46 mode=%d pause=%d muse=%d fit=%d limit=%d compat=%d lex=%d phrase=%d suffix=%d\n",
++                        route46.mode,int(rt.pause46),int(rt.muse46),int(slot.fit_allowed32),route46.limit,int(rt.compat46),
++                        int(slot.chat37.use_lex),int(slot.chat37.use_echo),int(base.second36));
+                     slot.rounds36.on=false; // use source-specific Q4R_ROUTE45 counters
+                 }
+                 if(requested45) SLT_INF(slot,"Q4R_REALTIME45 active=%d model=%d dict=%d advanced=%d shadow=%d flash_df=%d\n",
+@@ -5356,6 +5387,8 @@
+             const auto & r=slot.rt45;
+             SLT_INF(slot,"Q4R_SEARCH45 calls=%d us=%lld skipped=%d skip=%d counter=%d consensus=%d restores=%d\n",
+                 r.searches,(long long)r.search_us,r.veto,r.probes[1],r.probes[2],r.probes[3],r.restores);
++            SLT_INF(slot,"Q4R_SEARCH46 blocked=%d misses=%d exact=%d lex=%d phrase=%d short=%d long=%d fit=%d\n",
++                    r.blocked46,r.misses46,r.hits46[3],r.hits46[4],r.hits46[5],r.class46[0],r.class46[1],r.fits46);
+             for(int i=0;i<9;++i) for(int j=0;j<8;++j) {
+                 const auto & b=r.by[i][j];
+                 if(b.rounds) SLT_INF(slot,"Q4R_ROUTE45 source=%d requested=%d rounds=%d offered=%d kept=%d emitted=%d us=%lld\n",
+@@ -5396,6 +5429,18 @@
+                 !slot.truncated && !slot.spec_is_replay && !slot.prompt.tokens.has_mtmd &&
+                 slot.q4r_restore_count == 0 && slot.task->params.sampling.seed == LLAMA_DEFAULT_SEED &&
+                 q4r_nano38::band(slot.prompt.n_tokens()) == a38.single_band;
++        a38.nano46_completed = !slot.rt45.compat46 && q4r_env_state("Q4R_NANO46") == 1 && a38.nano38_enabled &&
++                slot.rt45.enabled && slot.rt45.model == q4r45::arm::mtp && slot.spec_sampling &&
++                slot.stop != STOP_TYPE_NONE && slot.task && !slot.truncated && !slot.spec_is_replay &&
++                !slot.prompt.tokens.has_mtmd && slot.q4r_restore_count == 0 &&
++                slot.task->params.sampling.seed == LLAMA_DEFAULT_SEED && slot.rt45.band >= 0 &&
++                !slot.rt45.nano_context_changed && slot.rt45.nano_context_band == q4r_nano38::band(slot.prompt.n_tokens());
++        a38.nano46_cost = a38.nano46_completed ? slot.rt45.cost : q4r45::policy{};
++        a38.nano46_slot = slot.id;
++        a38.nano46_resident = slot.prompt.tokens.size();
++        a38.nano46_band = slot.rt45.band;
++        a38.nano46_context_band = slot.rt45.nano_context_band;
++        a38.nano46_cap = slot.rt45.nano_prior_cap;
+         a38.nano38_slot = slot.id;
+         a38.nano38_resident = slot.prompt.tokens.size();
+         auto res = std::make_unique<server_task_result_cmpl_final>();
+@@ -6827,12 +6872,15 @@
+             rt.enabled=true;
+             rt.model=type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH?q4r45::arm::dflash:
+                 type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP?q4r45::arm::mtp:q4r45::arm::ar;
+-            const int dict_cap=std::min({cap,remaining-1,int(params_base.speculative.draft.n_max),q4r_copy43::setting()});
++            rt.compat46=q4r_env_state("Q4R_COMPAT45")==1;
++            const auto route46=q4r46::select(q4r_feature_on(true,q4r_env_state("Q4R_TEST32"),q4r_env_state("Q4R_LOOKUP32")) &&
++                    q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),-1),rt.compat46);
++            const int dict_cap=std::min({cap,remaining-1,int(params_base.speculative.draft.n_max),route46.limit});
+             rt.dictionary=dict_cap>0 && q4r_feature_on(true,q4r_env_state("Q4R_REALTIME45"),q4r_env_state("Q4R_FLASH_CHAT41"));
+             rt.extra=rt.dictionary && q4r_env_state("Q4R_EXACT_ONLY44")!=1 &&
+                 q4r_feature_on(true,-1,q4r_env_state("Q4R_ADVANCED45"));
+             rt.shadow=q4r_env_state("Q4R_SHADOW32")==1;
+-            slot.lookup32.copy42.limit=std::max(0,dict_cap);
++            slot.lookup32.copy42.limit=route46.mode>=2?std::max(0,dict_cap):0;
+             slot.chat37.begin();
+             slot.chat37.use_lex=q4r_feature_on(true,-1,q4r_env_state("Q4R_FLASH_LEX41"));
+             slot.chat37.use_echo=q4r_feature_on(true,-1,q4r_env_state("Q4R_FLASH_PHRASE41"));
+@@ -7355,7 +7403,8 @@
+         // greedy one - at temperature 0.7 on prose ~67% at the first position against ~86% - so a draft position pays
+         // for itself less often: STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED is its table, also with one slot (unset: as greedy).
+         const auto copy_limit42=[&](server_slot & slot,int runtime,int table,int remaining) {
+-            if (!slot.lookup32.copy42.limit || !ctx_tgt || !ctx_dft || !spec) return 0;
++            const bool short46=slot.rt45.enabled && slot.rt45.dictionary && !slot.lookup32.copy42.limit;
++            if ((!short46 && !slot.lookup32.copy42.limit) || !ctx_tgt || !ctx_dft || !spec) return 0;
+             const auto context=[](common_context_seq_rm_type mode,llama_context * ctx) {
+                 if (mode==COMMON_CONTEXT_SEQ_RM_TYPE_FULL) return 3;
+                 return q4r42::rollback(mode==COMMON_CONTEXT_SEQ_RM_TYPE_PART,
+@@ -7381,7 +7430,14 @@
+                 }
+                 return allowed43;
+             }
+-            const int allowed=q4r42::capacity(slot.lookup32.copy42.limit, params_base.speculative.draft.n_max,
++            if (slot.rt45.enabled) {
++                if (slot.spec_is_replay || !slot.has_budget() || slots.size()!=1) return 0;
++                const int room=int(std::min(llama_n_ctx_seq(ctx_tgt),llama_n_ctx_seq(ctx_dft)));
++                remaining=std::min(remaining,room-int(slot.prompt.tokens.size())-2);
++                const int outputs=int(llama_copy43_outputs(ctx_tgt));
++                if(outputs>0) remaining=std::min(remaining,outputs-1);
++            }
++            const int allowed=q4r42::capacity(short46?3:slot.lookup32.copy42.limit, params_base.speculative.draft.n_max,
+                     common_speculative_n_max(spec.get()),runtime,table,remaining,
+                     std::min<int>(llama_n_batch(ctx_tgt),llama_n_batch(ctx_dft)),
+                     std::min<int>(llama_n_ubatch(ctx_tgt),llama_n_ubatch(ctx_dft)),
+@@ -7463,8 +7519,38 @@
+                     };
+                     int lim=std::min(family_cap45,copy_limit42(slot,user_cap,table45,slot.get_n_draft_max()));
+                     if(!slot.spec_sampling && rt.model==q4r45::arm::mtp) lim=std::min(lim,cap45);
+-                    const int w=rt.begin(cap45,lim,slot.prompt.tokens,slot.sampled,valid,digit,
+-                        slot.lookup32,slot.chat37,[](){return ggml_time_us();});
++                    const int band46=q4r_nano38::band(slot.prompt.n_tokens());
++                    if (rt.nano_prior_pending && (rt.nano_prior_cap!=cap45 || rt.nano_context_band!=band46 ||
++                            slot.truncated || slot.q4r_restore_count)) rt.nano_prior_pending=false;
++                    if (rt.nano_context_cap>=0 && (rt.nano_context_cap!=cap45 || rt.nano_context_band!=band46))
++                        rt.nano_context_changed=true;
++                    rt.nano_context_band=band46;
++                    rt.nano_context_cap=cap45;
++                    const bool pause46=rt.pause46 && slot.pause43.remaining>0;
++                    const bool probe46=rt.pause46 && slot.pause43.probe_due;
++                    int width46=pause46?0:cap45;
++                    if(rt.muse46 && !pause46) {
++                        muse39_width.enabled=q4r_feature_on(true,-1,q4r_env_state("Q4R_DRAFT42"));
++                        muse39_width.reset(slot.task->id,band46,true,slot.truncated);
++                        width46=muse39_width.choose(1,cap45);
++                    } else if(probe46) width46=1;
++                    const auto & chat46=slot.chat37;
++                    const bool cool46=slot.lookup32.cooldown || chat46.learned.cooldown || chat46.phrase.cooldown;
++                    const int matches46=chat46.learned.matches+chat46.phrase.matches;
++                    const int w=rt.begin(width46,lim,slot.prompt.tokens,slot.sampled,valid,digit,
++                        slot.lookup32,slot.chat37,[](){return ggml_time_us();},pause46 || probe46 || rt.muse46);
++                    if(rt.pause46) slot.pause43.allow(rt.copy());
++                    if(rt.muse46 && !rt.copy() && w>0) {
++                        muse39_round_width=w;
++                        muse39_round_start=ggml_time_us();
++                    }
++                    if(!rt.compat46 && rt.miss46 && !cool46 && slot.tlar40_shadow &&
++                            matches46==chat46.learned.matches+chat46.phrase.matches) {
++                        const auto t=ggml_time_us();
++                        slot.tlar40_shadow->query();
++                        slot.tlar40_shadow->s.search_us+=ggml_time_us()-t;
++                    }
++                    rt.nano_prior_cap=cap45;
+                     n_draft_cap=n_draft_cap_sampled=w;
+                     spec_adapt.t_d=-1;
+                     q4r_single=routed45=true;
+@@ -7694,7 +7780,7 @@
+                                 raw_runtime_cap, runtime_cap, int(sync39),
+                                 int(changed39),
+                                 slot.spec_sampling ? muse_raw_sampled : muse_raw_greedy,
+-                                table_cap, int(adapt39), n_draft_max);
++                                table_cap, int(adapt39 || (routed45 && slot.rt45.muse46 && !slot.rt45.copy())), n_draft_max);
+                     }
+                     // Log bounded numeric state only, including whether the sampled
+                     // table was inherited; INT_MAX represents an unset limit.
+@@ -7893,7 +7979,7 @@
+                                 (q4r_muse36 || (q4r_nano36_active && common_speculative_q4r_pure_mtp(spec.get()))) &&
+                                 q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_PAUSE43"));
+                         const bool copy43 = dp43.muse_chat39 || (slot.spec_sampling && slot.spec_sample.width32 > 0);
+-                        slot.pause43_round = eligible43 && !copy43;
++                        slot.pause43_round = (eligible43 || (routed45 && slot.rt45.pause46)) && !copy43;
+                         if (eligible43 && !slot.pause43.allow(copy43)) {
+                             dp43.drafting = false;
+                             spec_adapt.t_d = -1;
+@@ -9614,6 +9700,15 @@
+                     }
+                 }
+                 auto & lk37=slot.chat37.active(slot.lookup32);
++                if (slot.rt45.start && !slot.spec_is_replay && !slot.rt45.compat46) {
++                    auto & rt=slot.rt45;
++                    if (slot.live30 && rt.source==q4r45::arm::mtp) ++rt.fits46;
++                    if (rt.source==q4r45::arm::exact && n_draft>0 && n_draft<=7) {
++                        auto & lk=slot.lookup32;
++                        ++rt.class46[lk.cls];
++                        lk.by_match[lk.cls][n_draft].add(int(n_draft),int(accepted.size()),(ggml_time_us()-rt.start)/1e3);
++                    }
++                }
+                 if (!slot.rt45.enabled && lk37.width && !slot.spec_is_replay) {
+                     const auto elapsed39 = ggml_time_us()-(lk37.muse_start39 ? lk37.muse_start39 : spec_adapt.t0);
+                     lk37.commit(int(accepted.size())-1,elapsed39);

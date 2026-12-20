@@ -1,0 +1,11 @@
+# Test48: Präfixindex für vorhandene Checkpoints
+
+`Q4R_PREFIX48=1` aktiviert versuchsweise einen pro Serverprozess erhaltenen Radixindex. Standardmäßig ist er aus. Er enthält ausschließlich Tokenpräfixe und Verweise durch Position, keine KV-Daten und keine eigene Kopie eines Zustands. Der Index wird nicht auf Datenträger geschrieben und beim Prozessende verworfen. Seine Grenzen sind 128 Knoten und 131.072 gespeicherte Token; bei erreichter Grenze werden neue Äste nicht aufgenommen. Bei Speicherfehler wird der Index geleert und der bisherige Pfad benutzt.
+
+Die Option gilt nur für zustandsbehaftete Completion-Textanfragen mit Prompt-Cache, einem Slot, ohne LoRA, spekulative Decodierung, Draft-Kontext, Dualpfad, Cache-Reuse-Verschiebung oder aktivem Disk-Cache. Der Server erzeugt nur dann im 2.048-Token-Abstand zusätzliche Checkpoints, wenn die vorhandenen Checkpoint-Bedingungen und die konfigurierte Anzahl dies zulassen. Das bestehende Checkpoint-Limit und die Verdrängung gelten weiterhin. Es entstehen also nicht notwendigerweise Checkpoints an allen Positionen.
+
+Ein Index-Treffer ist nur ein Hinweis. Der Server ermittelt weiterhin den exakten gemeinsamen Präfix, prüft die aktuelle Slot-Tokenfolge, den vorhandenen Checkpoint, dessen Daten und die bestehenden Restore-Bedingungen. Ein jüngerer nutzbarer Checkpoint hat Vorrang. Fehlt ein gültiger Treffer, läuft die bisherige Suche. Die bestehende Wiederherstellung lädt partielle Zustände in den aktuellen Slot und benötigt dessen vorhandenen Kontext; der Index stellt keinen unabhängigen KV-Cache für beliebige ältere Konversationen dar. Andere Funktionen des Servers, insbesondere ausdrücklich ausgelöste Slot-Speicherung, bleiben außerhalb dieser Option.
+
+## Prüfung und Grenzen
+
+Der eigenständige Hosttest `verification/test48/prefix.cpp` prüft gemeinsame und abweichende Präfixe, Grenzen und das Leeren. Beispiel: `c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -Icache47/tools/server repo/verification/test48/prefix.cpp -o prefix48-test && ./prefix48-test` aus dem gemeinsamen Arbeitsverzeichnis. Hosttest: PASS. Kompilierung des vollständigen Servers, echte Checkpoint-Restore-Integration, Parität, Windows/HIP und Leistungsgewinn: NOT_RUN. Insbesondere können zusätzliche Checkpoints Kosten und Speicherbedarf erhöhen; eine Beschleunigung ist nicht belegt.

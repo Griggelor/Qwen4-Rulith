@@ -1,0 +1,237 @@
+--- /dev/null
++++ b/common/q4r_gather48.hpp
+@@ -0,0 +1,36 @@
++#pragma once
++
++#include <algorithm>
++#include <cstddef>
++#include <cstring>
++#include <system_error>
++#include <thread>
++#include <vector>
++
++// The caller owns five immutable source arrays and a separate output buffer
++// until this function returns. Each worker writes a disjoint range of rows.
++inline void q4r_gather48(float * dst, const float * const * src, std::size_t first,
++                         std::size_t rows, std::size_t width) {
++    auto copy = [&](std::size_t begin, std::size_t end) {
++        for (std::size_t i = begin; i < end; ++i)
++            for (std::size_t k = 0; k < 5; ++k)
++                std::memcpy(dst + (i * 5 + k) * width,
++                            src[k] + (first + i) * width, width * sizeof(float));
++    };
++    unsigned n = rows >= 128 ? std::min(4u, std::thread::hardware_concurrency()) : 1u;
++    if (n < 2) { copy(0, rows); return; }
++    std::vector<std::thread> workers;
++    workers.reserve(n - 1);
++    unsigned launched = 0;
++    try {
++        for (; launched < n - 1; ++launched) {
++            const std::size_t begin = rows * launched / n;
++            const std::size_t end = rows * (launched + 1) / n;
++            workers.emplace_back(copy, begin, end);
++        }
++    } catch (const std::system_error &) {
++        // Finish all unassigned ranges on the caller if thread creation fails.
++    }
++    copy(rows * launched / n, rows);
++    for (auto & worker : workers) worker.join();
++}
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,6 +1,7 @@
+ #include "nano34.h"
+ #include "muse35.h"
+ #include "q4r_prefill45.hpp"
++#include "q4r_gather48.hpp"
+ #include "../src/muse36.h"
+ #include "../src/muse37.h"
+ #include "speculative.h"
+@@ -1487,7 +1488,21 @@
+                     const char * e = std::getenv("Q4R_PREFILL43_GATHER");
+                     return !e || std::strcmp(e, "0") != 0;
+                 }();
+-                if (q4r_muse35 && q4r_feature_batch && prefill43_row_gather) {
++                static const bool gather48_requested = [] {
++                    const char * compat = std::getenv("Q4R_COMPAT45");
++                    const char * profile = std::getenv("Q4R_PROFILE");
++                    if ((compat && !std::strcmp(compat,"1")) || (profile && std::strcmp(profile,"1"))) return false;
++                    const char * e = std::getenv("Q4R_GATHER48");
++                    return e && std::strcmp(e, "1") == 0;
++                }();
++                if (gather48_requested && q4r_feature_batch && (q4r_muse35 || q4r_flash45) &&
++                        n_chunk >= 128 && n_embd_tgt > 0 && n_embd_enc == 5 * n_embd_tgt) {
++                    for (uint32_t k = 0; k < 5; ++k) {
++                        if (!q4r_feature_rows[k]) GGML_ABORT("DFlash: target layer %d input not extracted.", target_layer_ids[k]);
++                    }
++                    q4r_gather48(feature_data, q4r_feature_rows, (size_t) i_batch_beg[seq_id] + offset,
++                                 (size_t) n_chunk, (size_t) n_embd_tgt);
++                } else if (q4r_muse35 && q4r_feature_batch && prefill43_row_gather) {
+                     // Write each complete destination row consecutively. Byte order and
+                     // all source offsets are identical to the layer-major loop below.
+                     for (uint32_t k = 0; k < target_layer_ids_n; ++k) {
+--- /dev/null
++++ b/tools/server/prefix48.h
+@@ -0,0 +1,64 @@
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++#include <map>
++#include <memory>
++#include <vector>
++
++// A bounded in-process radix index of token prefixes, never checkpoint/KV data.
++// A hit is only a hint: the caller must validate the current resident slot and
++// the existing checkpoint's restore conditions before using it.
++namespace q4r48 {
++class PrefixIndex {
++    static constexpr size_t step_ = 2048;
++    static constexpr size_t max_nodes_ = 128;
++    static constexpr size_t max_tokens_ = 131072;
++    struct Node {
++        std::map<std::vector<int32_t>, std::unique_ptr<Node>> children;
++        bool checkpoint = false;
++    };
++    Node root_;
++    size_t nodes_ = 0;
++    size_t tokens_ = 0;
++public:
++    static constexpr size_t step() { return step_; }
++    size_t nodes() const { return nodes_; }
++    size_t stored_tokens() const { return tokens_; }
++    void clear() { root_.children.clear(); root_.checkpoint = false; nodes_ = tokens_ = 0; }
++    template<class Tokens> bool insert(const Tokens & input, size_t n) {
++        if (!n || n % step_ || n > input.size() || n > max_tokens_) return false;
++        Node * p = &root_;
++        for (size_t pos = 0; pos < n; pos += step_) {
++            std::vector<int32_t> edge;
++            edge.reserve(step_);
++            for (size_t j = 0; j < step_; ++j) edge.push_back(input[pos+j]);
++            auto it = p->children.find(edge);
++            if (it == p->children.end()) {
++                if (nodes_ >= max_nodes_ || tokens_ + step_ > max_tokens_) return false;
++                auto child = std::unique_ptr<Node>(new Node());
++                it = p->children.emplace(std::move(edge), std::move(child)).first;
++                ++nodes_; tokens_ += step_;
++            }
++            p = it->second.get();
++        }
++        p->checkpoint = true;
++        return true;
++    }
++    template<class Tokens> size_t lookup(const Tokens & input, size_t limit) const {
++        if (limit > input.size()) limit = input.size();
++        const Node * p = &root_;
++        size_t found = 0;
++        for (size_t pos = 0; pos + step_ <= limit; pos += step_) {
++            std::vector<int32_t> edge;
++            edge.reserve(step_);
++            for (size_t j = 0; j < step_; ++j) edge.push_back(input[pos+j]);
++            auto it = p->children.find(edge);
++            if (it == p->children.end()) break;
++            p = it->second.get();
++            if (p->checkpoint) found = pos + step_;
++        }
++        return found;
++    }
++};
++}
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -7,6 +7,7 @@
+ #include "depth47.h"
+ #include "realtime45.h"
+ #include "prefix40.h"
++#include "prefix48.h"
+ #include "server-context.h"
+ #include <atomic>
+ #include <thread>
+@@ -2347,6 +2348,18 @@
+     bool q4r_auto_active26=false, q4r_clone26=false;
+     bool q4r_history29=false, q4r_proposal29=false;
+     bool q4r_text40=false, q4r_profile40=false;
++    q4r48::PrefixIndex prefix48;
++    static bool prefix48_on() {
++        static const bool on = q4r_env_state("Q4R_PREFIX48")==1 && q4r_env_state("Q4R_COMPAT45")!=1 && q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),-1);
++        return on;
++    }
++    bool prefix48_safe(const server_slot & slot) const {
++        return prefix48_on() && params_base.n_parallel == 1 && !ctx_dft && !spec && !q4r_dual &&
++            (!prompt_cache || !prompt_cache->has_disk()) && slot.task && slot.task->type == SERVER_TASK_TYPE_COMPLETION &&
++            slot.task->params.cache_prompt && !slot.task->is_stateless() &&
++            slot.task->params.n_cache_reuse == 0 && !slot.task->tokens.has_mtmd &&
++            !slot.prompt.tokens.has_mtmd && lora_get_enabled_ids(slot.lora).empty();
++    }
+     bool budget43=false, trace43=false;
+     bool q4r_flash41=false;
+     bool q4r_nano_short36=false, q4r_nano36_active=false;
+@@ -6044,6 +6057,11 @@
+         }
+         // stash the draft's speculative state with the checkpoint
+         common_speculative_get_state(spec.get(), slot.id, cur.data_spec);
++        if (prefix48_safe(slot) && cur.n_tokens > 0 && cur.n_tokens % q4r48::PrefixIndex::step() == 0 &&
++            !cur.data_tgt.empty()) {
++            try { prefix48.insert(slot.prompt.tokens, (size_t) cur.n_tokens); }
++            catch (const std::bad_alloc &) { prefix48.clear(); }
++        }
+         slot.sample_host43("checkpoint");
+ 
+         SLT_TRC(slot,
+@@ -8530,7 +8548,22 @@
+                                         }
+                                         return cur.pos_min < pos_min_thold || cur.pos_min == 0;
+                                     };
+-                                    auto it = std::find_if(slot.prompt.checkpoints.rbegin(), slot.prompt.checkpoints.rend(), usable);
++                                    auto it = slot.prompt.checkpoints.rend();
++                                    if (prefix48_safe(slot)) {
++                                        try {
++                                            const size_t hit = prefix48.lookup(input_tokens, (size_t) n_past);
++                                            // Tokens are checked against the actual resident slot; the index
++                                            // cannot resurrect evicted or unrelated sequence state.
++                                            if (hit && prefix48.lookup(slot.prompt.tokens, hit) == hit) {
++                                                auto candidate = std::find_if(slot.prompt.checkpoints.rbegin(), slot.prompt.checkpoints.rend(),
++                                                    [&](const auto & c) { return c.n_tokens == (int64_t) hit && !c.data_tgt.empty() && usable(c); });
++                                                if (candidate != slot.prompt.checkpoints.rend() &&
++                                                    std::find_if(slot.prompt.checkpoints.rbegin(), candidate, usable) == candidate) it = candidate;
++                                            }
++                                        } catch (const std::bad_alloc &) { prefix48.clear(); }
++                                    }
++                                    if (it == slot.prompt.checkpoints.rend())
++                                        it = std::find_if(slot.prompt.checkpoints.rbegin(), slot.prompt.checkpoints.rend(), usable);
+ 
+                                     bool do_reset = it == slot.prompt.checkpoints.rend();
+ 
+@@ -8908,6 +8941,11 @@
+                         // Save one resident checkpoint before the final
+                         // prompt row, allowing exact regeneration with fresh logits.
+                         if (q4r_dual && slot.prompt.n_tokens() + 1 == slot.task->n_tokens()) break;
++
++                        // Stop at a cadence boundary so the next batch can checkpoint
++                        // the already decoded resident state at exactly that position.
++                        if (do_checkpoint && prefix48_safe(slot) &&
++                            slot.prompt.n_tokens() % q4r48::PrefixIndex::step() == 0) break;
+ 
+                         // break at the last user message (see ckpt_anchors); with the anchors, also at the first one
+                         // and at the other turn starts far enough from the last checkpoint
+@@ -9012,7 +9050,9 @@
+                     // at an anchor), or at one of the offsets before the end
+                     const bool spaced = slot.prompt.checkpoints.empty() ||
+                             n_tokens_start >= slot.prompt.checkpoints.back().n_tokens + anchor_spacing(n_tokens_start, n_prompt_all);
+-                    const bool is_anchor = (is_user_start && is_last_user_message && !last_user_covered) || (ckpt_anchors() ?
++                    const bool cadence48 = do_checkpoint && prefix48_safe(slot) && n_tokens_start > 0 &&
++                            n_tokens_start % q4r48::PrefixIndex::step() == 0;
++                    const bool is_anchor = cadence48 || (is_user_start && is_last_user_message && !last_user_covered) || (ckpt_anchors() ?
+                             is_user_start && (n_tokens_start == first_user_pos || spaced) : n_tokens_start > 0 && spaced);
+                     const bool is_end_offset = (!ckpt_edges() && (n_tokens_start == n_prompt_all - std::min<int64_t>(n_batch, 4) ||
+                             (ubatch_offset && n_tokens_start == n_prompt_all - std::min<int64_t>(n_batch, 4 + n_ubatch)))) ||
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -459,6 +459,7 @@
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST48 build=%s layers=46,47,48\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST45 build=%s realtime=%d advanced=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44), q4r_perf_env_state(std::getenv("Q4R_REALTIME45")), q4r_perf_env_state(std::getenv("Q4R_ADVANCED45")));
+     SRV_INF("Q4R_TEST44 engine=e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944 build=%s batch_arg=%d ubatch_arg=%d ubatch_explicit=%d kv=%d,%d\n",
+             Q4R_BUILD44_STR(Q4R_BUILD44), params.n_batch, params.n_ubatch, int(params.n_ubatch_explicit),
