@@ -1,9 +1,10 @@
 # Portable builds · 20 December 2026
 
-[Test38 build, checksums and scope](TEST38.md) · [Studio guide](TEST38_STUDIO.md). Keep [Test37](TEST37_STUDIO.md) for controlled comparisons and stock for device rollback.
+[Test39 build, checksums and scope](TEST39.md) · [Studio guide](TEST39_STUDIO.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for device rollback.
 
 | Build | Use | Evidence |
 | --- | --- | --- |
+| [Test39](TEST39_STUDIO.md) | **Muse DFlash-2 with chat suggestions, Nano timing reuse and prefill experiments** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630), [CPU tests, provenance and archive checks](TEST39.md). Device tests pending. |
 | [Test38](TEST38_STUDIO.md) | **Muse DFlash-2 prefix projection, Nano Auto-MTP and extended chat prediction** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275), [CPU tests, provenance and 596 payloads](TEST38.md) verified. [First 8060S results](TEST38_RESULTS.md) confirm Muse prefix projection and Nano N4 admission. Matched comparisons remain open. |
 | [Test37](TEST37_STUDIO.md) | **Muse DFlash-2 and Nano chat drafts** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269), [CPU tests and 594 payloads](TEST37.md) verified. [First Studio runs on the 8060S](TEST37_RESULTS.md) passed for Muse DFlash-2 and Nano Auto-MTP. N4 pending. |
 | [Test36](TEST36_STUDIO.md) | **Muse Glimmer 1.5 + DFlash-2, Nano** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891), [CPU tests and 592 payloads](TEST36.md) verified. [Mixed DFlash-2 check](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50519612248) passed. Original models and device performance open. |

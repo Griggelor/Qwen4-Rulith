@@ -1,13 +1,13 @@
 # Start here · 20 December 2026
 
-Work on [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+Work on [test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test38](TEST38.md) and its [Studio guide](TEST38_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test38 results on the 8060S](TEST38_RESULTS.md) and [earlier measurements](TEST37_RESULTS.md). Keep [Test37](TEST37_STUDIO.md) for controlled comparisons and stock for rollback.
+Start with [Test39](TEST39.md) and its [Studio guide](TEST39_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test38 results on the 8060S](TEST38_RESULTS.md) and [cold prefill analysis](TEST39_PREFILL.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for rollback.
 
 ## Decisions and next steps
 
-1. Muse runtime and sampled slot limits both capped proposals at three. Compare actual widths three and four with the same five-row block and controlled load. Nano N4 admission is confirmed with effective depth three. Diagnose grammar-related timing reuse and compare chat sources with identical inputs. Keep timing and sampling controls separate. Use [separate phase probes](TEST38.md) for profiling.
-2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Test38 rebuilds chat tables per request. Only an anonymous timing estimate may carry over to a strict continuation. Defer persistent content storage and separate Qwen4 Q4 work.
+1. Verify Muse and DFlash-2 with and without chat suggestions. Confirm actual proposal widths and target checks, then Nano N3 and N4 with identical follow-ups. Separate model loading, fresh prefill, cached follow-ups and decode. Use separate processes for phase diagnostics and avoid concurrent load for the first comparisons. The two offline HIP probes are outside the portable package.
+2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Test39 rebuilds chat tables per request. Only an anonymous timing estimate may carry over to a strict continuation. Defer persistent content storage and separate Qwen4 Q4 work.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
 ## Environment and delivery
@@ -50,7 +50,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For Muse and Nano Studio smoke checks use [Test38](TEST38_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For Muse and Nano Studio smoke checks use [Test39](TEST39_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and Flash-Next image history. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 

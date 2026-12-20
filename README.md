@@ -1,24 +1,25 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test38](docs/TEST38.md) reduces unused Muse DFlash-2 output work and extends Mistral Nano Auto-MTP and request-local chat prediction. The Windows build, synthetic CPU tests and downloaded archive passed verification. [First Test38 results on the 8060S](docs/TEST38_RESULTS.md) cover 38 Muse and 8 Nano answers, including a separate estimate for concurrent load. Controlled comparisons remain open.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test39](docs/TEST39.md) adds verified chat suggestions alongside Muse DFlash-2, adaptive verification widths and guarded Nano timing reuse. Windows packaging and synthetic CPU tests passed. Real-device results are still open. See the [Test38 measurements](docs/TEST38_RESULTS.md) and [prefill analysis](docs/TEST39_PREFILL.md).
 
-**20 December 2026 · [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip)**
+**20 December 2026 · [test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip)**
 
 | What you need | Where to go |
 | --- | --- |
-| Try Test38 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide in German](docs/TEST38_STUDIO.md) · [Checks and hashes](docs/TEST38.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) |
+| Try Test39 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide in German](docs/TEST39_STUDIO.md) · [Checks and hashes](docs/TEST39.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) |
+| Compare with Test38 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide in German](docs/TEST38_STUDIO.md) · [Checks and hashes](docs/TEST38.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) |
 | Compare with Test37 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide in German](docs/TEST37_STUDIO.md) · [Checks and hashes](docs/TEST37.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) |
 | Compare with Test36 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891/artifacts/17321593680) · [Studio guide in German](docs/TEST36_STUDIO.md) · [Checks and hashes](docs/TEST36.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50518349891) |
 | Review Test35 and the Test36 plan | [Device results and causes](docs/TEST35_RESULTS.md) · [Test36 priorities and acceptance tests](docs/TEST36_PLAN.md) |
 | Try Test35 for Nano | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50502375260/artifacts/17315602796) · [Studio guide in German](docs/TEST35_STUDIO.md) · [Build evidence and hashes](docs/TEST35.md) |
 | Decide what to optimize | [Architecture audit in German](docs/TEST35_ARCHITECTURE_AUDIT.md) · [Experiment register](docs/TEST35_CANDIDATES.md) |
-| Build Test38 | [Windows candidate](.github/workflows/test38.yml) · [Test37 device findings](docs/TEST37_RESULTS.md) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) |
+| Build Test39 | [Windows candidate](.github/workflows/test39.yml) · [Test38 device findings](docs/TEST38_RESULTS.md) · [Test37 device findings](docs/TEST37_RESULTS.md) · [Windows HIP and Gufo review](docs/HIP_ENGINE_REVIEW.md) · [Nano and Muse development plan](docs/TEST35_PLAN.md) |
 | Roll back Nano to Test34 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50408655012/artifacts/17277195672) · [Studio setup](docs/TEST34_STUDIO.md) · [Auto-MTP analysis](docs/TEST34_AUTO_ANALYSIS.md) |
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |
 | Roll back Qwen4 or Flash-Next | [Test32 Studio guide and experimental ZIP](docs/TEST32_STUDIO.md) · [Delivery and rollback](docs/PORTABLE.md) |
 | Flash-Next and Qwen4 scope | Auto-MTP, a small projector eligibility check where feasible, and regression coverage. Qwen4 Q8_0 stays the reference. [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
-| Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test38](docs/TEST38.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
+| Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test39](docs/TEST39.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
 
 Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging and synthetic Nano CPU checks passed for the revised Test34 package. [First Nano Studio runs](docs/TEST34_RESULTS.md) completed at 2,048 / 512. [Follow-up at 2,048 / 2,048](docs/TEST34_AUTO_ANALYSIS.md) measured 292.51 tok/s cold prefill and 27.64 tok/s plain decoding. The wide controller stayed inactive. Test32 Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
 
