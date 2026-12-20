@@ -38,7 +38,7 @@ def clean_environment(hip):
     prefixes = ('Q4R_', 'STRIX_', 'LLAMA_', 'GGML_', 'TEST36_', 'GLIM_', 'ROCBLAS_', 'HIP_', 'HSA_', 'AMD_')
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(prefixes)}
     env['PATH'] = str(hip) + os.pathsep + env.get('PATH', '')
-    env['Q4R_RUNTIME_LOG'] = '1'
+    env['ROCBLAS_TENSILE_LIBPATH'] = str(hip.parent / 'nonexistent-test-catalog')
     env['Q4R_GRAPH35'] = '1'
     return env
 
@@ -80,7 +80,7 @@ def main():
             failed = True
             traceback.print_exc(file=stream)
             report['checks'][name] = {'status': 'FAIL', 'error': f'{type(exc).__name__}: {exc}'}
-            print('FAIL', name, str(exc), flush=True)
+            print('FAIL', name, str(exc), stream.getvalue()[-2600:], flush=True)
         finally:
             (out / (name + '.log')).write_text(stream.getvalue(), encoding='utf-8')
 
@@ -101,7 +101,9 @@ def main():
                                       stderr=subprocess.STDOUT, timeout=60)
                 log = proc.stdout.decode('utf-8', errors='replace')
                 print(f'{option} exit={proc.returncode}\n{log}')
-                if proc.returncode or marker not in log:
+                if (proc.returncode or marker not in log or
+                        'Q4R_TEST26_PROFILE schema=1 selected=auto-mtp graphs_off=0' not in log or
+                        'Q4R_ROCBLAS_PATH schema=1 local=1 replaced=1' not in log):
                     raise RuntimeError(f'{option} failed or missing {marker}')
                 outputs[option] = 'PASS'
             return outputs

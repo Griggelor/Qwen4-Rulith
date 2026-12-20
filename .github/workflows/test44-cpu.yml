@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
   actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
 jobs:
   build:
     runs-on: windows-2022
@@ -35,6 +38,9 @@ jobs:
           if ($LASTEXITCODE) {throw 'Muse target-only'}
           python -u verification/test38/fixture.py verification/test36/muse_pair.py "work/reference/hip/llama-server.exe"
           if ($LASTEXITCODE) {throw 'Muse incompatible pair'}
+      - name: Measure the actual batch shapes on CPU
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        run: python -u verification/test38/fixture.py verification/test44/batches.py "work/reference/hip/llama-server.exe" $env:GITHUB_SHA
       - name: Verify positive DFlash-2 pairs on isolated synthetic build
         if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
         env:

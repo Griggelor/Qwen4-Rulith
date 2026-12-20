@@ -276,8 +276,8 @@
     "sha256": "552d605052cd344e2123bf8987c5141e64cb5c3ce5187da62309b2b1236a97a6"
   },
   "src/models/muse-glimmer.cpp": {
-    "bytes": 12023,
-    "sha256": "3085964ddffdbef15b6469dc6f5c76a88627227359e357972c7771bcaadd16ec"
+    "bytes": 12664,
+    "sha256": "1c141e62b2af10c42fa5e86aace77c283da86108e9b681c8f8cfae02bdfebcae"
   },
   "src/models/nemochonk.cpp": {
     "bytes": 40114,

@@ -1,5 +1,5 @@
 diff --git a/src/models/muse-glimmer.cpp b/src/models/muse-glimmer.cpp
-index 353359f..9eabe2c 100644
+index 353359f..2ed1ddd 100644
 --- a/src/models/muse-glimmer.cpp
 +++ b/src/models/muse-glimmer.cpp
 @@ -76,7 +76,9 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
@@ -28,17 +28,15 @@ index 353359f..9eabe2c 100644
  
      const float kq_scale = 1.0f / sqrtf(float(n_embd_head));
  
-@@ -107,9 +101,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
+@@ -107,6 +101,7 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
          ggml_tensor * inpSA = inpL;
          // Only row-wise work follows the final attention. Keep full K/V and
          // all earlier residual taps, including those consumed by DFlash-2.
--        static const bool crop35 = nano34::flag("Q4R_MUSE_CROP35");
--        const bool early35 = crop35 && il == n_layer - 1 && inp_out_ids &&
--                !cparams.training && cparams.n_seq_max == 1 && n_outputs > 0 && n_outputs < n_tokens;
- 
-         // RoPE runs on the SWA layers, NoPE on full ones.
-         const bool use_rope = hparams.has_rope(il);
-@@ -125,7 +116,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
++
+         static const bool crop35 = nano34::flag("Q4R_MUSE_CROP35");
+         const bool early35 = crop35 && il == n_layer - 1 && inp_out_ids &&
+                 !cparams.training && cparams.n_seq_max == 1 && n_outputs > 0 && n_outputs < n_tokens;
+@@ -125,7 +120,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
              auto [Qcur, Kcur, Vcur] = build_qkv(model.layers[il], cur,
                      n_embd_head, n_head, n_head_kv, il);
  
@@ -46,7 +44,7 @@ index 353359f..9eabe2c 100644
              // Experimental zero-output prompt path: the final layer must populate
              // its KV cache, but its attention and output cannot affect earlier
              // layer-input taps. Keep all other context modes on the normal graph.
-@@ -151,11 +141,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
+@@ -151,11 +145,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
                  if (++hits39 <= 8) LLAMA_LOG_INFO("Q4R_MUSE_STORE39 active=1 rows=%lld\n", (long long) n_tokens);
                  return;
              }
@@ -58,7 +56,7 @@ index 353359f..9eabe2c 100644
              const char * group = getenv(n_tokens <= 16 ? "GLIM_VERIFY" : "GLIM_QKV");
              if ((!group || atoi(group)) && n_embd == 6656 && n_tokens > 1 && Qcur->op == GGML_OP_RESHAPE && Kcur->op == GGML_OP_RESHAPE && Vcur->op == GGML_OP_RESHAPE) {
                  ggml_set_name(attn_inp, "glim.qkv");
-@@ -163,7 +148,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
+@@ -163,7 +152,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
                      ggml_build_forward_order(gf, projection->src[0]);
                  }
              }
@@ -66,29 +64,36 @@ index 353359f..9eabe2c 100644
  
              // QK-norm. attn_q_norm weight was synthesized at conversion to broadcast
              // qk_scale_factor across head_dim; attn_k_norm is identity (ones).
-@@ -192,21 +176,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
+@@ -192,26 +180,14 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
                      Qcur, Kcur, Vcur, nullptr, nullptr, nullptr, kq_scale, il);
              cb(cur, "attn_out", il);
  
 -<<<<<<< Test43
--            if (early35) {
+             if (early35) {
 -                cur = ggml_get_rows(ctx0, cur, inp_out_ids);
--                attn_inp = ggml_get_rows(ctx0, attn_inp, inp_out_ids);
++                cur      = ggml_get_rows(ctx0, cur,      inp_out_ids);
+                 attn_inp = ggml_get_rows(ctx0, attn_inp, inp_out_ids);
 -                inpSA = ggml_get_rows(ctx0, inpSA, inp_out_ids);
--                static thread_local unsigned hits35 = 0;
--                if (++hits35 <= 8) LLAMA_LOG_INFO("Q4R_CROP35 active=1 rows=%lld kept=%lld family=muse\n",
--                        (long long)n_tokens, (long long)n_outputs);
--            }
++                inpSA    = ggml_get_rows(ctx0, inpSA,    inp_out_ids);
+                 static thread_local unsigned hits35 = 0;
+                 if (++hits35 <= 8) LLAMA_LOG_INFO("Q4R_CROP35 active=1 rows=%lld kept=%lld family=muse\n",
+                         (long long)n_tokens, (long long)n_outputs);
+             }
 -            // gate = wqkv_gate @ attn_inp (from pre-attn hidden state)
 -            ggml_tensor * gate = build_lora_mm(model.layers[il].wqkv_gate, attn_inp);
 -            cb(gate, "attn_gate_proj", il);
 -
 -||||||| 0.9.0
 -=======
-             if (il == n_layer - 1 && inp_out_ids) {
-                 cur      = ggml_get_rows(ctx0, cur,      inp_out_ids);
-                 attn_inp = ggml_get_rows(ctx0, attn_inp, inp_out_ids);
-@@ -219,7 +188,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
+-            if (il == n_layer - 1 && inp_out_ids) {
+-                cur      = ggml_get_rows(ctx0, cur,      inp_out_ids);
+-                attn_inp = ggml_get_rows(ctx0, attn_inp, inp_out_ids);
+-                inpSA    = ggml_get_rows(ctx0, inpSA,    inp_out_ids);
+-            }
+ 
+             ggml_tensor * gate = build_lora_mm(model.layers[il].wqkv_gate, attn_inp);
+             cb(gate, "attn_gate_proj", il);
+@@ -219,7 +195,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
                  ggml_set_name(gate, "glim.gate");
              }
  
@@ -96,15 +101,16 @@ index 353359f..9eabe2c 100644
              gate = ggml_sigmoid(ctx0, gate);
              cb(gate, "attn_gate_sig", il);
              cur = ggml_mul(ctx0, cur, gate);
-@@ -233,20 +201,6 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
+@@ -233,20 +208,10 @@ llama_model_muse_glimmer::graph::graph(const llama_model & model, const llm_grap
          cur = ggml_mul(ctx0, cur, model.layers[il].attn_post_norm);
          cb(cur, "attn_post_norm", il);
  
 -<<<<<<< Test43
--        if (il == n_layer - 1 && inp_out_ids && !early35) {
+         if (il == n_layer - 1 && inp_out_ids && !early35) {
 -            cur   = ggml_get_rows(ctx0,   cur, inp_out_ids);
--            inpSA = ggml_get_rows(ctx0, inpSA, inp_out_ids);
--        }
++            cur = ggml_get_rows(ctx0, cur, inp_out_ids);
+             inpSA = ggml_get_rows(ctx0, inpSA, inp_out_ids);
+         }
 -
 -||||||| 0.9.0
 -        if (il == n_layer - 1 && inp_out_ids) {

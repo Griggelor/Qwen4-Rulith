@@ -1,5 +1,9 @@
 # Test44 · Rulith 0.10.0, Muse and Nano
 
+## 20 December 2026 · Retest with explicit crop control
+
+The [first Windows CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50674231835) compiled the separate CPU-only server. Its isolated positive DFlash-2, mixed acceptance and split prefill tests passed. Two production checks stopped in Python's CP1252 output handling. Use UTF-8 throughout. Rulith 0.10.0 unconditionally crops the final Muse attention output. Restore the Test43 explicit off control, the early-crop eligibility checks and the diagnostic marker. Add submitted-row tests at 2,048, 4,096 and 8,192 on synthetic inputs.
+
 ## 20 December 2026 · Diagnostics and safety checks
 
 [Native integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50673649642) passed the full 96-path source check on Windows. The compact Muse mask now also requires all transformer layers on one accelerator. New diagnostics distinguish a dispatched mask from its graph description and a completed HIP step from a launch attempt. Use per-step fences only for fault localization. Host fixtures passed 17,920 comparisons, rollback bounds and grammar overrides. Radeon and Studio tests remain open.
