@@ -7,6 +7,10 @@ import tempfile
 
 
 def main(root, compiler, extra):
+    # MS CRT annotates the ISO C getenv API as deprecated. Match the engine
+    # headers for this single-threaded host fixture, keeping -Werror.
+    if os.name == 'nt':
+        extra = ['-D_CRT_SECURE_NO_WARNINGS', *extra]
     srv = root/'tools/server'
     source = (srv/'server-context.cpp').read_text(encoding='utf-8')
     previous = Path(__file__).resolve().parents[1]/'analysis42'

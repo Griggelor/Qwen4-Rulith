@@ -1,5 +1,9 @@
 # Test43 · Muse and Nano memory, prefill and independent copy depth
 
+## 20 December 2026 · Windows copy harness
+
+[First job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655164856) staged all seven deltas. Host test compilation failed on the Windows CRT deprecation annotation for getenv in the extracted code. The Windows-only fixture now requests the ISO API without that annotation and keeps warnings as errors. Production sources unchanged. The local staged suite and 17,920 comparisons passed again. No ZIP from the first attempt.
+
 ## 20 December 2026 · Test43 implementation
 
 [Changes and test plan](TEST43.md) · [Windows job definition](../.github/workflows/test43.yml). Native Windows build pending. Staged over the exact 88-file Windows Test42 source inventory. Causal batch and cache budgets, process counters, Muse prefill timing and gather, temporary model pauses and copy limits of 7 / 7 / 5 for Muse / Flash Next / Nano. Host composition, boundary checks and 17,920 sampler comparisons PASS. The verified Test42 package supplies unchanged GGML DLLs, launcher, packs and licenses. Real-model parity, throughput, memory usage and the Nano large-input workaround on gfx1151 NOT_RUN.
