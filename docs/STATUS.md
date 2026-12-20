@@ -2,6 +2,10 @@
 
 [Regler und Grenzen](TEST48.md) · [Nano-Maske](MASK49.md) · [Nano-Q8](Q849.md) · [Bau](../.github/workflows/test49.yml) · [CPU-Kontrollen](../.github/workflows/test49-cpu.yml)
 
+## 20. Dezember 2026 · Gemeinsame Zielverifikation als Test51
+
+Der [Archivvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) hat für die synthetischen Testfälle identische Ausgaben mit den Originalpaketen Test45, Test48 und Test49 ergeben. Die [Test51-Prüfung](../.github/workflows/test51.yml) baut einen separaten Prüfer gegen die verifizierten Test49-Header. Er lädt die echte Bibliothek in einer temporären Kopie des Pakets. Die zwei Sequenzen teilen einen Präfix und prüfen je einen Zweig im selben Zielbatch. Planmäßig werden Treffer, Teilablehnung, Gleichstand, verworfener Zustand und Fortsetzung geprüft. Dies ändert keine ausgelieferte Datei.
+
 ## 20. Dezember 2026 · Test50 besteht die Paketkontrollen
 
 Der [Wiederholungslauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688517941) bestätigt die Greedy-Parität, Wiederherstellung und den CPU-Rückfall der Nano-Maske. Die Q8-Prüfung sah die kompakte Attention nach der CPU-Berechnung nur bei freigegebenem Versuch. Ohne Freigabe und bei beiden Sperrschaltern blieb die bisherige Attention aktiv. Für den anschließenden Vergleich sind die unveränderten Archive von Test45, Test48 und Test49 über die unabhängigen Prüfsummen gebunden. Die neue Messung vergleicht synthetische Muse-Zielausgabe sowie Nano-Zielausgabe und MTP bei F16 und Q8_0.

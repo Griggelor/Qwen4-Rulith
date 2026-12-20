@@ -1,0 +1,43 @@
+name: Test51 independent two-branch target verification
+on:
+  push:
+    branches: [test49-nano-match-controls]
+    paths: ['.github/workflows/test51.yml', 'verification/test51/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the audited Test49 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          python -c "import subprocess; subprocess.run(['gh','api','repos/Griggelor/Qwen4-Rulith/actions/artifacts/17390464494/zip'],stdout=open('outer.zip','wb'),check=True)"
+          if ($LASTEXITCODE -or (Get-FileHash outer.zip).Hash -ne '46b9209becee8bee407d2927380cb4da6438cdcf9110b2ab6afa84022dfcd4c6') {throw 'outer pin'}
+          python -m zipfile -e outer.zip input
+          $p='input/Qwen4-Rulith_Portable_gfx1151_Test49-Studio.zip'
+          if ($LASTEXITCODE -or (Get-FileHash $p).Hash -ne 'b538202b6b50e2c1ae3241d12e8121d6fa388397ac99f0ef720f84a1485fde19') {throw 'inner pin'}
+          python -m zipfile -e $p package
+      - name: Verify pinned engine headers
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - name: Compile isolated probe against the matching ABI
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          clang++ -std=c++17 -Iwork/rulith/src/llama.cpp/include -Iwork/rulith/src/llama.cpp/ggml/include verification/test51/fork.cpp -o package/hip/fork.exe
+      - name: Exercise two sequence states in one target batch
+        run: python -u verification/test38/fixture.py verification/test51/fork.py
