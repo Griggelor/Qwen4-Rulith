@@ -219,7 +219,24 @@
  #include "nano34.h"
  
  void llama_model_muse_glimmer::load_arch_hparams(llama_model_loader & ml) {
-@@ -104,6 +106,39 @@
+@@ -73,7 +75,15 @@
+ 
+     ggml_tensor * inp_pos = build_inp_pos();
+     auto * inp_attn = build_attn_inp_kv_iswa();
+-    ggml_tensor * inp_out_ids = build_inp_out_ids();
++    // A KV-only graph has no output gather. Registering out_ids here would
++    // leave the host input writer with an unallocated tensor on the first split.
++    static const bool store39 = nano34::flag("Q4R_MUSE_STORE39", false);
++    const bool final_tap = cparams.embeddings_layer_inp.size() > size_t(n_layer) &&
++            cparams.embeddings_layer_inp[n_layer];
++    const bool kv_only39 = store39 && n_outputs == 0 && !cparams.training &&
++            !cparams.embeddings && !cparams.embeddings_nextn && !final_tap &&
++            cparams.causal_attn && cparams.n_seq_max == 1;
++    ggml_tensor * inp_out_ids = kv_only39 ? nullptr : build_inp_out_ids();
+ 
+     const float kq_scale = 1.0f / sqrtf(float(n_embd_head));
+ 
+@@ -104,6 +114,32 @@
  
              auto [Qcur, Kcur, Vcur] = build_qkv(model.layers[il], cur,
                      n_embd_head, n_head, n_head_kv, il);
@@ -227,14 +244,7 @@
 +            // Experimental zero-output prompt path: the final layer must populate
 +            // its KV cache, but its attention and output cannot affect earlier
 +            // layer-input taps. Keep all other context modes on the normal graph.
-+            const bool final_tap = cparams.embeddings_layer_inp.size() > size_t(n_layer) &&
-+                    cparams.embeddings_layer_inp[n_layer];
-+            static const bool store39 = nano34::flag("Q4R_MUSE_STORE39", false);
-+            const bool kv_only39 = store39 && il == n_layer - 1 && n_outputs == 0 &&
-+                    !cparams.training && !cparams.embeddings && !cparams.embeddings_nextn &&
-+                    !final_tap && cparams.causal_attn && cparams.n_seq_max == 1;
-+
-+            if (kv_only39) {
++            if (kv_only39 && il == n_layer - 1) {
 +                Kcur = build_norm(Kcur, model.layers[il].attn_k_norm, NULL, LLM_NORM_RMS, il);
 +                if (use_rope) {
 +                    Kcur = ggml_rope_ext(ctx0, Kcur, inp_pos, nullptr,

@@ -38,6 +38,9 @@ def run(root, mode):
             for tokens in (a, a+[270,268,262,266,267], [1]+list(range(259,269))*8):
                 body=dict(prompt=tokens,n_predict=32,ignore_eos=True,cache_prompt=True,
                           temperature=.6 if mode=='sample' else 0.,return_tokens=True)
+                # Keep the first sampled suffix reproducible on this tiny model.
+                # Follow-ups still sample freely, with no fixed seed on either.
+                if mode=='sample' and not out: body['top_k']=1
                 if mode=='seed': body['seed']=91
                 with urlopen(Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'}),timeout=60) as r:
                     ids=json.load(r)['tokens']

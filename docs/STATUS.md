@@ -155,3 +155,7 @@ The phrase index now reuses the last three checked IDs. On the [synthetic 25K hi
 ## 20 December · Test39 implementation
 
 Based on the verified Test38 tree and the first 8060S measurements. Added guarded Muse cap alignment, adaptive sampled verification, the shared request-local chat fallback, Nano timing admission with matched constraints, stronger sparse lexicon decisions, graph reuse diagnostics and optional prefill paths. Local C++ replay PASS including 74 Muse routing and 102 exclusion cases, legacy Nano sampler and controllers. Native build, package, CPU HTTP and hardware measurements pending. No changes to the pinned HIP binary, model files or main engine.
+
+## 20 December · First Windows gate and output input fix
+
+[Run 50562990515](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50562990515) built successfully, with PASS on legacy tests and real HTTP routing on the isolated small DFlash-2 pair. The optional target-only KV graph FAILED at the first 16-row batch with an unbacked buffer assertion. No artifact was uploaded. The graph no longer registers an unused output index input when no output gather exists. The first sampled fixture uses top-k one for repeatable suffix coverage. Two subsequent requests still use unconstrained candidate selection with the default sampler settings. Local graph syntax and patch checks PASS. Repeat the full Windows gate before distribution.
