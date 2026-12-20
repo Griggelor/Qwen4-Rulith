@@ -6,20 +6,65 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
+  stage:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    outputs:
+      digest: ${{ steps.patch.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Replay all historical inventories on their original platform
+        shell: pwsh
+        run: ./verification/test44/prepare.ps1
+      - name: Verify the full chain and export only the source delta
+        id: patch
+        shell: pwsh
+        run: |
+          foreach ($n in 45,48,49,52,53) {
+            python research/test$n/stage.py work
+            if ($LASTEXITCODE) {throw "stage $n"}
+          }
+          $src='work/rulith/src/llama.cpp'
+          $files=(Get-Content work/source53.json -Raw | ConvertFrom-Json).files.PSObject.Properties.Name
+          git -C $src add -f -- $files
+          if ($LASTEXITCODE) {throw 'index'}
+          git -C $src diff --binary --cached --output="$pwd/delta53.patch"
+          if ($LASTEXITCODE) {throw 'delta'}
+          "digest=$((Get-FileHash delta53.patch).Hash.ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staged-source-delta-${{ github.run_attempt }}
+          path: delta53.patch
+          if-no-files-found: error
+          retention-days: 1
   replay:
+    needs: stage
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Replay the fixed distribution and engine pins
-        shell: pwsh
-        run: ./verification/test44/prepare.ps1
-      - name: Verify the full chain and run host controls
+      - name: Apply exact Windows delta to the pinned upstream tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.stage.outputs.digest }}
         run: |
           set -eu
-          for n in 45 48 49 52 53; do python3 research/test$n/stage.py work; done
+          gh run download "$GITHUB_RUN_ID" -n "staged-source-delta-$GITHUB_RUN_ATTEMPT"
+          echo "$DIGEST  delta53.patch" | sha256sum -c -
+          sha=$(jq -er .engine.commit research/test44/source-lock.json)
+          git init engine
+          git -C engine fetch --depth 1 "$(jq -er .engine.url research/test44/source-lock.json)" "$sha"
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = "$sha"
+          git -C engine apply --whitespace=nowarn ../delta53.patch
+      - name: Verify 113 source hashes and run host controls
+        run: |
+          set -eu
           python3 verification/analysis52/test_trio.py
-          python3 -u verification/analysis53/replay.py work/rulith/src/llama.cpp
+          python3 -u verification/analysis53/replay.py engine
