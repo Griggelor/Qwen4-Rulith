@@ -1,8 +1,10 @@
 # Qwen4-Rulith
 
-**20 December 2026 · [Active development on test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip)**
+**20 December 2026 · [Active development on test40-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test40-muse-nano-hip/docs/START_HERE.md) · [Current evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test40-muse-nano-hip/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test40-muse-nano-hip/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test40-muse-nano-hip/AGENTS.md)
+
+[**Test40 · Muse first, Nano second, one HIP engine**](https://github.com/Griggelor/Qwen4-Rulith/blob/test40-muse-nano-hip/docs/TEST40.md) · [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test40-muse-nano-hip/docs/TEST40_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676). Windows build, synthetic CPU tests and independent archive audit passed. This package omits the separate ds41 engine and router. Real weights and the Radeon 8060S remain untested.
 
 [**Test39 · Muse DFlash-2 with chat suggestions, adaptive width and Nano timing**](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/docs/TEST39.md) · [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/docs/TEST39_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) · [Prefill analysis](https://github.com/Griggelor/Qwen4-Rulith/blob/test39-muse-nano-hip/docs/TEST39_PREFILL.md). Windows packaging, synthetic CPU checks and archive audit passed. Real-model GPU tests remain open.
 
