@@ -467,7 +467,7 @@
 +}
 --- /dev/null
 +++ b/tools/server/disk52.h
-@@ -0,0 +1,251 @@
+@@ -0,0 +1,278 @@
 +#pragma once
 +
 +#include <algorithm>
@@ -486,7 +486,7 @@
 +#define NOMINMAX
 +#endif
 +#include <windows.h>
-+#include <tlhelp32.h>
++#include <cwchar>
 +#else
 +#include <dlfcn.h>
 +#include <link.h>
@@ -548,20 +548,47 @@
 +    DWORD n = GetModuleFileNameW(nullptr, exe, DWORD(sizeof(exe)/sizeof(*exe)));
 +    if (!n || n >= sizeof(exe)/sizeof(*exe)) return false;
 +    modules.emplace_back(exe);
-+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
-+    if (snap == INVALID_HANDLE_VALUE) return false;
-+    MODULEENTRY32W ent{}; ent.dwSize = sizeof(ent);
-+    bool ok = Module32FirstW(snap, &ent) != 0;
-+    if (ok) do { modules.emplace_back(ent.szExePath); } while (Module32NextW(snap, &ent));
-+    CloseHandle(snap);
-+    if (!ok) return false;
++    // Bind to the engine actually running and its packaged runtimes. The
++    // process-wide module list may also contain transient Windows helpers.
++    const auto base = fs::path(exe).parent_path();
++    std::error_code ec;
++    for (fs::directory_iterator it(base, ec), end; !ec && it != end; it.increment(ec)) {
++        const auto & path = it->path();
++        if (_wcsicmp(path.extension().c_str(), L".dll") != 0) continue;
++        if (!it->is_regular_file(ec) || ec) return false;
++        modules.push_back(path);
++    }
++    if (ec) return false;
++    for (auto * name : {L"llama-server-impl.dll", L"llama.dll", L"llama-common.dll",
++                        L"ggml.dll", L"ggml-base.dll", L"ggml-cpu.dll"}) {
++        const HMODULE module = GetModuleHandleW(name);
++        if (!module) return false;
++        const DWORD size = GetModuleFileNameW(module, exe, DWORD(sizeof(exe)/sizeof(*exe)));
++        if (!size || size >= sizeof(exe)/sizeof(*exe) || !fs::equivalent(base/name,fs::path(exe),ec) || ec) return false;
++    }
++    for (const auto * pack : {L"blas_lib_gfx1151.kpack",L"solver_lib_gfx1151.kpack"}) {
++        const auto path = base.parent_path()/L".kpack"/pack;
++        if (fs::exists(path,ec)) modules.push_back(path);
++        if (ec) return false;
++    }
 +    const wchar_t * cmd = GetCommandLineW();
 +    if (!cmd) return false;
 +    h.add(cmd, (wcslen(cmd)+1)*sizeof(wchar_t));
 +    wchar_t * env = GetEnvironmentStringsW();
 +    if (!env) return false;
-+    for (const wchar_t * p = env; *p; p += wcslen(p)+1) h.add(p, (wcslen(p)+1)*sizeof(wchar_t));
++    // Normalize enumeration order. Ignore incidental process/session variables,
++    // including secrets unrelated to inference. Keep every engine/backend switch.
++    std::vector<std::wstring> values;
++    for (const wchar_t * p = env; *p; p += wcslen(p)+1) {
++        for (auto * group : {L"Q4R_", L"STRIX_", L"LLAMA", L"GGML_", L"NEMO_", L"GLIM_", L"QSA_",
++                             L"LLGUIDANCE_", L"ROCM_", L"ROCBLAS_", L"HIP", L"HSA_", L"AMD_", L"CUDA_",
++                             L"OMP_", L"KMP_", L"VITIS", L"VAIP_", L"XLNX_", L"RYZEN_AI", L"ORT_"}) {
++            if (_wcsnicmp(p, group, wcslen(group)) == 0) { values.emplace_back(p); break; }
++        }
++    }
 +    FreeEnvironmentStringsW(env);
++    std::sort(values.begin(),values.end());
++    for (const auto & value : values) h.add(value.c_str(),(value.size()+1)*sizeof(wchar_t));
 +#else
 +    std::error_code ec;
 +    auto exe = fs::read_symlink("/proc/self/exe", ec); if (ec) return false;
@@ -669,7 +696,7 @@
 +                if (own && !it->is_symlink(ec) && !ec && it->is_regular_file(ec) && !ec) fs::remove(it->path(), ec);
 +            }
 +            if (ec) return false;
-+            hash h; h.string("q4r52-full-v1"); h.string(config);
++            hash h; h.string("q4r52-full-v2"); h.string(config);
 +            if (!process_identity(h) || !file_hash(h, model_path) || !healthy()) return false;
 +            identity = h.finish();
 +            return true;

@@ -47,6 +47,10 @@ def start(root, model, directory, port, logname, settings=None):
 
 
 def stop(proc, log):
+    # The logger drains asynchronously after a completed HTTP response.
+    # An intentionally interrupted stream is terminated immediately above.
+    if proc.poll() is None:
+        time.sleep(.65)
     if proc.poll() is None:
         proc.terminate()
     proc.wait(timeout=20)
@@ -101,6 +105,7 @@ with tempfile.TemporaryDirectory() as d:
         cold = completion(url, edited, False)
     finally:
         restore_log = stop(proc, log)
+    print('restart entries', len(list(directory.glob('q4r52-*.bin'))), flush=True)
     nano.require('Q4R_DISK52 restored 2048 tokens' in restore_log, 'restart did not restore checkpoint')
     nano.require(restored['timings']['cache_n'] >= 2048, 'restart reused too few tokens')
     nano.require(cold['timings']['cache_n'] == 0, 'cold control reused tokens')

@@ -372,8 +372,8 @@
     "sha256": "6728421785d0a54b58af379be217f501e38ce31061bb3d2594bd38c7657266c9"
   },
   "tools/server/disk52.h": {
-    "bytes": 11895,
-    "sha256": "1e73266d831b4124b80dd2b8789581deb5e19d45dfb8e0c170fe2af70e67f5ad"
+    "bytes": 13466,
+    "sha256": "01b29f1e31514b1b313d6ecbb3f0ce14a08f79762dc033896a37813e1e42cfad"
   },
   "tools/server/draft42.h": {
     "bytes": 4701,
