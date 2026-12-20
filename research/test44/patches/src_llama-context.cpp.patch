@@ -1,5 +1,5 @@
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
-index 9c4e4be..404f2f8 100644
+index 9c4e4be..0a3df0e 100644
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
 @@ -258,7 +258,7 @@ llama_context::llama_context(
@@ -11,7 +11,21 @@ index 9c4e4be..404f2f8 100644
      }
      if (cparams.n_rs_seq > 0 && !llm_arch_supports_rs_rollback(model.arch)) {
          LLAMA_LOG_DEBUG("%s: n_rs_seq=%u requested but model does not support recurrent partial rollback; clamping to 0\n",
-@@ -414,7 +414,7 @@ llama_context::llama_context(
+@@ -276,6 +276,13 @@ llama_context::llama_context(
+     cparams.embeddings_nextn        = false;
+     cparams.embeddings_nextn_masked = false;
+     cparams.offload_kqv             = params.offload_kqv;
++    cparams.full_model44 = model.arch == LLM_ARCH_MUSE_GLIMMER && model.n_devices() == 1 &&
++                            model.n_gpu_layers() >= hparams.n_layer_all;
++    for (uint32_t i = 0; cparams.full_model44 && i < hparams.n_layer_all; ++i) {
++        auto * d = model.dev_layer(i);
++        cparams.full_model44 = d && (ggml_backend_dev_type(d) == GGML_BACKEND_DEVICE_TYPE_GPU ||
++                                    ggml_backend_dev_type(d) == GGML_BACKEND_DEVICE_TYPE_IGPU);
++    }
+     cparams.no_perf                 = params.no_perf;
+     cparams.warmup                  = false;
+ 
+@@ -414,7 +421,7 @@ llama_context::llama_context(
  
      cparams.n_ubatch = std::min(cparams.n_batch, params.n_ubatch == 0 ? params.n_batch : params.n_ubatch);
  
@@ -20,7 +34,7 @@ index 9c4e4be..404f2f8 100644
      // both sizes: layer-input and nextn host buffers are sized by n_batch, not
      // n_ubatch, and the Muse five-tap path retains one row per input token.
      // Preserve non-causal, embedding and multi-sequence API contracts.
-@@ -422,13 +422,16 @@ llama_context::llama_context(
+@@ -422,13 +429,16 @@ llama_context::llama_context(
              (model.arch == LLM_ARCH_MUSE_GLIMMER || model.arch == LLM_ARCH_NEMOCHONK)) {
          const char * memory43 = std::getenv("Q4R_MEMORY43");
          const char * profile43 = std::getenv("Q4R_PROFILE");
@@ -39,3 +53,33 @@ index 9c4e4be..404f2f8 100644
          }
          // Keep enough rows for the configured speculative rollback width.
          limit43 = std::max<uint32_t>(limit43, cparams.n_rs_seq + 1);
+@@ -1943,6 +1953,29 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
+             n35[q4r_phase35::gdp], n35[q4r_phase35::moe], n35[q4r_phase35::mm], n35[q4r_phase35::attn],
+             n35[q4r_phase35::index], small35, large35, int(probe35));
+     }
++    if (model.arch == LLM_ARCH_MUSE_GLIMMER && status == GGML_STATUS_SUCCESS && ubatch.n_tokens >= 128 &&
++            nano34::flag("Q4R_MUSE_MASK44", false)) {
++        int compact = 0, cpu_fa = 0, gpu_fa = 0, other_fa = 0;
++        int64_t pos_bytes = 0, expanded_bytes = 0;
++        for (int i = 0; i < ggml_graph_n_nodes(gf); ++i) {
++            auto * t = ggml_graph_node(gf, i);
++            if (t->op == GGML_OP_TOP_K_MASK && !strcmp(t->name, "muse.mask44") && t->src[0]) {
++                ++compact;
++                pos_bytes += ggml_nbytes(t->src[0]);
++                expanded_bytes += ggml_nbytes(t);
++            }
++            if (t->op != GGML_OP_FLASH_ATTN_EXT) continue;
++            auto backend = ggml_backend_sched_get_tensor_backend(sched.get(), t);
++            auto device = backend ? ggml_backend_get_device(backend) : nullptr;
++            if (device && ggml_backend_dev_type(device) == GGML_BACKEND_DEVICE_TYPE_CPU) ++cpu_fa;
++            else if (device && (ggml_backend_dev_type(device) == GGML_BACKEND_DEVICE_TYPE_GPU ||
++                                ggml_backend_dev_type(device) == GGML_BACKEND_DEVICE_TYPE_IGPU)) ++gpu_fa;
++            else ++other_fa;
++        }
++        LLAMA_LOG_INFO("Q4R_MASK44 rows=%u ops=%d input_bytes=%lld expanded_bytes=%lld fa_gpu=%d fa_cpu=%d fa_other=%d full=%d\n",
++                       unsigned(ubatch.n_tokens), compact, (long long) pos_bytes, (long long) expanded_bytes,
++                       gpu_fa, cpu_fa, other_fa, int(cparams.full_model44));
++    }
+     if (inspect && status==GGML_STATUS_SUCCESS) {
+         if (fences) ggml_backend_sched_synchronize(sched.get());
+         const auto us=ggml_time_us()-start34;

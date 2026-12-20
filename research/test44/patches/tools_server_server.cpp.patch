@@ -1,5 +1,5 @@
 diff --git a/tools/server/server.cpp b/tools/server/server.cpp
-index 1f8e12c..083f6f3 100644
+index 1f8e12c..ebd9495 100644
 --- a/tools/server/server.cpp
 +++ b/tools/server/server.cpp
 @@ -442,7 +442,6 @@ int llama_server(int argc, char ** argv) {
@@ -25,7 +25,7 @@ index 1f8e12c..083f6f3 100644
 +    for (const char * name : {"Q4R_MEMORY43", "Q4R_PREFILL33", "Q4R_MUSE_WIDE44", "Q4R_MUSE_MASK44",
 +            "Q4R_NANO_SPARSE44", "Q4R_NANO_PREFILL_GATHER44", "Q4R_EXACT_ONLY44", "Q4R_PHRASE44",
 +            "Q4R_COPY43", "Q4R_PAUSE43", "GLIM_BLAS", "NEMO_STREAMS_GEMM", "NEMO_HC_UNFUSED",
-+            "GGML_CUDA_DISABLE_GRAPHS"}) {
++            "GGML_CUDA_DISABLE_GRAPHS", "Q4R_STEP44"}) {
 +        SRV_INF("Q4R_OPTIONS44 key=%s state=%d\n", name, q4r_perf_env_state(std::getenv(name)));
 +    }
      // Explicit CI diagnostic only: exercise the actual GGUF reader,

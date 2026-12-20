@@ -1,5 +1,9 @@
 # Test44 · Rulith 0.10.0, Muse and Nano
 
+## 20 December 2026 · Diagnostics and safety checks
+
+[Native integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50673649642) passed the full 96-path source check on Windows. The compact Muse mask now also requires all transformer layers on one accelerator. New diagnostics distinguish a dispatched mask from its graph description and a completed HIP step from a launch attempt. Use per-step fences only for fault localization. Host fixtures passed 17,920 comparisons, rollback bounds and grammar overrides. Radeon and Studio tests remain open.
+
 ## 20 December 2026 · Integration candidate
 
 - **PASS** · The [reference job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50672603591) reproduced the Test43 inputs. The local integration resolved the overlapping files, verified 96 paths and preserved the adaptive and dictionary code. Explicit large batches are no longer subject to the automatic Test43 limit.

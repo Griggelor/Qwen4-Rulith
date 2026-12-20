@@ -1,0 +1,12 @@
+diff --git a/src/llama-cparams.h b/src/llama-cparams.h
+index 40137de..55b9dae 100644
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -43,6 +43,7 @@ struct llama_cparams {
+     bool muse_pack37 = false;    // private admitted DFlash2 selector transport
+     bool causal_attn;
+     bool offload_kqv;
++    bool full_model44 = false; // all model layers assigned to a single accelerator
+     bool flash_attn;
+     bool auto_fa;
+     bool fused_gdn_ar;       // use fused gated delta net (autoregressive)

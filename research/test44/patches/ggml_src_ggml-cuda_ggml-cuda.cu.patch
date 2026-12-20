@@ -1,5 +1,5 @@
 diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
-index 72f1a32..db337f5 100644
+index 72f1a32..9480dfa 100644
 --- a/ggml/src/ggml-cuda/ggml-cuda.cu
 +++ b/ggml/src/ggml-cuda/ggml-cuda.cu
 @@ -2009,6 +2009,11 @@ static bool ggml_cuda_should_fuse_mul_mat(const ggml_tensor * ffn_up,
@@ -195,3 +195,32 @@ index 72f1a32..db337f5 100644
      // gated_delta_net -> cpy: scatter recurrent-state snapshots into the cache
      if (node->op == GGML_OP_GATED_DELTA_NET) {
          ggml_cuda_gated_delta_net_fused_cache fused_state_cpy;
+@@ -9316,6 +9358,28 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+                     continue;
+                 }
+ 
++                // Diagnostic mode only. Pair each attempted dispatch with its stream
++                // completion, including early exits after multi-node fusions.
++                static const bool trace44 = ggml_cuda_env_flag("Q4R_STEP44") &&
++                    ggml_cuda_env_flag("GGML_CUDA_DISABLE_GRAPHS");
++                struct step44_guard {
++                    bool active;
++                    ggml_backend_cuda_context * ctx;
++                    int first;
++                    int & last;
++                    ~step44_guard() {
++                        if (!active) return;
++                        CUDA_CHECK(cudaStreamSynchronize(ctx->stream()));
++                        fprintf(stderr, "Q4R_STEP44 done=%d last=%d device=%d\n", first, last, ctx->device);
++                        fflush(stderr);
++                    }
++                } guard44{trace44 && !use_cuda_graph, cuda_ctx, i, i};
++                if (guard44.active) {
++                    fprintf(stderr, "Q4R_STEP44 begin=%d device=%d op=%s name=%.64s type=%s ne=%lld,%lld,%lld,%lld\n",
++                            i, cuda_ctx->device, ggml_op_name(node->op), node->name, ggml_type_name(node->type),
++                            (long long) node->ne[0], (long long) node->ne[1], (long long) node->ne[2], (long long) node->ne[3]);
++                    fflush(stderr);
++                }
+                 const ggml_cuda_idx_dec_match strix_pending_before = g_idx_dec_pending;
+                 int nodes_to_skip = ggml_cuda_try_fuse(cuda_ctx, cgraph, i);
+ 

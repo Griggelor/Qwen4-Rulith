@@ -1,5 +1,5 @@
 diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
-index e4e62d5..b80bf67 100644
+index e4e62d5..903dd56 100644
 --- a/src/llama-graph.cpp
 +++ b/src/llama-graph.cpp
 @@ -49,6 +49,26 @@ static ggml_tensor * build_attn_inp_kq_mask(
@@ -11,8 +11,8 @@ index e4e62d5..b80bf67 100644
 +        const llama_hparams & hp, const llama_cparams & cp, const llama_ubatch & u) {
 +    static const bool enabled = [] { const char * e = getenv("Q4R_MUSE_MASK44"); return e && !strcmp(e, "1"); }();
 +    if (!enabled || arch != LLM_ARCH_MUSE_GLIMMER || !cp.flash_attn || !cp.causal_attn ||
-+            !cp.offload_kqv || cp.training || cp.pipeline_parallel || cp.n_seq_max != 1 ||
-+            hp.use_alibi || u.n_seqs_unq != 1 || u.n_pos != 1 || !u.token || u.is_mixed()) return nullptr;
++            !cp.full_model44 || !cp.offload_kqv || cp.training || cp.pipeline_parallel || cp.n_seq_max != 1 ||
++            hp.use_alibi || hp.f_max_alibi_bias != 0.0f || u.n_seqs_unq != 1 || u.n_pos != 1 || !u.token || u.embd || u.is_mixed()) return nullptr;
 +    ggml_backend_t found = nullptr;
 +    for (int i = 0; i < ggml_backend_sched_get_n_backends(sched); ++i) {
 +        auto backend = ggml_backend_sched_get_backend(sched, i);
