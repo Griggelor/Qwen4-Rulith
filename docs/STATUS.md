@@ -1,8 +1,12 @@
+# Test40 · Muse first, Nano second
+
+[Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. Replaying the exact Test39 inputs before integrating the HIP kernels. Remove the ds41 payload and router from the new portable only. Existing packages remain intact. No Test40 download or GPU results yet.
+
 # Test39 · Muse Glimmer 1.5 and Nano
 
 20 December 2026 · [Start here](START_HERE.md) · [Test34](TEST34.md) · [Test33 evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/423bfa644a71e11652aa4a755cb398dfd55cb162/docs/STATUS.md)
 
-**Current branch** · [test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip). [Test39 implementation and qualification](TEST39.md). [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide](TEST39_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) · [Prefill analysis](TEST39_PREFILL.md). Windows build, synthetic CPU tests and downloaded archive PASS. NOT_RUN on the 8060S with real weights. Keep Test38 for comparison and stock for rollback.
+**Test39 reference** · [test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip). [Test39 implementation and qualification](TEST39.md). [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide](TEST39_STUDIO.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) · [Prefill analysis](TEST39_PREFILL.md). Windows build, synthetic CPU tests and downloaded archive PASS. NOT_RUN on the 8060S with real weights. Keep Test38 for comparison and stock for rollback.
 
 **New research** · [TLAR, Annul and Crucible](TEST39_TLAR_ANNUL.md). Offline CPU checks PASS. Nano projection and routing controls, rectangular GDP reference, Muse compute budget and dictionary ablation. No change to the package or its qualification.
 
