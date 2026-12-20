@@ -10,7 +10,12 @@
 | Server und CPU | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224768) | [Auswertung](../verification/analysis52/controls.json) enthält vier gemeinsame Prüfungen, davon eine mit Auswahl der Alternative. Zwei Neustarts mit genau 2.048 wiederverwendeten Tokens, darunter einer nach unterbrochener Ausgabe. |
 | Windows ONNX Runtime | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224794) | Unabhängige Rechnung der generierten Matrix, Produktionspfad verweigert CPU als NPU. Der CPU-Kontrollknoten lief einmal und behielt bei einer numerischen Abweichung die unveränderte Referenz bei. |
 | Flash Dual | Hostkontrolle PASS, reales Trio NOT_RUN | Der Index erreicht sieben. Die Transaktionsprüfung nutzt simulierte Zustände. Beide zugelassenen DFlash2-GGUFs wurden einzeln auf CPU geladen. |
+| Archivvergleich | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382) | Gleichheit der synthetischen Muse-Ausgabe und der Nano-Ausgabe mit F16 und Q8_0, jeweils direkt und bei Nano zusätzlich mit MTP, über Test45, Test48, Test49 und Test52. Q8-Prefill und Neustarts erneut am heruntergeladenen Paket geprüft. |
 | Studio und Geräte | NOT_RUN | Die Radeon-Leistung, die tatsächliche Vitis-AI-Ausführung und die gemeinsame Modellabnahme sind offen. |
+
+## 21. Dezember 2026 · Archivvergleich abgeschlossen
+
+Der [separate Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382) hat die vier Originalarchive und ihre Inhalte vor dem Ausführen gegen die festgeschriebenen Prüfsummen abgeglichen. Der heruntergeladene Test52-Bau bestand den Neustartversuch einschließlich Prozessabbruch auf einem weiteren Runner. Die [Testeingaben](CASES52.md) bleiben für die Geräteabnahme festgelegt. Die vier Erweiterungen erhalten keine automatische Aktivierung.
 
 ## Abschluss der integrierten Prüfungen
 

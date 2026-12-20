@@ -2,7 +2,7 @@
 
 ## Test52
 
-[GitHub-Artefakt 17392788780](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725/artifacts/17392788780) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725) · [Quellstand 1af8cb6e](https://github.com/Griggelor/Qwen4-Rulith/tree/1af8cb6e1db169e7ea60b1270f37dfd4051c50fd) · [Prüfbericht](../verification/analysis52/package.json) · [Schalter](TEST52.md)
+[GitHub-Artefakt 17392788780](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725/artifacts/17392788780) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725) · [Quellstand 1af8cb6e](https://github.com/Griggelor/Qwen4-Rulith/tree/1af8cb6e1db169e7ea60b1270f37dfd4051c50fd) · [Prüfbericht](../verification/analysis52/package.json) · [Schalter](TEST52.md) · [Vier Originalarchive im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50693003382)
 
 GitHub nennt als Ablaufdatum den 20.01.2027 um 00:09 Uhr MEZ. Das Entwicklungsartefakt enthält das vollständige Studio-ZIP. Die Geräteabnahme steht aus. Die vier neuen Optionen sind standardmäßig deaktiviert.
 
