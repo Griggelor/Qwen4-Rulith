@@ -1,6 +1,6 @@
 # Test38 in Unsloth Studio
 
-20. Dezember 2026 · [Windows-ZIP für die Radeon 8060S](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Prüfprotokoll und Hashes](TEST38.md) · [Messwerte aus Test37](TEST37_RESULTS.md)
+20. Dezember 2026 · [Windows-ZIP für die Radeon 8060S](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Prüfprotokoll und Hashes](TEST38.md) · [Ergebnisse und Lastkorrektur aus Test38](TEST38_RESULTS.md) · [Messwerte aus Test37](TEST37_RESULTS.md)
 
 **Zuerst G2 und N3 mit Folgefragen ausprobieren.** Damit sieht man am schnellsten, welche neuen Pfade auf dem Gerät tatsächlich laufen. Für eine erste Funktionsprüfung reicht der normale Studio-Start. Alle regulären Verbesserungen werden automatisch ausgewählt. Die zusätzliche Phasenmessung bleibt bei Geschwindigkeitsvergleichen aus. Falls der Download fehlt, bei GitHub anmelden und im [Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) das Artefakt `Test38-Studio-gfx1151` auswählen.
 
@@ -19,6 +19,8 @@
 | N0 | Nano MXFP4 MoE wie in Test37, beide Teile im selben Ordner, MTP aus | `n_batch=2048` und `n_ubatch=2048` prüfen. |
 | **N3** | Dasselbe Nano, nur eingebautes MTP, Minimum 0 und Maximum 3 | `Q4R_AUTO35 ... eligible=1`, `Q4R_GATE32 ... lookup=1`, `Q4R_NANO38 enabled=1`. |
 | N4 | Nano wie N3, Maximum 4 einmal setzen | Vor der langen Messung muss `requested=4 initialized=4` sichtbar sein. `effective=3 wide=0` ist beim kurzen Regler zulässig. |
+
+In der ersten Serie waren bei Muse trotz Maximum vier oder sechs beide wirksamen Grenzen auf drei gesetzt. Für einen echten Vierervergleich bei gleichem Fünferblock müssen auch `runtime` und `table` mindestens vier erlauben. Die ausgeführte Breite an den Rundenzählern prüfen. Für Messungen unter paralleler Last die Zeitabschnitte des zweiten Modells getrennt erfassen.
 
 Bei Muse zählt eine Angabe in **Vorschlägen** den Anker nicht mit. Vier Vorschläge ergeben einen Block mit fünf Zeilen. Eine Angabe in **Blockzeilen** schließt den Anker ein. Test38 kann bei niedrigerer Prüfgrenze den ungenutzten Teil der Ausgabeprojektion weglassen. Es ändert keine vom Nutzer gesetzte Obergrenze.
 

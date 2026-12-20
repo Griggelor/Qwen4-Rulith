@@ -6,7 +6,7 @@
 
 ## Ausgangslage und Entscheidung
 
-[Die Test37-Serie](TEST37_RESULTS.md) ergab bei Muse 13,35 tok/s ohne und 21,23 tok/s mit DFlash-2. Nano erreichte 28,50 tok/s ohne und 30,90 tok/s mit Auto-MTP. Die beiden Nano-Auto-Prozesse liefen beide mit Maximum drei. Es waren unterschiedlich lange Antworten mit jeweils höchstens einem kalten Prefill. Diese Werte dienen der Orientierung. **Für Test38 liegen noch keine Messungen auf der Radeon 8060S vor.**
+[Die Test37-Serie](TEST37_RESULTS.md) ergab bei Muse 13,35 tok/s ohne und 21,23 tok/s mit DFlash-2. Nano erreichte 28,50 tok/s ohne und 30,90 tok/s mit Auto-MTP. Die beiden Nano-Auto-Prozesse liefen beide mit Maximum drei. Es waren unterschiedlich lange Antworten mit jeweils höchstens einem kalten Prefill. Diese Werte dienen der Orientierung. Die [ersten 46 Antworten aus Test38 auf der Radeon 8060S](TEST38_RESULTS.md) sind getrennt nach Modell, Konfiguration und beobachteter Last ausgewertet.
 
 | Beobachtung in Test37 | Änderung in Test38 | Was auf dem Gerät zählt |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ Die [Studio-Anleitung](TEST38_STUDIO.md) benötigt keine zusätzlichen Schalter.
 | [Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) | PASS für Build, Inventar, synthetische CPU-HTTP-Vergleiche mit Nano und Muse, Tokenizer und Vorlagen sowie Ablehnung einer unpassenden DFlash-2-Kombination. Vier CLI-Fälle am ausgelieferten Server bestätigt. Bei 4 gefolgt von 3 gilt regulär 3, mit explizitem Vorrang des ersten Wertes 4. 4 gefolgt von 0 bleibt 0. 3 gefolgt von 3 bleibt 3. |
 | [Isoliertes Muse-Testpaar](../verification/test38/native.py) | PASS für zwei Anfragen zu je 32 Token, einschließlich Folgefrage. Der Viererblock blieb vollständig. Mit und ohne verkürzte Projektion waren die Greedy-Ausgaben identisch zum Zielmodell. Auch die Zähler (angeboten, angenommen, geprüft) stimmten pro Grenze überein. Bei Grenze zwei waren es (37, 12, 19) und (29, 16, 15), bei Grenze eins (19, 12, 19) und (16, 15, 16). Die Phasenmessung wurde mit 81, drei und zwei Zeilen ausgelöst. Die kleine Modellvariante läuft in einem getrennten Server. Die Produktions-DLL enthält keine Testfreigabe. |
 | [Unabhängige Archivprüfung](../verification/analysis38/package.py) | PASS für GitHub-Digest, beide ZIP-Ebenen, alle Einträge und Größen, Build-Commit, Vorgängermanifest, 15 lokale Quellhashes und Diagnosemarker in den Bibliotheken. Das Manifest meldet je 23 x64-PE-Dateien und 4.275 lokal geprüfte Importsymbole unter `hip` sowie 4.321 unter `ds41`. Dynamisches Nachladen bleibt nur teilweise getestet. |
-| Originalgewichte und Radeon 8060S | NOT_RUN für Test38. Verhalten unter HIP mit INT4 und MXFP4, tatsächliche Kernel, Qualität, Zeit bis zur Ausgabe, Durchsatz, Stabilität bei Langkontext und Fortsetzung nach Abbruch sind offen. Keine neue GPU-Freigabe für Qwen4 oder Flash-Next. DeepSeek bleibt eingefroren. |
+| Originalgewichte und Radeon 8060S | PASS für den [ersten Studio-Betrieb mit INT4 und MXFP4](TEST38_RESULTS.md). Kontrollierte Vergleiche, tatsächliche Kernel, Qualität, Zeit bis zur Ausgabe, Stabilität bei Langkontext und Fortsetzung nach Abbruch sind offen. Keine neue GPU-Freigabe für Qwen4 oder Flash-Next. DeepSeek bleibt eingefroren. |
 
 ### Nachvollziehen für Entwickler
 

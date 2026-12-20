@@ -2,11 +2,11 @@
 
 Work on [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test38](TEST38.md) and its [Studio guide](TEST38_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test37 results on the 8060S](TEST37_RESULTS.md). Keep [Test37](TEST37_STUDIO.md) for controlled comparisons and stock for rollback.
+Start with [Test38](TEST38.md) and its [Studio guide](TEST38_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test38 results on the 8060S](TEST38_RESULTS.md) and [earlier measurements](TEST37_RESULTS.md). Keep [Test37](TEST37_STUDIO.md) for controlled comparisons and stock for rollback.
 
 ## Decisions and next steps
 
-1. Run G2 and N3 with follow-ups. Confirm Muse proposal limits, projected rows and verified widths. Confirm Nano startup cost and accepted tokens by source. Count N4 separately only when requested and initialized at four. Compare lookup policies with the same physical batch, sampling and cache state. Use [separate phase probes](TEST38.md) to plan GPU profiling.
+1. Muse runtime and sampled slot limits both capped proposals at three. Compare actual widths three and four with the same five-row block and controlled load. Nano N4 admission is confirmed with effective depth three. Diagnose grammar-related timing reuse and compare chat sources with identical inputs. Keep timing and sampling controls separate. Use [separate phase probes](TEST38.md) for profiling.
 2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Test38 rebuilds chat tables per request. Only an anonymous timing estimate may carry over to a strict continuation. Defer persistent content storage and separate Qwen4 Q4 work.
 3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
 
@@ -20,6 +20,8 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 | Historical Studio workload | Timed decode | Mean round | What ran |
 | --- | ---: | ---: | --- |
+| Muse INT4 Test38 DFlash-2 | 20.98 tok/s raw | 115.83 ms | 38 responses with mixed load. [Measurements and estimates](TEST38_RESULTS.md) |
+| Nano MXFP4 MoE Test38 Auto | 31.48 tok/s | 58.26 ms | Eight responses across N3 and N4, [device results](TEST38_RESULTS.md) |
 | Muse INT4 Test37 DFlash-2 | 21.23 tok/s | 102.44 ms | Six responses, [device results](TEST37_RESULTS.md) |
 | Nano MXFP4 MoE Test37 Auto max 3 | 30.90 tok/s | See source breakdown | Eight responses, two processes, [device results](TEST37_RESULTS.md) |
 | Nano MXFP4 MoE, Test35 plain | 28.95 tok/s | 34.54 ms | Two responses, F16 KV, [observations](TEST35_RESULTS.md) |

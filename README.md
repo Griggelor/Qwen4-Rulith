@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test38](docs/TEST38.md) reduces unused Muse DFlash-2 output work and extends Mistral Nano Auto-MTP and request-local chat prediction. The Windows build, synthetic CPU tests and downloaded archive passed verification. [Test37](docs/TEST37_RESULTS.md) remains the latest 8060S measurement. Test38 device qualification is open.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test38](docs/TEST38.md) reduces unused Muse DFlash-2 output work and extends Mistral Nano Auto-MTP and request-local chat prediction. The Windows build, synthetic CPU tests and downloaded archive passed verification. [First Test38 results on the 8060S](docs/TEST38_RESULTS.md) cover 38 Muse and 8 Nano answers, including a separate estimate for concurrent load. Controlled comparisons remain open.
 
 **20 December 2026 · [test38-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test38-muse-nano-hip)**
 
