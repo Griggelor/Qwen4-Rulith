@@ -28,9 +28,12 @@ The [transition test](transition42.cpp) uses the Test40 time and hit aggregates 
 python3 verification/analysis42/evidence42.py "$MUSE_LOG" --expect-copy
 python3 verification/analysis42/evidence42.py "$FLASH_LOG" --expect-copy --expect-flash
 python3 verification/analysis42/windows42.py "$MUSE_LOG" "$OTHER_MUSE_LOG"
+python3 verification/analysis42/progress42.py < "$MUSE_LOG"
 ```
 
 Use one complete single-slot server session per input. The first analyzer accepts older sessions without the expectation flags. It checks dictionary admission and wide position counters against actual source bins. The optional Test41 parser parameter only allows the wider bounds when Test42 declares an extended request. The last reported launch count is a sparse host sample. It cannot certify GPU completion or count all graph replays. A diagnostic check, capture fallback, malformed counter or incomplete request excludes timing. Exit code 2 with JSON means the evidence must be inspected. For comparison group equivalent runs of the same model, cache regime and controls. The first token is charged to prefill. The width table uses elapsed time through acceptance. Total decode uses all server generation time. Older Flash logs lack per-source bins.
+
+[Progress intervals](progress42.py) accept one server log on stdin and export numeric windows in first-observed request order. They require balanced speculative counters on slot 0. They subtract the prefill token once and difference cumulative counters within each task. The first interval can span more than three seconds. The tail after the last progress marker is excluded from window rates. A final request marker sets `complete` for that entry only. Use evidence42 for session eligibility and windows42 for full rates. Incomplete sessions can help diagnose stalls. See the [device analysis](../../docs/TEST42_RESULTS.md).
 
 ## Portable audit
 

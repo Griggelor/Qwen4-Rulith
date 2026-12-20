@@ -2,7 +2,7 @@
 
 [**Vollständiges Windows-ZIP für gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Build-Commit](https://github.com/Griggelor/Qwen4-Rulith/commit/ac42b28617cc1ddce620f0a044c2c3b700a551ab)
 
-Experiment für Unsloth Studio unter Windows x64. Windows-Bau, synthetische CPU-Tests und unabhängige Downloadprüfung bestanden. Die Geschwindigkeit und die numerische Parität auf der Radeon 8060S sind noch offen. [Test41](TEST41.md) bleibt zum Vergleich erhalten.
+Experiment für Unsloth Studio unter Windows x64. Windows-Bau, synthetische CPU-Tests und unabhängige Downloadprüfung bestanden. Die [ersten Gerätedaten auf der Radeon 8060S](TEST42_RESULTS.md) zeigen das Wörterbuch bei allen drei Modellfamilien. Numerische Parität und kontrollierte Geschwindigkeitsvergleiche sind offen. [Test41](TEST41.md) bleibt zum Vergleich erhalten.
 
 [Quantisierung](TEST42_QUANT.md) · [Gate und Up bei der Ausgabe](TEST42_MUSE.md) · [Große Prefill-Blöcke](TEST42_PANEL.md) · [Draft-Regler und 30 % Annahme](TEST42_DRAFT.md) · [Wörterbuch](TEST42_COPY.md)
 
@@ -10,7 +10,7 @@ Experiment für Unsloth Studio unter Windows x64. Windows-Bau, synthetische CPU-
 
 - **Muse Glimmer 1.5** mit INT4 und passendem DFlash-2 teilt die Eingabequantisierung von Gate und Up bei zwei bis acht passenden Prüfzeilen. Bei passenden Restblöcken im Prefill greift jetzt ebenfalls die bisherige gemeinsame Quantisierung. Der neue Regler bewertet die ausgegebenen Token pro Zeit und untersucht bei starkem Ertragsverlust eine kürzere Tiefe.
 - **Muse, Flash Next und Nano** erhalten bei geeigneten Anfragen längere exakte Treffer und fortlaufend überprüfte Kopien. Die maximale Länge bleibt durch Studio, Modell, Batch, verfügbare Rücksetzpositionen und Restbudget begrenzt. Bis zu sieben Positionen bei Muse und Flash Next, bis zu fünf bei Nano. Text um Bilder bleibt bei Flash durch Sperrpositionen getrennt. Das Zielmodell verifiziert die Vorschläge weiterhin selbst.
-- **Das vorhandene Modellpaar beibehalten.** Ein Qualitäts- oder Tempovorteil eines anderen Gewichtsformats ist auf dieser Maschine offen. Die letzte Gerätebasis sind die [Test40-Messungen](TEST40_RESULTS.md). Beim ähnlichen ersten Kurzauftrag lagen die aktiven Zeiten bei 37,98 Sekunden für Flash und 76,04 bzw. 88,47 Sekunden für Muse. Die Ausgabelängen unterscheiden sich.
+- **Das vorhandene Modellpaar beibehalten.** Ein Qualitäts- oder Tempovorteil eines anderen Gewichtsformats ist auf dieser Maschine offen. Zum früheren Vergleich dienen die [Test40-Messungen](TEST40_RESULTS.md). Beim ähnlichen ersten Kurzauftrag lagen die aktiven Zeiten bei 37,98 Sekunden für Flash und 76,04 bzw. 88,47 Sekunden für Muse. Die Ausgabelängen unterscheiden sich.
 
 ## In Studio ausprobieren
 
@@ -36,7 +36,7 @@ Für die optionalen Kernel zuerst numerische Diagnose und Endausgabe vergleichen
 
 ## Evidenz
 
-Der Aufbau beginnt beim geprüften [Test41-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e). Die 84 Eingabedateien werden einzeln geprüft. Die 12 Änderungen ergeben 88 erfasste Quellen. [Lokale Prüfungen und Auswertung](../verification/analysis42/README.md) mit 29 Parser-Tests, allen sechs historischen Sitzungen, 13.026 zufälligen Textspannen, 17.920 Prüfungen der Verifikation, 29.120 vorberechneten Summen und 14.336 simulierten Threadabläufen des Prefill-Kernels bestanden. Reale Modelltests, GPU-Parität und Laufzeit stehen aus.
+Der Aufbau beginnt beim geprüften [Test41-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e). Die 84 Eingabedateien werden einzeln geprüft. Die 12 Änderungen ergeben 88 erfasste Quellen. [Lokale Prüfungen und Auswertung](../verification/analysis42/README.md) mit 29 Parser-Tests, allen sechs historischen Sitzungen, 13.026 zufälligen Textspannen, 17.920 Prüfungen der Verifikation, 29.120 vorberechneten Summen und 14.336 simulierten Threadabläufen des Prefill-Kernels bestanden. Reale Studio-Messungen liegen inzwischen vor. Die numerische GPU-Parität ist weiterhin offen.
 
 ## Geprüfter Download
 

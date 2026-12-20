@@ -2,17 +2,17 @@
 
 Work on [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test42-muse-dictionary-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-[**Test42 Windows package**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Setup, controls and hashes](TEST42.md) · [Native job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Independent audit](../verification/analysis42/portable.py). Windows packaging and offline checks passed. GPU parity, Studio and real-model throughput remain open. Start with Muse verification, prefill and adaptive DFlash-2. Check extended dictionary handoffs separately on all three supported families. The optional dual-product and panel kernels require device qualification.
+[**Test42 Windows package**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Setup, controls and hashes](TEST42.md) · [Native job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Independent audit](../verification/analysis42/portable.py). Windows packaging and offline checks passed. Read the [first Test42 device results](TEST42_RESULTS.md). Studio logs show dictionary use with cap 3 on all three families. Check numerical parity and compare throughput under matched conditions. The optional dual-product and panel kernels require device qualification.
 
-Keep [Test41](TEST41.md) for rollback and [Test40](TEST40_RESULTS.md) for the latest device measurements from six sessions. Earlier build pins and main engine sources remain unchanged.
+Keep [Test41](TEST41.md) for rollback and [Test40](TEST40_RESULTS.md) for the previous six-session measurements. Earlier build pins and main engine sources remain unchanged.
 
 ## Decisions and next steps
 
 See [the Test42 decision on model formats](TEST42_QUANT.md), [draft behavior](TEST42_DRAFT.md) and [host checks](../verification/analysis42/README.md). Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
 
-1. Check Muse with DFlash-2 and the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
-2. Check Nano with identical follow-ups, N3 and N4. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.
-3. Check the Flash Next dictionary separately with text and image history. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
+1. Use 2,048 for both Muse batch settings. Check DFlash-2 against the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
+2. Use 2,048 for both Nano batches. Investigate the Test40 rocBLAS failure at 8,192 separately. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.
+3. Keep Flash Next on Q8_0. Compare with F16 at matched long context and check dictionary use with text and image history. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
 
 ## Environment and delivery
 

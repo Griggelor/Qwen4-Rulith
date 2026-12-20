@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation and archive audit passed. Real-model GPU tests remain open.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation and archive audit passed. [First Studio measurements](docs/TEST42_RESULTS.md) are available. Controlled GPU speed and parity checks remain open.
 
 **20 December 2026 · [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test42-muse-dictionary-hip)**
 
