@@ -1,3 +1,9 @@
+# Test41 · Flash Next chat prediction and architecture review
+
+## 20 December 2026 · Flash implementation
+
+[Candidate and test protocol](TEST41.md). Reproduced all 83 Test40 source entries from the packaged inventory. Single-slot sampled Flash Auto-MTP requests can use a second exact candidate, lexicon, phrase search and independent TLAR observation. Image positions remain explicit boundaries. Local host checks passed with the staged production lookup and both chat predictors, including a 136K synthetic history. Windows build pending. Physical Test41 GPU and real models NOT_RUN.
+
 # Test40 · Muse first, Nano second
 
 [Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. [Test40](TEST40.md) stages the new candidate over [verified Test39 inputs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50620448238). All 74 source records match the distributed Test39. [Test40 Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio guide](TEST40_STUDIO.md) · [Checksums](TEST40.md). Windows build, synthetic CPU HTTP checks and independent archive audit PASS. Real models, GPU and Studio NOT_RUN.

@@ -1,14 +1,14 @@
 # Start here · 20 December 2026
 
-Work on [test40-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+Work on [test41-flash-chat-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test41-flash-chat-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with the [complete Test40 portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963), [Studio guide](TEST40_STUDIO.md) and [checksums](TEST40.md). The [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU checks and the independent archive audit passed. Real GPU and model measurements remain open. Keep [Test39](TEST39_STUDIO.md) and stock available. [Test38](TEST38_RESULTS.md) contains prior device results.
+[Test41](TEST41.md) adds Flash Next chat prediction with image boundaries. Windows packaging and device qualification are pending. For a known package start with the [complete Test40 portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963), [Studio guide](TEST40_STUDIO.md) and [checksums](TEST40.md). The [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU checks and the independent archive audit passed. Test40 has initial device data from six sessions. Matched comparisons remain open. Keep [Test39](TEST39_STUDIO.md) and stock available. [Test38](TEST38_RESULTS.md) contains prior device results.
 
 ## Decisions and next steps
 
 1. Check Muse with DFlash-2 and the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
 2. Check Nano with identical follow-ups, N3 and N4. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.
-3. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
+3. Check the Flash Next dictionary separately with text and image history. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
 
 ## Environment and delivery
 
