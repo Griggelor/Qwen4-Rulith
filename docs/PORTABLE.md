@@ -1,5 +1,7 @@
 # Portable builds · 20 December 2026
 
+[Test43 plan and controls](TEST43.md) · Native validation pending. Keep Test42 available for comparison.
+
 [Test42 setup and checksums](TEST42.md) · [Independent audit](../verification/analysis42/portable.py) PASS. Preserve Test41 as a control.
 
 [Test41 setup and checksums](TEST41.md) · [Download audit](../verification/analysis41/portable.py) PASS. One HIP engine and sibling kernel packs. Keep Test40 for rollback.

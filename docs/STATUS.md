@@ -1,4 +1,8 @@
-# Test42 · Muse HIP, draft depth and extended text prediction
+# Test43 · Muse and Nano memory, prefill and independent copy depth
+
+## 20 December 2026 · Test43 implementation
+
+[Changes and test plan](TEST43.md) · [Windows job definition](../.github/workflows/test43.yml). Native Windows build pending. Staged over the exact 88-file Windows Test42 source inventory. Causal batch and cache budgets, process counters, Muse prefill timing and gather, temporary model pauses and copy limits of 7 / 7 / 5 for Muse / Flash Next / Nano. Host composition, boundary checks and 17,920 sampler comparisons PASS. The verified Test42 package supplies unchanged GGML DLLs, launcher, packs and licenses. Real-model parity, throughput, memory usage and the Nano large-input workaround on gfx1151 NOT_RUN.
 
 ## 20 December 2026 · First Test42 device measurements
 

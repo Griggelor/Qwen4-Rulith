@@ -1,8 +1,10 @@
 # Qwen4-Rulith
 
+[**Test43**](docs/TEST43.md) covers Muse and Nano host memory, prefill, proposal pauses and independent dictionary depth including Flash Next. Native validation pending.
+
 Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation and archive audit passed. [First Studio measurements](docs/TEST42_RESULTS.md) are available. Controlled GPU speed and parity checks remain open.
 
-**20 December 2026 · [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test42-muse-dictionary-hip)**
+**20 December 2026 · [test43-muse-nano-ram-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test43-muse-nano-ram-prefill)**
 
 | What you need | Where to go |
 | --- | --- |

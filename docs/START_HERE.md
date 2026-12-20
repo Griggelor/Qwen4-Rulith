@@ -1,6 +1,8 @@
 # Start here · 20 December 2026
 
-Work on [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test42-muse-dictionary-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+Work on [test43-muse-nano-ram-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test43-muse-nano-ram-prefill). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+
+[Test43 controls](TEST43.md) · Native build pending. Check memory, prefill, acceptance and independent copy capacity first.
 
 [**Test42 Windows package**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Setup, controls and hashes](TEST42.md) · [Native job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Independent audit](../verification/analysis42/portable.py). Windows packaging and offline checks passed. Read the [first Test42 device results](TEST42_RESULTS.md). Studio logs show dictionary use with cap 3 on all three families. Check numerical parity and compare throughput under matched conditions. The optional dual-product and panel kernels require device qualification.
 
@@ -57,7 +59,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For Muse and Nano Studio smoke checks use [Test42](TEST42.md) with the [existing Studio settings](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For Muse and Nano Studio smoke checks use [Test43](TEST43.md) after export with the [existing Studio settings](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and edited prompt prefixes. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 
