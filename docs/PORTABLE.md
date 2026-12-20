@@ -1,3 +1,9 @@
+# Test45 · Flash Next, Muse, Nano
+
+Aktiver Zweig [test45-realtime-flash-muse-nano](https://github.com/Griggelor/Qwen4-Rulith/tree/test45-realtime-flash-muse-nano). [Test45, Prüfstand und Bedienung](TEST45.md). Der [native Test44-Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455757) ist erfolgreich. Die folgenden älteren Einträge dokumentieren den Verlauf.
+
+---
+
 # Portable builds · 20 December 2026
 
 [Test44 roadmap](ROADMAP.md) · Test43 is the latest experimental Windows package. No Test44 artifact is available.

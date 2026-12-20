@@ -1,5 +1,9 @@
 # Qwen4-Rulith
 
+**[Test45 · Echtzeitsteuerung für Flash Next, Muse und Nano](docs/TEST45.md)** · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Portable](docs/PORTABLE.md)
+
+## Frühere Versionen
+
 [**Test43**](docs/TEST43.md) covers Muse and Nano host memory, prefill, proposal pauses and independent dictionary depth including Flash Next. Windows build and independent download verification passed. Studio and Radeon measurements are pending.
 
 Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation and archive audit passed. [First Studio measurements](docs/TEST42_RESULTS.md) are available. Controlled GPU speed and parity checks remain open.

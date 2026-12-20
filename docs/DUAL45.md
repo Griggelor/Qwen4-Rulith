@@ -1,0 +1,9 @@
+# Flash Next dual experiment
+
+This experimental path runs the Flash Next MTP head and the Inco DFlash2 head as alternative proposers. Set `Q4R_DMTP_EXPERIMENT=1` and `Q4R_DMTP_DFLASH_MODEL` to the local Q8_0 GGUF, and configure the normal MTP draft model. The sidecar is checked against the SHA-256 published in [skeggsguy's model card](https://huggingface.co/skeggsguy/Qwen3.8-Flash-Next-DFlash2-GGUF). No model is downloaded. The earlier Qwen4 dual sidecars and family restrictions remain separate.
+
+The initial scope is one text-only greedy slot, no multimodal inputs, LoRA, synthetic drafting or probabilistic draft. The target and both drafters must pass the pair's model, vocabulary and context checks. Flash's DFlash head uses five target layer inputs with HC stream means, and its own noncausal diffusion block. The experiment limits Flash verification to three proposals per cycle. The complete noncausal draft block still runs; only the selected prefix is verified.
+
+Exact history and bounded advanced dictionary proposals may precede the model arms. They enter the same target verification and committed-prefix transaction. Dictionary cycles do not contribute timing samples to either model arm. The target sampler decides every output token; rejected draft rows are not fed to either draft context. A failure poisons the pair and stops experimental generation.
+
+Static integration check: `python3 repo/verification/test45/dual_contract.py` (or set `Q4R_DUAL_SOURCE` to a separate source tree). This checks source contracts only. Build, real model loading, long-context rollback, output parity and GPU throughput have not been established by this check. Compare greedy tokens to target-only across partial acceptance, long contexts, cancellation and repeated cached requests before any production use.

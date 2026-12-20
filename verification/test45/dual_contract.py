@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Static integration contracts; device-level parity remains required."""
+from pathlib import Path
+import os
+
+root = Path(__file__).resolve().parents[3]
+source = Path(os.environ.get('Q4R_DUAL_SOURCE', root / 'engine'))
+c = (source / 'common/speculative.cpp').read_text()
+h = (source / 'common/speculative.h').read_text()
+s = (source / 'tools/server/server-context.cpp').read_text()
+assert '65d12cda9c658a7cb6f63abf0bc73ade5c33b4f8511161a8a203dabfa5bf8f8c' in s
+assert 'Q4R_DMTP_EXPERIMENT' in s and 'Q4R_DMTP_DFLASH_MODEL' in s
+assert 'common_speculative_q4r_flash45(dflash_.get())' in c
+assert 'const int32_t taps_flash[]={6,16,26,36,46}' in c
+assert 'propose_external' in c and 'propose_external' in h
+assert 'proposal_rows_.insert(proposal_rows_.end(), candidate.begin(), candidate.end())' in c
+assert 'dictionary ? q4r_dual->propose_external' in s
+assert 'if (dictionary) q4r_dual_controller.discard(ticket)' in s
+assert 'q4r_dual_flash ? 3 : 7' in s
+print('dual static contracts PASS')
