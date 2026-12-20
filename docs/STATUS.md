@@ -2,6 +2,10 @@
 
 [Regler und Grenzen](TEST48.md) · [Nano-Maske](MASK49.md) · [Nano-Q8](Q849.md) · [Bau](../.github/workflows/test49.yml) · [CPU-Kontrollen](../.github/workflows/test49-cpu.yml)
 
+## 20. Dezember 2026 · Test50 besteht die Paketkontrollen
+
+Der [Wiederholungslauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688517941) bestätigt die Greedy-Parität, Wiederherstellung und den CPU-Rückfall der Nano-Maske. Die Q8-Prüfung sah die kompakte Attention nach der CPU-Berechnung nur bei freigegebenem Versuch. Ohne Freigabe und bei beiden Sperrschaltern blieb die bisherige Attention aktiv. Für den anschließenden Vergleich sind die unveränderten Archive von Test45, Test48 und Test49 über die unabhängigen Prüfsummen gebunden. Die neue Messung vergleicht synthetische Muse-Zielausgabe sowie Nano-Zielausgabe und MTP bei F16 und Q8_0.
+
 ## 20. Dezember 2026 · Checkpoint bestätigt, Diagnoseleser korrigiert
 
 Die [erste Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688358479) bestätigte den Checkpoint bei 2.048 Tokens. Bei bearbeiteter Fortsetzung wurden 2.048 statt 1.920 Tokens wiederverwendet. Greedy-Ergebnis und Kaltstart stimmten überein. Die Nano-Positionsmaske fiel auf CPU korrekt auf die dichte Maske zurück. Der anschließende Q8-Test scheiterte beim Einlesen des ausführlichen Serverlogs an einem ungültigen UTF-8-Byte. Der Test liest den Bytestrom nun wie die übrigen Servertests mit Ersetzung ungültiger Zeichen und verlangt weiterhin alle ASCII-Diagnosemarker sowie unveränderte Tokens.

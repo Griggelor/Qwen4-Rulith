@@ -2,7 +2,7 @@ name: Test50 portable regression checks
 on:
   push:
     branches: [test49-nano-match-controls]
-    paths: ['.github/workflows/test50.yml', 'verification/test50/resident.py', 'verification/test49/q8.py']
+    paths: ['.github/workflows/test50.yml', 'verification/test50/compare.py', 'verification/test50/resident.py', 'verification/test49/q8.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,3 +34,9 @@ jobs:
       - name: Require Q8 compact prefill and token parity in the portable distribution
         if: ${{ !cancelled() && hashFiles('package/hip/llama-server.exe') != '' }}
         run: python -u verification/test49/q8.py "$pwd/package/hip/llama-server.exe"
+      - name: Fetch and verify archived Test45 and Test48 for exact binary controls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/test50/compare.py fetch
+      - name: Compare original Test45, Test48 and Test49 portable outputs
+        run: python -u verification/test38/fixture.py verification/test50/compare.py
