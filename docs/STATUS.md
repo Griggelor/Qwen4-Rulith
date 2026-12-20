@@ -1,3 +1,9 @@
+# Test53 · Experimenteller Entwicklungskandidat
+
+Am 21.12.2026 auf [Test52](TEST52.md) aufgebaut. Der [Versuch](TEST53.md) ergänzt automatische Modellprofile, begrenzte Zweigprüfung, wiederverwendbare ONNX-Sitzung und teilbare Prefill-Projektion. Die lokale CPU-Kontrolle überprüfte die 64- und 128-Spalten-Teilung ohne vollständige Multiplikation, die Sperre bei Abweichung und die Wiederherstellung nach simuliertem Ausfall. Native Windows- und Paketkontrollen sind ausstehend. Echte Modelle, Studio, HIP und Vitis-Gerät sind NOT_RUN.
+
+## Chronik
+
 # Test52 · Windows-Kandidat vor der Geräteabnahme
 
 [Roadmap](ROADMAP.md) · [Schalter und Grenzen](TEST52.md) · [Paket und Prüfsummen](PORTABLE.md) · [Eingaben](CASES52.md) · [Reproduktion](../verification/analysis52/README.md)

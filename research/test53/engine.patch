@@ -1,0 +1,720 @@
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -9,6 +9,7 @@
+ #include "ggml.h"
+ #include "llama-arch.h"
+ #include "llama-graph.h"
++#include "projection53.h"
+ #include "llama-impl.h"
+ #include "llama-batch.h"
+ #include "llama-io.h"
+@@ -1892,6 +1893,10 @@
+                                               cparams.embeddings_layer_inp.end(), true) == 5;
+     if (prefill43_graph && prefill43_sync) ggml_backend_sched_synchronize(sched.get());
+     const int64_t prefill43_start = prefill43_graph ? ggml_time_us() : 0;
++    auto * p53 = res->projection53.get();
++    const bool measure53 = p53 && p53->active;
++    if (measure53) ggml_backend_sched_synchronize(sched.get());
++    const int64_t start53 = measure53 ? ggml_time_us() : 0;
+     const auto status = [&]() {
+         q4r_phase35::Scope scope(probe35 ? sched.get() : nullptr, phases35);
+         const auto result = graph_compute(res->get_gf(), ubatch.n_tokens > 1);
+@@ -1899,6 +1904,10 @@
+         if (probe38) ggml_backend_sched_synchronize(sched.get());
+         return result;
+     }();
++    if (measure53) {
++        ggml_backend_sched_synchronize(sched.get());
++        p53->complete(status==GGML_STATUS_SUCCESS,ggml_time_us()-start53);
++    }
+     if (prefill43_graph) {
+         if (prefill43_sync) ggml_backend_sched_synchronize(sched.get());
+         LLAMA_LOG_INFO("Q4R_PREFILL43 phase=target_graph mode=%s rows=%u us=%lld status=%d\n",
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1,5 +1,6 @@
+ #include "llama-graph.h"
+ #include "projection52.h"
++#include "projection53.h"
+ 
+ #include "llama-impl.h"
+ #include "llama-model.h"
+@@ -1501,6 +1502,7 @@
+ }
+ 
+ void llm_graph_result::reset() {
++    if (projection53) projection53->reset();
+     t_inp_tokens  = nullptr;
+     t_inp_embd    = nullptr;
+     t_logits      = nullptr;
+@@ -1622,6 +1624,10 @@
+ }
+ 
+ bool llm_graph_result::can_reuse(const llm_graph_params & params, const char ** reason) {
++    if (projection53 && projection53->active && projection53->built != projection53->gate.next) {
++        if (reason) *reason = "projection53";
++        return false;
++    }
+     if (!this->params.allow_reuse(params, reason)) {
+         if (debug > 1) {
+             LLAMA_LOG_DEBUG("%s: cannot reuse graph due to incompatible graph parameters\n", __func__);
+@@ -1814,7 +1820,8 @@
+     // Only the first ordinary attention projection is considered. The full
+     // reference remains on the primary GPU, and validates every NPU value.
+     static const char * const npu52 = getenv("Q4R_NPU52");
+-    if (npu52 && n_tokens > 8) {
++    static const bool npu53 = q4r53::requested();
++    if ((npu52 || npu53) && n_tokens > 8) {
+         const char * profile52 = getenv("Q4R_PROFILE");
+         const char * compat52 = getenv("Q4R_COMPAT45");
+         bool mode52 = npu52 && !strcmp(npu52, "1");
+@@ -1829,7 +1836,7 @@
+                             !strcmp(w->name, "blk.0.attn_qkv_gate.weight");
+         ggml_backend_t gpu52 = nullptr;
+         bool extra52 = false;
+-        if (mode52 && sched) for (int i = 0; i < ggml_backend_sched_get_n_backends(sched); ++i) {
++        if ((mode52 || npu53) && sched && arch52 && name52) for (int i = 0; i < ggml_backend_sched_get_n_backends(sched); ++i) {
+             auto backend = ggml_backend_sched_get_backend(sched, i);
+             auto dev = ggml_backend_get_device(backend);
+             if (!dev || ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_CPU) continue;
+@@ -1843,9 +1850,10 @@
+                 !ggml_backend_buffer_is_host(weight_root52->buffer) &&
+                 ggml_backend_buft_get_device(ggml_backend_buffer_get_type(weight_root52->buffer)) == ggml_backend_get_device(gpu52);
+         const bool plain52 = res->op == GGML_OP_MUL_MAT && res->src[0] == w && res->src[1] == cur && cur_mm == cur;
+-        if (mode52 && !(compat52 && !strcmp(compat52, "1")) && !(profile52 && !strcmp(profile52, "0")) &&
++        if ((mode52 || npu53) && !(compat52 && !strcmp(compat52, "1")) && !(profile52 && !strcmp(profile52, "0")) &&
+                 arch52 && name52 && plain52 && loras && loras->empty() && backend_cpu && sched &&
+-                (control52 || (gpu52 && !extra52 && gpu_weight52 && cparams.offload_kqv && q4r52::ort_ready())) &&
++                (control52 || (npu53 && q4r53::control()) || (gpu52 && !extra52 && gpu_weight52 && cparams.offload_kqv &&
++                   (npu53 ? q4r53::available() : q4r52::ort_ready()))) &&
+                 !cparams.training && !cparams.pipeline_parallel && cparams.n_seq_max == 1 &&
+                 ubatch.n_seqs_unq == 1 && ubatch.n_pos == 1 && ubatch.token && !ubatch.embd && !ubatch.is_mixed() &&
+                 w->ne[2] == 1 && w->ne[3] == 1 && cur->ne[2] == 1 && cur->ne[3] == 1 &&
+@@ -1855,6 +1863,14 @@
+                 w->type != GGML_TYPE_NVFP4 && w->ne[0] > 0 && w->ne[0] <= 16384 && w->ne[1] > 0 &&
+                 w->ne[0] * std::min<int64_t>(128, w->ne[1]) <= 4 * 1024 * 1024 &&
+                 cur->ne[1] >= 2 && cur->ne[1] == n_tokens) {
++            if (npu53) {
++                const bool focus53 = (arch == LLM_ARCH_QWEN4EXP && n_embd == 2560 && n_layer-n_layer_nextn == 48) ||
++                        (arch == LLM_ARCH_MUSE_GLIMMER && n_embd == 6656 && n_layer == 52) ||
++                        (arch == LLM_ARCH_NEMOCHONK && n_embd == 3072 && n_layer == 41);
++                if ((focus53 || q4r53::control()) && w == weight_root52 && cparams.ctx_type != LLAMA_CONTEXT_TYPE_MTP)
++                    res = q4r53::build(this->res->projection53,ctx0,gf,sched,backend_cpu,
++                                       q4r53::control() ? backend_cpu : gpu52,w,cur,res,int(n_outputs));
++            } else {
+             const int64_t rows52 = std::min<int64_t>(4, cur->ne[1] / 2);
+             if (!control52) ggml_backend_sched_set_tensor_backend(sched, res, gpu52);
+             const int64_t cols52 = std::min<int64_t>(128, w->ne[1]);
+@@ -1875,6 +1891,7 @@
+             ggml_tensor * tail52 = ggml_view_2d(ctx0, res, res->ne[0], res->ne[1] - rows52,
+                                                 res->nb[1], rows52 * res->nb[1]);
+             res = ggml_concat(ctx0, first52, tail52, 1);
++            }
+         }
+     }
+ 
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -968,8 +968,10 @@
+     int il;
+ };
+ 
++namespace q4r53 { struct state; }
+ class llm_graph_result {
+ public:
++    std::shared_ptr<q4r53::state> projection53;
+     llm_graph_result(int64_t max_nodes);
+ 
+     virtual ~llm_graph_result() = default;
+--- /dev/null
++++ b/src/ort53.h
+@@ -0,0 +1,89 @@
++#pragma once
++
++// One-entry persistent Vitis AI MatMul cache; weights are compared byte for byte.
++#include "ort52.h"
++#include <memory>
++#include <mutex>
++#include <vector>
++#include <cstring>
++
++namespace q4r53 {
++#if defined(Q4R52_ORT_AVAILABLE)
++namespace detail {
++// Runtime is a template solely to permit an isolated CPU oracle in verification.
++// The production alias below always uses the unmodified Vitis AI runtime.
++template<class Runtime> class session_impl {
++    std::unique_ptr<Runtime> runtime_;
++    std::vector<std::uint8_t> weights_;
++    int k_ = 0, m_ = 0, n_ = 0;
++
++    void clear() {
++        if (runtime_ && runtime_->session) {
++            runtime_->api->ReleaseSession(runtime_->session);
++            runtime_->session = nullptr;
++        }
++        weights_.clear(); k_ = m_ = n_ = 0;
++    }
++public:
++    session_impl() = default;
++    session_impl(const session_impl&) = delete;
++    session_impl& operator=(const session_impl&) = delete;
++    bool project(const float *x, const float *w, float *out, int k, int m, int n, bool &cache_hit) {
++        cache_hit = false;
++        if (!x || !w || !out || !q4r52::ort52_detail::dimensions(k, n, m)) return false;
++        try {
++            std::lock_guard<std::mutex> guard(q4r52::ort52_detail::mutex());
++            const std::size_t count = static_cast<std::size_t>(k) * n;
++            const bool hit = runtime_ && runtime_->session && k_ == k && m_ == m && n_ == n &&
++                weights_.size() == count * sizeof(float) && std::memcmp(weights_.data(), w, weights_.size()) == 0;
++            if (!hit) {
++                clear();
++                if (!runtime_) {
++                    std::unique_ptr<Runtime> candidate(new Runtime());
++                    if (!candidate->init()) return false;
++                    runtime_ = std::move(candidate);
++                }
++                auto graph = q4r52::ort52_detail::model(w, k, n, m);
++                if (!runtime_->ok(runtime_->api->CreateSessionFromArray(runtime_->env, graph.data(), graph.size(), runtime_->options, &runtime_->session))) {
++                    clear(); return false;
++                }
++                weights_.resize(count * sizeof(float));
++                std::memcpy(weights_.data(), w, weights_.size());
++                k_ = k; m_ = m; n_ = n;
++            }
++            Runtime &r = *runtime_;
++            // Runtime owns these temporary objects even on an early return.
++            struct values {
++                Runtime &r;
++                ~values() {
++                    if (r.output) { r.api->ReleaseValue(r.output); r.output = nullptr; }
++                    if (r.input) { r.api->ReleaseValue(r.input); r.input = nullptr; }
++                    if (r.memory) { r.api->ReleaseMemoryInfo(r.memory); r.memory = nullptr; }
++                }
++            } cleanup{r};
++            std::vector<float> result(static_cast<std::size_t>(m) * n);
++            const int64_t in_shape[] = {m, k}, out_shape[] = {m, n};
++            if (!r.ok(r.api->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &r.memory)) ||
++                !r.ok(r.api->CreateTensorWithDataAsOrtValue(r.memory, const_cast<float*>(x), static_cast<std::size_t>(m)*k*sizeof(float), in_shape, 2, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &r.input)) ||
++                !r.ok(r.api->CreateTensorWithDataAsOrtValue(r.memory, result.data(), result.size()*sizeof(float), out_shape, 2, ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &r.output))) { clear(); return false; }
++            const char* input_names[] = {"X"}; const char* output_names[] = {"Y"};
++            const OrtValue* inputs[] = {r.input};
++            if (!r.ok(r.api->Run(r.session, nullptr, input_names, inputs, 1, output_names, 1, &r.output))) { clear(); return false; }
++            std::memcpy(out, result.data(), result.size()*sizeof(float));
++            cache_hit = hit; return true;
++        } catch (...) {
++            // An exception cannot expose partial output or make an incomplete cache valid.
++            try { std::lock_guard<std::mutex> guard(q4r52::ort52_detail::mutex()); clear(); } catch (...) {}
++            return false;
++        }
++    }
++};
++}
++using session = detail::session_impl<q4r52::ort52_detail::runtime>;
++#else
++class session {
++public:
++    bool project(const float*, const float*, float*, int, int, int, bool &cache_hit) { cache_hit = false; return false; }
++};
++#endif
++}
+--- /dev/null
++++ b/src/projection53.h
+@@ -0,0 +1,281 @@
++#pragma once
++#include "ggml.h"
++#include "ggml-alloc.h"
++#include "ggml-backend.h"
++#include "ort53.h"
++#include <algorithm>
++#include <chrono>
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <future>
++#include <memory>
++#include <vector>
++
++namespace q4r53 {
++enum class phase { baseline, verify, split, disabled };
++inline const char * label(phase p) {
++    return p == phase::baseline ? "baseline" : p == phase::verify ? "verify" : p == phase::split ? "split" : "disabled";
++}
++inline bool env(const char * name, const char * value) {
++    const char * p = std::getenv(name);
++    return p && !std::strcmp(p, value);
++}
++inline bool control() {
++#ifdef Q4R_CPU53_CONTROL
++    return env("Q4R_NPU53","cpu") || env("Q4R_NPU53","cpu-fault");
++#else
++    return false;
++#endif
++}
++inline bool requested() {
++    if (std::getenv("Q4R_NPU52") || env("Q4R_COMPAT45","1")) return false;
++    for (auto key : {"Q4R_TEST53","Q4R_PROFILE","Q4R_PERF_AUTO"})
++        if (std::getenv(key) && !env(key,"1")) return false;
++    return control() || (std::getenv("Q4R_ORT52_DLL") && (!std::getenv("Q4R_NPU53") ||
++           env("Q4R_NPU53","auto") || env("Q4R_NPU53","probe")));
++}
++inline bool available() {
++    if (control()) return true;
++    static const bool ready = [] {
++        bool ok = q4r52::ort_ready();
++        std::fprintf(stderr,"Q4R_NPU53_PROVIDER vitis_ready=%d cpu_fallback=0\n",int(ok));
++        return ok;
++    }();
++    return ready;
++}
++
++// A controller belongs to exactly one graph-result owner. All counters are
++// updated only after completion, never during graph sizing or reservation.
++struct policy {
++    phase next = phase::baseline;
++    int baselines = 0, checks = 0, runs = 0, slow = 0, cols = 64;
++    double base_us = 0, split_us = 0;
++    void observe(bool ok, double us, bool probe, bool can_grow) {
++        if (!ok || !(us > 0) || !std::isfinite(us)) { next = phase::disabled; return; }
++        if (next == phase::baseline) {
++            if (++baselines == 1) return; // discard first use
++            base_us = baselines == 2 ? us : std::min(base_us, us);
++            if (baselines >= 3) next = phase::verify;
++        } else if (next == phase::verify) {
++            if (++checks >= 3) next = probe ? phase::disabled : phase::split;
++        } else if (next == phase::split) {
++            split_us = runs ? .75*split_us + .25*us : us;
++            ++runs;
++            slow = split_us >= .98*base_us ? slow+1 : 0;
++            if (slow >= 3) { next = phase::disabled; return; }
++            if (runs >= 4 && cols == 64 && can_grow && split_us < .90*base_us) {
++                cols = 128; checks = runs = slow = 0; next = phase::verify;
++            } else if (runs%16 == 0) {
++                // Refresh the baseline and require fresh full-width audits.
++                baselines = checks = 0; next = phase::baseline;
++            }
++        }
++    }
++};
++
++inline bool equal_rows(const float * out, const ggml_tensor * ref, int offset, int cols, int rows) {
++    for (int j=0; j<rows; ++j) {
++        auto r = (const float *)((const char *)ref->data + j*ref->nb[1]) + offset;
++        if (std::memcmp(out+j*cols,r,sizeof(float)*cols)) return false;
++        for (int i=0; i<cols; ++i) if (!std::isfinite(r[i])) return false;
++    }
++    return true;
++}
++
++struct state {
++    const ggml_tensor * weight = nullptr;
++    ggml_backend_dev_t device = nullptr;
++    int rows = 0, k = 0, width = 0, outputs = 0;
++    int32_t params[GGML_MAX_OP_PARAMS/sizeof(int32_t)]{};
++    policy gate;
++    phase built = phase::disabled;
++    bool active = false, exact = false, hit = false;
++    int64_t prepare_us = 0, compute_us = 0, wait_us = 0;
++    std::vector<uint8_t> raw;
++    std::vector<float> w, x, out;
++    session worker;
++    // Destroy the future before releasing any storage used by its task.
++    std::future<bool> work;
++
++    void drain() noexcept {
++        if (work.valid()) { try { work.get(); } catch (...) {} }
++    }
++    void reset() { drain(); active = false; }
++    void complete(bool ok, int64_t us) {
++        drain();
++        gate.observe(ok && (built==phase::baseline || exact), double(us),
++                     env("Q4R_NPU53","probe"), width>=192);
++        std::fprintf(stderr, "Q4R_NPU53_GRAPH mode=%s phase=%s rows=%d cols=%d exact=%d hit=%d prepare_us=%lld worker_us=%lld wait_us=%lld graph_us=%lld next=%s\n",
++            control()?"cpu-control":"vitis",label(built),rows,built==phase::baseline?0:int(w.size()/k),built==phase::verify?int(exact):-1,int(hit),
++            (long long)prepare_us,(long long)compute_us,(long long)wait_us,(long long)us,label(gate.next));
++    }
++    void weights() {
++        const int cols = gate.cols;
++        if (w.size()==size_t(k)*cols) return;
++        std::vector<float> tmp(size_t(k)*cols);
++        raw.resize(weight->nb[1]*cols);
++        if (weight->buffer) ggml_backend_tensor_get(weight,raw.data(),0,raw.size());
++        else std::memcpy(raw.data(),weight->data,raw.size());
++        if (weight->type==GGML_TYPE_F32) std::memcpy(tmp.data(),raw.data(),raw.size());
++        else for (int i=0;i<cols;++i) ggml_get_type_traits(weight->type)->to_float(raw.data()+i*weight->nb[1],tmp.data()+i*k,k);
++        w.swap(tmp);
++    }
++    bool project() {
++        int64_t t = ggml_time_us();
++        int cols = gate.cols;
++        bool ok = true;
++        hit = true;
++#ifdef Q4R_CPU53_CONTROL
++        if (control()) {
++            if (env("Q4R_NPU53","cpu-fault") && built==phase::split) return false;
++            for (int r=0;r<rows;++r) for (int c=0;c<cols;++c) {
++                float sum=0;
++                for (int i=0;i<k;++i) sum += x[r*k+i]*w[c*k+i];
++                out[r*cols+c]=sum;
++            }
++        } else
++#endif
++        {
++            // Fixed shapes per session, including for large prefill batches.
++            int chunk = 32;
++            while (chunk>1 && rows%chunk) chunk/=2;
++            for (int r=0;r<rows && ok;r+=chunk) {
++                bool cached=false;
++                ok = worker.project(x.data()+r*k,w.data(),out.data()+r*cols,k,chunk,cols,cached);
++                hit &= cached;
++            }
++        }
++        compute_us = ggml_time_us()-t;
++        return ok && std::all_of(out.begin(),out.end(),[](float v){return std::isfinite(v);});
++    }
++};
++
++// A fault after promotion must still fill the omitted tile. Dispatch the
++// original encoded weight rows on an independent backend of the same device.
++// Never re-enter the scheduler, redo KV writes or substitute scalar arithmetic.
++inline bool recover(state & s, const ggml_tensor * input, ggml_tensor * dst) {
++    using backend = std::unique_ptr<ggml_backend, decltype(&ggml_backend_free)>;
++    using context = std::unique_ptr<ggml_context, decltype(&ggml_free)>;
++    using buffer = std::unique_ptr<ggml_backend_buffer, decltype(&ggml_backend_buffer_free)>;
++    backend b(ggml_backend_dev_init(s.device,nullptr),ggml_backend_free);
++    context ctx(ggml_init({1024*1024,nullptr,true}),ggml_free);
++    if (!ctx || !b) return false;
++    auto w = ggml_new_tensor_2d(ctx.get(),s.weight->type,s.k,s.gate.cols);
++    auto x = ggml_new_tensor_2d(ctx.get(),GGML_TYPE_F32,s.k,s.rows);
++    auto y = ggml_mul_mat(ctx.get(),w,x);
++    std::memcpy(y->op_params,s.params,sizeof(s.params));
++    auto g = ggml_new_graph_custom(ctx.get(),32,false);
++    ggml_build_forward_expand(g,y);
++    buffer storage(ggml_backend_alloc_ctx_tensors(ctx.get(),b.get()),ggml_backend_buffer_free);
++    if (!storage || !ggml_backend_supports_op(b.get(),y)) return false;
++    if (s.weight->buffer) {
++        s.raw.resize(ggml_nbytes(w));
++        ggml_backend_tensor_get(s.weight,s.raw.data(),0,s.raw.size());
++        ggml_backend_tensor_set(w,s.raw.data(),0,s.raw.size());
++    }
++    else ggml_backend_tensor_set(w,s.weight->data,0,ggml_nbytes(w));
++    ggml_backend_tensor_set(x,input->data,0,ggml_nbytes(x));
++    if (ggml_backend_graph_compute(b.get(),g)!=GGML_STATUS_SUCCESS) return false;
++    ggml_backend_tensor_get(y,dst->data,0,ggml_nbytes(y));
++    return true;
++}
++inline void start(ggml_tensor * dst, int ith, int, void * arg) {
++    if (ith) return;
++    auto & s = *static_cast<state*>(arg);
++    s.drain();
++    int64_t t = ggml_time_us();
++    s.exact = s.hit = false;
++    s.compute_us = 0;
++    *(float *)dst->data = 0;
++    try {
++        s.weights();
++        s.x.resize(size_t(s.rows)*s.k);
++        s.out.resize(size_t(s.rows)*s.gate.cols);
++        std::memcpy(s.x.data(),dst->src[0]->data,s.x.size()*sizeof(float));
++        s.work = std::async(std::launch::async,[&s]{ return s.project(); });
++    } catch (...) {}
++    s.prepare_us = ggml_time_us()-t;
++}
++inline void finish(ggml_tensor * dst, int ith, int, void * arg) {
++    if (ith) return;
++    auto & s = *static_cast<state*>(arg);
++    int64_t t = ggml_time_us();
++    bool ok = false;
++    try { ok = s.work.valid() && s.work.get(); } catch (...) {}
++    s.wait_us = ggml_time_us()-t;
++    if (s.built==phase::verify) {
++        auto ref = dst->src[2];
++        auto rest = dst->src[3];
++        s.exact = ok && equal_rows(s.out.data(),ref,0,s.gate.cols,s.rows)
++                     && equal_rows((const float*)rest->data,ref,s.gate.cols,s.width-s.gate.cols,s.rows)
++                     && equal_rows((const float*)dst->src[4]->data,ref,0,s.gate.cols,s.rows);
++        std::memcpy(dst->data,ref->data,ggml_nbytes(dst));
++    } else {
++        s.exact = ok; // finite result, no bitwise audit on a split
++        if (ok) std::memcpy(dst->data,s.out.data(),ggml_nbytes(dst));
++        else {
++            std::fprintf(stderr,"Q4R_NPU53_RECOVER native_tile=1\n");
++            if (!recover(s,dst->src[1],dst)) GGML_ABORT("Q4R_NPU53 native recovery failed");
++        }
++    }
++}
++
++inline ggml_tensor * build(std::shared_ptr<state> & slot, ggml_context * ctx, ggml_cgraph * graph,
++        ggml_backend_sched_t sched, ggml_backend_t cpu, ggml_backend_t gpu,
++        ggml_tensor * w, ggml_tensor * x, ggml_tensor * ref, int outputs) {
++    int k=int(w->ne[0]), rows=int(x->ne[1]), width=int(w->ne[1]);
++    if (rows<16 || rows>512 || k*int64_t(rows)>4194304 || width<(control()?48:96) ||
++        width>32768 || (!control() && rows%8) || !cpu || !gpu) return ref;
++    auto dev = ggml_backend_get_device(gpu);
++    if (!dev || (slot && slot->active)) return ref;
++    if (!slot || slot->weight!=w || slot->rows!=rows || slot->device!=dev || slot->outputs!=outputs) {
++        slot = std::make_shared<state>();
++        slot->weight=w; slot->device=dev; slot->rows=rows; slot->k=k;
++        slot->width=width; slot->outputs=outputs;
++        std::memcpy(slot->params,ref->op_params,sizeof(slot->params));
++#ifdef Q4R_CPU53_CONTROL
++        if (control() && width<96) slot->gate.cols=32;
++        if (control() && k==64) slot->gate.next=phase::verify;
++#endif
++    }
++    auto & s = *slot;
++    if (s.gate.next==phase::disabled) return ref;
++    s.active=true;
++    s.built=s.gate.next;
++    s.exact=s.hit=false;
++    s.prepare_us=s.compute_us=s.wait_us=0;
++    if (s.built==phase::baseline) return ref;
++    const int cols=s.gate.cols;
++    auto tail=ggml_view_2d(ctx,w,k,width-cols,w->nb[1],cols*w->nb[1]);
++    auto rest=ggml_mul_mat(ctx,tail,x);
++    std::memcpy(rest->op_params,ref->op_params,sizeof(ref->op_params));
++    if (!ggml_backend_supports_op(gpu,rest)) { s.active=false; return ref; }
++    ggml_tensor * args[] = {x};
++    auto ticket=ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,args,1,start,1,&s);
++    ggml_set_name(ticket,"q4r53_launch");
++    ggml_backend_sched_set_tensor_backend(sched,ticket,cpu);
++    ggml_build_forward_expand(graph,ticket);
++    ggml_backend_sched_set_tensor_backend(sched,rest,gpu);
++    bool audit=s.built==phase::verify;
++    if (audit) ggml_backend_sched_set_tensor_backend(sched,ref,gpu);
++    ggml_tensor * native = nullptr;
++    if (audit) {
++        auto head=ggml_view_2d(ctx,w,k,cols,w->nb[1],0);
++        native=ggml_mul_mat(ctx,head,x);
++        std::memcpy(native->op_params,ref->op_params,sizeof(ref->op_params));
++        if (!ggml_backend_supports_op(gpu,native)) { s.gate.next=phase::disabled; return ref; }
++        ggml_backend_sched_set_tensor_backend(sched,native,gpu);
++    }
++    if (!audit) ggml_build_forward_expand(graph,rest);
++    ggml_tensor * join[] = {ticket,x,ref,rest,native};
++    auto result=ggml_custom_4d(ctx,GGML_TYPE_F32,audit?width:cols,rows,1,1,join,audit?5:2,finish,1,&s);
++    ggml_set_name(result,audit?"q4r53_verify":"q4r53_join");
++    ggml_backend_sched_set_tensor_backend(sched,result,cpu);
++    if (audit) return result;
++    auto merged=ggml_concat(ctx,result,rest,0);
++    ggml_backend_sched_set_tensor_backend(sched,merged,gpu);
++    return merged;
++}
++} // namespace q4r53
+--- /dev/null
++++ b/tools/server/branch53.h
+@@ -0,0 +1,47 @@
++#pragma once
++
++#include <algorithm>
++#include <cstdint>
++
++namespace q4r53 {
++// Per-request limits prevent a low-hit search or an expensive verifier from recurring.
++struct branch_budget {
++    int task = -1;
++    int opportunities = 0;
++    int searches = 0;
++    int trials = 0;
++    bool stopped = false;
++    bool pending = false;
++    int primary = 0;
++    int64_t cost_us = 0;
++    int64_t decode_us = 0;
++
++    void reset(int id) {
++        if (id != task) { *this = branch_budget{}; task = id; }
++    }
++    bool search() {
++        if (stopped || pending || searches >= 4 || trials >= 2) return false;
++        if (++opportunities % 32 != 0) return false;
++        ++searches;
++        return true;
++    }
++    void trial(bool ok, int winner, int primary_score, int64_t elapsed) {
++        ++trials;
++        if (!ok || winner != 1 || elapsed <= 0) { stopped = true; return; }
++        pending = true;
++        primary = std::max(0, primary_score);
++        cost_us = elapsed;
++        decode_us = 0;
++    }
++    void decoded(int64_t elapsed) { if (pending && elapsed > 0) decode_us += elapsed; }
++    // The primary score is a private-context counterfactual, so benefit is an estimate.
++    int64_t finish(int accepted) {
++        if (!pending) return 0;
++        pending = false;
++        const int extra = std::max(0, accepted - primary);
++        const int64_t benefit = extra > 0 ? decode_us : 0;
++        if (benefit <= cost_us) stopped = true;
++        return benefit;
++    }
++};
++}
+--- /dev/null
++++ b/tools/server/profile53.h
+@@ -0,0 +1,25 @@
++#pragma once
++
++namespace q4r_profile53 {
++struct selection {
++    bool active;
++    bool nano;
++    bool muse;
++    bool flash;
++    bool dual;
++};
++
++inline selection select(int test, int profile, int compat, bool nano, bool muse, bool flash, bool dual) {
++    const bool active = (nano || muse || flash) && (test == -1 || test == 1) && (profile == -1 || profile == 1) && compat != 1;
++    return {active, active && nano, active && muse, active && flash, active && flash && dual};
++}
++
++template<class Set>
++inline bool apply(const selection & s, Set set) {
++    const bool supported = s.nano || s.muse || s.flash;
++    return set("Q4R_PREFIX48", supported) && set("Q4R_NANO_MASK49", s.nano) && set("Q4R_NANO_Q849", s.nano) &&
++        set("Q4R_MATCH49", supported) && set("Q4R_DEPTH47", supported) &&
++        set("Q4R_PAUSE43", s.nano || s.muse) && set("Q4R_NANO46", s.nano) &&
++        set("Q4R_MUSE39_ADAPT", s.muse) && set("Q4R_DUAL52", s.dual);
++}
++}
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -7,6 +7,7 @@
+ #include "depth47.h"
+ #include "dual52.h"
+ #include "branch52.h"
++#include "branch53.h"
+ #include "realtime45.h"
+ #include "prefix40.h"
+ #include "prefix48.h"
+@@ -2426,6 +2427,7 @@
+             !slot.prompt.tokens.has_mtmd && lora_get_enabled_ids(slot.lora).empty();
+     }
+     bool budget43=false, trace43=false;
++    q4r53::branch_budget branch53;
+     bool q4r_flash41=false;
+     bool q4r_nano_short36=false, q4r_nano36_active=false;
+     bool q4r_muse36=false, q4r_muse_skip36=false, q4r_projector37=false;
+@@ -5155,6 +5157,7 @@
+         slot.n_predict_max = task.params.n_predict != -1 ? task.params.n_predict : params_base.n_predict;
+ 
+         slot.task = std::make_unique<const server_task>(std::move(task));
++        branch53.reset(slot.task->id);
+ 
+         if (slot.task->type == SERVER_TASK_TYPE_TTS) {
+             slot.state = SLOT_STATE_PROCESSING_PROMPT;
+@@ -7303,7 +7306,9 @@
+                 // TODO @ngxson : maybe handle n_batch == 1 here instead of inside decode()
+ 
+                 batch.render(off, n_tokens);
++                const int64_t t53 = branch53.pending ? ggml_time_us() : 0;
+                 bool ok = decode(n_batch, off);
++                if (t53) branch53.decoded(ggml_time_us() - t53);
+ #ifdef DEBUG_TIMINGS
+                 llama_synchronize(ctx_tgt);
+ #endif
+@@ -7685,7 +7690,12 @@
+                         rt.requested=w;
+                         if (rt.source==q4r45::arm::exact && rt.extra && !rt.shadow && !rt.compat46 &&
+                                 !slot.spec_sampling && !slot.truncated && !q4r_projector37 && !slot.prompt.tokens.has_mtmd &&
+-                                slot.prompt.tokens.size()<2048 && q4r_env_state("Q4R_BRANCH52")==1 &&
++                                slot.prompt.tokens.size()<2048 &&
++                                (q4r_env_state("Q4R_BRANCH52")==1 ||
++                                 (q4r_env_state("Q4R_BRANCH52")==-1 &&
++                                  q4r_feature_on(flash47 || q4r_muse36 || q4r_nano36_active,
++                                      q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_TEST53")) &&
++                                  q4r_env_state("Q4R_PERF_AUTO")!=0 && q4r_env_state("Q4R_COMPAT45")!=1 && q4r_env_state("Q4R_DISK52")!=1)) &&
+                                 q4r_env_state("Q4R_PROFILE")!=0 && lora_get_enabled_ids(slot.lora).empty()) {
+                             const auto & s=slot.task->params.sampling;
+                             const auto & h=slot.prompt.tokens.get_tokens();
+@@ -7693,9 +7703,12 @@
+                                     common_grammar_value(s.grammar).empty() && s.grammar_triggers.empty() &&
+                                     s.penalty_repeat==1.f && s.penalty_freq==0.f && s.penalty_present==0.f &&
+                                     s.dry_multiplier==0.f && slot.prompt.tokens.pos_next()==int(h.size())) {
+-                                const auto t52=ggml_time_us();
++                                const bool auto53=q4r_env_state("Q4R_BRANCH52")==-1;
++                                if (auto53) branch53.reset(slot.task->id);
++                                const bool search53=!auto53 || branch53.search();
++                                const auto t52=search53 ? ggml_time_us() : 0;
+                                 auto & lk=slot.lookup32;
+-                                const int alt=q4r52::alternate(h,slot.sampled,rt.copies,w,lk,valid);
++                                const int alt=search53 ? q4r52::alternate(h,slot.sampled,rt.copies,w,lk,valid) : -1;
+                                 if (alt>=0) {
+                                     int ka=0,kb=0,win=-1;
+                                     bool ok=false;
+@@ -7716,10 +7729,11 @@
+                                             }
+                                         }
+                                     } catch (const std::bad_alloc &) { ok=false; }
++                                    if (auto53) branch53.trial(ok,win,ka,ggml_time_us()-t52);
+                                     SLT_INF(slot,"Q4R_BRANCH52 ok=%d width=%d a=%d b=%d winner=%d submitted=%d us=%lld\n",
+                                         int(ok),offered52,ka,kb,win,w,(long long)(ggml_time_us()-t52));
+                                 }
+-                                rt.search_us+=ggml_time_us()-t52;
++                                if (t52) rt.search_us+=ggml_time_us()-t52;
+                             }
+                         }
+                     }
+@@ -9866,6 +9880,7 @@
+                 // check for partial draft acceptance
+                 if (n_rollback > 0) {
+                     if (use_ckpt_tgt) {
++                        if (branch53.pending) { branch53.pending=false; branch53.stopped=true; }
+                         if (trace > 0) {
+                             SLT_INF(slot, "accepted %2zu/%2zu draft tokens (restore checkpoint)\n", accepted.size() - 1, slot.spec_draft.size());
+                         }
+@@ -9908,6 +9923,13 @@
+ 
+                         return;
+                     }
++                }
++
++                if (branch53.pending && !slot.spec_is_replay) {
++                    const int64_t benefit53=branch53.finish(int(accepted.size())-1);
++                    SLT_INF(slot,"Q4R_BRANCH53 accepted=%zu primary=%d cost_us=%lld decode_us=%lld benefit_est_us=%lld stopped=%d\n",
++                        accepted.size()-1,branch53.primary,(long long)branch53.cost_us,(long long)branch53.decode_us,
++                        (long long)benefit53,int(branch53.stopped));
+                 }
+ 
+                 if (trace > 0) {
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -5,6 +5,7 @@
+ #include "server-cors-proxy.h"
+ #include "server-stream.h"
+ #include "server-tools.h"
++#include "profile53.h"
+ 
+ #include "arg.h"
+ #include "build-info.h"
+@@ -233,6 +234,19 @@
+         if (!enable || std::getenv(name)) return true;
+         return set(name,"1") && read(name,"1")==1;
+     };
++    const auto test53 = q4r_profile53::select(q4r_perf_env_state(std::getenv("Q4R_TEST53")),
++            q4r_perf_env_state(std::getenv("Q4R_PROFILE")), q4r_perf_env_state(std::getenv("Q4R_COMPAT45")),
++            nano39, muse39, family == q4r_perf_family::flash_next && p.n_parallel==1 && p.mmproj.empty(),
++            q4r_perf_env_state(std::getenv("Q4R_DMTP_EXPERIMENT")) == 1);
++    if (!q4r_profile53::apply(test53, set_default)) {
++        SRV_ERR("%s", "Q4R_TEST53 environment update failed; refusing partially configured process\n");
++        return false;
++    }
++    SRV_INF("Q4R_PROFILE53 active=%d nano=%d muse=%d flash=%d dual=%d mask=%d q8=%d match=%d depth=%d pause=%d nano46=%d muse_adapt=%d dual52=%d prefix=%d\n",
++            int(test53.active), int(test53.nano), int(test53.muse), int(test53.flash), int(test53.dual),
++            read("Q4R_NANO_MASK49","1"), read("Q4R_NANO_Q849","1"), read("Q4R_MATCH49","1"),
++            read("Q4R_DEPTH47","1"), read("Q4R_PAUSE43","1"), read("Q4R_NANO46","1"),
++            read("Q4R_MUSE39_ADAPT","1"), read("Q4R_DUAL52","1"), read("Q4R_PREFIX48","1"));
+     // This portable is built for gfx1151. MMB can change arithmetic, so require
+     // an explicit architecture-specific opt-in. The HIP backend checks actual
+     // tensor types, shape, layout and minimum row count at dispatch.
+@@ -459,6 +473,7 @@
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST53 build=%s layers=46,47,48,49,52,53 experimental=1\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST52 build=%s layers=46,47,48,49,52\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST49 build=%s layers=46,47,48,49\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST48 build=%s layers=46,47,48\n", Q4R_BUILD44_STR(Q4R_BUILD44));
