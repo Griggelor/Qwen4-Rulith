@@ -1,8 +1,17 @@
-# Test45 · Flash Next, Muse, Nano
+# Test45 · Aktueller Stand am 20. Dezember 2026
+
+**[Geprüftes Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693)** · [Bedienung](TEST45.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Entwicklung](START_HERE.md)
+
+## 20. Dezember 2026 · Test45-Paket und Abschlussprüfung
+
+- **PASS** für den [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769) bei `9de1ae4bbdbe1aaf3dbe87601fbc737f3489ff44`, Start und Hilfe, 50 Profile, Muse-Zulassung, synthetische Nano-Rücknahme und tatsächliche CPU-Batchgrößen. Von 7.359 frischen Nano-Tokens gingen bei angeforderten 8.192 alle 7.359 gemeinsam ein.
+- **PASS** für die [erneute CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026688) mit zwei geladenen echten Flash-Draftern ohne Ziel, separaten synthetischen Muse- und Nano-Kontrollen und beobachteter Quellenwahl. Der ursprüngliche [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682271880) gehört zur Vorversion `985395f`. Nur der jüngere Stand ist oben verlinkt.
+- **PASS** für den erneuten Download, Nutzdaten, Elternvergleich und [Quellinventar](../verification/analysis45/package.json). Der Negativtest wies das erste Test45-Paket bei Vergleich mit dem neuen Quellstand ab. Die [Host-Prüfungen](../verification/analysis45/README.md) decken die Dual-Auswahl, Wörterbuchgrenzen, Wiederherstellungen und elf Kopierdistanzen ab.
+- **NOT_RUN** für Studio und echte Zielinferenz auf gfx1151. Keine Geschwindigkeits-, Speicher- oder GPU-Stabilitätsfreigabe. Die [Test44-HIP-Optionen](TEST44.md) bleiben einzeln schaltbar. Kein Release-Tag und keine externe PR.
 
 ## 20. Dezember 2026 · Automatik und Rücknahme
 
-Die [erste CPU-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682271927) bestand den Greedy-Vergleich mit dem isolierten Muse-Paar im Beobachtungs- und Aktivmodus. Die [GGUF-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682497600) bestätigt beide SHA-256, fünf Schichtpositionen, SWA-Fenster und identische Tokenlisten. Neu hinzugekommen sind die offizielle Inco-Datei im Dual-Modus, die automatische Auswahl bei passenden Textanfragen, acht interne Flash-Rauschen-Zeilen, die Sicherung des SWA-Zustands und separate Lade- und Nano-Laufzeitprüfungen. Windows-Nachprüfung läuft.
+Die [erste CPU-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682271927) bestand den Greedy-Vergleich mit dem isolierten Muse-Paar im Beobachtungs- und Aktivmodus. Die [GGUF-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682497600) bestätigt beide SHA-256, fünf Schichtpositionen, SWA-Fenster und identische Tokenlisten. Neu hinzugekommen sind die offizielle Inco-Datei im Dual-Modus, die automatische Auswahl bei passenden Textanfragen, acht interne Zeilen für den Flash-Diffusionsblock, die Sicherung des SWA-Zustands und separate Lade- und Nano-Laufzeitprüfungen. Windows-Nachprüfung läuft.
 
 ## 20. Dezember 2026 · GGUF-Prüfung
 

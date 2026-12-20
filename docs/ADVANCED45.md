@@ -1,15 +1,13 @@
-# Erweiterte Vorschläge für test45
+# Erweiterte Wörterbuchvorschläge
 
-`research/test45/advanced45.h` stellt in `q4r45` die Klasse `advanced` und den Rückgabetyp `proposal` bereit. Der Aufrufer verwendet sie erst, wenn die vorhandene exakte Suche keinen Treffer liefert. `find(n, cap, token, digit)` erhält die Zahl der aktuellen Tokens, die maximale Ausgabelänge und zwei Funktionen: `token(i)` liefert die Token-ID oder einen negativen Wert für eine Medien- oder ungültige Grenze; `digit(id)` liefert für ein als einzelne ASCII-Dezimalziffer dekodiertes Token den Wert 0 bis 9, sonst -1. Der Aufrufer muss solche Grenzen zuverlässig kennzeichnen. `n` enthält das aktuelle letzte Token.
+Die [Suche](../research/test45/advanced45.h) liest höchstens die letzten 512 Tokens einschließlich des aktuellen Tokens. Ungültige IDs und Steuerzeichen bilden Grenzen. Der Algorithmus speichert keine Historie zwischen Anfragen. Die ältere exakte Indexsuche kann weiter zurückgreifen. Die Zusatzverfahren greifen erst, wenn exakte Suche, Lexikon und Phrasenvergleich keinen Treffer liefern.
 
-Ein Vorschlag enthält höchstens sieben IDs. `count == 0` bedeutet keinen Vorschlag. `source` bezeichnet 1 für Skipgramm, 2 für Zähler und 3 für Suffix-Konsens. `distance` ist der Abstand zum verwendeten historischen Kontext, in Tokens; beim Zähler umfasst er beide erkannten Zahlen und ihren Trenner. `cap` begrenzt die Ausgabe, negative und null Werte liefern keinen Vorschlag.
+| Verfahren | Fall | Begrenzung im Server |
+| --- | --- | --- |
+| Zähler | Zwei aufeinanderfolgende Dezimalzahlen mit einem Trenn-Token ergeben den Trenner und die nächste Zahl. Überträge und führende Nullen bleiben erhalten. | Höchstens sechs einzelne Ziffern pro erkannter Eingabezahl. Jede ausgegebene Ziffer muss als einzelnes Token beobachtet worden sein. Das vollständige Ergebnis muss in drei Vorschläge passen. |
+| Skipgramm | Für die letzten beiden Tokens `x y` wird die nächste frühere Folge `x ? y z` gesucht. | Nur `z` anbieten. Keine überlappende Fortsetzung. |
+| Suffix-Konsens | Mindestens zwei frühere Vorkommen des letzten Suffixes stimmen über die Fortsetzung überein. | Bis zu drei Vorschläge. Bei der ersten Abweichung endet die Übereinstimmung. |
 
-Die Prüfung erfolgt in folgender Reihenfolge:
+Das Zielmodell prüft die gewählte Folge. Ein Treffer im Wörterbuch ist noch keine Annahme. Der Beobachtungsmodus unterdrückt die Verwendung, während die Suche weiterläuft. Nur die tatsächlich ausgeführte Quelle erhält die Zeitmessung. [Quellensteuerung](POLICY45.md) und [Auswertung](../verification/analysis45/README.md) erklären die Kosten.
 
-1. Zwei aufeinanderfolgende Dezimalzahlen, durch genau ein nichtnumerisches Token getrennt, ergeben einen Zählervorschlag. Das Ergebnis enthält den Trenner und die inkrementierte Zahl, einschließlich Übertrag und gegebenenfalls führender Nullen. Alle ausgegebenen Ziffern-IDs müssen im betrachteten Verlauf vorkommen; unbekannte Ziffern werden nicht aus Token-IDs errechnet. Eine Zahl darf höchstens sechs Zifferntokens umfassen. Passt der vollständige Vorschlag nicht in `cap`, wird er verworfen.
-2. Für die aktuellen letzten beiden Tokens `x y` wird das nächste historische Muster `x ? y z` gesucht. Die Rückgabe beginnt mit `z` und kann weitere Tokens aus dem historischen Verlauf enthalten, ohne den aktuellen Kontext zu überschneiden.
-3. Mindestens zwei historische Vorkommen desselben Suffixes (bis zu drei Tokens) müssen sich über die Fortsetzung einig sein. Die Ausgabe endet bei der ersten Abweichung oder bevor sie den aktuellen Kontext erreicht.
-
-Die Suche liest höchstens die letzten 512 Tokens und stoppt an der ersten Grenze. Alle Daten liegen lokal im Aufruf, der Speicherbedarf und die Arbeit pro Anfrage sind konstant begrenzt. Es gibt keinen sitzungsübergreifenden Zustand oder Cache; fortlaufende Anfragen, gekürzte oder extern geänderte Kontexte werden jeweils neu eingelesen. `reset()` ist für die einheitliche Integration vorhanden und daher zustandslos. Eine Grenze darf nicht als gültige ID kodiert werden, auch nicht innerhalb eines Medienblocks.
-
-Test: `g++ -std=c++17 -Wall -Wextra -Werror -pedantic repo/verification/test45/advanced.cpp -o advanced-test && ./advanced-test`.
+Die [Tests](../verification/test45/advanced.cpp) verwenden absichtlich nicht aufeinanderfolgende Token-IDs für Ziffern. Für mehrstellige Zahlentokens oder unbekannte Ziffern wird keine willkürliche ID konstruiert. Ein ausführlicheres Beispiel zur Herkunft der Idee steht in der [Roadmap](ROADMAP.md).

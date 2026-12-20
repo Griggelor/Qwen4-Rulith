@@ -1,12 +1,17 @@
-# Test45 · Flash Next, Muse, Nano
+# Test45 · Portables Windows-Paket für gfx1151
 
-Aktiver Zweig [test45-realtime-flash-muse-nano](https://github.com/Griggelor/Qwen4-Rulith/tree/test45-realtime-flash-muse-nano). [Test45, Prüfstand und Bedienung](TEST45.md). Der [native Test44-Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455757) ist erfolgreich. Die folgenden älteren Einträge dokumentieren den Verlauf.
+[**Komplettes Test45-Paket herunterladen**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693) · [Einrichtung und Modellwahl](TEST45.md) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769) · [Bauweise](PORTABLE45.md)
 
----
+Das äußere Archiv enthält genau ein inneres ZIP. Dieses in einen neuen Ordner entpacken und in Unsloth Studio den Unterordner `hip` auswählen. `.kpack` daneben belassen. Keine Installation oder Ergänzung aus anderen Paketen erforderlich. GitHub gibt als Ablaufdatum den 19. Januar 2027 um 22:44 Uhr MEZ an.
 
-# Portable builds · 20 December 2026
+| Datei | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Artefakt 17389108693 | 149903706 | `76531e467c6fa0589955c1dab4f51ba2d62d3d2a240f646ab3b29354cfdf53f3` |
+| `Qwen4-Rulith_Portable_gfx1151_Test45-Studio.zip` | 149903498 | `96c78e12ad9cd668029fa497ce41731dc92d9dc1b0bab6f7eab1a819be2dbd3b` |
 
-[Test44 roadmap](ROADMAP.md) · Test43 is the latest experimental Windows package. No Test44 artifact is available.
+Die separate [Downloadprüfung](../verification/analysis45/package.json) prüfte die beiden Archive, 334 Einträge im inneren ZIP, 100 Quelldateien, 23 x64-Dateien sowie 4283 lokal aufgelöste Imports. Der Server meldet `9de1ae4bbdbe1aaf3dbe87601fbc737f3489ff44`. Die Windows-Smoke-Tests erfolgten nach der Paketerstellung und sind separat im Workflow protokolliert. Reale Zielmodelle, Studio und Radeon sind offen.
+
+## Frühere Pakete
 
 [Test43 setup and checksums](TEST43.md) · [Independent download audit](../verification/analysis43/portable.py) PASS. Keep Test42 available for comparison.
 

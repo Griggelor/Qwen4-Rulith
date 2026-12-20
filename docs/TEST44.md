@@ -4,7 +4,7 @@
 
 ## Paket und Nachweise
 
-**In Prüfung.** [Nativer Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50674817053) · [Separate CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50674817017) · [Unveränderte Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50672603591). Bis zum verifizierten Export bleibt [Test43](TEST43.md) das Vergleichspaket. Interne Build-Artefakte sind unvollständig.
+Die letzte [native Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455757) und die [CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455805) waren erfolgreich. Das interne Test44-Artefakt liefert die geprüften Backends für das [vollständige Test45-Paket](TEST45.md). [Test43](TEST43.md) bleibt die Vergleichsversion mit Rulith 0.9.0.
 
 Das Ziel ist eine portable Unsloth-Studio-Engine für Muse Glimmer 1.5 INT4 mit passendem DFlash-2, Mistral Nano MXFP4 mit internem MTP und Flash Next mit passendem MTP-Kopf. Die Modellgewichte bleiben unverändert. Die frühere separate DeepSeek-Engine und ihr Router sind ausgeschlossen.
 

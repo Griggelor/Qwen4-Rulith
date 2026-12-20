@@ -1,9 +1,22 @@
-# Flash Next dual experiment
+# Zwei geladene Drafter für Flash Next
 
-This experimental path runs the Flash Next MTP head and the Inco DFlash2 head as alternative proposers. Set `Q4R_DMTP_EXPERIMENT=1` and `Q4R_DMTP_DFLASH_MODEL` to the local Q8_0 GGUF, and configure the normal MTP draft model. The sidecar is checked against the SHA-256 published in [skeggsguy's model card](https://huggingface.co/skeggsguy/Qwen3.8-Flash-Next-DFlash2-GGUF). No model is downloaded. The earlier Qwen4 dual sidecars and family restrictions remain separate.
+Die Engine behält MTP und DFlash2 gleichzeitig im Speicher. Pro Runde wählt sie eine Quelle. Die Alternativen sind ein Schritt des Zielmodells, MTP, DFlash2 oder ein Wörterbuchtreffer. Nur das Ziel entscheidet über die Ausgabe. Die Zusatzkosten für Modellgewichte, KV-Cache und Sicherungen gehören in den Gerätevergleich.
 
-The initial scope is one text-only greedy slot, no multimodal inputs, LoRA, synthetic drafting or probabilistic draft. The target and both drafters must pass the pair's model, vocabulary and context checks. Flash's DFlash head uses five target layer inputs with HC stream means, and its own noncausal diffusion block. The experiment limits Flash verification to three proposals per cycle. The complete noncausal draft block still runs; only the selected prefix is verified.
+## Aktivierung
 
-Exact history and bounded advanced dictionary proposals may precede the model arms. They enter the same target verification and committed-prefix transaction. Dictionary cycles do not contribute timing samples to either model arm. The target sampler decides every output token; rejected draft rows are not fed to either draft context. A failure poisons the pair and stops experimental generation.
+Den Server mit einem lokalen Flash-Next-Ziel, dem passenden lokalen MTP-Kopf, `--spec-type draft-mtp`, einem Slot und Temperatur 0 starten. Für den ersten Vergleich `--spec-draft-n-min 1 --spec-draft-n-max 3` verwenden. Vor dem Start `Q4R_DMTP_EXPERIMENT=1` und `Q4R_DMTP_DFLASH_MODEL` auf den vollständigen lokalen Dateipfad des zusätzlichen DFlash2-Kopfs setzen. Die Engine lädt keine Datei aus dem Netz. Die einfache Auswahl eines einzelnen MTP- oder DFlash2-Kopfs bleibt ohne diese Schalter verfügbar.
 
-Static integration check: `python3 repo/verification/test45/dual_contract.py` (or set `Q4R_DUAL_SOURCE` to a separate source tree). This checks source contracts only. Build, real model loading, long-context rollback, output parity and GPU throughput have not been established by this check. Compare greedy tokens to target-only across partial acceptance, long contexts, cancellation and repeated cached requests before any production use.
+| Zugelassener zusätzlicher Kopf | SHA-256 der Datei |
+| --- | --- |
+| [Inco Q8_0](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2-GGUF/blob/main/Qwen3.8-Flash-Next-DFlash2-Q8_0.gguf) | `541f4d6ee230747a34d4a2c6890e6e08cc8b19c461226dc1829701a544e46e8a` |
+| [skeggsguy Q8_0](https://huggingface.co/skeggsguy/Qwen3.8-Flash-Next-DFlash2-GGUF) | `65d12cda9c658a7cb6f63abf0bc73ade5c33b4f8511161a8a203dabfa5bf8f8c` |
+
+Die [unabhängige GGUF-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50682497600) ermittelte 652.101.024 bzw. 652.100.992 Bytes. Die Dateien enthalten dieselben 248.320 Tokenstrings, dieselben fünf Schichtpositionen und jeweils fünf lokale 2.048er-Fenster. Nur die zweite meldet explizit `rope.dimension_sections=[64,0,0,0]`. Zur Laufzeit werden die Modell- und Vokabularverträge zusätzlich geprüft. Die ursprüngliche Qwen4-Q8-Kombination hat eine eigene Zulassung.
+
+## Grenzen und Übernahme
+
+Nur Text, Greedy, keine LoRA, Projektoren, Kontrollvektoren, synthetischen oder probabilistischen Vorschläge, kein Schlafmodus. Beide Köpfe nutzen voneinander getrennte Kontexte. Die Auswahl erprobt zuerst die zulässigen Tiefen bis maximal drei, wiederholt später selten genutzte Varianten und wechselt regulär erst bei einem gemessenen Vorteil von mehr als drei Prozent. Ein konfiguriertes Minimum größer als eins wird für den Flash-Dualversuch abgewiesen. Das vollständige nichtkausale DFlash-Netz berechnet acht Zeilen. Der Verifizierer liest den erlaubten Präfix.
+
+Wörterbuchvorschläge durchlaufen ebenfalls die Zielprüfung. Ihre Kosten bleiben aus den beiden Modellstatistiken heraus. Der übernommene Präfix wird für beide Kontexte nachgeführt. Ein fehlgeschlagener Zustandsabgleich beendet die experimentelle Generierung. Die für den kausalen Kopf entwickelte Verkürzung beim kalten Prefill bleibt für Flash gesperrt. `Q4R_DUAL_CYCLE` protokolliert Stichproben mit 0 für das Ziel, 1 für MTP, 2 für DFlash2 und 3 für Wörterbuch. Die vollständigen Quellzähler stehen in `Q4R_ROUTE45`.
+
+Die [Host-Prüfung](../verification/analysis45/host.py) testet die originale Auswahl bei Kostenwechsel, verbrauchten Ausgabebudgets, verworfenen Entscheidungen und unvollständiger Rücknahme. Sie ersetzt keinen Lauf des realen Modelltrios. Vor Gerätefreigabe sind Ablehnung, Teilannahme, Abbruch, bearbeitete Präfixe und Fortsetzung über die PLE-, QSA- und Fenstergrenzen zu vergleichen.

@@ -1,6 +1,12 @@
 # Qwen4-Rulith
 
-**[Test45 · Echtzeitsteuerung für Flash Next, Muse und Nano](docs/TEST45.md)** · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Portable](docs/PORTABLE.md)
+[**Test45 für Windows x64 und gfx1151 herunterladen**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693) · [Start in Studio](docs/TEST45.md) · [Prüfsummen](docs/PORTABLE.md)
+
+Diese experimentelle Engine für Unsloth Studio basiert auf Rulith 0.10.0. Sie wählt bei passenden Textanfragen automatisch zwischen geladenem Drafter, Wörterbuch und direkter Zielausgabe. Flash Next unterstützt zusätzlich einen separaten DFlash2-Kopf und einen [expliziten Dualversuch](docs/DUAL45.md). Muse nutzt DFlash2, Nano internes MTP.
+
+Windows-Bau, CPU-Kontrollen und unabhängige Archivprüfung bestanden. Vollständige Modellläufe auf der Radeon und Studio-Messungen stehen aus.
+
+[Einstieg für Entwickler](docs/START_HERE.md) · [Prüfstand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Logauswertung](verification/analysis45/README.md)
 
 ## Frühere Versionen
 
@@ -12,7 +18,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 
 | What you need | Where to go |
 | --- | --- |
-| **[Development roadmap · Test44](docs/ROADMAP.md)** | [Flash agent run](docs/TEST44_FLASH.md) · [Nano sparse attention](docs/TEST44_SPARSE.md) · [Contributions to Rulith](contrib/rulith/README.md) |
+| **[Roadmap und Test44-Ausgangsplan](docs/ROADMAP.md)** | [Flash agent run](docs/TEST44_FLASH.md) · [Nano sparse attention](docs/TEST44_SPARSE.md) · [Contributions to Rulith](contrib/rulith/README.md) |
 | Research after Test43 | [Muse, Nano, RAM and Rulith 0.10.0](docs/TEST44_ANALYSE.md) · [CPU checks](verification/analysis44/README.md) |
 | **Try Test43** | [**Complete Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) · [Setup, controls and hashes](docs/TEST43.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941) |
 | Test43 verification | [RAM](docs/TEST43_MEMORY.md) · [Prefill](docs/TEST43_PREFILL.md) · [Model pauses](docs/TEST43_PAUSE.md) · [Exact text copies](docs/TEST43_COPY.md) · [Log and archive checks](verification/analysis43/README.md) |

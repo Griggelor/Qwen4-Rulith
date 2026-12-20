@@ -1,14 +1,31 @@
-# Test45 · Flash Next, Muse, Nano
+# Entwicklungsroadmap · Test45
 
-Aktiver Zweig [test45-realtime-flash-muse-nano](https://github.com/Griggelor/Qwen4-Rulith/tree/test45-realtime-flash-muse-nano). [Test45, Prüfstand und Bedienung](TEST45.md). Der [native Test44-Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455757) ist erfolgreich. Die folgenden älteren Einträge dokumentieren den Verlauf.
+[Stand und Anleitung](TEST45.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Chronik](STATUS.md)
 
----
+## 1 · Vom externen Befund zur eigenen Messung
 
-# Entwicklungsroadmap · Test44
+| Referenz | Umsetzung und Entscheidung |
+| --- | --- |
+| [NAPKIN](https://github.com/mavizao/napkin), Apache 2.0 | Eigenständige Auswahl anhand der Rundenkosten, Zählervorschläge, erneute Proben sowie ein Flash-Experiment mit zwei residenten Köpfen. Kein externer Quellcode, keine Übernahme fremder Leistungszahlen. |
+| [llama.cpp #35200](https://github.com/ggml-org/llama.cpp/pull/35200) | Die extern berichteten 31 von 31 angenommenen Einzelvorschlägen blieben selten. Deshalb folgt das Skipgramm nach den bewährten Quellen und bietet genau ein Token an. Rundenanteil und Suchzeit mitmessen. Suffix-Konsens dient als zusätzliche Kontrolle. Verzweigte Verifikation ist vorerst zurückgestellt. |
+| [llama.cpp #35260](https://github.com/ggml-org/llama.cpp/issues/35260) | Bei Muse kann das Wiederholen weit entfernter Textstellen die erzielte DFlash-Akzeptanz beeinflussen. Wir schalten den Kopf bei langen Eingaben nicht pauschal ab. Exakte Kopien erhalten Entfernungsgruppen. Unabhängige Coding-Aufgaben und ausdrücklich verlangte Kopien bei gleicher Kontextlänge vergleichen. |
+| [Inco Flash Next](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2-GGUF) und [Konvertierung](https://huggingface.co/skeggsguy/Qwen3.8-Flash-Next-DFlash2-GGUF) | Eigene Zulassung anhand der tatsächlichen GGUFs, Schichteingänge mit Mittelwert der vier Streams, vollständiger nichtkausaler Block, separater Rücknahmezustand. Die Prüfung des realen Zielmodells ist noch offen. |
 
-20. Dezember 2026 · [Projektstand](STATUS.md) · [Analyse von Muse und Nano](TEST44_ANALYSE.md) · [Flash-Agentenlauf](TEST44_FLASH.md) · [Sparse Attention](TEST44_SPARSE.md) · [Beiträge für Rulith](../contrib/rulith/README.md)
+## 2 · Abnahme nach Modell
 
-**Nächster Schritt** ist ein separater Windows-HIP-Referenzbau von [Rulith 0.10.0](https://github.com/rulith-dev/rulith-inference/releases/tag/v0.10.0) auf gfx1151. Damit vergleichen wir unsere Änderungen einzeln. [Test43](TEST43.md) auf Rulith 0.9.0 bleibt das letzte geprüfte Windows-Paket. Die Studio-Prüfung von Test43 mit echten Modellen ist offen. Es gibt noch keinen Test44-Build.
+Die folgenden Messungen werden je mit demselben Template, Gewichtssatz, Kontext, KV-Format und Ausgabelimit ausgeführt. Greedy-Gleichheit einschließlich Ablehnungen und Fortsetzungen kommt zuerst. Bei Sampling die Verteilung und die Verifikation getrennt prüfen. Für Zeitmessungen mindestens drei Durchgänge in wechselnder Reihenfolge verwenden. Präfixwiederverwendung und Kaltstart getrennt betrachten.
+
+1. **Flash Next** mit Einzel-MTP, DFlash2 und dem Dualversuch gegen direkte Zielausgabe vergleichen. Bei Kopierfehlern den ersten abweichenden Token, Wiederherstellung und QSA-/PLE-Zustand prüfen. Bildhistorien bleiben auf dem etablierten Pfad. Zusätzlichen Arbeitssatz des zweiten Kopfes und die Kosten der SWA-Sicherung messen.
+2. **Muse** mit identischen Ausgabelängen erst frei schreiben, dann Text aus 512, 2.048, 2.049, 8.192 und 32.768 Tokens Entfernung wiederholen lassen. Durchgänge mit ausgeschalteter Suche, exakten Treffern, vollständigem Wörterbuch und Beobachtungslauf vergleichen. Den Prefill-Puffer unabhängig zuschalten.
+3. **Nano** zuerst ohne MTP den Fall mit 7.359 Tokens auf der Radeon bei 2.048, 4.096 und anschließend 8.192 prüfen. Erst bei stabiler Basis MTP, Teilannahmen und Präfixwiederverwendung vergleichen. F16 und Q8_0 getrennt behandeln. Die experimentellen Test44-HIP-Varianten bleiben einzeln schaltbar.
+
+## 3 · Weiterführende Experimente
+
+Die vorhandenen [Test44-Optionen für Muse und Nano](TEST44.md) sind Teil des Test45-Baus. Ihre Auswahl auf gfx1151 ist separat nachzuweisen. Das NPU/GPU-Prefill von NAPKIN, persistente Radix-Checkpoints in 2.048er-Abständen und verzweigte Zielprüfung bleiben Forschungsaufgaben. Vor einer Umsetzung werden Geräteverfügbarkeit, Transferzeiten, exakte Wiederherstellung und Arbeitssatz gegen die vorhandenen Checkpoints geprüft. Sie sind keine Funktionen des Test45-Pakets.
+
+## Ausgangsplan Test44 · historisch
+
+Die [native Windows-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455757) und [CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50675455805) sind abgeschlossen. Folgende Ziele und Messwerte dienen dem Vergleich mit älteren Ständen.
 
 ## Ziele und Ausgangswerte
 
@@ -69,4 +86,3 @@ Der [Flash-Lauf](TEST44_FLASH.md) belegt die Nutzung des Wörterbuchs bis Tiefe 
 | Auslieferung | Windows-x64-HIP neu bauen. Vollständiges portables ZIP mit `hip/` und benachbartem `.kpack/`, Abhängigkeiten, Lizenzhinweisen und Prüfsummen unabhängig prüfen. Kein eingefrorenes DeepSeek-Paket. Studio- und Gerätetests getrennt vom Bau ausweisen. |
 | Rückgabe an Rulith | [Beitragsplan](../contrib/rulith/README.md) mit eng begrenzten Änderungen, Vergleichsmessungen, Negativtests und Herkunft. Die fremden Sparse-PRs bleiben als Vorarbeiten gekennzeichnet. |
 
-**Stand am 20. Dezember** · Quellanalyse und lokale Prüfungen sind dokumentiert. Integration, Windows-Bau von Test44, Radeon-Messungen der neuen Varianten und Einreichung der PRs stehen aus. Der [Statusverlauf](STATUS.md) hält die Nachweise fest. [Prüfprotokoll](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) und [Wiederholung der lokalen Checks](../verification/analysis44/README.md) ergänzen diese Roadmap.
