@@ -1,6 +1,12 @@
-# Test48 · Entwicklung am 20. Dezember 2026
+# Test49 · Entwicklung am 20. Dezember 2026
 
-[Übersicht und Grenzen](TEST48.md) · [Roadmap](ROADMAP.md) · [Bau](../.github/workflows/test48.yml) · [CPU-Kontrollen](../.github/workflows/test48-cpu.yml)
+[Regler und Grenzen](TEST48.md) · [Nano-Maske](MASK49.md) · [Nano-Q8](Q849.md) · [Bau](../.github/workflows/test49.yml) · [CPU-Kontrollen](../.github/workflows/test49-cpu.yml)
+
+## 20. Dezember 2026 · Test49 als eigene Quellstufe
+
+Test48 hat die [Windows-CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735304) einschließlich der sechs Schalterfälle, des Shadow-Modus, expliziter Sampling-Seeds, des Nano-MTP-Vergleichs und der verzweigten Referenzprüfung bestanden. Die CPU-Protokolle zeigen echte Suchaufrufe und Ergebnisse für alle vier TLAR-Varianten. Die beiden Flash-Köpfe wurden ohne Zielmodell geladen.
+
+Test49 ergänzt die auswählbare Trefferklassensteuerung, die optionale Nano-Positionsmaske und einen separaten Q8_0-Prefill. Die integrierte Syntaxprüfung der geänderten Graph-, Kontext-, Modell- und Serversteuerungsquellen und die CPU-Prüfung des F16-Maskenoperators sind bestanden. Die 104 Einträge des Test49-Inventars stimmen nach erneutem Aufbau überein. Die Windows-Läufe für diese Stufe stehen an. Keine Aktivierung der Versuche als Standard und keine Prüfung auf dem Echtsystem.
 
 ## 20. Dezember 2026 · Test46 bis Test48 integriert
 

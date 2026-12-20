@@ -1,0 +1,42 @@
+"""Apply the Test49 overlay on verified Test48 inputs."""
+from pathlib import Path
+import hashlib
+import json
+import subprocess
+import sys
+
+here = Path(__file__).resolve().parent
+
+def verify(src, inventory=here/'expected.json'):
+    records = json.loads(inventory.read_bytes())
+    for name, rec in records.items():
+        path = src / name
+        if not path.resolve().is_relative_to(src.resolve()) or path.is_symlink():
+            raise ValueError(name)
+        data = path.read_bytes()
+        if rec != dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest()):
+            raise ValueError('source mismatch: ' + name)
+    return records
+
+def main(work):
+    src = work/'rulith/src/llama.cpp'
+    git = ['git','-C',str(src)]
+    audit = json.loads((work/'source48.json').read_bytes())
+    if audit['files'] != verify(src, here.parent/'test48/expected.json'):
+        raise ValueError('source48')
+    for n in (49,):
+        folder = here.parent/f'test{n}'
+        patch = (folder/'engine.patch').read_bytes().replace(b'\r\n',b'\n')
+        subprocess.run(git+['apply','--whitespace=nowarn','-'],input=patch,check=True)
+        records = verify(src,folder/'expected.json')
+        changes = set(subprocess.check_output(git+['ls-files','-mo','--exclude-standard']).decode().splitlines())
+        delta = sorted(k for k in records if records[k] != audit['files'].get(k))
+        if changes-set(records) or set(audit['files'])-set(records) or not delta or any(k.startswith('ggml/') for k in delta):
+            raise ValueError('invalid overlay '+str(n))
+        audit.update(files=records,changes=sorted(changes))
+        audit[f'delta{n}']=delta
+        (work/f'source{n}.json').write_text(json.dumps(audit,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+        print('PASS Test'+str(n),len(records),'files',delta)
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]).resolve())

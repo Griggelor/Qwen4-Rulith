@@ -1,0 +1,66 @@
+name: Test49 portable Windows HIP
+on:
+  push:
+    branches: [test49-nano-match-controls]
+    paths: ['.github/workflows/test49.yml', 'research/test49/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - name: Verify native Test44 backend and Test43 Studio inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test45/inputs.py
+      - name: Install pinned ROCm SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../research/test44/source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE) {throw 'SDK installation'}
+      - name: Build model, common, multimodal and server libraries
+        run: python -u research/test49/build.py
+      - name: Assemble, audit and extract the exact portable archive
+        run: |
+          $hash=(Get-FileHash work/native.zip).Hash.ToLowerInvariant()
+          python research/test49/portable.py --version 49 --runtime-outer work/test43.zip --native-outer work/native.zip --native-sha256 $hash --build-id $env:GITHUB_SHA --source-json work/source49.json --engine-root work/rulith/src/llama.cpp --output work/Qwen4-Rulith_Portable_gfx1151_Test49-Studio.zip
+          if ($LASTEXITCODE) {throw 'archive verification'}
+          python -m zipfile -e work/Qwen4-Rulith_Portable_gfx1151_Test49-Studio.zip work/package
+      - name: Test the actual portable launcher, profiles and synthetic Muse admission
+        run: |
+          python -u verification/test44/smoke.py --hip work/package/hip --out work/smoke
+          if ($LASTEXITCODE) {
+            Get-ChildItem work/smoke -File | ForEach-Object {Get-Content $_.FullName -Tail 20}
+            throw 'smoke'
+          }
+          Get-Content work/smoke/report.json
+      - name: Verify Nano rollback, MTP and batch controls
+        run: |
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/work/package/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'Nano'}
+          python -u verification/test38/fixture.py verification/test44/batches.py "work/package/hip/llama-server.exe" $env:GITHUB_SHA
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test49-Studio-gfx1151
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test49-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

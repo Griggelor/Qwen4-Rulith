@@ -1,0 +1,309 @@
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -276,7 +276,7 @@
+     cparams.embeddings_nextn        = false;
+     cparams.embeddings_nextn_masked = false;
+     cparams.offload_kqv             = params.offload_kqv;
+-    cparams.full_model44 = model.arch == LLM_ARCH_MUSE_GLIMMER && model.n_devices() == 1 &&
++    cparams.full_model44 = (model.arch == LLM_ARCH_MUSE_GLIMMER || model.arch == LLM_ARCH_NEMOCHONK) && model.n_devices() == 1 &&
+                             model.n_gpu_layers() >= hparams.n_layer_all;
+     for (uint32_t i = 0; cparams.full_model44 && i < hparams.n_layer_all; ++i) {
+         auto * d = model.dev_layer(i);
+@@ -1975,6 +1975,19 @@
+         LLAMA_LOG_INFO("Q4R_MASK44 rows=%u ops=%d input_bytes=%lld expanded_bytes=%lld fa_gpu=%d fa_cpu=%d fa_other=%d full=%d\n",
+                        unsigned(ubatch.n_tokens), compact, (long long) pos_bytes, (long long) expanded_bytes,
+                        gpu_fa, cpu_fa, other_fa, int(cparams.full_model44));
++    }
++    if (model.arch == LLM_ARCH_NEMOCHONK && status == GGML_STATUS_SUCCESS &&
++            nano34::flag("Q4R_NANO_MASK49", false)) {
++        int nodes = 0;
++        int64_t positions = 0, expanded = 0;
++        for (int i = 0; i < ggml_graph_n_nodes(gf); ++i) {
++            auto * t = ggml_graph_node(gf, i);
++            if (t->op == GGML_OP_TOP_K_MASK && !strcmp(t->name, "nano.mask49") && t->src[0]) {
++                ++nodes; positions += ggml_nbytes(t->src[0]); expanded += ggml_nbytes(t);
++            }
++        }
++        LLAMA_LOG_INFO("Q4R_NANO_MASK49 source=graph rows=%u ops=%d input_bytes=%lld expanded_bytes=%lld full=%d\n",
++                unsigned(ubatch.n_tokens), nodes, (long long) positions, (long long) expanded, int(cparams.full_model44));
+     }
+     if (inspect && status==GGML_STATUS_SUCCESS) {
+         if (fences) ggml_backend_sched_synchronize(sched.get());
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -56,6 +56,36 @@
+     if (!enabled || arch != LLM_ARCH_MUSE_GLIMMER || !cp.flash_attn || !cp.causal_attn ||
+             !cp.full_model44 || !cp.offload_kqv || cp.training || cp.pipeline_parallel || cp.n_seq_max != 1 ||
+             hp.use_alibi || hp.f_max_alibi_bias != 0.0f || u.n_seqs_unq != 1 || u.n_pos != 1 || !u.token || u.embd || u.is_mixed()) return nullptr;
++    ggml_backend_t found = nullptr;
++    for (int i = 0; i < ggml_backend_sched_get_n_backends(sched); ++i) {
++        auto backend = ggml_backend_sched_get_backend(sched, i);
++        auto dev = ggml_backend_get_device(backend);
++        if (!dev || ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_CPU) continue;
++        auto reg = ggml_backend_dev_backend_reg(dev);
++        const char * name = reg ? ggml_backend_reg_name(reg) : "";
++        if (found || (strcmp(name, "CUDA") && strcmp(name, "ROCm"))) return nullptr;
++        found = backend;
++    }
++    return found;
++}
++
++// Nano uses the non-SWA hybrid cache. Re-evaluate token constraints on reuse.
++static ggml_backend_t nano_mask49_backend(ggml_backend_sched_t sched, llm_arch arch,
++        const llama_hparams & hp, const llama_cparams & cp, const llama_ubatch & u) {
++    const char * on = getenv("Q4R_NANO_MASK49");
++    const char * profile = getenv("Q4R_PROFILE");
++    const char * compat = getenv("Q4R_COMPAT45");
++    if (arch != LLM_ARCH_NEMOCHONK || !on || strcmp(on, "1") || (profile && strcmp(profile, "1")) ||
++            (compat && !strcmp(compat, "1")) ||
++            hp.swa_type != LLAMA_SWA_TYPE_NONE || hp.use_alibi || hp.f_max_alibi_bias != 0.0f ||
++            !cp.flash_attn || !cp.causal_attn || !cp.full_model44 || !cp.offload_kqv ||
++            cp.training || cp.pipeline_parallel || cp.n_seq_max != 1 ||
++            u.n_seqs_unq != 1 || u.n_pos != 1 || !u.n_tokens || !u.token || u.embd ||
++            u.is_mixed() || !u.pos || !u.seq_id || !u.n_seq_id) return nullptr;
++    for (uint32_t i = 0; i < u.n_tokens; ++i) {
++        if (u.pos[i] < 0 || u.n_seq_id[i] != 1 || !u.seq_id[i] ||
++                u.seq_id[i][0] != u.seq_id[0][0]) return nullptr;
++    }
+     ggml_backend_t found = nullptr;
+     for (int i = 0; i < ggml_backend_sched_get_n_backends(sched); ++i) {
+         auto backend = ggml_backend_sched_get_backend(sched, i);
+@@ -1210,6 +1240,9 @@
+     mctx->get_attn()->set_input_k_idxs(inp_attn->self_k_idxs, ubatch);
+     mctx->get_attn()->set_input_v_idxs(inp_attn->self_v_idxs, ubatch);
+ 
++    if (inp_attn->mask49_positions && inp_attn->mask49_positions->buffer) {
++        mctx->get_attn()->set_input_mask44(inp_attn->mask49_positions, ubatch);
++    }
+     if (inp_attn->self_kq_mask && inp_attn->self_kq_mask->buffer) {
+         mctx->get_attn()->set_input_kq_mask(inp_attn->self_kq_mask, ubatch, cparams.causal_attn);
+     }
+@@ -1247,7 +1280,15 @@
+     res &= inp_attn->self_k_idxs->ne[0] == params.ubatch.n_tokens;
+   //res &= inp_attn->self_v_idxs->ne[0] == params.ubatch.n_tokens; // TODO: need to move this to the unified cache and check there
+ 
+-    res &= can_reuse_kq_mask(inp_attn->self_kq_mask, mctx->get_attn(), params.ubatch, params.cparams);
++    const bool mask49 = nano_mask49_backend(params.sched, params.arch, params.hparams, params.cparams, params.ubatch) != nullptr;
++    res &= mask49 == (inp_attn->mask49_positions != nullptr);
++    if (inp_attn->mask49_positions) {
++        res &= inp_attn->self_kq_mask_cnv->ne[0] == mctx->get_attn()->get_n_kv();
++        res &= inp_attn->self_kq_mask_cnv->ne[1] == params.ubatch.n_tokens;
++        res &= inp_attn->mask49_positions->ne[0] == (int64_t) mctx->get_attn()->get_n_kv() + params.ubatch.n_tokens;
++    } else {
++        res &= can_reuse_kq_mask(inp_attn->self_kq_mask, mctx->get_attn(), params.ubatch, params.cparams);
++    }
+ 
+     // strixllama: the cache views start at the window's first cell
+     res &= inp_attn->kv_off == mctx->get_attn()->get_kv_off();
+@@ -4265,6 +4306,16 @@
+ 
+     auto inp_rs   = build_rs_inp_impl     (ctx0, ubatch, mctx_cur->get_recr());
+     auto inp_attn = build_attn_inp_kv_impl(ctx0, ubatch, hparams, cparams, mctx_cur->get_attn());
++    if (auto backend = nano_mask49_backend(sched, arch, hparams, cparams, ubatch)) {
++        const int64_t nk = mctx_cur->get_attn()->get_n_kv();
++        inp_attn->mask49_positions = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, nk + ubatch.n_tokens);
++        ggml_set_input(inp_attn->mask49_positions);
++        ggml_set_name(inp_attn->mask49_positions, "nano.mask49.positions");
++        inp_attn->self_kq_mask = nullptr;
++        inp_attn->self_kq_mask_cnv = ggml_mask44(ctx0, inp_attn->mask49_positions, nk, ubatch.n_tokens);
++        ggml_set_name(inp_attn->self_kq_mask_cnv, "nano.mask49");
++        ggml_backend_sched_set_tensor_backend(sched, inp_attn->self_kq_mask_cnv, backend);
++    }
+ 
+     auto inp = std::make_unique<llm_graph_input_mem_hybrid>(cparams, std::move(inp_attn), std::move(inp_rs), mctx_cur);
+ 
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -379,6 +379,7 @@
+     ggml_tensor * self_k_idxs = nullptr; // I64 [n_batch]
+     ggml_tensor * self_v_idxs = nullptr; // I64 [n_batch] or [n_batch*n_embd_v_gqa]
+ 
++    ggml_tensor * mask49_positions = nullptr; // I32 [n_kv + n_tokens], hybrid Nano only
+     ggml_tensor * self_kq_mask     = nullptr; // F32/F16 [n_kv, n_batch/n_stream, 1, n_stream]
+     ggml_tensor * self_kq_mask_cnv = nullptr; //         [n_kv, n_batch/n_stream, 1, n_stream]
+ 
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -512,6 +512,15 @@
+             n_embd_head_k == 256 && n_embd_head_v == 256 && dev &&
+             (ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_GPU ||
+              ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_IGPU);
++    // Experimental Q8 prefill gathers selected rows only.
++    const char * profile49 = std::getenv("Q4R_PROFILE");
++    const char * compat49 = std::getenv("Q4R_COMPAT45");
++    const bool q849_requested = single && n_tokens > 6 && cells > width &&
++            width > 0 && width <= cells/2 && nano34::enabled() &&
++            nano34::flag("Q4R_NANO_Q849", false) &&
++            (!profile49 || !std::strcmp(profile49, "1")) &&
++            !(compat49 && !std::strcmp(compat49, "1")) && cparams.flash_attn &&
++            !hparams.attn_soft_cap && hparams.f_max_alibi_bias == 0.0f;
+     int64_t band = single && cells>width && nano34::enabled() && nano34::flag("Q4R_NANO_STRIP34") ?
+             nano34::strip(n_tokens,cells, nano34::flag("Q4R_TEST34_SMALL",false) ? 4096 : 64LL*1024*1024) : n_tokens;
+     if (prefill && cells>width) band = std::min<int64_t>(band, 32);
+@@ -520,13 +529,30 @@
+             ((nano34::flag("Q4R_NANO_GATHER34") && nano34::compact_unsliced(n_tokens,cells,width,band)) ||
+              (prefill && width>0 && cells>=2*width));
+     ggml_tensor * kc=nullptr, * vc=nullptr;
+-    if (!store && (gather || band<n_tokens || nano34::flag("Q4R_NANO_SPARSE44",false))) {
++    bool q849 = false;
++    if (!store && (gather || q849_requested || band<n_tokens || nano34::flag("Q4R_NANO_SPARSE44",false))) {
+         kc=mem->get_k(ctx0,il);
+         vc=mem->get_v(ctx0,il);
++        // Bound both F32 selected banks and scores to 64 MiB per strip.
++        const int64_t limit49 = 64LL*1024*1024;
++        if (q849_requested && kc->type == GGML_TYPE_Q8_0 && vc->type == GGML_TYPE_Q8_0 &&
++            kc->ne[3] == 1 && vc->ne[3] == 1 && kc->ne[1] == 1 && vc->ne[1] == 1 &&
++            kc->nb[1] <= kc->nb[2] && vc->nb[1] <= vc->nb[2] &&
++            kc->ne[0] <= limit49/8/width && vc->ne[0] <= limit49/8/width && cells <= limit49/8) {
++            const int64_t bytes_per_row = 4*cells + 4*width*(kc->ne[0]+vc->ne[0]) + 8*width;
++            const int64_t max_band = bytes_per_row > 0 ? limit49/bytes_per_row : 0;
++            if (max_band > 0 && n_tokens <= 32*std::min(band,max_band)) {
++                band = std::min(band, max_band);
++                q849 = true;
++            }
++        }
+         gather = gather && kc->ne[3]==1 && vc->ne[3]==1 && kc->ne[1]==1 && vc->ne[1]==1 &&
+                 kc->nb[1]<=kc->nb[2] && vc->nb[1]<=vc->nb[2] && kc->type==vc->type &&
+                 kc->type==GGML_TYPE_F16; // Q8_0 retains native cache arithmetic after the paired parity check.
+     }
++    gather = gather || q849;
++    if (q849) LLAMA_LOG_INFO("Q4R_NANO_Q849 graph=get_rows cache=q8_0 rows=%lld cells=%lld topk=%lld band=%lld\n",
++            (long long)n_tokens, (long long)cells, (long long)width, (long long)band);
+     const bool sliced = band<n_tokens;
+     if (store || gather || sliced) {
+         if (attn->self_k_rot) {
+@@ -570,7 +596,7 @@
+             auto * vis=ggml_get_rows(ctx0,m3,ids);
+             vis=ggml_cast(ctx0,ggml_reshape_4d(ctx0,vis,width,1,1,len),GGML_TYPE_F16);
+             auto * rows=ggml_reshape_1d(ctx0,ids,width*len);
+-            if ((prefill || nano34::flag("Q4R_NANO_FUSED34",false)) && nano34::flag("STRIX_FA_GATHER") &&
++            if (!q849 && (prefill || nano34::flag("Q4R_NANO_FUSED34",false)) && nano34::flag("STRIX_FA_GATHER") &&
+                     cparams.offload_kqv && dev && width%256==0 && n_embd_head_k==256 &&
+                     (ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU ||
+                      ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_IGPU)) {
+--- a/tools/server/policy45.h
++++ b/tools/server/policy45.h
+@@ -85,6 +85,11 @@
+     return last_width_;
+   }
+ 
++  double baseline49(arm model, int cap) const {
++    const double us=reference(index(model),limit(cap));
++    return us>0 ? 1000./us : 0.;
++  }
++
+   // Read-only: repeated calls with the same arguments and state agree.
+   bool use(arm source, int width, arm model, int model_cap) const {
+     const int s = index(source), m = index(model);
+--- a/tools/server/realtime45.h
++++ b/tools/server/realtime45.h
+@@ -18,6 +18,8 @@
+     int requested=0, offered=-1, distance=0, copies[7]{}, pending=-1;
+     int64_t start=0, search_us=0;
+     int searches=0, probes[4]{}, veto=0, restores=0, band=-1;
++    bool rank49=false;
++    int decisions49=0, declined49=0;
+     bool pause46=false, muse46=false, miss46=false, compat46=false;
+     int hits46[9]{}, misses46=0, blocked46=0, class46[2]{}, fits46=0;
+     bool nano_prior_pending=false;
+@@ -31,7 +33,8 @@
+     }
+     template<class History,class Valid,class Digit,class Base,class Chat,class Clock>
+     int begin(int cap,int limit,const History & h,int last,Valid valid,Digit digit,
+-              Base & base,Chat & chat,Clock now,bool dual=false) {
++              Base & base,Chat & chat,Clock now,bool dual=false,
++              int (*rank)(Base &,int,double,int)=nullptr) {
+         miss46=false; start=now(); offered=pending=-1; distance=0;
+         const int group=int(h.size()/32768);
+         if(group!=band) { cost.reset(); band=group; }
+@@ -74,9 +77,16 @@
+         }
+         miss46=count==0;
+         if(miss46) ++misses46; else ++hits46[int(kind)];
++        // A genuine match veto is not a miss and must not trigger TLAR.
++        const bool ranked=rank && rank49 && kind==arm::exact && count>0;
++        if(ranked) {
++            ++decisions49;
++            count=rank(base,count,cost.baseline49(model,cap),group);
++            if(!count) { ++declined49; ++veto; }
++        }
+         // Bench counters and model statistics stay independent of copy outcomes.
+         if(count>0 && count<=limit && count<=7 && std::all_of(ids,ids+count,valid)) {
+-            if(!shadow && cost.use(kind,count,model,cap)) {
++            if(!shadow && (ranked || cost.use(kind,count,model,cap))) {
+                 requested=count; source=kind; distance=dist;
+                 std::copy_n(ids,count,copies);
+             } else ++veto;
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -819,6 +819,7 @@
+         }
+         const bool chain42=copy42.select(token,suffix,n,end,len);
+         if(len<6) return 0; // hash collision
++        if(!copy42.limit) copy42.pending_at=end; // distance for six-token suffix hits
+         limit=copy42.budget(limit,len,chain42);
+         cls=int(len>=12);
+         int d=0;
+@@ -5039,6 +5040,7 @@
+                     const auto route46=q4r46::select(q4r_feature_on(true,q4r_env_state("Q4R_TEST32"),
+                         q4r_env_state("Q4R_LOOKUP32")) && (dict45==-1 || dict45==1),rt.compat46);
+                     rt.dictionary=route46.mode!=0;
++                    rt.rank49=rt.dictionary && !rt.compat46 && q4r_env_state("Q4R_MATCH49")==1;
+                     rt.extra=rt.dictionary && q4r_env_state("Q4R_EXACT_ONLY44")!=1 &&
+                         q4r_feature_on(true,-1,q4r_env_state("Q4R_ADVANCED45"));
+                     rt.shadow=q4r_env_state("Q4R_SHADOW32")==1;
+@@ -5403,6 +5405,8 @@
+                 r.searches,(long long)r.search_us,r.veto,r.probes[1],r.probes[2],r.probes[3],r.restores);
+             SLT_INF(slot,"Q4R_SEARCH46 blocked=%d misses=%d exact=%d lex=%d phrase=%d short=%d long=%d fit=%d\n",
+                     r.blocked46,r.misses46,r.hits46[3],r.hits46[4],r.hits46[5],r.class46[0],r.class46[1],r.fits46);
++            if (r.rank49) SLT_INF(slot,"Q4R_MATCH49 decisions=%d declined=%d verified=%d recalled=%d longer=%d\n",
++                    r.decisions49,r.declined49,slot.lookup32.verified,slot.lookup32.recovered36,slot.lookup32.longer36);
+             for(int i=0;i<9;++i) for(int j=0;j<8;++j) {
+                 const auto & b=r.by[i][j];
+                 if(b.rounds) SLT_INF(slot,"Q4R_ROUTE45 source=%d requested=%d rounds=%d offered=%d kept=%d emitted=%d us=%lld\n",
+@@ -7579,8 +7583,12 @@
+                     const auto & chat46=slot.chat37;
+                     const bool cool46=slot.lookup32.cooldown || chat46.learned.cooldown || chat46.phrase.cooldown;
+                     const int matches46=chat46.learned.matches+chat46.phrase.matches;
++                    const int ranks49=rt.decisions49;
+                     int w=rt.begin(width46,lim,slot.prompt.tokens,slot.sampled,valid,digit,
+-                        slot.lookup32,slot.chat37,[](){return ggml_time_us();},pause46 || probe46 || rt.muse46);
++                        slot.lookup32,slot.chat37,[](){return ggml_time_us();},pause46 || probe46 || rt.muse46,
++                        +[](q4r_lookup32 & base,int available,double rate,int group) {
++                            return base.choose(available,rate,group);
++                        });
+                     if (rt.copy()) {
+                         w=q4r_depth47::chosen(wide47,rt.source==q4r45::arm::exact,w,cap45);
+                         rt.requested=w;
+@@ -7596,6 +7604,7 @@
+                         slot.tlar40_shadow->query();
+                         slot.tlar40_shadow->s.search_us+=ggml_time_us()-t;
+                     }
++                    if(rt.rank49 && slot.lookup32.cooldown>0 && ranks49==rt.decisions49 && lim>0) --slot.lookup32.cooldown;
+                     rt.nano_prior_cap=cap45;
+                     n_draft_cap=n_draft_cap_sampled=w;
+                     spec_adapt.t_d=-1;
+@@ -9797,7 +9806,12 @@
+                 if(q4r_depth47::enabled() && n_draft>3)
+                     SLT_INF(slot,"Q4R_DEPTH47 stage=verified offered=%zu accepted=%zu emitted=%zu\n",
+                         n_draft,slot.spec_draft.size()-1,slot.spec_draft.size());
+-                slot.lookup32.copy42.commit(int(n_draft),int(slot.spec_draft.size())-1);
++                if(slot.rt45.rank49 && n_draft>0 && n_draft<=7) {
++                    auto & base=slot.lookup32;
++                    base.width=int(n_draft);
++                    base.commit(int(slot.spec_draft.size())-1,ggml_time_us()-slot.rt45.start);
++                    base.width=0;
++                } else slot.lookup32.copy42.commit(int(n_draft),int(slot.spec_draft.size())-1);
+             }
+             const bool replay40 = slot.spec_is_replay;
+             const auto ids = std::move(slot.spec_draft);
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -459,6 +459,7 @@
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST49 build=%s layers=46,47,48,49\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST48 build=%s layers=46,47,48\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST45 build=%s realtime=%d advanced=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44), q4r_perf_env_state(std::getenv("Q4R_REALTIME45")), q4r_perf_env_state(std::getenv("Q4R_ADVANCED45")));
+     SRV_INF("Q4R_TEST44 engine=e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944 build=%s batch_arg=%d ubatch_arg=%d ubatch_explicit=%d kv=%d,%d\n",
