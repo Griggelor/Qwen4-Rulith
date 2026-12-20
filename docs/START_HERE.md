@@ -2,7 +2,7 @@
 
 Work on [test40-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test40](TEST40.md). Keep [Test39](TEST39.md) and its [Studio guide](TEST39_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test38 results on the 8060S](TEST38_RESULTS.md) and [cold prefill analysis](TEST39_PREFILL.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for rollback.
+Start with the [complete Test40 portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963), [Studio guide](TEST40_STUDIO.md) and [checksums](TEST40.md). The [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU checks and the independent archive audit passed. Real GPU and model measurements remain open. Keep [Test39](TEST39_STUDIO.md) and stock available. [Test38](TEST38_RESULTS.md) contains prior device results.
 
 ## Decisions and next steps
 

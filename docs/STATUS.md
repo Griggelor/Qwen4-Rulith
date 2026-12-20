@@ -1,6 +1,10 @@
 # Test40 · Muse first, Nano second
 
-[Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. [Test40](TEST40.md) stages the new candidate over [verified Test39 inputs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50620448238). All 74 source records match the distributed Test39. Full native verification pending. GPU NOT_RUN.
+[Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. [Test40](TEST40.md) stages the new candidate over [verified Test39 inputs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50620448238). All 74 source records match the distributed Test39. [Test40 Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio guide](TEST40_STUDIO.md) · [Checksums](TEST40.md). Windows build, synthetic CPU HTTP checks and independent archive audit PASS. Real models, GPU and Studio NOT_RUN.
+
+## 20 December 2026 · Verified full Test40 portable
+
+Use [run 50622332676](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676) and artifact 17365173963 from `46d483c7145bb14ca8613cf7b1de06c3a350d1e3`. The [earlier integration run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50621374680) is superseded even if its completion time is later. The complete candidate includes the optional Muse down path, shared Nano routes and the sorted intermediate. Checked both archive layers, all 83 source files, 328 ZIP entries, 23 x64 binaries, the old and new launcher signatures, unchanged notices and kernel packs, and the absence of the 273 ds41 files. The [archive report](TEST40_PORTABLE.md) distinguishes binary checks from real-device evidence. Next measure Muse G2/G0, then Nano N3/N0, with matched inputs and separate cold, cached and generation times. Keep all other model work paused.
 
 ## 20 December 2026 · Independent CPU checks
 

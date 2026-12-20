@@ -1,6 +1,21 @@
 # Test40 · Muse Glimmer 1.5 und Mistral Nano
 
+20. Dezember 2026 · [**Windows-ZIP für gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio-Anleitung](TEST40_STUDIO.md) · [Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676)
+
 Der neue Windows-Kandidat für Unsloth Studio auf gfx1151 enthält nur die HIP-Engine. Test39 bleibt als [Vergleich und Rückweg](TEST39_STUDIO.md) erhalten. Für weitere Modelle ist keine aktive Entwicklung vorgesehen.
+
+**Windows-Bau, synthetische CPU-Tests und unabhängige ZIP-Prüfung bestanden.** Das Paket ist experimentell. Messungen mit echten Gewichten auf der Radeon 8060S fehlen.
+
+## Download prüfen
+
+Das GitHub-Artefakt `Test40-Studio-gfx1151` aus diesem [Build-Commit](https://github.com/Griggelor/Qwen4-Rulith/commit/46d483c7145bb14ca8613cf7b1de06c3a350d1e3) gehört zu Lauf `50622332676`. Der frühere Integrationslauf enthält weniger Funktionen. GitHub nennt den 19. Januar 2027 als Ablaufdatum des vollständigen Downloads.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Artefakt `Test40-Studio-gfx1151.zip` | 150.564.618 | `37e0b8f71315b14bc210cdbff91691f04b4aafbb8a649cc45032ad6f3410703c` |
+| Enthaltene `Qwen4-Rulith_Portable_gfx1151_Test40-Studio.zip` | 150.564.410 | `792cc88fd62e781c3ae91cfaf4c1d44bfc496efa2076798077629d0b47de58e3` |
+
+Der Download ist gegenüber Test39 um 42,1 Prozent kleiner. Entpackt belegen die 328 Dateien 419.204.877 Byte. Die 273 Dateien unter `ds41/` und die Modellumschaltung im Starter sind entfallen. Die bereits vorhandenen Lizenzbelege und beide Kernelpakete blieben bytegleich.
 
 ## Umsetzung
 
@@ -27,6 +42,9 @@ Der [Windows-Workflow](../.github/workflows/test40.yml) rekonstruiert den [festg
 
 | Prüfung | Ergebnis |
 | --- | --- |
+| [Windows x64 HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/job/156202558596) | PASS. Alle 19 gemeldeten Schritte erfolgreich, einschließlich des neuen HIP-Backends und des HIP-Starters. |
+| CPU-Tests der Server | PASS. Nano mit und ohne eingebauten Draft. Muse mit Produktionsvertrag und inkompatiblem Draft, zusätzlich isoliertes kleines DFlash-2-Paar mit Annahme, Ablehnung, Greedy-Vergleich, festem Seed, Sampling sowie ein- und ausgeschaltetem Präfixvergleich und TLAR. Die gelockerte Testbibliothek fehlt im ZIP. |
+| [Unabhängiger Archivvergleich](../verification/analysis40/portable.py) | PASS. 328 Dateien, alle 83 Quellnachweise, 25 binäre Diagnosekennungen, 23 x64-Programme und Bibliotheken. Die Windows-Prüfung erfasste 4.275 lokale Importsymbole und 50 Profilfälle. |
 | Host mit C++17 und Python | PASS. 16 Tests zu den Auswahlbedingungen, Speichergrenzen, Abbildungen und Quelländerungen. Weitere C++-Programme prüfen 28.759 Präfixfälle, TLAR einschließlich Ringüberlauf und die Zustandsreferenz bis 2.048 Token. |
 | Simulierter Muse-Quantisierer | PASS. Direkte und getrennte Verarbeitung von 39.936 Eingangswerten erzeugten identische 44.928 Byte. [Testumfang und Grenzen](TEST40_DOWN.md). |
 | Simulierter Nano-Kernel | PASS. Sechs Spalten und 96 Updates einschließlich nichtleerer oberer Zustandsspalten und versetzter Zustandszeilen. [Testumfang und Grenzen](TEST40_GDP.md). |

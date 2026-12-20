@@ -2,7 +2,7 @@
 
 **Zuerst Muse Glimmer 1.5 mit DFlash-2, danach Mistral Nano mit internem MTP.** Für den ersten Lauf genügen die normalen Studio-Einstellungen. Das Paket enthält die gemeinsame Windows-HIP-Engine für die Radeon 8060S auf gfx1151. Der separate DeepSeek-Starter und seine Engine entfallen.
 
-[Prüfstand und Prüfsummen](TEST40.md) · [Test39 als Rückweg](TEST39_STUDIO.md)
+[**Vollständiges Windows-ZIP**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676) · [Prüfstand und Prüfsummen](TEST40.md) · [Test39 als Rückweg](TEST39_STUDIO.md)
 
 ## Einrichten
 
