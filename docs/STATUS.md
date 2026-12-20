@@ -1,5 +1,11 @@
 # Test43 · Muse and Nano memory, prefill and independent copy depth
 
+## 20 December 2026 · Test43 portable verified
+
+[Complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) · [Job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941) · [Build](https://github.com/Griggelor/Qwen4-Rulith/commit/c3216560bf3a21323cda680be94fe744de83b0b8) · [Digests, controls and comparison plan](TEST43.md) · [Analysis](../verification/analysis43/README.md). Windows build, isolated synthetic split-prefill comparison in both gather orders, process counter checks and launcher tests PASS. Downloaded both ZIP layers and independently checked 332 entries, 91 staged source records, 23 x64 images and 4276 local symbol imports. Verified unchanged GGML HIP libraries, packs and inherited notices. No ds41 or synthetic server in the package.
+
+All 42 local analysis tests passed. Rechecking the historical sessions reproduced 37 complete replies in eight comparable sessions. No private inputs are stored here. Studio and hardware qualification NOT_RUN. Prioritize Muse and Nano memory and prefill on the Radeon, then exact Flash Next copies at model cap three. Confirm throughput and real-model parity before promotion.
+
 ## 20 December 2026 · Windows copy harness
 
 [First job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655164856) staged all seven deltas. Host test compilation failed on the Windows CRT deprecation annotation for getenv in the extracted code. The Windows-only fixture now requests the ISO API without that annotation and keeps warnings as errors. Production sources unchanged. The local staged suite and 17,920 comparisons passed again. No ZIP from the first attempt.

@@ -1,6 +1,6 @@
 # Portable builds · 20 December 2026
 
-[Test43 plan and controls](TEST43.md) · Native validation pending. Keep Test42 available for comparison.
+[Test43 setup and checksums](TEST43.md) · [Independent download audit](../verification/analysis43/portable.py) PASS. Keep Test42 available for comparison.
 
 [Test42 setup and checksums](TEST42.md) · [Independent audit](../verification/analysis42/portable.py) PASS. Preserve Test41 as a control.
 
@@ -10,6 +10,7 @@
 
 | Build | Use | Evidence |
 | --- | --- | --- |
+| [Test43](TEST43.md) | **Muse and Nano memory, prefill and pauses, independent dictionary including Flash Next** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941), native CPU fixtures and independent archive verification PASS. Real device and Studio NOT_RUN. |
 | [Test42](TEST42.md) | **Muse verification, adaptive DFlash and extended dictionary** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) | [Final Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983), synthetic CPU checks and independent download verification PASS. [First Studio results](TEST42_RESULTS.md) available. Controlled speed and parity checks pending. |
 | [Test41](TEST41.md) | **Flash Next chat dictionary plus Muse and Nano** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230), synthetic CPU checks and independent download verification PASS. GPU and Studio results pending. |
 | [Test40](TEST40_STUDIO.md) | **Muse and Nano, one HIP engine without ds41** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU tests and [download audit](TEST40_PORTABLE.md) PASS. Initial device timings available. |

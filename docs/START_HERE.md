@@ -2,9 +2,9 @@
 
 Work on [test43-muse-nano-ram-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test43-muse-nano-ram-prefill). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-[Test43 controls](TEST43.md) · Native build pending. Check memory, prefill, acceptance and independent copy capacity first.
+[**Test43 Windows package**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941/artifacts/17378391117) · [Setup, controls and hashes](TEST43.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50655402941) · [Checks and log analysis](../verification/analysis43/README.md). Native export, synthetic CPU tests and independent archive verification passed. Studio and Radeon tests remain open.
 
-[**Test42 Windows package**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Setup, controls and hashes](TEST42.md) · [Native job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Independent audit](../verification/analysis42/portable.py). Windows packaging and offline checks passed. Read the [first Test42 device results](TEST42_RESULTS.md). Studio logs show dictionary use with cap 3 on all three families. Check numerical parity and compare throughput under matched conditions. The optional dual-product and panel kernels require device qualification.
+[Test42 control](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Setup, controls and hashes](TEST42.md) · [Native job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Independent audit](../verification/analysis42/portable.py). Windows packaging and offline checks passed. Read the [first Test42 device results](TEST42_RESULTS.md). Studio logs show dictionary use with cap 3 on all three families. Check numerical parity and compare throughput under matched conditions. The optional dual-product and panel kernels require device qualification.
 
 Keep [Test41](TEST41.md) for rollback and [Test40](TEST40_RESULTS.md) for the previous six-session measurements. Earlier build pins and main engine sources remain unchanged.
 
@@ -12,9 +12,9 @@ Keep [Test41](TEST41.md) for rollback and [Test40](TEST40_RESULTS.md) for the pr
 
 See [the Test42 decision on model formats](TEST42_QUANT.md), [draft behavior](TEST42_DRAFT.md) and [host checks](../verification/analysis42/README.md). Read the [Test40 results](TEST40_RESULTS.md), [Muse analysis](TEST41_ARCHITEKTUR.md) and [Nano, speculation and implementation plan](TEST41_VERFAHREN.md). The CPU planning experiments live under [analysis41](../verification/analysis41/).
 
-1. Use 2,048 for both Muse batch settings. Check DFlash-2 against the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
-2. Use 2,048 for both Nano batches. Investigate the Test40 rocBLAS failure at 8,192 separately. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.
-3. Keep Flash Next on Q8_0. Compare with F16 at matched long context and check dictionary use with text and image history. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
+1. Compare Muse INT4 and DFlash-2 with Test42 at 2,048 / 2,048 and Auto up to 3. Repeat with a 4,096 request and verify the applied limit, cold prefill, process snapshots and continuation. Separate free text from exact repetition. Use the synchronized prefill mode only for diagnosis.
+2. Start Nano at 2,048 / 2,048. Repeat the 7,359-token input under the new cap. Check token accounting, pauses, rollback, output parity and peak memory. A successful capped run would establish a workaround for that input. The underlying GPU launch remains unqualified.
+3. Keep Flash Next on Q8_0 and its previous batch settings. At model cap 3 compare exact copy enabled with the coupled control. Check long spans, image boundaries and rollback memory. Keep the existing model formats and avoid unrelated changes.
 
 ## Environment and delivery
 
