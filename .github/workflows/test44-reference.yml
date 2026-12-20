@@ -1,0 +1,135 @@
+name: Test44 upstream reference and staged source audit
+on:
+  push:
+    branches: [test44-rulith10-muse-nano]
+    paths: ['.github/workflows/test44-reference.yml', 'research/test44/source-lock.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inputs:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+          $src='work/rulith/src/llama.cpp'
+          New-Item -ItemType Directory -Force work/input
+          git -C $src archive -o "$pwd/work/input/old.zip" HEAD
+          if ($LASTEXITCODE) {throw 'base archive'}
+          python research/test26_auto/stage.py --engine work/rulith/src/llama.cpp
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test26_auto/attest.py --engine $src --manifest work/base.json
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test28_auto/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source28.json
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test29_verify/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source29.json
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test30_rate/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source30.json
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test32_adaptive/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test26_auto/attest.py --engine $src --manifest work/source32.json
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test33/stage.py $src work/source32.json
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test34/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test35/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test36/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test37/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test38/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test39/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test40/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test41/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test42/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python research/test43/stage.py $src
+          if ($LASTEXITCODE) {throw 'source replay'}
+          python -c "import json,zipfile,pathlib;root=pathlib.Path('$src');z=zipfile.ZipFile('work/input/staged.zip','w',zipfile.ZIP_DEFLATED);[z.write(root/p,p) for p in list(json.load(open('work/source43.json'))['files'])+['LICENSE']];z.close()"
+          if ($LASTEXITCODE) {throw 'stage archive'}
+          Copy-Item work/source43.json work/input
+          git -C $src fetch --depth 1 https://github.com/rulith-dev/llama.cpp.git e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944
+          if ($LASTEXITCODE) {throw 'reference fetch'}
+          git -C $src archive -o "$pwd/work/input/new.zip" e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944
+          if ($LASTEXITCODE) {throw 'reference archive'}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test44-source-audit
+          path: work/input
+          retention-days: 7
+          if-no-files-found: error
+  reference:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch exact engine and recipe; stage disjoint candidate files
+        run: |
+          $ErrorActionPreference='Stop'
+          $l=Get-Content research/test44/source-lock.json -Raw | ConvertFrom-Json
+          git config --global core.autocrlf false
+          git init work/rulith
+          git -C work/rulith fetch --depth 1 $l.distribution.url $l.distribution.commit
+          if ($LASTEXITCODE -ne 0) {throw 'recipe fetch'}
+          git -C work/rulith checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith rev-parse HEAD) -ne $l.distribution.commit) {throw 'recipe drift'}
+          $blob=git -C work/rulith hash-object $l.distribution.manifest_path
+          if ($LASTEXITCODE -ne 0 -or $blob -ne $l.distribution.manifest_git_blob) {throw 'manifest drift'}
+          git init work/rulith/src/llama.cpp
+          git -C work/rulith/src/llama.cpp fetch --depth 1 $l.engine.url $l.engine.commit
+          if ($LASTEXITCODE -ne 0) {throw 'engine fetch'}
+          git -C work/rulith/src/llama.cpp checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0 -or (git -C work/rulith/src/llama.cpp rev-parse HEAD) -ne $l.engine.commit) {throw 'engine drift'}
+      - name: Verify the original release and compile the unmodified HIP reference
+        working-directory: work/rulith
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: '3'
+        run: |
+          python bootstrap/bootstrap.py --verify
+          if ($LASTEXITCODE) {throw 'release mismatch'}
+          python bootstrap/bootstrap.py --toolchain --rocm-version 10.2.0a20260925
+          if ($LASTEXITCODE) {throw 'reference toolchain'}
+          python bootstrap/bootstrap.py --build
+          if ($LASTEXITCODE) {throw 'reference build'}
+          Get-ChildItem -Recurse -Filter llama-server.exe | Get-FileHash
