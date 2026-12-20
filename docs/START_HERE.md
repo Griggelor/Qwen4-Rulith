@@ -2,7 +2,7 @@
 
 Work on [test41-flash-chat-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test41-flash-chat-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-[Test41](TEST41.md) adds Flash Next chat prediction with image boundaries. Windows packaging and device qualification are pending. For a known package start with the [complete Test40 portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963), [Studio guide](TEST40_STUDIO.md) and [checksums](TEST40.md). The [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU checks and the independent archive audit passed. Test40 has initial device data from six sessions. Matched comparisons remain open. Keep [Test39](TEST39_STUDIO.md) and stock available. [Test38](TEST38_RESULTS.md) contains prior device results.
+[Test41](TEST41.md) adds Flash Next chat prediction with image boundaries. Use the [complete Test41 ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) and [check setup and hashes](TEST41.md). Windows build, synthetic CPU checks and archive audit passed. Real Test41 device qualification remains open. For rollback use the [complete Test40 portable](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963), [Studio guide](TEST40_STUDIO.md) and [checksums](TEST40.md). The [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU checks and the independent archive audit passed. Test40 has initial device data from six sessions. Matched comparisons remain open. Keep [Test39](TEST39_STUDIO.md) and stock available. [Test38](TEST38_RESULTS.md) contains prior device results.
 
 ## Decisions and next steps
 
@@ -55,7 +55,7 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For Muse and Nano Studio smoke checks use [Test40](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For Muse and Nano Studio smoke checks use [Test41](TEST41.md) with the [existing Studio settings](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
 - Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and edited prompt prefixes. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 

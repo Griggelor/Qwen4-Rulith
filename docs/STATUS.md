@@ -1,5 +1,9 @@
 # Test41 · Flash Next chat prediction and architecture review
 
+## 20 December 2026 · Test41 Windows candidate
+
+[Complete studio package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) · [Checksums, setup and controls](TEST41.md) · [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230) · [Independent download audit](../verification/analysis41/portable.py). Pinned build `093efc196d55d38b3aee491c78c05cc14fd66b0f`. Windows HIP compilation, 50 launcher cases, local dependencies, synthetic CPU regressions and independent archive verification PASS. 329 entries including the manifest. 84 staged source records match the independent rebuild. Only tools/server/server-context.cpp and tools/server/flash41.h differ from the 83-file Test40 input. Both kernel packs and existing notices are unchanged. No separate ds41 engine or routing. The regenerated Test40 source report only changes its project commit metadata. Test41 GPU, Studio and multimodal model checks NOT_RUN.
+
 ## 20 December 2026 · Analysis and host verification
 
 [Thirty Test40 requests](TEST40_RESULTS.md) on the 8060S gave cold prompt rates of 404.05 tok/s for Muse and 332.62 tok/s for Nano across two processes each. No matched on/off comparison. The [architecture analysis](TEST41_ARCHITEKTUR.md) separates synchronization from GPU costs. [Implementation choices and experiments](TEST41_VERFAHREN.md) cover projection layout, GDP, expert routing, scale coding and longer text verification. CPU experiments PASS for integer subproducts, round-trip exponent coding and synthetic route coverage. Their device speed and real weight distributions are unknown.
@@ -8,7 +12,7 @@ Rebuilt the candidate independently from the 83-file input and matched all 84 st
 
 ## 20 December 2026 · Flash implementation
 
-[Candidate and test protocol](TEST41.md). Reproduced all 83 Test40 source entries from the packaged inventory. Single-slot sampled Flash Auto-MTP requests can use a second exact candidate, lexicon, phrase search and independent TLAR observation. Image positions remain explicit boundaries. Local host checks passed with the staged production lookup and both chat predictors, including a 136K synthetic history. Windows build pending. Physical Test41 GPU and real models NOT_RUN.
+[Candidate and test protocol](TEST41.md). Reproduced all 83 Test40 source entries from the packaged inventory. Single-slot sampled Flash Auto-MTP requests can use a second exact candidate, lexicon, phrase search and independent TLAR observation. Image positions remain explicit boundaries. Local host checks passed with the staged production lookup and both chat predictors, including a 136K synthetic history. Subsequent Windows checks are recorded above.
 
 # Test40 · Muse first, Nano second
 

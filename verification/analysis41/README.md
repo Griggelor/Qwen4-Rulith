@@ -15,6 +15,14 @@ python3 verification/analysis41/integration41.py "$STAGED" g++ -D_GLIBCXX_ASSERT
 
 The first C++ check exercises the actual lookup tables and bounded histories. The second extracts the production expressions for family gating, options, choice and copying into the MTP sample. The upstream eligibility result, clock, vocabulary and slots are simulated. No target model, image encoder, sampler or GPU runs here. See [the implementation review](../../docs/TEST41_ARCHITEKTUR.md) for what the CPU arithmetic, scheduling and scale coding experiments establish.
 
+## Independent archive audit
+
+Use the original GitHub downloads without extracting the outer ZIP files. The [Test39](../../docs/TEST39.md) and [Test40](../../docs/TEST40.md) inputs are checked against pinned digests. The [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230) checks dependencies and runs native probes. The offline audit compares the download with both inventories, the staged source bytes and the marker strings in the executable files.
+
+```sh
+python3 verification/analysis41/portable.py "$TEST41_ZIP" "$TEST39_ZIP" "$STAGED" 401c36eb93ea763b15c6aa52a259c82bcd9dde7529a91706f4f9666385ba79fa 093efc196d55d38b3aee491c78c05cc14fd66b0f "$TEST40_ZIP"
+```
+
 ## Private local evaluation
 
 ```sh

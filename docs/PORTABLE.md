@@ -1,11 +1,12 @@
 # Portable builds · 20 December 2026
 
-[Test41 candidate](TEST41.md) · Windows verification pending. One HIP engine and sibling kernel packs. Keep Test40 for rollback.
+[Test41 setup and checksums](TEST41.md) · [Download audit](../verification/analysis41/portable.py) PASS. One HIP engine and sibling kernel packs. Keep Test40 for rollback.
 
 [Test40 checksums and scope](TEST40.md) · [Studio guide](TEST40_STUDIO.md) · [Archive audit](TEST40_PORTABLE.md). Keep [Test39](TEST39_STUDIO.md) for controlled comparisons and stock for device rollback.
 
 | Build | Use | Evidence |
 | --- | --- | --- |
+| [Test41](TEST41.md) | **Flash Next chat dictionary plus Muse and Nano** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230), synthetic CPU checks and independent download verification PASS. GPU and Studio results pending. |
 | [Test40](TEST40_STUDIO.md) | **Muse and Nano, one HIP engine without ds41** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU tests and [download audit](TEST40_PORTABLE.md) PASS. Initial device timings available. |
 | [Test39](TEST39_STUDIO.md) | **Muse DFlash-2 with chat suggestions, Nano timing reuse and prefill experiments** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630), [CPU tests, provenance and archive checks](TEST39.md). Device tests pending. |
 | [Test38](TEST38_STUDIO.md) | **Muse DFlash-2 prefix projection, Nano Auto-MTP and extended chat prediction** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275), [CPU tests, provenance and 596 payloads](TEST38.md) verified. [First 8060S results](TEST38_RESULTS.md) confirm Muse prefix projection and Nano N4 admission. Matched comparisons remain open. |
