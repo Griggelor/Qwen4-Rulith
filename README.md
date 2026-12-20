@@ -1,10 +1,18 @@
 # Qwen4-Rulith
 
+**Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
+
+Test49 vereint die [Änderungen an der Drafter- und Wörterbuchsteuerung](docs/TEST48.md) und zwei optionale Nano-Pfade. Test50 prüft das unveränderte Windows-Paket und untersucht eine geteilte Projektion außerhalb des Servers. [Test51](docs/TEST51.md) prüft zwei Vorschlagszweige in einem Zielbatch außerhalb des Servers. Die Radeon- und Studio-Abnahme steht aus.
+
+[Windows-Pakete und Prüfsummen](docs/PORTABLE.md) · [Test50](docs/TEST50.md) · [Reproduktion und Grenzen](verification/analysis49/README.md)
+
+## Vergleichsstand Test45
+
 [**Test45 für Windows x64 und gfx1151 herunterladen**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693) · [Start in Studio](docs/TEST45.md) · [Prüfsummen](docs/PORTABLE.md)
 
 Diese experimentelle Engine für Unsloth Studio basiert auf Rulith 0.10.0. Sie wählt bei passenden Textanfragen automatisch zwischen geladenem Drafter, Wörterbuch und direkter Zielausgabe. Flash Next unterstützt zusätzlich einen separaten DFlash2-Kopf und einen [expliziten Dualversuch](docs/DUAL45.md). Muse nutzt DFlash2, Nano internes MTP.
 
-Windows-Bau, CPU-Kontrollen und unabhängige Archivprüfung bestanden. Vollständige Modellläufe auf der Radeon und Studio-Messungen stehen aus.
+Die vorigen Quellstände, Bauanleitungen und Archive bleiben verfügbar.
 
 [Einstieg für Entwickler](docs/START_HERE.md) · [Prüfstand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Logauswertung](verification/analysis45/README.md)
 

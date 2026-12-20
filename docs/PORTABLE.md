@@ -1,4 +1,32 @@
-# Test45 · Portables Windows-Paket für gfx1151
+# Portable Windows-Bauten für gfx1151
+
+**Entwicklungsartefakte vor der Geräteabnahme.** Test46 und Test47 sind Quellstufen. Test50 und Test51 verwenden das unveränderte Test49-Paket. [Status](STATUS.md) · [Schalter](TEST48.md) · [Prüfverfahren](../verification/analysis49/README.md)
+
+Jedes GitHub-Artefakt enthält genau ein portables ZIP mit `hip/`, `.kpack/`, Lizenzdateien und Herkunftsnachweis. Beide unabhängigen Prüfungen erfassten je 334 Einträge, 23 x64-PE-Dateien, 4.283 lokale Importsymbole und 104 Quelldateien. Die vier GGML-DLLs stimmen bytegenau mit Test44 überein. Die Pakete enthalten keine synthetischen Modellfreigaben. Der Echtsystemtest ist zurückgestellt.
+
+## Test49
+
+[GitHub-Artefakt 17390464494](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50687365708/artifacts/17390464494) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50687365708) · [Quellstand dba21012](https://github.com/Griggelor/Qwen4-Rulith/tree/dba210120ba305f3b16ab9e075fa8c339b55a17c) · [Prüfbericht](../verification/analysis49/package.json)
+
+Von GitHub gemeldeter Ablauf am 19. Januar 2027 um 23:23 Uhr MEZ.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 149915985 | `46b9209becee8bee407d2927380cb4da6438cdcf9110b2ab6afa84022dfcd4c6` |
+| `Qwen4-Rulith_Portable_gfx1151_Test49-Studio.zip` | 149915777 | `b538202b6b50e2c1ae3241d12e8121d6fa388397ac99f0ef720f84a1485fde19` |
+
+## Test48
+
+[GitHub-Artefakt 17391061322](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735265/artifacts/17391061322) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735265) · [Quellstand 5c30c4d4](https://github.com/Griggelor/Qwen4-Rulith/tree/5c30c4d4e7a135ef840eb240d509ea85dc4350a6) · [Prüfbericht](../verification/analysis48/package.json)
+
+Von GitHub gemeldeter Ablauf am 19. Januar 2027 um 23:20 Uhr MEZ.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 149913249 | `954d917308c90a919d5649250ab6f8eda230007b0428fcd26dcf78635b8bb2f3` |
+| `Qwen4-Rulith_Portable_gfx1151_Test48-Studio.zip` | 149913041 | `b55d84c1734c5a924db4aff23a327dd48b23c569a42d978c4d7da50fbc871b37` |
+
+## Vergleichsstand Test45 · Portables Windows-Paket für gfx1151
 
 [**Komplettes Test45-Paket herunterladen**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693) · [Einrichtung und Modellwahl](TEST45.md) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769) · [Bauweise](PORTABLE45.md)
 

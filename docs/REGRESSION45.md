@@ -2,7 +2,7 @@
 
 20. Dezember 2026 · [Roadmap](ROADMAP.md) · [Test45 bedienen](TEST45.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md)
 
-**Offen für die nächste Entwicklungsrunde.** Test45 kann bei passenden Textanfragen ältere Funktionen umgehen, obwohl sie beim Start als verfügbar erscheinen. Dieser Eintrag beschreibt den ausgelieferten [Quellstand 9de1ae4](https://github.com/Griggelor/Qwen4-Rulith/tree/9de1ae4bbdbe1aaf3dbe87601fbc737f3489ff44) und die geforderten Änderungen. Das bestehende Paket bleibt unverändert.
+**Historischer Befund für Test45.** Der [aktuelle Abarbeitungsstand](ROADMAP.md) trennt Quelländerungen, CPU-Nachweise und noch offene Modellprüfungen. Test45 kann bei passenden Textanfragen ältere Funktionen umgehen, obwohl sie beim Start als verfügbar erscheinen. Dieser Eintrag beschreibt den ausgelieferten [Quellstand 9de1ae4](https://github.com/Griggelor/Qwen4-Rulith/tree/9de1ae4bbdbe1aaf3dbe87601fbc737f3489ff44) und die geforderten Änderungen. Das bestehende Paket bleibt unverändert.
 
 ## 1 · Gekoppelte Kopiertiefe wiederherstellen
 
@@ -50,10 +50,12 @@ Die folgenden Punkte sind anhand der Verzweigungen im Server belegt. Ob die neue
 
 ## 4 · Prüfung vor dem nächsten Standardwechsel
 
-- [ ] Die sechs Schalterfälle aus Abschnitt 1 als automatischen Test gegen die echte Serverentscheidung aufnehmen. Zusätzlich die Familienfreigaben, `Q4R_PROFILE=0`, die Minimalbreite, feste Seeds und Nullbudgets prüfen. Jeder Fall startet mit frischer Konfiguration.
+- [x] Die sechs Schalterfälle aus Abschnitt 1 als automatischen Test gegen die echte Serverentscheidung aufnehmen. Die [synthetischen Tests](../verification/test46/controls.py) liefen mit Muse.
+- [ ] Zusätzlich für alle Familien die Freigaben, `Q4R_PROFILE=0`, die Minimalbreite, feste Seeds und Nullbudgets prüfen. Jeder Fall startet mit frischer Konfiguration.
 - [ ] Pro unterstützter Kombination die ältere Einzelsteuerung, den unveränderten Test45-Bau und den neuen Kandidaten vergleichen. Den Flash-Dualversuch gesondert prüfen. Jeweils die angeforderte Einstellung, aktive Quelle, Sperrgrund, angebotene und angenommene Positionen protokollieren. Eine Startmeldung allein genügt nicht.
-- [ ] Synthetische Serverläufe mit direkter Zielausgabe vergleichen. Bei Greedy müssen die Tokens übereinstimmen. Bei Sampling die Verifikation, Ablehnung, Rücknahme und Verteilung gesondert prüfen. Kopien, direkte Zielschritte, Modellrunden und Wiederholungen getrennt zählen.
+- [x] Synthetische Greedy-Serverläufe mit direkter Zielausgabe vergleichen. Die [Originalarchive](TEST50.md) lieferten in den geprüften Fällen dieselben Tokens.
+- [ ] Bei Sampling die vollständige Kette einschließlich Verifikation, Ablehnung, Rücknahme und Verteilung gesondert prüfen. Kopien, direkte Zielschritte, Modellrunden und Wiederholungen getrennt zählen.
 - [ ] Auf gfx1151 die [Modellversuche](ROADMAP.md) mit denselben Gewichten, Kontexten und Eingaben durchführen. Gesamtantwortzeit, Prefill, Decode, Suchzeit, Arbeitssatz und tatsächlichen HIP-Aufruf erfassen. Mindestens drei wechselnde Durchgänge je Variante mit Median und Streuung dokumentieren.
 - [ ] Vor dem Wechsel der Voreinstellung je Modell festhalten, welche Funktion erhalten, gleichwertig ersetzt oder ausdrücklich eingeschränkt wurde. Bei fehlender Gleichheit, unerklärtem Wegfall oder unklarem Nettogewinn den bewährten Pfad verfügbar lassen und den neuen Versuch separat schaltbar halten.
 
-**Nachweisstand.** Quellabgleich und isolierte Schalterprüfung durchgeführt. Die Korrekturen, neue automatisierte Vergleichstests und Gerätemessungen sind offen. Die bisherigen [Windows- und CPU-Ergebnisse](STATUS.md) gelten für die dort aufgeführten Fälle.
+**Nachweisstand ab Test46.** Der bestätigte Schalterfehler ist im Kandidaten korrigiert und gegen den isolierten Server geprüft. Die [Umsetzung](TEST48.md), die [Hostkontrollen](../verification/analysis49/README.md) und die [Chronik](STATUS.md) unterscheiden Teilnachweise und fehlende Gerätequalifikation. Die historischen Aussagen oben gelten für das unveränderte Paket Test45.

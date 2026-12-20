@@ -1,24 +1,32 @@
-# Entwicklungsroadmap · Test45
+# Entwicklungsroadmap · Test46 bis Test51
 
-[Stand und Anleitung](TEST45.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Chronik](STATUS.md)
+[Entwicklungsstand](STATUS.md) · [Regler und Schalter](TEST48.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Frühere Abnahmeanforderungen](REGRESSION45.md)
 
-## Erste Priorität · Bestehende Erweiterungen erhalten
+**Aktueller Kandidat ist Test49.** Test46 und Test47 sind getrennt geprüfte Quellstufen. Test48 und Test49 sind eigenständige portable Windows-Bauten. Test50 ist eine Prüfserie auf dem unveränderten Test49-Paket und ein separater Rechenversuch. [Test51](TEST51.md) verifiziert zwei Sequenzen mit geteiltem Präfix in einem Zielbatch. Der Echtsystemtest bleibt zurückgestellt. Die frühere Test45-Fassung und ihre Rezepte bleiben erhalten. Der [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) bestätigt die Gleichheit der synthetischen Muse-Zielausgabe und der Nano-Ausgabe mit und ohne MTP über die drei Originalarchive.
 
-**Vor der nächsten Erweiterung der Automatik prüfen wir, was Test45 im Betrieb tatsächlich nutzt.** Die [Bestandsaufnahme mit Abnahmetests](REGRESSION45.md) unterscheidet einen bestätigten Schalterfehler, umgangene Verfahren und neue Einsatzfälle. Alle folgenden Aufgaben sind offen.
+## Erhalt bestehender Funktionen
 
-- [ ] **Wörterbuch korrigieren.** `Q4R_COPY43=0` muss bei geeigneten Anfragen wieder die gekoppelte Kopiertiefe wählen. Die aktive Test45-Steuerung schaltet damit derzeit die Suche ab. Die sechs dokumentierten Schalterfälle automatisiert prüfen.
-- [ ] **Regler vergleichbar halten.** Die Modellpausen bei Muse und Nano, die MTP-Anpassung bei Flash und Nano, die Muse-Tiefenwahl sowie die Übernahme von Zeitwerten bei Nano-Fortsetzungen wieder einzeln prüfbar machen. Jede Runde genau einem Regler zuordnen und explizite Einstellungen erhalten.
-- [ ] **Kopiertiefe belegen.** Bei Modellgrenze drei die bisherigen exakten Kopien bis sieben bei Flash-MTP mit Sampling und Muse-DFlash2 sowie bis fünf bei Nano-MTP mit Sampling nachweisen, sofern genügend Platz und Rücknahmezustand vorhanden sind. Greedy-MTP, Flash-DFlash2 und Dualbetrieb separat auf längere Kopien prüfen.
-- [ ] **Diagnose erhalten.** Lexikon, Phrasen, zweites Suffix, die vier TLAR-Vergleiche und die Statistik pro Quelle mit und ohne Echtzeitsteuerung prüfen. Für jeden umgangenen Pfad den Grund und für jeden gewählten Pfad die tatsächliche Ausführung zeigen.
+| Arbeitspaket | Implementiert und geprüft | Noch offen |
+| --- | --- | --- |
+| Wörterbuch und Vorrangregeln | Test46 stellt die gekoppelte und kurze Suche wieder her. Alle sechs Konfigurationen und die zusätzliche Schatten- und Exaktprüfung liefen mit synthetischem Muse-Server gegen direkte Greedy-Ausgabe. | Gleiche Schalter mit echten Flash- und Nano-Köpfen und im Flash-Dualbetrieb prüfen. |
+| Regler | Test46 trennt Pausen, Muse-Tiefenwahl, MTP-Fit und [Nano-Zeitwerte](NANO46.md). Test49 ergänzt die Auswahl nach Trefferklasse. Beide Muse-Tiefenregler mit Sampling und die Modellbeobachtung wurden am synthetischen Server ausgeführt. | MTP-Fit mit vollständiger Historie und Nano-Fortsetzungen auf passenden realen Modellen. Vergleich mit identischer Eingabe, Aufwand pro ausgegebenem Token und tatsächlicher Pause. |
+| [Kopiertiefe](DEPTH47.md) | Einzelpfade getrennt zuschaltbar. Der reale Index liefert unter vorgegebener Bestätigung Vorschläge bis sieben. [Dualprüfung mit simulierten Zuständen](DUAL49.md) deckt Tiefen 1 bis 7 ab. | Tatsächlich verifizierte Positionen 4 bis 7 bei Flash und Muse beziehungsweise 4 bis 5 bei Nano. Flash Dual bleibt bei drei, bis beide Köpfe und Rücknahme an echten Zuständen nachgewiesen sind. |
+| Diagnose | Ausgeführte Runden pro Quelle und Breite, alle vier TLAR-Vergleiche im Server, Grenzen bis 200.000 Tokens im Hosttest, Lexikon und Phrasen einschließlich Schattenbetrieb. | Vergleich der Fehlerraten und Suchkosten bei freier Sprache, Programmcode, Werkzeugaufrufen und entfernten Kopien. |
+| Verifikation | [Hosttests](../verification/analysis49/README.md) für Auswahl, Rücknahme, Kontrollgrenzen und 1,4 Millionen Stichproben der Auswahlfunktion. | Gesamte Sampling-Kette mit Grammatik, echten Logits, Abbruch, Fortsetzung und Ressourcenmessung. |
 
-**Vor dem nächsten Standardwechsel** die bewährte Steuerung, das unveränderte Test45-Paket und den Kandidaten mit denselben Eingaben vergleichen. Funktionsgleichheit, Kosten und Speicher getrennt nach Modell dokumentieren. Solange ein Vorteil ungeklärt ist, bleibt der bisherige Pfad als Vergleich erhalten. Die nachfolgenden Geräteversuche und Forschungsaufgaben bleiben auf der Roadmap.
+### Schutz vor erneutem Verlust
+
+1. Jede neue Stufe setzt auf dem zuletzt geprüften Inventar auf. Neue oder geänderte Dateien einzeln erfassen. Der Staging-Schritt bricht bei fehlenden Eltern, falschen Hashes oder zusätzlichen, nicht inventarisierten Änderungen ab.
+2. Die alten Prüfungen unverändert mitführen und bei Änderungen gegen den neuen Code ausführen. Neue Sonderfälle als eigene Tests ergänzen. Ein Startmarker reicht nicht. Eine tatsächlich ausgeführte Route und ihr Ergebnis sind getrennt zu belegen.
+3. Je Modell den bisherigen Pfad, das archivierte Test45 und den Kandidaten gegenüberstellen. Keine automatische Übernahme einer experimentellen Variante ohne Funktionsgleichheit und messbaren Vorteil. Die Test45-Kompatibilität im neuen Prozess ist ein zusätzlicher Vergleich.
+4. Eine neue Standardentscheidung mit Begründung, deaktivierbarer Alternative und Paketkennung festhalten. Ein fehlender Gerätenachweis bleibt offen, auch wenn Windows-Bau und CPU-Kontrollen grün sind.
 
 ## 1 · Vom externen Befund zur eigenen Messung
 
 | Referenz | Umsetzung und Entscheidung |
 | --- | --- |
 | [NAPKIN](https://github.com/mavizao/napkin), Apache 2.0 | Eigenständige Auswahl anhand der Rundenkosten, Zählervorschläge, erneute Proben sowie ein Flash-Experiment mit zwei residenten Köpfen. Kein externer Quellcode, keine Übernahme fremder Leistungszahlen. |
-| [llama.cpp #35200](https://github.com/ggml-org/llama.cpp/pull/35200) | Die extern berichteten 31 von 31 angenommenen Einzelvorschlägen blieben selten. Deshalb folgt das Skipgramm nach den bewährten Quellen und bietet genau ein Token an. Rundenanteil und Suchzeit mitmessen. Suffix-Konsens dient als zusätzliche Kontrolle. Verzweigte Verifikation ist vorerst zurückgestellt. |
+| [llama.cpp #35200](https://github.com/ggml-org/llama.cpp/pull/35200) | Die extern berichteten 31 von 31 angenommenen Einzelvorschlägen blieben selten. Deshalb folgt das Skipgramm nach den bewährten Quellen und bietet genau ein Token an. Rundenanteil und Suchzeit mitmessen. Suffix-Konsens dient als zusätzliche Kontrolle. Die [Zwei-Zweig-Referenz](BRANCH48.md) prüft den Ablauf mit getrennten Aufrufen. |
 | [llama.cpp #35260](https://github.com/ggml-org/llama.cpp/issues/35260) | Bei Muse kann das Wiederholen weit entfernter Textstellen die erzielte DFlash-Akzeptanz beeinflussen. Wir schalten den Kopf bei langen Eingaben nicht pauschal ab. Exakte Kopien erhalten Entfernungsgruppen. Unabhängige Coding-Aufgaben und ausdrücklich verlangte Kopien bei gleicher Kontextlänge vergleichen. |
 | [Inco Flash Next](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2-GGUF) und [Konvertierung](https://huggingface.co/skeggsguy/Qwen3.8-Flash-Next-DFlash2-GGUF) | Eigene Zulassung anhand der tatsächlichen GGUFs, Schichteingänge mit Mittelwert der vier Streams, vollständiger nichtkausaler Block, separater Rücknahmezustand. Die Prüfung des realen Zielmodells ist noch offen. |
 
@@ -32,7 +40,21 @@ Die folgenden Messungen werden je mit demselben Template, Gewichtssatz, Kontext,
 
 ## 3 · Weiterführende Experimente
 
-Die vorhandenen [Test44-Optionen für Muse und Nano](TEST44.md) sind Teil des Test45-Baus. Ihre Auswahl auf gfx1151 ist separat nachzuweisen. Das NPU/GPU-Prefill von NAPKIN, persistente Radix-Checkpoints in 2.048er-Abständen und verzweigte Zielprüfung bleiben Forschungsaufgaben. Vor einer Umsetzung werden Geräteverfügbarkeit, Transferzeiten, exakte Wiederherstellung und Arbeitssatz gegen die vorhandenen Checkpoints geprüft. Sie sind keine Funktionen des Test45-Pakets.
+| Versuch | Stand und verbleibende Grenze |
+| --- | --- |
+| [Test44-Prefill](TEST44.md) | Die bisherigen HIP- und Speicheroptionen bleiben enthalten. Der 7.359-Token-Fehler, tatsächliche Kernelaufrufe und Einsparungen im Arbeitssatz bleiben Geräteaufgaben. |
+| [DFlash-Gather](GATHER48.md) | Bytegleich auf dem Host, dort langsamer. Ausgeschaltet lassen. |
+| [Radix und Checkpoints](PREFIX48.md) | Begrenzter Index über Anfragen im laufenden Prozess. Die Paketprüfung bestätigt die Wiederherstellung bei 2.048 Tokens. Eigenständige persistente KV-Zustände über Prozessgrenzen sowie der Nutzen des Index bei großen Verzweigungen bleiben offen. |
+| [Zwei Vorschläge](BRANCH48.md) | Getrennte Referenzaufrufe bestanden. [Test51](TEST51.md) prüfte die gemeinsame Zielverifikation und Zustandsauswahl außerhalb des Servers in 32 Fällen. Die Einbindung in die Serversteuerung und der Vergleich der Gesamtkosten fehlen. |
+| [Nano-Maske](MASK49.md) und [Q8-Prefill](Q849.md) | Q8_0 mit tatsächlich ausgeführter kompakter Attention und CPU-Greedy-Parität im Test49-Bau bestätigt. Die Positionsmaske blieb auf CPU korrekt aus. Vor Leistungsfreigabe tatsächliche HIP-Auswahl, numerische Gleichheit, Rückfall und Arbeitssatz kontrollieren. |
+| [NPU/GPU](TEST50.md) | Projektion mit getrennten GGML-Graphen auf zwei CPU-Instanzen geprüft. Ohne geeignetes registriertes Gerätepaar bleiben Hardwareversuch und Integration in den Modellgraphen blockiert. |
+
+## Vor einem Echtsystemtest
+
+- [ ] Den separaten Zweigprüfer mit tatsächlichen Vorschlagsquellen und dem Serverablauf verbinden. Wiederverwendbare Checkpoints mit expliziter Speichergrenze weiterentwickeln. Exakte Gleichheit auch nach Verdrängung, Präfixänderung und Abbruch belegen.
+- [ ] Für breite Dual-Kopien einen realistischen Eingabe- und Rücknahmeversuch mit beiden Köpfen bereitstellen. Die Prüfung mit simulierten Zuständen berechtigt nicht zur Lockerung.
+- [ ] Verfügbarkeit eines kompatiblen NPU-Backends und unterstützte Datentypen klären. Die isolierte CPU-Aufteilung ist kein Ersatz für die Gerätequalifikation.
+- [ ] Vor dem Testfenster die nachfolgenden Eingaben und Kontrollen je Modell festschreiben. Keine Übernahme als neuer Standard auf Grundlage synthetischer Ergebnisse.
 
 ## Ausgangsplan Test44 · historisch
 

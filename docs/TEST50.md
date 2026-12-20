@@ -19,3 +19,9 @@ Alle drei Aufteilungen und die ungeteilten Referenzen lieferten identische Werte
 | 192 und 65 | 9,84 (6,01–22,63) | 11,78 (8,65–16,66) |
 
 **NPU/GPU BLOCKED.** Im Kontrollbau war ausschließlich das CPU-Backend registriert. Die Prüfung sagt nichts über die Hardware des Nutzers aus. Das Windows-Paket enthält keinen neuen NPU-Treiber und keine automatische Verteilung. Für echtes heterogenes Prefill fehlen ein qualifiziertes Backend, Messungen mit den realen Matrixtypen, Transfers und Synchronisationsgrenzen im Modellgraphen sowie die Prüfung des zusätzlichen Arbeitssatzes. Eine Attention mit gemeinsamem KV-Zustand darf aus diesem Versuch keine Freigabe zur Zeilenteilung ableiten.
+
+## Paketkontrollen
+
+Die [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) hat die Originalpakete Test45, Test48 und Test49 anhand der festgehaltenen SHA-256-Werte geöffnet. Für jedes Paket wurden sämtliche Nutzlastdateien gegen sein Manifest und der Bau-Commit gegen den jeweiligen Prüfbericht kontrolliert. Die Zielausgabe für synthetisches Muse und die Nano-Ausgabe mit F16 und Q8_0 waren über die drei Versionen gleich. Bei Nano stimmte auch MTP mit Tiefe drei mit der direkten Zielausgabe überein. Verwendet wurden die unveränderten Produktionsbibliotheken mit CPU-Ausführung. Die synthetischen Testfreigaben für einen winzigen Muse-Drafter gehören nur zum getrennten CPU-Job.
+
+Der Test mit einer bearbeiteten Fortsetzung ergab dieselben Tokens wie die kalte Berechnung. Die Prüfung bestätigte einen erstellten und geladenen Checkpoint bei 2.048 Tokens. Der optionale Q8-Prefill lief nur bei ausdrücklicher Freigabe und lieferte auf dem kleinen Modell die gleichen Greedy-Tokens wie der normale Pfad. Die GPU-spezifische Positionsmaske blieb auf CPU aus.

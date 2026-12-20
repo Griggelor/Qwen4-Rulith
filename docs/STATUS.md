@@ -1,6 +1,25 @@
-# Test49 · Entwicklung am 20. Dezember 2026
+# Test49 als Windows-Kandidat · Prüfstand bis Test51
 
-[Regler und Grenzen](TEST48.md) · [Nano-Maske](MASK49.md) · [Nano-Q8](Q849.md) · [Bau](../.github/workflows/test49.yml) · [CPU-Kontrollen](../.github/workflows/test49-cpu.yml)
+**20. Dezember 2026. Entwicklung vor der Geräteabnahme.** [Roadmap](ROADMAP.md) · [Schalter](TEST48.md) · [Pakete und Prüfsummen](PORTABLE.md) · [Prüfverfahren](../verification/analysis49/README.md)
+
+| Prüfung | Stand | Aussage |
+| --- | --- | --- |
+| Test46 und Test47 | PASS für Quellstufen und Hostkontrollen | Moduswahl, Grenzen, Pausen, Zeitwerte und bestätigte Kopierkette mit vorgegebenen Annahmen. Kein eigenständiges Windows-ZIP. |
+| Test48 | [Windows PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735265) · [CPU PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735304) | Vollständiges [Paket geprüft](../verification/analysis48/package.json). Alle sechs Modusfälle, Exakt- und Schattenbetrieb, fester Sampling-Seed und Nano-MTP. |
+| Test49 | [Windows PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50687365708) · [CPU PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688517928) | Vollständiges [Paket geprüft](../verification/analysis49/package.json). Beide Muse-Tiefenregler mit Sampling, Pausenbeobachtung, Trefferklassen, vier TLAR-Vergleiche, Q8-Prefill und zwei echte Flash-Drafter ohne Zielmodell. |
+| Test50 | [Paketvergleich PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688751942) | Die drei Originalpakete lieferten dieselben Tokens auf den geprüften Eingaben. Checkpoint und kalte Neuberechnung stimmen überein. [Aufgeteilte Projektion](TEST50.md) auf CPU bestanden, tatsächliche NPU/GPU-Aufteilung BLOCKED. |
+| Test51 | [Gemeinsamer Zielbatch PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50689115490) | [32 Fälle](TEST51.md) mit synthetischen Zielgewichten und echten Zuständen. Eigenständiges Prüfprogramm außerhalb des Servers. |
+| Echtsystem | NOT_RUN | Keine Änderung an Studio, installierten Modellen oder Nutzer-Engine. Keine Aussage zu Radeon-Tempo, Stabilität, HIP-Dispatch, realer Sampling-Qualität oder Langkontext. |
+
+## 20. Dezember 2026 · Abschluss der Prüfserie
+
+Der ursprüngliche Test49-CPU-Job scheiterte am nicht ausgegebenen Graphmarker. Der [erste Wiederholungslauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688168013) traf danach wie der erste Pakettest auf nicht dekodierbare Bytes im ausführlichen Log. Nach Anpassung des Teststarts und byteweisem Einlesen ist die vollständige Windows-CPU-Suite grün. Der Engine-Bau blieb bei `dba210120ba305f3b16ab9e075fa8c339b55a17c`. Der Q8-Test prüft zusätzlich die ausgeführte kompakte Attention nach der Graphberechnung.
+
+Die [Rundenabrechnung](../verification/analysis49/controls.json) aus je 16 synthetischen Greedy-Anfragen stimmte für Angebote, Annahmen und Verifikationsrunden vollständig mit den unabhängigen Serverzählern überein. Test48 meldete 381 Vorschläge bei 227 Prüfungen, Test49 meldete 378 bei 226. Je 186 wurden angenommen. Von 512 Antworttokens je Lauf lagen 491 innerhalb gemessener Runden. Die Auswertung weist 21 Tokens außerhalb dieser Zeiten aus. Dazu gehören die 16 ersten Zielausgaben. Die Kosten der gesamten Antwort dürfen daraus nicht abgeleitet werden.
+
+Der [Indextest](../verification/analysis49/copies.py) deckte Breiten drei bis sieben, bestätigte Fortsetzung, Teilablehnung, einmalige Rücknahme, Lexikon, Phrasen und Beobachtungsmodus ab. [Sieben Verteilungstests](../verification/analysis49/sampling.py) mit je 200.000 Ziehungen bestanden. Der [Dualtest](DUAL49.md) verwendete simulierte Zustände. Für den getrennten Test51 mit echter Bibliothek konnte Muse in acht Fällen direkt kürzen, Nano benötigte acht Neuaufbauten. Alle geprüften Fortsetzungen stimmten überein. Die Grenze drei für Flash Dual bleibt bestehen.
+
+**Offene Umsetzung** betrifft die Serverintegration der Zweige, unabhängige persistente Zustände und das NPU-Backend. Für längere Dual-Kopien fehlt der Nachweis mit beiden Köpfen. Der experimentelle parallele [Gather](GATHER48.md) war auf dem Host langsamer und bleibt deaktiviert.
 
 ## 20. Dezember 2026 · Gemeinsame Zielverifikation als Test51
 
