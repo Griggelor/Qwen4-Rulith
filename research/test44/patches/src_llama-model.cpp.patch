@@ -1,0 +1,99 @@
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 25b33cb..5588c6d 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -353,8 +353,6 @@ static llama_model * llama_model_mapping(llm_arch arch, const llama_model_params
+             return new llama_model_clef(params);
+         case LLM_ARCH_VLLM_DECISION2:
+             return new llama_model_vllm_decision2(params);
+-        case LLM_ARCH_NEMOCHONK:
+-            return new llama_model_nemochonk(params);
+         case LLM_ARCH_QWEN4EXP:
+             return new llama_model_qwen4exp(params);
+         case LLM_ARCH_MISTRAL3:
+@@ -3526,16 +3524,10 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                     // only the sparse-attention architectures use llama_memory_hybrid_idx
+                     // a null filter_idx means the GGUF has no indexer tensors
+                     llama_memory_hybrid::layer_filter_cb filter_idx  = nullptr;
+-<<<<<<< Test43
+-                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_NEMOCHONK);
+-||||||| 0.9.0
+-                    const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP);
+-=======
+                     const bool needs_mem_idx = (arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_NEMOCHONK);
+                     if (arch == LLM_ARCH_NEMOCHONK && cparams.n_rs_seq > 0 && cparams.n_ubatch <= int64_t(cparams.n_rs_seq) + 1) {
+                         throw std::runtime_error("NemoChonk rollback requires n_ubatch > n_rs_seq + 1");
+                     }
+->>>>>>> 0.10.0
+                     if (arch == LLM_ARCH_FALCON_H1) {
+                         filter_attn = [&](uint32_t) { return true; };
+                         filter_recr = [&](uint32_t) { return true; };
+@@ -3546,14 +3538,8 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                         filter_recr = [&](uint32_t il) {
+                             return hparams.is_recr(il) && hparams.n_ff(il) == 0;
+                         };
+-<<<<<<< Test43
+-                    } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || needs_mem_idx || arch == LLM_ARCH_MINIMAX_01) {
+-||||||| 0.9.0
+-                    } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_MINIMAX_01) {
+-=======
+                     } else if (arch == LLM_ARCH_QWEN3NEXT || arch == LLM_ARCH_QWEN35 || arch == LLM_ARCH_QWEN35MOE || arch == LLM_ARCH_QWEN4EXP || arch == LLM_ARCH_MINIMAX_01 ||
+                                arch == LLM_ARCH_NEMOCHONK) {
+->>>>>>> 0.10.0
+                         filter_attn = [&](uint32_t il) {
+                             return il < hparams.n_layer() && !hparams.is_recr(il);
+                         };
+@@ -3561,32 +3547,18 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                             return il < hparams.n_layer() && hparams.is_recr(il);
+                         };
+ 
+-<<<<<<< Test43
+-                        if (needs_mem_idx && hparams.indexer_head_size > 0) {
+-                            // QSA runs on the dense-attention layers only
+-||||||| 0.9.0
+-                        if (arch == LLM_ARCH_QWEN4EXP && hparams.indexer_head_size > 0) {
+-                            // QSA runs on the dense-attention layers only
+-=======
+                         if (needs_mem_idx && hparams.indexer_head_size > 0) {
+                             // QSA (qwen4exp) and DSA (nemochonk) run on the dense-attention layers only
+->>>>>>> 0.10.0
+                             filter_idx = [&](uint32_t il) {
+                                 return il < hparams.n_layer() && !hparams.is_recr(il);
+                             };
+                         }
+ 
+                         // the MTP draft context holds the MTP block alone: its attention and indexer, no recurrent layer
+-<<<<<<< Test43
+-                        if (needs_mem_idx && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
+-||||||| 0.9.0
+-                        if (arch == LLM_ARCH_QWEN4EXP && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
+-=======
+                         if (needs_mem_idx && params.ctx_type == LLAMA_CONTEXT_TYPE_MTP) {
+                             if (arch == LLM_ARCH_NEMOCHONK && (hparams.n_layer_nextn != 1 || !layers[hparams.n_layer()].nextn.eh_proj)) {
+                                 throw std::runtime_error("NemoChonk MTP requires one loaded NextN block");
+                             }
+->>>>>>> 0.10.0
+                             filter_attn = [&](uint32_t il) { return il >= hparams.n_layer(); };
+                             filter_recr = [&](uint32_t)    { return false; };
+                             if (filter_idx) {
+@@ -3806,6 +3778,20 @@ ggml_cgraph * llama_model::build_graph(const llm_graph_params & params) const {
+                 ggml_set_name(node, "glim.tile.32");
+             } else if (wide && node->src[0]->type == GGML_TYPE_Q4_K && node->ne[1] >= min_rows && node->ne[1] <= 2048) {
+                 ggml_set_name(node, "glim.read");
++            } else if (wide && !fixture && getenv("Q4R_MUSE_WIDE44") && !strcmp(getenv("Q4R_MUSE_WIDE44"), "1") &&
++                    node->src[0]->type == GGML_TYPE_Q4_K &&
++                    (node->ne[1] == 4096 || node->ne[1] == 8192)) {
++                // Test44: tile only known Muse FFN, Q and attention-gate weights. K/V and
++                // output projections keep their existing routes, even if dimensions coincide.
++                int layer = -1; char part[32] = {}; char suffix[16] = {};
++                const auto * w = node->src[0];
++                if (sscanf(w->name, "blk.%d.%31[^.].%15s", &layer, part, suffix) == 3 &&
++                        layer >= 0 && layer < 52 && !strcmp(suffix, "weight") &&
++                        (((!strcmp(part, "ffn_up") || !strcmp(part, "ffn_gate")) && w->ne[0] == 6656 && w->ne[1] == 19968) ||
++                         (!strcmp(part, "ffn_down") && w->ne[0] == 19968 && w->ne[1] == 6656) ||
++                         ((!strcmp(part, "attn_q") || !strcmp(part, "attn_gate")) && w->ne[0] == 6656 && w->ne[1] == 4096))) {
++                    ggml_set_name(node, "glim.wide44");
++                }
+             }
+         }
+     }

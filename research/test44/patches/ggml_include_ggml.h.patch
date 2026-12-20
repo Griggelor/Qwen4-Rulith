@@ -1,0 +1,16 @@
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+index ecaad03..634f61d 100644
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -2883,6 +2883,11 @@ extern "C" {
+             struct ggml_tensor  * score,
+             struct ggml_tensor  * blocks,
+             struct ggml_tensor  * extra);
++    // Compact causal mask. positions contains n_kv key positions followed by n_q query positions.
++    // A negative key denotes an empty or foreign cell.
++    GGML_API struct ggml_tensor * ggml_mask44(
++            struct ggml_context * ctx, struct ggml_tensor * positions, int64_t n_kv, int64_t n_q);
++
+     // strixllama: a layer's K (values = false) or V (values = true) cache view [256, heads, n_kv] (F16, Q8_0 or Q5_1,
+     // quantized ones dequantized as get_rows does) written straight into the packed f16 layouts of qsa3:
+     //   keys   [16, 4, 16, heads * n_kv / 4]: (a, b, c, h * n_kv/4 + n) = K[dim 16c + a][cell 4n + b][head h]

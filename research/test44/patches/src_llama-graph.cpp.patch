@@ -1,0 +1,138 @@
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index e4e62d5..b80bf67 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -49,6 +49,26 @@ static ggml_tensor * build_attn_inp_kq_mask(
+     return res;
+ }
+ 
++// Reserve and execute this path only for one text sequence on a single HIP/CUDA backend.
++static ggml_backend_t mask44_backend(ggml_backend_sched_t sched, llm_arch arch,
++        const llama_hparams & hp, const llama_cparams & cp, const llama_ubatch & u) {
++    static const bool enabled = [] { const char * e = getenv("Q4R_MUSE_MASK44"); return e && !strcmp(e, "1"); }();
++    if (!enabled || arch != LLM_ARCH_MUSE_GLIMMER || !cp.flash_attn || !cp.causal_attn ||
++            !cp.offload_kqv || cp.training || cp.pipeline_parallel || cp.n_seq_max != 1 ||
++            hp.use_alibi || u.n_seqs_unq != 1 || u.n_pos != 1 || !u.token || u.is_mixed()) return nullptr;
++    ggml_backend_t found = nullptr;
++    for (int i = 0; i < ggml_backend_sched_get_n_backends(sched); ++i) {
++        auto backend = ggml_backend_sched_get_backend(sched, i);
++        auto dev = ggml_backend_get_device(backend);
++        if (!dev || ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_CPU) continue;
++        auto reg = ggml_backend_dev_backend_reg(dev);
++        const char * name = reg ? ggml_backend_reg_name(reg) : "";
++        if (found || (strcmp(name, "CUDA") && strcmp(name, "ROCm"))) return nullptr;
++        found = backend;
++    }
++    return found;
++}
++
+ static bool can_reuse_kq_mask(
+         ggml_tensor * kq_mask,
+         const llama_kv_cache_context * mctx,
+@@ -706,6 +726,10 @@ void llm_graph_input_attn_kv_iswa::set_input(const llama_ubatch * ubatch) {
+         }
+     }
+ 
++    if (mask44_positions && mask44_positions->buffer) {
++        mctx->get_base()->set_input_mask44(mask44_positions, ubatch);
++    }
++
+     // the kq mask guards on its own buffer: shared cells leave idxs unbacked while the mask stays live
+     if (self_kq_mask && self_kq_mask->buffer) {
+         mctx->get_base()->set_input_kq_mask(self_kq_mask, ubatch, cparams.causal_attn);
+@@ -747,6 +771,14 @@ bool llm_graph_input_attn_kv_iswa::can_reuse(const llm_graph_params & params) {
+ 
+     bool res = true;
+ 
++    const bool eligible = mask44_backend(params.sched, params.arch, params.hparams, params.cparams, params.ubatch) != nullptr;
++    res &= eligible == (mask44_positions != nullptr);
++    if (mask44_positions) {
++        res &= self_kq_mask_cnv->ne[0] == mctx->get_base()->get_n_kv();
++        res &= self_kq_mask_cnv->ne[1] == params.ubatch.n_tokens;
++        res &= mask44_positions->ne[0] == (int64_t) mctx->get_base()->get_n_kv() + params.ubatch.n_tokens;
++    }
++
+     // base tensors may not be allocated if there are no non-SWA attention layers
+     if (self_k_idxs && self_k_idxs->buffer) {
+         res &= self_k_idxs->ne[0] == params.ubatch.n_tokens;
+@@ -2030,16 +2062,6 @@ llm_graph_qkv llm_graph_context::build_qkv(
+     return { Qcur, Kcur, Vcur };
+ }
+ 
+-<<<<<<< Test43
+-static ggml_tensor * build_relu_clamp(ggml_context * ctx, ggml_tensor * x, float limit) {
+-    if (limit > 0) {
+-        x = ggml_scale(ctx, ggml_tanh(ctx, ggml_scale(ctx, x, 1.0f/limit)), limit);
+-    }
+-    return ggml_relu(ctx, x);
+-}
+-
+-||||||| 0.9.0
+-=======
+ // squared-ReLU input, optionally clamped smoothly to limit*tanh(x/limit) first (nemochonk)
+ static ggml_tensor * build_relu_clamp(ggml_context * ctx, ggml_tensor * x, float limit) {
+     if (limit > 0.0f) {
+@@ -2048,7 +2070,6 @@ static ggml_tensor * build_relu_clamp(ggml_context * ctx, ggml_tensor * x, float
+     return ggml_relu(ctx, x);
+ }
+ 
+->>>>>>> 0.10.0
+ ggml_tensor * llm_graph_context::build_ffn(
+          ggml_tensor * cur,
+          ggml_tensor * up,
+@@ -3362,15 +3383,9 @@ ggml_tensor * llm_graph_context::build_attn(
+         ggml_tensor * sinks,
+         ggml_tensor * v_mla, // TODO: remove
+             float     kq_scale,
+-<<<<<<< Test43
+             int       il,
+-        ggml_tensor * mask) const {
+-||||||| 0.9.0
+-            int       il) const {
+-=======
+-            int       il,
+-        ggml_tensor * kq_mask_in) const {
+->>>>>>> 0.10.0
++        ggml_tensor * kq_mask_in,
++            int64_t   n_kv_max) const {
+     GGML_ASSERT(v_mla == nullptr);
+ 
+     if (inp->self_k_rot) {
+@@ -3413,15 +3428,9 @@ ggml_tensor * llm_graph_context::build_attn(
+         v = mctx_cur->get_v(ctx0, il);
+     }
+ 
+-<<<<<<< Test43
+-    ggml_tensor * kq_mask = mask ? mask : inp->get_kq_mask();
+-||||||| 0.9.0
+-    ggml_tensor * kq_mask = inp->get_kq_mask();
+-=======
+     ggml_tensor * kq_mask = kq_mask_in ? kq_mask_in : inp->get_kq_mask();
+->>>>>>> 0.10.0
+ 
+-    ggml_tensor * cur = build_attn_mha(q, k, v, kq_b, kq_mask, sinks, v_mla, 0, kq_scale, il);
++    ggml_tensor * cur = build_attn_mha(q, k, v, kq_b, kq_mask, sinks, v_mla, n_kv_max, kq_scale, il);
+     cb(cur, "kqv_out", il);
+ 
+     if (inp->self_v_rot) {
+@@ -3993,8 +4002,18 @@ llm_graph_input_attn_kv_iswa * llm_graph_context::build_attn_inp_kv_iswa() const
+         inp->self_k_idxs = mctx_cur->get_base()->build_input_k_idxs(ctx0, ubatch);
+         inp->self_v_idxs = mctx_cur->get_base()->build_input_v_idxs(ctx0, ubatch);
+ 
+-        inp->self_kq_mask = build_attn_inp_kq_mask(ctx0, mctx_cur->get_base(), ubatch, cparams);
+-        inp->self_kq_mask_cnv = inp->self_kq_mask;
++        if (auto backend = mask44_backend(sched, arch, hparams, cparams, ubatch)) {
++            const int64_t nk = mctx_cur->get_base()->get_n_kv();
++            inp->mask44_positions = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, nk + ubatch.n_tokens);
++            ggml_set_input(inp->mask44_positions);
++            ggml_set_name(inp->mask44_positions, "muse.mask44.positions");
++            inp->self_kq_mask_cnv = ggml_mask44(ctx0, inp->mask44_positions, nk, ubatch.n_tokens);
++            ggml_set_name(inp->self_kq_mask_cnv, "muse.mask44");
++            ggml_backend_sched_set_tensor_backend(sched, inp->self_kq_mask_cnv, backend);
++        } else {
++            inp->self_kq_mask = build_attn_inp_kq_mask(ctx0, mctx_cur->get_base(), ubatch, cparams);
++            inp->self_kq_mask_cnv = inp->self_kq_mask;
++        }
+     }
+ 
+     {

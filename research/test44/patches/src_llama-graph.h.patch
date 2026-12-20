@@ -1,0 +1,30 @@
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+index eb481ee..baac2ae 100644
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -553,6 +553,7 @@ public:
+ 
+     ggml_tensor * self_kq_mask         = nullptr; // F32/F16 [n_kv, n_batch/n_stream, 1, n_stream]
+     ggml_tensor * self_kq_mask_cnv     = nullptr; //         [n_kv, n_batch/n_stream, 1, n_stream]
++    ggml_tensor * mask44_positions = nullptr; // I32 [n_kv + n_tokens]
+     ggml_tensor * self_kq_mask_swa     = nullptr; // F32/F16 [n_kv, n_batch/n_stream, 1, n_stream]
+     ggml_tensor * self_kq_mask_swa_cnv = nullptr; //         [n_kv, n_batch/n_stream, 1, n_stream]
+ 
+@@ -1356,15 +1357,9 @@ struct llm_graph_context {
+             ggml_tensor * sinks, // [n_head_q]
+             ggml_tensor * v_mla, // [n_embd_head_v_mla, n_embd_head_v, n_head_v] // TODO: remove
+                   float   kq_scale,
+-<<<<<<< Test43
+                     int   il,
+-            ggml_tensor * mask = nullptr) const;
+-||||||| 0.9.0
+-                    int   il) const;
+-=======
+-                    int   il,
+-            ggml_tensor * kq_mask = nullptr) const; // replaces the input's mask (e.g. a sparse selection)
+->>>>>>> 0.10.0
++            ggml_tensor * kq_mask = nullptr,
++                int64_t   n_kv_max = 0) const; // optional sparse width
+ 
+     llm_graph_input_attn_k  * build_attn_inp_k() const;
+ 

@@ -1,0 +1,53 @@
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 1f8e12c..083f6f3 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -442,7 +442,6 @@ int llama_server(int argc, char ** argv) {
+         return 1;
+     }
+ 
+-<<<<<<< Test43
+ #if defined(_WIN32)
+     // Only the standalone server entrypoint owns the process-wide defaults.
+     // Called after actual CLI/environment parameter resolution, before any
+@@ -455,6 +454,20 @@ int llama_server(int argc, char ** argv) {
+                 params.speculative.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP ? 1 : 2);
+     }
+     if (!q4r_perf_configure(params)) return 1;
++#ifndef Q4R_BUILD44
++#define Q4R_BUILD44 local
++#endif
++#define Q4R_BUILD44_STR_(x) #x
++#define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST44 engine=e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944 build=%s batch_arg=%d ubatch_arg=%d ubatch_explicit=%d kv=%d,%d\n",
++            Q4R_BUILD44_STR(Q4R_BUILD44), params.n_batch, params.n_ubatch, int(params.n_ubatch_explicit),
++            int(params.cache_type_k), int(params.cache_type_v));
++    for (const char * name : {"Q4R_MEMORY43", "Q4R_PREFILL33", "Q4R_MUSE_WIDE44", "Q4R_MUSE_MASK44",
++            "Q4R_NANO_SPARSE44", "Q4R_NANO_PREFILL_GATHER44", "Q4R_EXACT_ONLY44", "Q4R_PHRASE44",
++            "Q4R_COPY43", "Q4R_PAUSE43", "GLIM_BLAS", "NEMO_STREAMS_GEMM", "NEMO_HC_UNFUSED",
++            "GGML_CUDA_DISABLE_GRAPHS"}) {
++        SRV_INF("Q4R_OPTIONS44 key=%s state=%d\n", name, q4r_perf_env_state(std::getenv(name)));
++    }
+     // Explicit CI diagnostic only: exercise the actual GGUF reader,
+     // parser and default application, without allocating a model or GPU context.
+     // Never set this flag in a normal profile or operator package.
+@@ -466,10 +479,8 @@ int llama_server(int argc, char ** argv) {
+     }
+ #endif
+ 
+-||||||| 0.9.0
+-=======
+     // Select the measured prompt shape before fitting the model. An explicit batch limit wins.
+-    if (!getenv("LLAMA_ARG_UBATCH") && params.n_ubatch == 512 && params.n_batch > 512 && !params.model.path.empty()) {
++    if (!params.n_ubatch_explicit && !getenv("LLAMA_ARG_UBATCH") && params.n_ubatch == 512 && params.n_batch > 512 && !params.model.path.empty()) {
+         bool specified = false;
+         for (int i = 1; i < argc; ++i) {
+             const std::string arg(argv[i]);
+@@ -492,7 +503,6 @@ int llama_server(int argc, char ** argv) {
+         }
+     }
+ 
+->>>>>>> 0.10.0
+     SRV_INF("%s", "initializing ...\n");
+ 
+     llama_backend_init();

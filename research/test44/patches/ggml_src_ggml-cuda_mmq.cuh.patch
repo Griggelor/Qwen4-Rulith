@@ -1,0 +1,96 @@
+diff --git a/ggml/src/ggml-cuda/mmq.cuh b/ggml/src/ggml-cuda/mmq.cuh
+index bef372b..8a22d7c 100644
+--- a/ggml/src/ggml-cuda/mmq.cuh
++++ b/ggml/src/ggml-cuda/mmq.cuh
+@@ -1673,13 +1673,10 @@ static bool q4r_moe_scan_enabled() {
+ static bool fork_compact_shape(ggml_type type_x, bool fallback, int cc, bool routed,
+         int64_t nchannels_x, int64_t nchannels_y, int64_t nsamples_x, int64_t nsamples_y,
+         int64_t ncols_max, int64_t ncols_dst, int64_t ncols_x, int64_t nrows_x) {
+-<<<<<<< Test43
+     if (q4r_q8_compact_shape(type_x, fallback, cc, routed, nchannels_x, nchannels_y,
+             nsamples_x, nsamples_y, ncols_max, ncols_dst, ncols_x, nrows_x, q4r_q8_compact_enabled())) return true;
+     if (q4r_flash_compact_shape(type_x, fallback, cc, routed, nchannels_x, nchannels_y,
+             nsamples_x, nsamples_y, ncols_max, ncols_dst, ncols_x, nrows_x, q4r_flash_compact_enabled())) return true;
+-||||||| 0.9.0
+-=======
+     if (!routed || fallback || !GGML_CUDA_CC_IS_RDNA3_5(cc) || nchannels_x != 512 || nchannels_y != 512 ||
+             nsamples_x != 1 || nsamples_y != 1 || ncols_max < 16 || ncols_max > 32768 || ncols_dst != ncols_max * 10) {
+         return false;
+@@ -1688,7 +1685,6 @@ static bool fork_compact_shape(ggml_type type_x, bool fallback, int cc, bool rou
+         static const bool compact = !getenv("NEMO_MMQ_COMPACT") || atoi(getenv("NEMO_MMQ_COMPACT")) != 0;
+         return compact && ((ncols_x == 768 && nrows_x == 4096) || (ncols_x == 4096 && nrows_x == 768));
+     }
+->>>>>>> 0.10.0
+     return (type_x == GGML_TYPE_IQ4_NL || type_x == GGML_TYPE_IQ3_S || type_x == GGML_TYPE_IQ4_XS) &&
+         ((ncols_x == 2560 && nrows_x == 640) || (ncols_x == 640 && nrows_x == 2560));
+ }
+@@ -1762,7 +1758,8 @@ static void launch_mul_mat_q(ggml_backend_cuda_context & ctx, const mmq_args & a
+     const bool n5_selected = n5_candidate && args.J_best == fork_compact_j(args.ncols_dst, args.nchannels_y) &&
+         config.type != GGML_TYPE_COUNT && !config.stream_k &&
+         mmq_get_nbytes_shared(config, cc) <= ggml_cuda_info().devices[id].smpbo;
+-    if (fork_compact_supported(args, fallback, cc) || (n5_selected && q4r_n5_mode40() > 0)) {
++    if ((fork_compact_supported(args, fallback, cc) && !(n5_selected && q4r_n5_mode40() < 0)) ||
++        (n5_selected && q4r_n5_mode40() > 0)) {
+         GGML_ASSERT(!config.stream_k);
+         const int max_descriptors = (args.ncols_dst + J - 1) / J + args.nchannels_y;
+         ggml_cuda_pool_alloc<uint32_t> descriptors(ctx.pool(id), max_descriptors);
+@@ -1874,22 +1871,6 @@ static void launch_mul_mat_q(ggml_backend_cuda_context & ctx, const mmq_args & a
+                 J, args.ncols_max, args.ncols_x, args.nrows_x, block_nums_xy_tiling.x*block_nums_xy_tiling.y*block_nums_xy_tiling.z,
+                 compact_grid.x*compact_grid.y*compact_grid.z);
+         }
+-<<<<<<< Test43
+-        mul_mat_q_routed_compact<type, J, fallback, prec_src1><<<compact_grid, block_dims, nbytes_shared, stream>>>
+-            (args.x, args.y, args.ids_dst, args.expert_bounds, descriptors.get(), max_descriptors, args.dst, args.y_scale,
+-             blocks_per_ne00_fd, args.nrows_x, args.stride_row_x, args.ncols_y, args.nrows_dst,
+-             channel_ratio_fd, args.stride_channel_x, sample_ratio_fd, args.stride_sample_x);
+-        if (n5_selected && q4r_n5_trace40()) {
+-            CUDA_CHECK(cudaGetLastError());
+-            fprintf(stderr, "Q4R_N5_DISPATCH layout=compact J=%d tokens=%lld K=%lld M=%lld\n",
+-                J, (long long) args.ncols_max, (long long) args.ncols_x, (long long) args.nrows_x);
+-        }
+-||||||| 0.9.0
+-        mul_mat_q_routed_compact<type, J, fallback, prec_src1><<<compact_grid, block_dims, nbytes_shared, stream>>>
+-            (args.x, args.y, args.ids_dst, args.expert_bounds, descriptors.get(), max_descriptors, args.dst, args.y_scale,
+-             blocks_per_ne00_fd, args.nrows_x, args.stride_row_x, args.ncols_y, args.nrows_dst,
+-             channel_ratio_fd, args.stride_channel_x, sample_ratio_fd, args.stride_sample_x);
+-=======
+         const int min_width = mxfp4_tail_width();
+         auto launch = [&](auto kernel) {
+             kernel<<<compact_grid, block_dims, nbytes_shared, stream>>>
+@@ -1903,7 +1884,11 @@ static void launch_mul_mat_q(ggml_backend_cuda_context & ctx, const mmq_args & a
+                 launch(mul_mat_q_routed_compact<type, J, fallback, prec_src1, true>);
+             }
+         }
+->>>>>>> 0.10.0
++        if (n5_selected && q4r_n5_trace40()) {
++            CUDA_CHECK(cudaGetLastError());
++            fprintf(stderr, "Q4R_N5_DISPATCH layout=compact J=%d tokens=%lld K=%lld M=%lld\n",
++                J, (long long) args.ncols_max, (long long) args.ncols_x, (long long) args.nrows_x);
++        }
+         return;
+     }
+ 
+@@ -2070,22 +2055,12 @@ extern DECL_MMQ_CASE_W4A4(GGML_TYPE_NVFP4);
+ struct q4r_routes40_buffers { int32_t * inverse; int32_t * ordered; int32_t * bounds; bool build; int32_t * identity; };
+ void ggml_cuda_mul_mat_q_routes40(ggml_backend_cuda_context &, const ggml_tensor *, const ggml_tensor *, const ggml_tensor *, ggml_tensor *, q4r_routes40_buffers *);
+ void ggml_cuda_mul_mat_q(
+-<<<<<<< Test43
+-        ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst);
+-void ggml_cuda_mul_mat_q_pair(ggml_backend_cuda_context & ctx, const ggml_tensor * a, const ggml_tensor * b, const ggml_tensor * x, ggml_tensor * y, ggml_tensor * z);
+-||||||| 0.9.0
+-        ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst);
+-=======
+         ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst,
+         ggml_tensor * relu_sqr = nullptr, ggml_tensor * qkv = nullptr, ggml_tensor * down = nullptr);
+->>>>>>> 0.10.0
++void ggml_cuda_mul_mat_q_pair(ggml_backend_cuda_context & ctx, const ggml_tensor * a, const ggml_tensor * b, const ggml_tensor * x, ggml_tensor * y, ggml_tensor * z);
+ 
+ bool ggml_cuda_should_use_mmq(enum ggml_type type, int cc, int64_t ne11, int64_t n_experts);
+-<<<<<<< Test43
+ 
+ void ggml_cuda_mul_mat_q_down(ggml_backend_cuda_context & ctx, const ggml_tensor * w, const ggml_tensor * x, ggml_tensor * y, const ggml_tensor * gate, const ggml_tensor * up);
+-||||||| 0.9.0
+-=======
+ 
+ bool ggml_cuda_glim_products(ggml_backend_cuda_context & ctx, ggml_tensor ** nodes, ggml_tensor * output, glim_store mode, const ggml_tensor * rms = nullptr);
+->>>>>>> 0.10.0

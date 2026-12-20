@@ -1,0 +1,43 @@
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 8c97d4a..cb7148f 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1418,12 +1418,8 @@ struct common_speculative_impl_draft_dflash : public common_speculative_impl {
+ 
+                 // gather target features per extract layer; the fused decode encodes and
+                 // injects them into the K/V cache at the target positions
+-<<<<<<< Test43
+                 const int64_t gather_start = (q4r_muse35_trace || prefill43) ? llama_time_us() : 0;
+-||||||| 0.9.0
+-=======
+                 const int64_t begin = glim_timing ? ggml_time_us() : 0;
+->>>>>>> 0.10.0
+                 features_buf.resize((size_t) n_chunk * n_embd_enc);
+                 static const bool prefill43_row_gather = [] {
+                     const char * e = std::getenv("Q4R_PREFILL43_GATHER");
+@@ -1490,24 +1486,18 @@ struct common_speculative_impl_draft_dflash : public common_speculative_impl {
+                     q4r_muse36_borrow_logged=true;
+                     SPC_INF("Q4R_MUSE36 borrowed=%d rows=%d width=%d\n", int(direct36),n_chunk,n_embd_enc);
+                 }
++                const int64_t gathered = glim_timing ? ggml_time_us() : 0;
+                 const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, ext36);
+                 if (direct36) llama_batch_ext_clear(ext36);
+                 if (q4r_muse35_trace) {
+                     q4r_muse35_inject_us += llama_time_us() - inject_start;
+                     q4r_muse35_rows += n_chunk;
+                 }
+-<<<<<<< Test43
+-||||||| 0.9.0
+-                const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch_inject.get());
+-=======
+-                const int64_t gathered = glim_timing ? ggml_time_us() : 0;
+-                const int32_t rc = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch_inject.get());
+                 if (glim_timing && rc == 0) {
+                     llama_synchronize(ctx_dft);
+                     fprintf(stderr, "GLIM_TAPS rows=%d gather_us=%lld inject_us=%lld\n", n_chunk,
+                             (long long) (gathered - begin), (long long) (ggml_time_us() - gathered));
+                 }
+->>>>>>> 0.10.0
+                 if (rc != 0) {
+                     LOG_ERR("%s: llama_process(ctx_dft) failed rc=%d (n_tokens=%d, offset=%d)\n",
+                             __func__, rc, (int) n_chunk, (int) offset);

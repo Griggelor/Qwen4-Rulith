@@ -1,0 +1,27 @@
+diff --git a/src/llama-memory-recurrent.cpp b/src/llama-memory-recurrent.cpp
+index cea490e..5e27534 100644
+--- a/src/llama-memory-recurrent.cpp
++++ b/src/llama-memory-recurrent.cpp
+@@ -1,4 +1,3 @@
+-#include "q4r33.h"
+ #include "llama-memory-recurrent.h"
+ 
+ #if defined(__x86_64__) || defined(_M_X64)
+@@ -134,7 +133,7 @@ llama_memory_recurrent::llama_memory_recurrent(
+             throw std::runtime_error("failed to create ggml context for rs cache");
+         }
+ 
+-        const int64_t planes = 1 + q4r33::plane(n_rs_seq, hparams.ssm_householder_count);
++        const int64_t planes = 1LL + n_rs_seq;
+         if (planes * mem_size > INT32_MAX) { throw std::runtime_error("recurrent cache too large"); }
+         const uint32_t n_rows = mem_size * planes;
+         ggml_tensor * r = ggml_new_tensor_2d(ctx, type_r, hparams.n_embd_r(), n_rows);
+@@ -713,7 +712,7 @@ void llama_memory_recurrent::set_rs_idx(llama_seq_id seq_id, uint32_t idx) {
+     GGML_ASSERT((uint32_t) seq_id < n_seq_max);
+     GGML_ASSERT(idx <= n_rs_seq);
+ 
+-    rs_idx[seq_id] = q4r33::plane(idx, hparams.ssm_householder_count);
++    rs_idx[seq_id] = idx;
+ }
+ 
+ std::map<ggml_backend_buffer_type_t, size_t> llama_memory_recurrent::memory_breakdown() const {

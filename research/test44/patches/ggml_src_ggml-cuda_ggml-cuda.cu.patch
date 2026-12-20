@@ -1,0 +1,197 @@
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 72f1a32..db337f5 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2009,6 +2009,11 @@ static bool ggml_cuda_should_fuse_mul_mat(const ggml_tensor * ffn_up,
+                                           const ggml_tensor * ffn_gate_bias = nullptr,
+                                           const ggml_tensor * ffn_up_scale = nullptr,
+                                           const ggml_tensor * ffn_gate_scale = nullptr) {
++    // Marked Muse BLAS products must reach the dispatcher as separate nodes.
++    if (!strcmp(ffn_up->name, "glim.read") || !strcmp(ffn_gate->name, "glim.read") ||
++            !strcmp(ffn_up->name, "glim.wide44") || !strcmp(ffn_gate->name, "glim.wide44")) {
++        return false;
++    }
+     const bool has_bias = ffn_up_bias != nullptr || ffn_gate_bias != nullptr;
+     const bool has_scale = ffn_up_scale != nullptr || ffn_gate_scale != nullptr;
+ 
+@@ -2508,11 +2513,13 @@ static void ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor
+     const bool visual = !strcmp(dst->name, "glim.visual") &&
+         (src0->type == GGML_TYPE_Q4_1 || src0->type == GGML_TYPE_Q8_0 || src0->type == GGML_TYPE_BF16);
+     const bool transient = !strcmp(dst->name, "glim.transient") && ggml_cuda_env_flag("GLIM_LAYER_AUDIT");
+-    const bool read_in = (transient || !strcmp(dst->name, "glim.read")) && src0->type == GGML_TYPE_Q4_K;
++    const bool wide44 = !strcmp(dst->name, "glim.wide44") && src0->type == GGML_TYPE_Q4_K &&
++        (ne11 == 4096 || ne11 == 8192);
++    const bool read_in = (transient || wide44 || !strcmp(dst->name, "glim.read")) && src0->type == GGML_TYPE_Q4_K;
+     if ((visual || read_in) && GGML_CUDA_CC_IS_RDNA3_5(cc) &&
+             ggml_is_matrix(src0) && ggml_is_matrix(src1) && ggml_is_contiguous(src0) && ggml_is_contiguous(src1) &&
+             ggml_is_contiguous(dst) && src0->op == GGML_OP_NONE && !src0->view_src &&
+-            ((read_in && ne11 >= 256 && ne11 <= 2048) || (visual && (ne11 == 512 || ne11 == 2048 || ne11 == 4000 || ne11 == 1000))) &&
++            ((read_in && ((ne11 >= 256 && ne11 <= 2048) || wide44)) || (visual && (ne11 == 512 || ne11 == 2048 || ne11 == 4000 || ne11 == 1000))) &&
+             hint != GGML_HINT_SRC0_IS_HADAMARD && ggml_get_op_params_i32(dst, 0) == GGML_PREC_DEFAULT &&
+             !getenv("GGML_CUDA_CUBLAS_COMPUTE_TYPE")) {
+         char key[80];
+@@ -2540,6 +2547,48 @@ static void ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor
+         }
+         if (!strcmp(mode, "blas")) {
+ #if defined(GGML_USE_HIP)
++            if (wide44) {
++                // One transient FP16 weight conversion, then independent token-axis GEMMs.
++                // Both operands and output are contiguous matrices; reject aliasing and
++                // overflow before constructing any subviews.
++                const auto apart = [](const ggml_tensor * a, const ggml_tensor * b) {
++                    const uintptr_t x = (uintptr_t) a->data, y = (uintptr_t) b->data;
++                    const size_t xs = ggml_nbytes(a), ys = ggml_nbytes(b);
++                    return a->data && b->data && x <= UINTPTR_MAX - xs && y <= UINTPTR_MAX - ys &&
++                        (x + xs <= y || y + ys <= x);
++                };
++                const auto local = [&](const ggml_tensor * t) {
++                    return t->buffer && ggml_backend_buffer_is_cuda(t->buffer) &&
++                        ((ggml_backend_cuda_buffer_context *) t->buffer->context)->device == ctx.device;
++                };
++                if (ne00 == ne10 && ne01 == dst->ne[0] && ne11 == dst->ne[1] &&
++                        local(src0) && local(src1) && local(dst) &&
++                        ggml_backend_buffer_get_usage(src0->buffer) == GGML_BACKEND_BUFFER_USAGE_WEIGHTS &&
++                        ggml_is_matrix(dst) && apart(dst, src0) && apart(dst, src1) &&
++                        (size_t) ggml_nelements(src0) <= SIZE_MAX / sizeof(half)) {
++                    ggml_cuda_pool_alloc<half> expanded(ctx.pool(), ggml_nelements(src0));
++                    ggml_get_to_fp16_cuda(GGML_TYPE_Q4_K)(src0->data, expanded.get(), ggml_nelements(src0), ctx.stream());
++                    ggml_tensor weight = *src0;
++                    weight.type = GGML_TYPE_F16;
++                    weight.data = expanded.get();
++                    weight.nb[0] = sizeof(half);
++                    for (int i = 1; i < GGML_MAX_DIMS; ++i) weight.nb[i] = weight.nb[i - 1]*weight.ne[i - 1];
++                    for (int64_t col = 0; col < ne11; col += 2048) {
++                        ggml_tensor input = *src1, output = *dst;
++                        input.ne[1] = output.ne[1] = std::min<int64_t>(2048, ne11 - col);
++                        input.data = (char *) src1->data + col*src1->nb[1];
++                        output.data = (char *) dst->data + col*dst->nb[1];
++                        input.nb[2] = input.nb[1]*input.ne[1]; input.nb[3] = input.nb[2];
++                        output.nb[2] = output.nb[1]*output.ne[1]; output.nb[3] = output.nb[2];
++                        ggml_cuda_mul_mat_cublas_impl<GGML_TYPE_F16>(ctx, &weight, &input, &output);
++                    }
++                    if (ggml_cuda_env_flag("GLIM_TRACE")) {
++                        fprintf(stderr, "GLIM_WIDE44 %s rows=%lld tile=2048 weight_conversions=1\n", key, (long long) ne11);
++                    }
++                    return;
++                }
++                // Invalid layouts and aliases follow the ordinary dispatcher.
++            } else {
+             const bool ffn = (ne00 == 6656 && ne01 == 19968) || (ne00 == 19968 && ne01 == 6656);
+             if (ffn && !transient && ggml_cuda_env_flag("GLIM_RESIDENT")) {
+                 if (void * ptr = glim_resident(ctx, src0)) {
+@@ -2557,9 +2606,12 @@ static void ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor
+                     return;
+                 }
+             }
++            }
+ #endif
+-            ggml_cuda_mul_mat_cublas(ctx, src0, src1, dst);
+-            return;
++            if (!wide44) {
++                ggml_cuda_mul_mat_cublas(ctx, src0, src1, dst);
++                return;
++            }
+         }
+         if (!strncmp(mode, "mmq", 3) && ggml_cuda_should_use_mmq(src0->type, cc, ne11, 0)) {
+             ggml_tensor output = *dst;
+@@ -6724,7 +6776,6 @@ static int ggml_cuda_mmh_moe_reduce(ggml_backend_cuda_context & ctx, ggml_cgraph
+ #endif
+ }
+ 
+-<<<<<<< Test43
+ #if defined(GGML_USE_HIP)
+ static __device__ __forceinline__ float q4r_hc_mul_rn(const float a, const float b) {
+     float result;
+@@ -7428,8 +7479,6 @@ static int q4r_routes40(ggml_backend_cuda_context * ctx, ggml_cgraph * g, int i)
+ #endif
+ }
+ 
+-||||||| 0.9.0
+-=======
+ static bool ggml_cuda_try_qkv_mmq(ggml_backend_cuda_context & ctx, ggml_cgraph * graph, int i) {
+     static const bool enabled = !getenv("NEMO_QKV_PACK") || atoi(getenv("NEMO_QKV_PACK")) != 0;
+     const int cc = ggml_cuda_info().devices[ctx.device].cc;
+@@ -7477,7 +7526,7 @@ static int glim_fuse(ggml_backend_cuda_context & ctx, ggml_cgraph * graph, int i
+     const auto * input = nodes[0]->src[1];
+     const auto * weight = nodes[0]->src[0];
+     const int64_t rows = input->ne[1];
+-    if (!strcmp(nodes[0]->name, "glim.read") || !strcmp(nodes[0]->name, "glim.reference") || !strcmp(nodes[0]->name, "glim.transient")) {
++    if (!strcmp(nodes[0]->name, "glim.read") || !strcmp(nodes[0]->name, "glim.wide44") || !strcmp(nodes[0]->name, "glim.reference") || !strcmp(nodes[0]->name, "glim.transient")) {
+         return 0;
+     }
+     const bool picture = !strcmp(nodes[0]->name, "glim.picture");
+@@ -7570,7 +7619,6 @@ static int glim_fuse(ggml_backend_cuda_context & ctx, ggml_cgraph * graph, int i
+     return 0;
+ }
+ 
+->>>>>>> 0.10.0
+ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, int i) {
+ 
+     if (ggml_cuda_fusion_disabled()) {
+@@ -7581,7 +7629,6 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+     if (q4r_route_skip) return q4r_route_skip;
+     ggml_tensor * node = cgraph->nodes[i];
+ 
+-<<<<<<< Test43
+ 
+     // Muse40 down: do not materialize an otherwise private GLU intermediate.
+     if (node->op == GGML_OP_GLU && i + 1 < cgraph->n_nodes &&
+@@ -7590,7 +7637,8 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+                                            return p && p[0] == '1' && p[1] == 0; }();
+         ggml_tensor * down = cgraph->nodes[i + 1];
+         const ggml_tensor * gate = node->src[0], * up = node->src[1];
+-        if (enabled40 && down->op == GGML_OP_MUL_MAT && down->src[1] == node && down->src[0] &&
++        if (enabled40 && strcmp(down->name, "glim.read") && strcmp(down->name, "glim.wide44") &&
++            down->op == GGML_OP_MUL_MAT && down->src[1] == node && down->src[0] &&
+             ggml_get_glu_op(node) == GGML_GLU_OP_SWIGLU && ggml_get_op_params_i32(node, 1) == 0 &&
+             gate && up && gate != up && gate->op == GGML_OP_MUL_MAT && up->op == GGML_OP_MUL_MAT &&
+             gate->src[0] && up->src[0] && gate->src[1] && gate->src[1] == up->src[1] &&
+@@ -7662,8 +7710,6 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+         }
+     }
+ 
+-||||||| 0.9.0
+-=======
+     if (node->op == GGML_OP_MUL_MAT && node->ne[0] == 3072 && ggml_cuda_try_qkv_mmq(*cuda_ctx, cgraph, i)) {
+         return 4;
+     }
+@@ -7692,7 +7738,6 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+         }
+     }
+ 
+->>>>>>> 0.10.0
+     if (g_mmh_moe.fold_mul && (node == g_mmh_moe.fold_gin || node == g_mmh_moe.fold_sig)) {
+         return 0;   // the folded shared expert's gate: plain nodes, its MUL is the reduce's
+     }
+@@ -7919,7 +7964,8 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+         const bool prefill42 = pair40 && (regular40 || (tail42 && rows42 >= 128 && rows42 <= 2048));
+         ggml_tensor * b = cgraph->nodes[i + 1];
+         ggml_tensor * glu = cgraph->nodes[i + 2];
+-        if ((prefill42 || verify_pair42) && cuda_ctx->device == ggml_cuda_get_device() &&
++        if ((prefill42 || verify_pair42) && strcmp(node->name, "glim.read") && strcmp(node->name, "glim.wide44") &&
++            strcmp(b->name, "glim.read") && strcmp(b->name, "glim.wide44") && cuda_ctx->device == ggml_cuda_get_device() &&
+             !std::getenv("STRIX_SKIP_OPS") && !std::getenv("STRIX_SKIP_NODES") &&
+             !std::getenv("STRIX_REPEAT") && !std::getenv("STRIX_REPEAT_FILE") &&
+             ggml_get_op_params_i32(node, 0) != GGML_PREC_F32 && ggml_get_op_params_i32(b, 0) != GGML_PREC_F32 &&
+@@ -8202,13 +8248,10 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+         }
+     }
+ 
+-<<<<<<< Test43
+ #if defined(GGML_USE_HIP)
+     if(node->op==GGML_OP_MUL && q4r_try_hc_late_tail(*cuda_ctx,cgraph,i))return 1;
+ #endif
+ 
+-||||||| 0.9.0
+-=======
+     static const bool hc_prefill = !getenv("NEMO_HC_PREFILL") || atoi(getenv("NEMO_HC_PREFILL")) != 0;
+     if (node->op == GGML_OP_DSV4_HC_PRE && node->ne[0] == 3072 &&
+             (node->ne[1] <= 4 || (hc_prefill && node->ne[1] <= 32768 && ggml_is_contiguous(node->src[1]))) &&
+@@ -8294,7 +8337,6 @@ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph
+         }
+     }
+ 
+->>>>>>> 0.10.0
+     // gated_delta_net -> cpy: scatter recurrent-state snapshots into the cache
+     if (node->op == GGML_OP_GATED_DELTA_NET) {
+         ggml_cuda_gated_delta_net_fused_cache fused_state_cpy;

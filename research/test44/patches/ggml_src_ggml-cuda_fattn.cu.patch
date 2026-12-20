@@ -1,0 +1,146 @@
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index f6e3ee7..59f8b19 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -1028,6 +1028,131 @@ static bool q4r_share_try_gather(ggml_backend_cuda_context & ctx,ggml_tensor * d
+     return true;
+ }
+ 
++#ifdef GGML_USE_HIP
++// Test44: one sorted index list and the corresponding additive mask per
++// query. This follows the mask-compaction idea of llama.cpp #30370/#32741;
++// the attention itself reuses Rulith/strixllama's existing F16 gather tile.
++// A strip is checked on the host before use, so an invalid bound, an empty
++// row, or a non-finite value other than -inf falls back to the dense op.
++static __global__ void q4r_nano44_compact(const half * mask, int64_t mask_stride,
++        int32_t * rows, half * compact, int32_t * status,
++        int n_kv, int max_selected, int padded) {
++    const int tid = threadIdx.x;
++    const int q = blockIdx.x;
++    mask += int64_t(q)*mask_stride;
++    rows += int64_t(q)*padded;
++    compact += int64_t(q)*padded;
++    constexpr int warp_size = ggml_cuda_get_physical_warp_size();
++    constexpr int nwarps = 256 / warp_size;
++    const int warp = tid / warp_size, lane = tid % warp_size;
++    __shared__ int warp_counts[nwarps];
++    __shared__ int count;
++    __shared__ unsigned bad;
++    if (tid == 0) { count = 0; bad = 0; }
++    for (int i = tid; i < padded; i += 256) {
++        rows[i] = 0;
++        compact[i] = ggml_cuda_cast<half>(-INFINITY);
++    }
++    __syncthreads();
++    for (int start = 0; start < n_kv; start += 256) {
++        const int i = start + tid;
++        const float m = i < n_kv ? ggml_cuda_cast<float>(mask[i]) : -INFINITY;
++        const bool selected = isfinite(m);
++        if (i < n_kv && !selected && m != -INFINITY) atomicOr(&bad, 1u);
++        const int prefix = warp_prefix_inclusive_sum<int, warp_size>(selected ? 1 : 0);
++        if (lane == warp_size - 1) warp_counts[warp] = prefix;
++        __syncthreads();
++        int before = 0, total = 0;
++#pragma unroll
++        for (int w = 0; w < nwarps; ++w) {
++            before += w < warp ? warp_counts[w] : 0;
++            total += warp_counts[w];
++        }
++        const int pos = count + before + prefix - 1;
++        if (selected && pos < max_selected) {
++            rows[pos] = i;
++            compact[pos] = mask[i];
++        }
++        __syncthreads();
++        if (tid == 0) count += total;
++        __syncthreads();
++    }
++    if (tid == 0) status[q] = !bad && count > 0 && count <= max_selected;
++}
++
++static bool q4r_nano44_try_sparse(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
++    const char * enabled = getenv("Q4R_NANO_SPARSE44");
++    const char * graphs = getenv("GGML_CUDA_DISABLE_GRAPHS");
++    if (!enabled || strcmp(enabled, "1") != 0 || !graphs || strcmp(graphs, "1") != 0) return false;
++    const auto * q = dst->src[0]; const auto * k = dst->src[1];
++    const auto * v = dst->src[2]; const auto * mask = dst->src[3];
++    const int limit = ggml_get_op_params_i32(dst, 4);
++    float bias, softcap;
++    memcpy(&bias, (const float *) dst->op_params + 1, sizeof(bias));
++    memcpy(&softcap, (const float *) dst->op_params + 2, sizeof(softcap));
++    if (!q || !k || !v || !mask || !GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[ctx.device].cc) ||
++        dst->src[4] || dst->src[5] || dst->src[6] || dst->src[7] || dst->src[8] || dst->src[9] ||
++        bias != 0.0f || softcap != 0.0f || ggml_get_op_params_i32(dst, 5) != 0 ||
++        q->type != GGML_TYPE_F32 || dst->type != GGML_TYPE_F32 ||
++        k->type != GGML_TYPE_F16 || v->type != GGML_TYPE_F16 || mask->type != GGML_TYPE_F16 ||
++        q->ne[0] != 256 || k->ne[0] != 256 || v->ne[0] != 256 ||
++        q->ne[1] < 1 || q->ne[3] != 1 || k->ne[3] != 1 || v->ne[3] != 1 ||
++        k->ne[1] < 4096 || k->ne[1] > INT_MAX || limit <= 0 || limit > 8192 ||
++        int64_t(limit)*2 > k->ne[1] || v->ne[1] != k->ne[1] || v->ne[2] != k->ne[2] ||
++        k->ne[2] <= 0 || q->ne[2] % k->ne[2] != 0 ||
++        mask->ne[0] != k->ne[1] || mask->ne[1] < q->ne[1] || mask->ne[2] != 1 || mask->ne[3] != 1 ||
++        !ggml_is_contiguous(mask) || !ggml_is_contiguous(dst) || q->nb[0] != sizeof(float) ||
++        k->nb[0] != sizeof(half) || v->nb[0] != sizeof(half) ||
++        k->nb[1] > INT_MAX || k->nb[2] > INT_MAX || v->nb[1] > INT_MAX || v->nb[2] > INT_MAX ||
++        k->nb[1] % 16 || k->nb[2] % 16 || v->nb[1] % 16 || v->nb[2] % 16 ||
++        uintptr_t(k->data) % 16 || uintptr_t(v->data) % 16) return false;
++
++    constexpr int strip_max = 16;
++    const int padded = (limit + FATTN_KQ_STRIDE - 1) / FATTN_KQ_STRIDE * FATTN_KQ_STRIDE;
++    ggml_cuda_pool_alloc<int32_t> rows(ctx.pool(), size_t(strip_max)*padded);
++    ggml_cuda_pool_alloc<half> compact(ctx.pool(), size_t(strip_max)*padded);
++    ggml_cuda_pool_alloc<int32_t> status(ctx.pool(), strip_max);
++    for (int64_t start = 0; start < q->ne[1]; start += strip_max) {
++        const int n = int(std::min<int64_t>(strip_max, q->ne[1] - start));
++        const auto lp = ggml_cuda_kernel_launch_params(dim3(n), dim3(256), 0, ctx.stream());
++        ggml_cuda_kernel_launch(q4r_nano44_compact, lp,
++            (const half *) ((const char *) mask->data + start*mask->nb[1]), int64_t(mask->nb[1]/sizeof(half)),
++            rows.get(), compact.get(), status.get(), int(k->ne[1]), limit, padded);
++        CUDA_CHECK(cudaGetLastError());
++        int32_t valid[strip_max];
++        CUDA_CHECK(cudaMemcpyAsync(valid, status.get(), n*sizeof(int32_t), cudaMemcpyDeviceToHost, ctx.stream()));
++        CUDA_CHECK(cudaStreamSynchronize(ctx.stream()));
++        for (int i = 0; i < n; ++i) if (!valid[i]) return false;
++
++        // The gather kernel's sequence dimension can represent query rows:
++        // Q's original query stride becomes its sequence stride, while K/V
++        // remain shared across all sequences. Output order is unchanged.
++        ggml_tensor qs = *q, kc = *k, vc = *v, cm = {}, ri = {}, out = *dst;
++        qs.data = (char *) q->data + start*q->nb[1];
++        qs.ne[1] = 1; qs.ne[3] = n; qs.nb[3] = q->nb[1];
++        std::swap(kc.ne[1], kc.ne[2]); std::swap(kc.nb[1], kc.nb[2]);
++        std::swap(vc.ne[1], vc.ne[2]); std::swap(vc.nb[1], vc.nb[2]);
++        cm.type = GGML_TYPE_F16; ri.type = GGML_TYPE_I32;
++        for (auto * t : {&cm, &ri}) {
++            t->ne[0] = padded; t->ne[1] = t->ne[2] = 1; t->ne[3] = n;
++            t->nb[0] = ggml_type_size(t->type); t->nb[1] = t->nb[2] = t->nb[3] = t->nb[0]*padded;
++        }
++        cm.data = compact.get(); ri.data = rows.get();
++        out.data = (char *) dst->data + start*dst->nb[2];
++        out.ne[2] = 1; out.ne[3] = n; out.nb[3] = dst->nb[2];
++        out.src[0] = &qs; out.src[1] = &kc; out.src[2] = &vc; out.src[3] = &cm; out.src[8] = &ri;
++        ggml_set_op_params_i32(&out, 4, 0);
++        ggml_set_op_params_i32(&out, 5, GGML_FLASH_ATTN_EXT_GATHER);
++        ggml_cuda_flash_attn_ext_gather(ctx, &out);
++    }
++    static std::atomic<bool> seen{false};
++    if (!seen.exchange(true, std::memory_order_relaxed))
++        fprintf(stderr, "Q4R_NANO_SPARSE44 schema=1 active=1 kv=%lld queries=%lld bound=%d padded=%d strip=%d host_status_sync=1\n",
++            (long long) k->ne[1], (long long) q->ne[1], limit, padded, strip_max);
++    return true;
++}
++#endif
++
+ void ggml_cuda_flash_attn_ext(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+     ggml_cuda_set_device(ctx.device);
+     if(dst->src[9]){
+@@ -1048,6 +1173,9 @@ void ggml_cuda_flash_attn_ext(ggml_backend_cuda_context & ctx, ggml_tensor * dst
+         ggml_cuda_flash_attn_ext_qsa(ctx, dst);
+         return;
+     }
++#ifdef GGML_USE_HIP
++    if (q4r_nano44_try_sparse(ctx, dst)) return;
++#endif
+     // strixllama: selected indices without a mask are for the qsa3 kernel alone. The kernels below ignore src[5], and
+     // without the mask they attend to every cell of the window - later positions and other conversations included,
+     // as 0.2.7's prompt chunks next to answering conversations did. Fail here rather than compute that

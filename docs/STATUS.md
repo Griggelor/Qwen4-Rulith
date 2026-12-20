@@ -1,6 +1,12 @@
-# Test43 · Muse and Nano memory, prefill and independent copy depth
+# Test44 · Rulith 0.10.0, Muse and Nano
 
-## 20 December 2026 · Current snapshot and Test44 roadmap
+## 20 December 2026 · Integration candidate
+
+- **PASS** · The [reference job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50672603591) reproduced the Test43 inputs. The local integration resolved the overlapping files, verified 96 paths and preserved the adaptive and dictionary code. Explicit large batches are no longer subject to the automatic Test43 limit.
+- **Validation** · Local CPU syntax, compact mask operation, sparse models and expert routing checks passed. [Test43](TEST43.md) remains the previous portable reference. Windows build and qualification of Test44 are pending.
+- **NOT_RUN** · Real models, GPU dispatch, Studio parity and performance. New wide Muse, mask and Nano sparse paths are opt-in. No external contribution submitted.
+
+## 20 December 2026 · Planning snapshot before integration
 
 [Roadmap](ROADMAP.md) · [Flash agent workload](TEST44_FLASH.md) · [Nano sparse attention](TEST44_SPARSE.md) · [Developer checks](../verification/analysis44/README.md) · [Rulith contributions](../contrib/rulith/README.md)
 

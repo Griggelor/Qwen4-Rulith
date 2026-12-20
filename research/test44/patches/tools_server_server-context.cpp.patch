@@ -1,0 +1,144 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 126d924..a169c3c 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -368,7 +368,6 @@ struct strixllama_spec_timing {
+ };
+ static strixllama_spec_timing g_spec_timing;
+ 
+-<<<<<<< Test43
+ // Maximum rollback is n_draft because every valid verifier returns at least
+ // one token. Only PART and bounded RS can prove a restore is impossible.
+ // Unknown/NO/FULL and replay retain the original clone.
+@@ -377,8 +376,6 @@ static bool q4r_need_sampler_clone(bool enabled, bool replay, common_context_seq
+             (type==COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_draft<=n_rs));
+ }
+ 
+-||||||| 0.9.0
+-=======
+ // Owner diagnostics for one text slot. Record raw logits before grammar or sampler filtering.
+ static void glim_row(llama_context * ctx, int index, int pos, int row, int width, int proposal, int pick) {
+     const float * z = llama_get_logits_ith(ctx, index);
+@@ -399,7 +396,6 @@ static void glim_row(llama_context * ctx, int index, int pos, int row, int width
+     fprintf(stderr, "GD row %d %d %d %d %d %d %.9g %d %.9g\n", pos, row, width, proposal, pick, a, z[a], b, z[b]);
+ }
+ 
+->>>>>>> 0.10.0
+ // strixllama: a failing operator new reports the size it asked for and its call stack as module+offset before the
+ // std::bad_alloc surfaces as "bad allocation". That message alone could not tell an out-of-memory machine from a
+ // size computed out of garbage; on this machine it was the first (the commit limit, see docs/measuring.md).
+@@ -725,7 +721,6 @@ static std::atomic<int> g_strix_draft_cap{ [] {
+     return e && *e ? std::max(0, atoi(e)) : INT_MAX;
+ }() };
+ 
+-<<<<<<< Test43
+ // A POST is authoritative even when it sets the same number as a startup default.
+ static std::atomic<bool> g_muse39_runtime_updated{false};
+ static bool muse39_sync_requested() {
+@@ -870,10 +865,7 @@ struct q4r_lookup32 {
+     }
+ };
+ 
+-||||||| 0.9.0
+-=======
+ 
+->>>>>>> 0.10.0
+ struct server_slot {
+     int id;
+     bool trace_host43 = false;
+@@ -2353,6 +2345,13 @@ private:
+         return !e ? -1 : strcmp(e, "0") == 0 ? 0 : strcmp(e, "1") == 0 ? 1 : -2;
+     }
+ 
++    // These controls only restrict dictionary fallbacks; history lookup and
++    // model drafting retain their independent admission and limits.
++    static void q4r_dictionary44(bool & lex, bool & phrase) {
++        if (q4r_env_state("Q4R_EXACT_ONLY44") == 1) lex = phrase = false;
++        if (q4r_env_state("Q4R_PHRASE44") == 0) phrase = false;
++    }
++
+     static bool q4r_feature_on(bool eligible, int master, int feature) {
+         return eligible && (master == -1 || master == 1) && (feature == -1 || feature == 1);
+     }
+@@ -3041,7 +3040,7 @@ private:
+             params_base.n_batch = (int32_t) llama_n_batch(ctx_tgt);
+             params_base.n_ubatch = (int32_t) llama_n_ubatch(ctx_tgt);
+             const bool memory43_on = q4r_env_state("Q4R_PROFILE") != 0 &&
+-                                     q4r_env_state("Q4R_MEMORY43") != 0;
++                                     q4r_env_state("Q4R_MEMORY43") == 1;
+             if (memory43_on && params_base.n_parallel == 1 && !params_base.embedding &&
+                     params_base.speculative.draft.n_ubatch > 2048) {
+                 params_base.speculative.draft.n_ubatch = 2048;
+@@ -3050,7 +3049,6 @@ private:
+                     params_base.n_batch, params_base.n_ubatch, params_base.speculative.draft.n_ubatch);
+         }
+         vocab = llama_model_get_vocab(model_tgt);
+-<<<<<<< Test43
+         char arch36[32]{};
+         llama_model_meta_val_str(model_tgt,"general.architecture",arch36,sizeof(arch36));
+         const bool muse36 = std::strcmp(arch36,"muse-glimmer")==0;
+@@ -3061,8 +3059,6 @@ private:
+             SRV_ERR("%s","Q4R_MUSE36 requires one DFlash-2 assistant and a single draft method\n");
+             return false;
+         }
+-||||||| 0.9.0
+-=======
+         char arch[64] = {};
+         const bool glim = params_base.n_parallel == 1 && llama_model_n_layer(model_tgt) == 52 &&
+             llama_model_meta_val_str(model_tgt, "general.architecture", arch, sizeof(arch)) > 0 &&
+@@ -3072,7 +3068,6 @@ private:
+             common_memory_breakdown_print(ctx_tgt);
+             LOG_JSON("glim_batch", common_json({{"batch", llama_n_batch(ctx_tgt)}, {"ubatch", llama_n_ubatch(ctx_tgt)}}));
+         }
+->>>>>>> 0.10.0
+ 
+         try {
+             decision.init(model_tgt);
+@@ -4903,6 +4898,7 @@ private:
+                         slot.lookup32.second36=q4r_feature_on(flash.active,master37,q4r_env_state("Q4R_FLASH_SUFFIX41"));
+                         slot.chat37.use_lex=q4r_feature_on(flash.active,master37,q4r_env_state("Q4R_FLASH_LEX41"));
+                         slot.chat37.use_echo=q4r_feature_on(flash.active,master37,q4r_env_state("Q4R_FLASH_PHRASE41"));
++                        q4r_dictionary44(slot.chat37.use_lex, slot.chat37.use_echo);
+                         slot.rounds36.on=strixllama_spec_timing::runtime_log() && slot.lookup32.enabled;
+                         SLT_INF(slot,"Q4R_FLASH_CHAT41 schema=1 active=%d lex=%d phrase=%d suffix=%d projector=%d shadow=%d\n",
+                                 int(flash.active),int(slot.chat37.use_lex),int(slot.chat37.use_echo),
+@@ -4929,10 +4925,14 @@ private:
+                     base39.enabled = q4r_feature_on(allow39,q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_MUSE_CHAT39"));
+                     base39.shadow = q4r_env_state("Q4R_SHADOW32")==1;
+                     base39.second36 = slot.chat37.use_lex = slot.chat37.use_echo = base39.enabled;
++                    q4r_dictionary44(slot.chat37.use_lex, slot.chat37.use_echo);
+                     if (strixllama_spec_timing::runtime_log())
+                         SLT_INF(slot,"Q4R_MUSE_CHAT39 enabled=%d sampled=%d shadow=%d\n",
+                                 int(base39.enabled),int(slot.spec_sampling),int(base39.shadow));
+                 }
++                // Nano has no later family-specific assignment; apply the same
++                // restrictions here as for Flash and Muse.
++                q4r_dictionary44(slot.chat37.use_lex, slot.chat37.use_echo);
+                 if (slot.lookup32.enabled && (q4r_muse36 || slot.flash41.active ||
+                             (q4r_nano36_active && !q4r_projector37 && !slot.prompt.tokens.has_mtmd && !task.tokens.has_mtmd)) &&
+                         slots.size()==1 && !slot.audio_stream && task.type==SERVER_TASK_TYPE_COMPLETION &&
+@@ -9412,7 +9412,6 @@ private:
+                     SLT_INF(slot, "accepted %2zu/%2zu draft tokens\n", accepted.size() - 1, n_draft);
+                 }
+ 
+-<<<<<<< Test43
+                 if (muse39_round_width > 0 && !slot.spec_is_replay &&
+                         !slot.chat37.active(slot.lookup32).width &&
+                         int(n_draft)<=muse39_round_width && (!muse39_width.enabled || int(n_draft)==muse39_round_width) && !llama_vocab_is_eog(vocab, accepted.back())) {
+@@ -9431,8 +9430,6 @@ private:
+                         !slot.chat37.active(slot.lookup32).width) {
+                     slot.pause43.observe(int(n_draft), int(accepted.size())-1);
+                 }
+-||||||| 0.9.0
+-=======
+                 if (glim_trace) {
+                     for (size_t i = 0; i <= n_draft; ++i) {
+                         glim_row(slot.ctx_tgt, spec_i_batch[i], slot.stats.n_gen, i, n_draft + 1,
+@@ -9440,7 +9437,6 @@ private:
+                     }
+                 }
+ 
+->>>>>>> 0.10.0
+                 common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
+                 auto & r36=slot.rounds36;
+                 if (r36.start) {

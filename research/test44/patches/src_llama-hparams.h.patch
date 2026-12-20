@@ -1,0 +1,15 @@
+diff --git a/src/llama-hparams.h b/src/llama-hparams.h
+index 335cb00..0057f52 100644
+--- a/src/llama-hparams.h
++++ b/src/llama-hparams.h
+@@ -207,10 +207,6 @@ struct llama_hparams {
+     uint32_t ssm_d_inner = 0;
+     uint32_t ssm_d_state = 0;
+     uint32_t ssm_dt_rank = 0;
+-    bool router_bias_on_logits = false;
+-    float relu_clamp = 0.0f;
+-    uint32_t ssm_householder_count = 0;
+-    float ssm_decay_min = 0.0f;
+     uint32_t ssm_n_group = 0;
+     uint32_t ssm_householder_count = 0; // gated DeltaProduct: delta-rule updates per token
+     float    ssm_decay_min = 0.0f;       // < 0: lower bound of the log decay

@@ -1,0 +1,25 @@
+diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
+index 5d107f2..5fb6b83 100644
+--- a/src/llama-kv-cache.cpp
++++ b/src/llama-kv-cache.cpp
+@@ -4324,6 +4324,20 @@ void llama_kv_cache_context::set_input_kq_mask(ggml_tensor * dst, const llama_ub
+     kv->set_input_kq_mask(dst, ubatch, causal_attn, kv_off);
+ }
+ 
++void llama_kv_cache_context::set_input_mask44(ggml_tensor * dst, const llama_ubatch * ubatch) const {
++    GGML_ASSERT(ubatch->n_seqs_unq == 1 && ubatch->n_tokens > 0);
++    const llama_seq_id seq = ubatch->seq_id[0][0];
++    const auto & cells = kv->get_cells(seq);
++    GGML_ASSERT(dst->type == GGML_TYPE_I32 && dst->ne[0] == n_kv + ubatch->n_tokens);
++    std::vector<int32_t> positions((size_t) dst->ne[0]);
++    for (int32_t j = 0; j < n_kv; ++j) {
++        const uint32_t i = kv_off + j;
++        positions[j] = !cells.is_empty(i) && cells.seq_has(i, seq) ? cells.pos_get(i) : -1;
++    }
++    std::copy(ubatch->pos, ubatch->pos + ubatch->n_tokens, positions.begin() + n_kv);
++    ggml_backend_tensor_set(dst, positions.data(), 0, ggml_nbytes(dst));
++}
++
+ void llama_kv_cache_context::set_input_pos_bucket(ggml_tensor * dst, const llama_ubatch * ubatch) const {
+     kv->set_input_pos_bucket(dst, ubatch);
+ }

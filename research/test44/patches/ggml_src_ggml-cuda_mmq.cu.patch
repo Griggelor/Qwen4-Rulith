@@ -1,0 +1,163 @@
+diff --git a/ggml/src/ggml-cuda/mmq.cu b/ggml/src/ggml-cuda/mmq.cu
+index ead350e..f98d0e1 100644
+--- a/ggml/src/ggml-cuda/mmq.cu
++++ b/ggml/src/ggml-cuda/mmq.cu
+@@ -293,21 +293,6 @@ static ggml_prec ggml_cuda_mmq_get_prec_src1(const ggml_tensor * src0, const ggm
+     return GGML_PREC_Q4;
+ }
+ 
+-<<<<<<< Test43
+-
+-// Only for the closed, single-stream Nano FFN. Extra entries protect the
+-// existing unconditional loads at tile boundaries. No new layout escapes W2.
+-static __global__ void q4r40_identity_rows(int32_t * rows, int count) {
+-    const int j = int(blockIdx.x * blockDim.x + threadIdx.x);
+-    if (j < count + 127) rows[j] = j < count ? j : 0;
+-}
+-
+-static void ggml_cuda_mul_mat_q_impl(
+-        ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst, const ggml_tensor * src0_b, ggml_tensor * dst_b, const ggml_tensor * gate40, const ggml_tensor * up40, q4r_routes40_buffers * route) {
+-||||||| 0.9.0
+-void ggml_cuda_mul_mat_q(
+-        ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst) {
+-=======
+ #ifdef GGML_USE_HIP
+ // One descriptor covers up to 64 sorted routes. Reuse the operand LDS after the last dot barrier.
+ template <bool short_tiles>
+@@ -367,10 +352,16 @@ static __global__ void __launch_bounds__(256) mxfp4_up_pack(
+ }
+ #endif
+ 
+-void ggml_cuda_mul_mat_q(
+-        ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst,
+-        ggml_tensor * relu_sqr, ggml_tensor * qkv, ggml_tensor * down) {
+->>>>>>> 0.10.0
++
++// Only for the closed, single-stream Nano FFN. Extra entries protect the
++// existing unconditional loads at tile boundaries. No new layout escapes W2.
++static __global__ void q4r40_identity_rows(int32_t * rows, int count) {
++    const int j = int(blockIdx.x * blockDim.x + threadIdx.x);
++    if (j < count + 127) rows[j] = j < count ? j : 0;
++}
++
++static void ggml_cuda_mul_mat_q_impl(
++        ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst, const ggml_tensor * src0_b, ggml_tensor * dst_b, const ggml_tensor * gate40, const ggml_tensor * up40, q4r_routes40_buffers * route, ggml_tensor * relu_sqr, ggml_tensor * qkv, ggml_tensor * down) {
+     GGML_ASSERT(        src1->type == GGML_TYPE_F32);
+     GGML_ASSERT(        dst->type  == GGML_TYPE_F32);
+     GGML_ASSERT(!ids || ids->type  == GGML_TYPE_I32); // Optional, used for batched GGML_MUL_MAT_ID.
+@@ -482,7 +473,26 @@ void ggml_cuda_mul_mat_q(
+             }
+         }
+     }
+-<<<<<<< Test43
++    if (!ids && !strncmp(dst->name, "glim.tile.", 10) && GGML_CUDA_CC_IS_RDNA3_5(cc)) {
++        const int j = atoi(dst->name + 10);
++        if (j >= 16 && j <= 128 && j % 16 == 0 && (ne01 % 128 == 0 || (j & (j - 1)) == 0)) {
++            const auto config = ggml_cuda_mmq_get_config(src0->type, j, fallback, cc, prec_src1);
++            if (config.type != GGML_TYPE_COUNT && mmq_get_nbytes_shared(config, cc) <= smpbo) {
++                J_best = j;
++                nthreads_best = config.nthreads;
++                if (ne11 == 16 && getenv("GLIM_TRACE")) {
++                    fprintf(stderr, "GLIM_FEW j=%d rows=16\n", j);
++                }
++            }
++        }
++    }
++    if (!ids && !strncmp(dst->name, "glim.bench.mmq", 14) && getenv("GLIM_BENCH") && GGML_CUDA_CC_IS_RDNA3_5(cc)) {
++        const int width = atoi(dst->name + 14);
++        const auto config = ggml_cuda_mmq_get_config(src0->type, width, fallback, cc, prec_src1);
++        GGML_ASSERT(config.type != GGML_TYPE_COUNT && mmq_get_nbytes_shared(config, cc) <= smpbo);
++        J_best = width;
++        nthreads_best = config.nthreads;
++    }
+ 
+     // Muse40 changes only the chosen existing MMQ tile, before padding.
+     bool muse40_g5_accepted = false;
+@@ -506,29 +516,6 @@ void ggml_cuda_mul_mat_q(
+             muse40::report(up, (long long) ne11, prior, requested, J_best, accepted);
+         }
+     }
+-||||||| 0.9.0
+-=======
+-    if (!ids && !strncmp(dst->name, "glim.tile.", 10) && GGML_CUDA_CC_IS_RDNA3_5(cc)) {
+-        const int j = atoi(dst->name + 10);
+-        if (j >= 16 && j <= 128 && j % 16 == 0 && (ne01 % 128 == 0 || (j & (j - 1)) == 0)) {
+-            const auto config = ggml_cuda_mmq_get_config(src0->type, j, fallback, cc, prec_src1);
+-            if (config.type != GGML_TYPE_COUNT && mmq_get_nbytes_shared(config, cc) <= smpbo) {
+-                J_best = j;
+-                nthreads_best = config.nthreads;
+-                if (ne11 == 16 && getenv("GLIM_TRACE")) {
+-                    fprintf(stderr, "GLIM_FEW j=%d rows=16\n", j);
+-                }
+-            }
+-        }
+-    }
+-    if (!ids && !strncmp(dst->name, "glim.bench.mmq", 14) && getenv("GLIM_BENCH") && GGML_CUDA_CC_IS_RDNA3_5(cc)) {
+-        const int width = atoi(dst->name + 14);
+-        const auto config = ggml_cuda_mmq_get_config(src0->type, width, fallback, cc, prec_src1);
+-        GGML_ASSERT(config.type != GGML_TYPE_COUNT && mmq_get_nbytes_shared(config, cc) <= smpbo);
+-        J_best = width;
+-        nthreads_best = config.nthreads;
+-    }
+->>>>>>> 0.10.0
+     GGML_ASSERT(J_best > 0);
+ 
+     static const bool check_paths = getenv("NEMO_CHECK_PATHS") != nullptr;
+@@ -587,13 +574,6 @@ void ggml_cuda_mul_mat_q(
+             ne02, ne12, s02, s12, s2,
+             ne03, ne13, s03, s13, s3,
+             ne1, J_best};
+-<<<<<<< Test43
+-#if defined(GGML_USE_HIP)
+-        if (src0_b && dst_b && !muse40_g5_accepted &&
+-            panel42::run(ctx, args, stream, src0_b, dst_b, cc, prec_src1, fallback, smpbo)) return;
+-#endif
+-||||||| 0.9.0
+-=======
+         if (qkv) {
+             // Same K, quantizer, tile geometry and input. Only the weight pointer and output slice change.
+             mmq_args part = args;
+@@ -607,7 +587,10 @@ void ggml_cuda_mul_mat_q(
+             }
+             return;
+         }
+->>>>>>> 0.10.0
++#if defined(GGML_USE_HIP)
++        if (src0_b && dst_b && !muse40_g5_accepted &&
++            panel42::run(ctx, args, stream, src0_b, dst_b, cc, prec_src1, fallback, smpbo)) return;
++#endif
+         ggml_cuda_mul_mat_q_switch_type(ctx, args, stream, prec_src1);
+         if (muse40_g5_accepted) { muse40::g5_launched(ne00 == 6656, (long long) ne11, J_best); }
+         if (src0_b && dst_b) {
+@@ -728,7 +711,7 @@ void ggml_cuda_mul_mat_q(
+         ggml_cuda_pool_alloc<uint32_t> descriptors(ctx.pool(), capacity);
+         ggml_cuda_pool_alloc<char> hidden(ctx.pool(), size_t(routes)*32*sizeof(block_q8_1_mmq) + src1_q8_1_padding);
+         build_mmq_routed_descriptors<64><<<1, MMQ_ROUTED_MAX_EXPERTS, 0, stream>>>(
+-                expert_bounds.get(), descriptors.get(), 512, capacity);
++                expert_bounds, descriptors.get(), 512, capacity);
+ 
+         const auto config = ggml_cuda_mmq_get_config(GGML_TYPE_MXFP4, 64, false, cc, GGML_PREC_Q8);
+         const size_t lds = mmq_get_nbytes_shared(config, cc);
+@@ -764,17 +747,17 @@ void ggml_cuda_mul_mat_q(
+ }
+ 
+ 
+-void ggml_cuda_mul_mat_q(ggml_backend_cuda_context & ctx, const ggml_tensor * a, const ggml_tensor * x, const ggml_tensor * ids, ggml_tensor * y) {
+-    ggml_cuda_mul_mat_q_impl(ctx, a, x, ids, y, nullptr, nullptr, nullptr, nullptr, nullptr);
++void ggml_cuda_mul_mat_q(ggml_backend_cuda_context & ctx, const ggml_tensor * a, const ggml_tensor * x, const ggml_tensor * ids, ggml_tensor * y, ggml_tensor * relu_sqr, ggml_tensor * qkv, ggml_tensor * down) {
++    ggml_cuda_mul_mat_q_impl(ctx, a, x, ids, y, nullptr, nullptr, nullptr, nullptr, nullptr, relu_sqr, qkv, down);
+ }
+ void ggml_cuda_mul_mat_q_routes40(ggml_backend_cuda_context & ctx, const ggml_tensor * a, const ggml_tensor * x, const ggml_tensor * ids, ggml_tensor * y, q4r_routes40_buffers * r) {
+-    ggml_cuda_mul_mat_q_impl(ctx, a, x, ids, y, nullptr, nullptr, nullptr, nullptr, r);
++    ggml_cuda_mul_mat_q_impl(ctx, a, x, ids, y, nullptr, nullptr, nullptr, nullptr, r, nullptr, nullptr, nullptr);
+ }
+ void ggml_cuda_mul_mat_q_pair(ggml_backend_cuda_context & ctx, const ggml_tensor * a, const ggml_tensor * b, const ggml_tensor * x, ggml_tensor * y, ggml_tensor * z) {
+-    ggml_cuda_mul_mat_q_impl(ctx, a, x, nullptr, y, b, z, nullptr, nullptr, nullptr);
++    ggml_cuda_mul_mat_q_impl(ctx, a, x, nullptr, y, b, z, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+ }
+ void ggml_cuda_mul_mat_q_down(ggml_backend_cuda_context & ctx, const ggml_tensor * w, const ggml_tensor * x, ggml_tensor * y, const ggml_tensor * gate, const ggml_tensor * up) {
+-    ggml_cuda_mul_mat_q_impl(ctx, w, x, nullptr, y, nullptr, nullptr, gate, up, nullptr);
++    ggml_cuda_mul_mat_q_impl(ctx, w, x, nullptr, y, nullptr, nullptr, gate, up, nullptr, nullptr, nullptr, nullptr);
+ }
+ 
+ bool ggml_cuda_should_use_mmq(enum ggml_type type, int cc, int64_t ne11, int64_t n_experts) {
