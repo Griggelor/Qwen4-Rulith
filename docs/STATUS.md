@@ -2,6 +2,12 @@
 
 **[Geprüftes Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769/artifacts/17389108693)** · [Bedienung](TEST45.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Entwicklung](START_HERE.md)
 
+## 20. Dezember 2026 · Vorrang für den Erhalt bisheriger Erweiterungen
+
+Die [Roadmap](ROADMAP.md) beginnt mit den [offenen Korrekturen und Vergleichstests](REGRESSION45.md). Der Quellabgleich mit allen 100 Einträgen des Test45-Inventars war erfolgreich. Eine isolierte C++17-Prüfung mit sechs Konfigurationen zeigt eine Abweichung vom Test43-Verhalten. Bei aktiver Einzelsteuerung führt `Q4R_COPY43=0` zur Abschaltung des Wörterbuchs. Die gekoppelte Suche muss wiederhergestellt werden.
+
+Weitere Prüfaufträge betreffen Modellpausen, MTP-Anpassung, Muse-Tiefenwahl, Nano-Fortsetzungen, lange Kopien, TLAR und die Vorrangregeln für Schalter. Für die neueren Flash-Pfade bleibt die Schutzgrenze bis zur gesonderten Abnahme bestehen. Die Auswirkungen auf die Geschwindigkeit sind ungemessen. Dieser Stand ändert ausschließlich die Dokumentation. Engine, Paket, Prüfsummen und bisherige Testergebnisse bleiben unverändert.
+
 ## 20. Dezember 2026 · Test45-Paket und Abschlussprüfung
 
 - **PASS** für den [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50683026769) bei `9de1ae4bbdbe1aaf3dbe87601fbc737f3489ff44`, Start und Hilfe, 50 Profile, Muse-Zulassung, synthetische Nano-Rücknahme und tatsächliche CPU-Batchgrößen. Von 7.359 frischen Nano-Tokens gingen bei angeforderten 8.192 alle 7.359 gemeinsam ein.

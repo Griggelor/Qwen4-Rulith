@@ -12,6 +12,10 @@ Windows x64, AMD Strix Halo gfx1151, HIP und der vorhandene Custom-Engine-Dialog
 
 Der Nachbau verifiziert 96 Dateien aus Test44 und anschließend 100 Dateien aus Test45. Die Änderungen betreffen fünf bestehende Dateien und vier neue Header. Die vier GGML-Bibliotheken stammen aus dem erfolgreichen, fest gepinnten Test44-HIP-Build. Die übrigen vier Engine-DLLs werden neu gebaut. Tests mit veränderten Modellgrößen laufen in getrennten CPU-Kopien. Diese Kopien gelangen nie ins Paket.
 
+## Nächste Entwicklungsaufgabe
+
+Zuerst die [bisherigen Erweiterungen und Schalter](REGRESSION45.md) absichern. In Test45 verhindert `Q4R_COPY43=0` bei aktiver Echtzeitsteuerung den vorgesehenen Vergleich mit gekoppelten Kopien. Die [Roadmap](ROADMAP.md) führt die Korrektur und die Vergleichstests vor dem nächsten Standardwechsel auf.
+
 ## Nächster Nachweis
 
 Greedy-Ausgabe gegen das Zielmodell allein vergleichen, dann Sampling, kalte und warme Anfragen sowie Ablehnungen messen. Bei Muse freie Antworten von entfernten Textkopien trennen. Bei Nano den 7.359-Token-Fall zuerst ohne MTP prüfen. Bei Flash Next zunächst MTP und DFlash2 einzeln, dann beide resident mit wechselnder Vorschlagsquelle testen. Reale Messungen sind für jede Aussage zu Tempo, Speicher und Gerätestabilität erforderlich. Die frühere [Test43-Engine](TEST43.md) bleibt Vergleichsbasis.

@@ -2,6 +2,17 @@
 
 [Stand und Anleitung](TEST45.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Chronik](STATUS.md)
 
+## Erste Priorität · Bestehende Erweiterungen erhalten
+
+**Vor der nächsten Erweiterung der Automatik prüfen wir, was Test45 im Betrieb tatsächlich nutzt.** Die [Bestandsaufnahme mit Abnahmetests](REGRESSION45.md) unterscheidet einen bestätigten Schalterfehler, umgangene Verfahren und neue Einsatzfälle. Alle folgenden Aufgaben sind offen.
+
+- [ ] **Wörterbuch korrigieren.** `Q4R_COPY43=0` muss bei geeigneten Anfragen wieder die gekoppelte Kopiertiefe wählen. Die aktive Test45-Steuerung schaltet damit derzeit die Suche ab. Die sechs dokumentierten Schalterfälle automatisiert prüfen.
+- [ ] **Regler vergleichbar halten.** Die Modellpausen bei Muse und Nano, die MTP-Anpassung bei Flash und Nano, die Muse-Tiefenwahl sowie die Übernahme von Zeitwerten bei Nano-Fortsetzungen wieder einzeln prüfbar machen. Jede Runde genau einem Regler zuordnen und explizite Einstellungen erhalten.
+- [ ] **Kopiertiefe belegen.** Bei Modellgrenze drei die bisherigen exakten Kopien bis sieben bei Flash-MTP mit Sampling und Muse-DFlash2 sowie bis fünf bei Nano-MTP mit Sampling nachweisen, sofern genügend Platz und Rücknahmezustand vorhanden sind. Greedy-MTP, Flash-DFlash2 und Dualbetrieb separat auf längere Kopien prüfen.
+- [ ] **Diagnose erhalten.** Lexikon, Phrasen, zweites Suffix, die vier TLAR-Vergleiche und die Statistik pro Quelle mit und ohne Echtzeitsteuerung prüfen. Für jeden umgangenen Pfad den Grund und für jeden gewählten Pfad die tatsächliche Ausführung zeigen.
+
+**Vor dem nächsten Standardwechsel** die bewährte Steuerung, das unveränderte Test45-Paket und den Kandidaten mit denselben Eingaben vergleichen. Funktionsgleichheit, Kosten und Speicher getrennt nach Modell dokumentieren. Solange ein Vorteil ungeklärt ist, bleibt der bisherige Pfad als Vergleich erhalten. Die nachfolgenden Geräteversuche und Forschungsaufgaben bleiben auf der Roadmap.
+
 ## 1 · Vom externen Befund zur eigenen Messung
 
 | Referenz | Umsetzung und Entscheidung |

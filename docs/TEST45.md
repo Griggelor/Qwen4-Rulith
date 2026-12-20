@@ -14,6 +14,12 @@
 | Muse Glimmer 1.5 INT4 | Eigener Muse-DFlash2-Kopf. Exakte Kopien und Modellvorschläge haben getrennte Kosten und Grenzen. Die Entfernung einer Kopie hilft bei der Auswertung langer Prompts. |
 | Mistral Nano MXFP4 | Internes MTP mit `draft-mtp`. Kein zusätzlicher DFlash2-Kopf. Für den ersten Gerätetest Batch und Microbatch 2.048 verwenden. |
 
+## Bekannte Einschränkung beim Vergleich mit Test43
+
+Bei aktiver Echtzeitsteuerung schaltet `Q4R_COPY43=0` im ausgelieferten Test45-Paket die Wörterbuchsuche ab. Damit lässt sich die frühere gekoppelte Kopiertiefe nicht isoliert messen. Für eine Kontrolle des bisherigen Einzelpfads beide Schalter `Q4R_REALTIME45=0` und `Q4R_COPY43=0` setzen, sofern der frühere Pfad die Anfrage unterstützt. Dabei wechselt auch die Regelung. `Q4R_COPY43_MAX=3` setzt nur eine feste Obergrenze.
+
+Die bisherigen Modellpausen und die ältere Muse-Tiefenwahl greifen in von Test45 gesteuerten Runden nicht. Die [Bestandsaufnahme](REGRESSION45.md) dokumentiert weitere Unterschiede und die geplanten Vergleichstests.
+
 ## Steuerung
 
 Die Auswahl ist im Testpaket für passende Textanfragen automatisch aktiv. Sie verwendet einen bereits geladenen Modellkopf, das Wörterbuch oder direkte Zielausgabe. Das Zielmodell prüft jede vorgeschlagene Folge. Die [Entscheidungsregel](POLICY45.md) berücksichtigt die verstrichene Zeit je ausgegebenem Token. Das Ziel ist eine kürzere gesamte Antwortzeit. Ein hoher Anteil angenommener Vorschläge allein reicht dafür nicht.
