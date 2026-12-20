@@ -1,0 +1,21 @@
+name: Test45 public Flash GGUF contracts
+on:
+  push:
+    branches: [test45-realtime-flash-muse-nano]
+    paths: ['.github/workflows/sidecars45.yml', 'verification/test45/sidecars.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        owner: [incoai, skeggsguy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -u verification/test45/sidecars.py ${{ matrix.owner }}
