@@ -50,8 +50,8 @@ Target native Windows x64 HIP on AMD Strix Halo (gfx1151), using the existing Un
 
 ## Measurement method
 
-- For Muse and Nano Studio smoke checks use [Test39](TEST39_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
+- For Muse and Nano Studio smoke checks use [Test40](TEST40_STUDIO.md) and the ordinary server log. Validate actual admission, dispatch and fallback. Keep the original engine selectable.
 - For qualification match model and head hashes, template, sampling, KV types, offload, slots, cache state, occupied context and output budget. Start at 8K and 200K, warm up, repeat key cases at least three times and report median and spread. Compare AR, fixed depths and adaptive modes separately.
-- Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and Flash-Next image history. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
+- Separate uncached prefill, time to first token, timed decode and total task time. Check quality, restore, cancel, resumed chats and edited prompt prefixes. Record source, host tests, Windows export, archive audit, GPU dispatch and Studio evidence separately.
 
 [Earlier handover and research map](https://github.com/Griggelor/Qwen4-Rulith/blob/8e352418fbb0c3d5e8198786d26e3fd285196922/docs/START_HERE.md) · [Runtime diagnostics](RUNTIME_DIAGNOSTICS.md) · [200K budget](PERFORMANCE_BUDGET_200K.md)

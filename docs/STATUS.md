@@ -2,6 +2,10 @@
 
 [Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. [Test40](TEST40.md) stages the new candidate over [verified Test39 inputs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50620448238). All 74 source records match the distributed Test39. Full native verification pending. GPU NOT_RUN.
 
+## 20 December 2026 · Independent CPU checks
+
+Compared the staged Muse fused input with the separate input in a CPU simulation of the DS4 quantizer. All 44,928 bytes matched for two rows. Simulated the new Nano GDP kernel source using 32 lanes, six selected columns and 96 updates. Outputs and state matched the independent square path, including nonempty upper columns. See [the controls and limits](TEST40.md). The [extended Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676) remains separate from GPU qualification.
+
 ## 20 December 2026 · Extended Muse and Nano candidate
 
 Include the optional direct SwiGLU-to-Q8_1 input path, reuse of expert bounds within one closed graph segment and an optional sorted intermediate layout. Add native on/off controls, dispatch checks and a privacy-preserving [single-process log reader](../verification/analysis40/evidence40.py). The [initial build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50621374680) predates these options. Use the complete candidate for hardware tests.
