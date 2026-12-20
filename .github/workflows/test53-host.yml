@@ -1,0 +1,25 @@
+name: Test53 source replay and scheduler controls
+on:
+  push:
+    branches: [test53-profiles-npu-split]
+    paths: ['.github/workflows/test53-host.yml', 'verification/analysis53/replay.py', 'verification/analysis53/encoded.cpp', 'verification/analysis53/host.py', 'research/test53/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Replay the fixed distribution and engine pins
+        shell: pwsh
+        run: ./verification/test44/prepare.ps1
+      - name: Verify the full chain and run host controls
+        run: |
+          set -eu
+          for n in 45 48 49 52 53; do python3 research/test$n/stage.py work; done
+          python3 verification/analysis52/test_trio.py
+          python3 -u verification/analysis53/replay.py work/rulith/src/llama.cpp

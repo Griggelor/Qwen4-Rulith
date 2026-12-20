@@ -2,6 +2,8 @@
 
 Am 21.12.2026 auf [Test52](TEST52.md) aufgebaut. Der [Versuch](TEST53.md) ergänzt automatische Modellprofile, begrenzte Zweigprüfung, wiederverwendbare ONNX-Sitzung und teilbare Prefill-Projektion. Die lokale CPU-Kontrolle überprüfte die 64- und 128-Spalten-Teilung ohne vollständige Multiplikation, die Sperre bei Abweichung und die Wiederherstellung nach simuliertem Ausfall. Native Windows- und Paketkontrollen sind ausstehend. Echte Modelle, Studio, HIP und Vitis-Gerät sind NOT_RUN.
 
+Der [Windows-Lauf mit ONNX Runtime](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712807) hat die CPU-Ablehnung sowie die Wiederverwendung und Invalidierung der Sitzungen bestanden. Das lokale Replay der 113 Dateien, Linux-Syntaxkontrollen und zusätzliche [F16-, Q8_0- und Q4_0-Versuche](../verification/analysis53/encoded.cpp) bestanden einschließlich der nativen Wiederherstellung und erneuten Freigabeprüfung. Die [Aufteilung](NPU53.md) bleibt ein Geräteversuch.
+
 ## Chronik
 
 # Test52 · Windows-Kandidat vor der Geräteabnahme

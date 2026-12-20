@@ -35,4 +35,6 @@ with tempfile.TemporaryDirectory() as d:
     assert 'executed=1 exact=1 fallback=0' in output and 'executed=1 exact=0 fallback=1' in output
     run(*flags,'-DQ4R_CPU53_CONTROL',v/'test53/projection.cpp',*Path(d).glob('*.o'),'-ldl','-o',exe)
     run(exe)
+    run(*flags,'-DQ4R_CPU53_CONTROL',v/'analysis53/encoded.cpp',*Path(d).glob('*.o'),'-ldl','-o',exe)
+    run(exe)
     print('PASS Test53 replay',flush=True)
