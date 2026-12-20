@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import re
 import socket
+import struct
+from urllib.error import HTTPError
 import subprocess
 import sys
 import tempfile
@@ -51,6 +53,9 @@ def run(exe, model, batch, control, build):
                 raise RuntimeError('health timeout')
             with urlopen(Request(url+'/completion',body,{'Content-Type':'application/json'}),timeout=300) as r:
                 reply=json.load(r)
+        except HTTPError as e:
+            print(e.code, e.read(1024).decode(errors="replace"),flush=True)
+            raise
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -76,6 +81,14 @@ if __name__=='__main__':
         for name, generator in [('muse',muse_smoke.generate),('nano',nano.generate)]:
             model=Path(d)/(name+'.gguf')
             generator(model)
+            # Only the context metadata of generated GGUF files is changed.
+            # The stock short fixture advertises 256 or 512 training positions.
+            raw=model.read_bytes()
+            key=b'.context_length'
+            short=key+struct.pack('<II',4,256 if name=='muse' else 512)
+            if raw.count(short)!=1:
+                raise ValueError('context metadata drift')
+            model.write_bytes(raw.replace(short,key+struct.pack('<II',4,8192)))
             baseline=run(exe,model,2048,False,sys.argv[2])
             for batch,control in ((4096,False),(8192,False),(8192,True)):
                 if run(exe,model,batch,control,sys.argv[2])!=baseline:

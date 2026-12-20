@@ -1,5 +1,9 @@
 # Test44 · Rulith 0.10.0, Muse and Nano
 
+## 20 December 2026 · Nano zero-output correction
+
+[Windows CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50674817017) reproduced an unallocated graph input during Nano MTP catch-up. The zero-output KV-only return must precede registration of output row IDs. This is separate from the historical 8,192 GPU failure. Default, GEMM and unfused Nano HC controls without MTP passed, as did Muse production and isolated DFlash checks. The large batch fixture needed a matching synthetic context length to avoid a legitimate HTTP 400. [Test44 controls](TEST44.md) describe the target-device work that remains.
+
 ## 20 December 2026 · Retest with explicit crop control
 
 The [first Windows CPU run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50674231835) compiled the separate CPU-only server. Its isolated positive DFlash-2, mixed acceptance and split prefill tests passed. Two production checks stopped in Python's CP1252 output handling. Use UTF-8 throughout. Rulith 0.10.0 unconditionally crops the final Muse attention output. Restore the Test43 explicit off control, the early-crop eligibility checks and the diagnostic marker. Add submitted-row tests at 2,048, 4,096 and 8,192 on synthetic inputs.

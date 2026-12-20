@@ -2,7 +2,7 @@ name: Test44 synthetic CPU controls
 on:
   push:
     branches: [test44-rulith10-muse-nano]
-    paths: ['.github/workflows/test44-cpu.yml', 'verification/test44/cpu.py', 'verification/test44/prepare.ps1']
+    paths: ['.github/workflows/test44-cpu.yml', 'verification/test44/cpu.py', 'verification/test44/prepare.ps1', 'verification/test44/batches.py', 'verification/test44/nano.py']
   workflow_dispatch:
 permissions:
   contents: read

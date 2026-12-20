@@ -4,6 +4,9 @@ on:
     branches: [test44-rulith10-muse-nano]
     paths: ['.github/workflows/test44.yml', 'research/test44/**', '!research/test44/portable.py']
   workflow_dispatch:
+concurrency:
+  group: test44-native-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read

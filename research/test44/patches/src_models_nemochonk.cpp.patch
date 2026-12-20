@@ -1,5 +1,5 @@
 diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
-index 429b745..81b5436 100644
+index 429b745..da31c8c 100644
 --- a/src/models/nemochonk.cpp
 +++ b/src/models/nemochonk.cpp
 @@ -1,4 +1,6 @@
@@ -76,7 +76,7 @@ index 429b745..81b5436 100644
      type = LLM_TYPE_UNKNOWN;
  }
  
-@@ -209,7 +230,8 @@ public:
+@@ -209,12 +230,12 @@ public:
  llama_model_nemochonk::graph::graph(const llama_model & model, const llm_graph_params & params) :
      llm_build_delta_net_base(params), model(model) {
      const bool draft = params.gtype == LLM_GRAPH_TYPE_DECODER_MTP;
@@ -86,18 +86,27 @@ index 429b745..81b5436 100644
          throw std::runtime_error("this NemoChonk file has no trunk");
      }
  
-@@ -231,8 +253,17 @@ llama_model_nemochonk::graph::graph(const llama_model & model, const llm_graph_p
+     auto * inp = build_inp_mem_hybrid();
+-    auto * ids = build_inp_out_ids();
+ 
+     const auto * mctx_hyb = static_cast<const llama_memory_hybrid_idx_context *>(inp->mctx);
+     const auto * mctx_idx = mctx_hyb->get_idx();
+@@ -231,8 +252,21 @@ llama_model_nemochonk::graph::graph(const llama_model & model, const llm_graph_p
      }
  
      static const bool store_only = !getenv("LLAMA_MTP_STORE_ONLY") || atoi(getenv("LLAMA_MTP_STORE_ONLY")) != 0;
 -    auto * hidden = draft ? build_mtp(inp, store_only && n_outputs == 0 && crop_before_nextn(ids)) : build_trunk(inp);
 -    if (crop_before_nextn(ids)) {
-+    const bool store = store_only && n_outputs == 0 && crop_before_nextn(ids) &&
++    const bool store = store_only && n_outputs == 0 && !cparams.training &&
++            (!cparams.embeddings_nextn || cparams.embeddings_nextn_masked) &&
 +            nano34::enabled() && nano34::flag("Q4R_NANO_STORE34");
 +    if (draft && store && !cparams.embeddings && nano34::flag("Q4R_NANO_STORE_HEAD36")) {
 +        build_mtp(inp, true);
 +        return;
 +    }
++    // A KV-only draft has no output gather. Registering out_ids before
++    // the return above would give the host writer an unallocated tensor.
++    auto * ids = build_inp_out_ids();
 +    const bool early35 = !draft && nano34::enabled() && nano34::flag("Q4R_NANO_CROP35") &&
 +            crop_before_nextn(ids) && !cparams.training && cparams.n_seq_max == 1 && ubatch.n_seqs == 1 &&
 +            n_tokens >= 32 && n_outputs > 0 && n_outputs < n_tokens;
@@ -106,7 +115,7 @@ index 429b745..81b5436 100644
          hidden = ggml_get_rows(ctx0, hidden, ids);
      }
      res->t_h_nextn = hidden;
-@@ -246,12 +277,13 @@ llama_model_nemochonk::graph::graph(const llama_model & model, const llm_graph_p
+@@ -246,12 +280,13 @@ llama_model_nemochonk::graph::graph(const llama_model & model, const llm_graph_p
      ggml_build_forward_expand(gf, res->t_logits);
  }
  
@@ -123,7 +132,7 @@ index 429b745..81b5436 100644
      // retentions as K = 3 / K = 1 matrix products
      static const bool streams_gemm = getenv("NEMO_STREAMS_GEMM") && atoi(getenv("NEMO_STREAMS_GEMM")) != 0;
      // NEMO_HC_UNFUSED=1: the same layout through plain views, multiplies and adds instead of the hyper-connection ops
-@@ -273,35 +305,35 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+@@ -273,35 +308,35 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
      auto weights_view = [&](ggml_tensor * w) {
          // A read-only broadcast with zero token stride, backed by a single weight vector.
          auto * view = ggml_view_2d(ctx0, w, n_stream, 1, 0, 0);
@@ -167,7 +176,7 @@ index 429b745..81b5436 100644
                      ggml_tensor * cur = ggml_mul(ctx0, xs, ws);
                      sum = sum ? ggml_add(ctx0, sum, cur) : cur;
                  }
-@@ -313,19 +345,19 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+@@ -313,19 +348,19 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
      auto write = [&](ggml_tensor * mix, ggml_tensor * weights, ggml_tensor * update, int il) {
          if (streams_gemm) {
              ggml_tensor * w = ggml_reshape_2d(ctx0, weights, 1, n_stream);
@@ -190,7 +199,7 @@ index 429b745..81b5436 100644
          } else {
              comb = ggml_transpose(ctx0, mix);
              if (!direct_weights || !hc_post) {
-@@ -339,13 +371,13 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+@@ -339,13 +374,13 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
          }
          ggml_tensor * out = nullptr;
          for (int64_t dst = 0; dst < n_stream; ++dst) {
@@ -208,7 +217,7 @@ index 429b745..81b5436 100644
              out = out ? ggml_concat(ctx0, out, cur, 1) : cur;
          }
          streams = out;
-@@ -367,6 +399,21 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+@@ -367,6 +402,21 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
          } else {
              cur = build_mqa(inp, cur, il);
          }
@@ -230,7 +239,7 @@ index 429b745..81b5436 100644
          cb(cur, "mixer_out", il);
          write(l.hc_attn_mix, l.hc_attn_write, cur, il);
  
-@@ -397,7 +444,10 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+@@ -397,7 +447,10 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
  ggml_tensor * llama_model_nemochonk::graph::build_mtp(llm_graph_input_mem_hybrid * inp, bool store_only) {
      const int il = hparams.n_layer();
      const auto & layer = model.layers[il];
@@ -242,7 +251,7 @@ index 429b745..81b5436 100644
  
      ASSERT_EMBD_OR_TOKEN(ubatch);
      auto input = std::make_unique<llm_graph_input_embd_h>(n_embd, n_embd);
-@@ -429,62 +479,146 @@ ggml_tensor * llama_model_nemochonk::graph::build_mtp(llm_graph_input_mem_hybrid
+@@ -429,62 +482,146 @@ ggml_tensor * llama_model_nemochonk::graph::build_mtp(llm_graph_input_mem_hybrid
  
  ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid * inp, ggml_tensor * x, int il, bool store_only) {
      const auto & l = model.layers[il];
@@ -443,7 +452,7 @@ index 429b745..81b5436 100644
  }
  
  ggml_tensor * llama_model_nemochonk::graph::build_gdp(llm_graph_input_rs * inp, ggml_tensor * x, int il) {
-@@ -530,6 +664,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_gdp(llm_graph_input_rs * inp,
+@@ -530,6 +667,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_gdp(llm_graph_input_rs * inp,
  
      // the delta-net kernels take a square state: zero values keep the padded state rows at zero
      value = ggml_pad(ctx0, value, d - v, 0, 0, 0);

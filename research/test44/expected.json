@@ -280,8 +280,8 @@
     "sha256": "1c141e62b2af10c42fa5e86aace77c283da86108e9b681c8f8cfae02bdfebcae"
   },
   "src/models/nemochonk.cpp": {
-    "bytes": 40114,
-    "sha256": "e12f21995f784101e3f7c76dc076ce1dd1805444a0e0acb9f26115e89a10a8a2"
+    "bytes": 40333,
+    "sha256": "954f2ca4ad8578f0b21330059304b3d7c32ac522dfbd26ead03e91d861fc4a08"
   },
   "src/models/q4r_fresh_score.hpp": {
     "bytes": 1243,
