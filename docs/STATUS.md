@@ -1,4 +1,8 @@
-# Test49 als Windows-Kandidat · Prüfstand bis Test51
+# Test52 · Vier optionale Erweiterungen auf Test49
+
+**20. Dezember 2026 · Integrationsstand vor Windows-Abnahme.** Der [neue Kandidat](TEST52.md) enthält die Serververifikation zweier Vorschläge, vollständige Checkpoints für Neustarts, breitere exakte Flash-Dualkopien und eine begrenzte NPU-Gegenrechnung im Modellgraphen. Alle vier Funktionen sind standardmäßig aus. Test49 bleibt die geprüfte Vergleichsbasis. Das Inventar umfasst 109 Dateien. Hostkontrollen für die Zweigauswahl, GGML-Referenz und Fehlerfall sowie Dualgrenzen bestanden. Windows, Gesamtparität und Hardwareeinsatz bleiben bis zum jeweiligen Nachweis offen.
+
+## Bisheriger Nachweisstand bis Test51
 
 **20. Dezember 2026. Entwicklung vor der Geräteabnahme.** [Roadmap](ROADMAP.md) · [Schalter](TEST48.md) · [Pakete und Prüfsummen](PORTABLE.md) · [Prüfverfahren](../verification/analysis49/README.md)
 

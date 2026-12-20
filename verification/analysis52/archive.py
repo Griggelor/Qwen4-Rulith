@@ -1,0 +1,69 @@
+"""Audit the independently downloaded artifact against separate build and input pins."""
+import argparse
+import io
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+root=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(root/'research/test52'))
+from portable import closure,inventory,require,digest,PARENT_OUTER,PARENT_INNER,PARENT_NAME
+import stage
+
+def audit(archive,outer_sha,commit,engine,runtime,backend):
+    require(digest(archive.read_bytes())==outer_sha,'artifact digest')
+    name='Qwen4-Rulith_Portable_gfx1151_Test52-Studio.zip'
+    with ZipFile(archive) as outer:
+        require(inventory(outer)=={name},'outer contents')
+        raw=outer.read(name)
+    with ZipFile(io.BytesIO(raw)) as z:
+        names=inventory(z)
+        manifest=json.loads(z.read('portable-manifest.json'))
+        require(names==set(manifest['files'])|{'portable-manifest.json'},'inner contents')
+        require(manifest['test_id']=='Test52' and manifest['build_id']==commit,'build')
+        files={n:z.read(n) for n in manifest['files']}
+        for n,b in files.items():
+            require(dict(bytes=len(b),sha256=digest(b))==manifest['files'][n],n)
+    require(digest(runtime.read_bytes())==PARENT_OUTER,'runtime digest')
+    with ZipFile(runtime) as z:
+        old=z.read(PARENT_NAME)
+    require(digest(old)==PARENT_INNER,'parent package')
+    changed={'hip/'+p for p in ('llama.dll','llama-common.dll','llama-server-impl.dll','mtmd.dll')}
+    with ZipFile(io.BytesIO(old)) as z:
+        require(set(files)==(inventory(z)-{'portable-manifest.json'})|
+                {'licenses/test43-manifest.json','licenses/test52-source.json','licenses/LICENSE-onnxruntime'},'parent layout')
+        for n in inventory(z)-changed-{'START_HIER.txt','portable-manifest.json'}:
+            if not n.startswith('hip/ggml'):
+                require(files[n]==z.read(n),n)
+        require(files['licenses/test43-manifest.json']==z.read('portable-manifest.json'),'parent provenance')
+    require(digest(backend.read_bytes())=='adb28dcba94988b7459ff57c8184dc36a6272ab2eb9ca592ad962d6cd6e11515','Test44 digest')
+    with ZipFile(backend) as z:
+        for n in ('ggml.dll','ggml-base.dll','ggml-cpu.dll','ggml-hip.dll'):
+            require(files['hip/'+n]==z.read(n),n)
+    meta=json.loads(files['licenses/test52-source.json'])
+    lock=json.loads((root/'research/test44/source-lock.json').read_bytes())
+    require(meta['files']==stage.verify(engine) and meta['engine']==lock['engine'] and
+            meta['distribution']==lock['distribution'],'source proof')
+    for n in changed:
+        require(b'TEST_ONLY_36' not in files[n] and b'TEST_ONLY_NANO45' not in files[n],n)
+    server=files['hip/llama-server-impl.dll']
+    for marker in (commit.encode(),b'Q4R_TEST52',b'Q4R_DISK52',b'Q4R_BRANCH52',b'Q4R_DUAL52',b'Q4R_TEST49',b'Q4R_MATCH49',b'Q4R_TEST48',b'Q4R_CONTROL46',b'Q4R_DEPTH47',b'Q4R_PREFIX48',b'Q4R_TEST45',b'Q4R_REALTIME45',b'Q4R_DISTANCE45',b'Q4R_ROUTE45',
+                   b'541f4d6ee230747a34d4a2c6890e6e08cc8b19c461226dc1829701a544e46e8a'):
+        require(marker in server,repr(marker))
+    for marker in (b'Q4R_NPU52_CALLBACK',b'OrtGetApiBase',b'Q4R_NANO_MASK49',b'Q4R_NANO_Q849',b'nano.mask49'):
+        require(marker in files['hip/llama.dll'],repr(marker))
+    from sdk import HEADER, LICENSE
+    require(meta['ort52_c_api_sha256']==HEADER and meta['ort52_license_sha256']==LICENSE and
+            digest(files['licenses/LICENSE-onnxruntime'])==LICENSE,'ORT header or notice')
+    require(b'cpu-control' not in files['hip/llama.dll'],'CPU control leaked')
+    check=closure(files)
+    require(check==manifest['checks']['pe'],'PE report')
+    print(json.dumps(dict(package=name,bytes=len(raw),sha256=digest(raw),outer_bytes=archive.stat().st_size,
+              outer_sha256=outer_sha,commit=commit,members=len(names),source_files=len(meta['files']),pe=check),indent=2))
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    for n in ('archive','outer_sha','commit','engine','runtime','backend'):
+        p.add_argument(n,type=str if n in ('outer_sha','commit') else Path)
+    audit(**vars(p.parse_args()))

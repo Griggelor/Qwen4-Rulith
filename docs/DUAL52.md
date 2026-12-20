@@ -1,0 +1,9 @@
+# DUAL52: breitere exakte Kopien im Flash-Dualbetrieb
+
+`Q4R_DUAL52=1` aktiviert experimentell bis zu sieben exakt aus dem bisherigen Text kopierte Vorschläge pro Zielmodellprüfung. Ohne Opt-in bleibt der Flash-Dualbetrieb auf drei begrenzt. Modellarme bleiben unverändert begrenzt; Lexikon-, Phrasen- und weitere Vorschläge bleiben bei höchstens drei. Das Opt-in setzt den bereits zugelassenen Dualbetrieb mit Flash Next voraus und umgeht keine vorhandene Modell-, Sidecar-, Greedy-, Einzel-Slot- oder Textprüfung.
+
+Die Kopierbreite wird durch die konfigurierte Modellbreite, das Laufzeitlimit, die Kopierkonfiguration, verbleibende Ausgabe- und Kontextpositionen sowie Batch- und Ubatch-Kapazitäten aller drei Kontexte begrenzt. `Q4R_PROFILE=0`, `Q4R_COMPAT45=1` und explizite Kopier- oder Laufzeitlimits von null verhindern die Erweiterung. Der Zielkontext reserviert bei aktivem Opt-in die erforderlichen Ausgaben vor seiner Erzeugung. Bestehende individuelle Copy-Schalter gelten weiterhin.
+
+Die Vorschläge durchlaufen die echte Zielmodellprüfung. Bei zu vielen verworfenen Zeilen sichert und restauriert der vorhandene Transaktionspfad den partiellen Zielzustand und spielt den akzeptierten Präfix erneut ab. Beide Entwurfskontexte holen nur den bestätigten Präfix auf; Fehler vergiften das Paar und brechen den Vorgang ab. `Q4R_DUAL52` protokolliert einmalig den berechneten Grenzwert; `Q4R_DUAL_CYCLE` protokolliert begrenzt die tatsächlich durchlaufenen Zyklen. Die Werte enthalten keine Tokens oder Prompts.
+
+Validierung: Hosttests prüfen Kapazitätsgrenzen und die bestehende Zieltransaktion mit Tiefen 1 bis 7, allen akzeptierten Präfixen und Fehlerfällen. Native Windows/HIP-Ausführung, Modellparität und Leistung auf gfx1151 sind nicht geprüft. Das ist keine Freigabe für Produktion oder Veröffentlichung.
