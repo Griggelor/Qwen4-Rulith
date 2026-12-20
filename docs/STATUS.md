@@ -2,6 +2,10 @@
 
 [Regler und Grenzen](TEST48.md) · [Nano-Maske](MASK49.md) · [Nano-Q8](Q849.md) · [Bau](../.github/workflows/test49.yml) · [CPU-Kontrollen](../.github/workflows/test49-cpu.yml)
 
+## 20. Dezember 2026 · Checkpoint bestätigt, Diagnoseleser korrigiert
+
+Die [erste Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50688358479) bestätigte den Checkpoint bei 2.048 Tokens. Bei bearbeiteter Fortsetzung wurden 2.048 statt 1.920 Tokens wiederverwendet. Greedy-Ergebnis und Kaltstart stimmten überein. Die Nano-Positionsmaske fiel auf CPU korrekt auf die dichte Maske zurück. Der anschließende Q8-Test scheiterte beim Einlesen des ausführlichen Serverlogs an einem ungültigen UTF-8-Byte. Der Test liest den Bytestrom nun wie die übrigen Servertests mit Ersetzung ungültiger Zeichen und verlangt weiterhin alle ASCII-Diagnosemarker sowie unveränderte Tokens.
+
 ## 20. Dezember 2026 · Test50 als separate Prüfserie
 
 Die vollständigen [Test48](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735265)- und [Test49](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50687365708)-Windows-Bauten und die unabhängigen Archivprüfungen sind bestanden. Die neue [Paketprüfung](../.github/workflows/test50.yml) verwendet das unveränderte Test49-Archiv mit festgeschriebenen Prüfsummen. Sie vergleicht eine bearbeitete Fortsetzung und die kalte Berechnung am 2.048er-Checkpoint sowie die Q8-Diagnose auf CPU. Der [separate Projektionsversuch](TEST50.md) hat die CPU-Kontrolle bestanden. Der heterogene Lauf ist mangels registrierter Geräte blockiert.

@@ -2,7 +2,7 @@ name: Test50 portable regression checks
 on:
   push:
     branches: [test49-nano-match-controls]
-    paths: ['.github/workflows/test50.yml', 'verification/test50/resident.py']
+    paths: ['.github/workflows/test50.yml', 'verification/test50/resident.py', 'verification/test49/q8.py']
   workflow_dispatch:
 permissions:
   contents: read

@@ -35,7 +35,7 @@ def run(exe, model, flag, override=None):
            '-ub', '128', '--no-warmup', '--fit', 'off', '--flash-attn', 'on',
            '--threads', '2', '-lv', '5', '-ctk', 'q8_0', '-ctv', 'q8_0', '--spec-type', 'none']
     log_path = model.parent / ('run-%s-%s.log' % (flag, next(iter(override or {'none': 0}))))
-    with log_path.open('w+') as log:
+    with log_path.open('w+b') as log:
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
         try:
             url = 'http://127.0.0.1:%d' % port
@@ -58,7 +58,9 @@ def run(exe, model, flag, override=None):
             proc.wait(timeout=20)
             log.flush()
             log.seek(0)
-            data = log.read()
+            # The verbose stream may contain arbitrary decoded token bytes.
+            # Only ASCII diagnostic markers are consumed below.
+            data = log.read().decode('utf-8',errors='replace')
         lines = [line for line in data.splitlines() if 'Q4R_NANO_Q849 graph=' in line]
         # GGML INFO maps to server TRACE=4. Keep both construction and
         # post-compute markers and distinguish prefill from small decode.
