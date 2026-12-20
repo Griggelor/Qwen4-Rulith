@@ -40,4 +40,6 @@ Use the untouched GitHub downloads and the [pinned Test42 build and outer digest
 python3 verification/analysis42/portable.py "$TEST42_ZIP" "$TEST39_ZIP" "$STAGED42" "$TEST42_SHA256" "$BUILD_COMMIT" "$TEST40_ZIP" "$TEST41_ZIP"
 ```
 
+For a byte-for-byte reconstruction on a Unix host, use a temporary copy of the build commit with Windows CRLF checkout for research/test42. The stage script for draft42.h preserves raw bytes. The other new inputs use text conversion. The LF header has 4,701 bytes and the Windows version has 4,811. Use the same build SHA in the intermediate source inventories. The reference Test42 source JSON has SHA-256 `95856baeca6bd3aa6e96e9dc0e6820904a38e02163d954b15b3e267539864bfe`. All 88 file digests must match without exceptions.
+
 This checks the archive inventory, source and payload hashes, kernel packs, preservation of notices, 64-bit PE headers, HIP-only launcher and required marker strings. The Windows job checks local dependency resolution and native fixtures. Keep GPU and Studio results separate.

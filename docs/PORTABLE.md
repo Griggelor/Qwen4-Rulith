@@ -1,6 +1,6 @@
 # Portable builds · 20 December 2026
 
-[Test42](TEST42.md) Windows validation pending. Preserve Test41 as a control.
+[Test42 setup and checksums](TEST42.md) · [Independent audit](../verification/analysis42/portable.py) PASS. Preserve Test41 as a control.
 
 [Test41 setup and checksums](TEST41.md) · [Download audit](../verification/analysis41/portable.py) PASS. One HIP engine and sibling kernel packs. Keep Test40 for rollback.
 
@@ -8,6 +8,7 @@
 
 | Build | Use | Evidence |
 | --- | --- | --- |
+| [Test42](TEST42.md) | **Muse verification, adaptive DFlash and extended dictionary** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) | [Final Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983), synthetic CPU checks and independent download verification PASS. Real GPU and Studio results pending. |
 | [Test41](TEST41.md) | **Flash Next chat dictionary plus Muse and Nano** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230), synthetic CPU checks and independent download verification PASS. GPU and Studio results pending. |
 | [Test40](TEST40_STUDIO.md) | **Muse and Nano, one HIP engine without ds41** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676), synthetic CPU tests and [download audit](TEST40_PORTABLE.md) PASS. Initial device timings available. |
 | [Test39](TEST39_STUDIO.md) | **Muse DFlash-2 with chat suggestions, Nano timing reuse and prefill experiments** · [Experimental ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) | [Windows job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630), [CPU tests, provenance and archive checks](TEST39.md). Device tests pending. |

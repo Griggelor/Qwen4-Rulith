@@ -1,8 +1,12 @@
 # Test42 · Muse HIP, draft depth and extended text prediction
 
+## 20 December 2026 · Current Windows candidate
+
+[Complete Test42 Studio package](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Guide and digests](TEST42.md) · [Final Windows run](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Offline verification](../verification/analysis42/README.md). Build `ac42b28617cc1ddce620f0a044c2c3b700a551ab`. Windows x64 HIP, 50 launcher cases, dependency closure, HTTP fixtures including control and independent downloaded ZIP audit PASS. Both kernel packs and license notices preserved. One HIP engine. 330 archive entries, 23 x64 PE files and 4,275 local imports. All 88 staged source records match the independent Windows-style stage. The first Unix comparison differed only in 110 line endings in draft42.h. The two inventories and controller results matched after reproducing the Windows checkout. No installed engine, model or sampling settings changed. Real Muse, Nano and Flash Next GPU parity, Studio and throughput NOT_RUN. The prior [Test40 measurements](TEST40_RESULTS.md) remain the device reference.
+
 ## 20 December 2026 · Source and host verification
 
-[Studio and experiment guide](TEST42.md) · [Quantization decision](TEST42_QUANT.md) · [Reproduction](../verification/analysis42/README.md). Local UBSan fixtures PASS across Muse, Flash and Nano. The sampler fixtures cover every width 1–7 and first mismatch, including target RNG advancement on the MTP path and rollback decision boundaries. 29 log analysis tests and six historical Test40 sessions PASS. New diagnostic checks exclude timing, host launch reports are sparse. [Windows validation](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) pending. GPU, real-model parity and Studio NOT_RUN.
+[Studio and experiment guide](TEST42.md) · [Quantization decision](TEST42_QUANT.md) · [Reproduction](../verification/analysis42/README.md). Local UBSan fixtures PASS across Muse, Flash and Nano. The sampler fixtures cover every width 1–7 and first mismatch, including target RNG advancement on the MTP path and rollback decision boundaries. 29 log analysis tests and six historical Test40 sessions PASS. New diagnostic checks exclude timing, host launch reports are sparse. [Windows validation](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) completed in the subsequent package check. GPU, real-model parity and Studio NOT_RUN.
 
 ## 20 December 2026 · Draft controller qualification
 

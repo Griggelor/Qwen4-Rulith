@@ -1,11 +1,12 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation pending. Real-model GPU tests remain open.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation and archive audit passed. Real-model GPU tests remain open.
 
 **20 December 2026 · [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test42-muse-dictionary-hip)**
 
 | What you need | Where to go |
 | --- | --- |
+| **Try Test42** | [**Complete Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Setup, controls and hashes](docs/TEST42.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) |
 | Test42 analysis | [Model formats](docs/TEST42_QUANT.md) · [Muse verification](docs/TEST42_MUSE.md) · [Prefill](docs/TEST42_PANEL.md) · [Draft policy](docs/TEST42_DRAFT.md) · [Text proposals](docs/TEST42_COPY.md) · [Offline checks](verification/analysis42/README.md) |
 | Architecture and performance | [Test40 on Radeon 8060S](docs/TEST40_RESULTS.md) · [Muse and GPU timing](docs/TEST41_ARCHITEKTUR.md) · [Nano, verification and experiments](docs/TEST41_VERFAHREN.md) |
 | Compare with Test41 | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) · [Studio, controls and hashes](docs/TEST41.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230) · [Experiments and reproduction](verification/analysis41/README.md) |

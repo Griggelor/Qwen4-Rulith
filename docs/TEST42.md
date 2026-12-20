@@ -1,6 +1,8 @@
 # Test42 für Muse, Flash Next und Nano
 
-Experiment für Unsloth Studio unter Windows x64 auf gfx1151. Windows-Bau und Downloadprüfung stehen aus. [Test41](TEST41.md) bleibt zum Vergleich erhalten.
+[**Vollständiges Windows-ZIP für gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983/artifacts/17373624723) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) · [Build-Commit](https://github.com/Griggelor/Qwen4-Rulith/commit/ac42b28617cc1ddce620f0a044c2c3b700a551ab)
+
+Experiment für Unsloth Studio unter Windows x64. Windows-Bau, synthetische CPU-Tests und unabhängige Downloadprüfung bestanden. Die Geschwindigkeit und die numerische Parität auf der Radeon 8060S sind noch offen. [Test41](TEST41.md) bleibt zum Vergleich erhalten.
 
 [Quantisierung](TEST42_QUANT.md) · [Gate und Up bei der Ausgabe](TEST42_MUSE.md) · [Große Prefill-Blöcke](TEST42_PANEL.md) · [Draft-Regler und 30 % Annahme](TEST42_DRAFT.md) · [Wörterbuch](TEST42_COPY.md)
 
@@ -35,3 +37,14 @@ Für die optionalen Kernel zuerst numerische Diagnose und Endausgabe vergleichen
 ## Evidenz
 
 Der Aufbau beginnt beim geprüften [Test41-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e). Die 84 Eingabedateien werden einzeln geprüft. Die 12 Änderungen ergeben 88 erfasste Quellen. [Lokale Prüfungen und Auswertung](../verification/analysis42/README.md) mit 29 Parser-Tests, allen sechs historischen Sitzungen, 13.026 zufälligen Textspannen, 17.920 Prüfungen der Verifikation, 29.120 vorberechneten Summen und 14.336 simulierten Threadabläufen des Prefill-Kernels bestanden. Reale Modelltests, GPU-Parität und Laufzeit stehen aus.
+
+## Geprüfter Download
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Artefakt `Test42-Studio-gfx1151.zip` | 150.637.229 | `d05c9e7561c1c5224107b5c4faa69d235360b9809f1f869ee330fa59f78053ea` |
+| Darin `Qwen4-Rulith_Portable_gfx1151_Test42-Studio.zip` | 150.637.021 | `06caf515ddcff0462db50e9590c449df1119a147190b5c7d177718462a2bdb3e` |
+
+GitHub nennt als Ablaufdatum den 19. Januar 2027. Für den Download kann eine GitHub-Anmeldung nötig sein. Maßgeblich ist der oben verlinkte Lauf mit dem finalen Regler. Die früheren Test42-Läufe sind Zwischenstände.
+
+Die [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50641818983) umfasst 50 Launcherfälle, lokale Abhängigkeiten, HTTP-Tests mit kleinen synthetischen Modellen, Prüfung eines unpassenden Drafts sowie eine Kontrolle mit deaktivierten Erweiterungen. Die kleine DFlash-2-Umgebung verwendet höchstens drei vorgeschlagene Token. Der [separate Downloadabgleich](../verification/analysis42/portable.py) bestätigt 330 Archiveinträge einschließlich Manifest, 23 x64-Programme und Bibliotheken, 37 Funktionsmarker und beide unveränderten Kerneldateien. Der Windows-Bau prüfte 4.275 lokal importierte Symbole. Die 88 erfassten Quelldateien und die Zwischeninventare von Test41 und Test42 wurden mit den Windows-Zeilenenden reproduziert. Das Paket enthält keine separate DeepSeek-Engine.
