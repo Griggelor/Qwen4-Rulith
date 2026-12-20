@@ -12,7 +12,7 @@ bool ggml_cuda_muse42_pair(ggml_backend_cuda_context &, const ggml_tensor *, con
 POLICY = r"""
         static const int verify42 = [] {
             const char * v = std::getenv("Q4R_MUSE42_VERIFY");
-            return v && (v[0] == '1' || v[0] == '2') && !v[1] ? v[0]-'0' : 0;
+            return v && (v[0] == '1' || v[0] == '2' || v[0] == '3') && !v[1] ? v[0]-'0' : 0;
         }();
         static const bool tail42 = [] {
             const char * v = std::getenv("Q4R_MUSE42_TAIL");
@@ -83,6 +83,22 @@ def stage(root: Path) -> list[str]:
     anchor = "static int q4r_lowbit_kind(ggml_type type) {"
     mmvq = once(mmvq, anchor, '#include "muse42.cuh"\n\n' + anchor)
     header = Path(__file__).with_name(HEADER.name).read_text(encoding="utf-8")
+    # Keep the original rounding, layout and FP16 scale conversion. Only the
+    # private Muse variant appends two signed sums per lane and input column.
+    first = mmvq.index('static __global__ void quantize_q8_1_q4_K_i8(')
+    q = mmvq[first:mmvq.index('\n}',first)+2]
+    q = once(q, 'quantize_q8_1_q4_K_i8(', 'muse42_quant_sums(')
+    q = once(q, '    if (iq > 0) {', '''    // Groups of four consecutive bytes plus their partners 16 bytes away.
+    int sum = (int)q;
+    sum += __shfl_xor_sync(0xffffffff, sum, 1, 32);
+    sum += __shfl_xor_sync(0xffffffff, sum, 2, 32);
+    sum += __shfl_xor_sync(0xffffffff, sum, 16, 32);
+    if (iq < 16 && (iq & 3) == 0) {
+        auto * sums = (muse42_sums *)(vy + (int64_t)(ne00 / QK_K)*nq*288);
+        sums[(kb*16+pos)*nq+c].part[qb%2] = (int16_t)sum;
+    }
+    if (iq > 0) {''')
+    header = once(header, '// PRIVATE_QUANTIZER', q)
     outputs = {BACKEND: backend, MMVQ: mmvq, HEADER: header}
     for path, data in outputs.items():
         (root / path).write_bytes(data.encode("utf-8"))

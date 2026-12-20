@@ -1,5 +1,9 @@
 # Test42 · Muse HIP, draft depth and extended text prediction
 
+## 20 December 2026 · Muse correction reuse
+
+Optional VERIFY mode 3 forms the two exact eight-value Q8 sums for each lane during activation packing. Both Q4_K products reuse them across all rows. Kept mode 1 as the profile default. The CPU fixture passed 29,120 signed sums, 116,480 dot argument comparisons, 315 launch cases and the simulated per-lane accumulations. Mode 3 introduces no model conversion. Windows and GPU qualification pending. The initial workflow at 68ca4d4 predates this mode.
+
 ## 20 December 2026 · Test42 implementation
 
 [Changes, controls and evidence](TEST42.md). Derived from Test41 at ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e. Local stage and CPU/UBSan tests PASS for proposal boundaries, MTP/DFlash-2 handoff, depth selection, HIP control logic and simulated panel indexing. Native Windows and archive verification pending. GPU parity, timing and Studio NOT_RUN. New dual-product and full-panel kernels remain opt-in.

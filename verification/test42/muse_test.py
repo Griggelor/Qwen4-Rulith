@@ -68,13 +68,13 @@ bool ggml_cuda_muse42_pair(ggml_backend_cuda_context &, const ggml_tensor *, con
     exe = compile_test(tmp, 'graph', source)
     env = {k:v for k,v in os.environ.items() if not k.startswith(('Q4R_', 'STRIX_', 'DECLINE'))}
     for v, t, p, extra, expected in [
-            ('1','1','1',{},'111'), ('2','0','0',{},'200'), ('2','1','0',{},'200'),
+            ('3','1','1',{},'311'), ('4','1','1',{},'011'), ('1','1','1',{},'111'), ('2','0','0',{},'200'), ('2','1','0',{},'200'),
             ('0','0','1',{},'001'), ('1x','1x','1',{},'001'), ('','1','1',{},'011'),
             ('1','1','1',{'STRIX_Q_VEC_CHUNK_ROWS':'20000'},'101'),
             ('1','1','1',{'DECLINE':'1'},'011'), ('1','1','1',{'STRIX_REPEAT':'1'},'000')]:
         subprocess.run([exe,*expected], env=dict(env,Q4R_MUSE42_VERIFY=v,Q4R_MUSE42_TAIL=t,
                        Q4R_MUSE40_PAIR=p,**extra), check=True, stderr=subprocess.PIPE)
-    print('Muse42 CPU PASS: staged graph selector, 9 configurations x 21 widths plus exclusions')
+    print('Muse42 CPU PASS: staged graph selector, 11 configurations x 21 widths plus exclusions')
 
 
 def lanes(tmp):
@@ -85,7 +85,7 @@ def lanes(tmp):
     frag = src[src.index('template<> struct q4r_lowbit_fragment<GGML_TYPE_Q4_K>'):]
     frag = frag[:frag.index('    __device__ __forceinline__ float dot(')] + '};\n'
     nq = next(line for line in src.splitlines() if 'int mmvq_i8_nq(' in line)
-    code = nq + '\n' + kernel + frag + header[header.index('template<int N>'):header.index('static void muse42_compare')]
+    code = nq + '\n' + kernel + frag + header[header.index('struct muse42_sums'):header.index('static void muse42_compare')]
     template = Path(__file__).with_name('muse_lane.cpp').read_text(encoding='utf-8')
     subprocess.run([compile_test(tmp, 'lanes', m.once(template, '// KERNELS', code))], check=True)
 
@@ -93,7 +93,7 @@ def lanes(tmp):
 def host(tmp):
     header = (tmp/m.HEADER).read_text(encoding='utf-8')
     code, count = re.subn(r'<<<[^>]*>>>', '', header[header.index('static void muse42_compare'):])
-    assert count == 4
+    assert count == 6
     template = Path(__file__).with_name('muse_launch.cpp').read_text(encoding='utf-8')
     exe = compile_test(tmp, 'host', m.once(template, '// HOST', code))
     env = {k:v for k,v in os.environ.items() if not k.startswith(('Q4R_', 'STRIX_', 'CAPTURE', 'MISMATCH'))}
@@ -106,7 +106,7 @@ def host(tmp):
         assert (b'pass=0' in result.stderr) == ('MISMATCH' in extra)
         assert (b'pass=1' in result.stderr) == bool(check and not extra)
         assert (b'skipped=capture' in result.stderr) == ('CAPTURE' in extra)
-    print('Muse42 CPU PASS: 252 launch decisions with simulated HIP, including capture and deliberate mismatch')
+    print('Muse42 CPU PASS: 315 launch decisions with simulated HIP, including capture and deliberate mismatch')
 
 
 def main(source):

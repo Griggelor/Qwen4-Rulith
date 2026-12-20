@@ -40,7 +40,12 @@ template<int N> void mul_mat_vec_q4_K_i8(const void * a,char * y,float * d,int k
  assert(y==shared && k==6656 && m==19968 && s==26 && t==m);
  ++products; d[N*m-1]=*(const float*)a;
 }
-template<int N> void muse42_dual(const void * a,const void * b,char * y,float * da,float * db){
+struct muse42_sums { short part[2]; };
+void muse42_quant_sums(const float * x,char * out,int k,int stride,int nq) {
+ quantize_q8_1_q4_K_i8(x,out,k,stride,nq);
+ out[26*nq*352-1]=1;
+}
+template<int N,bool reuse=false> void muse42_dual(const void * a,const void * b,char * y,float * da,float * db){
  assert(y==shared); ++duals;
  da[N*19968-1]=*(const float*)a;
  db[N*19968-1]=*(const float*)b;
@@ -57,18 +62,18 @@ int main(int argc,char ** argv) {
  ggml_backend_cuda_context ctx;
  float alpha=5,beta=7;
  ggml_tensor a{&alpha,{}}, b{&beta,{}}, x{nullptr,{6656,0}};
- for(int n=1;n<=9;++n) for(int mode=0;mode<=3;++mode) {
+ for(int n=1;n<=9;++n) for(int mode=0;mode<=4;++mode) {
    syncs=packs=products=duals=references=0; x.ne[1]=n;
    std::vector<float> aa(n*19968),bb(n*19968);
    ggml_tensor da{aa.data(),{19968,n}}, db{bb.data(),{19968,n}};
-   const bool accepted=(n>=first && n<=8 && (mode==1 || mode==2));
+   const bool accepted=(n>=first && n<=8 && (mode>=1 && mode<=3));
    try {
      assert(ggml_cuda_muse42_pair(ctx,&a,&b,&x,&da,&db,mode)==accepted);
      assert(!accepted || !getenv("MISMATCH"));
    } catch(int e) {
      assert(accepted && e==42 && getenv("MISMATCH") && syncs==1); continue;
    }
-   assert(packs==int(accepted) && duals==int(accepted && mode==2) && products==2*int(accepted && mode==1));
+   assert(packs==int(accepted) && duals==int(accepted && mode>=2) && products==2*int(accepted && mode==1));
    assert(references==2*int(accepted && check) && syncs==references);
    assert(aa.back()==(accepted?alpha:0) && bb.back()==(accepted?beta:0));
  }

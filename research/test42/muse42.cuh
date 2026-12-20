@@ -8,7 +8,28 @@
 #include <cstdio>
 #include <cstdlib>
 
-template<int N>
+struct muse42_sums { int16_t part[2]; };
+static_assert(sizeof(muse42_sums)==4, "packed Q8 sum pair");
+// PRIVATE_QUANTIZER
+
+// Use the original per-lane integer grouping and the same FP32 operations.
+// Only the two input sums are independent of every weight row.
+static __device__ __forceinline__ float muse42_dot_cached(const int * v, const int * u,
+        const uint8_t * aux, const half2 & dm, const float * scale, const muse42_sums & sums) {
+    float prod=0.0f, offset=0.0f;
+#pragma unroll
+    for (int i=0; i<2; ++i) {
+        const int lo=(v[0] >> (4*i)) & 0x0f0f0f0f;
+        const int hi=(v[1] >> (4*i)) & 0x0f0f0f0f;
+        const int dot=ggml_cuda_dp4a(hi,u[2*i+1],ggml_cuda_dp4a(lo,u[2*i],0));
+        prod += scale[i]*(dot*aux[i]);
+        offset += scale[i]*(int(sums.part[i])*aux[2+i]);
+    }
+    const float2 bias=__half22float2(dm);
+    return bias.x*prod - bias.y*offset;
+}
+
+template<int N, bool reuse=false>
 __launch_bounds__(4*32, 1)
 static __global__ void muse42_dual(
         const void * a, const void * b, const char * __restrict__ packed,
@@ -34,8 +55,15 @@ static __global__ void muse42_dual(
             const float2 f = d[(k*4+pos/4)*nq+j];
             const int u[4] = {t.x, t.y, t.z, t.w};
             const float ds[2] = {f.x, f.y};
-            sa[j] += vec_dot_q4_K_q8_1_impl_vmmq(fa.v, u, ca, ca+2, fa.dm, ds);
-            sb[j] += vec_dot_q4_K_q8_1_impl_vmmq(fb.v, u, cb, cb+2, fb.dm, ds);
+            if constexpr (reuse) {
+                const auto * sums = (const muse42_sums *)(packed + nsb*nq*288);
+                const auto pair = sums[(k*16+pos)*nq+j];
+                sa[j] += muse42_dot_cached(fa.v, u, ca, fa.dm, ds, pair);
+                sb[j] += muse42_dot_cached(fb.v, u, cb, fb.dm, ds, pair);
+            } else {
+                sa[j] += vec_dot_q4_K_q8_1_impl_vmmq(fa.v, u, ca, ca+2, fa.dm, ds);
+                sb[j] += vec_dot_q4_K_q8_1_impl_vmmq(fb.v, u, cb, cb+2, fb.dm, ds);
+            }
         }
     }
 #pragma unroll
@@ -78,7 +106,7 @@ bool ggml_cuda_muse42_pair(ggml_backend_cuda_context & ctx, const ggml_tensor * 
     const int n = (int)x->ne[1];
     const int minimum = strix_mmvq_i8_q4k_min_cols();
     static const bool i8_check = getenv("STRIX_MMVQ_I8_CHECK") && atoi(getenv("STRIX_MMVQ_I8_CHECK")) != 0;
-    if (i8_check || minimum <= 0 || n < minimum || n < 2 || n > 8 || (mode != 1 && mode != 2)) {
+    if (i8_check || minimum <= 0 || n < minimum || n < 2 || n > 8 || (mode < 1 || mode > 3)) {
         return false;
     }
     static const bool check = [] {
@@ -103,15 +131,22 @@ bool ggml_cuda_muse42_pair(ggml_backend_cuda_context & ctx, const ggml_tensor * 
     }
     constexpr int K = 6656, M = 19968, nsb = K/QK_K;
     const int nq = mmvq_i8_nq(n);
-    ggml_cuda_pool_alloc<char> packed(ctx.pool(), (size_t)nsb*nq*(16*16 + 4*2*sizeof(float)));
+    ggml_cuda_pool_alloc<char> packed(ctx.pool(), (size_t)nsb*nq*(288 + (mode == 3 ? 16*sizeof(muse42_sums) : 0)));
     const dim3 blocks((K+CUDA_QUANTIZE_BLOCK_SIZE-1)/CUDA_QUANTIZE_BLOCK_SIZE, n, 1);
-    quantize_q8_1_q4_K_i8<<<blocks, CUDA_QUANTIZE_BLOCK_SIZE, 0, stream>>>(
-        (const float *)x->data, packed.get(), K, K, nq);
+    if (mode == 3) {
+        muse42_quant_sums<<<blocks, CUDA_QUANTIZE_BLOCK_SIZE, 0, stream>>>(
+            (const float *)x->data, packed.get(), K, K, nq);
+    } else {
+        quantize_q8_1_q4_K_i8<<<blocks, CUDA_QUANTIZE_BLOCK_SIZE, 0, stream>>>(
+            (const float *)x->data, packed.get(), K, K, nq);
+    }
     CUDA_CHECK(cudaGetLastError());
     const dim3 grid(M/4, 1, 1), block(32, 4, 1);
     auto launch = [&](auto width) {
         constexpr int N = decltype(width)::value;
-        if (mode == 2) {
+        if (mode == 3) {
+            muse42_dual<N,true><<<grid, block, 0, stream>>>(a->data, b->data, packed.get(), (float *)da->data, (float *)db->data);
+        } else if (mode == 2) {
             muse42_dual<N><<<grid, block, 0, stream>>>(a->data, b->data, packed.get(), (float *)da->data, (float *)db->data);
         } else {
             mul_mat_vec_q4_K_i8<N><<<grid, block, 0, stream>>>(a->data, packed.get(), (float *)da->data, K, M, nsb, M);
