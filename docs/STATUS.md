@@ -1,6 +1,22 @@
-# Test52 · Vier optionale Erweiterungen auf Test49
+# Test52 · Windows-Kandidat vor der Geräteabnahme
 
-**20. Dezember 2026 · Integrationsstand vor Windows-Abnahme.** Der [neue Kandidat](TEST52.md) enthält die Serververifikation zweier Vorschläge, vollständige Checkpoints für Neustarts, breitere exakte Flash-Dualkopien und eine begrenzte NPU-Gegenrechnung im Modellgraphen. Alle vier Funktionen sind standardmäßig aus. Test49 bleibt die geprüfte Vergleichsbasis. Das Inventar umfasst 109 Dateien. Hostkontrollen für die Zweigauswahl, GGML-Referenz und Fehlerfall sowie Dualgrenzen bestanden. Windows, Gesamtparität und Hardwareeinsatz bleiben bis zum jeweiligen Nachweis offen.
+[Roadmap](ROADMAP.md) · [Schalter und Grenzen](TEST52.md) · [Paket und Prüfsummen](PORTABLE.md) · [Eingaben](CASES52.md) · [Reproduktion](../verification/analysis52/README.md)
+
+**Bau `1af8cb6e1db169e7ea60b1270f37dfd4051c50fd`** auf dem Test49-Inventar. Alle vier Erweiterungen sind standardmäßig ausgeschaltet. Kein Test am Echtsystem, keine Änderung an installierten Engines oder Modellen, keine Leistungsfreigabe.
+
+| Prüfung | Ergebnis | Beleg |
+| --- | --- | --- |
+| Windows x64 HIP und Archiv | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725) | [Unabhängige Prüfung](../verification/analysis52/package.json) mit 335 Einträgen und 109 Quelldateien. Start, bisheriger residenter Checkpoint, unabhängiger Neustart, Nano und beide logischen Sequenzen geprüft. |
+| Server und CPU | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224768) | [Auswertung](../verification/analysis52/controls.json) enthält vier gemeinsame Prüfungen, davon eine mit Auswahl der Alternative. Zwei Neustarts mit genau 2.048 wiederverwendeten Tokens, darunter einer nach unterbrochener Ausgabe. |
+| Windows ONNX Runtime | [PASS](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224794) | Unabhängige Rechnung der generierten Matrix, Produktionspfad verweigert CPU als NPU. Der CPU-Kontrollknoten lief einmal und behielt bei einer numerischen Abweichung die unveränderte Referenz bei. |
+| Flash Dual | Hostkontrolle PASS, reales Trio NOT_RUN | Der Index erreicht sieben. Die Transaktionsprüfung nutzt simulierte Zustände. Beide zugelassenen DFlash2-GGUFs wurden einzeln auf CPU geladen. |
+| Studio und Geräte | NOT_RUN | Die Radeon-Leistung, die tatsächliche Vitis-AI-Ausführung und die gemeinsame Modellabnahme sind offen. |
+
+## Abschluss der integrierten Prüfungen
+
+In den 16 Greedy-Kontrollen wurden 384 Tokens vorgeschlagen und 186 angenommen. Die 228 Verifikationen stimmen mit der unabhängigen Serverabrechnung überein. Von 512 Ausgabetokens lagen 21 außerhalb der erfassten Rundenzeiten. Diese Zahlen sind keine Durchsatzmessung. Die Hostprüfungen deckten 36 Schalterkombinationen, 1,4 Millionen Sampling-Ziehungen, die Maskenbits, Verdrängung bei voller Speichergrenze und beide Fälle des Projektionsvergleichs ab.
+
+Der [zweite Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50691564810) reproduzierte den Neustartfehler. Für den geprüften Bau wird der Schlüssel aus der stabilen Windows-Engine-Umgebung gebildet. Welche einzelne flüchtige Prozessangabe den ursprünglichen Unterschied verursachte, wurde nicht isoliert.
 
 ## 21. Dezember 2026 · Speicheridentität und Protokollierung
 

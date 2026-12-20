@@ -2,6 +2,10 @@
 
 **Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
 
+[Test52](docs/TEST52.md) integriert die Auswahl zwischen zwei Kopiervorschlägen, persistente Präfixzustände, breitere exakte Flash-Dual-Kopien und eine begrenzte NPU-Gegenrechnung. Die vier Optionen bleiben aus, bis sie ausdrücklich aktiviert werden. [Prüfmatrix](docs/CASES52.md) · [Reproduktion und Grenzen](verification/analysis52/README.md)
+
+[Test52 Windows-ZIP mit Prüfsummen](docs/PORTABLE.md) · [Kontrollen für Test52](verification/analysis52/controls.json) · [Geprüfter Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/1af8cb6e1db169e7ea60b1270f37dfd4051c50fd)
+
 Test49 vereint die [Änderungen an der Drafter- und Wörterbuchsteuerung](docs/TEST48.md) und zwei optionale Nano-Pfade. Test50 prüft das unveränderte Windows-Paket und untersucht eine geteilte Projektion außerhalb des Servers. [Test51](docs/TEST51.md) prüft zwei Vorschlagszweige in einem Zielbatch außerhalb des Servers. Die Radeon- und Studio-Abnahme steht aus.
 
 [Windows-Pakete und Prüfsummen](docs/PORTABLE.md) · [Test50](docs/TEST50.md) · [Reproduktion und Grenzen](verification/analysis49/README.md)

@@ -1,6 +1,6 @@
 # Test52 · Integration für Flash Next, Muse und Nano
 
-Alle vier Erweiterungen sind einzeln zuschaltbar und im Normalbetrieb aus. Das [Inventar](../research/test52/expected.json) erweitert die 104 geprüften Dateien von Test49 um fünf Header. Drei vorhandene Dateien ändern sich. Alle bisherigen Versionen, Modellzulassungen und der direkte Lader bleiben erhalten. Die vier GGML-DLLs kommen weiterhin aus Test44. Die Test50- und Test51-Prüfungen laufen erneut gegen die neue Bibliothek.
+Alle vier Erweiterungen sind einzeln zuschaltbar und im Normalbetrieb aus. Das [Inventar](../research/test52/expected.json) erweitert die 104 geprüften Dateien von Test49 um fünf Header. Drei vorhandene Dateien ändern sich. Alle bisherigen Versionen, Modellzulassungen und der direkte Lader bleiben erhalten. Die vier GGML-DLLs kommen weiterhin aus Test44. Die Test50-Kontrollen für den residenten Präfix und die Test51-Prüfungen liefen erneut gegen die neue Bibliothek.
 
 | Schalter | Eingriff | Kontrolle |
 | --- | --- | --- |
@@ -11,4 +11,4 @@ Alle vier Erweiterungen sind einzeln zuschaltbar und im Normalbetrieb aus. Das [
 
 Bei abgeschaltetem Profil oder Test45-Kompatibilität greifen die neuen Funktionen nicht ein. Persistenter Zustand ist nur für geschützte lokale Speicherorte vorgesehen. Die Daten können vertrauliche Eingaben repräsentieren und sind unverschlüsselt. Der optionale NPU-Zugriff erfordert eine bereits vorhandene vertrauenswürdige kompatible Laufzeit. Das ZIP enthält keine Hersteller-Runtime und benötigt sie für den üblichen Betrieb nicht.
 
-[Status und Abnahme](STATUS.md) · [Roadmap](ROADMAP.md) · [Paketstände](PORTABLE.md)
+[Geräteprüfplan](CASES52.md) · [Status und Abnahme](STATUS.md) · [Roadmap](ROADMAP.md) · [Paketstände](PORTABLE.md)

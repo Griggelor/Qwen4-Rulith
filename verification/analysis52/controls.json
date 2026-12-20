@@ -1,0 +1,21 @@
+{
+  "control_requests": 16,
+  "totals": {
+    "offered": 384,
+    "kept": 186,
+    "proposals": 228,
+    "rounds": 305,
+    "generated": 512,
+    "outside_timed_rounds": 21,
+    "copies": 153,
+    "exact": 108
+  },
+  "branch_calls": 4,
+  "alternative_won": 1,
+  "disk_restarts_with_2048": 2,
+  "cpu_projection_calls": 1,
+  "cpu_projection_fallbacks": 1,
+  "actual_npu": "NOT_RUN",
+  "actual_flash_trio": "NOT_RUN",
+  "studio": "NOT_RUN"
+}

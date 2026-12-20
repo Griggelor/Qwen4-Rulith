@@ -1,8 +1,21 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test52
+
+[GitHub-Artefakt 17392788780](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725/artifacts/17392788780) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50692224725) · [Quellstand 1af8cb6e](https://github.com/Griggelor/Qwen4-Rulith/tree/1af8cb6e1db169e7ea60b1270f37dfd4051c50fd) · [Prüfbericht](../verification/analysis52/package.json) · [Schalter](TEST52.md)
+
+GitHub nennt als Ablaufdatum den 20.01.2027 um 00:09 Uhr MEZ. Das Entwicklungsartefakt enthält das vollständige Studio-ZIP. Die Geräteabnahme steht aus. Die vier neuen Optionen sind standardmäßig deaktiviert.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 149961320 | `6f653327f5e1ad8c7aa23bf24275c22796c13a7cbe473c97e9822af7d3aef016` |
+| `Qwen4-Rulith_Portable_gfx1151_Test52-Studio.zip` | 149961112 | `4ff32413f4391437d16f7e345861282e8373cfe4d75f4a51f3dca888e141705d` |
+
+Der unabhängige Vergleich nach dem Download prüfte 335 Einträge, 109 Quelldateien, 23 x64-PE-Dateien und 4294 lokale Importsymbole. Das zusätzliche Lizenzdokument betrifft die ONNX-C-API. Studio-Launcher, beide Kernelpakete und die vier GGML-Bibliotheken stimmen mit ihren festgeschriebenen Quellen überein. Das ZIP enthält keine isolierten Modellzulassungen, keine CPU-Testoption für die NPU und keinen zweiten DeepSeek-Server.
+
 **Entwicklungsartefakte vor der Geräteabnahme.** Test46 und Test47 sind Quellstufen. Test50 und Test51 verwenden das unveränderte Test49-Paket. [Status](STATUS.md) · [Schalter](TEST48.md) · [Prüfverfahren](../verification/analysis49/README.md)
 
-Jedes GitHub-Artefakt enthält genau ein portables ZIP mit `hip/`, `.kpack/`, Lizenzdateien und Herkunftsnachweis. Beide unabhängigen Prüfungen erfassten je 334 Einträge, 23 x64-PE-Dateien, 4.283 lokale Importsymbole und 104 Quelldateien. Die vier GGML-DLLs stimmen bytegenau mit Test44 überein. Die Pakete enthalten keine synthetischen Modellfreigaben. Der Echtsystemtest ist zurückgestellt.
+Jedes GitHub-Artefakt enthält genau ein portables ZIP mit `hip/`, `.kpack/`, Lizenzdateien und Herkunftsnachweis. Die Prüfungen von Test48 und Test49 erfassten je 334 Einträge, 23 x64-PE-Dateien, 4.283 lokale Importsymbole und 104 Quelldateien. Die vier GGML-DLLs stimmen bytegenau mit Test44 überein. Die Pakete enthalten keine synthetischen Modellfreigaben. Der Echtsystemtest ist zurückgestellt.
 
 ## Test49
 

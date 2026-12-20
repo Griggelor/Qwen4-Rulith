@@ -1,0 +1,30 @@
+name: Test52 compare four original distributions
+on:
+  push:
+    branches: [test52-branches-checkpoints-dual-prefill]
+    paths: ['.github/workflows/test52-packages.yml','verification/analysis52/compare.py','verification/analysis52/package.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the four archived builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/analysis52/compare.py fetch 17392788780
+      - name: Require greedy equality with Test45, Test48 and Test49
+        run: python -u verification/test38/fixture.py verification/analysis52/compare.py run
+      - name: Confirm the Test49 Q8 prefill path in the downloaded package
+        run: python -u verification/test49/q8.py "$pwd/version52/hip/llama-server.exe"
+      - name: Repeat the disk integrity and interruption suite on another runner
+        run: python -u verification/test38/fixture.py verification/test52/disk.py "$pwd/version52/hip/llama-server.exe"
