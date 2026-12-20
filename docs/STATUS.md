@@ -2,6 +2,10 @@
 
 [Regler und Grenzen](TEST48.md) · [Nano-Maske](MASK49.md) · [Nano-Q8](Q849.md) · [Bau](../.github/workflows/test49.yml) · [CPU-Kontrollen](../.github/workflows/test49-cpu.yml)
 
+## 20. Dezember 2026 · Q8-Diagnose nachgeschärft
+
+Der [erste Test49-CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50687365728) scheiterte am erwarteten Q8-Graphmarker. Der Prüfprozess lief mit Logstufe 3. `common_log_get_verbosity` ordnet die GGML-Infoausgabe der Stufe 4 zu. Der Wiederholungstest verwendet wie der bisherige Nano-Test Stufe 5 und prüft zusätzlich nach erfolgreicher Berechnung die kompakte Attention auf der CPU. Die Auswahl der Tokens und die geforderte Gleichheit bleiben unverändert. Alle übrigen Schritte einschließlich der beiden Muse-Tiefenregler, der Pausenbeobachtung und der Trefferklassenprüfung waren erfolgreich. Keine Engine-Änderung.
+
 ## 20. Dezember 2026 · Test49 als eigene Quellstufe
 
 Test48 hat die [Windows-CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50686735304) einschließlich der sechs Schalterfälle, des Shadow-Modus, expliziter Sampling-Seeds, des Nano-MTP-Vergleichs und der verzweigten Referenzprüfung bestanden. Die CPU-Protokolle zeigen echte Suchaufrufe und Ergebnisse für alle vier TLAR-Varianten. Die beiden Flash-Köpfe wurden ohne Zielmodell geladen.

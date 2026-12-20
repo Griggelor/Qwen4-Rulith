@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
@@ -32,7 +33,7 @@ def run(exe, model, flag, override=None):
     cmd = [str(exe), '-m', str(model), '--port', str(port), '--host', '127.0.0.1',
            '--device', 'none', '-ngl', '0', '-c', '512', '-np', '1', '-b', '128',
            '-ub', '128', '--no-warmup', '--fit', 'off', '--flash-attn', 'on',
-           '--threads', '2', '-ctk', 'q8_0', '-ctv', 'q8_0', '--spec-type', 'none']
+           '--threads', '2', '-lv', '5', '-ctk', 'q8_0', '-ctv', 'q8_0', '--spec-type', 'none']
     log_path = model.parent / ('run-%s-%s.log' % (flag, next(iter(override or {'none': 0}))))
     with log_path.open('w+') as log:
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -59,7 +60,17 @@ def run(exe, model, flag, override=None):
             log.seek(0)
             data = log.read()
         lines = [line for line in data.splitlines() if 'Q4R_NANO_Q849 graph=' in line]
-        print('\n'.join(lines), flush=True)
+        # GGML INFO maps to server TRACE=4. Keep both construction and
+        # post-compute markers and distinguish prefill from small decode.
+        graphs=[line.split('Q4R_NANO34 on=')[1] for line in data.splitlines()
+                if 'Q4R_NANO34 on=' in line]
+        rows=[{k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',line)} for line in graphs]
+        large=[r for r in rows if r.get('rows',0)>6 and r.get('idx',0)>0 and not r.get('draft')]
+        print('Q849 flag',flag,'override',override,'construction',len(lines),'completed',large,flush=True)
+        nano.require(large and all(g['gpu']==0 and g['cpu']>0 and not g['fused'] for g in large),
+                     'missing completed target CPU prefill')
+        nano.require(any(g['compact'] for g in large)==bool(flag and not override),
+                     'unexpected post-compute compact attention')
         nano.require(bool(lines) == bool(flag and not override), 'unexpected Q849 graph dispatch')
         return result['tokens']
 
