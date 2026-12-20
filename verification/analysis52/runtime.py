@@ -8,7 +8,7 @@ sdk.verify(work)
 src=work/'bridge'
 src.mkdir()
 subprocess.run(['git','-C',src,'init'],check=True)
-subprocess.run(['git','-C',src,'apply','--include=src/ort52.h','-'],
+subprocess.run(['git','-c','core.autocrlf=false','-C',src,'apply','--include=src/ort52.h','-'],
                input=Path('research/test52/engine.patch').read_bytes().replace(b'\r\n',b'\n'),check=True)
 header=src/'src/ort52.h'
 pin=json.loads(Path('research/test52/expected.json').read_bytes())['src/ort52.h']

@@ -4,7 +4,7 @@
 
 ## 20. Dezember 2026 · Unterschiede zwischen CPU und Windows-Paket
 
-Der [erste CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938761) bestand vollständig. Beim [ersten Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938736) kam es nach Neustart zu einem Cache-Miss. Die Hauptprüfung hat diesen Kandidaten zurückgehalten. Der [separate Laufzeittest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50691703107) scheiterte vor der Kompilierung am fehlenden Arbeitsverzeichnis. Der isolierte Job legt es jetzt selbst an.
+Der [erste CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938761) bestand vollständig. Beim [ersten Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50690938736) kam es nach Neustart zu einem Cache-Miss. Die Hauptprüfung hat diesen Kandidaten zurückgehalten. Der [separate Laufzeittest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50691703107) scheiterte vor der Kompilierung am fehlenden Arbeitsverzeichnis. Der isolierte Job legt es jetzt selbst an. Der [zweite Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50691867638) stoppte an der Hashkontrolle des isoliert gepatchten Headers. Für diesen Schritt gilt nun dieselbe LF-Konfiguration wie im Hauptbau.
 
 ## 20. Dezember 2026 · Separater ONNX-Vergleich
 
