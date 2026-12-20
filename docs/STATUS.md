@@ -1,6 +1,6 @@
 # Development status — 2026-12-08
 
-> **Current development (2026-12-09):** The active cumulative work is on [test16-topk-ties](https://github.com/Griggelor/Qwen4-Rulith/tree/test16-topk-ties). Read its [current handover](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/START_HERE.md) and [current status](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/STATUS.md) before resuming. Main preserves the original Test02 source/build baseline; the information below is historical, not the current development checkpoint. No engine source or artifact pin changed by this documentation pointer.
+> **Current development · 20 December 2026** · [Active branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test43-muse-nano-ram-prefill) · [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test43-muse-nano-ram-prefill/docs/PORTABLE.md). Test43 is the current experimental package. Test44 is planned. The original Test02 baseline and historical notes follow below.
 
 ## Current snapshot (supersedes historical entries below)
 
