@@ -1,13 +1,13 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test41](docs/TEST41.md) extends Flash Next chat prediction. Muse and Nano remain the performance priorities. Test41 passed Windows packaging and offline checks. Real-model GPU tests remain open.
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test42](docs/TEST42.md) targets Muse verification and prefill, adaptive DFlash-2 depth and extended text prediction on Muse, Flash Next and Nano. Windows validation pending. Real-model GPU tests remain open.
 
-**20 December 2026 · [test41-flash-chat-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test41-flash-chat-hip)**
+**20 December 2026 · [test42-muse-dictionary-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test42-muse-dictionary-hip)**
 
 | What you need | Where to go |
 | --- | --- |
 | Architecture and performance | [Test40 on Radeon 8060S](docs/TEST40_RESULTS.md) · [Muse and GPU timing](docs/TEST41_ARCHITEKTUR.md) · [Nano, verification and experiments](docs/TEST41_VERFAHREN.md) |
-| **Try Test41** | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) · [Studio, controls and hashes](docs/TEST41.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230) · [Experiments and reproduction](verification/analysis41/README.md) |
+| Compare with Test41 | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230/artifacts/17370666349) · [Studio, controls and hashes](docs/TEST41.md) · [Build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50633160230) · [Experiments and reproduction](verification/analysis41/README.md) |
 | Compare with Test40 | [**Windows ZIP for gfx1151**](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676/artifacts/17365173963) · [Studio guide in German](docs/TEST40_STUDIO.md) · [Checks and hashes](docs/TEST40.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50622332676) |
 | Compare with Test39 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide in German](docs/TEST39_STUDIO.md) · [Checks and hashes](docs/TEST39.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) |
 | Compare with Test38 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide in German](docs/TEST38_STUDIO.md) · [Checks and hashes](docs/TEST38.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) |

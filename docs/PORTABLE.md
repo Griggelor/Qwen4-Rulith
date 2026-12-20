@@ -1,5 +1,7 @@
 # Portable builds · 20 December 2026
 
+[Test42](TEST42.md) Windows validation pending. Preserve Test41 as a control.
+
 [Test41 setup and checksums](TEST41.md) · [Download audit](../verification/analysis41/portable.py) PASS. One HIP engine and sibling kernel packs. Keep Test40 for rollback.
 
 [Test40 checksums and scope](TEST40.md) · [Studio guide](TEST40_STUDIO.md) · [Archive audit](TEST40_PORTABLE.md). Keep [Test39](TEST39_STUDIO.md) for controlled comparisons and stock for device rollback.

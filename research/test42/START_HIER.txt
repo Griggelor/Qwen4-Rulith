@@ -1,0 +1,19 @@
+Test42 | Windows x64 | HIP gfx1151 | Experiment
+Beide ZIP-Ebenen in einen neuen Ordner entpacken. hip und .kpack bleiben
+nebeneinander. In Unsloth Studio im Manager hip als eigene Engine auswaehlen.
+AMD-Treiber und passende Modelle werden vorausgesetzt. Nur eine HIP-Engine.
+Test41 und die installierte Engine unveraendert als Rueckweg behalten.
+
+Zuerst Muse Glimmer 1.5 INT4 mit passendem DFlash-2, danach Nano MXFP4
+mit MTP und Flash Next mit Auto-MTP. Ein Slot, Standard-Seed, KV F16,
+Batch und uBatch 2048. Sonstige bisherige Modellwerte beibehalten.
+Im passenden Profil sind adaptives Muse-Drafting, geteilte Quantisierung
+und das erweiterte Chat-Woerterbuch aktiv. Studio-Limits bleiben wirksam.
+Im Serverlog Q4R_COPY42, Q4R_DRAFT42 und Q4R_MUSE42_*_LAUNCH pruefen.
+
+Kein Skript erforderlich. Fuer getrennte Kontrollmessungen bei Bedarf
+Q4R_COPY42=0, Q4R_DRAFT42=0, Q4R_MUSE42_VERIFY=0 oder Q4R_MUSE42_TAIL=0
+einzeln vor dem Start setzen und Studio vollstaendig neu starten.
+Der neue grosse Prefill-Kernel und VERIFY=2 bleiben standardmaessig aus.
+Kaltstart, volle Eingabe, Folgefrage und Ausgabe getrennt erfassen.
+Geraeteparitaet und Geschwindigkeit mit realen Modellen sind noch offen.

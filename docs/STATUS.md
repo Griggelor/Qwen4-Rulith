@@ -1,4 +1,8 @@
-# Test41 · Flash Next chat prediction and architecture review
+# Test42 · Muse HIP, draft depth and extended text prediction
+
+## 20 December 2026 · Test42 implementation
+
+[Changes, controls and evidence](TEST42.md). Derived from Test41 at ddc44ab962ce7ec043c3e90be7af1a2e6fc7821e. Local stage and CPU/UBSan tests PASS for proposal boundaries, MTP/DFlash-2 handoff, depth selection, HIP control logic and simulated panel indexing. Native Windows and archive verification pending. GPU parity, timing and Studio NOT_RUN. New dual-product and full-panel kernels remain opt-in.
 
 ## 20 December 2026 · Test41 Windows candidate
 
