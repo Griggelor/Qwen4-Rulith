@@ -1,14 +1,14 @@
 # Start here · 20 December 2026
 
-Work on [test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
+Work on [test40-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip). `main` preserves the original engine baseline. Follow [AGENTS.md](../AGENTS.md) and read the [current evidence](STATUS.md), [baseline](BASELINE.md) and [benchmark protocol](BENCHMARK_PROTOCOL.md#benchmark-and-acceptance-protocol) before changing the engine.
 
-Start with [Test39](TEST39.md) and its [Studio guide](TEST39_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test38 results on the 8060S](TEST38_RESULTS.md) and [cold prefill analysis](TEST39_PREFILL.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for rollback.
+Start with [Test40](TEST40.md). Keep [Test39](TEST39.md) and its [Studio guide](TEST39_STUDIO.md). The [Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) passed packaging, synthetic CPU checks and an independent archive audit. Read the [Test38 results on the 8060S](TEST38_RESULTS.md) and [cold prefill analysis](TEST39_PREFILL.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for rollback.
 
 ## Decisions and next steps
 
-1. Verify Muse and DFlash-2 with and without chat suggestions. Confirm actual proposal widths and target checks, then Nano N3 and N4 with identical follow-ups. Separate model loading, fresh prefill, cached follow-ups and decode. Use separate processes for phase diagnostics and avoid concurrent load for the first comparisons. The two offline HIP probes are outside the portable package.
-2. Keep the revised [Test34 portable](TEST34_STUDIO.md) and stock engine available. [Device evidence](TEST34_AUTO_ANALYSIS.md) covers Nano and Flash-Next. Limit Flash-Next and Qwen4 changes to Auto-MTP and a small projector check if feasible. Preserve Qwen4 Q8_0 regression and 200K acceptance. Test39 rebuilds chat tables per request. Only an anonymous timing estimate may carry over to a strict continuation. Defer persistent content storage and separate Qwen4 Q4 work.
-3. **Freeze DeepSeek 4.1 Flash at [Test31](TEST31_STUDIO.md).** Preserve source, pins, router, package layout and rollback. Pause ds41 tuning, new builds dedicated to DeepSeek and device requests. Its 500 prefill and 30 decode tokens/s goals remain unverified and apply only to that experiment.
+1. Check Muse with DFlash-2 and the same workload without a draft. Measure fresh prefill separately from follow-ups and decode. Compare Gate/Up reuse and tile selection independently.
+2. Check Nano with identical follow-ups, N3 and N4. Qualify explicit expert and GDP variants separately. Never infer speed or real-model parity from CPU smoke tests.
+3. Leave other models alone. The new portable contains one HIP engine. Old packages keep their original ds41 payload and router.
 
 ## Environment and delivery
 

@@ -1,6 +1,6 @@
 # Portable builds · 20 December 2026
 
-[Test39 build, checksums and scope](TEST39.md) · [Studio guide](TEST39_STUDIO.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for device rollback.
+[Test40 HIP-only candidate](TEST40.md) · [Test39 build, checksums and scope](TEST39.md) · [Studio guide](TEST39_STUDIO.md). Keep [Test38](TEST38_STUDIO.md) for controlled comparisons and stock for device rollback.
 
 | Build | Use | Evidence |
 | --- | --- | --- |

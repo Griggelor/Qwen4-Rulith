@@ -1,6 +1,10 @@
 # Test40 · Muse first, Nano second
 
-[Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. Replaying the exact Test39 inputs before integrating the HIP kernels. Remove the ds41 payload and router from the new portable only. Existing packages remain intact. No Test40 download or GPU results yet.
+[Development branch](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip) · 20 December 2026. [Test40](TEST40.md) stages the new candidate over [verified Test39 inputs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50620448238). All 74 source records match the distributed Test39. Full native verification pending. GPU NOT_RUN.
+
+## 20 December 2026 · Test40 integration
+
+Compose guarded Muse Q4_K activation reuse and tile selection, Nano expert dispatch and GDP, exact text prefix comparison and request-local TLAR shadow evaluation. Rebuild HIP and the server. Replace the dual router with the pinned HIP launcher. Exclude ds41 from the new archive.
 
 # Test39 · Muse Glimmer 1.5 and Nano
 

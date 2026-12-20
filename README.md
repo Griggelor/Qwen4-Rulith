@@ -1,11 +1,12 @@
 # Qwen4-Rulith
 
-Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test39](docs/TEST39.md) adds verified chat suggestions alongside Muse DFlash-2, adaptive verification widths and guarded Nano timing reuse. Windows packaging and synthetic CPU tests passed. Real-device results are still open. See the [Test38 measurements](docs/TEST38_RESULTS.md) and [prefill analysis](docs/TEST39_PREFILL.md).
+Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx1151). [Test40](docs/TEST40.md) targets Muse first and Nano second in one HIP-only portable. [Test39](docs/TEST39.md) adds verified chat suggestions alongside Muse DFlash-2, adaptive verification widths and guarded Nano timing reuse. Windows packaging and synthetic CPU tests passed. Real-device results are still open. See the [Test38 measurements](docs/TEST38_RESULTS.md) and [prefill analysis](docs/TEST39_PREFILL.md).
 
-**20 December 2026 · [test39-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test39-muse-nano-hip)**
+**20 December 2026 · [test40-muse-nano-hip](https://github.com/Griggelor/Qwen4-Rulith/tree/test40-muse-nano-hip)**
 
 | What you need | Where to go |
 | --- | --- |
+| Develop Test40 | [Muse and Nano](docs/TEST40.md) · [Native build](.github/workflows/test40.yml) |
 | Try Test39 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630/artifacts/17339714578) · [Studio guide in German](docs/TEST39_STUDIO.md) · [Checks and hashes](docs/TEST39.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50563890630) |
 | Compare with Test38 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275/artifacts/17336557282) · [Studio guide in German](docs/TEST38_STUDIO.md) · [Checks and hashes](docs/TEST38.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50553874275) |
 | Compare with Test37 | [Experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269/artifacts/17326865356) · [Studio guide in German](docs/TEST37_STUDIO.md) · [Checks and hashes](docs/TEST37.md) · [Windows build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50528975269) |
@@ -18,7 +19,7 @@ Independent Windows x64 HIP backend for Unsloth Studio on AMD Strix Halo (gfx115
 | Resume development | [Start here](docs/START_HERE.md) · [Evidence log](docs/STATUS.md) |
 | Test33 fallback for all three models | [Test33 experimental Windows ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50359597993/artifacts/17254502598) · [Studio setup](docs/TEST33_STUDIO.md) |
 | Roll back Qwen4 or Flash-Next | [Test32 Studio guide and experimental ZIP](docs/TEST32_STUDIO.md) · [Delivery and rollback](docs/PORTABLE.md) |
-| Flash-Next and Qwen4 scope | Auto-MTP, a small projector eligibility check where feasible, and regression coverage. Qwen4 Q8_0 stays the reference. [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
+| Flash-Next and Qwen4 scope | Paused. Keep the existing behavior. Qwen4 Q8_0 stays the reference. [Test32 design and checks](docs/TEST32_PLAN.md) · [Test32 observations](docs/TEST32_RESULTS.md) · [Test33 scope](docs/TEST33_PLAN.md) |
 | Nano scope | [Mistral 5 Nano Preview](docs/MISTRAL_NANO.md) is in scope. The unified text port is experimental. See [Test39](docs/TEST39.md). DeepSeek development is frozen at [Test31](docs/TEST31_STUDIO.md). |
 
 Keep the installed engine available. Extract the entire portable package in a fresh directory and select `hip` in Studio. Windows packaging and synthetic Nano CPU checks passed for the revised Test34 package. [First Nano Studio runs](docs/TEST34_RESULTS.md) completed at 2,048 / 512. [Follow-up at 2,048 / 2,048](docs/TEST34_AUTO_ANALYSIS.md) measured 292.51 tok/s cold prefill and 27.64 tok/s plain decoding. The wide controller stayed inactive. Test32 Studio runs cover Q8, Flash-Next EXL3 and Q4_K_XL. Controlled 200K qualification remains open.
