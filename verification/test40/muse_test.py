@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('muse', ROOT / 'research/test40/muse.py')
 muse = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(muse)
-UPSTREAM = ROOT.parent / 'upstream'
+UPSTREAM = Path(os.environ.get('Q4R_TEST39_SOURCE', ROOT.parent / 'staged'))
 
 class MuseTests(unittest.TestCase):
     def test_staging_and_anchor_failure(self):
@@ -20,12 +20,12 @@ class MuseTests(unittest.TestCase):
             for path in (muse.MMQ, muse.CONFIG, muse.MMQ.with_suffix(".cuh"), muse.MMQ.with_name("ggml-cuda.cu")):
                 (src / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(UPSTREAM / path, src / path)
-            original = (src / muse.MMQ).read_text()
+            original = (src / muse.MMQ).read_text(encoding='utf-8')
             self.assertEqual(muse.apply(src), [muse.MMQ.as_posix(), (muse.MMQ.parent / 'muse40.h').as_posix(), muse.MMQ.with_suffix('.cuh').as_posix(), muse.MMQ.with_name('ggml-cuda.cu').as_posix()])
-            edited = (src / muse.MMQ).read_text()
+            edited = (src / muse.MMQ).read_text(encoding='utf-8')
             self.assertLess(edited.index('muse40::shape('), edited.index(muse.ANCHOR))
             self.assertIn('muse40::pair_launched', edited)
-            self.assertIn('ggml_cuda_mul_mat_q_pair', (src / muse.MMQ.with_name('ggml-cuda.cu')).read_text())
+            self.assertIn('ggml_cuda_mul_mat_q_pair', (src / muse.MMQ.with_name('ggml-cuda.cu')).read_text(encoding='utf-8'))
             with self.assertRaises(ValueError): muse.apply(src)
             (src / muse.MMQ.parent / 'muse40.h').unlink()
             (src / muse.MMQ).write_text(original.replace(muse.ANCHOR, ''))
@@ -60,21 +60,21 @@ int main(int argc, char **argv) {
 }
 '''
         with tempfile.TemporaryDirectory() as t:
-            cpp = Path(t) / 'main.cpp'; exe = Path(t) / 'test'
+            cpp = Path(t) / 'main.cpp'; exe = Path(t) / 'test.exe'
             cpp.write_text(host)
-            subprocess.run(['c++', '-std=c++17', '-O2', '-I', str(muse.HEADER.parent), str(cpp), '-o', str(exe)], check=True)
+            subprocess.run([os.environ.get('CXX','c++'), '-std=c++17', '-O2', '-I', str(muse.HEADER.parent), str(cpp), '-o', str(exe)], check=True)
             for up, down in [('64','96'), ('128','64'), ('96','128'), ('96x','1'), ('','0')]:
                 legal = lambda x: x if x in ('64','96','128') else '0'
                 subprocess.run([str(exe), legal(up), legal(down)], check=True,
                                env=dict(os.environ, Q4R_G5_UP=up, Q4R_G5_DOWN=down), stderr=subprocess.DEVNULL)
 
     def test_pair_guard_host(self):
-        template = Path(__file__).with_name('muse_pair_host.cpp').read_text()
+        template = Path(__file__).with_name('muse_pair_host.cpp').read_text(encoding='utf-8')
         self.assertEqual(template.count('// MUSE_PAIR_BODY'), 1)
         with tempfile.TemporaryDirectory() as t:
-            cpp = Path(t) / 'pair.cpp'; exe = Path(t) / 'pair'
+            cpp = Path(t) / 'pair.cpp'; exe = Path(t) / 'pair.exe'
             cpp.write_text(template.replace('// MUSE_PAIR_BODY', muse.PAIR_FUSE))
-            subprocess.run(['c++', '-std=c++17', '-O2', '-I', str(muse.HEADER.parent), str(cpp), '-o', str(exe)], check=True)
+            subprocess.run([os.environ.get('CXX','c++'), '-std=c++17', '-O2', '-I', str(muse.HEADER.parent), str(cpp), '-o', str(exe)], check=True)
             subprocess.run([str(exe), '1'], env=dict(os.environ, Q4R_MUSE40_PAIR='1'), check=True)
             for disabled in ('', '0', '1x'):
                 subprocess.run([str(exe), '0'], env=dict(os.environ, Q4R_MUSE40_PAIR=disabled), check=True)

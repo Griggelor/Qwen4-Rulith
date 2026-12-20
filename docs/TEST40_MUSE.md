@@ -1,4 +1,4 @@
-# Test40: Muse-G5-Versuch
+# Test40 · Muse-G5-Versuch
 
 Der Versuch ist standardmäßig ausgeschaltet. `Q4R_G5_UP` und `Q4R_G5_DOWN` wählen unabhängig `64`, `96` oder `128`; jeder andere Wert deaktiviert die jeweilige Richtung. Die Werte werden einmal pro Prozess gelesen. Die Auswahl betrifft nur reguläre, nicht geroutete Q4_K-MMQ auf RDNA 3.5 mit den FFN-Matrixformen 6656×19968 beziehungsweise 19968×6656 und 512, 1024 oder 2048 Zeilen. Die übrigen Bedingungen und die Prüfung von Konfiguration und Shared Memory erhalten den ursprünglichen Pfad, falls ein Kandidat ungeeignet ist. Die Auswahl erfolgt vor der Berechnung von Auffüllspeicher und Kernelstart. Quantisierung, Sampling und die ursprünglichen Kernel bleiben unverändert.
 
@@ -8,12 +8,8 @@ Die Hostprüfung kompiliert den tatsächlich eingefügten Auswahlcode mit simuli
 
 Der Server setzt im passenden Muse-Textprofil standardmäßig `Q4R_MUSE40_PAIR=1`. Ein explizites `0` schaltet den Versuch ab. Der Paarpfad kann zwei unmittelbar aufeinanderfolgende Gate/Up-Projektionen mit derselben F32-Eingabe zusammen ausführen. Der Pfad verlangt einen anschließenden SwiGLU-Knoten, passende Q4_K-Gewichte, zusammenhängende nicht überlappende Tensoren auf demselben RDNA-3.5-Gerät und den regulären MMQ-Pfad. Er quantisiert den Eingang einmal, startet beide bestehenden MMQ-Kernel auf demselben Stream und lässt SwiGLU unverändert folgen. Unpassende Fälle bleiben auf dem normalen Pfad. `Q4R_MUSE40_PAIR_LAUNCH` wird nach den beiden Host-Launch-Aufrufen ausgegeben; er belegt weder GPU-Abschluss noch Graph-Replay. Bei Graph-Capture zählen die Marker Captures beziehungsweise Host-Dispatches und nicht jede Graph-Wiederausführung. Auch für diesen Pfad stehen HIP-Bau, Gerätevergleich und Messung noch aus.
 
-Ein direkter SwiGLU-zu-Q8_1-Pfad ist nicht enthalten. Die formatabhängigen Warp-Reduktionen und die Gleichheit zur vorhandenen SwiGLU-Ausführung müssen vor einer solchen Fusion auf der GPU geprüft werden.
+Der optionale [direkte Weg von SwiGLU zur Q8_1-Quantisierung](TEST40_DOWN.md) lässt sich unabhängig zuschalten. Für den Gerätevergleich beide Wege zuerst einzeln aktivieren.
 
 ## Getrennter G5-Vergleich
 
 Für jeden Lauf einen frischen Prozess mit demselben leeren Promptcache, demselben Modell und identischen tatsächlichen Eingabetoken starten. In der Kontrollgruppe sind beide G5-Variablen unset und `Q4R_MUSE40_PAIR` bleibt ausgeschaltet. Zuerst nur `Q4R_G5_UP` auf `64`, `96` und `128` setzen und `Q4R_G5_DOWN` unset lassen; dann umgekehrt nur `Q4R_G5_DOWN` variieren. Die gültigen Werte erzwingen keine ungeprüfte Konfiguration: `accepted=0` bedeutet Rückfall auf die reguläre Kachel. Planungs- und Launchmarker beider Richtungen getrennt erfassen. Der Launchmarker ist ein Hostnachweis für den Kernelaufruf, kein Synchronisations- oder Ergebnisnachweis. Erst danach die besten Einzelvarianten gemeinsam und den Paarpfad separat prüfen. Auf identischen Tensoren Referenz und Kandidat einschließlich Randfällen vergleichen, GPU-Fehler synchronisiert prüfen und Speichermaximum sowie Zeit messen; erst dann Laufzeiten für denselben langen Prompt in abwechselnden Wiederholungen vergleichen.
-
-## Technische Grenze für SwiGLU→Q8_1
-
-Im gesperrten Stand definiert `unary.cuh` `ggml_cuda_op_silu_single`, während `unary.cu` die F32-SwiGLU-Ausgabe als `silu(src0) * src1` schreibt. Q4_K verwendet laut `mmq_get_q8_1_ds_layout` das DS4-Layout. Der vorhandene `quantize_mmq_q8_1`-Kernel lädt jedoch ein bereits materialisiertes `float4` und nimmt keinen zweiten GLU-Eingang an. Ein neuer Ladezweig könnte die vorhandene DS4-Reduktion wiederverwenden. Vor einer Übernahme müssen die GLU-zu-Down-Graphschließung, Aliasfreiheit, die Lebensdauer des nur lokal verwendeten Quantisierungspuffers, F32-Rundung und Geräteparität nachgewiesen werden. Der direkte Pfad wird deshalb in diesem Stand nicht bereitgestellt.

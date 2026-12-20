@@ -18,18 +18,25 @@ def compile_candidate(build,env):
         return result.stdout
     targets=run('-t','targets','all',capture=True).splitlines()
     objects=[]
-    for stem in ('ggml-cuda.cu','mmq.cu','gated_delta_net.cu'):
+    for stem in ('ggml-cuda.cu','mmq.cu','gated_delta_net.cu','quantize.cu'):
         hits=[line.split(': ',1)[0] for line in targets if 'ggml-hip.dir' in line and
               line.split(': ',1)[0].replace('\\','/').endswith(('/'+stem+'.obj','/'+stem+'.o'))]
         p.require(len(hits)==1, 'HIP object inventory: '+stem+' '+str(hits))
         objects.extend(hits)
     print('Testing changed HIP units first',objects,flush=True)
     run('-j','3',*objects)
+    # Compile server changes before the unchanged HIP translation units.
+    server_objects=[line.split(': ',1)[0] for line in targets if
+                    line.split(': ',1)[0].replace('\\','/').endswith(('/server-context.cpp.obj','/server-context.cpp.o'))]
+    if len(server_objects)==1:
+        run('-j','3',*server_objects)
+    p.install_launcher(build,env)
     run('-j','3','ggml-hip')
     root=build/'bin'
     hip=root/'ggml-hip.dll'
     data=hip.read_bytes()
-    markers=(b'Q4R_MUSE40_PAIR_LAUNCH', b'Q4R_MUSE40_G5_LAUNCH', b'Q4R_N5_DISPATCH',
+    markers=(b'Q4R_MUSE40_DOWN_LAUNCH', b'Q4R_N5_ROUTE_REUSE', b'Q4R_N5_ROUTE_PACKED',
+             b'Q4R_MUSE40_PAIR_LAUNCH', b'Q4R_MUSE40_G5_LAUNCH', b'Q4R_N5_DISPATCH',
              b'Q4R_N5B_GROUPED', b'Q4R_GDP40', b'STRIX_GPU_TIMELINE', b'LLAMA_MMB')
     for marker in markers: p.require(marker in data,'missing HIP marker '+repr(marker))
     print('New HIP image',len(data),p.digest(data),flush=True)
@@ -58,7 +65,6 @@ if __name__ == '__main__':
         p.b.compile_server()
         os.chdir(p.base.ROOT)
         build,env=builds[0]
-        p.install_launcher(build,env)
         p.package()
         sys.path.insert(0,str(p.base.ROOT/'verification/test36'))
         from synthetic import fixture

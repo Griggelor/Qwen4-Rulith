@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import importlib.util
 import random
@@ -14,18 +15,18 @@ def module(name):
 
 class GroupedTests(unittest.TestCase):
     def test_patch(self):
-        original = ROOT.parent / 'staged'
+        original = Path(os.environ.get('Q4R_TEST39_SOURCE', ROOT.parent / 'staged'))
         if not (original / 'ggml/src/ggml-cuda/mmq.cuh').exists():
             self.skipTest('Test39 staged sources unavailable')
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
-            shutil.copytree(original, path, dirs_exist_ok=True)
+            shutil.copytree(original / 'ggml/src/ggml-cuda', path / 'ggml/src/ggml-cuda')
             with self.assertRaises(ValueError):
                 module('grouped').apply(path)
             module('experts').apply(path)
             module('muse').apply(path)
             self.assertEqual(module('grouped').apply(path), ['ggml/src/ggml-cuda/mmq.cuh'])
-            code = (path / 'ggml/src/ggml-cuda/mmq.cuh').read_text()
+            code = (path / 'ggml/src/ggml-cuda/mmq.cuh').read_text(encoding='utf-8')
             self.assertIn('n5b_requested && n5_selected && q4r_n5_mode40() == 2', code)
             self.assertIn('q4r_moe_scan_shape(cc,args.nchannels_y,q4r_moe_scan_enabled()) || n5b_grouped', code)
             with self.assertRaises(ValueError):

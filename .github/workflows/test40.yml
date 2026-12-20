@@ -156,6 +156,13 @@ jobs:
           if ($LASTEXITCODE) {throw 'Test39 diff'}
           python verification/test39/replay.py $src clang++
           if ($LASTEXITCODE) {throw 'Test39 replay'}
+          $env:Q4R_TEST39_SOURCE=(Resolve-Path $src).Path
+          $env:CXX='clang++'
+          $env:PYTHONUTF8='1'
+          python -m unittest discover -s verification/test40 -p '*_test.py'
+          if ($LASTEXITCODE) {throw 'Test40 guarded dispatch tests'}
+          python -m unittest discover -s verification/analysis40
+          if ($LASTEXITCODE) {throw 'Test40 evidence parser'}
           python research/test40/stage.py $src
           if ($LASTEXITCODE) {throw 'Test40 stage'}
           git -C $src diff --check
@@ -243,12 +250,12 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
         run: python -u verification/test38/fixture.py verification/test39/muse_store39_parity.py "work/Test40 Studio/hip/llama-server.exe"
-      - name: Test39 native Muse lexicon with DFlash-2 and rollback accounting
+      - name: Test40 native Muse DFlash-2, prefix and TLAR with explicit off control
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           PYTHONIOENCODING: utf-8
           TEST36_TINY_CONTRACT: '1'
-        run: python -u verification/test38/fixture.py verification/test39/native.py "work/synthetic36/hip/llama-server.exe"
+        run: python -u verification/test38/fixture.py verification/test40/native.py "work/synthetic36/hip/llama-server.exe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success() && !contains(github.event.head_commit.message, '[verify only]')
         with:

@@ -40,7 +40,12 @@ PAIR_FUSE = r'''
                                        return v && v[0] == '1' && v[1] == 0; }();
         ggml_tensor * b = cgraph->nodes[i + 1];
         ggml_tensor * glu = cgraph->nodes[i + 2];
-        if (pair40 && b->op == GGML_OP_MUL_MAT && glu->op == GGML_OP_GLU &&
+        if (pair40 && cuda_ctx->device == ggml_cuda_get_device() &&
+            !std::getenv("STRIX_SKIP_OPS") && !std::getenv("STRIX_SKIP_NODES") &&
+            !std::getenv("STRIX_REPEAT") && !std::getenv("STRIX_REPEAT_FILE") &&
+            ggml_get_op_params_i32(node, 0) != GGML_PREC_F32 && ggml_get_op_params_i32(b, 0) != GGML_PREC_F32 &&
+            ggml_get_op_params_i32(node, 3) == ggml_get_op_params_i32(b, 3) &&
+            b->op == GGML_OP_MUL_MAT && glu->op == GGML_OP_GLU &&
             ggml_get_glu_op(glu) == GGML_GLU_OP_SWIGLU &&
             ((glu->src[0] == node && glu->src[1] == b) || (glu->src[0] == b && glu->src[1] == node)) &&
             node->src[0] && node->src[1] && b->src[0] && b->src[1] == node->src[1] &&
@@ -139,6 +144,7 @@ def apply(src: Path) -> list[str]:
             second.dst = (float *) dst_b->data;
             ggml_cuda_mul_mat_q_switch_type(ctx, second, stream, prec_src1);
             if (muse40_g5_accepted) { muse40::g5_launched(true, (long long) ne11, J_best); }
+            CUDA_CHECK(cudaGetLastError());
             muse40::pair_launched((long long) ne11, J_best);
         }
 '''

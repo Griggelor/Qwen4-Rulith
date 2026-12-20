@@ -1,4 +1,5 @@
 """Build a Test40 HIP-only archive from the byte-pinned Test39 package."""
+import hashlib
 import importlib.util
 import io
 import json
@@ -56,7 +57,8 @@ def install_launcher(build, env):
             'profiles.hpp': '74996a590be60e2a89edd38074975a6ce9ef25da',
             'CMakeLists.txt': '245dccd572cffbd54a3dd1b8896757f67171748a'}
     for name, blob in pins.items():
-        actual = subprocess.check_output(['git', 'hash-object', str(source / name)], text=True).strip()
+        content = (source / name).read_bytes().replace(b'\r\n', b'\n')
+        actual = hashlib.sha1(b'blob ' + str(len(content)).encode() + b'\0' + content).hexdigest()
         require(actual == blob, 'launcher source drift: ' + name)
     out = work / 'launcher40'
     ninja = b.recipe / 'toolchain/ninja.exe'

@@ -4,8 +4,8 @@ Der neue Windows-Kandidat für Unsloth Studio auf gfx1151 enthält nur die HIP-E
 
 ## Umsetzung
 
-1. [Muse](TEST40_MUSE.md) hat Vorrang. Zwei benachbarte Projektionen können dieselbe quantisierte Eingabe verwenden. Die Auswahl der Kachelbreite lässt sich getrennt prüfen.
-2. [Nano](TEST40_EXPERTS.md) erhält alternative MXFP4-Expertenpfade und einen getrennten Versuch für [drei aufeinanderfolgende Zustandsupdates](TEST40_GDP.md).
+1. [Muse](TEST40_MUSE.md) hat Vorrang. Zwei benachbarte Projektionen können dieselbe quantisierte Eingabe verwenden. Die Auswahl der Kachelbreite und die [direkte Quantisierung nach SwiGLU](TEST40_DOWN.md) lassen sich getrennt prüfen.
+2. [Nano](TEST40_EXPERTS.md) erhält alternative MXFP4-Expertenpfade, [gemeinsame Sortierung](TEST40_ROUTES.md) und einen getrennten Versuch für [drei aufeinanderfolgende Zustandsupdates](TEST40_GDP.md).
 3. Für beide Modelle vergleicht der Server Textpräfixe blockweise und prüft auf Tokenebene exakt bis zur ersten Abweichung. Der bisherige Cache bleibt für die Wiederverwendung maßgeblich. Eine [TLAR-Schattenmessung](TEST40_TLAR.md) wertet Vorschläge gegen bestätigte Ausgabetoken aus. Sie verändert weder Sampling noch Verifikation.
 
 ## Prüfstand

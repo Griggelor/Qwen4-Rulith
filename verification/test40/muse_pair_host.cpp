@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+constexpr int GGML_PREC_F32 = 1;
+int ggml_cuda_get_device() { return 0; }
 struct buffer_ctx { int device; };
 struct buffer { void * context; int usage; };
 struct ggml_tensor {

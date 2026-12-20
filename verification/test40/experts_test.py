@@ -13,16 +13,16 @@ SPEC.loader.exec_module(MOD)
 
 class ExpertsTests(unittest.TestCase):
     def test_apply_and_drift(self):
-        upstream = ROOT.parent / 'staged'
+        upstream = Path(os.environ.get('Q4R_TEST39_SOURCE', ROOT.parent / 'staged'))
         if not (upstream / 'ggml/src/ggml-cuda/mmq.cuh').exists():
             self.skipTest('original staged inputs unavailable')
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            shutil.copytree(upstream / 'ggml', tmp / 'ggml')
+            shutil.copytree(upstream / 'ggml/src/ggml-cuda', tmp / 'ggml/src/ggml-cuda')
             paths = MOD.apply(tmp)
             self.assertEqual(len(paths), 3)
-            h = (tmp / paths[0]).read_text()
-            c = (tmp / paths[1]).read_text()
+            h = (tmp / paths[0]).read_text(encoding='utf-8')
+            c = (tmp / paths[1]).read_text(encoding='utf-8')
             self.assertIn('n5_selected && q4r_n5_mode40() > 0', h)
             self.assertIn('n5_selected && q4r_n5_mode40() < 0', h)
             self.assertIn('fork_compact_j(ne12*ids->ne[0], ne02)', c)
@@ -30,8 +30,8 @@ class ExpertsTests(unittest.TestCase):
                 MOD.apply(tmp)
     def test_modes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            exe = Path(tmp) / 'experts'
-            subprocess.run(['c++', '-std=c++17', '-O2', str(Path(__file__).with_suffix('.cpp')), '-o', str(exe)], check=True)
+            exe = Path(tmp) / 'experts.exe'
+            subprocess.run([os.environ.get('CXX','c++'), '-std=c++17', '-O2', str(Path(__file__).with_suffix('.cpp')), '-o', str(exe)], check=True)
             cases = [({}, 0), ({'Q4R_N5_MXFP4':'1','Q4R_N5_LAYOUT':'compact'}, 1),
                      ({'Q4R_N5_MXFP4':'2','Q4R_N5_LAYOUT':'compact'}, 2),
                      ({'Q4R_N5_MXFP4':'1','Q4R_N5_LAYOUT':'rect'}, -1),
