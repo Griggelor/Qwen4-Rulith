@@ -1,14 +1,18 @@
 # Qwen4-Rulith
 
-**[Active development on test55-auto-media-replay](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay)**
+**[Active development on test57-nano-vision](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/AGENTS.md)
 
-[Test55 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Automatic text and media routing](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/BUILD55.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325) · [Seven-package comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763)
+[Test57 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/BUILD57.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729)
 
-Test55 is the current experimental Windows build for gfx1151. Real-model Studio, GPU and NPU qualification is pending. The main engine baseline remains unchanged.
+Test57 is the experimental Windows x64 build for gfx1151. Windows CPU tests cover [synthetic 130k Nano prefill](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) and [two-image history with draft switching](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190). Original models on the target GPU, the private Studio chat and NPU performance still need device tests. The main engine baseline remains unchanged.
 
 ## Previous builds
+
+[Test56 dual routing](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/BUILD56.md) · [Test56 archive audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826929884) · [Test55 field results](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/FIELD55.md)
+
+[Test55 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Automatic text and media routing](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/BUILD55.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325) · [Seven-package comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763)
 
 [Test54a and Test54b](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/docs/TEST54.md) · [HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) · [CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766447946) · [Six-package comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598)
 
