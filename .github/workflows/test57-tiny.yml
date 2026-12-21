@@ -55,6 +55,9 @@ jobs:
       - name: Confirm explicit image policy veto
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -u verification/analysis57/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs --veto
+      - name: Require greedy cold target equivalence with retained image state and the second PNG
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/analysis57/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs --parity
       - if: failure() && hashFiles('work/tiny-logs/*.log') != ''
         run: |
           Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 30; Get-Content $_ | Where-Object { $_ -match "SYNTHETIC_FRAME|LOAD56|MODE56|MEMORY56|DMTP|Q4R_DUAL|failed|error|Q4R_ENGINE55|DEFER56|MEDIA55|VISION57|IMAGE57|REALTIME45|Q4R_ROUTE45|Q4R_DUAL_CYCLE" } | Select-Object -Last 35 }

@@ -31,7 +31,20 @@ def main():
     ap.add_argument('--out',required=True,type=Path,help='scratch directory for projector, PNG and log')
     ap.add_argument('--auto',action='store_true')
     ap.add_argument('--veto',action='store_true')
-    a=ap.parse_args(); exe=a.exe.resolve(); models=a.models.resolve(); out=a.out.resolve()
+    ap.add_argument('--parity',action='store_true')
+    a=ap.parse_args()
+    if a.parity:
+        a.auto=True
+        reference=run(a,True)
+        routed=run(a,False)
+        for i,(ref,tokens) in enumerate(zip(reference,routed)):
+            assert ref==tokens,('greedy cold/route mismatch',i,[j for j,(x,y) in enumerate(zip(ref,tokens)) if x!=y])
+        print('PASS 5 greedy cold target vs routed histories, 80 output IDs',flush=True)
+    else:
+        run(a,False)
+
+def run(a,target):
+    exe=a.exe.resolve(); models=a.models.resolve(); out=a.out.resolve()
     require(exe.is_file(),f'missing server: {exe}')
     for name in ('target.gguf','mtp.gguf','dflash.gguf'): require((models/name).is_file(),f'missing {name}')
     out.mkdir(parents=True,exist_ok=True)
@@ -55,6 +68,11 @@ def main():
         env.pop('Q4R_REALTIME45')
         env.pop('Q4R_LOOKUP32')
         if a.veto: env['Q4R_VISION57']='0'
+    if target:
+        # Independent cold control, with the old copying image encoder active.
+        cmd=cmd[:3]+['--spec-type','none']+cmd[cmd.index('--mmproj'):]
+        env.pop('TEST56_TINY_DFLASH')
+        env['Q4R_VISION57']='0'
     image_prefix='abcdefghijklm <__media__> abcdefghijklm '
     prompts=['abcdefghijklm abcdefghijklm',
              {'prompt_string':image_prefix,'multimodal_data':[encoded]},
@@ -66,6 +84,7 @@ def main():
         prompts.insert(3,{'prompt_string':image_prefix+' abcdefghijklm <__media__> abcdefghijklm',
             'multimodal_data':[encoded,base64.b64encode(vision_fixture.png_bytes(71)).decode('ascii')]})
     logpath=out/('vision-veto.log' if a.veto else 'vision-auto.log' if a.auto else 'vision-server.log'); results=[]; data=''
+    if a.parity: logpath=out/('vision-cold.log' if target else 'vision-greedy.log')
     with logpath.open('w+b') as log:
         proc=subprocess.Popen(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
         try:
@@ -86,10 +105,14 @@ def main():
                     prompt['prompt_string']=prompt['prompt_string'].replace('<__media__>',marker)
             for label,prompt in zip(labels,prompts):
                 if label=='image-follow-up': prompt['prompt_string']=image_prefix+results[-1]['content']+' abcdefghijklm'
+                if label=='second-image' and a.parity:
+                    prompt['prompt_string']=prompts[2]['prompt_string']+results[-1]['content']+' '+marker+' abcdefghijklm'
                 body={'prompt':prompt,'n_predict':16,'ignore_eos':True,'cache_prompt':True,
                       'temperature':0.6,'seed':1937,'return_tokens':True,
                       'logit_bias':[[i,30.] for i in range(259,272)]}
                 if a.auto or a.veto: body.pop('seed')
+                if target: body['cache_prompt']=False
+                if a.parity: body['temperature']=0.0
                 req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
                 try:
                     with urlopen(req,timeout=180) as r: result=json.load(r)
@@ -106,6 +129,12 @@ def main():
             try: proc.wait(timeout=20)
             except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=20)
             log.flush(); log.seek(0); data=log.read().decode('utf-8',errors='replace')
+    ids=[r['tokens'] for r in results]
+    if target:
+        assert len(ids)==5 and all(r['timings']['cache_n']==0 for r in results)
+        assert 'Q4R_DUAL_OWNER contexts=' not in data and 'Q4R_ENGINE55 owner=target' in data
+        assert len(re.findall(r'Q4R_IMAGE57 phase=decode [^\n]*status=0',data))==4
+        return ids
     require('TEST_ONLY_56 synthetic CPU contract' in data, 'isolated test server marker missing')
     require('Q4R_DUAL_OWNER contexts=2 drivers=2' in data, 'real dual drivers not created')
     pattern=(r'Q4R_MODE56 mode=(\w+) changed=(\d+) projector=(\d+) image=(\d+) '
@@ -114,6 +143,7 @@ def main():
     expected=[('dual','0','1','0','0','0','1','0'),('mtp','1','1','1','0','0','1','0'),
               ('mtp','0','1','1','0','0','1','0'),('dual','1','1','0','0','0','1','0')]
     if a.auto or a.veto: expected.insert(3,expected[2])
+    if a.parity: expected=[(*m[:-2],'0','0') for m in expected]
     require(modes==expected,f'incorrect mode sequence {modes}; see {logpath}')
     # The second image request must reuse a prefix containing the same media,
     # not merely the text before it. This also proves identical image identity.
@@ -129,5 +159,10 @@ def main():
             assert 'Q4R_VISION_HISTORY_COPY schema=1 skipped=1' in data
             assert 'Q4R_REALTIME45 active=1 model=1 dict=1' in data
         print('PASS automatic PNG, reused image, second distinct PNG, text, veto=',a.veto,flush=True)
+    if a.parity:
+        assert int(media[2]) & 1 and results[3]['timings']['cache_n']>results[2]['timings']['cache_n']
+        assert len(re.findall(r'Q4R_IMAGE57 phase=decode [^\n]*status=0',data))==2
+        print('PASS appended second image reused longer approved prefix, two image decodes',flush=True)
+        return ids
     print('PASS synthetic sampled HTTP text -> image -> image follow-up -> text; GPU and real models NOT_RUN',flush=True)
 if __name__=='__main__': main()
