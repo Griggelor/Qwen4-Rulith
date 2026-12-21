@@ -26,7 +26,7 @@ def run(exe, models, out, dual, temp):
     url=f'http://127.0.0.1:{port}'
     cmd=[str(exe),'-m',str(models/'target.gguf'),'--host','127.0.0.1','--port',str(port),
          '--device','none','-ngl','0','-c','256','-np','1','-b','128','-ub','128',
-         '--no-warmup','--fit','off','--flash-attn','off','--threads','2','-lv','5',
+         '--no-warmup','--fit','off','--flash-attn','off','--threads','2','-lv','3',
          '--temp',str(temp)]
     if dual:
         cmd += ['--spec-type','draft-mtp','--model-draft',str(models/'mtp.gguf'),
@@ -57,7 +57,8 @@ def run(exe, models, out, dual, temp):
             requests.extend([(prefix,False),(prefix,False)])
             for idx,(prompt,cache) in enumerate(requests):
                 payload={'prompt':prompt,'n_predict':64,'ignore_eos':True,'cache_prompt':cache,
-                         'temperature':temp,'seed':1937,'return_tokens':True}
+                         'temperature':temp,'seed':1937,'return_tokens':True,
+                         'logit_bias':[[i,30.] for i in range(259,272)]}
                 if idx==3: payload['n_probs']=2
                 req=Request(url+'/completion',json.dumps(payload).encode(),{'Content-Type':'application/json'})
                 with urlopen(req,timeout=180) as r: result=json.load(r)
@@ -66,6 +67,10 @@ def run(exe, models, out, dual, temp):
             require(results[1]['tokens']==results[2]['tokens'],f'{label} warm/cold mismatch')
             require(results[1].get('timings',{}).get('cache_n',0)>0,f'{label} no warm prefix reuse')
             require(results[2].get('timings',{}).get('cache_n')==0,f'{label} cold request reused cache')
+        except Exception:
+            time.sleep(.5)
+            print('Fixture status',label,proc.poll(),flush=True)
+            raise
         finally:
             if proc.poll() is None: proc.terminate()
             try: proc.wait(timeout=20)
@@ -91,10 +96,19 @@ def main():
     require(exe.is_file(),f'missing executable {exe}')
     for n in ('target.gguf','mtp.gguf','dflash.gguf'): require((models/n).is_file(),f'missing {n}')
     out.mkdir(parents=True,exist_ok=True)
+    import traceback
+    failures=[]
     for temp in (0.0,0.6):
-        reference=run(exe,models,out,False,temp)
-        paired=run(exe,models,out,True,temp)
+        answers=[]
+        for dual in (False,True):
+            try: answers.append(run(exe,models,out,dual,temp))
+            except Exception:
+                failures.append((temp,dual))
+                traceback.print_exc()
+        if len(answers)!=2: continue
+        reference,paired=answers
         require(reference==paired,f'target/dual token mismatch at temperature {temp}; see {out}')
         print(f'PASS synthetic CPU HTTP target/dual temperature={temp}',flush=True)
+    require(not failures,f'fixtured requests failed {failures}')
     print('PASS Test56 isolated synthetic dual HTTP; GPU and real models NOT_RUN',flush=True)
 if __name__=='__main__': main()
