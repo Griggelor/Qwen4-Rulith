@@ -1,3 +1,13 @@
+# Test59 · VRAM-Prüfung in Entwicklung
+
+**21.12.2026** · [Ausgangspunkt Test58](https://github.com/Griggelor/Qwen4-Rulith/commit/1957e71c2b759057fef05541ff8b91cebc02002e) · [Entwicklungszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Das bisherige [Studio-Paket](PORTABLE.md) bleibt Test58.
+
+1. Test57 wählte im Feld den kleineren freien Speicherwert. Test58 vergleicht den vollen Paarbedarf mit beiden Budgets. Bei vollständiger GPU-Auslagerung wird dadurch auch der RAM mit GPU-Kosten belastet. Für die Flash-Next-Automatik auf einem ROCm-Gerät verwendet der neue Quellstand das Gerätebudget mit zusätzlicher Windows-LOCAL-Grenze. Eine getrennte Host-Notbremse bleibt erhalten. Bei Teil-Offload und Sonderkonfigurationen bleibt die vorherige Strategie aktiv.
+2. **PASS** für den lokalen C++17-Test mit UBSan. Die vorherige Rechnung wird mit denselben Parametern reproduziert. Synthetische Fälle decken wenig Host-RAM, Grenzen beider GPU-Werte, die Nachprüfung, verlorene Messwerte, Wiedereinstieg und explizite Einstellungen ab.
+3. **Ausstehend** sind Windows-Bau und CPU-Kontrollen. **NOT_RUN** für HIP-Gerät, reale Reserven, tatsächliche Puffer und Geschwindigkeit. Es gibt keinen neuen Paketexport.
+
+---
+
 # Test58 · Nano, Flash Next und Muse
 
 **21.12.2026** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) · [Engine c36e211](https://github.com/Griggelor/Qwen4-Rulith/commit/c36e211082dcaf8df2368d62f2ec30fbced13fe8) · [Ausgangsstand Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb) · [Änderungen](BUILD58.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis58/README.md)

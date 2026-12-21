@@ -1,0 +1,308 @@
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -475,6 +475,16 @@
+                 requested_ubatch, cparams.n_batch, cparams.n_ubatch, cparams.n_ctx);
+     }
+ 
++    // Metadata only. Missing tensors can be borrowed through ctx_other.
++    if (!hparams.vocab_only && !hparams.no_alloc && hparams.n_embd==2560 &&
++        (model.arch==LLM_ARCH_QWEN4EXP || model.arch==LLM_ARCH_DFLASH)) {
++        const auto * head59=model.output;
++        const auto * emb59=model.tok_embd;
++        LLAMA_LOG_INFO("Q4R_HEAD59 role=%s embedding=%s head=%s tied=%d other=%d\n",
++            model.arch==LLM_ARCH_DFLASH ? "dflash" : (params.ctx_other ? "draft" : "target"),
++            emb59 ? ggml_type_name(emb59->type) : "absent",head59 ? ggml_type_name(head59->type) : "absent",
++            int(head59 && head59==emb59),int(params.ctx_other!=nullptr));
++    }
+     if ((model.arch == LLM_ARCH_NEMOCHONK || model.arch == LLM_ARCH_QWEN4EXP) &&
+         !hparams.vocab_only && !hparams.no_alloc && !model.devices.empty()) {
+         size_t available = 0, total = 0;
+diff --git a/tools/server/memory59.h b/tools/server/memory59.h
+new file mode 100644
+--- /dev/null
++++ b/tools/server/memory59.h
+@@ -0,0 +1,107 @@
++#pragma once
++#include "memory56.h"
++#include <cstring>
++
++namespace q4r_memory59 {
++using q4r_memory58::Pool;
++constexpr uint64_t GiB = uint64_t(1) << 30;
++struct Local {
++    uint64_t budget = 0, used = 0;
++    bool queried = false;
++};
++struct Decision {
++    uint64_t usable = 0, guard = 0;
++    bool local = false, ok = false;
++    const char * reason = "invalid";
++};
++inline bool valid(Pool p) { return p.total_bytes && p.free_bytes <= p.total_bytes; }
++inline bool full(int layers, bool kv, bool one, bool overrides, bool standard) {
++    return (layers < 0 || layers >= 50) && kv && one && !overrides && standard;
++}
++inline uint64_t guard15(uint64_t bytes) {
++    return std::max(2 * GiB, bytes / 10 + bytes / 20);
++}
++// For a confirmed single-device full offload, the estimate belongs to that
++// GPU alone. The Windows LOCAL process budget may be tighter than HIP.
++// Keep an independent host emergency floor for staging and small snapshots.
++inline Decision decide(Pool gpu, Pool host, Local dx, uint64_t estimate,
++                       bool loaded = false, bool require_local = false) {
++    Decision r;
++    if (!valid(gpu) || !valid(host) || !estimate || estimate == std::numeric_limits<uint64_t>::max()) return r;
++    r.local = dx.queried && dx.budget && dx.used;
++    if (dx.queried && !dx.budget) { r.reason="local"; return r; }
++    if (require_local && !r.local) { r.reason="local_lost"; return r; }
++    r.usable = gpu.free_bytes;
++    if (dx.queried && dx.budget) {
++        const uint64_t left = dx.budget > dx.used ? dx.budget - dx.used : 0;
++        r.usable = std::min(r.usable,left);
++    }
++    // With no visible LOCAL usage keep the conservative HIP-only margin.
++    r.guard = guard15(r.local ? estimate : gpu.total_bytes);
++    if (host.free_bytes < 2 * GiB) { r.reason="host_emergency"; return r; }
++    if (r.usable < r.guard || (!loaded && estimate > r.usable - r.guard)) {
++        r.reason = r.usable < gpu.free_bytes ? "local" : "hip";
++        return r;
++    }
++    r.ok=true; r.reason="ok";
++    return r;
++}
++inline bool pressure(const Decision & r, Pool host, bool previous) {
++    return !r.ok || (previous && (host.free_bytes < 4 * GiB ||
++            r.usable < std::max(r.guard, 4 * GiB)));
++}
++} // namespace q4r_memory59
++
++#if defined(_WIN32)
++#include <dxgi1_4.h>
++#include <cwchar>
++namespace q4r_memory59 {
++// Scope this optional cross-check to one unambiguous AMD 8060S adapter.
++// Cache the COM object, never a free-space reading. No new import library.
++class Monitor {
++    HMODULE library = nullptr;
++    IDXGIAdapter3 * adapter = nullptr;
++public:
++    Monitor() = default;
++    Monitor(const Monitor &) = delete;
++    Monitor & operator=(const Monitor &) = delete;
++    ~Monitor() { reset(); }
++    void reset() {
++        if (adapter) { adapter->Release(); adapter=nullptr; }
++        if (library) { FreeLibrary(library); library=nullptr; }
++    }
++    void open(const char * description) {
++        reset();
++        if (!description || !std::strstr(description, "8060S")) return;
++        library=LoadLibraryExW(L"dxgi.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
++        if (!library) return;
++        using FactoryFn = HRESULT (WINAPI *)(REFIID, void **);
++        auto create=reinterpret_cast<FactoryFn>(GetProcAddress(library,"CreateDXGIFactory1"));
++        IDXGIFactory1 * factory=nullptr;
++        if (!create || FAILED(create(IID_PPV_ARGS(&factory))) || !factory) return;
++        unsigned matches=0;
++        bool complete=false;
++        for (UINT n=0;;++n) {
++            IDXGIAdapter1 * item=nullptr;
++            const HRESULT hr=factory->EnumAdapters1(n,&item);
++            if (hr==DXGI_ERROR_NOT_FOUND) { complete=true; break; }
++            if (FAILED(hr) || !item) break;
++            DXGI_ADAPTER_DESC1 desc{};
++            if (FAILED(item->GetDesc1(&desc))) { item->Release(); break; }
++            if (desc.VendorId==0x1002 && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) &&
++                    std::wcsstr(desc.Description,L"8060S")) {
++                if (++matches==1) item->QueryInterface(IID_PPV_ARGS(&adapter));
++            }
++            item->Release();
++        }
++        factory->Release();
++        if (!complete || matches!=1) reset();
++    }
++    Local read() const {
++        DXGI_QUERY_VIDEO_MEMORY_INFO info{};
++        if (!adapter || FAILED(adapter->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&info))) return {};
++        return {info.Budget,info.CurrentUsage,true};
++    }
++};
++}
++#endif
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -66,6 +66,7 @@
+ #endif
+ #include "host43.h"
+ #include "disk52.h"
++#include "memory59.h"
+ 
+ #include <array>
+ #include <cmath>
+@@ -2358,6 +2359,70 @@
+     bool q4r_auto56=false, pressure56=false;
+     q4r_memory58::Input load58={};
+     uint64_t host_min58=0, device_min58=0;
++#if defined(_WIN32)
++    q4r_memory59::Monitor monitor59;
++    ggml_backend_dev_t gpu59=nullptr;
++    uint64_t need59=0;
++    bool local59=false;
++    void reset59() {
++        monitor59.reset(); gpu59=nullptr; need59=0; local59=false;
++    }
++    bool full59() {
++        const auto & draft=params_base.speculative.draft;
++        if (llama_model_n_devices(model_tgt)!=1) return false;
++        auto * chosen=llama_model_get_device(model_tgt,0);
++        if (!chosen || std::strcmp(ggml_backend_reg_name(ggml_backend_dev_backend_reg(chosen)),"ROCm")) return false;
++        // The Test58 reading must actually be from the selected device.
++        size_t count=0;
++        for (size_t i=0;i<ggml_backend_dev_count();++i) {
++            auto * dev=ggml_backend_dev_get(i);
++            const auto t=ggml_backend_dev_type(dev);
++            if (t==GGML_BACKEND_DEVICE_TYPE_GPU || t==GGML_BACKEND_DEVICE_TYPE_IGPU) {
++                if (dev!=chosen) return false;
++                ++count;
++            }
++        }
++        const auto & list=draft.devices.empty() ? params_base.devices : draft.devices;
++        const bool same=list.empty() || (list.front()==chosen &&
++            std::count_if(list.begin(),list.end(),[](ggml_backend_dev_t d){return d!=nullptr;})==1);
++        const bool overrides=std::any_of(draft.tensor_buft_overrides.begin(),draft.tensor_buft_overrides.end(),
++            [](const llama_model_tensor_buft_override & v) { return v.pattern!=nullptr; });
++        if (!q4r_memory59::full(draft.n_gpu_layers,!params_base.no_kv_offload,count==1 && same,overrides,
++            !params_base.no_op_offload && params_base.split_mode==LLAMA_SPLIT_MODE_LAYER)) return false;
++        gpu59=chosen;
++        monitor59.open(ggml_backend_dev_description(chosen));
++        return true;
++    }
++    bool placement59(const char * name, const llama_context * ctx) const {
++        const auto * model=llama_get_model(ctx);
++        if (llama_model_n_devices(model)!=1 || llama_model_get_device(model,0)!=gpu59) return false;
++        llama_memory_breakdown_data gpu{}, host{};
++        for (const auto & item: llama_get_memory_breakdown(ctx)) {
++            const auto type=item.first;
++            if (!type) return false;
++            const bool local=!ggml_backend_buft_is_host(type) && ggml_backend_buft_get_device(type)==gpu59;
++            auto & b=local ? gpu : host;
++            b.model+=item.second.model;
++            b.context+=item.second.context;
++            b.compute+=item.second.compute;
++        }
++        SRV_INF("Q4R_PLACEMENT59 owner=%s gpu_model=%llu gpu_kv=%llu gpu_compute=%llu other_model=%llu other_kv=%llu other_compute=%llu\n",
++            name,(unsigned long long)gpu.model,(unsigned long long)gpu.context,(unsigned long long)gpu.compute,
++            (unsigned long long)host.model,(unsigned long long)host.context,(unsigned long long)host.compute);
++        return gpu.model>0 && gpu.context>0;
++    }
++    q4r_memory59::Decision check59(const char * phase, const q4r_memory58::Input & now, bool loaded, bool report) {
++        const auto dx=monitor59.read();
++        const auto r=q4r_memory59::decide(now.device,now.host,dx,need59,loaded,local59);
++        if (r.local) local59=true;
++        if (report) SRV_INF("Q4R_VRAM59 phase=%s ok=%d reason=%s hip_mib=%llu hip_total_mib=%llu dxgi=%d budget_mib=%llu used_mib=%llu usable_mib=%llu required_mib=%llu guard_mib=%llu host_mib=%llu\n",
++            phase,int(r.ok),r.reason,(unsigned long long)(now.device.free_bytes>>20),(unsigned long long)(now.device.total_bytes>>20),
++            int(r.local),(unsigned long long)(dx.budget>>20),(unsigned long long)(dx.used>>20),
++            (unsigned long long)(r.usable>>20),(unsigned long long)(need59>>20),(unsigned long long)(r.guard>>20),
++            (unsigned long long)(now.host.free_bytes>>20));
++        return r;
++    }
++#endif
+     bool observe58(const char * phase, bool report) {
+         if (!load58.host.total_bytes || !load58.device.total_bytes) return false;
+         q4r_memory58::Input now;
+@@ -2368,6 +2433,9 @@
+         if (report) SRV_INF("Q4R_POOL58 phase=%s host_mib=%llu device_mib=%llu min_host_mib=%llu min_device_mib=%llu\n",
+             phase,(unsigned long long)(now.host.free_bytes>>20),(unsigned long long)(now.device.free_bytes>>20),
+             (unsigned long long)(host_min58>>20),(unsigned long long)(device_min58>>20));
++#if defined(_WIN32)
++        if (gpu59) return check59(phase,now,true,report).ok;
++#endif
+         const auto plan=q4r_memory58::assess(load58);
+         return now.host.free_bytes>=plan.host.reserve_bytes && now.device.free_bytes>=plan.device.reserve_bytes;
+     }
+@@ -3012,6 +3080,9 @@
+         q4r_dual_failed = q4r_dual_resident = false;
+         spec.reset();
+         q4r_park56.reset();
++#if defined(_WIN32)
++        reset59();
++#endif
+         controller56={}; cycles56=0; q4r_auto56=pressure56=false; load58={}; host_min58=device_min58=0;
+         spec_init.reset();
+ 
+@@ -3537,9 +3608,16 @@
+ #ifdef _WIN32
+                 if (new58) {
+                     accept=plan.admit;
++                    const bool request59=approved && q4r_feature_on(true,q4r_env_state("Q4R_TEST59"),q4r_env_state("Q4R_VRAM59"));
++                    if (request59 && full59()) {
++                        need59=plan.device.required_bytes;
++                        accept=check59("pre",load58,false,true).ok;
++                    }
++                    SRV_INF("Q4R_ADMISSION59 requested=%d gpu=%d legacy58=%d draft_layers=%d kv_offload=%d\n",
++                        int(request59),int(gpu59!=nullptr),int(plan.admit),draft.n_gpu_layers,int(!params_base.no_kv_offload));
+                     host_min58=load58.host.free_bytes; device_min58=load58.device.free_bytes;
+                     SRV_INF("Q4R_MEMORY58 admit=%d bounded=%d local=%d mtp=%d small=%d full_off=%d host_mib=%llu device_mib=%llu host_reserve=%llu device_reserve=%llu context_mib=%llu required_mib=%llu\n",
+-                        int(accept),int(plan.bounded_flash_applied),int(load58.dflash_five_layer_swa2048_confirmed),
++                        int(plan.admit),int(plan.bounded_flash_applied),int(load58.dflash_five_layer_swa2048_confirmed),
+                         int(load58.mtp_one_layer_confirmed),int(load58.bounded_kv_types_confirmed),int(load58.full_kv_disabled_confirmed),
+                         (unsigned long long)(host_min58>>20),(unsigned long long)(device_min58>>20),
+                         (unsigned long long)(plan.host.reserve_bytes>>20),(unsigned long long)(plan.device.reserve_bytes>>20),
+@@ -3550,6 +3628,13 @@
+                 else if (approved) {
+                     reason="driver";
+                     admitted=make_pair56() && q4r_dual->configure_defer56(true);
++#if defined(_WIN32)
++                    if (admitted && gpu59) {
++                        const bool mtp59=placement59("mtp",q4r_dual->mtp_context());
++                        const bool df59=placement59("dflash2",q4r_dual->dflash_context());
++                        if (!mtp59 || !df59) { admitted=false; reason="placement"; }
++                    }
++#endif
+                     if (admitted && new58 && load58.host.total_bytes && load58.device.total_bytes) {
+                         if (plan.bounded_flash_applied && (llama_model_q4r_dflash_ring_window(llama_get_model(q4r_dual->dflash_context()))!=2048 ||
+                             llama_model_n_layer_nextn(llama_get_model(q4r_dual->mtp_context()))!=1)) {
+@@ -3561,6 +3646,9 @@
+             if (!admitted) {
+                 SRV_WRN("Q4R_LOAD56 mode=mtp fallback=%s\n",reason);
+                 q4r_dual.reset(); q4r_dual_path.clear(); q4r_dual_sidecar_kind=0;
++#if defined(_WIN32)
++                reset59();
++#endif
+                 q4r_auto56=q4r_dual_flash=false;
+                 params_base.speculative.q4r_dual56_path.clear();
+                 if (!load_single56()) return false;
+@@ -7266,6 +7354,18 @@
+     // Q4R: one synchronous target transaction, no yielding mutation of slot
+     // state mid-cycle. The normal server still owns HTTP/sampler/stop handling.
+     void sample_pressure56() {
++#if defined(_WIN32)
++        if (gpu59) {
++            q4r_memory58::Input now;
++            q4r_budget56(&now);
++            const auto r=check59("runtime",now,true,false);
++            const bool p=q4r_memory59::pressure(r,now.host,pressure56);
++            if (p!=pressure56) SRV_INF("Q4R_PRESSURE59 active=%d reason=%s usable_mib=%llu host_mib=%llu\n",
++                int(p),r.reason,(unsigned long long)(r.usable>>20),(unsigned long long)(now.host.free_bytes>>20));
++            pressure56=p;
++            return;
++        }
++#endif
+         const auto budget=q4r_budget56();
+         pressure56=!budget.total_bytes || (budget.free_bytes>>30)<(pressure56 ? 4u : 2u);
+     }
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -691,6 +691,9 @@
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST59 build=%s experimental=1 vram=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
++            int((!std::getenv("Q4R_TEST59") || q4r_perf_env_state(std::getenv("Q4R_TEST59"))==1) &&
++                (!std::getenv("Q4R_VRAM59") || q4r_perf_env_state(std::getenv("Q4R_VRAM59"))==1)));
+     SRV_INF("Q4R_TEST58 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
+             int(!std::getenv("Q4R_TEST58") || q4r_perf_env_state(std::getenv("Q4R_TEST58"))==1));
+     SRV_INF("Q4R_TEST57 build=%s experimental=1 tekken_num3=iterative adaptive=%d vision=%d\n",
