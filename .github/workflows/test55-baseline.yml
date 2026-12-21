@@ -1,0 +1,28 @@
+name: Test55 bounded replay reproducer on archived Test54
+on:
+  push:
+    branches: [test55-auto-media-replay]
+    paths: ['.github/workflows/test55-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require pinned Test54 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import sys
+          sys.path.insert(0,'verification/test50')
+          import compare
+          compare.validate(compare.archived(54,17425510678),54)
+      - name: Exercise one grammar-triggered EOG in checkpoint mode with watchdog
+        run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version54/hip/llama-server.exe" baseline
