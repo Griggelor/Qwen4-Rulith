@@ -2,7 +2,13 @@
 
 **Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
 
-[Test53](docs/TEST53.md) ist der aktuelle Versuch. [Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Prüfsummen](docs/PORTABLE.md) · [Modellprofile](docs/PROFILE53.md) · [NPU-Aufteilung](docs/NPU53.md) · [Reproduktion](verification/analysis53/README.md) · [Fünf Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391)
+[Test54a und Test54b](docs/TEST54.md) sind die aktuelle Entwicklung. [Nano-Prefill](docs/PREFILL54.md) · [Schalter und Grenzen](docs/TEST54.md) · [Reproduktion](verification/analysis54/README.md)
+
+Die acht neuen Nano-Pfade werden über `Q4R_TEST54=1` angefordert. Die parallelen Projektionen und die Schattenprüfung des Ausgabekopfs sind separat. Ohne zusätzliche Schalter gelten die Test53-Profile. Geräteabnahme und Zeitmessungen sind offen.
+
+## Vergleichsstand Test53
+
+[Test53](docs/TEST53.md) bleibt die Referenz. [Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Prüfsummen](docs/PORTABLE.md) · [Modellprofile](docs/PROFILE53.md) · [NPU-Aufteilung](docs/NPU53.md) · [Reproduktion](verification/analysis53/README.md) · [Fünf Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391)
 
 Bei passenden lokalen Modellen sind die neuen Profile voreingestellt. `Q4R_TEST53=0` stellt die vorherigen Vorgaben wieder her. Die Geräteabnahme mit den echten Zielen und der NPU ist offen.
 
