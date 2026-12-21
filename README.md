@@ -1,8 +1,14 @@
 # Qwen4-Rulith
 
-**[Active development on test54-nano-decode-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test54-nano-decode-prefill)**
+**[Active development on test55-auto-media-replay](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/AGENTS.md)
+
+[Test55 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Automatic text and media routing](https://github.com/Griggelor/Qwen4-Rulith/blob/test55-auto-media-replay/docs/BUILD55.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325) · [Seven-package comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763)
+
+Test55 is the current experimental Windows build for gfx1151. Real-model Studio, GPU and NPU qualification is pending. The main engine baseline remains unchanged.
+
+## Previous builds
 
 [Test54a and Test54b](https://github.com/Griggelor/Qwen4-Rulith/blob/test54-nano-decode-prefill/docs/TEST54.md) · [HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) · [CPU tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766447946) · [Six-package comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598)
 
