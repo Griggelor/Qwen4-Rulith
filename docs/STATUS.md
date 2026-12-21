@@ -4,6 +4,7 @@
 
 - PASS lokal für die vier C++17-Tests mit UBSan. Exakte Wiederholungen in der Denkphase, Flash-Kostenrechnung, Muse-Breiten und Pausen sowie getrennte Speicherreserven geprüft. Das Overlay umfasst elf Dateien, das Inventar 131 Einträge.
 - Der [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) wurde für `c36e211` gestartet. Der isolierte HTTP-Test verwendet eine eigene Wegwerfkopie für die synthetische Nano-Geometrie. Ausstehend sind Windows-HIP-Bau, HTTP-Vergleich, langer Prefill, Regressionen und unabhängige Archivprüfung. Gerätegeschwindigkeit und Qualität mit Originalgewichten sind NOT_RUN. Das letzte geprüfte Paket bleibt vorerst Test57.
+- PASS für den [Host-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218764) und die [ONNX-Kontrolle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218720). Zusätzliche CPU-Probe mit synthetischem Nano, Bildprojektor, zwei PNGs und rund 130.000 Texttokens vorbereitet.
 - Die folgenden Einträge beschreiben frühere Bauten.
 
 # Test57 · Nano, Bildhistorie und Drafterwahl
