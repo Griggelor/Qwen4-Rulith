@@ -1,8 +1,19 @@
-# Entwicklungsroadmap · Test46 bis Test53
+# Entwicklungsroadmap · Test46 bis Test54b
 
 [Entwicklungsstand](STATUS.md) · [Regler und Schalter](TEST48.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Frühere Abnahmeanforderungen](REGRESSION45.md)
 
-**Entwicklungsstand ist [Test53](TEST53.md).** Die aktive Entwicklungsfassung nutzt das vollständige Test52-Inventar. [Modellprofile](PROFILE53.md), [Zweigkosten](BRANCH53.md), [NPU-Steuerung](NPU53.md) und [Prüfungen](../verification/analysis53/README.md) sind getrennt dokumentiert. Der [Vergleich der fünf archivierten Windows-Pakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) belegt identische Greedy-Ausgabe auf den synthetischen Muse- und Nano-Fällen. Die Geräteabnahme bleibt offen.
+**Aktueller Entwicklungsstand [Test54a und Test54b](TEST54.md)** · Der gemeinsame Windows-Bau übernimmt die Test53-Profile. Die neuen Nano-Pfade bleiben bis zur Geräteabnahme einzeln oder als Gruppe zuschaltbar.
+
+| Bereich | Integriert | Noch zu prüfen |
+| --- | --- | --- |
+| 54a Decode und Verifikation | [MTP](DECODE54.md), [GDP-Ausgang](GDP54.md), [Router](ROUTER54.md) und [MXFP4](SPARSE54.md) | Tatsächliche Auswahl, Zwischenwerte, MTP-Rollback, vollständige Logits und Zeit je ausgegebenem Token |
+| 54a separate Versuche | [Zwei parallele Projektionen](OVERLAP54.md) und [Schattenprüfung des Ausgabekopfs](SCREEN54_SHADOW.md) | Eventkosten, sichere Auswahl unter GGML-Arithmetik. Die volle Ausgabe bleibt aktiv. |
+| 54b Prefill | [Direkte Attention und Maskenprüfung](PREFILL54.md), [Experten](EXPERT54.md) und GDP | 7.359 Tokens, lange Präfixe, Ausreißer der Expertenlast, Speichermaximum, echte Cache-Fortsetzung und abwechselnde Zeitmessungen |
+| Bestandsschutz | Test53-Profil, Flash-EXL3-Pfade, Muse-DFlash2, Wörterbuch, NPU und Checkpoints | Geräteabnahme der drei Ziele bleibt offen. Frühere Schalter und Rückfälle weiter gegenprüfen. |
+
+## Ausgangsstand Test53
+
+[Test53](TEST53.md) nutzt das vollständige Test52-Inventar. [Modellprofile](PROFILE53.md), [Zweigkosten](BRANCH53.md), [NPU-Steuerung](NPU53.md) und [Prüfungen](../verification/analysis53/README.md) sind getrennt dokumentiert. Der [Vergleich der fünf archivierten Windows-Pakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) belegt identische Greedy-Ausgabe auf den synthetischen Muse- und Nano-Fällen. Die Geräteabnahme bleibt offen.
 
 | Test53 | Softwarestand | Offene Abnahme |
 | --- | --- | --- |

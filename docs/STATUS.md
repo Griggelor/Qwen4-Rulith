@@ -1,9 +1,10 @@
 # Test54a und Test54b · Entwicklung ab Test53
 
-21.12.2026 · Windows-CPU, Linux-Quellprüfung und isolierter ONNX-Test bestanden. Vollbau für Windows und Geräteproben im Bau. Zielgerät, echte Modelle und Studio NOT_RUN.
+21.12.2026 · [Test54a und 54b](TEST54.md) integriert. Hostkontrollen und Windows-Sonden bestanden. [HIP-Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) in Arbeit. Zielgerät, echte Modelle und Studio NOT_RUN.
 
 ## Verlauf Test54
 
+- 21.12.2026 · [Erweiterter Replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50767347608) mit sechs echten GGML-Referenzfällen und [Windows-Objektbau der drei Sonden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50767347866) PASS. Lokale Simulation direkt extrahierter Quellabschnitte prüft Schreibüberschneidungen, Stream-Reihenfolge, Maskierung, endliche Schlüssel und Screening. Neue Auswertung für vollständige Prefill-Traces und getrennte Laufzeitvergleiche.
 - 21.12.2026 · [Linux mit Windows-Quellstand](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766447933), [ONNX-Kontrolle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448343) und [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766447946) PASS. [16 Läufe, 512 Tokens](../verification/analysis54/controls.json). Die skalare Muse-Kontrolle mit 81 × 32 Werten wich wie in Test53 ab. Der Server verwendete das native Ergebnis, alle Greedy-Tokens blieben gleich. [Neue Prefill-Proben](../verification/analysis54/prefill_graph.cpp) im Folgecommit 57de13b3, sechs Zeilen- und Indexvergleiche auf CPU lokal PASS. Separate Prüfung der DLL-Hashes vorbereitet.
 - 21.12.2026 · [Quellkette bis Test53](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50764574709) PASS. Lokaler Replay der Overlay-Hashes, 7.560 Planungsfälle, 693 Maskenfälle sowie GDP-Hostprüfung PASS. Kontrollierte [Projektionen](OVERLAP54.md), [MTP](DECODE54.md), [GDP](GDP54.md), [Router](ROUTER54.md), [MXFP4](SPARSE54.md), [Experten](EXPERT54.md) und [Ausgabekopf](SCREEN54_SHADOW.md) integriert. HIP-Läufe ausstehend.
 - 21.12.2026 · Aufbau des geprüften Ausgangsstands für Nano-Decode und Prefill auf gfx1151. Test53 bleibt Referenz. Keine Freigabe und kein Geräteversuch.

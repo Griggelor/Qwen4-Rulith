@@ -41,6 +41,8 @@ with tempfile.TemporaryDirectory() as d:
 
     import os
     a=v/'analysis54'
+    run(sys.executable,a/'kernel_host.py',src)
+    run(sys.executable,a/'profile_test.py')
     probe=Path(d)/'prefill_graph'
     run(*flags,a/'prefill_graph.cpp',*Path(d).glob('*.o'),'-ldl','-o',probe)
     run(probe)
