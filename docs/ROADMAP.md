@@ -4,13 +4,13 @@
 
 | Priorität | Stand im Quellcode | Nächster Nachweis |
 | --- | --- | --- |
-| 1 · Nano | Iterativer Tekken-num3-Splitter, reduzierte Maskenprotokolle | Windows-Token-IDs, lange Eingabe, normale und gestreamte Folgeanfragen. Dann echter zurückgespulter Chat und separater 7.359er Fall. |
-| 2 · Windows | Korrektur der GDN-Record-Adressen und des Append-Pfads, gültige Ladeoption | Ziel allein gegen Paar bei 0 und 0,6, gleiche Seed- und Cachebedingungen. PNG, Bildhistorie und Rückkehr zu Text. |
-| 3 · Flash Next | Automatische Text-Paarwahl aus Test56, Bild-MTP mit Textsuche, Einzelbild ohne Zusatzkopie | Frische Referenz, weiteres Bild, tatsächliches Präfix, Bildzeiten, Speicher, Positionsverlauf. Audio und Fremdmodelle separat. |
+| 1 · Nano | Iterativer Tekken-num3-Splitter, reduzierte Maskenprotokolle | Echter zurückgespulter Verlauf mit Bildern und separater 7.359er Fall mit Originalgewichten. Windows-CPU besteht einschließlich 130.000 kalter Texttokens, Ausgabe und Folgeanfrage. |
+| 2 · Windows | Korrektur der GDN-Record-Adressen und des Append-Pfads, gültige Ladeoption | Der isolierte Zielvergleich bei 0 und 0,6 besteht. Auf dem Zielgerät nach Abbruch, Speicherwechsel und Studio-Neustart nachprüfen. |
+| 3 · Flash Next | Automatische Text-Paarwahl aus Test56, Bild-MTP mit Textsuche, Einzelbild ohne Zusatzkopie | Kalter Bildvergleich besteht synthetisch. Reale Bilder, Präfix, Speicher, Positionsverlauf und je ein Wechsel in beide Richtungen prüfen. Audio separat. |
 | 4 · Muse und Lookup | Fünf Schichtausgaben effizienter sammeln, optionale Synchronisationsmessung, zeitbasierte Einzelbreiten und Pausen für schwache Quellen | Breiten 2 und 3 bei identischem Kontext, exakte Kopien bis 7, Qualität, Zeit je ausgegebenem Token und kalter Prefill. |
 | 5 · Auslieferung | Neuer vollständiger Build auf gepinnten Quellen | Archiv, Dateiinventar, Lizenzen und Launcher getrennt vom Hardwaretest prüfen. Frühere Pakete bewahren. |
 
-## Prioritäten nach dem [ersten Test55-Feldlauf](FIELD55.md)
+## Historische Prioritäten nach dem [ersten Test55-Feldlauf](FIELD55.md)
 
 1. **Nano stabilisieren.** `tekken-num3` unter Windows isolieren, Token-IDs mit der Referenz abgleichen und normale sowie gestreamte Folgeanfragen absichern. Bei unverändertem Modell die 7.225- und 7.359-Token-Fälle trennen. Den bisherigen MTP-Weg mit Lookup und die acht HIP-Schalter als Vergleich erhalten.
 2. **Flash mit Bildhistorie messen.** Text mit Projektor, erstes Bild, Folgefrage, weiteres Bild und neuer bildfreier Text. Gegen eine frische Referenz prüfen. Kosten für Bildkodierung, Bild-Decodes, Speicher und verlorene Präfixe getrennt ausweisen. In dieser Serie lagen 82,9 % der Decode-Zeit auf dem Medienpfad.

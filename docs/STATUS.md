@@ -1,18 +1,27 @@
 # Test57 · Nano, Bildhistorie und Drafterwahl
 
-**21.12.2026 · [Bau 41730bf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) und Kontrollen gestartet.** Aktiver Zweig [test57-nano-vision](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision), Stand vor dem Overlay [42b1dda](https://github.com/Griggelor/Qwen4-Rulith/commit/42b1dda10fd0edaf6f32792e2df28240659b92c9). [Änderungen und Prüfkriterien](BUILD57.md) · [Roadmap](ROADMAP.md) · [Test55 mit Nachtrag](FIELD55.md).
+**21.12.2026 · [Bau 41730bf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) und Export erfolgreich.** Aktiver Zweig [test57-nano-vision](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision), Stand vor dem Overlay [42b1dda](https://github.com/Griggelor/Qwen4-Rulith/commit/42b1dda10fd0edaf6f32792e2df28240659b92c9). [Änderungen und Prüfkriterien](BUILD57.md) · [Roadmap](ROADMAP.md) · [Test55 mit Nachtrag](FIELD55.md).
 
-- Ergänzender [Windows-Prefilltest](../.github/workflows/test57-prefill.yml) gestartet. Die Größen 7.225 und 7.359 werden mit und ohne MTP verglichen. 130.000 Texttokens mit MTP und eine kurze Folgeanfrage prüfen die gesamte Kette bis zur Ausgabe auf generierten Nano-Gewichten.
+**NOT_RUN** mit echten Zielgewichten auf der Radeon 8060S, in Studio und auf der NPU. Geschwindigkeit und Qualität sind für das Zielgerät noch offen.
+
+## Aktueller Prüfstand
+
+- PASS für den nativen HIP-Bau einschließlich Launcher und Paketexport. Unabhängiger Abgleich des Downloads mit dem separaten DLL-Protokoll gestartet.
+
+- PASS [vollständiger Bildvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190). Alle 80 Greedy-Ausgabetokens der fünf Anfragen sind identisch zur kalten Zielreferenz. Die Bildfolge verwendet 61 und dann 93 Positionen wieder. Zwei statt vier Bild-Decodes im synthetischen Test.
+- PASS [Windows-Prefilltest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) für 7.225 und 7.359 mit und ohne MTP auf synthetischen Nano-Gewichten. Auch 130.000 Texttokens mit MTP ohne Cache oder Kürzung sowie danach 141 Tokens bestehen. Alle sechs Anfragen erzeugen jeweils zwölf Ausgabetokens.
 - REPRODUZIERT mit dem [Originalpaket Test55](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828642674). 130.014 gemischte IDs gelingen. 390.000 zusammenhängende Ziffern verursachen HTTP 500 und `regex_error(error_stack)`. Test57 liefert dafür exakt 130.000 erwartete IDs. Damit ist eine Fehlerklasse reproduziert. Welcher Abschnitt im privaten Chat auslöste, ist weiter unbekannt.
-- PASS für den [isolierten HTTP-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50827799426). Beide Köpfe schlagen Tokens vor. Ziel und Paar stimmen bei 0 und 0,6 überein. Das Einzel-MTP für Logprobs stimmt mit eigenständigem MTP überein. PNG, Bildhistorie, zweites Bild, Veto und Rückkehr zum Paar bestehen. Ein zusätzlicher Vergleich prüft das fortgesetzte Bildpräfix gegen eine kalte Zielreferenz.
-- PASS für den [Windows-Tokenizertest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50827534013/job/156865963393) mit 130.014, 130.000 und 130.000 erwarteten IDs sowie je einer normalen und gestreamten Folgeantwort. Der gesamte Lauf blieb wegen des noch alten Medienmarkers und des Sammelvergleichs rot. Der Original-Test55-Server wird separat geprüft.
+- PASS für den [isolierten HTTP-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50827799426). Beide Köpfe schlagen Tokens vor. Ziel und Paar stimmen bei 0 und 0,6 überein. Das Einzel-MTP für Logprobs stimmt mit eigenständigem MTP überein. PNG, Bildhistorie, zweites Bild, Veto und Rückkehr zum Paar bestehen.
+- PASS für den [Windows-Tokenizertest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50827534013/job/156865963393) mit 130.014, 130.000 und 130.000 erwarteten IDs sowie je einer normalen und gestreamten Folgeantwort. Der gesamte Lauf blieb wegen des noch alten Medienmarkers und des Sammelvergleichs rot. Die separate Test55-Referenz ist oben dokumentiert.
 - PASS für die [CPU-Matrix unter Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826605076) und die [Feldregression](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604891) mit beiden zugelassenen Flash-Drafterdateien. Der [neue Auswerter](../verification/analysis57/report.py) bestätigt lokal alle 27 Test55-Abschlüsse samt Zählervergleich und 16 Regex-Meldungen.
 - PASS für die [vollständige Host-Matrix](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50827035570) einschließlich der 130 Quellprüfsummen, Tekken, Muse, GDN und Routing. PASS für das [unabhängig heruntergeladene Test56-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826929884) mit [Prüfsummen](../verification/analysis56/package.json), 335 Einträgen, 23 x64-PE-Dateien und 4.300 geprüften lokalen Importsymbolen.
 - PASS für den [isolierten ONNX-Test](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604914). Die unabhängige Archivprüfung verwendet das getrennte DLL-Protokoll.
+
+## Chronik der ersten Prüfläufe
+
 - PASS lokal für den extrahierten GDN-Kern mit zwei Köpfen, Schreibschutz, Replay und Speichergrenzen unter UBSan. Im [ersten Host-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604889) bestand Tekken. Danach fehlte ein temporäres Verzeichnis im Muse-Test. Dieser nutzt nun das Systemverzeichnis.
 - PASS lokal für den iterativen Splitter, die Kopierschleife von Muse, die Kostensteuerung und die Reproduktion der zehn geänderten Dateien. 130 Einträge im neuen Quellinventar.
 - FAIL der [Windows-Diagnose auf Test56](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50825156771). Mit korrigierter Ladeoption liegt der Fehler in der CPU-Funktion für verzögerte GDN-Zustandsupdates. Index und Schreibschutz sind in Test57 korrigiert. [Erster Test57-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604708) ohne Zugriffsverletzung und mit identischen Greedy-Tokens. FAIL des globalen Vergleichs bei 0,6. Der Test trennt jetzt die vier Paaranfragen vom temporären Einzel-MTP für Logprobs und prüft zusätzlich alle fünf mit identischem Ziel-Sampler. Der erste PNG-Versuch traf mit einem statischen statt des laufzeitabhängigen Medienmarkers auf HTTP 400. Die Korrektur liest den Marker aus `/props`.
-- NOT_RUN auf echter Radeon 8060S, in Studio und mit den Originalgewichten. Keine neue Geschwindigkeits- oder Qualitätsfreigabe.
 
 ## Chronik bis Test56
 

@@ -31,6 +31,7 @@ jobs:
       - run: python research/test54/stage.py work
       - run: python research/test55/stage.py work
       - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
       - run: python research/test57/sdk.py
       - name: Verify native Test44 backend and Test43 Studio inputs
         env:
