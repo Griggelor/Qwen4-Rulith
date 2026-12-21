@@ -9,4 +9,6 @@
 
 Die [erste Studio-Serie](FIELD59.md) bestätigt beide Drafter im Textbetrieb. Für den Leistungsvergleich mit Einzel-MTP dient `Q4R_DUAL56=0` bei automatischer Auswahl. `Q4R_VRAM59=0` prüft die frühere Speicherregel. Beide hätten hier zugelassen. Der vorherige [Test58-Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt separat verfügbar.
 
+Der [lange Agentenlauf mit Nano](AGENT59.md) und die [Strix-Recherche für Test60](STRIX60.md) ergänzen die erste Serie. Test59 bleibt das aktuelle Testpaket.
+
 Für die Weiterentwicklung zuerst [Status](STATUS.md), [Roadmap](ROADMAP.md), [Baseline](BASELINE.md) und [Prüfabläufe](../verification/analysis59/README.md) lesen. Die späteren Nachweise und Dokumentationsänderungen lassen den gebauten Quellstand unverändert.

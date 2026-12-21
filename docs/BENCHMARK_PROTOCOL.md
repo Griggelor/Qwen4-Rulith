@@ -1,5 +1,18 @@
 # Consolidated development protocol
 
+## 2026-12-22 · Planned Test60 comparisons
+
+[Long Nano session](AGENT59.md) · [Planner bounds and external evidence](STRIX60.md) · [Roadmap](ROADMAP.md)
+
+Identify model architecture, owner and build in each final process before grouping. Keep the previous Test59 binary and sampling settings as the user-facing reference. Use deterministic runs for numerical and functional checks. Use matched temperature 0.6 runs separately for timing. Alternate order in at least three pairs for each selected promotion comparison. Match context, additions, token counts, history, image order, slot and cache state. Record medians, range, slowest turn, first-token latency, full response time and output quality. Treat a gain within run-to-run spread as inconclusive. Keep diagnostic synchronization out of production timing.
+
+1. **Request handling.** Count unsuccessful requests before slot launch separately from completed, cancelled and truncated generations. Use synthetic roles, tool-call lists, tool responses, optional continuation and a final empty assistant element. Validate streaming and subsequent context. Never log text, tool arguments, IDs or raw requests. Preserve explicit template and sampling choices.
+2. **Flash Next.** Run the controls below, then isolate the startup owner and probe frequency with the pair resident. Compare per-source time including deferred work, selection reasons, prefill and end-to-end time. Check both directions of the media transition. Include the 126k nine-image input and both small single-image additions.
+3. **Nano prefill.** Separate loaded projector from actual images. Hold fresh input length constant at multiple depths. Check 122,880/122,881, 166,570/166,571 and 253,952/253,953 in planner tests. On-device record padded cells and physical rows at roughly 128k, 160k and 187k. Compare direct gather off/on for supported shapes at 2,048, 1,536, 1,024 and 512 rows. Require real dispatch, correct selection including ties, cache/position parity and bounded workspace. Check the original 7,359-token case and a fresh full 130k input separately.
+4. **Nano decode.** Keep width three as control, compare direct, one and two. Record cost and acceptance by position. Repeat the original tool-reply loop case and a deliberate repeated-text control. Validate output after prefix edits, interrupted generation and restored state. Record cache cuts as previous end, longest common prefix and actual reused prefix.
+5. **Dictionary and Muse.** Measure exact and normalized lookup views independently. Never modify target input or sample from a normalized history. Isolate code edits, new code, structured output and prose. Count eligibility, attempts, vetoes, hits, offered and accepted tokens, time, verification rows and rollback capacity. Check the 7/8 and 15/16 boundaries before any wider rollout. Validate partial rejection at every position, role and image boundaries, grammar, stop and follow-up. Separate the controller from the neural draft length. Keep the prior two-response Muse session separate from Nano.
+6. **Hardware and packaging.** Record working set, HIP and LOCAL peaks, pressure and recovery. Bracket asynchronous work with GPU events in a diagnostic run. Test one optimization at a time against the pinned Windows build. Preserve explicit vetoes, direct reads and the existing Studio archive layout. Require actual hardware evidence before promoting a new default.
+
 ## Test59 follow-up after the first Studio series
 
 [Observed results](FIELD59.md) · [Next experiments](ROADMAP.md)

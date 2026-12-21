@@ -6,6 +6,8 @@
 
 Die drei privaten Windows-HIP-Protokolle stammen vom selben Test59-Bau mit einem Slot, Batch und Microbatch 2.048 und Temperatur 0,6. Insgesamt 22 abgeschlossene Antworten mit 7.635 Ausgabetokens. Anfrage- und Endzähler stimmen bei allen überein. Kein gemeldeter Abbruch, keine Wiederherstellung und kein terminales Replay. Diese Aussage betrifft abgeschlossene Serveranfragen. Sie belegt weder die inhaltliche Qualität noch die Zeit bis zur Darstellung im Client.
 
+Der [zusätzliche Nano-Agentenlauf](AGENT59.md) ist eine eigene Serie. Er fließt nicht in die 22 Antworten oben ein. [Strix-Vergleich und Planung für Test60](STRIX60.md).
+
 ## Flash Next im Vergleich
 
 | Messung | Test55 | Test57 | Test59 |

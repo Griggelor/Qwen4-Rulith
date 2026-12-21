@@ -10,6 +10,8 @@ Test59 prüft das [VRAM-Budget für Flash Next](docs/VRAM59.md) mit MTP und DFla
 
 Die [erste Studio-Serie auf der Radeon 8060S](docs/FIELD59.md) bestätigt Vorschläge beider Drafter bei reinem Text und MTP bei Bildhistorie. Der große Flash-Prefill lag nahe bei Test57. Kurzer Text war im Decode langsamer. Der kontrollierte Vergleich mit Einzel-MTP steht aus. Das Paket bleibt experimentell.
 
+Der [lange Nano-Agentenlauf](docs/AGENT59.md) und die [Strix-Recherche](docs/STRIX60.md) ergänzen die [Planung für Test60](docs/ROADMAP.md). Test59 bleibt der aktuelle Download.
+
 ## Vorgänger Test58
 
 [Test58 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) · [Änderungen](docs/BUILD58.md) · [Test57 im Feld](docs/FIELD57.md) · [Reproduktion](verification/analysis58/README.md)

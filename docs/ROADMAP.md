@@ -1,6 +1,6 @@
-# Entwicklungsroadmap · Test59
+# Entwicklungsroadmap · Test59 im Feld und Planung für Test60
 
-**21.12.2026** · [Prüfstatus](STATUS.md) · [Erste Studio-Serie](FIELD59.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
+**22.12.2026** · [Strix-Recherche](STRIX60.md) · [Nano im Agentenlauf](AGENT59.md) · [Prüfstatus](STATUS.md) · [Erste Studio-Serie](FIELD59.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
 
 ## Stand und nächste Schritte
 
@@ -9,8 +9,25 @@
 1. **Speicherentscheidung umgesetzt.** Bei bestätigter Auslagerung auf eine ROCm-GPU prüft Test59 den gemeinsamen Bedarf von MTP und DFlash2 gegen das verfügbare VRAM-Budget. Die Host-Prüfung berücksichtigt eine Notreserve und gegebenenfalls eine eigene Eingabetabelle. Nach dem Laden kontrolliert der Server die Schichten, Gewichte und KV-Caches beider Drafter. Bei unerwarteter Platzierung wechselt er auf Einzel-MTP.
 2. **Studio-Paket geprüft.** Acht DLLs nativ gebaut und den vollständigen Download unabhängig mit Manifest, Lizenzen und dem Build-Protokoll abgeglichen. Die Testmatrix umfasst synthetische Nano-, Muse- und Flash-Kontrollen.
 3. **Erste Serie auf der 8060S ausgewertet.** Beide Drafter sind auf der GPU und liefern bei reinem Text tatsächlich Vorschläge. Bei elf Anfragen mit Bildhistorie ist DFlash2 geparkt. Die 15 Budgetmessungen zeigen keinen Speicherdruck. Die Test58-Prüfung hätte ebenfalls zugelassen.
+4. **Langer Agentenlauf mit Nano.** 13 abgeschlossene Antworten bis 187.086 Positionen, 33,97 t/s Decode. Neun weitere Anfragen wurden vor der Generierung mit HTTP 400 abgelehnt. Die zwölf neuen Eingaben nach dem ersten Schritt erreichten 363,21 t/s. Ein isolierter CPU-Test der [Planungsgrenzen](STRIX60.md) bestand 1.032.196 Fälle.
 
-## Nächste Versuche nach Test59
+## Test60 · Arbeitsplan vom 22.12.
+
+**Planungsstand.** Test59 bleibt der aktuelle Download. Ziel ist eine kürzere Wartezeit bis zur ersten Ausgabe und bis zur vollständigen, korrekten Antwort im normalen Studio-Betrieb. Alle vier bisherigen Arbeitsfelder bleiben erhalten. Die [Quellen und die lokalen Gegenproben](STRIX60.md) bestimmen die Reihenfolge.
+
+| Schritt | Geplante Arbeit | Entscheidungskriterium |
+| --- | --- | --- |
+| 60a · Agentenablauf | Die neun HTTP-400-Meldungen mit synthetischen Nachrichtenfolgen reproduzieren. Fehler vor Generierungsbeginn getrennt zählen, erste abweichende Umwandlung identifizieren. | Legale Aufrufe samt Ergebnis, Streaming und Folgefrage bleiben vollständig. Unklare Fortsetzungen werden erklärt, keine doppelte Werkzeugausführung. |
+| 60b · Flash-Text | Einzel-MTP als Kontrolle. Dann MTP-Start, zeitlich begrenzte Proben von DFlash2 und direktem Zielpfad sowie getrennte Kosten für Nachführung und Wörterbuch vergleichen. | Bei gleicher Textaufgabe und Temperatur schneller als Test59, auch bei der ersten Antwort. Der zweite Drafter bleibt für vorteilhafte Abschnitte erreichbar. |
+| 60c · Nano-Prefill | Projektor und Bildarbeit trennen. Direkten F16-KV-Zugriff im langen Kontext mit 2.048, 1.536, 1.024 und 512 Zeilen prüfen. Profil und Formgrenze einzeln variieren. | Tatsächliche Kernelwahl, korrekte Masken und Positionen, gleiche Top-k-Auswahl. Kalten Start und neue Eingaben bei 128k bis 187k beschleunigen. Keine pauschale Verringerung des Batches. |
+| 60d · Nano-Decode und Kopien | MTP-Breiten eins bis drei gegen direkte Ausgabe vergleichen. Überprüfbare Textbereiche in Medienverläufen für exakte Treffer untersuchen. Werkzeugtext mit und ohne Zeilennummern in einer getrennten Suchansicht auswerten. | Treffer je Position, Nettozeit, Folgeantwort und Schleifenschutz. Breite drei lieferte diesmal in 24,25 % aller Runden das dritte Token. Nur eine nachgemessen schnellere Wahl übernehmen. |
+| 60e · Flash mit Bildern | Die 126k-Serie, neue Bilder und die Rückkehr zum Textpaar getrennt kontrollieren. MTP-Breiten eins und zwei sowie indirekte Kosten der residenten Gewichte messen. | Kein Verlust bei Wiederverwendung, Bildpositionen, Qualität und vollständiger Antwortzeit. Die zusätzliche Bildverarbeitung separat ausweisen. |
+| 60f · Muse | Prefill synchronisiert aufschlüsseln. Bei Änderungen an Dateien zunächst Kopierlängen über sieben nur mitzählen. Mit kurzen und langen Treffern, freiem Text und strukturierten Antworten vergleichen. | Nur bei ausreichendem Potenzial einen abgesicherten Versuch mit bis zu 15 exakten Tokens und 16 Prüfzeilen öffnen. Kein höheres neuronales Limit. Echte lange Muse-Serie noch offen. |
+| 60g · HIP und Abnahme | Nach Zeitanteil höchstens den belegten Engpass zuerst optimieren. Kandidaten sind Nano-W1, Indexer und Sparse Attention sowie gemeinsam gelesene K/V-Blöcke bei Muse. | Messbarer Vorteil im Zielablauf, numerische Kontrolle, RAM- und VRAM-Spitzen, sichere Rücknahme, Windows-HIP-Paketprüfung und Vergleich mit Test59. |
+
+60a ist ein eigener Funktionstest. 60b und 60c können parallel beginnen. Die Experimente in 60d bis 60f sind einzeln abschaltbar zu planen. 60g folgt den Messungen. Für Tests mit Originalmodellen gelten die [Versuchsgruppen](BENCHMARK_PROTOCOL.md). Schwankungen von ein bis zwei Prozent ohne stabilen Vorteil im Gesamtverlauf rechtfertigen keinen Wechsel.
+
+## Vergleichsbasis der ersten Serie
 
 1. **Kurzer Flash-Text.** Der Rückgang von 36,25 auf 31,22 t/s gegenüber Test57 hat Vorrang beim nächsten Vergleich. Automatik gegen `Q4R_DUAL56=0` im gleichen Bau testen und `owner=mtp` bestätigen. Mindestens drei abwechselnde Paare je Szenario. `Q4R_VRAM59=0` isoliert nur die Budgetregel. In der ersten Antwort waren 162 von 279 Runden direkte Zielschritte. In beiden Antworten lagen die DFlash2-Runden zusammen bei 19,98 t/s gegenüber 36,49 t/s für MTP. Startphase, reguläre Auswahl, erzwungene Proben, aufgeschobene Nachführung und Kopierquellen getrennt zählen. Wenn Einzel-MTP reproduzierbar gewinnt, MTP als Startpfad mit begrenzten Proben für die Alternativen testen. Eine Übernahme erfordert bessere Antwortzeiten bei gleichbleibender Qualität.
 2. **Langer Flash-Verlauf.** Kalten 126k-Prefill mit neun Bildern, Folgeanfragen ohne neues Bild und Nachträge mit einem Bild getrennt messen. 128,389 s liegen nahe bei Test55 und Test57. Bei den zwei Nachträgen entfielen 78 bis 89 % auf Bildarbeit. Zeit bis zum ersten Token im Client und Serverzeit gemeinsam erfassen. Bei langen Antworten die MTP-Breiten eins und zwei bei gleicher Historie vergleichen. Bildpositionen und Ausgabe mit einem frischen Lauf abgleichen.
@@ -19,7 +36,7 @@
 
 ## Zurückgestellt
 
-Gufo #2273, #2274 und #2277 sind für Test59 zurückgestellt. Die [Quellenprüfung](VRAM59.md) bleibt zur Nachvollziehbarkeit erhalten. Es gibt keine Änderung der Draft-Länge, der Gewichtsteilung oder der Verifikationskernel aus diesen Vorschlägen. Neue Arbeit daran setzt einen belastbaren Vorteil im eigenen Ablauf voraus.
+Gufo #2273, #2274 und #2277 bleiben zurückgestellt. Auch #2290 und #2250 haben für unseren Flash-Next-Verlauf aktuell keine Priorität. Die [Quellenprüfung](VRAM59.md) bleibt zur Nachvollziehbarkeit erhalten. Es gibt keine Änderung der Draft-Länge, der Gewichtsteilung oder der Verifikationskernel aus diesen Vorschlägen. Neue Arbeit daran setzt einen belastbaren Vorteil im eigenen Ablauf voraus.
 
 ## Vor einer allgemeinen Freigabe
 
