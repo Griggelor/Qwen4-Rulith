@@ -18,11 +18,37 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
      if ((model.arch == LLM_ARCH_NEMOCHONK || model.arch == LLM_ARCH_QWEN4EXP) &&
          !hparams.vocab_only && !hparams.no_alloc && !model.devices.empty()) {
          size_t available = 0, total = 0;
+@@ -5518,6 +5528,25 @@
+ // ext
+ //
+ 
++#if defined(_WIN32)
++// Private cross-DLL check for the paired server. The pinned loader deliberately
++// keeps the input table on CPU. Target-owned tables are not draft allocations.
++extern "C" LLAMA_API bool llama_q4r_weights59(const llama_model * model, ggml_backend_dev_t dev) {
++    if (!dev || !model || model->dev_output()!=dev || model->tensors_by_name.empty()) return false;
++    for (uint32_t i=0;i<model->hparams.n_layer_all;++i) {
++        if (model->dev_layer(i)!=dev) return false;
++    }
++    for (const auto & item:model->tensors_by_name) {
++        auto * t=item.second;
++        if (!t || !t->buffer) return false;
++        if (t==model->tok_embd) continue;
++        auto * type=ggml_backend_buffer_get_type(t->buffer);
++        if (!type || ggml_backend_buft_is_host(type) || ggml_backend_buft_get_device(type)!=dev) return false;
++    }
++    return true;
++}
++#endif
++
+ llama_memory_breakdown llama_get_memory_breakdown(const struct llama_context * ctx) {
+     return ctx->memory_breakdown();
+ }
 diff --git a/tools/server/memory59.h b/tools/server/memory59.h
 new file mode 100644
 --- /dev/null
 +++ b/tools/server/memory59.h
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,115 @@
 +#pragma once
 +#include "memory56.h"
 +#include <cstring>
@@ -40,8 +66,13 @@ new file mode 100644
 +    const char * reason = "invalid";
 +};
 +inline bool valid(Pool p) { return p.total_bytes && p.free_bytes <= p.total_bytes; }
++// The pinned draft loader calls llama_model_load_from_file directly.
++// Negative values reach llama_model::n_gpu_layers() as all layers + output.
 +inline bool full(int layers, bool kv, bool one, bool overrides, bool standard) {
 +    return (layers < 0 || layers >= 50) && kv && one && !overrides && standard;
++}
++inline bool placed(uint64_t model, uint64_t kv, uint64_t other_kv, bool weights) {
++    return model && kv && !other_kv && weights;
 +}
 +inline uint64_t guard15(uint64_t bytes) {
 +    return std::max(2 * GiB, bytes / 10 + bytes / 20);
@@ -50,7 +81,7 @@ new file mode 100644
 +// GPU alone. The Windows LOCAL process budget may be tighter than HIP.
 +// Keep an independent host emergency floor for staging and small snapshots.
 +inline Decision decide(Pool gpu, Pool host, Local dx, uint64_t estimate,
-+                       bool loaded = false, bool require_local = false) {
++                       bool loaded = false, bool require_local = false, uint64_t host_input = 0) {
 +    Decision r;
 +    if (!valid(gpu) || !valid(host) || !estimate || estimate == std::numeric_limits<uint64_t>::max()) return r;
 +    r.local = dx.queried && dx.budget && dx.used;
@@ -63,7 +94,7 @@ new file mode 100644
 +    }
 +    // With no visible LOCAL usage keep the conservative HIP-only margin.
 +    r.guard = guard15(r.local ? estimate : gpu.total_bytes);
-+    if (host.free_bytes < 2 * GiB) { r.reason="host_emergency"; return r; }
++    if (host.free_bytes < 2 * GiB || (!loaded && host_input > host.free_bytes - 2 * GiB)) { r.reason="host_emergency"; return r; }
 +    if (r.usable < r.guard || (!loaded && estimate > r.usable - r.guard)) {
 +        r.reason = r.usable < gpu.free_bytes ? "local" : "hip";
 +        return r;
@@ -144,17 +175,44 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
  
  #include <array>
  #include <cmath>
-@@ -2358,6 +2359,70 @@
+@@ -266,9 +267,15 @@
+ 
+ // No tensor allocation. The signed-off DFlash2 digest and the metadata
+ // must both match. Recheck the effective window on the loaded driver.
+-static bool q4r_cache58_header(const std::string & path, bool mtp) {
++static bool q4r_cache58_header(const std::string & path, bool mtp, uint64_t & host_input) {
+     std::unique_ptr<gguf_context,decltype(&gguf_free)> g(gguf_init_from_file(path.c_str(),{true,nullptr}),&gguf_free);
+     if (!g) return false;
++    const auto emb=gguf_find_tensor(g.get(),"token_embd.weight");
++    if (emb>=0) {
++        const auto n=gguf_get_tensor_size(g.get(),emb);
++        if (!n || n>std::numeric_limits<uint64_t>::max()-host_input) return false;
++        host_input+=n;
++    }
+     const auto number=[&](const char * name,uint32_t expected) {
+         const auto i=gguf_find_key(g.get(),name);
+         return i>=0 && gguf_get_kv_type(g.get(),i)==GGUF_TYPE_UINT32 && gguf_get_val_u32(g.get(),i)==expected;
+@@ -332,6 +339,9 @@
+ #include "copy42.h"
+ #include "../../common/copy43.h"
+ #include "../../src/llama-ext.h"
++#if defined(_WIN32)
++extern "C" LLAMA_API bool llama_q4r_weights59(const llama_model *, ggml_backend_dev_t);
++#endif
+ #include <algorithm>
+ #include <cstring>
+ namespace q4r_auto28 {
+@@ -2358,6 +2368,72 @@
      bool q4r_auto56=false, pressure56=false;
      q4r_memory58::Input load58={};
      uint64_t host_min58=0, device_min58=0;
 +#if defined(_WIN32)
 +    q4r_memory59::Monitor monitor59;
 +    ggml_backend_dev_t gpu59=nullptr;
-+    uint64_t need59=0;
++    uint64_t need59=0, input59=0;
 +    bool local59=false;
 +    void reset59() {
-+        monitor59.reset(); gpu59=nullptr; need59=0; local59=false;
++        monitor59.reset(); gpu59=nullptr; need59=0; input59=0; local59=false;
 +    }
 +    bool full59() {
 +        const auto & draft=params_base.speculative.draft;
@@ -195,27 +253,29 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
 +            b.context+=item.second.context;
 +            b.compute+=item.second.compute;
 +        }
-+        SRV_INF("Q4R_PLACEMENT59 owner=%s gpu_model=%llu gpu_kv=%llu gpu_compute=%llu other_model=%llu other_kv=%llu other_compute=%llu\n",
++        const bool weights=llama_q4r_weights59(model,gpu59);
++        const bool ok=q4r_memory59::placed(gpu.model,gpu.context,host.context,weights);
++        SRV_INF("Q4R_PLACEMENT59 owner=%s gpu_model=%llu gpu_kv=%llu gpu_compute=%llu other_model=%llu other_kv=%llu other_compute=%llu weights=%d ok=%d\n",
 +            name,(unsigned long long)gpu.model,(unsigned long long)gpu.context,(unsigned long long)gpu.compute,
-+            (unsigned long long)host.model,(unsigned long long)host.context,(unsigned long long)host.compute);
-+        return gpu.model>0 && gpu.context>0;
++            (unsigned long long)host.model,(unsigned long long)host.context,(unsigned long long)host.compute,int(weights),int(ok));
++        return ok;
 +    }
 +    q4r_memory59::Decision check59(const char * phase, const q4r_memory58::Input & now, bool loaded, bool report) {
 +        const auto dx=monitor59.read();
-+        const auto r=q4r_memory59::decide(now.device,now.host,dx,need59,loaded,local59);
++        const auto r=q4r_memory59::decide(now.device,now.host,dx,need59,loaded,local59,input59);
 +        if (r.local) local59=true;
-+        if (report) SRV_INF("Q4R_VRAM59 phase=%s ok=%d reason=%s hip_mib=%llu hip_total_mib=%llu dxgi=%d budget_mib=%llu used_mib=%llu usable_mib=%llu required_mib=%llu guard_mib=%llu host_mib=%llu\n",
++        if (report) SRV_INF("Q4R_VRAM59 phase=%s ok=%d reason=%s hip_mib=%llu hip_total_mib=%llu dxgi=%d budget_mib=%llu used_mib=%llu usable_mib=%llu required_mib=%llu guard_mib=%llu host_mib=%llu host_input_mib=%llu\n",
 +            phase,int(r.ok),r.reason,(unsigned long long)(now.device.free_bytes>>20),(unsigned long long)(now.device.total_bytes>>20),
 +            int(r.local),(unsigned long long)(dx.budget>>20),(unsigned long long)(dx.used>>20),
 +            (unsigned long long)(r.usable>>20),(unsigned long long)(need59>>20),(unsigned long long)(r.guard>>20),
-+            (unsigned long long)(now.host.free_bytes>>20));
++            (unsigned long long)(now.host.free_bytes>>20),(unsigned long long)(input59>>20));
 +        return r;
 +    }
 +#endif
      bool observe58(const char * phase, bool report) {
          if (!load58.host.total_bytes || !load58.device.total_bytes) return false;
          q4r_memory58::Input now;
-@@ -2368,6 +2433,9 @@
+@@ -2368,6 +2444,9 @@
          if (report) SRV_INF("Q4R_POOL58 phase=%s host_mib=%llu device_mib=%llu min_host_mib=%llu min_device_mib=%llu\n",
              phase,(unsigned long long)(now.host.free_bytes>>20),(unsigned long long)(now.device.free_bytes>>20),
              (unsigned long long)(host_min58>>20),(unsigned long long)(device_min58>>20));
@@ -225,7 +285,7 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
          const auto plan=q4r_memory58::assess(load58);
          return now.host.free_bytes>=plan.host.reserve_bytes && now.device.free_bytes>=plan.device.reserve_bytes;
      }
-@@ -3012,6 +3080,9 @@
+@@ -3012,6 +3091,9 @@
          q4r_dual_failed = q4r_dual_resident = false;
          spec.reset();
          q4r_park56.reset();
@@ -235,12 +295,29 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
          controller56={}; cycles56=0; q4r_auto56=pressure56=false; load58={}; host_min58=device_min58=0;
          spec_init.reset();
  
-@@ -3537,9 +3608,16 @@
+@@ -3513,11 +3595,12 @@
+                 const bool new58=feature58("Q4R_BUDGET58") && params_base.n_gpu_layers!=0;
+                 const bool approved=q4r_family33(model_tgt)==q4r33::flash && q4r_dual_approved_dflash(q4r_dual_path)==2;
+                 const auto & draft=params_base.speculative.draft;
++                uint64_t host_input59=0;
+                 if (new58 && approved && params_base.n_parallel==1 && params_base.kv_overrides.empty()) {
+                     load58.flash_next_confirmed=true;
+                     load58.full_kv_disabled_confirmed=!params_base.swa_full;
+-                    load58.dflash_five_layer_swa2048_confirmed=q4r_cache58_header(q4r_dual_path,false);
+-                    load58.mtp_one_layer_confirmed=q4r_cache58_header(draft.mparams.path,true);
++                    load58.dflash_five_layer_swa2048_confirmed=q4r_cache58_header(q4r_dual_path,false,host_input59);
++                    load58.mtp_one_layer_confirmed=q4r_cache58_header(draft.mparams.path,true,host_input59);
+                     const auto small=[](ggml_type t) { return t==GGML_TYPE_F16 || t==GGML_TYPE_BF16 || t==GGML_TYPE_Q8_0; };
+                     load58.bounded_kv_types_confirmed=small(draft.cache_type_k) && small(draft.cache_type_v);
+                 }
+@@ -3537,9 +3620,18 @@
  #ifdef _WIN32
                  if (new58) {
                      accept=plan.admit;
 +                    const bool request59=approved && q4r_feature_on(true,q4r_env_state("Q4R_TEST59"),q4r_env_state("Q4R_VRAM59"));
-+                    if (request59 && full59()) {
++                    if (request59 && load58.mtp_one_layer_confirmed &&
++                            load58.dflash_five_layer_swa2048_confirmed && full59()) {
++                        input59=host_input59;
 +                        need59=plan.device.required_bytes;
 +                        accept=check59("pre",load58,false,true).ok;
 +                    }
@@ -253,7 +330,7 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
                          int(load58.mtp_one_layer_confirmed),int(load58.bounded_kv_types_confirmed),int(load58.full_kv_disabled_confirmed),
                          (unsigned long long)(host_min58>>20),(unsigned long long)(device_min58>>20),
                          (unsigned long long)(plan.host.reserve_bytes>>20),(unsigned long long)(plan.device.reserve_bytes>>20),
-@@ -3550,6 +3628,13 @@
+@@ -3550,6 +3642,13 @@
                  else if (approved) {
                      reason="driver";
                      admitted=make_pair56() && q4r_dual->configure_defer56(true);
@@ -267,7 +344,7 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
                      if (admitted && new58 && load58.host.total_bytes && load58.device.total_bytes) {
                          if (plan.bounded_flash_applied && (llama_model_q4r_dflash_ring_window(llama_get_model(q4r_dual->dflash_context()))!=2048 ||
                              llama_model_n_layer_nextn(llama_get_model(q4r_dual->mtp_context()))!=1)) {
-@@ -3561,6 +3646,9 @@
+@@ -3561,6 +3660,9 @@
              if (!admitted) {
                  SRV_WRN("Q4R_LOAD56 mode=mtp fallback=%s\n",reason);
                  q4r_dual.reset(); q4r_dual_path.clear(); q4r_dual_sidecar_kind=0;
@@ -277,7 +354,7 @@ diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
                  q4r_auto56=q4r_dual_flash=false;
                  params_base.speculative.q4r_dual56_path.clear();
                  if (!load_single56()) return false;
-@@ -7266,6 +7354,18 @@
+@@ -7266,6 +7368,18 @@
      // Q4R: one synchronous target transaction, no yielding mutation of slot
      // state mid-cycle. The normal server still owns HTTP/sampler/stop handling.
      void sample_pressure56() {

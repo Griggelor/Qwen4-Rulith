@@ -2,7 +2,7 @@ name: Test59 VRAM admission and Windows server controls
 on:
   push:
     branches: [test59-vram]
-    paths: ['.github/workflows/test59-vram.yml', 'verification/analysis59/**', 'research/test59/**']
+    paths: ['.github/workflows/test59-vram.yml', 'verification/analysis59/vram.cpp', 'research/test59/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
       - run: python research/test57/stage.py work
       - run: python research/test58/stage.py work
       - run: python research/test59/stage.py work
-      - run: python research/test58/sdk.py
+      - run: python research/test59/sdk.py
       - name: Test full offload, local budget limits and host emergency thresholds
         shell: cmd
         run: |

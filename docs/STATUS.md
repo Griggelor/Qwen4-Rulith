@@ -1,3 +1,13 @@
+# Test59 · Natives Paket in Arbeit · 21.12.2026
+
+[Roadmap](ROADMAP.md) · [Speicherprüfung](VRAM59.md). Test58 bleibt bis zur unabhängigen Paketprüfung der letzte bestätigte Download. **NOT_RUN** für die 8060S und Studio.
+
+1. Windows-HIP-Baurezept für alle acht DLLs, Paket und separaten Build-Nachweis hinzugefügt. Die früheren Quellen und Rezepte bleiben unverändert. Gufo #2273, #2274 und #2277 sind zurückgestellt.
+2. Der direkte Draft-Lader gibt negative Schichtzahlen an das Modell weiter. Dort bedeuten sie alle Schichten plus Ausgabe. Für die eigene Zulassung die zwei bestätigten Geometrien vorausgesetzt und die bewusste CPU-Eingabetabelle vor dem Laden zur Host-Reserve addiert. Beide Drafter müssen anschließend alle Schichten, die Ausgabe, die übrigen eigenen Tensoren und den gesamten Kontext auf der ausgewählten GPU nachweisen. Gemischte Platzierung führt zurück zu MTP.
+3. **PASS** für Patch-Anwendung und lokalen C++17-Test mit UBSan einschließlich Teil-Offload, genauem Host-Grenzwert, Überlauf und Nachprüfung ohne erneuten Abzug. Der Bau und die Windows-Kontrollen stehen noch aus.
+
+---
+
 # Test59 · VRAM-Prüfung vom 21.12.2026
 
 [Technischer Bericht](VRAM59.md) · [Roadmap](ROADMAP.md) · [Ausgangspunkt Test58](https://github.com/Griggelor/Qwen4-Rulith/commit/1957e71c2b759057fef05541ff8b91cebc02002e) · [Entwicklungszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Das bisherige [Studio-Paket](PORTABLE.md) bleibt Test58.

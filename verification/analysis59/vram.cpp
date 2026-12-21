@@ -57,6 +57,13 @@ int main() {
     assert(v.ok && !pressure(v,i.host,false) && pressure(v,i.host,true));
     v=decide(i.device,i.host,{96*GiB,92*GiB,true},need,true,true);
     assert(!pressure(v,i.host,true) && pressure(v,{3*GiB,32*GiB},true));
+    assert(placed(1,1,0,true));
+    assert(!placed(0,1,0,true) && !placed(1,0,0,true));
+    assert(!placed(1,1,1,true) && !placed(1,1,0,false));
+    assert(decide(i.device,{3*GiB,32*GiB},dx,need,false,false,GiB).ok);
+    assert(!decide(i.device,{3*GiB-1,32*GiB},dx,need,false,false,GiB).ok);
+    assert(!decide(i.device,i.host,dx,need,false,false,UINT64_MAX).ok);
+    assert(decide(i.device,{2*GiB,32*GiB},dx,need,true,true,GiB).ok);
     assert(full(-1,true,true,false,true) && full(50,true,true,false,true));
     assert(!full(0,true,true,false,true) && !full(49,true,true,false,true));
     assert(!full(-1,false,true,false,true) && !full(50,true,false,false,true));

@@ -1,17 +1,16 @@
-# Entwicklungsroadmap · Test59 in Vorbereitung
+# Entwicklungsroadmap · Test59
 
-**21.12.2026** · [Paket und Schalter](BUILD58.md) · [Prüfstatus](STATUS.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis58/EXPERIMENTS.md)
+**21.12.2026** · [Prüfstatus](STATUS.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis58/EXPERIMENTS.md)
 
-Die erste Test57-Serie lieferte drei konkrete Ansatzpunkte. Test58 prüft wiederholte Nano-Ausgabe, berechnet die Zeit pro Ausgabetoken für Flash Next neu und trennt bei Muse Breitenwahl, Pausen und die Wartezeitmessung. Die automatische Paarwahl erhält eine eigene Prüfung für lokalen KV-Speicher. Frühere Korrekturen bleiben enthalten.
+## Ziel von Test59
 
-## VRAM und Gufo · 21.12.2026
+1. **Flash Next mit einem ROCm-Gerät.** MTP und DFlash2 vor dem Laden gemeinsam gegen den verfügbaren VRAM prüfen. Den Host nur für die unabhängige Notreserve und eine eigene Eingabetabelle belasten. Nach dem Laden die Platzierung aller Schichten, Gewichte außer der Eingabe und beider KV-Caches kontrollieren. Bei einer Abweichung auf Einzel-MTP zurückgehen.
+2. **Studio-Paket.** Alle acht DLLs nativ bauen, dann den vollständigen Download unabhängig mit Manifest, Lizenzen und dem Build-Protokoll abgleichen. Bisherige Nano-, Muse- und Flash-Kontrollen wiederholen.
+3. **Gerätelauf auf der 8060S.** Tatsächliche HIP- und LOCAL-Werte, Druckwechsel und realen Spitzenverbrauch einschließlich langer Bildhistorie erfassen. Bei Ablehnung zuerst Grund, Platzierung und Zähler prüfen. Erst nach belegten Vorschlägen Vergleichsmessungen beginnen.
 
-[Analyse, Zahlen und Prüffälle](VRAM59.md) · [Test59-Entwicklung](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Das bisherige Studio-Paket bleibt Test58. Die folgenden Aufgaben ergänzen die geplanten Geräteversuche mit Nano, Flash Next und Muse.
+## Zurückgestellt
 
-1. **Speicherentscheidung für Flash Next.** Der neue Entwicklungsstand berechnet den Zusatzbedarf vollständig ausgelagerter Drafter aus dem freien GPU-Budget mit lokaler Windows-Grenze und prüft nach dem Laden die Modell- und Kontextpuffer beider Drafter. Host-RAM bleibt ein eigener Schutz vor Speichermangel. Auf der 8060S die tatsächlichen Werte vor und nach Laden, Druckwechsel und realen Spitzenverbrauch einschließlich langer Bildhistorie erfassen. Bei Ablehnung zuerst Grund, Platzierung und Zähler prüfen.
-2. **Lange Sitzungen nach Gufo #2273.** Für einen Text-Slot die bisherige Mittelung der Einzelkosten im Paar mit dem Quotienten aus gesamter Zeit und tatsächlich ausgegebenen Tokens vergleichen. Kosten für Nachholen, Umschalten und Rücksetzen einbeziehen. Gegenproben mit identischem MTP und ohne zweiten Kopf. Bei Medien-MTP ist das Ergebnis kein DFlash2-Vergleich. Kein neuer Standard ohne gemessenen Vorteil bei gleicher Qualität.
-3. **Gewichte nach Gufo #2274.** Beide geprüften DFlash2-Dateien enthalten je 81 Tensoren und keine eigene vollständige Eingabe- oder Ausgabetabelle. Nun die neuen Typ- und Pufferangaben des Zielmodells und MTP mit den GGUF-Headern vergleichen. Nur nachgewiesene Dubletten zusammenführen und Eigentümer, Lebensdauer und alle Abnehmer prüfen. Keine pauschale Gutschrift von 1,35 GB. Eingabe- und Ausgabetabellen getrennt beurteilen.
-4. **Verifikation nach Gufo #2277.** Eignung des konkreten Q8_0-Ausgabekopfs prüfen. Zunächst vollständige Referenz und exakte Vorauswahl nebeneinander ausführen. Greedy, Sampling, Wiederholungsstrafen und Werkzeugausgaben einbeziehen. Bei Abweichung oder nicht unterstützter Anforderung immer auf den vollständigen Zielpfad zurückgehen. Prefill und Decode getrennt ausweisen.
+Gufo #2273, #2274 und #2277 sind für Test59 zurückgestellt. Die [Quellenprüfung](VRAM59.md) bleibt zur Nachvollziehbarkeit erhalten. Es gibt keine Änderung der Draft-Länge, der Gewichtsteilung oder der Verifikationskernel aus diesen Vorschlägen. Neue Arbeit daran setzt einen belastbaren Vorteil im eigenen Ablauf voraus.
 
 ## Vor einer allgemeinen Freigabe
 
@@ -23,7 +22,7 @@ Die erste Test57-Serie lieferte drei konkrete Ansatzpunkte. Test58 prüft wieder
 | 4 · Muse | Eigene Breitenproben in Blöcken, kürzere Pausen und frühe Phasenmessung | Kalten Prefill und Decode einzeln verbessern, Qualität erhalten. 476,32 und 21,52 t/s aus einer Test57-Antwort sind Ausgangswerte für die Planung. |
 | 5 · Bestandsschutz | Tokenizer, Zustandswiederherstellung, Paket- und Auswahlkontrollen | Lange Verläufe, Abbruch, erneute Anfrage, Bilder, Werkzeuge, Speicher und explizite Einstellungen in Studio prüfen. NPU erst nach echter Ausführung und Vergleich mit der Zielreferenz bewerten. |
 
-## Weitere Entscheidungen für Test59
+## Entscheidungen nach dem Gerätetest
 
 - Bei einer erneuten Nano-Schleife zuerst prüfen, ob der Sampler die Denkphase gemeldet und der Detektor eine exakte Periode gefunden hat. Bei `action=limit` ohne brauchbare Antwort die vorzeitige Beendigung der Denkphase getrennt untersuchen. Ohne Erkennung Phasensignal, abweichende Tokens und Periodenlänge eingrenzen. Kein pauschales Abbrechen sichtbarer Ausgabe.
 - Für Flash eine Breitenvorgabe nur übernehmen, wenn sie im wiederholten Vergleich bei gleicher Medienroute gewinnt. Bei weiterem MTP-Rückfall zuerst Metadaten, wirksame GPU-Reserve, Platzierung und Laufzeitprüfung abgleichen. Die Host-Notgrenze getrennt auswerten.

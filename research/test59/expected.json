@@ -228,8 +228,8 @@
     "sha256": "7ee84514450efebe8152ee3e984a5e61742354d06f1edc4a299219d669b30709"
   },
   "src/llama-context.cpp": {
-    "bytes": 216824,
-    "sha256": "e043b2fe7c5e0f124bcddc7d7f69487bf21b9358431d68a37d06fe5fa8d3afed"
+    "bytes": 217694,
+    "sha256": "61b2da17dd12ebf5c53dd5c63f6cc81932d50938576f104e920cd9f1a98dc722"
   },
   "src/llama-context.h": {
     "bytes": 15570,
@@ -460,8 +460,8 @@
     "sha256": "4dab6573a6aa809c260392bfe95d0101f47fcf75f6b26ed1c6e748bd309189c9"
   },
   "tools/server/memory59.h": {
-    "bytes": 4524,
-    "sha256": "6a353ca3dc3a7e316a48632995cab9188028c3d6fbb9dbe6762530021cde1d88"
+    "bytes": 4884,
+    "sha256": "8078e5ac275998346a6740ee2176fea750f3f8cc0671a69aee1b1bba91f0cd87"
   },
   "tools/server/muse38.h": {
     "bytes": 554,
@@ -516,8 +516,8 @@
     "sha256": "024d919fb54a5eb09df92fe4f3770e37bf37d4fc8df6ceb5c454a9482e9b2922"
   },
   "tools/server/server-context.cpp": {
-    "bytes": 652532,
-    "sha256": "aaf3c5e2fd2928164d8757c8572437155ed1c79f1ec388b78a7a83a5865e445a"
+    "bytes": 653388,
+    "sha256": "ca7b3d5e830c0240a6c7c2b5ae32507679d9d2d19d293efdd37e5c9e02436763"
   },
   "tools/server/server.cpp": {
     "bytes": 64246,

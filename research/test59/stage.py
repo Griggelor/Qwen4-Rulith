@@ -33,7 +33,6 @@ def main(work):
         delta = sorted(k for k in records if records[k] != audit['files'].get(k))
         if changes-set(records) or set(audit['files'])-set(records) or not delta:
             raise ValueError('invalid overlay '+str(n))
-        sys.path.insert(0,str(here.parent/"test58"))
         from sdk import HEADER,LICENSE
         audit.update(files=records,changes=sorted(changes),ort52_c_api_sha256=HEADER,ort52_license_sha256=LICENSE)
         audit[f'delta{n}']=delta
