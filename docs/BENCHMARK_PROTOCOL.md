@@ -1,5 +1,15 @@
 # Consolidated development protocol
 
+## 2026-12-21 · Test59 qualification
+
+[Memory rules](VRAM59.md) · [Live status](STATUS.md) · [Redacted summary](../verification/analysis59/report.py)
+
+1. Use the same Windows GPU partition, Studio version, Flash Next target, projector, MTP and approved DFlash2 as in the original comparison. Record the final process after any automatic retry. Keep one slot, temperature 0.6, the seed open and the same effective context, cache types, batch and microbatch. Leave automatic draft selection enabled. Compare Test59 against the same binary with `Q4R_VRAM59=0` in separate fresh processes. Label the original Test58 ZIP separately.
+2. With the target loaded and before adding either draft, record the HIP free and total values, LOCAL process budget and usage, Windows host free value, input table, estimated charge and guard. Record `Q4R_ADMISSION59`, both older decisions and the effective pre-check. A budget rule applies only to its own eligible mode. Confirm `weights=1 ok=1` for both owners, zero other KV, a successful `pair` reading and final `Q4R_LOAD56 mode=dual`. Keep fallback cases with their reasons. Discovery alone cannot establish residency.
+3. Start with a pure text request. Verify positive proposals for owners 1 and 2, then submit actual image input. Confirm image processing and the MTP handoff, then use a text-only history and check that dual mode resumes. A textual follow-up retaining image history is a separate media case. Run the long rewound history separately. Verify completion quality, recovery after interruption and the next request.
+4. Sample device and host peaks independently during loading, prefill, decode and reuse. Correlate with `Q4R_VRAM59`, `Q4R_POOL58` and `Q4R_PRESSURE59`. Parking retains the weights. Keep process memory, process LOCAL budget and system GPU readings distinct. Do not sum UMA counters. Runtime probes and bounded cycle examples can miss peaks and cannot supply total owner percentages.
+5. For each matching route use at least three alternating pairs after warm-up. Record median, spread and worst case for first-token latency, prompt processing, emitted tokens per second and end-to-end time. Separate cold from resident prefixes. A changed route is a separate result. Report failures, throttling, rejected pairs and cancellations alongside the successful runs. Do not change sampling to manufacture parity. Keep all private data local. The Test58 Nano and Muse checks below still apply.
+
 ## 2026-12-21 · Test58 qualification
 
 [Reproduction matrix](../verification/analysis58/README.md) · [Private runner](../verification/analysis58/EXPERIMENTS.md) · [Test57 field baseline](FIELD57.md) · [Switches](BUILD58.md)

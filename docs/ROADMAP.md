@@ -1,6 +1,6 @@
 # Entwicklungsroadmap · Test59
 
-**21.12.2026** · [Prüfstatus](STATUS.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis58/EXPERIMENTS.md)
+**21.12.2026** · [Prüfstatus](STATUS.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
 
 ## Ziel von Test59
 
