@@ -1,9 +1,10 @@
 # Test54a und Test54b · Entwicklung ab Test53
 
-21.12.2026 · [Test54 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · Windows-Vollbau und unabhängige Prüfung bestanden. Paketvergleich läuft. Geräteabnahme NOT_RUN.
+21.12.2026 · Windows-Paket unabhängig geprüft. Sechs Vergleichsausgaben stimmen überein. Zusatzprüfung des CPU-Rückfalls wird wiederholt. Geräteabnahme NOT_RUN.
 
 ## Verlauf Test54
 
+- 21.12.2026 · [Erster Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772218905) bestätigt alle sechs Archive, übereinstimmende synthetische Muse- und Nano-Tokens, Q8-Prefill, Checkpoints und die neun Test54-Profilfälle. Der zusätzliche CPU-Vergleich endete beim Serverstart. Der Test übernimmt jetzt die Geräteauswahl und das temporäre Verzeichnis des bestehenden Nano-Tests, trennt reine GPU-Diagnose und meldet kategorisierte Startfehler. Keine Änderung der Engine.
 - 21.12.2026 · [Export der acht Bau-Hashes](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772109272) und [unabhängige Archivprüfung](../verification/analysis54/package.json) PASS. Alle 335 Archiveinträge, 120 Quellpins, acht DLL-Abgleiche, 23 x64-PE-Dateien, 4.296 lokale Importverweise, Lizenz und Test43-Laufzeitbasis geprüft. Vergleich der sechs Originalpakete gestartet.
 - 21.12.2026 · [Windows-Vollbau und Paketkontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) PASS. Archiv erneut heruntergeladen, äußere SHA-256 bestätigt, 335 Einträge und 120 Quellpins vorhanden. Der [erste separate Digest-Export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50767556924) scheiterte am Terminalfilter der GitHub-CLI. Der korrigierte Export liest den Byte-Stream ausschließlich in einen Parser und veröffentlicht nur acht geprüfte Dateinamen mit Größe und Hash.
 - 21.12.2026 · [Direkte Prüfung der Quellabschnitte](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50769058726) PASS. 20 Schreibüberschneidungen abgewehrt, gemeinsames Lesen zugelassen, Ereignisreihenfolge simuliert. 125 Maskenfälle mit Padding und Broadcast, 150 Routerzeilen, 100 synthetische Screening-Matrizen sowie die Analyse vollständiger und unvollständiger Zeitlisten bestanden. Der Prüfstand in den Detailseiten unterscheidet den Windows-Objektbau vom Geräteaufruf.

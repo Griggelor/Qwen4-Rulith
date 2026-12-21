@@ -18,7 +18,9 @@ def run(exe,model,root,chosen,count,batch,cache,diagnostic,cpu):
     http=build_opener(ProxyHandler({}))
     env={k:v for k,v in os.environ.items() if not k.upper().startswith(('Q4R_','STRIX_','LLAMA_','GGML_','NEMO_','FORK_'))}
     env.update({flag:str(int(k in chosen)) for k,(flag,m) in FEATURES.items()})
-    if diagnostic:
+    if cpu:
+        env.update(Q4R_NANO34='1',Q4R_NANO_TRACE34='1',Q4R_RUNTIME_LOG='1')
+    if diagnostic and not cpu:
         env.update(Q4R_NANO54_TRACE='1',GGML_CUDA_DISABLE_GRAPHS='1')
         if 'direct' in chosen: env['STRIX_FA_GATHER_CHECK']='1'
     env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
@@ -26,7 +28,7 @@ def run(exe,model,root,chosen,count,batch,cache,diagnostic,cpu):
          '-c',str(max(512,((count+255+32)//256)*256)),'-np','1','-b',str(batch),'-ub',str(batch),
          '--threads','2','--no-warmup','--fit','off','--flash-attn','on','-ctk',cache,'-ctv',cache,
          '--spec-type','none','-lv','5']
-    if cpu: cmd+=['--device','none']
+    if cpu: cmd[cmd.index('-ngl'):cmd.index('-ngl')]=['--device','none']
     # Use synthetic integer IDs and fresh KV, with the same model and seed on both sides.
     prompt=[1]+[259+((i*37+i//17)%10) for i in range(count-1)]
     payload=json.dumps(dict(prompt=prompt,n_predict=16,ignore_eos=True,cache_prompt=False,
@@ -37,7 +39,11 @@ def run(exe,model,root,chosen,count,batch,cache,diagnostic,cpu):
         try:
             until=time.monotonic()+600
             while time.monotonic()<until:
-                require(proc.poll() is None,'server exited during startup')
+                if proc.poll() is not None:
+                    text=log.read_text(encoding='utf-8',errors='replace').lower()
+                    signals=[k for k in ('invalid argument','unknown argument','error loading','assert','out of memory',
+                               'missing','failed to load','unsupported','error','invalid','could not','exception') if k in text]
+                    raise RuntimeError(f'startup code={proc.returncode} cpu={cpu} variants={chosen} markers={signals}')
                 try:
                     with http.open(url+'/health',timeout=2) as r:
                         if r.status==200: break
@@ -82,7 +88,7 @@ def main():
         if cpu:
             sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test44'))
             import nano
-            model=root/'fixture.gguf'
+            model=root/'nano.gguf'
             nano.generate(model)
             args.tokens,args.batch=141,128
         else: model=args.model.resolve(strict=True)

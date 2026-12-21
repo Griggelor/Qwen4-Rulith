@@ -2,7 +2,7 @@ name: Test54 compare six original distributions
 on:
   push:
     branches: [test54-nano-decode-prefill]
-    paths: ['.github/workflows/test54-packages.yml','verification/analysis54/compare.py','verification/analysis54/package.json']
+    paths: ['.github/workflows/test54-packages.yml','verification/analysis54/compare.py','verification/analysis54/prefill_ab.py','verification/analysis54/package.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +35,6 @@ jobs:
       - name: Require clean CPU fallback with prefill switches on for both cache formats
         run: |
           foreach ($fmt in 'f16','q8_0') {
-            python -u verification/analysis54/prefill_ab.py "$pwd/version54/hip/llama-server.exe" --cpu-fixture --cache $fmt
+            python -u verification/test38/fixture.py verification/analysis54/prefill_ab.py "$pwd/version54/hip/llama-server.exe" --cpu-fixture --cache $fmt
             if ($LASTEXITCODE) {throw 'fixture A/B'}
           }
