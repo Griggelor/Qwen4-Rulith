@@ -2,19 +2,21 @@
 
 **21.12.2026 · [Bedienung und Grenzen](BUILD55.md)** · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis55/README.md)
 
-**Experimentelles [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) für Windows x64, HIP, gfx1151.** Alle sieben Entwicklungsbereiche sind im Testzweig vertreten. [Fallprotokoll und Messwerkzeuge](../verification/analysis55/README.md) unterscheiden die umgesetzten Regeln von der noch ausstehenden Gerätequalifikation. Die Freigabe mit den echten Zielmodellen ist noch offen. Die letzte Host- und Windows-Prüfung ist dem unten verlinkten Bau zugeordnet.
+**Experimentelles [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) für Windows x64, HIP, gfx1151.** Alle sieben Entwicklungsbereiche sind im Testzweig vertreten. [Fallprotokoll und Messwerkzeuge](../verification/analysis55/README.md) unterscheiden die umgesetzten Regeln von der noch ausstehenden Gerätequalifikation. Im [ersten Studio-Feldtest auf der Radeon 8060S](FIELD55.md) schlossen alle drei Modelle insgesamt 27 Antworten ab. Die Freigabe bleibt wegen der Nano-Tokenisierung und ausstehender Kontrollen offen. Die letzte Host- und Windows-Prüfung ist dem unten verlinkten Bau zugeordnet.
 
 | Auftrag | Stand im Paket | Nachweis und Grenze |
 | --- | --- | --- |
 | 55a | Endtoken, Replay, Abbruchschutz | PASS für begrenzte HTTP-Regression und Kontrollantworten. Abbruch exakt innerhalb einer realen GPU-Rücknahme NOT_RUN. |
-| 55b | Nano-HC-Eingaben und F32-Vertrag | PASS mit isolierter F16- und BF16-Mischmatrix, weiteren F16-HC-Gewichten und F32-Kontrolle. Private Datei NOT_RUN. |
-| 55c | EXL3-Früherkennung, Konflikte, Einzelvorgaben | PASS in der Windows-Argumentverarbeitung. Der tatsächliche Aufruf aus Studio und sein Retry bleiben auf dem Gerät zu prüfen. |
-| 55d | Lokale Kopfsuche, Medienentscheidung pro Anfrage | PASS mit zwei echten DFlash2-Dateien und synthetischen Zielheadern sowie echten MTMD-Datenstrukturen auf dem Host. Projektor-Inferenz, EXL3-Paarung und Dualleistung NOT_RUN. |
+| 55b | Nano-HC-Eingaben und F32-Vertrag | PASS mit isolierter F16- und BF16-Mischmatrix, weiteren F16-HC-Gewichten und F32-Kontrolle. Gerät mit MXFP4 MoE und MTP lädt und liefert vier Antworten. Danach FAIL im Tekken-Tokenizer. HC-Matrixtyp und isolierte Parität offen. |
+| 55c | EXL3-Früherkennung, Konflikte, Einzelvorgaben | PASS in der Windows-Argumentverarbeitung. Studio erkennt Flash EXL3 mit Projektor und wählt MTP automatisch. Kein Retry in dieser Serie. |
+| 55d | Lokale Kopfsuche, Medienentscheidung pro Anfrage | PASS mit zwei echten DFlash2-Dateien und synthetischen Zielheadern sowie echten MTMD-Datenstrukturen auf dem Host. Gerät mit Projektor und Einzel-MTP zeigt vier Text- und 16 Medienanfragen. Rückkehr zu reinem Text, Audio und Dualleistung offen. |
 | 55e | Muse-Grenze, Microbatch bei Speicherdruck, Test53-Split | PASS für Planer, CPU-Abgleich, Speicherzähler und Rückfall. Echte Speicherwirkung, HIP-Beschleunigung und NPU-Ausführung NOT_RUN. |
-| 55f | Kostenauswahl, Tiefe, Pausen, Zahlen und Quellen | PASS für bekannte Zähler-, Kopier- und Verwerfungsfälle. Durchsatz freier Texte, langer Kontexte und realer Codeaufgaben NOT_RUN. |
+| 55f | Kostenauswahl, Tiefe, Pausen, Zahlen und Quellen | PASS für bekannte Zähler-, Kopier- und Verwerfungsfälle. Feldwerte bis 141.497 Kontexttokens und sieben bestätigte Kopierpositionen bei Muse. Gepaarte Vergleiche je Aufgabenklasse offen. |
 | 55g | Bestandsschutz und portables Archiv | PASS für [Neubau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325), [unabhängige Archivprüfung](../verification/analysis55/package.json) und [sieben Pakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763). Dynamisches Nachladen unter allen Gerätetreibern nicht vollständig geprüft. |
 
 ## Chronik Test55 · 21.12.2026
+
+- [Feldserie 1](FIELD55.md) zum Bau `5041f44c` mit drei privaten Protokollen. Alle 27 Anfragebilanzen konsistent, keine Rücknahme ausgelöst. Nano erreicht 1.277,80 t/s bei 7.225 frischen Tokens. Anschließend 16 Regex-Fehler in zwei Gruppen nach der vierten Antwort, 14 protokollierte Serverfehler mit Code 500. Alle gemeldeten Ausdrücke stimmen mit dem verifizierten Test55-Quellstand überein. Flash nutzt die Bildhistorie bei 15 Folgeanfragen. Muse bestätigt neun siebte Kopierpositionen.
 
 - [Technischer Stand b3154412](https://github.com/Griggelor/Qwen4-Rulith/commit/b3154412795b878333c182545b2d87d52e76315d) auf [Test54 mit Feldanalyse](https://github.com/Griggelor/Qwen4-Rulith/tree/a5d123167f1289fa7a2f2848facda2e8ee5a71a0). 13 geänderte oder neue Engine-Dateien, 126 kontrollierte Quellstände. Das historische Inventar, Lizenzen und alte Pakete sind unverändert.
 - [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801446257) PASS. Künstliche Zielmodelle, Nano bis 7.359 Eingabetokens, Vergleich F16/Q8_0, MTP, Muse und isolierte DFlash2-Positivfälle, persistente Zustände, Zweig- und Profilkontrollen. Zwei echte, hashgeprüfte Flash-DFlash2-Köpfe wurden ohne Flash-Ziel auf CPU geladen. [Isolierte Laufzeitprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801446245) PASS. CPU-Orakel und Ablehnung eines ungeeigneten Providers, reale NPU NOT_RUN.

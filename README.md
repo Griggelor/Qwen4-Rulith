@@ -2,7 +2,7 @@
 
 **[Test55 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Automatik und Grenzen](docs/BUILD55.md) · [Prüfsummen](docs/PORTABLE.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-Flash Next wählt lokale Drafter und berücksichtigt Bild, Audio und Präfix pro Anfrage. Nano erhält die HC-Korrektur und die automatischen Test54-Vorgaben. Muse begrenzt große Standardbatches. Der Test54-Stillstand wurde nachgestellt und die Korrektur mit Kontrollantworten geprüft. [Sieben Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) · [Reproduktion](verification/analysis55/README.md). Die Freigabe an den Zielmodellen ist offen.
+Flash Next wählt lokale Drafter und berücksichtigt Bild, Audio und Präfix pro Anfrage. Nano erhält die HC-Korrektur und die automatischen Test54-Vorgaben. Muse begrenzt große Standardbatches. Der Test54-Stillstand wurde nachgestellt und die Korrektur mit Kontrollantworten geprüft. [Sieben Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) · [Reproduktion](verification/analysis55/README.md). [Erster Feldtest auf der Radeon 8060S](docs/FIELD55.md) mit 27 abgeschlossenen Antworten. Nano lädt, scheitert aber nach vier Antworten bei der Tokenisierung. Flash erkennt die Bildhistorie. Die Freigabe bleibt offen.
 
 ## Rückfall Test54
 
