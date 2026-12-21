@@ -77,7 +77,7 @@ def main():
     if not (src/'common/speculative.cpp').is_file(): raise ValueError('invalid source')
     if scratch.exists() or src == scratch or src in scratch.parents: raise ValueError('scratch must be new and outside source')
     scratch.mkdir(parents=True); testsrc=scratch/'src'; build=scratch/'build'
-    shutil.copytree(src,testsrc,ignore=shutil.ignore_patterns('.git','build','build-*','__pycache__'))
+    shutil.copytree(src,testsrc,ignore=shutil.ignore_patterns('.git','build','__pycache__'))
     patch(testsrc,hashlib.sha256(a.dflash.read_bytes()).hexdigest())
     if a.patch_only:
         print('Isolated source patched:',testsrc); return

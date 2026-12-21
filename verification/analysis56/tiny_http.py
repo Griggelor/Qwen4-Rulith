@@ -52,9 +52,13 @@ def run(exe, models, out, dual, temp):
             else: raise RuntimeError(f'{label} health timeout; see {logpath}')
             prefix=[1]+list(range(259,269))*6
             requests=[(prefix,True),(prefix+[270,271,267],True),(prefix+[270,271,267],False)]
-            for prompt,cache in requests:
+            # The standard logprob writer uses the same MTP loan as media.
+            # Exercise both directions in the same process, without a projector.
+            requests.extend([(prefix,False),(prefix,False)])
+            for idx,(prompt,cache) in enumerate(requests):
                 payload={'prompt':prompt,'n_predict':64,'ignore_eos':True,'cache_prompt':cache,
                          'temperature':temp,'seed':1937,'return_tokens':True}
+                if idx==3: payload['n_probs']=2
                 req=Request(url+'/completion',json.dumps(payload).encode(),{'Content-Type':'application/json'})
                 with urlopen(req,timeout=180) as r: result=json.load(r)
                 require(len(result.get('tokens',[]))==64,f'{label} bad completion: {result}')
@@ -70,6 +74,8 @@ def run(exe, models, out, dual, temp):
     if dual:
         require('TEST_ONLY_56 synthetic CPU contract' in data, f'{label} did not run isolated binary')
         require('Q4R_DUAL_OWNER contexts=2 drivers=2' in data, f'{label} did not create both real drivers')
+        modes=re.findall(r'Q4R_MODE56 mode=(\w+) changed=(\d)',data)
+        require(modes[-2:]==[('mtp','1'),('dual','1')],f'{label} MTP handoff missing {modes}')
         cycles=[tuple(map(int,m)) for m in re.findall(
             r'Q4R_DUAL_CYCLE owner=(\d+) width=(\d+) proposed=(\d+) accepted=(\d+) emitted=(\d+) ctx=(\d+)',data)]
         require(cycles,f'{label} no dual generation cycles; see {logpath}')

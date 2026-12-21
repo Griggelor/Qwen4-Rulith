@@ -41,6 +41,6 @@ jobs:
       - name: Verify target and dual HTTP completions
         run: |
           python -u verification/analysis56/tiny_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs
-      - if: failure()
+      - if: failure() && hashFiles('work/tiny-logs/*.log') != ''
         run: |
           Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 55 }
