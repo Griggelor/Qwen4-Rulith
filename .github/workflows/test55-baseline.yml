@@ -26,3 +26,5 @@ jobs:
           compare.validate(compare.archived(54,17425510678),54)
       - name: Exercise one grammar-triggered EOG in checkpoint mode with watchdog
         run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version54/hip/llama-server.exe" baseline
+      - name: Require F32 success and reproduce the HC assertion with only F16 mix
+        run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version54/hip/llama-server.exe" baseline_hc

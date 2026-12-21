@@ -56,28 +56,39 @@ def bench(o,model,d,b,u,policy):
     if o.draft: cmd+=['--spec-draft-model',str(o.draft.resolve())]
     if o.route.startswith('draft-'): cmd+=['--spec-draft-n-min','0','--spec-draft-n-max','3']
     prefix=[1]+[259+((i*37+i//17)%10) for i in range(o.tokens-1)]
-    def query(prompt,cache,label,interrupt=False):
+    # Incomplete UTF-8 can defer a partial response. Stream events can
+    # omit token IDs even though the non-streaming response has all IDs.
+    bias=[[i,30.] for i in range(259,269)] if o.cpu_fixture else []
+    def query(prompt,cache,label,interrupt=False,stream=True):
         req=Request(url+'/completion',json.dumps(dict(prompt=prompt,n_predict=256 if interrupt else 24,
-            ignore_eos=True,cache_prompt=cache,temperature=0.,return_tokens=True,stream=True)).encode(),
+            ignore_eos=True,cache_prompt=cache,temperature=0.,return_tokens=True,stream=stream,logit_bias=bias)).encode(),
             {'Content-Type':'application/json'})
         monitor.phase=label+'_prefill'
         start=time.perf_counter()
         first=None
         ids=[]
         with http.open(req,timeout=o.timeout) as response:
+            if not stream:
+                msg=json.load(response)
+                require(len(msg.get('tokens',[]))==24 and not msg.get('truncated'),'invalid token control')
+                require((msg['timings']['cache_n']>0)==cache,'wrong control cache state')
+                return msg['tokens']
             for raw in response:
                 if not raw.startswith(b'data:'): continue
                 msg=json.loads(raw[5:])
                 require('error' not in msg,'stream error')
                 if msg.get('stop'): break
-                ids.extend(msg.get('tokens',[]))
+                if 'prompt_progress' in msg: continue
+                ids.extend((msg['tokens_predicted']-1,x) for x in msg.get('tokens',[]))
                 if first is None and ids:
                     first=time.perf_counter()
                     monitor.phase=label+'_decode'
                     if interrupt: return
             else: raise RuntimeError('premature stream end')
         end=time.perf_counter()
-        require(first is not None and len(ids)==24 and not msg.get('truncated'),'invalid stream or context')
+        require(first is not None and msg.get('tokens_predicted')==24 and not msg.get('truncated'),
+                f"invalid stream or context {label} events={len(ids)} predicted={msg.get('tokens_predicted')}")
+        require(all(0<=idx<24 for idx,_ in ids),'invalid stream token position')
         t=msg['timings']
         require(t['cache_n']>0 if cache else t['cache_n']==0 and t['prompt_n']==len(prompt),'wrong cache state')
         return ids,dict(ttft_ms=1000*(first-start),wall_ms=1000*(end-start),
@@ -102,11 +113,16 @@ def bench(o,model,d,b,u,policy):
             suffix=prefix+[266,267,268]
             warm,w=query(suffix,True,'reuse')
             ref,r=query(suffix,False,'fresh')
-            require(warm==ref,'cache reuse token mismatch')
+            monitor.phase='token_checks'
+            controls=[query(p,cached,'control',stream=False) for p,cached in
+                      [(prefix,False),(suffix,True),(suffix,False)]]
+            require(controls[1]==controls[2],'cache reuse token mismatch')
+            for stream,full in zip((cold,warm,ref),controls):
+                require(all(full[i]==x for i,x in stream),'partial/final token mismatch')
             if o.interrupt:
                 query(prefix,False,'interrupt',True)
-                after,_=query(suffix,False,'after')
-                require(after==ref,'post-disconnect mismatch')
+                after=query(suffix,False,'after',stream=False)
+                require(after==controls[2],'post-disconnect mismatch')
         finally:
             monitor.done.set()
             if proc.poll() is None: proc.terminate()
@@ -119,7 +135,7 @@ def bench(o,model,d,b,u,policy):
     owner,projector,slots,actual_b,actual_u=selection.groups()
     required={'none':'target','draft-mtp':'mtp','draft-dflash2':'dflash2','ngram-mod':'lookup'}.get(o.route)
     require(required is None or required==owner,'unexpected draft fallback')
-    return (cold,warm),dict(policy=policy,batch=b,ubatch=u,actual_batch=int(actual_b),actual_ubatch=int(actual_u),
+    return (controls[0],controls[1]),dict(policy=policy,batch=b,ubatch=u,actual_batch=int(actual_b),actual_ubatch=int(actual_u),
         owner=owner,load_ms=load,cold=c,reuse=w,fresh=r,bytes=monitor.finish(),
         end_reports=data.count('Q4R_END55 gen='),terminal=data.count('Q4R_REPLAY55 phase=terminal'))
 

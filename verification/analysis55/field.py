@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test44'))
 import nano
 
-def convert(src,dst,half):
+def convert(src,dst,half,mix_only=False,bfloat=False):
     # This fixture has 32-byte alignment, F32 storage and a known first tensor.
     raw=src.read_bytes()
     start=raw.index(nano.string('token_embd.weight'))
@@ -35,14 +35,18 @@ def convert(src,dst,half):
         values=raw[data+offset:data+offset+4*n]
         assert len(values)==4*n
         is_hc='hc_' in name
+        kind=(30 if bfloat else 1) if half and is_hc and (not mix_only or n==9) else 0
         if is_hc:
             hc+=1
             # Asymmetry catches a second transpose. Both fixtures contain
             # the same exactly representable values in different storage.
             vals=[(i+1)/32 if n==9 else 0.375 for i in range(n)]
-            values=struct.pack('<'+str(n)+('e' if half else 'f'),*vals)
+            values=struct.pack('<'+str(n)+('e' if kind==1 else 'f'),*vals)
+            if kind==30:
+                assert all(values[i:i+2]==bytes(2) for i in range(0,len(values),4))
+                values=b''.join(values[i+2:i+4] for i in range(0,len(values),4))
         head+=nano.string(name)+struct.pack('<I',len(dims))+b''.join(map(nano.u64,dims))
-        head+=struct.pack('<IQ',int(is_hc and half),len(payload))
+        head+=struct.pack('<IQ',kind,len(payload))
         payload+=values+bytes(-len(values)%32)
     assert hc==14,hc
     dst.write_bytes(head+bytes(-len(head)%32)+payload)
@@ -114,7 +118,27 @@ if __name__=='__main__':
         f=root/'original.gguf'
         nano.generate(f)
         if sys.argv[2]=='baseline':
-            print('BASELINE',eog(exe,f,'ngram-mod',True))
+            outcome=eog(exe,f,'ngram-mod',True)
+            print('BASELINE',outcome)
+            assert outcome=='REPRODUCED'
+        elif sys.argv[2]=='baseline_hc':
+            import contextlib,io
+            a,b=root/'f32.gguf',root/'mix.gguf'
+            convert(f,a,False)
+            convert(f,b,True,mix_only=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                nano.run(exe,a,0,'f16',True)
+            print('BASELINE F32 control passed')
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    nano.run(exe,b,0,'f16',True)
+            except (RuntimeError,OSError) as exc:
+                logs=''.join(p.read_text(errors='replace') for p in root.glob('mix-*.log'))
+                if 'comb->type == GGML_TYPE_F32' not in logs:
+                    print('OTHER failure',type(exc).__name__,logs[-500:])
+                    raise
+                print('BASELINE REPRODUCED mix-only F16: comb->type == GGML_TYPE_F32')
+            else: raise AssertionError('baseline unexpectedly accepted F16 mix')
         elif sys.argv[2]=='eog':
             ref=eog(exe,f,'none')
             assert ref==eog(exe,f,'ngram-mod')
@@ -128,4 +152,11 @@ if __name__=='__main__':
                 assert ref==nano.run(exe,b,0,'f16',True,True,layout)
             assert ref==nano.run(exe,b,3,'f16',True)
             print('PASS HTTP mixed HC F16 vs F32 including MTP and cold/warm prefix')
+            for bf in (False,True):
+                mix=root/('bf16mix.gguf' if bf else 'f16mix.gguf')
+                convert(f,mix,True,mix_only=True,bfloat=bf)
+                for depth in (0,3):
+                    for flash in (False,True):
+                        assert ref==nano.run(exe,mix,depth,'f16',flash)
+                print('PASS HTTP mix-only', 'bf16' if bf else 'f16','MTP off/on and FA off/on')
         else: raise ValueError('unknown suite')
