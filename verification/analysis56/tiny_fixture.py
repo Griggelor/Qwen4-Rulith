@@ -124,7 +124,7 @@ def dflash(path):
             b(name,W,out)
         b('ffn_down.weight',128,W)
         for p in ('attn','ffn'):
-            b(p+'_conv_base',W,2,2); b(p+'_conv_proj.weight',W,16)
+            b(p+'_conv_base',W,2,2); b(p+'_conv_proj.weight',W,2*cfg['conv_kernel_size']*(W//cfg['conv_group_size']))
     write(path,meta,tensors,58)
 
 def main():
