@@ -3,7 +3,7 @@
 [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) auf [Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb). [Feldbefund](FIELD57.md) · [Roadmap](ROADMAP.md).
 
 - PASS lokal für die vier C++17-Tests mit UBSan. Exakte Wiederholungen in der Denkphase, Flash-Kostenrechnung, Muse-Breiten und Pausen sowie getrennte Speicherreserven geprüft. Das Overlay umfasst elf Dateien, das Inventar 131 Einträge.
-- Ausstehend sind Windows-HIP-Bau, HTTP-Vergleich, langer Prefill, Regressionen und unabhängige Archivprüfung. Gerätegeschwindigkeit und Qualität mit Originalgewichten sind NOT_RUN. Das letzte geprüfte Paket bleibt vorerst Test57.
+- Der [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) wurde für `c36e211` gestartet. Der isolierte HTTP-Test verwendet eine eigene Wegwerfkopie für die synthetische Nano-Geometrie. Ausstehend sind Windows-HIP-Bau, HTTP-Vergleich, langer Prefill, Regressionen und unabhängige Archivprüfung. Gerätegeschwindigkeit und Qualität mit Originalgewichten sind NOT_RUN. Das letzte geprüfte Paket bleibt vorerst Test57.
 - Die folgenden Einträge beschreiben frühere Bauten.
 
 # Test57 · Nano, Bildhistorie und Drafterwahl
