@@ -67,6 +67,35 @@ def patch(root, digest):
       '        std::fprintf(stderr, "TEST_ONLY_56 synthetic CPU contract\\n");\n'
       '        p.speculative.types = {COMMON_SPECULATIVE_TYPE_DRAFT_MTP}; p.speculative.draft.mparams.hf_file.clear(); p.speculative.q4r_dual56_path = tiny; return true;\n'
       '    }')
+    # Resolve a native fault to a function in this CPU copy only.
+    s=replace_once(s,'static bool q4r_spec55_startup(common_params & p) {',r"""
+#include <dbghelp.h>
+#pragma comment(lib,"dbghelp.lib")
+static LONG WINAPI trace56(EXCEPTION_POINTERS * info) {
+    HANDLE process=GetCurrentProcess();
+    SymSetOptions(SYMOPT_UNDNAME | SYMOPT_LOAD_LINES | SYMOPT_DEFERRED_LOADS);
+    SymInitialize(process,nullptr,TRUE);
+    auto report=[&](void *p) {
+        alignas(SYMBOL_INFO) char buf[sizeof(SYMBOL_INFO)+MAX_SYM_NAME]={};
+        auto *sym=reinterpret_cast<SYMBOL_INFO *>(buf);
+        sym->SizeOfStruct=sizeof(SYMBOL_INFO);
+        sym->MaxNameLen=MAX_SYM_NAME;
+        DWORD64 offset=0;
+        if(SymFromAddr(process,(DWORD64)p,&offset,sym)) {
+            IMAGEHLP_LINE64 line={}; line.SizeOfStruct=sizeof(line);
+            DWORD delta=0;
+            SymGetLineFromAddr64(process,(DWORD64)p,&delta,&line);
+            std::fprintf(stderr,"SYNTHETIC_FRAME %s line %lu +%llu\n",sym->Name,(unsigned long)line.LineNumber,(unsigned long long)offset);
+        }
+    };
+    report(info->ExceptionRecord->ExceptionAddress);
+    void *stack[32]={}; auto n=CaptureStackBackTrace(0,32,stack,nullptr);
+    for(int i=0;i<n;++i) report(stack[i]);
+    std::fflush(stderr);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+static bool q4r_spec55_startup(common_params & p) {
+    SetUnhandledExceptionFilter(trace56);""")
     p.write_text(s,encoding='utf-8')
 
 def main():
@@ -83,8 +112,9 @@ def main():
     if a.patch_only:
         print('Isolated source patched:',testsrc); return
     sha=os.environ.get('GITHUB_SHA','0'*40)
-    flags=f'-DQ4R_BUILD44={sha} -DQ4R_CPU52_CONTROL -DQ4R_CPU53_CONTROL -I{a.ort.resolve().as_posix()}'
+    flags=f'-g -gcodeview -DQ4R_BUILD44={sha} -DQ4R_CPU52_CONTROL -DQ4R_CPU53_CONTROL -I{a.ort.resolve().as_posix()}'
     cmd=['cmake','-S',str(testsrc),'-B',str(build),'-G','Ninja','-DCMAKE_BUILD_TYPE=Release',
+         '-DCMAKE_C_FLAGS=-g -gcodeview','-DCMAKE_SHARED_LINKER_FLAGS=-Xlinker /debug','-DCMAKE_EXE_LINKER_FLAGS=-Xlinker /debug',
          '-DCMAKE_C_COMPILER=clang','-DCMAKE_CXX_COMPILER=clang++','-DGGML_NATIVE=OFF',
          '-DGGML_AVX2=ON','-DGGML_FMA=ON','-DGGML_F16C=ON','-DGGML_OPENMP=OFF','-DGGML_HIP=OFF',
          '-DLLAMA_CURL=OFF','-DLLAMA_USE_PREBUILT_UI=OFF','-DLLAMA_BUILD_TESTS=OFF',

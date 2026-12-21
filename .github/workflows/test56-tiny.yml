@@ -47,4 +47,4 @@ jobs:
         run: python -u verification/analysis56/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs
       - if: failure() && hashFiles('work/tiny-logs/*.log') != ''
         run: |
-          Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 30; Get-Content $_ | Where-Object { $_ -match "LOAD56|MODE56|MEMORY56|DMTP|Q4R_DUAL|failed|error|Q4R_ENGINE55|DEFER56|MEDIA55" } | Select-Object -Last 35 }
+          Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 30; Get-Content $_ | Where-Object { $_ -match "SYNTHETIC_FRAME|LOAD56|MODE56|MEMORY56|DMTP|Q4R_DUAL|failed|error|Q4R_ENGINE55|DEFER56|MEDIA55" } | Select-Object -Last 35 }

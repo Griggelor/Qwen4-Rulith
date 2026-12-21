@@ -43,7 +43,7 @@ def main():
          '--spec-type','draft-mtp','--spec-draft-n-max','3','--spec-draft-n-min','0',
          '--mmproj',str(projector),'--no-mmproj-offload','--host','127.0.0.1','--port',str(port),
          '--device','none','-ngl','0','-c','256','-np','1','-b','128','-ub','128',
-         '--no-warmup','--fit','off','--flash-attn','on','--threads','1','-lv','3','--temp','0.6']
+         '--no-warmup','--fit','off','--flash-attn','on','--threads','1','--threads-batch','1','--no-mmap','-lv','3','--temp','0.6']
     prefixes=('Q4R_','STRIX_','LLAMA_','GGML_','HIP_','HSA_','ROCBLAS_','TEST56_')
     env={k:v for k,v in os.environ.items() if not k.upper().startswith(prefixes)}
     env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
@@ -67,6 +67,7 @@ def main():
                 time.sleep(.25)
             else: raise RuntimeError(f'server health timeout; see {logpath}')
             for label,prompt in zip(('text','image','image-follow-up','text-after-image'),prompts):
+                if label=='image-follow-up': prompt['prompt_string']=image_prefix+results[-1]['content']+' abcdefghijklm'
                 body={'prompt':prompt,'n_predict':16,'ignore_eos':True,'cache_prompt':True,
                       'temperature':0.6,'seed':1937,'return_tokens':True,
                       'logit_bias':[[i,30.] for i in range(259,272)]}
