@@ -2,7 +2,7 @@ name: Test55 field regressions and profile preflight
 on:
   push:
     branches: [test55-auto-media-replay]
-    paths: ['.github/workflows/test55-field.yml', 'verification/analysis55/field.py','verification/test55/profiles.py', 'research/test55/**']
+    paths: ['.github/workflows/test55-field.yml', 'verification/analysis55/field.py','verification/analysis55/sidecars.py','verification/analysis55/device.py','verification/test55/profiles.py', 'research/test55/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,3 +46,11 @@ jobs:
       - name: Verify HC storage and MTP
         if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
         run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/work/reference/hip/llama-server.exe" hc
+
+      - name: Check both approved DFlash2 files in the real Windows startup parser
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/analysis55/sidecars.py "$pwd/work/reference/hip/llama-server.exe"
+
+      - name: Exercise process counters, streaming, disconnect and prefix comparison
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis55/device.py "$pwd/work/reference/hip/llama-server.exe" --cpu-fixture --context 512 --tokens 141 --pairs 128/128 --repeats 1 --interrupt
