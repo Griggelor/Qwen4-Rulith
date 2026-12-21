@@ -9,28 +9,84 @@ import statistics
 import socket
 import subprocess
 import sys
-import tempfile
+import report
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 VARIANTS = {
-    'nano': [('default', {}), ('lookup_off', {'Q4R_LOOKUP32':'0'}), ('target', {})],
-    'flash': [('default', {}), ('rollback', {'Q4R_TEST58':'0'})] +
-             [('width%d' % n, {'Q4R_WIDTH58_FIXED':str(n)}) for n in (1,2,3)],
+    'nano': [('default', {}), ('lookup_off', {'Q4R_LOOKUP32':'0'}), ('target', {}),
+             ('guard_shadow', {'Q4R_REPEAT58_SHADOW':'1'})],
+    'flash': [('default', {}), ('rollback', {'Q4R_TEST58':'0'}),
+              ('vision_off', {'Q4R_VISION57':'0'}), ('width_off', {'Q4R_WIDTH58':'0'}),
+              ('budget_off', {'Q4R_BUDGET58':'0'})] +
+             [('width%d' % n, {'Q4R_WIDTH58_FIXED':str(n)}) for n in (0,1,2,3)],
     'muse': [('default', {}), ('rollback', {'Q4R_TEST58':'0'}),
              ('width2', {'Q4R_MUSE58_FIXED':'2'}), ('width3', {'Q4R_MUSE58_FIXED':'3'}),
              ('pause_off', {'Q4R_PAUSE43':'0'}),
-             ('trace', {'Q4R_MUSE57_TRACE':'1'}),
+             ('trace_off', {'Q4R_MUSE57_TRACE':'0'}),
              ('fence', {'Q4R_MUSE57_TRACE':'1', 'Q4R_MUSE57_FENCE':'1'})],
 }
 
 def check(ok, message):
     if not ok:
         raise ValueError(message)
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        raise ValueError('redirect blocked')
+
+def read_counters(pipe, output):
+    # Drain continuously. Never store or echo the process log, even on failure.
+    try:
+        output.extend(report.parse(line.decode('utf-8',errors='replace') for line in pipe if b'Q4R_' in line))
+    except Exception:
+        output.clear()
+        for _ in pipe: pass
+    finally:
+        pipe.close()
+
+def route_check(runs,name,expected):
+    if len(runs)!=1 or not runs[0]['test58']: return 'wrong_build_or_incomplete'
+    r=runs[0]
+    requests=r['requests']
+    if len(requests)!=expected or any(x['outcome']!='finished' for x in requests):
+        return 'stopped_or_incomplete'
+    if any(x.get('route_counts_match') is False for x in requests): return 'counters_differ'
+    if name=='target' and (r['owner']!='target' or any(x['end']['drafted'] for x in requests)):
+        return 'target_not_confirmed'
+    if name=='lookup_off' and not all(x.get('gate32',{}).get('lookup')==0 for x in requests):
+        return 'lookup_veto_unconfirmed'
+    if name.startswith('width') and name[-1].isdigit():
+        width=int(name[-1])
+        if not any((x.get('width58',{}).get('fixed')==width and x['width58'].get('active')) or
+                   (x.get('muse58',{}).get('fixed')==width and x['muse58'].get('policy')) for x in requests):
+            return 'width_policy_inactive'
+        measured=[z for x in requests for z in x['routes'] if z['name'] in ('mtp','dflash2')]
+        if width==0:
+            if measured or not any(z['name']=='target' for x in requests for z in x['routes']):
+                return 'direct_steps_unconfirmed'
+        elif not measured or any(z.get('requested')!=width for z in measured):
+            return 'fixed_width_not_observed_or_capped'
+    if name=='width_off' and not any(x.get('width58',{}).get('active')==0 for x in requests):
+        return 'width_veto_unconfirmed'
+    if name=='budget_off' and ('budget58' in r or 'budget' not in r):
+        return 'budget_veto_unconfirmed'
+    if name=='trace_off' and (r['owner']!='dflash2' or r['muse']):
+        return 'trace_veto_unconfirmed'
+    if name=='pause_off' and not all(x.get('muse58',{}).get('pause')==0 and
+            not x.get('pause43',{}).get('skipped',0) for x in requests):
+        return 'pause_veto_unconfirmed'
+    if name=='vision_off' and not any(x.get('vision',{}).get('route')==0 for x in requests):
+        return 'vision_veto_unconfirmed'
+    if name=='fence' and not any(x.get('fenced') for x in r['muse']):
+        return 'fence_unconfirmed'
+    if name=='guard_shadow' and not all(x.get('guard58',{}).get('shadow') for x in requests):
+        return 'guard_unconfirmed'
+    if name=='rollback' and r.get('enabled58'): return 'rollback_unconfirmed'
+    return 'complete'
 
 def request_json(opener, url, payload=None, timeout=30):
     data = None if payload is None else json.dumps(payload, allow_nan=False).encode()
@@ -46,7 +102,7 @@ def load_sequence(path):
         with open(path, encoding='utf-8') as f: data = json.load(f)
     else:
         data = [{'model':'local', 'messages':[{'role':'user','content':'Count from one to five.'}],
-                 'temperature':0, 'seed':1937, 'max_tokens':64}]
+                 'temperature':0.6, 'max_tokens':256}]
     check(isinstance(data, list) and data, 'request file must contain a nonempty JSON array')
     for item in data:
         check(isinstance(item, dict) and isinstance(item.get('messages'), list) and item['messages'], 'invalid chat request')
@@ -95,17 +151,21 @@ def run_sequence(opener, base, sequence, timeout):
     return results
 
 def run(args):
-    u=urlsplit(args.url)
-    check(u.scheme == 'http' and u.hostname in ('127.0.0.1','localhost','::1') and not u.username and not u.password and not u.query and not u.fragment and u.path in ('','/'), 'URL must be a loopback HTTP origin')
     check(args.repeats >= 1 and args.timeout > 0, 'invalid repeats or timeout')
     sequence=load_sequence(args.requests)
     check(args.command, 'supply server command after --')
     command=args.command[1:] if args.command[0] == '--' else args.command
     check(command, 'missing server command')
-    check('--spec-type' not in command or args.family != 'nano', 'Nano matrix manages --spec-type; omit it from the command')
+    if args.family=='nano':
+        check(not any(x.split('=')[0] in ('--spec-type','-md','--model-draft','--spec-draft-model') for x in command),
+              'Nano matrix manages --spec-type and draft selection')
+    check(not any(x.split('=')[0] in ('--host','--port','-p') for x in command),
+          'diagnostic runner manages loopback host and port')
     variants=VARIANTS[args.family]
-    opener=build_opener(ProxyHandler({}))
-    base=args.url.rstrip('/')
+    if args.variant:
+        variants=[z for z in variants if z[0] in args.variant]
+        check(len(variants)==len(set(args.variant)), 'unknown variant')
+    opener=build_opener(ProxyHandler({}),NoRedirect())
     refs={}
     samples={}
     for repeat in range(args.repeats):
@@ -114,41 +174,51 @@ def run(args):
             env={k:v for k,v in os.environ.items() if not k.upper().startswith(('Q4R_','STRIX_','LLAMA_','GGML_','NEMO_'))}
             env.update(changes)
             cmd=command + (['--spec-type','none'] if args.family == 'nano' and name == 'target' else [])
-            # Refuse to send private requests to a pre-existing listener.
-            with socket.socket(socket.AF_INET6 if ':' in u.hostname else socket.AF_INET) as probe:
-                try:
-                    probe.bind((u.hostname, u.port or 80))
-                except OSError:
-                    raise ValueError('loopback port unavailable')
-            # Server output can contain private content. Discard rather than retaining a log.
-            with open(os.devnull, 'wb') as sink:
-                proc=subprocess.Popen(cmd, env=env, stdout=sink, stderr=sink)
-                try:
-                    start=time.perf_counter()
-                    while True:
-                        check(proc.poll() is None, 'server exited during startup')
-                        try:
-                            request_json(opener,base+'/health',timeout=2)
-                            break
-                        except (OSError, ValueError):
-                            if time.perf_counter()-start > args.timeout: raise TimeoutError('server startup timeout')
-                            time.sleep(.2)
-                    load_ms=(time.perf_counter()-start)*1000
-                    for phase in ('cold','warm'):
-                        results=run_sequence(opener,base,sequence,args.timeout)
-                        for index,(value,metrics) in enumerate(results):
-                            comparison='not_eligible'
-                            if eligible(sequence[index]):
-                                if index not in refs: refs[index]=copy.deepcopy(value); comparison='reference'
-                                else: comparison='equal' if value == refs[index] else 'different'
-                            row={'family':args.family,'variant':name,'repeat':repeat,'phase':phase,'request_index':index,
-                                 'load_ms':round(load_ms,3),'comparison':comparison,**metrics}
-                            print(json.dumps(row,allow_nan=False),flush=True)
-                            samples.setdefault((name,phase,index),[]).append(metrics['wall_ms'])
-                finally:
-                    if proc.poll() is None: proc.terminate()
-                    try: proc.wait(timeout=15)
-                    except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+            # A fresh OS-selected port also avoids TIME_WAIT between variants.
+            with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as probe:
+                probe.bind(('127.0.0.1',0))
+                port=probe.getsockname()[1]
+            cmd+=['--host','127.0.0.1','--port',str(port)]
+            base='http://127.0.0.1:'+str(port)
+            counters=[]; measured=[]
+            proc=subprocess.Popen(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            reader=threading.Thread(target=read_counters,args=(proc.stdout,counters),daemon=True)
+            reader.start()
+            try:
+                start=time.perf_counter()
+                while True:
+                    check(proc.poll() is None, 'server exited during startup')
+                    try:
+                        request_json(opener,base+'/health',timeout=2)
+                        break
+                    except (OSError, ValueError):
+                        if time.perf_counter()-start > args.timeout: raise TimeoutError('server startup timeout')
+                        time.sleep(.2)
+                load_ms=(time.perf_counter()-start)*1000
+                for phase in ('cold','warm'):
+                    results=run_sequence(opener,base,sequence,args.timeout)
+                    for index,(value,metrics) in enumerate(results):
+                        comparison='not_eligible'
+                        if eligible(sequence[index]):
+                            if index not in refs: refs[index]=copy.deepcopy(value); comparison='reference'
+                            else: comparison='equal' if value == refs[index] else 'different'
+                        row={'family':args.family,'variant':name,'repeat':repeat,'phase':phase,'request_index':index,
+                             'load_ms':round(load_ms,3),'comparison':comparison,**metrics}
+                        measured.append(row)
+
+            finally:
+                if proc.poll() is None: proc.terminate()
+                try: proc.wait(timeout=15)
+                except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+                reader.join(timeout=10)
+            check(not reader.is_alive(), 'server stream did not close')
+            evidence=route_check(counters,name,len(measured))
+            for row in measured:
+                row['route_check']=evidence
+                print(json.dumps(row,allow_nan=False),flush=True)
+                if evidence=='complete':
+                    samples.setdefault((name,row['phase'],row['request_index']),[]).append(row['wall_ms'])
+            print(json.dumps({'variant':name,'repeat':repeat,'server':counters},allow_nan=False),flush=True)
     for (name,phase,index), values in samples.items():
         print(json.dumps({'variant':name,'phase':phase,'request_index':index,'median_wall_ms':statistics.median(values),
                           'range_wall_ms':max(values)-min(values),'runs':len(values)}),flush=True)
@@ -167,9 +237,24 @@ def self_test():
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
     thread=threading.Thread(target=server.serve_forever,daemon=True); thread.start()
     try:
-        seq=load_sequence(None); check(eligible(seq[0]), 'fixture eligibility')
+        seq=load_sequence(None); check(not eligible(seq[0]), 'sampled fixture eligibility')
+        check(eligible({'temperature':0,'seed':1937}), 'fixture eligibility')
+        import io
+        out=[]
+        read_counters(io.BytesIO(b'Q4R_TEST58 enabled=1\nQ4R_TEST55 build=private\nQ4R_ENGINE55 owner=mtp slots=1\n'
+                                 b'Q4R_GATE32 lookup=0\nQ4R_REQUEST gen=2 accepted=0 drafted=0 verifies=0 restores=0\n'
+                                 b'Q4R_END55 gen=2 accepted=0 drafted=0 verifies=0 restores=0 stop=1\n'),out)
+        check(route_check(out,'lookup_off',1)=='complete' and 'private' not in json.dumps(out),'counter evidence')
+        check(route_check(out,'target',1)=='target_not_confirmed','route check')
+        q=out[0]['requests'][0]
+        q['width58']={'fixed':0,'active':1}
+        q['routes']=[{'name':'target'}]
+        check(route_check(out,'width0',1)=='complete','direct route evidence')
+        q['routes'].append({'name':'mtp','requested':1})
+        check(route_check(out,'width0',1)=='direct_steps_unconfirmed','stray proposals')
+        check(route_check(out,'budget_off',1)=='budget_veto_unconfirmed','missing legacy decision')
         check(not eligible({'temperature':0}), 'missing seed must not qualify')
-        result=run_sequence(build_opener(ProxyHandler({})), 'http://127.0.0.1:%d'%server.server_port,seq,5)
+        result=run_sequence(build_opener(ProxyHandler({}),NoRedirect()), 'http://127.0.0.1:%d'%server.server_port,seq,5)
         check(result[0][1]['usage']['total_tokens']==3, 'fixture counts')
         try: response_info({'choices':[{'message':{}}], 'usage':{'prompt_tokens':1,'completion_tokens':1,'total_tokens':3}})
         except ValueError: pass
@@ -181,7 +266,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--self-test',action='store_true')
     p.add_argument('--family',choices=VARIANTS)
-    p.add_argument('--url',default='http://127.0.0.1:8080')
+    p.add_argument('--variant',action='append')
     p.add_argument('--requests',type=Path)
     p.add_argument('--repeats',type=int,default=3)
     p.add_argument('--timeout',type=int,default=1800)

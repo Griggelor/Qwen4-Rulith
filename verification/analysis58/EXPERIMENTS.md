@@ -1,37 +1,42 @@
-# Test58 · private device experiments
+# Test58 private device measurements
 
-`experiments.py` starts a **new local server for each variant and repetition**, sends a request sequence twice to that process, and prints JSON lines containing only aggregate counters and timings. Server stdout and stderr are discarded. Requests, responses, tool arguments, image data, paths, command lines and response fingerprints are never printed or saved by this runner. Keep the request file private. The runner does not upload data, modify weights or the installed engine. It does not contain model weights.
+These are optional developer tools. Studio only needs the portable archive. Do not copy prompts, token streams, images, local paths or server logs into the repository. No model files are included.
 
-Run the offline fixture first:
-
-```text
-python experiments.py --self-test
-```
-
-On the device, use an extracted Test58 server and your existing model, draft and projector options. The command following `--` must configure the server to listen at the same loopback origin as `--url`, use one slot, and provide appropriate model, context, batch, cache and draft settings. Example only; replace paths and options with those supported by your build:
+## Reproduce the offline controls
 
 ```text
-python experiments.py --family nano --url http://127.0.0.1:8080 --requests private.json --repeats 3 -- C:\engine\llama-server.exe -m C:\models\nano.gguf --host 127.0.0.1 --port 8080 -np 1
+python verification/analysis58/report.py --test
+python verification/analysis58/experiments.py --self-test
 ```
 
-For Flash and Muse use `--family flash` or `--family muse` and the matching target, draft and projector configuration. Start with a free port; do not attach to an existing server. A single slot is necessary for interpreting prefix reuse. The runner strips inherited `Q4R_`, `STRIX_`, `LLAMA_`, `GGML_` and `NEMO_` variables, then sets the listed variant variables, so explicitly required settings from those families must be supplied through server arguments or a controlled wrapper. Do not put private content in the command line. The runner does not verify the build ID or actual route: privately check the build and effective dispatch independently. Explicit user options and server support govern whether a variant actually takes effect.
+The first command verifies the log parser with synthetic records. The second runs a temporary loopback HTTP fixture, checks redaction, admission evidence and counters, and requires no engine. To inspect an existing private Studio log use `report.py` with that local file as its argument. Only whitelisted numeric counters and known decisions are retained. The parser covers single-slot runs, keeps process starts separate, replaces cumulative Muse snapshots by size class and separates cancellations, repetition limits and incomplete requests.
 
-| Family | Separate fresh processes per repetition |
-| --- | --- |
-| Nano | default; `Q4R_LOOKUP32=0`; target-only with `--spec-type none` appended. Omit `--spec-type` from the common command. |
-| Flash | default; `Q4R_TEST58=0`; `Q4R_WIDTH58_FIXED=1`, `2`, `3`. Include image history in a separate request sequence to test the media rollback path. |
-| Muse | default; `Q4R_TEST58=0`; `Q4R_MUSE58_FIXED=2`, `3`; `Q4R_PAUSE43=0`; `Q4R_MUSE57_TRACE=1`; trace plus `Q4R_MUSE57_FENCE=1`. |
+## Run a private comparison
 
-Trace and especially fence alter measurement conditions. Their server output is deliberately discarded here; use a separate private, appropriately protected diagnostic run to inspect actual trace and dispatch evidence. Do not mix fence timings with normal throughput. Reverse ordering on alternate repetitions reduces order bias; at least three device repetitions are recommended. Each process receives the full sequence once as `cold`, then again as `warm`. These labels describe process/request order, **not proof** of cold OS caches, model state or prefix reuse. Server cache counters, if supplied, are reported; verify the actual state. The first request of a cold sequence is the only one necessarily first after startup. For image cold/warm handling include an image in a user-supplied sequence and compare server counters or private diagnostics. The bundled fixture is text-only; it does not demonstrate image handling.
+The runner takes a command after `--` and starts a fresh local server for each variant and repetition. It supplies a new loopback port per process and disables proxies and redirects. Omit host and port arguments. Inherited engine tuning variables are cleared. Use the same explicit model and launch settings in every comparison. The following example illustrates the command format.
 
-The request file is a JSON array of complete OpenAI-compatible `/v1/chat/completions` request objects, sent in order unchanged. Include explicit message history, including assistant tool calls and tool results, if required; the runner does not append previous replies. Images may be included in the server's supported `image_url` content format, such as a local data URL. Use only inputs you are authorized to process. Each object must have nonempty `messages`, non-streaming mode, and a valid nonnegative temperature. Example:
+```text
+python verification/analysis58/experiments.py --family nano --requests cases.json --repeats 3 -- llama-server.exe -m model.gguf -np 1 -c 262144 -b 2048 -ub 2048 -lv 4
+```
+
+Use a local JSON array of complete, non-streaming OpenAI chat requests. Supply all preceding messages and tool results for each request. The runner does not append responses. For image cases use a local data URL in the supported image message format. To exercise the normal sampled path leave the seed unset. The default fixture is a single short text request at temperature 0.6. A minimal input is shown below.
 
 ```json
 [
-  {"model":"local", "messages":[{"role":"user","content":"Count to five."}], "temperature":0, "seed":1937, "max_tokens":64}
+  {"model":"local","messages":[{"role":"user","content":"List five tree species."}],"temperature":0.6,"max_tokens":256}
 ]
 ```
 
-Reports include wall time, process startup time, available prompt/completion usage and server `timings` counters, median and range by variant/phase/request. Non-streaming wall time is **not** time to first token; no GPU memory, energy, image decode count or kernel dispatch is measured. A missing counter is absent, not zero. Available counts must be nonnegative and finite; total usage must add up and accepted drafts cannot exceed proposed drafts. A failed check stops the run without printing the server error body.
+| Family | Variants | What to keep fixed |
+| --- | --- | --- |
+| nano | `default`, `lookup_off`, `target`, `guard_shadow` | Omit explicit draft model and speculative type. The runner appends `--spec-type none` for the target. For a direct lookup comparison verify that the default actually used lookup and that the off run still used MTP. |
+| flash | `default`, `rollback`, `vision_off`, `width_off`, `budget_off`, `width0`, `width1`, `width2`, `width3` | Keep the projector and both locally available heads for automatic selection. Isolate single MTP with an explicit single head for a width-only comparison. Width zero requires observed direct steps without MTP or DFlash proposals. Fixed width applies to MTP, subject to runtime caps. Exact copies retain their independent limits. |
+| muse | `default`, `rollback`, `width2`, `width3`, `pause_off`, `trace_off`, `fence` | Use the same DFlash2, sampler and history. Fencing adds synchronization and must be kept separate. |
 
-For each request, complete assistant message and finish reason are compared in memory against the first observed result only if the request explicitly has temperature zero and an integer seed. `reference`, `equal`, `different`, and `not_eligible` describe this check; different does not automatically abort the matrix. Seed and greedy settings do not guarantee determinism or prove token/logit equivalence. Requests without explicit zero temperature and seed are ineligible, even if a server default happens to be deterministic. Sampling distributions, exact token IDs, first divergent token, numerical logits, route selection, vision rollback, abort/recovery and output quality require separate checks. No device performance or parity claim follows from the offline fixture.
+Use repeated `--variant` arguments before `--` to restrict the matrix. Order reverses on alternate repetitions. All server output is drained through the allowlist parser in memory. The runner prints sanitized measurements and discards the original lines. It neither writes a transcript nor modifies an installation. The parent shell still controls command-line history.
+
+## Interpret results
+
+`cold` and `warm` label the first and second pass through the sequence within the same process. Only the first request of the first pass starts with a fresh process. For an A/B test of one specific prefix, use one complete request per input file and check `cached` or `cache_n`. For a tool follow-up test, include the two full requests in order and compare the second with the same full request alone in a new process. Verify actual image count, retained prefix, engine owner and draft rounds. Compare wall-clock median and range, fresh prefill, time per output token, and response quality. Wall time from a non-streaming request is not TTFT. The separate `device.py` harness measures streamed first output and Windows process memory.
+
+The runner flags missing build markers, incomplete requests, inconsistent route counts, absent fixed-width observations, and several unmet overrides. Only groups with `route_check=complete` enter the wall-time summary. This is a minimum evidence check. Review the selected model, budget, actual sources and cache use before attributing a timing change. Fixed-seed, temperature-zero requests also compare the complete assistant message and finish reason in memory. Equality is a text-level check. Distinguish it from token or logit parity. Keep sampled repetitions separate. Use the synthetic HTTP probes for known exact token expectations. No device claim follows from these offline controls.

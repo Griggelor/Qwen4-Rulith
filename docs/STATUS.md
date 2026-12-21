@@ -1,11 +1,26 @@
-# Test58 · Integrationsstand vom 21.12.2026
+# Test58 · Nano, Flash Next und Muse
 
-[Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) auf [Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb). [Feldbefund](FIELD57.md) · [Roadmap](ROADMAP.md).
+**21.12.2026** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) · [Engine c36e211](https://github.com/Griggelor/Qwen4-Rulith/commit/c36e211082dcaf8df2368d62f2ec30fbced13fe8) · [Ausgangsstand Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb) · [Änderungen](BUILD58.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis58/README.md)
 
-- PASS lokal für die vier C++17-Tests mit UBSan. Exakte Wiederholungen in der Denkphase, Flash-Kostenrechnung, Muse-Breiten und Pausen sowie getrennte Speicherreserven geprüft. Das Overlay umfasst elf Dateien, das Inventar 131 Einträge.
-- Der [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) wurde für `c36e211` gestartet. Der isolierte HTTP-Test verwendet eine eigene Wegwerfkopie für die synthetische Nano-Geometrie. Ausstehend sind Windows-HIP-Bau, HTTP-Vergleich, langer Prefill, Regressionen und unabhängige Archivprüfung. Gerätegeschwindigkeit und Qualität mit Originalgewichten sind NOT_RUN. Das letzte geprüfte Paket bleibt vorerst Test57.
-- PASS für den [Host-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218764) und die [ONNX-Kontrolle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218720). Zusätzliche CPU-Probe mit synthetischem Nano, Bildprojektor, zwei PNGs und rund 130.000 Texttokens vorbereitet.
-- Die folgenden Einträge beschreiben frühere Bauten.
+Die acht fachlichen Kontrollläufe sind bestanden. [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) und Paketfreigabe stehen aus. Das zuletzt unabhängig geprüfte Paket ist Test57.
+
+## Entwicklung und Prüfnachweise vom 21.12.2026
+
+1. Auf Grundlage der [Test57-Feldserie](FIELD57.md) drei Änderungen umgesetzt. Nano prüft bestätigte Ausgabetokens auf exakte Wiederholungen und kann bei aktiver Denkphase begrenzen. Flash Next bewertet Zeit pro Ausgabetoken und prüft bei automatischer Paarwahl die beiden freien Speicherwerte getrennt. Muse vergleicht DFlash2-Breiten in Blöcken und prüft nach schwachen Vorschlägen früher erneut. Die Phasenmessung meldet Zwischenstände. Elf Dateien im Overlay, 131 Einträge im Quellinventar.
+2. **PASS** für die lokalen C++17-Kontrollen mit UBSan, den [Host-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218764), die [Windows-CPU-Matrix](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218828) und die [ONNX-Kontrolle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218720). Geprüft sind auch die bisherigen Kopier-, Sampler- und Zustandskontrollen. Die NPU-Prüfung umfasst den CPU-Vergleich und den sicheren Rückfall.
+3. **PASS** für die [Start- und Abbruchtests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218832) mit generierten Modellen und den beiden freigegebenen DFlash2-Dateien. Die Header bestätigen fünf lokale Schichten mit Fenster 2.048. Die Paarrechnung im Feldbeispiel ergibt 11.365 statt 24.677 MiB geschätzte Zusatzlast. Es gibt noch keinen Nachweis beider aktiven Drafter auf dem Gerät.
+4. **PASS** für den [isolierten Flash-Bildvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218972). Fünf Antworten mit insgesamt 80 Greedy-Tokens entsprechen der kalten Referenz. Zwei Dekodierungen mit Präfix gegenüber vier ohne Wiederverwendung. Die synthetische Probe deckt auch die automatische Medienroute bei Temperatur 0,6, Abschaltung und Rückkehr zum Text ab.
+5. **PASS** für den [Nano-Textlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218804). 7.225 und 7.359 Tokens mit und ohne MTP verglichen. Separater kalter Prefill über 130.000 Texttokens mit MTP, danach kurze Anfrage über 141 Tokens. Beide lieferten zwölf Ausgabetokens.
+6. **PASS** für den [isolierten Nano-HTTP-Versuch](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849761534). Eine Grammatik erzwang einen Starttoken und einen Block von 157 Tokens. Der Schutz meldete drei Kopien und stoppte bei Token 786 im Zielbetrieb und bei gestreamtem MTP, ebenso mit deaktiviertem älterem Lookup. Der nächste Aufruf im selben Slot lieferte zwölf Tokens. Sichtbarer Text, Beobachtungsmodus und Rückfall auf die bisherigen Vorgaben erreichten jeweils die angeforderten 960 Tokens. Nur die Zulassung der winzigen Modellgröße wurde in der separaten CPU-Kopie geändert. Das ausgeschaltete automatische Profil erlaubt keine Aussage zur Ursache der Feldschleife.
+7. **PASS** für den [Nano-Bildlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50850035641) aus unverändertem Engine-Quellstand auf Windows-CPU. 36 Greedy-IDs im kurzen Fall entsprechen der kalten Zielreferenz. Lang mit MTP zunächst 130.008 neue Positionen, dann 130.008 erhalten und sechs neu, schließlich 130.014 erhalten und sieben neu. Drei vollständige Antworten zu je zwölf Tokens, zwei erfolgreiche PNG-Decodes. Die langen Antworten haben keine separate Vergleichsreferenz. Synthetische Gewichte und kleiner LLaVA-Projektor.
+8. **PASS** für lokale Diagnosekontrollen. Die Auswertung trennt reguläre Antworten, Schutzstopps, Abbrüche und unvollständige Läufe. In den sieben privaten Test55- und Test57-Protokollen sind 48 reguläre Abschlüsse und ein Abbruch zugeordnet. Mit einem lokalen Testserver acht Anfragen in vier frischen Prozessen geprüft. [Ablauf und Grenzen](../verification/analysis58/EXPERIMENTS.md). Keine privaten Daten im Repository.
+
+
+## Offene Abnahme
+
+**NOT_RUN** für Test58 mit Unsloth Studio auf der Radeon 8060S, die privaten Originalmodelle und den zurückgespulten Verlauf, reale Spitzenlast, NPU-Ausführung sowie gepaarte Zeit- und Qualitätsmessungen. Die freiwillige Anforderung eines vorzeitigen Endes der Denkphase ist separat zu prüfen. Aus den Kontrollen folgt keine Geschwindigkeitszusage. [Messprotokoll](BENCHMARK_PROTOCOL.md)
+
+---
 
 # Test57 · Nano, Bildhistorie und Drafterwahl
 

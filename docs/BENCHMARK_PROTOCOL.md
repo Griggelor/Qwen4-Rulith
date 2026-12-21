@@ -1,4 +1,16 @@
-# Consolidated development protocol — 2026-12-11
+# Consolidated development protocol
+
+## 2026-12-21 · Test58 qualification
+
+[Reproduction matrix](../verification/analysis58/README.md) · [Private runner](../verification/analysis58/EXPERIMENTS.md) · [Test57 field baseline](FIELD57.md) · [Switches](BUILD58.md)
+
+Record the build marker after the final restart, selected model and sidecars, actual sampler, slot count, context, batch, microbatch, offload and cache type. Keep prompts, weights, images, user paths, tool output and raw logs private. Use the same input and output budget for at least three alternating pairs per condition. Report median and spread for fresh prefill, streamed time to first useful output, decode time per token and total elapsed time. Count cached positions, output length and useful task completions. A non-streaming response time cannot stand in for time to first token. Exclude instrumentation with added fences from performance claims.
+
+1. For Nano, preserve the tool result and run it alone in a fresh process and after the preceding turn. Compare the archived Test57 package, Test58 defaults, lookup disabled, target only, and the observation-only detector. Verify the actual route with an open seed before making a seeded comparison. Record `armed`, exact period, confirmation count, thinking state, origin and action. Separate normal completions, repetition limits, ordinary length limits, manual interruptions, failures and follow-up recovery. Include deliberate quotations, repeated code, tables and tool responses. Run text only, short image and long image history separately and verify actual image work.
+2. With Flash Next, keep media and projector fixed. Test the MTP width switch at identical routing, then direct, one, two and three proposals where eligible. Record observed widths, emitted tokens, copy length and time. Test the full vision switch independently. For dual admission compare both memory reports, post-load reserve and sampled minima. Use an external peak measurement for short-lived allocations. Verify both heads did real work, then image MTP and return to text. Keep M-RoPE warnings and new image counts.
+3. For Muse, compare the policy, fixed widths two and three and disabled pauses with the same DFlash2. Separate direct rounds, copy rounds and model rounds. Use the last cumulative timing record per row bucket. Use trace-off for overhead, then a separate fenced run to attribute target wait, fetch, gather, setup, submit and draft wait. Check quality before interpreting time.
+
+For reproducible greedy probes compare complete token IDs at fixed prefixes. For ordinary sampling inspect the route, probabilities at the same prefix where available and repeated outcomes. Exact equality of one sampled string is insufficient. Report the same-binary rollback separately from a comparison with an archived package. Synthetic Windows CPU evidence does not establish Studio usability, real GPU memory, model quality, NPU dispatch or field speed.
 
 ## 2026-12-21 · Test57 qualification
 

@@ -1,14 +1,27 @@
-# Test58 · Umsetzung vom 21.12.2026
+# Entwicklungsroadmap · Test58
 
-Nano erhält eine exakte Periodenprüfung für bestätigte Ausgabe mit getrennter Denkphase. Flash bekommt gewichtete Zeit- und Tokenmessung sowie eine eng begrenzte Schätzung für verifizierte lokale DFlash-Caches und Einzel-MTP. Muse erhält eigene Breitenproben, kürzere Pausen und frühe Messwerte. Die allgemeinen Test57-Korrekturen bleiben aktiv. [Stand der Prüfungen](STATUS.md).
+**21.12.2026** · [Paket und Schalter](BUILD58.md) · [Prüfstatus](STATUS.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis58/EXPERIMENTS.md)
 
-## Prüfziele aus der Planung
+Die erste Test57-Serie lieferte drei konkrete Ansatzpunkte. Test58 prüft wiederholte Nano-Ausgabe, berechnet die Zeit pro Ausgabetoken für Flash Next neu und trennt bei Muse Breitenwahl, Pausen und die Wartezeitmessung. Die automatische Paarwahl erhält eine eigene Prüfung für lokalen KV-Speicher. Frühere Korrekturen bleiben enthalten.
 
-# Entwicklungsroadmap · Test57 im Feld
+## Vor einer allgemeinen Freigabe
 
-## Test58 · Vorschlag nach der ersten [Studio-Serie mit Test57](FIELD57.md)
+| Priorität | Was Test58 enthält | Was auf der Radeon 8060S noch nachzuweisen ist |
+| --- | --- | --- |
+| 1 · Nano | Periodenprüfung, Kopierpause und Limit bei aktiver Denkphase, Protokoll und getrennte Vergleichsläufe | Am zurückgespulten Werkzeugergebnis eine inhaltlich brauchbare Antwort und eine erfolgreiche Folgefrage. Begrenzte Schleifen getrennt zählen. Keine unerwünschte Kürzung absichtlich wiederholter Ausgaben. |
+| 2 · Flash Next | Zeit pro tatsächlich ausgegebenem Token, direkte Vergleichsschritte und feste Breiten | Bildfolge unverändert verarbeiten. Bei drei oder mehr vergleichbaren Paaren stabiler oder besserer Median für Decode und gesamte Antwortzeit. Den alten Feldwert 30,18 t/s nur als Orientierung verwenden. |
+| 3 · Zwei Drafter | Getrennte Reserven, begrenzte KV-Schätzung für bestätigte Geometrie, Kontrolle nach dem Laden | Tatsächliche Vorschläge beider Köpfe im Text, Bild-MTP und Rückkehr zum Textpaar. Reserven und Spitzen prüfen. Bei unzureichendem Speicher muss die MTP-Rückkehr funktionieren. |
+| 4 · Muse | Eigene Breitenproben in Blöcken, kürzere Pausen und frühe Phasenmessung | Kalten Prefill und Decode einzeln verbessern, Qualität erhalten. 476,32 und 21,52 t/s aus einer Test57-Antwort sind Ausgangswerte für die Planung. |
+| 5 · Bestandsschutz | Tokenizer, Zustandswiederherstellung, Paket- und Auswahlkontrollen | Lange Verläufe, Abbruch, erneute Anfrage, Bilder, Werkzeuge, Speicher und explizite Einstellungen in Studio prüfen. NPU erst nach echter Ausführung und Vergleich mit der Zielreferenz bewerten. |
 
-**Planungsstand vom 21.12.2026.** Der ausgelieferte Bau bleibt Test57. Zuerst muss die lange Nano-Folgeantwort zuverlässig enden. Bei Flash und Muse sind weniger Tokens pro Runde der wichtigste messbare Unterschied. Die Regler getrennt untersuchen.
+## Entscheidungen für Test59
+
+- Bei einer erneuten Nano-Schleife zuerst prüfen, ob der Sampler die Denkphase gemeldet und der Detektor eine exakte Periode gefunden hat. Bei `action=limit` ohne brauchbare Antwort die vorzeitige Beendigung der Denkphase getrennt untersuchen. Ohne Erkennung Phasensignal, abweichende Tokens und Periodenlänge eingrenzen. Kein pauschales Abbrechen sichtbarer Ausgabe.
+- Für Flash eine Breitenvorgabe nur übernehmen, wenn sie im wiederholten Vergleich bei gleicher Medienroute gewinnt. Bei weiterem MTP-Rückfall zuerst Metadaten, beide Reserven, tatsächlichen Speicherbedarf und Laufzeitprüfung abgleichen. Reserven beibehalten.
+- Für Muse nur die nachweislich langsamste Phase weiter optimieren. Die frühere Zusammenführung von Schichtausgaben machte rund 0,42 Prozent des gemessenen Prefills aus. Die synchronisierte Messung dient der Zuordnung.
+- Keine allgemeine Leistungszusage vor Qualitätskontrolle mit den Originalmodellen. [Messprotokoll](BENCHMARK_PROTOCOL.md) und die folgenden Feldversuche gehören zusammen.
+
+## Versuchsplan aus der Test57-Serie
 
 ### 1 · Nano im großen Chat
 
