@@ -1,12 +1,16 @@
 # Qwen4-Rulith
 
-**[Test57 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD57.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+**[Test58 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD58.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-Beide ZIP-Ebenen entpacken und in Studio `hip` wählen. `.kpack` bleibt neben `hip`. Test57 behebt einen reproduzierten Tokenisierungsfehler bei Nano und korrigiert die CPU-Wiederherstellung des rekurrenten Zustands. Flash Next kann bei Bildern MTP und Textsuche kombinieren und für reinen Text zur Paarsteuerung zurückkehren. Muse erhält eine überarbeitete Kopierschleife und getrennte Zeitmessungen.
+Beide ZIP-Ebenen entpacken und in Studio `hip` wählen. `.kpack` bleibt daneben. Test58 reagiert auf die [erste Studio-Serie mit Test57](docs/FIELD57.md). Nano kann exakt periodische Ausgaben in der Denkphase begrenzen. Flash Next misst Kosten pro Ausgabetoken und prüft das Speicherbudget für zwei Drafter getrennt für Host und Gerät. Muse Glimmer 1.5 testet die Breiten in längeren Blöcken und verkürzt Pausen.
 
-[130.000 Texttokens mit synthetischem Nano](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) · [Bildverlauf gegen kalte Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190) · [Unabhängige Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) · [Neun Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729) · [Reproduktion](verification/analysis57/README.md)
+[Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) · [Nano mit 130.000 Texttokens und Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50850035641) · [Wiederholungstest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849761534) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854558910) · [Zehn Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854889675) · [Reproduktion](verification/analysis58/README.md)
 
-[Erster Studio-Feldtest auf der Radeon 8060S](docs/FIELD57.md) · Nano verarbeitet den langen Text und ein separates Bild im kurzen Chat. Die lange Folgeantwort wiederholte sich bis zum Abbruch. Flash Next und Muse lieferten reguläre Antworten mit geringerem Decode-Durchsatz als in der Test55-Serie. Test57 bleibt experimentell.
+Experimenteller Stand. Der Schutz kann eine Antwort unvollständig lassen. Die reale Wiederholung, Modellqualität, GPU-Leistung und der Speicherbedarf auf der Radeon 8060S sind noch zu prüfen.
+
+## Vorgänger Test57
+
+[Test57 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) · [Änderungen](docs/BUILD57.md) · [Feldbericht](docs/FIELD57.md) · [Reproduktion](verification/analysis57/README.md)
 
 ## Vorherige Versionen
 

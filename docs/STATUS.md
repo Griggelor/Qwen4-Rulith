@@ -2,7 +2,7 @@
 
 **21.12.2026** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) · [Engine c36e211](https://github.com/Griggelor/Qwen4-Rulith/commit/c36e211082dcaf8df2368d62f2ec30fbced13fe8) · [Ausgangsstand Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb) · [Änderungen](BUILD58.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis58/README.md)
 
-Der native Export und die unabhängige Prüfung sind abgeschlossen. Der Vergleich der Originalpakete steht noch aus.
+**[Test58 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · [Prüfsummen und Ablaufdatum](PORTABLE.md) · [Einstieg](START_HERE.md). Der native HIP-Bau, die unabhängige Archivprüfung und die Windows-CPU-Vergleiche sind bestanden. Experimenteller Stand für den Gerätetest.
 
 ## Entwicklung und Prüfnachweise vom 21.12.2026
 
@@ -16,6 +16,7 @@ Der native Export und die unabhängige Prüfung sind abgeschlossen. Der Vergleic
 8. **PASS** für lokale Diagnosekontrollen. Die Auswertung trennt reguläre Antworten, Schutzstopps, Abbrüche und unvollständige Läufe. In den sieben privaten Test55- und Test57-Protokollen sind 48 reguläre Abschlüsse und ein Abbruch zugeordnet. Mit einem lokalen Testserver acht Anfragen in vier frischen Prozessen geprüft. [Ablauf und Grenzen](../verification/analysis58/EXPERIMENTS.md). Keine privaten Daten im Repository.
 9. **PASS** für den [nativen Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) mit ROCm und gfx1151. Acht Engine-DLLs gebaut, Launcher und CPU-Kontrollen aus dem extrahierten Paket ausgeführt. Die Prüfsummen von ZIP und Bauprotokoll wurden nach dem Export erfasst.
 10. **PASS** für die [unabhängige Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854558910). Erneuter Download von Archiv und separatem Bauprotokoll. Beide ZIP-Prüfsummen, 335 Einträge, 131 Quelldateien, alle acht DLLs und Lizenzen abgeglichen. Die lokale Importprüfung umfasst 23 x64-Dateien und 4305 Symbole. Dynamisches Laden ist nur teilweise geprüft.
+11. **PASS** für den [Vergleich der zehn Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854889675). Test45, 48, 49 und 52 bis 58 stimmen für die geprüften Greedy-Ausgaben von Muse im Zielbetrieb und Nano mit F16- und Q8-Cache mit und ohne MTP überein. Die asymmetrische F32-Probe stimmt von Test54 bis Test58 bei jeweils gleicher Flash-Attention-Einstellung überein. Das heruntergeladene Test58-Paket bestand außerdem die beiden kürzeren kalten Nano-Prefills, die Profil- und Speicherstandskontrollen, Streaming, Verbindungsabbruch und Folgeanfrage sowie den kurzen Vergleich mit zwei PNGs. Die langen 130k-Proben liefen im separaten CPU-Bau.
 
 ## Offene Abnahme
 
