@@ -1,0 +1,974 @@
+diff --git a/common/common.h b/common/common.h
+index 5a51f87..0542f54 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -377,6 +377,7 @@ struct common_params_speculative_ngram_cache {
+ struct common_params_speculative {
+     // Server parser preserves aliases before the single draft path is overwritten.
+     std::vector<std::string> q4r_spec55_paths;
++    std::string q4r_dual56_path; // approved local Flash sidecar, revalidated at load
+     std::vector<enum common_speculative_type> types = { COMMON_SPECULATIVE_TYPE_NONE };
+ 
+     double synth_len = -1.0;
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 7c1264d..22e49f0 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -3445,9 +3445,10 @@ static bool q4r_pair_config_valid(const common_params & p, common_speculative_ty
+     const auto & s = p.speculative;
+     const auto & d = s.draft;
+     const auto & m = d.mparams;
+-    return p.n_parallel == 1 && !p.embedding && p.mmproj.empty() &&
++    const bool auto56 = !s.q4r_dual56_path.empty();
++    return p.n_parallel == 1 && !p.embedding && (auto56 || p.mmproj.empty()) &&
+             !s.has_synth() && s.types.size() == 1 && s.types.front() == type &&
+-            p.sampling.temp == 0.0f && !d.probabilistic &&
++            (auto56 ? std::isfinite(p.sampling.temp) && p.sampling.temp>=0 : p.sampling.temp == 0.0f) && !d.probabilistic &&
+             d.n_max >= 1 && d.n_max <= 7 && d.n_min >= 0 && d.n_min <= d.n_max &&
+             !m.path.empty() && m.url.empty() && m.hf_repo.empty() &&
+             m.hf_file.empty() && m.docker_repo.empty() && !p.model.path.empty();
+@@ -3497,6 +3498,7 @@ std::unique_ptr<common_speculative_pair_init_result> common_speculative_init_pai
+         const common_params & mtp_base, const common_params & dflash_base,
+         llama_model * model_tgt, llama_context * ctx_tgt) {
+     if (!ctx_tgt || llama_get_model(ctx_tgt)!=model_tgt || !(q4r_pair_qwen4_q8(model_tgt) || q4r_pair_flash(model_tgt)) ||
++            (!mtp_base.speculative.q4r_dual56_path.empty() && !q4r_pair_flash(model_tgt)) ||
+             !q4r_pair_config_valid(mtp_base,COMMON_SPECULATIVE_TYPE_DRAFT_MTP) ||
+             !q4r_pair_config_valid(dflash_base,COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH)) {
+         throw std::invalid_argument("Q4R: dual context requires explicit local single-slot greedy Qwen4 Q8 or Flash Next configurations");
+@@ -3806,6 +3808,98 @@ static bool q4r_pair_dflash_prefill(common_speculative * spec, const common_batc
+     return common_speculative_process(spec, batch);
+ }
+ 
++// Only copied, contiguous, accepted target feature rows are staged. No token
++// suffix or stale output buffer is ever used to reconstruct draft state.
++bool common_speculative_pair_driver_result::configure_defer56(bool enabled) {
++    if (poisoned_ || active_ticket_ || verification_pending()) return false;
++    // Disarming at an idle boundary materializes the exact prefix first.
++    if (!enabled && !defer56_flush()) { poisoned_ = true; return false; }
++    if (!defer56_features_.empty()) return false;
++    const char * flag = std::getenv("Q4R_DEFER56");
++    auto * df = dflash_ && dflash_->impls.size() == 1 &&
++            dflash_->impls.front()->type == COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH ?
++            static_cast<common_speculative_impl_draft_dflash *>(dflash_->impls.front().get()) : nullptr;
++    constexpr size_t budget = size_t(16)*1024*1024;
++    defer56_enabled_ = enabled && (!flag || std::strcmp(flag, "0") != 0) && flash_family_ && df &&
++            df->q4r_flash45 && df->is_dflash2 && !df->is_mrope && df->n_seq == 1 &&
++            df->n_embd_tgt > 0 && df->target_layer_ids_n > 0 && df->n_embd_enc > 0 &&
++            (size_t) df->n_embd_enc == (size_t) df->n_embd_tgt * df->target_layer_ids_n &&
++            (size_t) df->n_embd_enc <= budget / (8 * sizeof(float));
++    SPC_INF("Q4R_DEFER56 enabled=%d\n", int(defer56_enabled_));
++    return true; // unsupported configurations retain the eager path
++}
++
++common_speculative_pair_driver_result::defer56_stats common_speculative_pair_driver_result::get_defer56_stats() const {
++    return defer56_stats_;
++}
++
++bool common_speculative_pair_driver_result::defer56_aligned(llama_pos next_pos) const {
++    if (defer56_features_.empty()) return defer56_first_ == -1 && q4r_pair_pos_max(dflash_context()) == next_pos - 1;
++    auto * df = static_cast<common_speculative_impl_draft_dflash *>(dflash_->impls.front().get());
++    const size_t width = (size_t) df->n_embd_enc;
++    return defer56_enabled_ && width && defer56_features_.size() % width == 0 &&
++            defer56_first_ >= 0 && q4r_pair_pos_max(dflash_context()) == defer56_first_ - 1 &&
++            (int64_t) defer56_first_ + defer56_features_.size() / width == next_pos;
++}
++
++bool common_speculative_pair_driver_result::defer56_flush() {
++    if (defer56_features_.empty()) return defer56_first_ == -1;
++    auto * df = static_cast<common_speculative_impl_draft_dflash *>(dflash_->impls.front().get());
++    const size_t width = (size_t) df->n_embd_enc;
++    if (!width || defer56_features_.size() % width || defer56_first_ < 0 ||
++            q4r_pair_pos_max(dflash_context()) != defer56_first_ - 1) return false;
++    const size_t rows = defer56_features_.size() / width;
++    const size_t chunk_max = std::min<size_t>(llama_n_ubatch(dflash_context()), llama_n_batch(dflash_context()));
++    if (!chunk_max || (int64_t) defer56_first_ + rows >= INT32_MAX) return false;
++    llama_synchronize(dflash_context());
++    const int64_t flush_start = ggml_time_us();
++    for (size_t offset = 0; offset < rows; offset += chunk_max) {
++        const size_t n = std::min(chunk_max, rows - offset);
++        common_batch batch(dflash_context());
++        for (size_t i = 0; i < n; ++i) {
++            const llama_pos pos = defer56_first_ + (llama_pos) (offset + i);
++            const llama_pos pos_arr[4] = {pos, pos, pos, 0};
++            batch.add_embd({defer56_features_.data() + (offset+i)*width, 1, width}, pos_arr, 0, false);
++        }
++        if (llama_process(dflash_context(), LLAMA_PROCESS_TYPE_DECODE, batch.get()) != 0 ||
++                q4r_pair_pos_max(dflash_context()) != defer56_first_ + (llama_pos) (offset+n) - 1) return false;
++    }
++    llama_synchronize(dflash_context());
++    defer56_stats_.flush_us += (uint64_t) (ggml_time_us() - flush_start);
++    defer56_stats_.flushed_rows += rows;
++    ++defer56_stats_.flushes;
++    defer56_stats_.pending_rows = 0;
++    defer56_features_.clear();
++    defer56_first_ = -1;
++    return true;
++}
++
++bool common_speculative_pair_driver_result::defer56_capture(size_t count) {
++    auto * df = static_cast<common_speculative_impl_draft_dflash *>(dflash_->impls.front().get());
++    const size_t width = (size_t) df->n_embd_enc;
++    constexpr size_t budget = size_t(16)*1024*1024;
++    constexpr size_t row_limit = 32;
++    if (!defer56_enabled_ || !count || count > 8 || !width ||
++            !defer56_aligned(checkpoint_next_pos_) || width > budget / (count*sizeof(float))) return false;
++    const size_t pending = defer56_features_.size()/width;
++    if ((pending + count > row_limit || pending + count > budget/(width*sizeof(float))) && !defer56_flush()) return false;
++    if (defer56_features_.empty()) defer56_first_ = checkpoint_next_pos_;
++    const size_t base = defer56_features_.size();
++    defer56_features_.resize(base + count*width);
++    // These are the exact accepted rows of the most recent target decode.
++    for (uint32_t k = 0; k < df->target_layer_ids_n; ++k) {
++        const float * src = llama_get_embeddings_layer_inp(ctx_tgt_, (uint32_t) df->target_layer_ids[k]);
++        if (!src) return false;
++        for (size_t i = 0; i < count; ++i)
++            std::memcpy(defer56_features_.data() + base + i*width + k*(size_t)df->n_embd_tgt,
++                        src + i*(size_t)df->n_embd_tgt, (size_t)df->n_embd_tgt*sizeof(float));
++    }
++    defer56_stats_.captured_rows += count;
++    defer56_stats_.pending_rows = defer56_features_.size()/width;
++    defer56_stats_.peak_rows = std::max(defer56_stats_.peak_rows, defer56_stats_.pending_rows);
++    return true;
++}
++
+ bool common_speculative_pair_driver_result::configure_cold_ring_prefill(llama_pos prompt_tokens) {
+     if (!prefix_aligned(0) || generation_ready_ || ring_prefill_end_ || prompt_tokens <= 0 ||
+             (uint64_t) prompt_tokens > llama_n_ctx_seq(ctx_tgt_)) {
+@@ -3843,7 +3937,7 @@ bool common_speculative_pair_driver_result::prefix_aligned(llama_pos next_pos) c
+             m && m->pending_pos.size() == 1 && m->pending_pos[0] == next_pos - 1 &&
+             q4r_pair_pos_max(ctx_tgt_) == next_pos - 1 &&
+             q4r_pair_pos_max(mtp_context()) == next_pos - 1 &&
+-            q4r_pair_pos_max(dflash_context()) == next_pos - 1;
++            defer56_aligned(next_pos);
+ }
+ 
+ bool common_speculative_pair_driver_result::reset_prefix() {
+@@ -3853,6 +3947,7 @@ bool common_speculative_pair_driver_result::reset_prefix() {
+     }
+     poisoned_ = true;
+     generation_ready_ = false;
++    defer56_features_.clear(); defer56_first_ = -1; defer56_stats_.pending_rows = 0;
+     resident_checkpoint_pos_ = -1;
+     ring_prefill_floor_ = ring_prefill_end_ = 0;
+     resident_target_partial_ = {};
+@@ -3874,7 +3969,8 @@ bool common_speculative_pair_driver_result::reset_prefix() {
+ }
+ 
+ bool common_speculative_pair_driver_result::save_resident_checkpoint(llama_pos next_pos) {
+-    if (next_pos <= 0 || !prefix_aligned(next_pos) ||
++    if (poisoned_ || active_ticket_ || verification_pending() ||
++            !defer56_flush() || next_pos <= 0 || !prefix_aligned(next_pos) ||
+             llama_model_n_swa(llama_get_model(ctx_tgt_)) ||
+             llama_model_n_swa(llama_get_model(mtp_context()))) {
+         poisoned_ = true;
+@@ -3910,7 +4006,8 @@ bool common_speculative_pair_driver_result::save_resident_checkpoint(llama_pos n
+ 
+ bool common_speculative_pair_driver_result::restore_resident_checkpoint(llama_pos current_next_pos) {
+     const llama_pos next_pos = resident_checkpoint_pos_;
+-    if (!prefix_aligned(current_next_pos) || next_pos <= 0 || next_pos > current_next_pos ||
++    if (poisoned_ || active_ticket_ || verification_pending() ||
++            !defer56_flush() || !prefix_aligned(current_next_pos) || next_pos <= 0 || next_pos > current_next_pos ||
+             resident_target_partial_.empty() || resident_mtp_pending_.empty()) {
+         poisoned_ = true;
+         return false;
+@@ -3938,7 +4035,7 @@ bool common_speculative_pair_driver_result::restore_resident_checkpoint(llama_po
+ }
+ 
+ bool common_speculative_pair_driver_result::process_target_prefill(const common_batch & batch) {
+-    if (poisoned_ || active_ticket_ || verification_pending()) {
++    if (poisoned_ || active_ticket_ || verification_pending() || !defer56_flush()) {
+         poisoned_ = true;
+         return false;
+     }
+@@ -3987,7 +4084,7 @@ bool common_speculative_pair_driver_result::process_target_prefill(const common_
+ 
+ bool common_speculative_pair_driver_result::begin_generation(const llama_tokens & prompt) {
+     if (poisoned_ || active_ticket_ || verification_pending() || prompt.size() >= (size_t) INT32_MAX ||
+-            (ring_prefill_end_ && prompt.size() != (size_t) ring_prefill_end_)) {
++            (ring_prefill_end_ && prompt.size() != (size_t) ring_prefill_end_) || !defer56_flush()) {
+         poisoned_ = true;
+         return false;
+     }
+@@ -4045,12 +4142,16 @@ bool common_speculative_pair_driver_result::begin_cycle_impl(uint64_t ticket, ll
+         poisoned_ = true;
+         return false;
+     }
++    if ((!selected_only || owner == COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH) && !defer56_flush()) {
++        poisoned_ = true;
++        return false;
++    }
+     poisoned_ = true;
+     auto * m = q4r_pair_mtp_impl(mtp_.get());
+     if (!m || m->pending_pos.size() != 1 || m->pending_pos[0] != next_pos - 1 ||
+             q4r_pair_pos_max(ctx_tgt_) != next_pos - 1 ||
+             q4r_pair_pos_max(mtp_context()) != next_pos - 1 ||
+-            q4r_pair_pos_max(dflash_context()) != next_pos - 1 ||
++            !defer56_aligned(next_pos) ||
+             llama_model_n_swa(llama_get_model(mtp_context())) != 0) {
+         return false;
+     }
+@@ -4101,7 +4202,7 @@ bool common_speculative_pair_driver_result::propose_selected(uint64_t ticket, co
+             &prompt == &result || prompt.size() != (size_t) checkpoint_next_pos_ ||
+             q4r_pair_pos_max(ctx_tgt_) != checkpoint_next_pos_ - 1 ||
+             q4r_pair_pos_max(mtp_context()) != checkpoint_next_pos_ - 1 ||
+-            q4r_pair_pos_max(dflash_context()) != checkpoint_next_pos_ - 1 ||
++            !defer56_aligned(checkpoint_next_pos_) ||
+             anchor < 0 || anchor >= llama_vocab_n_tokens(llama_model_get_vocab(llama_get_model(ctx_tgt_)))) {
+         poisoned_ = true;
+         return false;
+@@ -4204,7 +4305,8 @@ bool common_speculative_pair_driver_result::rewind_draft_cycle(uint64_t ticket,
+             checkpoint_dflash_swa_.size(), 0, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY) != checkpoint_dflash_swa_.size()) {
+         return false;
+     }
+-    if (!q4r_pair_trim(dflash_context(), checkpoint_next_pos_, partial)) {
++    if (!(defer56_features_.empty() ? q4r_pair_trim(dflash_context(), checkpoint_next_pos_, partial) :
++            (!partial && selected_only_ && selected_owner_ != COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH && defer56_aligned(checkpoint_next_pos_)))) {
+         return false;
+     }
+     if (q4r_swa_trim_cycle_) {
+@@ -4308,7 +4410,7 @@ bool common_speculative_pair_driver_result::decode_selected_rows(size_t count) {
+     // rows into the DFlash sliding window or MTP hidden carry.
+     if (q4r_pair_pos_max(ctx_tgt_) != checkpoint_next_pos_ + (llama_pos) count - 1 ||
+             q4r_pair_pos_max(mtp_context()) != checkpoint_next_pos_ - 1 ||
+-            q4r_pair_pos_max(dflash_context()) != checkpoint_next_pos_ - 1) return false;
++            !defer56_aligned(checkpoint_next_pos_)) return false;
+     verify_first_ = checkpoint_next_pos_;
+     verify_last_ = checkpoint_next_pos_ + (llama_pos) count - 1;
+     verified_once_ = true;
+@@ -4321,7 +4423,7 @@ bool common_speculative_pair_driver_result::catch_up_selected_rows(size_t count)
+             !count || count > proposal_rows_.size() ||
+             q4r_pair_pos_max(ctx_tgt_) != checkpoint_next_pos_ + (llama_pos) count - 1 ||
+             q4r_pair_pos_max(mtp_context()) != checkpoint_next_pos_ - 1 ||
+-            q4r_pair_pos_max(dflash_context()) != checkpoint_next_pos_ - 1) {
++            !defer56_aligned(checkpoint_next_pos_)) {
+         poisoned_ = true;
+         return false;
+     }
+@@ -4337,11 +4439,13 @@ bool common_speculative_pair_driver_result::catch_up_selected_rows(size_t count)
+         committed.add(proposal_rows_[i], checkpoint_next_pos_ + (llama_pos) i, 0, true);
+     }
+     const llama_pos last = checkpoint_next_pos_ + (llama_pos) count - 1;
+-    if (!common_speculative_process(mtp_.get(), committed) ||
+-            !common_speculative_process(dflash_.get(), committed) ||
++    const bool defer = defer56_enabled_ && selected_owner_ != COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH;
++    if ((defer && !defer56_capture(count)) ||
++            !common_speculative_process(mtp_.get(), committed) ||
++            (!defer && !common_speculative_process(dflash_.get(), committed)) ||
+             m->verify_pos0[0] != checkpoint_next_pos_ || m->verify_h_rows[0] != (int32_t) count ||
+             m->pending_pos[0] != last ||
+-            q4r_pair_pos_max(mtp_context()) != last || q4r_pair_pos_max(dflash_context()) != last) return false;
++            q4r_pair_pos_max(mtp_context()) != last || !defer56_aligned(last + 1)) return false;
+     verify_first_ = checkpoint_next_pos_;
+     verify_last_ = last;
+     rewound_ = false;
+@@ -4437,7 +4541,7 @@ bool common_speculative_pair_driver_result::commit_target_prefix(llama_pos next_
+     auto * m = q4r_pair_mtp_impl(mtp_.get());
+     if (!m || next_pos <= verify_first_ || next_pos > verify_last_ + 1 ||
+             q4r_pair_pos_max(ctx_tgt_) != next_pos - 1 ||
+-            q4r_pair_pos_max(mtp_context()) != verify_last_ || q4r_pair_pos_max(dflash_context()) != verify_last_ ||
++            q4r_pair_pos_max(mtp_context()) != verify_last_ || !defer56_aligned(verify_last_ + 1) ||
+             m->verify_pos0[0] != verify_first_ || m->verify_h_rows[0] != verify_last_ - verify_first_ + 1 ||
+             m->pending_pos[0] != verify_last_) {
+         return false;
+@@ -4446,7 +4550,8 @@ bool common_speculative_pair_driver_result::commit_target_prefix(llama_pos next_
+     // A non-removable suffix requires checkpoint/replay; never pretend the
+     // other context was repaired. The failed pair must be discarded.
+     const bool mtp_ok = q4r_pair_trim(mtp_context(), next_pos);
+-    const bool dflash_ok = q4r_pair_trim(dflash_context(), next_pos);
++    const bool dflash_ok = defer56_features_.empty() ? q4r_pair_trim(dflash_context(), next_pos) :
++            (native_target_cycle_ && next_pos == verify_last_ + 1 && defer56_aligned(next_pos));
+     if (!mtp_ok || !dflash_ok) {
+         return false;
+     }
+diff --git a/common/speculative.h b/common/speculative.h
+index f61457b..0775b12 100644
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -194,6 +194,10 @@ public:
+     bool configure_cold_ring_prefill(llama_pos prompt_tokens);
+     bool prefill_prefix_aligned(llama_pos next_pos) const;
+     llama_pos ring_prefill_floor() const { return ring_prefill_floor_; }
++    // Explicit Test56 admission. Q4R_DEFER56=0 vetoes this optimization.
++    bool configure_defer56(bool enabled);
++    struct defer56_stats { uint64_t captured_rows = 0, flushed_rows = 0, flushes = 0, flush_us = 0; size_t pending_rows = 0, peak_rows = 0; };
++    defer56_stats get_defer56_stats() const;
+     bool reset_prefix();
+     bool save_resident_checkpoint(llama_pos next_pos);
+     bool restore_resident_checkpoint(llama_pos current_next_pos);
+@@ -233,8 +237,22 @@ public:
+     bool commit_target_prefix(llama_pos next_pos);
+     bool poisoned() const { return poisoned_; }
+     bool verification_pending() const { return verify_first_ >= 0; }
++    // Loan the MTP driver to the ordinary multimodal server path. Its
++    // context and model stay owned here; no second model load is needed.
++    bool park_mtp56(common_speculative_ptr & out) {
++        if (out || !mtp_ || !reset_prefix()) return false;
++        out = std::move(mtp_);
++        return true;
++    }
++    bool resume_mtp56(common_speculative_ptr & loan) {
++        if (!loan || mtp_) return false;
++        mtp_ = std::move(loan);
++        return reset_prefix();
++    }
++    llama_model * mtp_model56() const { return owners_->mtp->model(); }
++    int dflash_width56() const { return !poisoned_ && dflash_ ? common_speculative_n_max(dflash_.get()) : 0; }
+     common_speculative * mtp_driver() const { return poisoned_ || verification_pending() ? nullptr : mtp_.get(); }
+-    common_speculative * dflash_driver() const { return poisoned_ || verification_pending() ? nullptr : dflash_.get(); }
++    common_speculative * dflash_driver() const { return poisoned_ || verification_pending() || !defer56_features_.empty() ? nullptr : dflash_.get(); }
+     llama_context * mtp_context() const { return owners_->mtp->context(); }
+     llama_context * dflash_context() const { return owners_->dflash->context(); }
+ private:
+@@ -257,6 +275,13 @@ private:
+     std::vector<uint8_t> resident_target_partial_, resident_mtp_pending_, resident_dflash_partial_;
+     bool native_target_cycle_ = false;
+     bool native_target_op_ = false;
++    bool defer56_enabled_ = false;
++    llama_pos defer56_first_ = -1;
++    std::vector<float> defer56_features_;
++    defer56_stats defer56_stats_;
++    bool defer56_aligned(llama_pos next_pos) const;
++    bool defer56_flush();
++    bool defer56_capture(size_t count);
+     bool decode_selected_rows(size_t count);
+     bool catch_up_selected_rows(size_t count);
+     bool begin_cycle_impl(uint64_t ticket, llama_pos next_pos, bool selected_only, common_speculative_type owner);
+diff --git a/tools/server/memory56.h b/tools/server/memory56.h
+new file mode 100644
+index 0000000..bad7530
+--- /dev/null
++++ b/tools/server/memory56.h
+@@ -0,0 +1,76 @@
++#pragma once
++
++#include <algorithm>
++#include <cstdint>
++#include <limits>
++
++// A deliberately conservative admission estimate, not an allocation guarantee.
++// Sample after target/projector initialization and before either draft allocates.
++// free_bytes and total_bytes must describe the SAME pool. For unified memory,
++// use one physical-memory budget; never add device and host counters together.
++namespace q4r_memory56 {
++
++struct Input {
++    uint64_t free_bytes = 0;
++    uint64_t total_bytes = 0;
++    uint64_t mtp_file_bytes = 0;
++    uint64_t dflash_file_bytes = 0;
++    uint64_t ctx = 0;
++    uint64_t batch = 0;
++    uint64_t ubatch = 0;
++    uint64_t vocab = 0;
++    uint64_t embedding = 0;
++};
++
++struct Result {
++    bool admit = false;
++    uint64_t required_bytes = 0;
++    uint64_t reserve_bytes = 0;
++    uint64_t available_bytes = 0;
++};
++
++inline uint64_t sat_add(uint64_t a, uint64_t b) {
++    const uint64_t max = std::numeric_limits<uint64_t>::max();
++    return b > max - a ? max : a + b;
++}
++inline uint64_t sat_mul(uint64_t a, uint64_t b) {
++    const uint64_t max = std::numeric_limits<uint64_t>::max();
++    return a && b > max / a ? max : a * b;
++}
++
++inline Result assess(const Input & in) {
++    constexpr uint64_t GiB = uint64_t(1024) * 1024 * 1024;
++    constexpr uint64_t KiB = 1024;
++    Result out;
++    if (!in.free_bytes || !in.total_bytes || in.free_bytes > in.total_bytes ||
++        !in.mtp_file_bytes || !in.dflash_file_bytes || !in.ctx || !in.batch ||
++        !in.ubatch || in.ubatch > in.batch || !in.vocab || !in.embedding) {
++        return out;
++    }
++    // Leave at least 2 GiB and 15% of the entire pool untouched, whichever is
++    // larger. This is intentionally based on total, not just free memory.
++    out.reserve_bytes = std::max(2 * GiB, sat_add(in.total_bytes / 10, in.total_bytes / 20));
++    out.available_bytes = in.free_bytes > out.reserve_bytes ? in.free_bytes - out.reserve_bytes : 0;
++
++    // Entire sidecar files are charged even when mappings or tensors are shared.
++    // The full-length per-token allowance covers both draft contexts, with a
++    // minimum 64 KiB/token and more for wide embeddings. It is a heuristic:
++    // architecture-specific caches and backend workspaces can exceed it.
++    const uint64_t per_token = std::max(64 * KiB, sat_mul(in.embedding, 16));
++    const uint64_t contexts = sat_mul(in.ctx, per_token);
++    // Two full-batch float logits buffers, plus graph/workspace allowance.
++    const uint64_t logits = sat_mul(sat_mul(in.batch, in.vocab), 8);
++    const uint64_t workspace = sat_mul(sat_mul(in.ubatch, in.embedding), 64);
++    uint64_t required = sat_add(in.mtp_file_bytes, in.dflash_file_bytes);
++    required = sat_add(required, contexts);
++    required = sat_add(required, logits);
++    required = sat_add(required, workspace);
++    required = sat_add(required, GiB);
++    out.required_bytes = required;
++    // Saturation is always a denial, including when counters are also maximal.
++    out.admit = required != std::numeric_limits<uint64_t>::max() &&
++                required <= out.available_bytes;
++    return out;
++}
++
++} // namespace q4r_memory56
+diff --git a/tools/server/policy56.h b/tools/server/policy56.h
+new file mode 100644
+index 0000000..adeb8a7
+--- /dev/null
++++ b/tools/server/policy56.h
+@@ -0,0 +1,121 @@
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <limits>
++#include <stdexcept>
++
++namespace q4r56 {
++enum class Owner { ar, mtp, dflash2 };
++struct Arm { Owner owner; int width; };
++struct Limits {
++    bool mtp_ready, dflash_ready;
++    int mtp_cap, dflash_cap;
++    int remaining, context_remaining;
++    bool low_pressure;
++};
++struct Ticket { uint64_t epoch, serial; Arm arm; };
++struct Observation {
++    int proposed, accepted, emitted;
++    uint64_t whole_cycle_us, deferred_catchup_us;
++    bool target_committed, rollback_complete;
++};
++
++// One controller belongs to one generation stream. Observations must charge
++// the complete cycle, including deferred work caused by this ticket.
++class Controller {
++    static constexpr int count = 15;
++    struct Stat {
++        double cost = 0;
++        unsigned samples = 0;
++        uint64_t exposure = 0, last_exposure = 0, cooldown_until = 0;
++    };
++    std::array<Stat, count> stats_{};
++    uint64_t epoch_ = 0, serial_ = 0, task_ = 0, step_ = 0, last_probe_ = 0;
++    int band_ = -1, pending_ = -1, incumbent_ = 0;
++    bool initialized_ = false, pending_probe_ = false, greedy_ = true;
++
++    static int band(uint32_t n) {
++        return n < 16384 ? 0 : n < 65536 ? 1 : n < 131072 ? 2 : n < 200000 ? 3 : 4;
++    }
++    static Arm arm(int i) {
++        return i == 0 ? Arm{Owner::ar, 0} : i <= 7 ? Arm{Owner::mtp, i} : Arm{Owner::dflash2, i - 7};
++    }
++    static bool eligible(int i, const Limits & l) {
++        if (i == 0) return l.remaining > 0 && l.context_remaining > 0;
++        const Arm a = arm(i);
++        if (a.width >= l.remaining || a.width >= l.context_remaining) return false;
++        return a.owner == Owner::mtp ? l.mtp_ready && a.width <= l.mtp_cap :
++                l.dflash_ready && l.low_pressure && a.width <= l.dflash_cap;
++    }
++    void check(const Ticket & t) const {
++        if (pending_ < 0 || t.epoch != epoch_ || t.serial != serial_ ||
++            t.arm.owner != arm(pending_).owner || t.arm.width != arm(pending_).width)
++            throw std::logic_error("stale or foreign proposal ticket");
++    }
++public:
++    void begin(uint64_t task, uint32_t occupied, bool greedy) {
++        if (pending_ >= 0) throw std::logic_error("uncommitted cycle");
++        if (!initialized_ || greedy_ != greedy || task_ != task || band_ != band(occupied)) {
++            greedy_ = greedy; stats_ = {}; task_ = task; band_ = band(occupied); incumbent_ = 0;
++            step_ = 0; last_probe_ = 0; ++epoch_; initialized_ = true;
++        }
++    }
++    Ticket choose(const Limits & l) {
++        if (!initialized_ || pending_ >= 0) throw std::logic_error("invalid cycle lifecycle");
++        if (l.remaining <= 0 || l.context_remaining <= 0 || l.mtp_cap < 0 || l.mtp_cap > 7 ||
++            l.dflash_cap < 0 || l.dflash_cap > 7) throw std::invalid_argument("invalid capacity");
++        for (int i = 0; i < count; ++i) if (eligible(i, l)) ++stats_[i].exposure;
++        int selected = eligible(incumbent_, l) && stats_[incumbent_].samples ? incumbent_ : 0;
++        // Hysteresis prevents minor timing noise from changing the incumbent.
++        for (int i = 0; i < count; ++i) {
++            if (eligible(i, l) && stats_[i].samples && stats_[i].exposure >= stats_[i].cooldown_until &&
++                (!stats_[selected].samples || stats_[i].cost < stats_[selected].cost * 0.94)) selected = i;
++        }
++        incumbent_ = selected;
++        pending_probe_ = false;
++        // At most one exploration in four completed cycles. Age is measured in
++        // opportunities where an arm was actually legal, not wall-clock cycles.
++        if (stats_[0].samples && step_ - last_probe_ >= 4) {
++            int candidate = -1;
++            uint64_t best_age = 0;
++            for (int i = 0; i < count; ++i) {
++                const auto & s = stats_[i];
++                if (!eligible(i, l) || i == incumbent_ || s.exposure < s.cooldown_until) continue;
++                const uint64_t age = s.exposure - s.last_exposure;
++                if ((!s.samples || age >= 32) && age > best_age) { candidate = i; best_age = age; }
++            }
++            if (candidate >= 0) { selected = candidate; pending_probe_ = true; }
++        }
++        pending_ = selected;
++        return Ticket{epoch_, ++serial_, arm(selected)};
++    }
++    void observe(const Ticket & t, const Observation & o) {
++        check(t);
++        if (!o.target_committed || !o.rollback_complete || o.whole_cycle_us == 0 ||
++            o.proposed < 0 || o.proposed > t.arm.width || o.accepted < 0 || o.accepted > o.proposed ||
++            o.emitted < 1 || o.emitted > o.accepted + 1 ||
++            o.deferred_catchup_us > std::numeric_limits<uint64_t>::max() - o.whole_cycle_us)
++            throw std::invalid_argument("incomplete or inconsistent target cycle");
++        auto & s = stats_[pending_];
++        const double cost = (static_cast<double>(o.whole_cycle_us) + static_cast<double>(o.deferred_catchup_us)) / o.emitted;
++        // Exponential weighting tracks shifting hardware load and acceptance.
++        s.cost = s.samples ? s.cost * 0.75 + cost * 0.25 : cost;
++        if (s.samples < 1000000) ++s.samples;
++        s.last_exposure = s.exposure;
++        ++step_;
++        if (pending_probe_) last_probe_ = step_;
++        // Bad arms back off, then become eligible for another timed trial.
++        if (pending_ != 0 && stats_[0].samples && s.cost > stats_[0].cost * 1.25)
++            s.cooldown_until = s.exposure + 32;
++        pending_ = -1;
++    }
++    void discard(const Ticket & t) { check(t); pending_ = -1; }
++    void abort(const Ticket & t, bool recovered) {
++        check(t);
++        if (!recovered) throw std::logic_error("unrecovered context; stop generation");
++        pending_ = -1;
++    }
++};
++}
+diff --git a/tools/server/server-common.h b/tools/server/server-common.h
+index 02011d6..81bf0ce 100644
+--- a/tools/server/server-common.h
++++ b/tools/server/server-common.h
+@@ -7,6 +7,7 @@
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
+ #include "media55.h"
++#include <stdexcept>
+ #include "subproc.h"
+ 
+ #include "json.h"
+@@ -244,6 +245,10 @@ public:
+ 
+     // for compatibility with speculative decoding, ctx shift
+     const llama_tokens & get_tokens() const;
++    const llama_tokens & text56() const {
++        if (!map_idx_to_media.empty()) throw std::logic_error("media cannot enter a text transaction");
++        return tokens;
++    }
+ 
+     llama_tokens get_text_tokens() const;
+ 
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 35eadaa..3fd06dd 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -6,6 +6,8 @@
+ #include "control46.h"
+ #include "depth47.h"
+ #include "dual52.h"
++#include "memory56.h"
++#include "policy56.h"
+ #include "branch52.h"
+ #include "branch53.h"
+ #include "realtime45.h"
+@@ -234,12 +236,33 @@ static int q4r_dual_approved_dflash(const std::string & path) {
+ 
+ // Initial experimental scope: do not route unsupported requests through
+ // the legacy single-drafter cache or silently change their sampling.
+-static bool q4r_dual_request_ok(const server_task & task) {
++static q4r_memory56::Input q4r_budget56() {
++    q4r_memory56::Input budget;
++    for (size_t i=0; i<ggml_backend_dev_count(); ++i) {
++        const auto device=ggml_backend_dev_get(i);
++        const auto type=ggml_backend_dev_type(device);
++        if (type!=GGML_BACKEND_DEVICE_TYPE_GPU && type!=GGML_BACKEND_DEVICE_TYPE_IGPU) continue;
++        size_t available=0,total=0;
++        ggml_backend_dev_memory(device,&available,&total);
++        if (total) { budget.free_bytes=available; budget.total_bytes=total; break; }
++    }
++#ifdef _WIN32
++    MEMORYSTATUSEX host{};
++    host.dwLength=sizeof(host);
++    if (GlobalMemoryStatusEx(&host) && (!budget.total_bytes || host.ullAvailPhys<budget.free_bytes)) {
++        budget.free_bytes=host.ullAvailPhys; budget.total_bytes=host.ullTotalPhys;
++    }
++#endif
++    return budget;
++}
++
++static bool q4r_dual_request_ok(const server_task & task, bool auto56=false) {
+     return (task.type == SERVER_TASK_TYPE_COMPLETION || task.type == SERVER_TASK_TYPE_INFILL) &&
+             !task.is_parent() && !task.is_child() && task.params.n_cmpl == 1 &&
+             (task.id_slot == -1 || task.id_slot == 0) &&
+-            !task.tokens.has_mtmd && !task.tokens.empty() &&
+-            task.params.lora.empty() && task.params.sampling.temp == 0.0f &&
++            !task.tokens.empty() && task.params.lora.empty() &&
++            (auto56 ? !task.tokens.media55(task.tokens.size()) && std::isfinite(task.params.sampling.temp) &&
++                       task.params.sampling.temp>=0 : !task.tokens.has_mtmd && task.params.sampling.temp==0.0f) &&
+             !task.params.sampling.backend_sampling && task.params.sampling.n_probs == 0;
+ }
+ 
+@@ -2284,6 +2307,10 @@ private:
+     common_context_seq_rm_type ctx_tgt_seq_rm_type = COMMON_CONTEXT_SEQ_RM_TYPE_NO;
+     common_context_seq_rm_type ctx_dft_seq_rm_type = COMMON_CONTEXT_SEQ_RM_TYPE_NO;
+ 
++    bool q4r_auto56=false, pressure56=false;
++    unsigned cycles56=0;
++    q4r56::Controller controller56;
++    std::unique_ptr<common_speculative_pair_driver_result> q4r_park56;
+     common_speculative_ptr spec;
+ 
+     // Q4R: independent dual owner, never aliased to legacy spec/ctx_dft.
+@@ -2918,6 +2945,8 @@ private:
+         q4r_dual_controller = {};
+         q4r_dual_failed = q4r_dual_resident = false;
+         spec.reset();
++        q4r_park56.reset();
++        controller56={}; cycles56=0; q4r_auto56=pressure56=false;
+         spec_init.reset();
+ 
+         ctx_dft   = nullptr;
+@@ -3005,7 +3034,11 @@ private:
+         q4r_dual_sidecar_kind = 0;
+         q4r_dual_flash = false;
+         q4r_dual_failed = q4r_dual_resident = false;
+-        if (q4r_env_state("Q4R_DMTP_EXPERIMENT") == 1) {
++        q4r_auto56=!params_base.speculative.q4r_dual56_path.empty();
++        if (q4r_auto56) {
++            q4r_dual_path=params_base.speculative.q4r_dual56_path;
++            q4r_dual_sidecar_kind=2;
++        } else if (q4r_env_state("Q4R_DMTP_EXPERIMENT") == 1) {
+             const char * path = getenv("Q4R_DMTP_DFLASH_MODEL");
+             const auto & s = params_base.speculative;
+             if (!path || !*path || params_base.n_parallel != 1 || params_base.embedding ||
+@@ -3216,7 +3249,7 @@ private:
+ 
+         add_bos_token = llama_vocab_get_add_bos(vocab);
+ 
+-        if (has_spec && q4r_dual_path.empty()) {
++        auto load_single56=[&]() -> bool {
+             // spec_mtp doesn't use load a model internally, so we report 0.0 and 1.0 manually
+             load_progress_callback(0.0f, &load_progress_spec);
+             load_progress_spec.t_last_load_progress_ms = 0;  // reset so internal cbs aren't delayed
+@@ -3247,7 +3280,9 @@ private:
+             }
+ 
+             load_progress_callback(1.0f, &load_progress_spec);
+-        }
++            return true;
++        };
++        if (has_spec && q4r_dual_path.empty() && !load_single56()) return false;
+ 
+         if (has_mmproj) {
+             if (callback_state) {
+@@ -3372,7 +3407,7 @@ private:
+         }
+ 
+         // try speculative decoding
+-        if (!q4r_dual_path.empty()) {
++        auto make_pair56=[&]() -> bool {
+             q4r_dual_flash = q4r_family33(model_tgt) == q4r33::flash;
+             if (q4r_dual_flash && params_base.speculative.draft.n_min>1) {
+                 SRV_ERR("%s","Q4R DMTP: Flash calibration requires draft minimum 0 or 1\n");
+@@ -3399,11 +3434,45 @@ private:
+                     throw std::runtime_error("incompatible target/draft batch capacity");
+                 }
+             } catch (const std::exception &) {
+-                SRV_ERR("%s", "Q4R DMTP: pair initialization failed; abort experimental load\n");
++                SRV_ERR("%s", "Q4R DMTP: pair initialization failed\n");
+                 return false;
+             }
+             load_progress_callback(1.0f, &load_progress_spec);
+-        } else if (ctx_tgt_seq_rm_type != COMMON_CONTEXT_SEQ_RM_TYPE_NO) {
++            return true;
++        };
++        if (q4r_auto56) {
++            bool admitted=false;
++            const char * reason="metadata";
++            try {
++                auto budget=q4r_budget56();
++                budget.mtp_file_bytes=std::filesystem::file_size(std::filesystem::u8path(params_base.speculative.draft.mparams.path));
++                budget.dflash_file_bytes=std::filesystem::file_size(std::filesystem::u8path(q4r_dual_path));
++                budget.ctx=llama_n_ctx(ctx_tgt); budget.batch=llama_n_batch(ctx_tgt); budget.ubatch=llama_n_ubatch(ctx_tgt);
++                budget.vocab=llama_vocab_n_tokens(vocab); budget.embedding=llama_model_n_embd(model_tgt);
++                const auto decision=q4r_memory56::assess(budget);
++                SRV_INF("Q4R_MEMORY56 admit=%d free_mib=%llu reserve_mib=%llu required_mib=%llu\n",
++                    int(decision.admit),(unsigned long long)(budget.free_bytes>>20),
++                    (unsigned long long)(decision.reserve_bytes>>20),(unsigned long long)(decision.required_bytes>>20));
++                if (!decision.admit) reason="budget";
++                else if (q4r_family33(model_tgt)==q4r33::flash && q4r_dual_approved_dflash(q4r_dual_path)==2) {
++                    reason="driver";
++                    admitted=make_pair56() && q4r_dual->configure_defer56(true);
++                }
++            } catch (const std::exception &) { reason="exception"; }
++            if (!admitted) {
++                SRV_WRN("Q4R_LOAD56 mode=mtp fallback=%s\n",reason);
++                q4r_dual.reset(); q4r_dual_path.clear(); q4r_dual_sidecar_kind=0;
++                q4r_auto56=q4r_dual_flash=false;
++                params_base.speculative.q4r_dual56_path.clear();
++                if (!load_single56()) return false;
++            } else {
++                // A single-head serializer cannot represent both heads and the pending rows.
++                params_base.ctx_shift=false; params_base.n_cache_reuse=0; params_base.n_ctx_checkpoints=0;
++                params_base.cache_ram_mib=0; params_base.cache_idle_slots=false; params_base.slot_save_path.clear();
++                SRV_INF("%s","Q4R_LOAD56 mode=dual sampled=1 media=mtp resident_prefix=1 disk_restore=0 shift=0\n");
++            }
++        } else if (!q4r_dual_path.empty() && !make_pair56()) return false;
++        if (!q4r_dual && ctx_tgt_seq_rm_type != COMMON_CONTEXT_SEQ_RM_TYPE_NO) {
+             try {
+                 spec.reset(common_speculative_init(params_base.speculative, params_base.n_parallel));
+             } catch (const std::exception & e) {
+@@ -3458,7 +3527,7 @@ private:
+             (q4r_muse36 || common_speculative_q4r_flash45(spec.get())) ? "dflash2" :
+             !ctx_dft ? "lookup" : "other", int(has_mmproj), params_base.n_parallel,
+             llama_n_batch(ctx_tgt), llama_n_ubatch(ctx_tgt),params_base.speculative.draft.n_min,
+-            spec ? common_speculative_n_max(spec.get()) : 0);
++            q4r_dual ? common_speculative_n_max(q4r_dual->mtp_driver()) : spec ? common_speculative_n_max(spec.get()) : 0);
+ 
+         for (int i = 0; i < params_base.n_parallel; i++) {
+             server_slot & slot = slots[i];
+@@ -4813,8 +4882,8 @@ private:
+         if (q4r_dual) {
+             // A new task has an entirely new prefix identity. No stale
+             // single-context checkpoint may be reused, even at equal length.
+-            if (q4r_dual_failed || q4r_dual->poisoned() || !q4r_dual_request_ok(task) ||
+-                    !q4r_dual->mtp_driver() || !q4r_dual->dflash_driver()) {
++            if (q4r_dual_failed || q4r_dual->poisoned() || !q4r_dual_request_ok(task,q4r_auto56) ||
++                    !q4r_dual->mtp_driver() || q4r_dual->dflash_width56()<=0) {
+                 send_error(task, "Q4R DMTP: unsupported request or pair requires reload", ERROR_TYPE_INVALID_REQUEST);
+                 return false;
+             }
+@@ -4823,7 +4892,7 @@ private:
+             const llama_pos current = slot.prompt.tokens.pos_next();
+             const bool aligned = q4r_dual_resident && current > 0 &&
+                     (size_t) current == slot.prompt.tokens.size() && q4r_dual->prefix_aligned(current);
+-            const size_t reuse = q4r_dual_reuse_position(slot.prompt.tokens.get_tokens(), task.tokens.get_tokens(),
++            const size_t reuse = q4r_dual_reuse_position(slot.prompt.tokens.text56(), task.tokens.text56(),
+                     q4r_dual->resident_checkpoint_pos(), aligned && task.params.cache_prompt);
+             q4r_dual_resident = false; // only admit again after successful prefill
+             if (reuse == 0) {
+@@ -5195,7 +5264,7 @@ private:
+                 if (flash55) SLT_INF(slot,"Q4R_MEDIA55 task=%d auto=%d projector=%d image=%d audio=%d reused_mask=%u text=%d mode=%s realtime=%d sampler=%d fixed=%d\n",
+                         task.id,int(auto55),int(q4r_projector37),int((input55&q4r55::image)!=0),
+                         int((input55&q4r55::audio)!=0 || slot.audio_stream),media55.reused,int(media55.text),
+-                        !spec ? "target" : media55.suspend ? "target_media" : rt.enabled ? "text_routing" :
++                        q4r_dual ? "dual_text" : !spec ? "target" : media55.suspend ? "target_media" : rt.enabled ? "text_routing" :
+                         !media55.text && (input55 || media55.reused) ? "legacy_media" : "standard",
+                         int(rt.enabled),int(slot.spec_sampling),int(cfg45.seed!=LLAMA_DEFAULT_SEED));
+                 if(requested45) SLT_INF(slot,"Q4R_REALTIME45 active=%d model=%d dict=%d advanced=%d shadow=%d flash_df=%d\n",
+@@ -6464,7 +6533,16 @@ private:
+                         }
+                     }
+ 
+-                    if (q4r_dual && (q4r_dual_failed || q4r_dual->poisoned() || !q4r_dual_request_ok(task))) {
++                    if (q4r_auto56) {
++                        auto & only=slots.front();
++                        if (only.is_processing()) { queue_tasks.defer(std::move(task)); break; }
++                        if (!select_mode56(only,task)) {
++                            q4r_dual_failed=true;
++                            send_error(task,"Q4R_MODE56 unsafe transition; reload required",ERROR_TYPE_SERVER);
++                            break;
++                        }
++                    }
++                    if (q4r_dual && (q4r_dual_failed || q4r_dual->poisoned() || !q4r_dual_request_ok(task,q4r_auto56))) {
+                         send_error(task, "Q4R DMTP: only fresh single greedy text requests without logprobs; reload after failure", ERROR_TYPE_INVALID_REQUEST);
+                         break;
+                     }
+@@ -7019,11 +7097,50 @@ private:
+ 
+     // Q4R: one synchronous target transaction, no yielding mutation of slot
+     // state mid-cycle. The normal server still owns HTTP/sampler/stop handling.
++    void sample_pressure56() {
++        const auto budget=q4r_budget56();
++        pressure56=!budget.total_bytes || (budget.free_bytes>>30)<(pressure56 ? 4u : 2u);
++    }
++
++    bool select_mode56(server_slot & slot, const server_task & task) {
++        if (q4r_dual_failed || slot.is_processing() || bool(q4r_dual)==bool(q4r_park56)) return false;
++        sample_pressure56();
++        const unsigned media=task.tokens.media55(task.tokens.size());
++        const bool want_dual=q4r_dual_request_ok(task,true) && !slot.audio_stream && !pressure56;
++        const bool change=want_dual!=bool(q4r_dual);
++        if (change) {
++            // Only a clean boundary may change the driver, context pointers and
++            // memory facade. No image KV is imported into a text-only head.
++            slot.prompt_clear();
++            q4r_dual_resident=false;
++            if (want_dual) {
++                if (!q4r_park56->resume_mtp56(spec)) return false;
++                q4r_dual=std::move(q4r_park56);
++                ctx_dft=nullptr; model_dft=nullptr;
++                ctx_dft_seq_rm_type=COMMON_CONTEXT_SEQ_RM_TYPE_NO;
++            } else {
++                if (!q4r_dual->park_mtp56(spec)) return false;
++                q4r_park56=std::move(q4r_dual);
++                ctx_dft=q4r_park56->mtp_context(); model_dft=q4r_park56->mtp_model56();
++                ctx_dft_seq_rm_type=common_context_can_seq_rm(ctx_dft);
++            }
++            params_base.speculative.draft.ctx_tgt=ctx_tgt;
++            params_base.speculative.draft.ctx_dft=ctx_dft;
++            slot.ctx_dft=ctx_dft; slot.mem.init(ctx_tgt,ctx_dft); slot.spec=spec.get();
++            slot.media_suspend55=false;
++        }
++        SRV_INF("Q4R_MODE56 mode=%s changed=%d projector=%d image=%d audio=%d unknown=%d sampled=%d pressure=%d\n",
++            want_dual?"dual":"mtp",int(change),int(mctx!=nullptr),int(bool(media&q4r55::image)),
++            int(bool(media&q4r55::audio)||slot.audio_stream),int(bool(media&q4r55::unknown)),
++            int(task.params.sampling.temp>0),int(pressure56));
++        return true;
++    }
++
+     void q4r_dual_generate(server_slot & slot) {
+         if (!slot.task || !q4r_dual->generation_ready() || q4r_dual_failed) {
+             throw std::runtime_error("Q4R DMTP: generation not admitted");
+         }
+-        const auto & prompt = slot.prompt.tokens.get_tokens();
++        const auto & prompt = slot.prompt.tokens.text56();
+         const llama_pos first = slot.prompt.tokens.pos_next();
+         if (first < 0 || (size_t) first != prompt.size()) {
+             throw std::runtime_error("Q4R DMTP: shifted or invalid prompt");
+@@ -7034,11 +7151,20 @@ private:
+         if (remaining <= 0) throw std::runtime_error("Q4R DMTP: generation capacity exhausted");
+         const int cap = std::max(0, std::min({q4r_dual_flash ? 3 : 7, (int) llama_n_ubatch(ctx_tgt)-1,
+                 (int) g_strix_draft_cap.load(std::memory_order_relaxed)}));
+-        q4r_dual_controller.begin((uint64_t) slot.task->id, (uint32_t) first, true);
+-        const auto ticket = q4r_dual_controller.choose({true,true,
+-            std::min(cap,common_speculative_n_max(q4r_dual->mtp_driver())),
+-            (q4r_dual_flash && (int64_t) first + 8 > slot.n_ctx) ? 0 :
+-                std::min(cap,common_speculative_n_max(q4r_dual->dflash_driver())),remaining});
++        const int mtp_cap=std::min(cap,common_speculative_n_max(q4r_dual->mtp_driver()));
++        const int df_cap=(q4r_dual_flash && (int64_t) first + 8 > slot.n_ctx) ? 0 :
++                std::min(cap,q4r_dual->dflash_width56());
++        q4r56::Ticket selection{};
++        q4r_dmtp::Ticket ticket{};
++        if (q4r_auto56) {
++            if (++cycles56%32==0) sample_pressure56();
++            controller56.begin((uint64_t)slot.task->id,(uint32_t)first,slot.task->params.sampling.temp==0);
++            selection=controller56.choose({true,true,mtp_cap,df_cap,remaining,slot.n_ctx-first-1,!pressure56});
++            ticket={selection.epoch,selection.serial,{static_cast<q4r_dmtp::Owner>(selection.arm.owner),selection.arm.width}};
++        } else {
++            q4r_dual_controller.begin((uint64_t) slot.task->id, (uint32_t) first, true);
++            ticket=q4r_dual_controller.choose({true,true,mtp_cap,df_cap,remaining});
++        }
+         const auto type = ticket.arm.owner == q4r_dmtp::Owner::mtp ? COMMON_SPECULATIVE_TYPE_DRAFT_MTP :
+                 ticket.arm.owner == q4r_dmtp::Owner::dflash2 ? COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH :
+                 COMMON_SPECULATIVE_TYPE_NONE;
+@@ -7150,7 +7276,10 @@ private:
+             if(slot.rt45.source==q4r45::arm::exact) slot.lookup32.copy42.commit(int(draft.size()),accepted);
+             slot.rt45.finish(int(draft.size()),accepted,emitted,ggml_time_us());
+         }
+-        if (dictionary) q4r_dual_controller.discard(ticket);
++        if (q4r_auto56) {
++            if (dictionary) controller56.discard(selection);
++            else controller56.observe(selection,{(int)draft.size(),(int)accepted,emitted,std::max<uint64_t>(1,us),0,true,true});
++        } else if (dictionary) q4r_dual_controller.discard(ticket);
+         else q4r_dual_controller.observe(ticket,{(int)draft.size(),(int)accepted,emitted,us,true,true});
+         // Bounded per-request evidence of actual committed cycles, not
+         // merely model loading. No token IDs, prompts, paths or task ID.
+@@ -7165,6 +7294,12 @@ private:
+                 q4r_dual->prefix_aligned(slot.prompt.tokens.pos_next());
+         if (!q4r_dual_resident && keep) throw std::runtime_error("Q4R DMTP committed prefix mismatch");
+         if (!keep) {
++            if (q4r_auto56) {
++                const auto d=q4r_dual->get_defer56_stats();
++                SRV_INF("Q4R_DUAL56 cumulative_rows=%llu flushed=%llu pending=%zu peak=%zu flushes=%llu flush_us=%llu resident=%d\n",
++                    (unsigned long long)d.captured_rows,(unsigned long long)d.flushed_rows,d.pending_rows,d.peak_rows,
++                    (unsigned long long)d.flushes,(unsigned long long)d.flush_us,int(q4r_dual_resident));
++            }
+             // A stop inside a verified block can leave extra committed rows
+             // not represented by emitted tokens. Invalidate resident reuse.
+             slot.print_timings();
+@@ -9794,7 +9929,7 @@ private:
+                 slot.state = SLOT_STATE_GENERATING;
+ 
+                 if (q4r_dual) {
+-                    if (!q4r_dual->begin_generation(slot.prompt.tokens.get_tokens())) {
++                    if (!q4r_dual->begin_generation(slot.prompt.tokens.text56())) {
+                         q4r_dual_failed = true;
+                         throw std::runtime_error("Q4R DMTP prompt identity/admission failed");
+                     }
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 0137efb..25290c9 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -1,3 +1,4 @@
++#include <cmath>
+ #include "server-connect.h"
+ #include "server-context.h"
+ #include "server-http.h"
+@@ -245,6 +246,22 @@ static bool q4r_spec55_startup(common_params & p) {
+     std::vector<std::string> unique=paths;
+     std::sort(unique.begin(),unique.end()); unique.erase(std::unique(unique.begin(),unique.end()),unique.end());
+     if (!q4r_spec55_local_target(p)) return true;
++    const auto promote56=[&](const std::string & path) {
++        if (path.empty() || std::getenv("Q4R_DMTP_EXPERIMENT") || std::getenv("Q4R_DMTP_DFLASH_MODEL") ||
++            p.n_parallel!=1 || p.sleep_idle_seconds>0 || !std::isfinite(p.sampling.temp) || p.sampling.temp<0 ||
++            s.has_synth() || s.draft.probabilistic || s.draft.n_max<1 || s.draft.n_max>7 ||
++            s.draft.n_min<0 || s.draft.n_min>1 || p.n_batch<8 || (p.n_ubatch && p.n_ubatch<8) ||
++            q4r_perf_env_state(std::getenv("Q4R_COMPAT45"))==1) return false;
++        for (const char * name:{"Q4R_TEST56","Q4R_DUAL56","Q4R_TEST55","Q4R_TEST53","Q4R_PROFILE",
++                                 "Q4R_PERF_AUTO","Q4R_MEDIA55"}) {
++            const int v=q4r_perf_env_state(std::getenv(name));
++            if (v!=-1 && v!=1) return false;
++        }
++        s.q4r_dual56_path=path;
++        SRV_INF("Q4R_SPEC56 candidate=1 projector=%d sampled=%d admission=pending\n",
++                int(!p.mmproj.empty()),int(p.sampling.temp>0));
++        return true;
++    };
+     if (unique.size()>1 && !(mtp && dflash)) {
+         SRV_ERR("%s", "Q4R_SPEC55 conflicting draft paths: provide a single path and type, or a separately approved DMTP sidecar\n");
+         return false;
+@@ -271,7 +288,11 @@ static bool q4r_spec55_startup(common_params & p) {
+         }
+         s.draft.mparams.path=primary; s.draft.mparams.hf_file.clear();
+         s.types={COMMON_SPECULATIVE_TYPE_DRAFT_MTP};
+-        const bool safe=!sidecar.empty() && p.n_parallel==1 && !p.embedding && p.mmproj.empty() &&
++        if (promote56(sidecar)) {
++            SRV_INF("%s","Q4R_SPEC55 explicit_pair=1 mtp=1 approved_sidecar=1 dual=1 reason=auto56_candidate\n");
++            return true;
++        }
++        const bool safe=q4r_perf_env_state(std::getenv("Q4R_TEST56"))==0 && !sidecar.empty() && p.n_parallel==1 && !p.embedding && p.mmproj.empty() &&
+             p.lora_adapters.empty() && p.control_vectors.empty() && p.sleep_idle_seconds<=0 &&
+             p.sampling.temp==0.0f && !s.has_synth() && !s.draft.probabilistic &&
+             s.draft.n_max>=1 && s.draft.n_max<=7 && s.draft.n_min>=0 && s.draft.n_min<=1 &&
+@@ -315,6 +336,7 @@ static bool q4r_spec55_startup(common_params & p) {
+         // Flash DFlash admits one neural owner only. A Studio ngram-only
+         // fallback is superseded, rather than combined into an invalid list.
+         s.types={type};
++        if (mtps.size()==1 && flashes.size()==1) promote56(flashes.front());
+     }
+     SRV_INF("Q4R_SPEC55 automatic=1 mtp_candidates=%zu dflash_candidates=%zu selected=%s reason=%s\n",
+         mtps.size(),flashes.size(),type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP?"mtp":type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH?"dflash2":"none",
+@@ -384,7 +406,7 @@ static bool q4r_perf_configure(const common_params & p) {
+     const auto test53 = q4r_profile53::select(q4r_perf_env_state(std::getenv("Q4R_TEST53")),
+             q4r_perf_env_state(std::getenv("Q4R_PROFILE")), q4r_perf_env_state(std::getenv("Q4R_COMPAT45")),
+             nano39, muse39, family == q4r_perf_family::flash_next && p.n_parallel==1 && (p.mmproj.empty() || enable55),
+-            q4r_perf_env_state(std::getenv("Q4R_DMTP_EXPERIMENT")) == 1);
++            !p.speculative.q4r_dual56_path.empty() || q4r_perf_env_state(std::getenv("Q4R_DMTP_EXPERIMENT")) == 1);
+     if (!q4r_profile53::apply(test53, set_default)) {
+         SRV_ERR("%s", "Q4R_TEST53 environment update failed; refusing partially configured process\n");
+         return false;
+@@ -397,7 +419,7 @@ static bool q4r_perf_configure(const common_params & p) {
+     if (eligible55 && !std::getenv("Q4R_PREFILL55_DEFAULTS") && !set("Q4R_PREFILL55_DEFAULTS",provenance55)) return false;
+     if (!set_default("Q4R_ROUTE55",eligible55) ||
+         !set_default("Q4R_DFLASH_FEATURE_BATCH",eligible55 && test53.flash &&
+-            p.speculative.types.size()==1 && p.speculative.types[0]==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH)) return false;
++            (!p.speculative.q4r_dual56_path.empty() || (p.speculative.types.size()==1 && p.speculative.types[0]==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH)))) return false;
+     // Test package only. Each kernel still checks its own shape, cache and backend.
+     const int request54=q4r_perf_env_state(std::getenv("Q4R_TEST54"));
+     const bool active54=test53.nano && (request54==1 || (eligible55 && request54==-1));
+@@ -669,6 +691,7 @@ int llama_server(int argc, char ** argv) {
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST56 build=%s experimental=1 auto_pair=eligible\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST55 build=%s experimental=1 media=request\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST54 build=%s nano=experimental opt_in=0\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST53 build=%s layers=46,47,48,49,52,53 experimental=1\n", Q4R_BUILD44_STR(Q4R_BUILD44));
