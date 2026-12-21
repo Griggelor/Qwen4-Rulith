@@ -11,7 +11,7 @@ from pathlib import Path
 import random
 import struct
 
-W, H, HEADS, KV, LAYERS, HC, LR, EXP, FF = 64, 16, 4, 2, 5, 2, 8, 4, 64
+W, H, HEADS, KV, LAYERS, HC, LR, EXP, FF = 256, 64, 4, 2, 5, 2, 32, 4, 128
 VOCAB = ['<unk>', '<s>', '</s>'] + [f'<0x{i:02X}>' for i in range(256)] + list('abcdefghijklm')
 TAPS = [0, 1, 2, 3, 4]
 
@@ -61,7 +61,7 @@ def qwen(path, mtp):
            'attention.head_count':HEADS, 'attention.head_count_kv':KV,
            'attention.key_length':H, 'attention.value_length':H,
            'attention.indexer.head_count':2, 'attention.indexer.key_length':H,
-           'attention.indexer.top_k':4, 'hyper_connection.count':HC, 'hyper_connection.low_rank':LR,
+           'attention.indexer.top_k':256, 'hyper_connection.count':HC, 'hyper_connection.low_rank':LR,
            'ssm.conv_kernel':4, 'ssm.inner_size':W, 'ssm.state_size':H,
            'ssm.time_step_rank':4, 'ssm.group_count':2,
            'full_attention_interval':2, 'rope.dimension_count':H}

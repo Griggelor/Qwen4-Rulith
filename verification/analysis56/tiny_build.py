@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build an isolated Windows CPU-only server with the Test56 tiny contracts.
 
-Run only after the release build and its audit. Copies the input source to a new
+This separate job copies the input source to a new
 scratch directory and never changes the release tree, build, archive or install.
 Requires a source containing the Test56 q4r_dual56_path changes, cmake, ninja,
 clang, and the same ORT headers used by verification/test53/cpu.py.
@@ -28,27 +28,27 @@ def section(text, start, end, replacements):
 def patch(root, digest):
     p=root/'common/q4r33.h'; s=p.read_text(encoding='utf-8')
     s=replace_once(s,'    if (!arch) return other;',
-        '    if (!arch) return other;\n    if (std::strcmp(arch,"qwen4exp")==0 && layers==5 && width==64 && heads==4 && kv==2 && experts==4 && used==2 && vocab==272) return flash;')
+        '    if (!arch) return other;\n    if (std::strcmp(arch,"qwen4exp")==0 && layers==5 && width==256 && heads==4 && kv==2 && experts==4 && used==2 && vocab==272) return flash;')
     p.write_text(s,encoding='utf-8')
     p=root/'common/speculative.cpp'; s=p.read_text(encoding='utf-8')
     s=section(s,'        const bool flash_shape =','        // The metadata architecture',[
-      ('llama_model_n_layer(model_tgt) == 48 && n_embd_tgt == 2560','llama_model_n_layer(model_tgt) == 5 && n_embd_tgt == 64'),
+      ('llama_model_n_layer(model_tgt) == 48 && n_embd_tgt == 2560','llama_model_n_layer(model_tgt) == 5 && n_embd_tgt == 256'),
       ('{6, 16, 26, 36, 46}','{0, 1, 2, 3, 4}'),('flash_taps_match && llama_vocab_mask(llama_model_get_vocab(model_dft)) == 248077','flash_taps_match && llama_vocab_mask(llama_model_get_vocab(model_dft)) == 3'),
       ('llama_model_n_head(model_tgt) == 24','llama_model_n_head(model_tgt) == 4'),
-      ('n_embd_dec == 2560','n_embd_dec == 64'),('llama_model_n_head(model_dft) == 32','llama_model_n_head(model_dft) == 4'),
+      ('n_embd_dec == 2560','n_embd_dec == 256'),('llama_model_n_head(model_dft) == 32','llama_model_n_head(model_dft) == 4'),
       ('llama_model_n_head_kv(model_dft) == 8','llama_model_n_head_kv(model_dft) == 2'),
       ('selector_top_k == 16','selector_top_k == 4'),('meta_is("dflash.selector_rank","256")','meta_is("dflash.selector_rank","8")'),
       ('== 248320','== 272'),('== 248077','== 3')])
     s=section(s,'static bool q4r_pair_flash(', 'static bool q4r_pair_vocab(',[
-      ('llama_model_n_layer(m)==48 && llama_model_n_embd(m)==2560','llama_model_n_layer(m)==5 && llama_model_n_embd(m)==64'),
+      ('llama_model_n_layer(m)==48 && llama_model_n_embd(m)==2560','llama_model_n_layer(m)==5 && llama_model_n_embd(m)==256'),
       ('llama_model_n_head(m)==24','llama_model_n_head(m)==4'),('"qwen4exp.expert_count","512"','"qwen4exp.expert_count","4"'),
       ('"qwen4exp.expert_used_count","10"','"qwen4exp.expert_used_count","2"'),('==248320','==272')])
     s=section(s,'std::unique_ptr<common_speculative_pair_init_result> common_speculative_init_pair_from_params(',
               'common_speculative_output_limits common_speculative_get_output_limits(',[
       ('{6,16,26,36,46}','{0,1,2,3,4}'),('q4r_pair_meta(dm,"general.file_type","7")','q4r_pair_meta(dm,"general.file_type","0")'),
-      ('(flash ? 2560 : 2048)','(flash ? 64 : 2048)'),('llama_model_dflash_selector_top_k(dm)!=16','llama_model_dflash_selector_top_k(dm)!=4')])
+      ('(flash ? 2560 : 2048)','(flash ? 256 : 2048)'),('llama_model_dflash_selector_top_k(dm)!=16','llama_model_dflash_selector_top_k(dm)!=4')])
     s=replace_once(s,'llama_model_n_embd(model_dft)==2560 &&\n                llama_model_q4r_dflash_ring_window',
-                     'llama_model_n_embd(model_dft)==64 &&\n                llama_model_q4r_dflash_ring_window')
+                     'llama_model_n_embd(model_dft)==256 &&\n                llama_model_q4r_dflash_ring_window')
     p.write_text(s,encoding='utf-8')
     p=root/'src/llama-model.cpp'; s=p.read_text(encoding='utf-8')
     s=section(s,'int32_t llama_model_q4r_dflash_ring_window(', 'int32_t llama_model_n_swa(',[
@@ -65,7 +65,7 @@ def patch(root, digest):
       'static bool q4r_spec55_startup(common_params & p) {\n'
       '    if (const char * tiny = std::getenv("TEST56_TINY_DFLASH")) {\n'
       '        std::fprintf(stderr, "TEST_ONLY_56 synthetic CPU contract\\n");\n'
-      '        p.speculative.types = {COMMON_SPECULATIVE_TYPE_DRAFT_MTP}; p.speculative.q4r_dual56_path = tiny; return true;\n'
+      '        p.speculative.types = {COMMON_SPECULATIVE_TYPE_DRAFT_MTP}; p.speculative.draft.mparams.hf_file.clear(); p.speculative.q4r_dual56_path = tiny; return true;\n'
       '    }')
     p.write_text(s,encoding='utf-8')
 

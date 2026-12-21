@@ -2,7 +2,7 @@ name: Test56 isolated CPU pair and sampled HTTP
 on:
   push:
     branches: [test56-automatic-dual-vision]
-    paths: ['.github/workflows/test56-tiny.yml', 'verification/analysis56/tiny*', 'research/test56/**']
+    paths: ['.github/workflows/test56-tiny.yml', 'verification/analysis56/tiny*', 'verification/analysis56/vision*', 'research/test56/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,7 +32,8 @@ jobs:
       - run: python research/test55/stage.py work
       - run: python research/test56/stage.py work
       - run: python research/test56/sdk.py
-      - name: Generate tiny GGUFs and build disposable CPU pair
+      - id: build
+        name: Generate tiny GGUFs and build disposable CPU pair
         shell: cmd
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
@@ -41,6 +42,9 @@ jobs:
       - name: Verify target and dual HTTP completions
         run: |
           python -u verification/analysis56/tiny_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs
+      - name: Verify text, PNG, image history and return to sampled dual text
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/analysis56/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs
       - if: failure() && hashFiles('work/tiny-logs/*.log') != ''
         run: |
-          Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 30; Select-String -Path $_ -Pattern "LOAD56|MODE56|MEMORY56|DMTP|Q4R_DUAL|failed|error|Q4R_ENGINE55" | Select-Object -Last 35 }
+          Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 30; Get-Content $_ | Where-Object { $_ -match "LOAD56|MODE56|MEMORY56|DMTP|Q4R_DUAL|failed|error|Q4R_ENGINE55|DEFER56|MEDIA55" } | Select-Object -Last 35 }

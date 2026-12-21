@@ -26,7 +26,7 @@ def run(exe, models, out, dual, temp):
     url=f'http://127.0.0.1:{port}'
     cmd=[str(exe),'-m',str(models/'target.gguf'),'--host','127.0.0.1','--port',str(port),
          '--device','none','-ngl','0','-c','256','-np','1','-b','128','-ub','128',
-         '--no-warmup','--fit','off','--flash-attn','off','--threads','2','-lv','3',
+         '--no-warmup','--fit','off','--flash-attn','on','--threads','1','-lv','3',
          '--temp',str(temp)]
     if dual:
         cmd += ['--spec-type','draft-mtp','--model-draft',str(models/'mtp.gguf'),
