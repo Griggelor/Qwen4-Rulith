@@ -1,0 +1,15 @@
+# Test57 · Entwicklung und Nachweise
+
+[Status](STATUS.md) · [Reproduktionsprotokoll](BENCHMARK_PROTOCOL.md) · [Roadmap](ROADMAP.md) · [Feldbefund](FIELD55.md)
+
+## 21.12.2026 · Erster Integrationsstand
+
+Das Overlay in [research/test57](../research/test57) prüft den vollständigen Test56-Stand und die zwei zusätzlichen unveränderten Upstream-Dateien vor dem Patch. Die [Windows-Pipeline](../.github/workflows/test57.yml) baut alle acht nativen DLLs. Der private Chat wird weder kopiert noch als Testmaterial eingecheckt.
+
+- **Nano.** Ausschließlich das genaue Tekken-num3-Muster erhält einen iterativen Pfad. Er arbeitet mit denselben Unicode-Klassen und berücksichtigt vorherige Segmentgrenzen. Zahlen werden von rechts in Dreiergruppen geteilt. Lokale Differenzprüfung mit 28.000 kurzen Fällen und Stresslauf mit 1.065.000 Bytes. Bei aktivem Maskentrace werden die ersten 16 Graphen pro Thread und dann jeder 512. inspiziert. Volldiagnose über `Q4R_MASK57_VERBOSE=1`.
+- **Windows-CPU.** [Stacklauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50825156771) mit `--load-mode none` zeigt den GDN-Pfad auch beim Ziel allein. Die Metadaten enthalten bereits absolute Record-Nummern. Die CPU folgt nun dem vorhandenen HIP-Vertrag, prüft Bereiche und schreibt bei Ausgabezeile −1 ausschließlich neue Records. HIP-Code und Modellauswahl bleiben dabei unverändert.
+- **Flash Next.** Die Paarsteuerung aus Test56 bleibt bei geeignetem Text aktiv. Reine Bildhistorie mit gültigem MTP darf jetzt die Einzelsteuerung und Textsuche verwenden. Ungültige Tokens grenzen Textbereiche ab. Das drafterseitige Kopieren der gesamten Textgeschichte entfällt bei geeignetem reinem MTP. Der Bildpfad bleibt bei Audio, unklaren Medien, LoRA und ungeeigneten Samplern gesperrt. Einzelbild-Batches verwenden die vorhandene unveränderte Eingabe direkt. `Q4R_IMAGE57` trennt Kodierung und Decode einschließlich spekulativem Callback, `Q4R_VISION57` zeigt die gewählte Route. Bildpositionen, Sequenzzustand und Zielprüfung werden nicht umgeschrieben.
+- **Muse.** Die fünf Schichtausgaben verwenden vorberechnete Zeilenabstände. Die Schleife ist lokal bytegleich zur Referenz. `Q4R_MUSE57_TRACE=1` zählt Zeit je Größenklasse. Zusätzliches `Q4R_MUSE57_FENCE=1` synchronisiert zur Diagnose und verändert die Messbedingungen.
+- **Breite.** Die Einzelsteuerung misst Zeit je ausgegebenem Token und prüft weitere zulässige Breiten wiederholt. Exakte Kopien behalten die eigene Grenze bis sieben. Schwache Zusatzsuchen pausieren und erhalten neue Proben. Der Paarcontroller und explizite Muse-Steuerungen behalten ihre eigene Breitenwahl. `Q4R_VISION57=0` schaltet die Bildoptimierungen ab. `Q4R_TEST57=0` deaktiviert auch die neue Einzelsteuerung und stellt den ausführlichen Maskentrace wieder her. Tokenizer- und CPU-Korrektur bleiben aktiv.
+
+Die [isolierten CPU-Versuche](../verification/analysis57) verwenden kleine synthetische Modelle und einen gesonderten Testserver. Solche Zulassungen dürfen nicht in das Studio-Paket gelangen. Gerätegeschwindigkeit und semantische Qualität erfordern Originalgewichte.

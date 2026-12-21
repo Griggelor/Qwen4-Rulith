@@ -1,4 +1,14 @@
-# Entwicklungsroadmap · Test46 bis Test55
+# Entwicklungsroadmap bis Test57
+
+## Test57 · Reihenfolge und Abnahme
+
+| Priorität | Stand im Quellcode | Nächster Nachweis |
+| --- | --- | --- |
+| 1 · Nano | Iterativer Tekken-num3-Splitter, reduzierte Maskenprotokolle | Windows-Token-IDs, lange Eingabe, normale und gestreamte Folgeanfragen. Dann echter zurückgespulter Chat und separater 7.359er Fall. |
+| 2 · Windows | Korrektur der GDN-Record-Adressen und des Append-Pfads, gültige Ladeoption | Ziel allein gegen Paar bei 0 und 0,6, gleiche Seed- und Cachebedingungen. PNG, Bildhistorie und Rückkehr zu Text. |
+| 3 · Flash Next | Automatische Text-Paarwahl aus Test56, Bild-MTP mit Textsuche, Einzelbild ohne Zusatzkopie | Frische Referenz, weiteres Bild, tatsächliches Präfix, Bildzeiten, Speicher, Positionsverlauf. Audio und Fremdmodelle separat. |
+| 4 · Muse und Lookup | Fünf Schichtausgaben effizienter sammeln, optionale Synchronisationsmessung, zeitbasierte Einzelbreiten und Pausen für schwache Quellen | Breiten 2 und 3 bei identischem Kontext, exakte Kopien bis 7, Qualität, Zeit je ausgegebenem Token und kalter Prefill. |
+| 5 · Auslieferung | Neuer vollständiger Build auf gepinnten Quellen | Archiv, Dateiinventar, Lizenzen und Launcher getrennt vom Hardwaretest prüfen. Frühere Pakete bewahren. |
 
 ## Prioritäten nach dem [ersten Test55-Feldlauf](FIELD55.md)
 

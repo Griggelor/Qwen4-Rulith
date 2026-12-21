@@ -1,4 +1,14 @@
-# Test56 · Automatischer Drafterwechsel
+# Test57 · Nano, Bildhistorie und Drafterwahl
+
+**21.12.2026 · Bau und Kontrollen gestartet.** Aktiver Zweig [test57-nano-vision](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision), Stand vor dem Overlay [42b1dda](https://github.com/Griggelor/Qwen4-Rulith/commit/42b1dda10fd0edaf6f32792e2df28240659b92c9). [Änderungen und Prüfkriterien](BUILD57.md) · [Roadmap](ROADMAP.md) · [Test55 mit Nachtrag](FIELD55.md).
+
+- PASS lokal für den iterativen Splitter, die Kopierschleife von Muse, die Kostensteuerung und die Reproduktion der zehn geänderten Dateien. 130 Einträge im neuen Quellinventar.
+- FAIL der [Windows-Diagnose auf Test56](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50825156771). Mit korrigierter Ladeoption liegt der Fehler in der CPU-Funktion für verzögerte GDN-Zustandsupdates. Index und Schreibschutz sind in Test57 korrigiert. Der erneute HTTP-Lauf ist offen.
+- NOT_RUN auf echter Radeon 8060S, in Studio und mit den Originalgewichten. Keine neue Geschwindigkeits- oder Qualitätsfreigabe.
+
+## Chronik bis Test56
+
+### Test56 · Automatischer Drafterwechsel
 
 **21.12.2026 · Zwischenstand** · Der Zweig baut auf [Test55](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay) auf. Der native Windows-Bau ist erfolgreich. Der isolierte HTTP-Vergleich und der PNG-Ablauf sind fehlgeschlagen. Es gibt noch keine Freigabe auf dem Zielgerät.
 

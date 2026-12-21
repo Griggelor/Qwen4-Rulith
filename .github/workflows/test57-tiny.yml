@@ -2,7 +2,7 @@ name: Test57 isolated CPU pair and sampled HTTP
 on:
   push:
     branches: [test57-nano-vision]
-    paths: ['.github/workflows/test57-tiny.yml', 'verification/analysis57/tiny*', 'verification/analysis57/vision*', 'research/test56/**']
+    paths: ['.github/workflows/test57-tiny.yml', 'verification/analysis57/tiny*', 'verification/analysis57/vision*', 'research/test57/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,7 +31,8 @@ jobs:
       - run: python research/test54/stage.py work
       - run: python research/test55/stage.py work
       - run: python research/test56/stage.py work
-      - run: python research/test56/sdk.py
+      - run: python research/test57/stage.py work
+      - run: python research/test57/sdk.py
       - id: build
         name: Generate tiny GGUFs and build disposable CPU pair
         shell: cmd

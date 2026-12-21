@@ -2,6 +2,12 @@
 
 **21.12.2026 · Erste Studio-Feldserie** · [Test55-Bau](https://github.com/Griggelor/Qwen4-Rulith/tree/5041f44c5adf268b127f7393306cf286d54f67c8) · [Test54 im Feld](FIELD54.md) · [Roadmap](ROADMAP.md) · [Status](STATUS.md) · [Messverfahren](BENCHMARK_PROTOCOL.md)
 
+## Nachtrag vom 21.12.2026 · Welcher Chat bei Nano scheiterte
+
+Nach dem schnellen Lauf mit kleinem Kontext lud der Anwender Nano in denselben zurückgespulten Chat mit Bildern, der regelmäßig für Flash Next verwendet wird. Der Chat hat bei Flash rund 130.000 Tokens. Der Fehler trat aus Anwendersicht sofort beim Prefill auf.
+
+Die 16 Regex-Meldungen passen zeitlich zur Eingabeaufbereitung vor der ersten protokollierten Slot-Ausführung des großen Chats. Die Größe des Chats unter Nano, die von Studio übergebene Bildrepräsentation und eine Ausführung des GPU-Prefills für diese Anfrage sind nicht belegt. Nano hatte im Log keinen geladenen Bildprojektor. Der Testfall 7.359 Tokens bleibt eine separate Regression. [Prüfplan Test57](BUILD57.md).
+
 Alle drei Modelle laden und liefern zusammen 27 abgeschlossene Antworten mit 8.552 generierten Tokens. Flash Next erkennt Text, Bilder und Bildhistorie automatisch. Bei Nano blockiert nach vier Antworten ein Fehler in der Vorverarbeitung weitere Eingaben. **Die erste Priorität ist die Stabilität des Nano-Tokenizers.** Eine allgemeine Freigabe bleibt offen.
 
 ## Messbasis
