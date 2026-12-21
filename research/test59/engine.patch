@@ -22,7 +22,7 @@ diff --git a/tools/server/memory59.h b/tools/server/memory59.h
 new file mode 100644
 --- /dev/null
 +++ b/tools/server/memory59.h
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,110 @@
 +#pragma once
 +#include "memory56.h"
 +#include <cstring>
@@ -78,7 +78,10 @@ new file mode 100644
 +} // namespace q4r_memory59
 +
 +#if defined(_WIN32)
++// Keep Windows RPC aliases out of the server translation unit.
++#pragma push_macro("small")
 +#include <dxgi1_4.h>
++#pragma pop_macro("small")
 +#include <cwchar>
 +namespace q4r_memory59 {
 +// Scope this optional cross-check to one unambiguous AMD 8060S adapter.
