@@ -2,7 +2,7 @@ name: Test60 source replay and scheduler controls
 on:
   push:
     branches: [test60-strix]
-    paths: ['.github/workflows/test60-host.yml', 'verification/analysis60/replay.py', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis60/host.py','verification/analysis57/policy*','verification/analysis58/*.cpp','verification/analysis59/vram.cpp','verification/analysis59/placement.py','verification/analysis59/report.py','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test60/**']
+    paths: ['.github/workflows/test60-host.yml', 'verification/analysis60/replay.py','verification/analysis60/copies.py','verification/analysis60/units.py','verification/analysis60/*.cpp', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis60/host.py','verification/analysis57/policy*','verification/analysis58/*.cpp','verification/analysis59/vram.cpp','verification/analysis59/placement.py','verification/analysis59/report.py','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test60/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -94,4 +94,5 @@ jobs:
             /tmp/$unit
           done
           python3 verification/analysis52/test_trio.py
+          python3 -u verification/analysis60/units.py engine
           python3 -u verification/analysis60/replay.py engine

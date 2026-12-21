@@ -6,7 +6,7 @@ v=Path(__file__).resolve().parents[1]
 def run(*args,**kw):
     return subprocess.run(args,check=True,**kw)
 if not __debug__: raise RuntimeError('assertions required')
-for t in ('analysis60/host','analysis49/copies','analysis49/sampling','analysis49/test_reconcile','analysis52/store'):
+for t in ('analysis60/host','analysis60/copies','analysis49/sampling','analysis49/test_reconcile','analysis52/store'):
     run(sys.executable,v/(t+'.py'),src)
 run('bash',v/'test44/mask44_cpu.sh',src)
 with tempfile.TemporaryDirectory() as d:

@@ -1,8 +1,10 @@
 # Test60 · Integration · 22.12.2026
 
-**In Prüfung.** Auf `test60-strix` sind 17 Dateien gegenüber dem verifizierten Test59-Stand geändert oder neu. Die 142 Dateien des resultierenden Inventars sind im [Bauverzeichnis](../research/test60/expected.json) erfasst. Vier C++-Übersetzungseinheiten bestanden die lokale Syntaxprüfung. Windows-Bau, Paketabnahme und Zielgeräteversuche stehen aus. Test59 bleibt bis zur Abnahme der geprüfte Download.
+**In Prüfung.** Auf `test60-strix` sind 17 Dateien gegenüber dem verifizierten Test59-Stand geändert oder neu. Die 142 Dateien des resultierenden Inventars sind im [Bauverzeichnis](../research/test60/expected.json) erfasst. Vier C++-Übersetzungseinheiten bestanden die lokale Syntaxprüfung. Die neun separaten C++-Tests mit UBSan bestanden ebenfalls. Windows-Bau, Paketabnahme und Zielgeräteversuche stehen aus. Test59 bleibt bis zur Abnahme der geprüfte Download.
 
 ## Chronik
+
+22.12.2026 · [Erster Replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069518) mit erfolgreichem Windows-Aufbau. Die Linux-Probe aus Test49 extrahierte den Kopiercode ohne den neuen Muse-Header. Der [Test60-Ableger](../verification/analysis60/copies.py) ergänzt den Include bei unveränderten Assertions. Der lokale Nachtest bestand ebenso wie die elf Distanzgrenzen und 26.577 W1-Verteilungen. Die HTTP-Probe prüft drei Prozesskonfigurationen mit synthetischen Werkzeugaufrufen. Keine Änderung der Paketquellen.
 
 22.12.2026 · Test60 integriert die [Strix-Erkenntnisse](STRIX60.md) in die Vorschlagsauswahl, die Prüfung von Werkzeugfolgen, die Nano-Attention und die W1-Aufteilung. Neuer GPU-Code und die Reparatur von Anfragen erfordern ausdrückliche Aktivierung. Die [Planung](ROADMAP.md) trennt Softwarekontrollen und Messungen auf der 8060S.
 
