@@ -1,5 +1,7 @@
 # Qwen4-Rulith
 
+**Entwicklung Test59** · [GPU-Speicherprüfung und Gufo](docs/VRAM59.md) · [Prüfstatus](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md). Der folgende Download enthält weiterhin Test58. Der neue Quellstand ist separat zu qualifizieren.
+
 **[Test58 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD58.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
 Beide ZIP-Ebenen entpacken und in Studio `hip` wählen. `.kpack` bleibt daneben. Test58 reagiert auf die [erste Studio-Serie mit Test57](docs/FIELD57.md). Nano kann exakt periodische Ausgaben in der Denkphase begrenzen. Flash Next misst Kosten pro Ausgabetoken und prüft das Speicherbudget für zwei Drafter getrennt für Host und Gerät. Muse Glimmer 1.5 testet die Breiten in längeren Blöcken und verkürzt Pausen.

@@ -1,11 +1,14 @@
-# Test59 · VRAM-Prüfung in Entwicklung
+# Test59 · VRAM-Prüfung vom 21.12.2026
 
-**21.12.2026** · [Ausgangspunkt Test58](https://github.com/Griggelor/Qwen4-Rulith/commit/1957e71c2b759057fef05541ff8b91cebc02002e) · [Entwicklungszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Das bisherige [Studio-Paket](PORTABLE.md) bleibt Test58.
+[Technischer Bericht](VRAM59.md) · [Roadmap](ROADMAP.md) · [Ausgangspunkt Test58](https://github.com/Griggelor/Qwen4-Rulith/commit/1957e71c2b759057fef05541ff8b91cebc02002e) · [Entwicklungszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Das bisherige [Studio-Paket](PORTABLE.md) bleibt Test58.
 
 1. Test57 wählte im Feld den kleineren freien Speicherwert. Test58 vergleicht den vollen Paarbedarf mit beiden Budgets. Bei vollständiger GPU-Auslagerung wird dadurch auch der RAM mit GPU-Kosten belastet. Für die Flash-Next-Automatik auf einem ROCm-Gerät verwendet der neue Quellstand das Gerätebudget mit zusätzlicher Windows-LOCAL-Grenze. Eine getrennte Host-Notbremse bleibt erhalten. Bei Teil-Offload und Sonderkonfigurationen bleibt die vorherige Strategie aktiv.
 2. **PASS** für den lokalen C++17-Test mit UBSan. Die vorherige Rechnung wird mit denselben Parametern reproduziert. Synthetische Fälle decken wenig Host-RAM, Grenzen beider GPU-Werte, die Nachprüfung, verlorene Messwerte, Wiedereinstieg und explizite Einstellungen ab.
 3. **PASS** für den [ersten Windows-Rechentest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50869877033) und den Abgleich aller 132 Quelldateien. **FAIL** beim anschließenden Kompilieren des Servers. Der DXGI-Header bringt das Windows-RPC-Makro `small` in Konflikt mit dem bisherigen KV-Typtest. Den Makrozustand um die Einbindung gekapselt. Das verändert die Rechenregeln nicht.
-4. [Erneuter Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) gestartet. Den GGUF-Verzeichnisleser vorab mit einer synthetischen Datei mit beiden Tabellen, einem Projektor ohne Tabellen und abgeschnittenen Daten getestet. Die beiden freigegebenen DFlash2-Dateien werden separat nach SHA-256 geprüft. **NOT_RUN** für HIP-Gerät und reale Reserven. Kein neuer Paketexport.
+4. **PASS** für den [korrigierten Windows-CPU-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) aus [1d6f462](https://github.com/Griggelor/Qwen4-Rulith/commit/1d6f462bf70b4a23805bdb024216691e25626c95). Alle 132 Quelldateien geprüft. Test58-Vergleich, neue GPU-Rechenfälle, Startprüfung mit beiden freigegebenen DFlash2-Dateien und synthetischen Ziel- und MTP-Headern sowie Bildprobe mit 36 identischen Greedy-Tokens bestanden. Die DXGI-Prüfung meldete auf dem Windows-Testrechner keinen passenden 8060S-Adapter.
+5. **PASS** für den [Abgleich beider DFlash2-Tensorverzeichnisse](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870909608). Beide SHA-256-Werte bestätigt. Je 81 Tensoren, keine vollständigen Eingabe- oder Ausgabetabellen. Die von Gufo gemeldete Ersparnis für BF16 und Q6_K wird nicht als Einsparung in unserer Konfiguration verbucht. Die drei Gufo-Vorschläge sind bewertet. Die Änderungen an den Gufo-Kerneln und der DFlash2-Breitenwahl sind nicht Bestandteil des Patches.
+
+**NOT_RUN** für GPU-Ausführung auf der 8060S, tatsächliche Windows-LOCAL-Werte, Dualbetrieb in Studio und Geschwindigkeitsvergleiche. Kein neuer HIP-Paketexport. Test58 bleibt das letzte vollständige Studio-Paket.
 
 ---
 

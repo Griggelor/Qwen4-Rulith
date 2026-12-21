@@ -1,4 +1,8 @@
-# Einstieg · Test58
+# Einstieg · Test59 in Vorbereitung
+
+Dieses Arbeitsverzeichnis enthält die [neue Speicherprüfung und die Gufo-Auswertung](VRAM59.md). [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/commit/1d6f462bf70b4a23805bdb024216691e25626c95) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) · [Roadmap](ROADMAP.md). Test58 bleibt das letzte vollständige Studio-Paket. Die Anleitung und der Download unten beziehen sich auf Test58.
+
+## Test58
 
 **[Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) · [Bedienung und Schalter](BUILD58.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md)
 
