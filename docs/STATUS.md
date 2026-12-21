@@ -5,7 +5,7 @@
 1. Test57 wählte im Feld den kleineren freien Speicherwert. Test58 vergleicht den vollen Paarbedarf mit beiden Budgets. Bei vollständiger GPU-Auslagerung wird dadurch auch der RAM mit GPU-Kosten belastet. Für die Flash-Next-Automatik auf einem ROCm-Gerät verwendet der neue Quellstand das Gerätebudget mit zusätzlicher Windows-LOCAL-Grenze. Eine getrennte Host-Notbremse bleibt erhalten. Bei Teil-Offload und Sonderkonfigurationen bleibt die vorherige Strategie aktiv.
 2. **PASS** für den lokalen C++17-Test mit UBSan. Die vorherige Rechnung wird mit denselben Parametern reproduziert. Synthetische Fälle decken wenig Host-RAM, Grenzen beider GPU-Werte, die Nachprüfung, verlorene Messwerte, Wiedereinstieg und explizite Einstellungen ab.
 3. **PASS** für den [ersten Windows-Rechentest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50869877033) und den Abgleich aller 132 Quelldateien. **FAIL** beim anschließenden Kompilieren des Servers. Der DXGI-Header bringt das Windows-RPC-Makro `small` in Konflikt mit dem bisherigen KV-Typtest. Den Makrozustand um die Einbindung gekapselt. Das verändert die Rechenregeln nicht.
-4. Neuer Windows-Bau gestartet. **NOT_RUN** für HIP-Gerät und reale Reserven. Kein neuer Paketexport.
+4. [Erneuter Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) gestartet. Den GGUF-Verzeichnisleser vorab mit einer synthetischen Datei mit beiden Tabellen, einem Projektor ohne Tabellen und abgeschnittenen Daten getestet. Die beiden freigegebenen DFlash2-Dateien werden separat nach SHA-256 geprüft. **NOT_RUN** für HIP-Gerät und reale Reserven. Kein neuer Paketexport.
 
 ---
 
