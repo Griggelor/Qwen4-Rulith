@@ -41,6 +41,10 @@ with tempfile.TemporaryDirectory() as d:
 
     import os
     a=v/'analysis54'
+    probe=Path(d)/'prefill_graph'
+    run(*flags,a/'prefill_graph.cpp',*Path(d).glob('*.o'),'-ldl','-o',probe)
+    run(probe)
+    run(*flags,'-DPROBE54_HIP','-fsyntax-only',a/'prefill_graph.cpp')
     cuda=src/'ggml/src/ggml-cuda'
     for name in ('expert54','expert54_control','prefill54','screen54_gate_test'):
         exe=Path(d)/name
