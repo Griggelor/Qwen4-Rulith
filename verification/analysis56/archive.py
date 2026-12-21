@@ -53,7 +53,8 @@ def audit(archive,outer_sha,commit,engine,runtime,native):
     require(meta['files']==stage.verify(engine) and meta['engine']==lock['engine'] and
             meta['distribution']==lock['distribution'],'source proof')
     for n in changed:
-        require(b'TEST_ONLY_36' not in files[n] and b'TEST_ONLY_NANO45' not in files[n],n)
+        require(b'TEST_ONLY_36' not in files[n] and b'TEST_ONLY_NANO45' not in files[n] and b'TEST_ONLY_56' not in files[n] and b'TEST56_TINY_DFLASH' not in files[n],n)
+    require(b'Q4R_DEFER56' in files['hip/llama-common.dll'],'deferred row support')
     server=files['hip/llama-server-impl.dll']
     for marker in (commit.encode(),b'Q4R_TEST56',b'Q4R_MODE56',b'Q4R_DUAL56',b'Q4R_MEMORY56',b'Q4R_TEST55',b'Q4R_MEDIA55',b'Q4R_REPLAY55',b'Q4R_TEST54',b'Q4R_PROFILE54',b'Q4R_TEST53',b'Q4R_PROFILE53',b'Q4R_BRANCH53',b'Q4R_TEST52',b'Q4R_DISK52',b'Q4R_BRANCH52',b'Q4R_DUAL52',b'Q4R_TEST49',b'Q4R_MATCH49',b'Q4R_TEST48',b'Q4R_CONTROL46',b'Q4R_DEPTH47',b'Q4R_PREFIX48',b'Q4R_TEST45',b'Q4R_REALTIME45',b'Q4R_DISTANCE45',b'Q4R_ROUTE45',
                    b'541f4d6ee230747a34d4a2c6890e6e08cc8b19c461226dc1829701a544e46e8a'):

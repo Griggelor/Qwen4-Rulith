@@ -2,7 +2,7 @@ name: Test56 source replay and scheduler controls
 on:
   push:
     branches: [test56-automatic-dual-vision]
-    paths: ['.github/workflows/test56-host.yml', 'verification/analysis56/replay.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis56/host.py', 'research/test56/**']
+    paths: ['.github/workflows/test56-host.yml', 'verification/analysis56/replay.py', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis56/host.py', 'research/test56/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -70,6 +70,8 @@ jobs:
           python3 verification/test56/discover_test.py engine
           python3 verification/test55/replay_test.py engine
           python3 verification/test56/defer_contract.py engine
+          python3 verification/analysis56/rows.py engine
+          python3 verification/analysis56/report.py --test
           for unit in memory policy; do
             g++ -std=c++17 -Wall -Wextra -Werror -Iengine/tools/server -fsanitize=undefined -fno-sanitize-recover=all verification/test56/$unit.cpp -o /tmp/$unit
             /tmp/$unit
