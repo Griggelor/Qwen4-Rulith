@@ -4,6 +4,17 @@
 
 Beide Versuche gehören zum selben Windows-x64-Bau für gfx1151. Ein Prozess ohne Test54-Schalter behält die Auswahl aus [Test53](TEST53.md). Die vier GGML-Bibliotheken werden zusammen mit den vier Modell- und Serverbibliotheken neu übersetzt. Die früheren Pakete, Bauvorschriften und Test53-Profile bleiben erhalten. Tests mit den tatsächlichen Flash-Next-, Muse- und Nano-Gewichten in Studio stehen aus.
 
+## Nachweise vom 21. Dezember 2026
+
+| Prüfung | Stand | Aussage |
+| --- | --- | --- |
+| [Windows-Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) und [Paket](PORTABLE.md) | PASS | Vollständiges Studio-Archiv, acht neue DLLs, Launcher, Standardprofile, neun Test54-Profilfälle, Checkpoints, Batch und MTP |
+| [Linux mit genauem Windows-Quellstand](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50769058726) | PASS | Planer, Masken, echte GGML-Referenzen, Kernelauszüge mit simulierten Gerätefunktionen sowie bisherige Kontrollen |
+| [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766447946) und [isoliertes ONNX](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448343) | PASS | Synthetische Server, zwei Flash-Drafter einzeln im CPU-Lader, 16 Kontrollläufe, 512 Tokens, Rückfall bei Abweichung |
+| [Separate Geräteproben](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50767347866) | PASS für die Übersetzung | Drei Objektdateien, getrennt vom Lieferumfang |
+| [Vergleich der sechs Pakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) | PASS auf CPU | Synthetische Muse- und Nano-Ausgaben, Nano F16 und Q8_0 mit und ohne MTP, neue Prefill-Schalter auf CPU |
+| Radeon, NPU, Zielmodelle und Studio | NOT_RUN | Keine Aussage zu Durchsatz, Speichermaximum oder Geräteparität |
+
 ## Aktivierung
 
 Vor dem Start des Studio-Prozesses setzt `Q4R_TEST54=1` die acht Schalter der ersten beiden Gruppen auf 1, wenn das bestehende Test53-Profil einen passenden lokalen Nano-Textlauf erkennt. Ein bereits gesetzter Einzelwert bleibt stehen. Einträge im Serverprotokoll mit `Q4R_PROFILE54` dokumentieren die Anforderung. Der Backend-Dispatch prüft separat die tatsächliche Form, Speichertypen und Gerätebedingungen. Für den ersten Vergleich mit Test53 alle individuellen Test54-Variablen entfernen und das Sammelprofil weglassen. Wer nur einen Pfad prüfen will, setzt ausschließlich dessen Variable.

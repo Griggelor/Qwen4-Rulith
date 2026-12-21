@@ -2,6 +2,7 @@
 
 Der aktive Zweig ist [test54-nano-decode-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test54-nano-decode-prefill). Die Engine auf `main` und die früheren Paketstände sind unverändert.
 
+- [Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Prüfsummen und Entpacken](PORTABLE.md) · [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598)
 - [Test54a und 54b](TEST54.md) · [Prefill](PREFILL54.md) · [Reproduktion Test54](../verification/analysis54/README.md)
 - [Test53](TEST53.md) · [Modellvorgaben](PROFILE53.md) · [NPU und GPU](NPU53.md) · [Reproduktion](../verification/analysis53/README.md)
 

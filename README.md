@@ -2,7 +2,7 @@
 
 **Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
 
-[Test54a und Test54b](docs/TEST54.md) sind die aktuelle Entwicklung. [Nano-Prefill](docs/PREFILL54.md) · [Schalter und Grenzen](docs/TEST54.md) · [Reproduktion](verification/analysis54/README.md)
+[Test54a und Test54b](docs/TEST54.md) sind die aktuelle Entwicklung. [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Prüfsummen](docs/PORTABLE.md) · [Sechs Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) · [Nano-Prefill](docs/PREFILL54.md) · [Schalter und Grenzen](docs/TEST54.md) · [Reproduktion](verification/analysis54/README.md)
 
 Die acht neuen Nano-Pfade werden über `Q4R_TEST54=1` angefordert. Die parallelen Projektionen und die Schattenprüfung des Ausgabekopfs sind separat. Ohne zusätzliche Schalter gelten die Test53-Profile. Geräteabnahme und Zeitmessungen sind offen.
 

@@ -11,6 +11,8 @@
 | 54b Prefill | [Direkte Attention und Maskenprüfung](PREFILL54.md), [Experten](EXPERT54.md) und GDP | 7.359 Tokens, lange Präfixe, Ausreißer der Expertenlast, Speichermaximum, echte Cache-Fortsetzung und abwechselnde Zeitmessungen |
 | Bestandsschutz | Test53-Profil, Flash-EXL3-Pfade, Muse-DFlash2, Wörterbuch, NPU und Checkpoints | Geräteabnahme der drei Ziele bleibt offen. Frühere Schalter und Rückfälle weiter gegenprüfen. |
 
+Der [Vergleich der sechs Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) prüft die synthetischen Ausgaben von Muse sowie Nano mit F16 und Q8_0, jeweils mit direkter Erzeugung und bei Nano zusätzlich mit MTP. Die CPU-Fälle mit ausdrücklich angeforderten Prefill-Varianten prüfen auch den Rückfall ohne HIP-Gerät. Echte Gerätedaten bleiben ausstehend.
+
 ## Ausgangsstand Test53
 
 [Test53](TEST53.md) nutzt das vollständige Test52-Inventar. [Modellprofile](PROFILE53.md), [Zweigkosten](BRANCH53.md), [NPU-Steuerung](NPU53.md) und [Prüfungen](../verification/analysis53/README.md) sind getrennt dokumentiert. Der [Vergleich der fünf archivierten Windows-Pakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391) belegt identische Greedy-Ausgabe auf den synthetischen Muse- und Nano-Fällen. Die Geräteabnahme bleibt offen.

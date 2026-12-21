@@ -1,5 +1,18 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test54a und Test54b
+
+[Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) · [Quellstand e003f1f4](https://github.com/Griggelor/Qwen4-Rulith/tree/e003f1f49c1c08744fdeb6dd11789a8c6714c52a) · [Paketbericht](../verification/analysis54/package.json) · [DLL-Hashes](../verification/analysis54/native.json) · [Schalter](TEST54.md) · [Vergleich von sechs Paketen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598)
+
+Ein gemeinsames experimentelles Paket für Windows x64 und gfx1151. Das GitHub-Artefakt läuft laut Metadaten am 20.01.2027 um 10:38 Uhr MEZ ab. Das äußere Archiv und danach das enthaltene ZIP in einen neuen Ordner entpacken. In Unsloth Studio den Ordner `hip` wählen. `.kpack` bleibt direkt daneben. Die installierte Engine getrennt halten. Für die Verwendung sind weder Skripte noch ein lokaler Build oder zusätzliche NPU-Software erforderlich.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150024603 | `3b901c918118d4a03f48fc2884d860b9ab5028c6af1e8aa4692f8ea36797a3dd` |
+| `Qwen4-Rulith_Portable_gfx1151_Test54-Studio.zip` | 150024395 | `b36d773b7b39ece764b62dbbf9ecbd949baeb53b160eaf39ef598b4869f4b68f` |
+
+Der unabhängige Abgleich erfasste 335 Einträge, 120 Quellpins, acht neu gebaute Bibliotheken, die unveränderten Laufzeitdateien und Kernelpakete aus Test43, alle Manifest-Hashes, Lizenzen und 4.296 lokale Importverweise in 23 x64-PE-Dateien. Dynamisch nachgeladene Bibliotheken sind nur teilweise geprüft. Die neuen Nano-Pfade bleiben bis zur Messung auf der Zielhardware experimentell.
+
 ## Test53
 
 [Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819) · [Quellstand 972451c3](https://github.com/Griggelor/Qwen4-Rulith/tree/972451c3210324c97c670224f96e1f2aedffd75a) · [Prüfbericht](../verification/analysis53/package.json) · [Schalter](TEST53.md) · [Vergleich von fünf älteren und aktuellen Paketen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50696824391)

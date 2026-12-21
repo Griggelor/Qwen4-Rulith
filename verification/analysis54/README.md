@@ -9,6 +9,8 @@
 3. [Paketprüfung](archive.py) mit dem äußeren GitHub-Archiv, dessen SHA-256, der vollständigen Build-SHA, dem geprüften Engine-Verzeichnis, dem Test43-Archiv und dem JSON der acht nativen DLL-Hashes ausführen. Die Prüfung kontrolliert das innere Archiv, alle Manifestwerte, den unveränderten Runtime-Anteil, die Importe, DLL-Nachweise und Lizenzen. Test- und Diagnostikprogramme werden nicht mitgeliefert.
 4. Die [Windows-CPU-Pipeline](../../.github/workflows/test54-cpu.yml) verwendet den getrennten synthetischen Kontrollbau und frühere Regressionstests. [Auswertung](../analysis53/evidence.py) übernimmt nur Zähler aus dem Joblog. Die [ONNX-Prüfung](../../.github/workflows/test54-runtime.yml) ist ein isoliertes CPU-Orakel. Sie prüft auch die Ablehnung einer reinen CPU-Bibliothek im Produktionsweg.
 
+Die [sechs archivierten Distributionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) werden durch [diesen Workflow](../../.github/workflows/test54-packages.yml) getrennt heruntergeladen und gegen ihre jeweiligen äußeren und inneren Pins sowie jeden Manifest-Eintrag geprüft. Für Test54 gelten [dieses Paket](package.json) und [diese Bau-Hashes](native.json). Der [Digest-Job](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772109272) hat alle acht Bibliotheken aus dem Windows-Protokoll verifiziert.
+
 ## Neue Tests
 
 Der [Hostlauf](../../.github/workflows/test54-host.yml) überträgt den hashgeprüften Windows-Quellstand auf Linux und startet `python3 verification/analysis54/replay.py engine`. Darin liegen die bisherigen Test53-Kontrollen und die folgenden Ergänzungen.
