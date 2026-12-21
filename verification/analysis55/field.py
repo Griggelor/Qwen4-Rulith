@@ -152,11 +152,15 @@ if __name__=='__main__':
                 assert ref==nano.run(exe,b,0,'f16',True,True,layout)
             assert ref==nano.run(exe,b,3,'f16',True)
             print('PASS HTTP mixed HC F16 vs F32 including MTP and cold/warm prefix')
+            # Keep attention arithmetic fixed for a storage-only comparison.
+            # Report any cross-FA difference independently, even on F32.
+            refs={True:ref,False:nano.run(exe,a,0,'f16',False)}
+            print('F32 cross-FA token equality',refs[False]==refs[True],flush=True)
             for bf in (False,True):
                 mix=root/('bf16mix.gguf' if bf else 'f16mix.gguf')
                 convert(f,mix,True,mix_only=True,bfloat=bf)
                 for depth in (0,3):
                     for flash in (False,True):
-                        assert ref==nano.run(exe,mix,depth,'f16',flash)
+                        assert refs[flash]==nano.run(exe,mix,depth,'f16',flash), (bf,depth,flash)
                 print('PASS HTTP mix-only', 'bf16' if bf else 'f16','MTP off/on and FA off/on')
         else: raise ValueError('unknown suite')

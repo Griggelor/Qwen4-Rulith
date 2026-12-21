@@ -639,7 +639,7 @@ index 4cd2ac6..02011d6 100644
      // returns a pair of pointer to the chunk (nullptr if not found) and its start index in tokens
      std::pair<const mtmd::input_chunk_ptr *, size_t> find_next_media_chunk(size_t idx) const;
 diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
-index 29ba2a4..ad3de97 100644
+index 29ba2a4..35eadaa 100644
 --- a/tools/server/server-context.cpp
 +++ b/tools/server/server-context.cpp
 @@ -490,19 +490,28 @@ static std::vector<llama_token> server_accept_replay(
@@ -684,7 +684,16 @@ index 29ba2a4..ad3de97 100644
      std::mt19937 spec_synth_rng;
  
      // strixllama: speculative sampling (STRIX_SPEC_SAMPLING, see common_sampler_sample_and_accept_n_spec): when this
-@@ -1498,6 +1508,7 @@ struct server_slot {
+@@ -1490,6 +1500,8 @@ struct server_slot {
+     int64_t t_print_last = 0;
+     int32_t n_gen_last = 0;
+     uint64_t q4r_clone_kept=0, q4r_clone_skipped=0, q4r_restore_count=0;
++    uint64_t stream_events55=0, stream_through55=0;
++    bool cancelled55=false;
+ 
+     void reset() {
+         SLT_DBG(*this, "%s", "\n");
+@@ -1498,6 +1510,7 @@ struct server_slot {
          pause43 = {};
          pause43_round = false;
          spec_is_replay = false;
@@ -692,7 +701,16 @@ index 29ba2a4..ad3de97 100644
          ple_announced  = -1;
  
          last_nl_pos    = 0;
-@@ -1668,7 +1679,7 @@ struct server_slot {
+@@ -1530,6 +1543,8 @@ struct server_slot {
+         // note: callback_on_reset() must have run before this, see release()
+         stats = {};
+         q4r_clone_kept=q4r_clone_skipped=q4r_restore_count=0;
++        stream_events55=stream_through55=0;
++        cancelled55=false;
+         n_accepted_per_pos.clear();
+         spec_len_arm = -1;
+         spec_len_t   = 0;
+@@ -1668,7 +1683,7 @@ struct server_slot {
      int get_n_draft_max() const {
          GGML_ASSERT(task);
  
@@ -701,7 +719,7 @@ index 29ba2a4..ad3de97 100644
              return 0;
          }
  
-@@ -1723,29 +1734,38 @@ struct server_slot {
+@@ -1723,29 +1738,39 @@ struct server_slot {
  
              GGML_ASSERT(spec_i_batch.empty());
  
@@ -737,14 +755,15 @@ index 29ba2a4..ad3de97 100644
          if (is_processing()) {
              GGML_ASSERT(task);
  
-+            SLT_INF(*this,"Q4R_END55 gen=%llu drafted=%llu accepted=%llu verifies=%llu restores=%llu replay=%d sent_bytes=%llu stop=%d\n",
++            SLT_INF(*this,"Q4R_END55 gen=%llu drafted=%llu accepted=%llu verifies=%llu restores=%llu replay=%d sent_bytes=%llu stop=%d stream_events=%llu stream_through=%llu cancelled=%d\n",
 +                (unsigned long long)stats.n_gen,(unsigned long long)stats.n_draft_tokens,
 +                (unsigned long long)stats.n_draft_accepted,(unsigned long long)stats.n_draft_verif_steps,
-+                (unsigned long long)q4r_restore_count,int(spec_is_replay),(unsigned long long)n_sent_text,int(stop));
++                (unsigned long long)q4r_restore_count,int(spec_is_replay),(unsigned long long)n_sent_text,int(stop),
++                (unsigned long long)stream_events55,(unsigned long long)stream_through55,int(cancelled55));
              SLT_INF(*this, "stop processing: n_tokens = %d, truncated = %d\n", prompt.n_tokens(), truncated);
  
              t_last_used = ggml_time_us();
-@@ -3428,6 +3448,12 @@ private:
+@@ -3428,6 +3453,12 @@ private:
          }
  
          q4r_configure_profile(has_mmproj);
@@ -757,7 +776,7 @@ index 29ba2a4..ad3de97 100644
  
          for (int i = 0; i < params_base.n_parallel; i++) {
              server_slot & slot = slots[i];
-@@ -5084,6 +5110,7 @@ private:
+@@ -5084,6 +5115,7 @@ private:
                  }
                  auto & rt=slot.rt45;
                  rt={};
@@ -765,7 +784,7 @@ index 29ba2a4..ad3de97 100644
                  const auto & cfg45=task.params.sampling;
                  const bool requested_mode45=q4r_feature_on(true,-1,q4r_env_state("Q4R_REALTIME45"));
                  const bool flash_df45=requested_mode45 && spec && common_speculative_q4r_flash45(spec.get());
-@@ -5096,12 +5123,26 @@ private:
+@@ -5096,12 +5128,26 @@ private:
                          llama_model_n_layer_nextn(llama_get_model(ctx_dft)),llama_get_model(ctx_dft)==model_tgt,q4r_projector37);
                  const bool df45=q4r_muse36 || flash_df45;
                  const bool requested45=requested_mode45 && (mtp45 || df45);
@@ -793,7 +812,7 @@ index 29ba2a4..ad3de97 100644
                      !cfg45.backend_sampling && (cfg45.temp==0.f || (slot.spec_sampling && cfg45.temp>0.f &&
                      cfg45.seed==LLAMA_DEFAULT_SEED && !std::getenv("STRIX_SPEC_QSCALE")));
                  if(rt.enabled) {
-@@ -5146,6 +5187,12 @@ private:
+@@ -5146,6 +5192,12 @@ private:
                          int(slot.chat37.use_lex),int(slot.chat37.use_echo),int(base.second36));
                      slot.rounds36.on=false; // use source-specific Q4R_ROUTE45 counters
                  }
@@ -806,7 +825,20 @@ index 29ba2a4..ad3de97 100644
                  if(requested45) SLT_INF(slot,"Q4R_REALTIME45 active=%d model=%d dict=%d advanced=%d shadow=%d flash_df=%d\n",
                      int(rt.enabled),int(rt.model),int(rt.dictionary),int(rt.extra),int(rt.shadow),int(flash_df45));
              }
-@@ -5486,6 +5533,16 @@ private:
+@@ -5442,6 +5494,12 @@ private:
+         } else {
+             res->content = slot.generated.substr(slot.n_sent_text - tkn.text_to_send.size(), tkn.text_to_send.size());
+             res->tokens.assign(1, tkn.tok);
++            // Partial UTF-8 can span tokens. An event and a generated token
++            // are not interchangeable. This is queue handoff, not client ACK.
++            if (!is_progress) {
++                ++slot.stream_events55;
++                slot.stream_through55=slot.stats.n_gen;
++            }
+         }
+ 
+         res->n_decoded             = slot.stats.n_gen;
+@@ -5486,6 +5544,16 @@ private:
                  r.searches,(long long)r.search_us,r.veto,r.probes[1],r.probes[2],r.probes[3],r.restores);
              SLT_INF(slot,"Q4R_SEARCH46 blocked=%d misses=%d exact=%d lex=%d phrase=%d short=%d long=%d fit=%d\n",
                      r.blocked46,r.misses46,r.hits46[3],r.hits46[4],r.hits46[5],r.class46[0],r.class46[1],r.fits46);
@@ -823,10 +855,11 @@ index 29ba2a4..ad3de97 100644
              if (r.rank49) SLT_INF(slot,"Q4R_MATCH49 decisions=%d declined=%d verified=%d recalled=%d longer=%d\n",
                      r.decisions49,r.declined49,slot.lookup32.verified,slot.lookup32.recovered36,slot.lookup32.longer36);
              for(int i=0;i<9;++i) for(int j=0;j<8;++j) {
-@@ -6488,6 +6545,12 @@ private:
+@@ -6488,6 +6556,13 @@ private:
                      bool found = false;
                      for (auto & slot : slots) {
                          if (slot.task && slot.task->id == task.id_target) {
++                            slot.cancelled55=true;
 +                            if (slot.spec_is_replay) {
 +                                SLT_INF(slot, "cancel replay: draft=%zu checkpoint=%d generated=%llu restores=%llu\n",
 +                                        slot.spec_draft.size(), slot.spec_ckpt.pos_max, (unsigned long long) slot.stats.n_gen,
@@ -836,7 +869,7 @@ index 29ba2a4..ad3de97 100644
                              slot.release();
                              found = true;
                              break;
-@@ -6981,6 +7044,7 @@ private:
+@@ -6981,6 +7056,7 @@ private:
              }
              auto & rt=slot.rt45;
              rt.enabled=true;
@@ -844,7 +877,7 @@ index 29ba2a4..ad3de97 100644
              rt.model=type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH?q4r45::arm::dflash:
                  type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP?q4r45::arm::mtp:q4r45::arm::ar;
              rt.compat46=q4r_env_state("Q4R_COMPAT45")==1;
-@@ -7015,7 +7079,8 @@ private:
+@@ -7015,7 +7091,8 @@ private:
                  const char * piece=llama_vocab_get_text(vocab,t);
                  return piece && piece[0]>='0' && piece[0]<='9' && !piece[1]?int(piece[0]-'0'):-1;
              };
@@ -854,7 +887,7 @@ index 29ba2a4..ad3de97 100644
                  [](){return ggml_time_us();},true);
              rt.start=t0;
              if(rt.copy()) draft.assign(rt.copies,rt.copies+rt.requested);
-@@ -7680,8 +7745,8 @@ private:
+@@ -7680,8 +7757,8 @@ private:
                      const bool cool46=slot.lookup32.cooldown || chat46.learned.cooldown || chat46.phrase.cooldown;
                      const int matches46=chat46.learned.matches+chat46.phrase.matches;
                      const int ranks49=rt.decisions49;
@@ -865,7 +898,7 @@ index 29ba2a4..ad3de97 100644
                          +[](q4r_lookup32 & base,int available,double rate,int group) {
                              return base.choose(available,rate,group);
                          });
-@@ -8833,6 +8898,12 @@ private:
+@@ -8833,6 +8910,12 @@ private:
                          metrics.add_prompt_cached(n_past);
  
                          slot.prompt.tokens.keep_first(n_past);
@@ -878,7 +911,7 @@ index 29ba2a4..ad3de97 100644
  
                          // this is to signal the client that the request has started processing
                          if (slot.task->params.stream) {
-@@ -9825,7 +9896,8 @@ private:
+@@ -9825,7 +9908,8 @@ private:
                  if (need_clone) ++slot.q4r_clone_kept;
                  else ++slot.q4r_clone_skipped;
  
@@ -888,7 +921,7 @@ index 29ba2a4..ad3de97 100644
                  GGML_ASSERT(slot.spec_draft_q.empty() || (slot.spec_draft_q.size() == slot.spec_draft.size()));
                  const auto & synth_probs = common_speculative_get_synth_probs(spec.get());
                  const int64_t t_smp0 = strixllama_spec_timing::enabled() ? ggml_time_us() : 0;
-@@ -9839,7 +9911,11 @@ private:
+@@ -9839,7 +9923,11 @@ private:
                  const bool use_rejection = !slot.spec_sampling && slot.use_spec_rejection() && !slot.spec_draft_q.empty();
  
                  std::vector<llama_token> accepted;
@@ -901,7 +934,7 @@ index 29ba2a4..ad3de97 100644
                      // synthetic acceptance replaces verification entirely, so it comes first
                      accepted = server_sample_and_accept_synth(
                              slot.smpl.get(), slot.ctx_tgt, spec_i_batch, slot.spec_draft,
-@@ -9871,7 +9947,7 @@ private:
+@@ -9871,7 +9959,7 @@ private:
                      }
                  }
  
@@ -910,7 +943,7 @@ index 29ba2a4..ad3de97 100644
  
                  const bool use_ckpt_tgt =
                      ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
-@@ -9880,6 +9956,14 @@ private:
+@@ -9880,6 +9968,14 @@ private:
                  // check for partial draft acceptance
                  if (n_rollback > 0) {
                      if (use_ckpt_tgt) {
@@ -925,20 +958,22 @@ index 29ba2a4..ad3de97 100644
                          if (branch53.pending) { branch53.pending=false; branch53.stopped=true; }
                          if (trace > 0) {
                              SLT_INF(slot, "accepted %2zu/%2zu draft tokens (restore checkpoint)\n", accepted.size() - 1, slot.spec_draft.size());
-@@ -9919,6 +10003,12 @@ private:
+@@ -9919,6 +10015,14 @@ private:
                          if (slot.rounds36.start) slot.rounds36.finish(q4r_round36::restore,int(n_draft),0,ggml_time_us());
                          slot.rt45.defer(int(n_draft),int(slot.spec_draft.size())-1);
                          ++slot.q4r_restore_count;
 +                        if (slot.q4r_restore_count < 3 || !(slot.q4r_restore_count % 128) ||
 +                                llama_vocab_is_eog(vocab,slot.spec_draft.back())) {
-+                            SLT_INF(slot,"Q4R_REPLAY55 phase=restore n=%zu rollback=%u checkpoint=%d terminal=%d gen=%llu restores=%llu\n",
++                            SLT_INF(slot,"Q4R_REPLAY55 phase=restore n=%zu rollback=%u checkpoint=%d terminal=%d gen=%llu restores=%llu eog_pos=%zu sent_bytes=%llu stream_events=%llu\n",
 +                                slot.spec_draft.size(),n_rollback,ckpt.pos_max,int(llama_vocab_is_eog(vocab,slot.spec_draft.back())),
-+                                (unsigned long long)slot.stats.n_gen,(unsigned long long)slot.q4r_restore_count);
++                                (unsigned long long)slot.stats.n_gen,(unsigned long long)slot.q4r_restore_count,
++                                llama_vocab_is_eog(vocab,slot.spec_draft.back())?slot.spec_draft.size():size_t(0),
++                                (unsigned long long)slot.n_sent_text,(unsigned long long)slot.stream_events55);
 +                        }
                          common_sampler_copy(smpl_save.get(), slot.smpl.get());
  
                          return;
-@@ -9955,7 +10045,7 @@ private:
+@@ -9955,7 +10059,7 @@ private:
                      slot.pause43.observe(int(n_draft), int(accepted.size())-1);
                  }
                  if (glim_trace) {
@@ -947,7 +982,7 @@ index 29ba2a4..ad3de97 100644
                          glim_row(slot.ctx_tgt, spec_i_batch[i], slot.stats.n_gen, i, n_draft + 1,
                                  i < n_draft ? slot.spec_draft[i] : -1, i < accepted.size() ? accepted[i] : -1);
                      }
-@@ -10009,7 +10099,7 @@ private:
+@@ -10009,7 +10113,7 @@ private:
              const auto ids = std::move(slot.spec_draft);
  
              size_t n_accepted = ids.size() - 1;
@@ -956,7 +991,7 @@ index 29ba2a4..ad3de97 100644
                  n_accepted--;
              }
              if (!slot.spec_is_replay) {
-@@ -10034,7 +10124,9 @@ private:
+@@ -10034,7 +10138,9 @@ private:
              }
  
              // add accepted tokens to the prompt
@@ -968,7 +1003,7 @@ index 29ba2a4..ad3de97 100644
  
              slot.sampled = ids.back(); // last accepted token
 diff --git a/tools/server/server.cpp b/tools/server/server.cpp
-index 2fbe0a8..9510ed5 100644
+index 2fbe0a8..0137efb 100644
 --- a/tools/server/server.cpp
 +++ b/tools/server/server.cpp
 @@ -6,6 +6,12 @@
@@ -1151,7 +1186,7 @@ index 2fbe0a8..9510ed5 100644
  static bool q4r_perf_configure(const common_params & p) {
      const int master=q4r_perf_env_state(std::getenv("Q4R_PERF_AUTO"));
      q4r_perf_family family=q4r_perf_family::none;
-@@ -234,15 +379,30 @@ static bool q4r_perf_configure(const common_params & p) {
+@@ -234,22 +379,47 @@ static bool q4r_perf_configure(const common_params & p) {
          if (!enable || std::getenv(name)) return true;
          return set(name,"1") && read(name,"1")==1;
      };
@@ -1170,6 +1205,8 @@ index 2fbe0a8..9510ed5 100644
 +    const bool eligible55=test53.active && enable55;
 +    const bool studio55=p.n_batch==p.n_ubatch && (p.n_batch==4096 || p.n_batch==8192);
 +    const char * provenance55=studio55?"2":!p.n_ubatch_explicit?"1":"0";
++    const bool batch_override55=std::getenv("Q4R_PREFILL55_DEFAULTS")!=nullptr;
++    const bool route_override55=std::getenv("Q4R_ROUTE55")!=nullptr;
 +    if (eligible55 && !std::getenv("Q4R_PREFILL55_DEFAULTS") && !set("Q4R_PREFILL55_DEFAULTS",provenance55)) return false;
 +    if (!set_default("Q4R_ROUTE55",eligible55) ||
 +        !set_default("Q4R_DFLASH_FEATURE_BATCH",eligible55 && test53.flash &&
@@ -1181,20 +1218,52 @@ index 2fbe0a8..9510ed5 100644
 +            int(eligible55),int(family),int(!p.mmproj.empty()),read("Q4R_ROUTE55","1"),
 +            read("Q4R_PREFILL55_DEFAULTS","2")==1?"studio_limit":read("Q4R_PREFILL55_DEFAULTS","1")==1?"default":"pin",
 +            request54==-1?"profile":"environment",decision.explicit_mask);
++    SRV_INF("Q4R_OPTIONS55 batch_override=%d route_override=%d memory43=%d prefill33=%d media=%d autodraft=%d master=%d profile=%d compat=%d\n",
++            int(batch_override55),int(route_override55),q4r_perf_env_state(std::getenv("Q4R_MEMORY43")),
++            q4r_perf_env_state(std::getenv("Q4R_PREFILL33")),q4r_perf_env_state(std::getenv("Q4R_MEDIA55")),
++            q4r_perf_env_state(std::getenv("Q4R_AUTODRAFT55")),master,q4r_perf_env_state(std::getenv("Q4R_PROFILE")),
++            q4r_perf_env_state(std::getenv("Q4R_COMPAT45")));
      for (const char * name : {"Q4R_MTP_NORM54","Q4R_NANO_SPARSE54","STRIX_NANO_ROUTER_RANK54",
                                "Q4R_NANO54_GDP","Q4R_NANO_PREFILL54","Q4R_NANO_PRUNE54",
                                "Q4R_NANO_PAIR54","Q4R_NANO54_GDP_PREFILL"}) {
-@@ -470,6 +630,9 @@ int llama_server(int argc, char ** argv) {
++        const bool inherited55=std::getenv(name)!=nullptr;
+         if (!set_default(name,active54)) {
+             SRV_ERR("Q4R_TEST54 failed to set %s\n",name);
+             return false;
+         }
++        if (nano39 || inherited55) SRV_INF("Q4R_FEATURE55 key=%s source=%s requested=%d configured=%d\n",
++            name, inherited55?"environment":active54?"profile":"unset",int(active54),read(name,"1"));
+     }
+     SRV_INF("Q4R_PROFILE54 active=%d mtp=%d sparse=%d router=%d gdp=%d direct=%d prune=%d pair=%d tail=%d\n",
+             int(active54), read("Q4R_MTP_NORM54","1"),read("Q4R_NANO_SPARSE54","1"),read("STRIX_NANO_ROUTER_RANK54","1"),
+@@ -470,6 +640,15 @@ int llama_server(int argc, char ** argv) {
      }
  
  #if defined(_WIN32)
 +    if (q4r_perf_env_state(std::getenv("Q4R_TEST55"))!=0 &&
 +        q4r_perf_env_state(std::getenv("Q4R_AUTODRAFT55"))!=0 &&
-+        q4r_perf_env_state(std::getenv("Q4R_COMPAT45"))!=1 && !q4r_spec55_startup(params)) return 1;
++        q4r_perf_env_state(std::getenv("Q4R_COMPAT45"))!=1 && !q4r_spec55_startup(params)) {
++        // A failed preflight never reaches the normal logger shutdown.
++        SRV_ERR("%s","Q4R_SPEC55 rejected=1 use one --spec-type and one draft model, or one MTP and an approved DMTP sidecar\n");
++        common_log_flush(common_log_main());
++        server_stream_session_manager_stop();
++        return 1;
++    }
      // Only the standalone server entrypoint owns the process-wide defaults.
      // Called after actual CLI/environment parameter resolution, before any
      // model, graph, draft or warm-up. Never set process defaults in router/CLI embedding.
-@@ -486,7 +649,8 @@ int llama_server(int argc, char ** argv) {
+@@ -480,13 +659,18 @@ int llama_server(int argc, char ** argv) {
+         SRV_INF("Q4R_SPEC_NORMALIZED schema=1 old=2 new=1 kind=%d\n",
+                 params.speculative.types.front()==COMMON_SPECULATIVE_TYPE_DRAFT_MTP ? 1 : 2);
+     }
+-    if (!q4r_perf_configure(params)) return 1;
++    if (!q4r_perf_configure(params)) {
++        common_log_flush(common_log_main());
++        server_stream_session_manager_stop();
++        return 1;
++    }
+ #ifndef Q4R_BUILD44
+ #define Q4R_BUILD44 local
  #endif
  #define Q4R_BUILD44_STR_(x) #x
  #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)

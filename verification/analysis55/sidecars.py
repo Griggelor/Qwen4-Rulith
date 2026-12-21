@@ -47,7 +47,8 @@ with tempfile.TemporaryDirectory(prefix='flash next ') as tmp:
             probe('approved_sidecar=1 dual=0',pair+['--temp','0','--mmproj',other])
             probe('approved_sidecar=1 dual=1',pair+['--temp','0'])
             probe('approved_sidecar=1 dual=0',['-md',draft,'--spec-draft-model',mtp,'--spec-type','draft-dflash2,draft-mtp','--temp','0.6'])
-            probe('conflicting draft paths',['-md',draft,'--spec-draft-model',mtp,'--spec-type','draft-mtp'],True)
+            for _ in range(5):
+                probe('conflicting draft paths',['-md',draft,'--spec-draft-model',mtp,'--spec-type','draft-mtp'],True)
             mtp.unlink()
             first=draft
         else:
