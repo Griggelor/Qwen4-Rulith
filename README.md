@@ -6,7 +6,7 @@
 
 [Test57 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/BUILD57.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729)
 
-Test57 is the experimental Windows x64 build for gfx1151. Windows CPU tests cover [synthetic 130k Nano prefill](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) and [two-image history with draft switching](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190). Original models on the target GPU, the private Studio chat and NPU performance still need device tests. The main engine baseline remains unchanged.
+Test57 is the experimental Windows x64 build for gfx1151. Windows CPU tests cover [synthetic 130k Nano prefill](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) and [two-image history with draft switching](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190). [First Studio results on the Radeon 8060S](https://github.com/Griggelor/Qwen4-Rulith/blob/test57-nano-vision/docs/FIELD57.md) cover the Nano long-context repetition, a separate successful image test and Flash Next and Muse throughput. Full qualification and NPU measurements remain open. The main engine baseline remains unchanged.
 
 ## Previous builds
 
