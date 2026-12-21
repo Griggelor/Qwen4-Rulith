@@ -1,12 +1,14 @@
 # Qwen4-Rulith
 
-**[Plan für Test55](docs/TEST55.md)** · [Erste Ergebnisse aus Studio](docs/FIELD54.md) · Priorität haben der Stillstand bei Flash Next, der Nano-Start und automatische Profile ohne zusätzliche BAT-Schalter. Der Plan ändert das Test54-Paket nicht.
+**[Test55 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Automatik und Grenzen](docs/BUILD55.md) · [Prüfsummen](docs/PORTABLE.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-**Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
+Flash Next wählt lokale Drafter und berücksichtigt Bild, Audio und Präfix pro Anfrage. Nano erhält die HC-Korrektur und die automatischen Test54-Vorgaben. Muse begrenzt große Standardbatches. Der Test54-Stillstand wurde nachgestellt und die Korrektur mit Kontrollantworten geprüft. [Sieben Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) · [Reproduktion](verification/analysis55/README.md). Die Freigabe an den Zielmodellen ist offen.
 
-[Test54a und Test54b](docs/TEST54.md) sind die aktuelle Entwicklung. [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Prüfsummen](docs/PORTABLE.md) · [Sechs Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) · [Nano-Prefill](docs/PREFILL54.md) · [Schalter und Grenzen](docs/TEST54.md) · [Reproduktion](verification/analysis54/README.md)
+## Rückfall Test54
 
-Die acht neuen Nano-Pfade werden über `Q4R_TEST54=1` angefordert. Die parallelen Projektionen und die Schattenprüfung des Ausgabekopfs sind separat. Ohne zusätzliche Schalter gelten die Test53-Profile. Geräteabnahme und Zeitmessungen sind offen.
+[Test54a und Test54b](docs/TEST54.md) bleiben als Vergleich verfügbar. [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Prüfsummen](docs/PORTABLE.md) · [Sechs Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) · [Nano-Prefill](docs/PREFILL54.md) · [Schalter und Grenzen](docs/TEST54.md) · [Reproduktion](verification/analysis54/README.md)
+
+Im ursprünglichen Test54-Bau gelten andere Vorgaben. Die acht Nano-Pfade werden über `Q4R_TEST54=1` angefordert. Die parallelen Projektionen und die Schattenprüfung des Ausgabekopfs sind separat. Ohne zusätzliche Schalter gelten die Test53-Profile. Geräteabnahme und Zeitmessungen sind offen.
 
 ## Vergleichsstand Test53
 

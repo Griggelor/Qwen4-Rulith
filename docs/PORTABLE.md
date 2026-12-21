@@ -1,6 +1,17 @@
 # Portable Windows-Bauten für gfx1151
 
-[Echtsystembefunde zu Test54](FIELD54.md) · [Test55 ist in Planung](TEST55.md). Für Test55 gibt es noch kein Paket.
+## Test55 · Windows x64 für Unsloth Studio
+
+[Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325) · [Bau-Commit](https://github.com/Griggelor/Qwen4-Rulith/tree/5041f44c5adf268b127f7393306cf286d54f67c8) · [Paketbericht](../verification/analysis55/package.json) · [DLL-Hashes](../verification/analysis55/native.json) · [Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) · [Automatik und Grenzen](BUILD55.md)
+
+Das GitHub-Artefakt läuft laut Metadaten am 20.01.2027, 14:22 Uhr MEZ ab. Zuerst das GitHub-Archiv und dann das enthaltene ZIP in einen neuen Ordner entpacken. In Studio den Unterordner `hip` als Custom Engine wählen. `.kpack` bleibt direkt daneben. Test54 getrennt behalten. Das Paket enthält weder Modellgewichte noch die Entwicklungswerkzeuge. Kein zusätzlicher lokaler Build oder automatischer Modell-Download.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150052522 | `60dc74939d1ce656792b16a4300977b2eac5c43e10db83106bc49c3198cfdfda` |
+| `Qwen4-Rulith_Portable_gfx1151_Test55-Studio.zip` | 150052314 | `f9fe9e6349cc6b436655f8bd894d4ab05f23338648da6143a74dc176b992782c` |
+
+Der unabhängige Abgleich erfasste 335 Einträge, 126 Quellnachweise, acht neu gebaute Engine-Bibliotheken, 23 x64-Programme und Bibliotheken sowie 4296 lokal importierte Symbole. Laufzeit, Launcher, festgeschriebene Lizenzdateien und Herkunft sind geprüft. [Separates Bauprotokoll der acht Bibliotheken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17440313833), äußere SHA-256 `eab937c53ad91ecbb949dd3af150811a29fa9ef02f524d6a139b43a638d556bc`. Für Studio genügt das oben verlinkte Paket. Die späteren Änderungen am Zweig betreffen Prüfnachweise und Dokumentation. Die tatsächlich nachgeladenen Treibermodule, Studio und die realen Zielmodelle benötigen die Geräteabnahme.
 
 ## Test54a und Test54b
 

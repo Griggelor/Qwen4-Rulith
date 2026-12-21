@@ -1,21 +1,26 @@
 # Entwicklungsroadmap · Test46 bis Test55
 
-## Nächste Testversion · [Test55](TEST55.md)
+## Test55 · Umsetzung und Geräteabnahme
 
-**21.12.2026 · Planung, noch keine Umsetzung.** Aus [13 Studio-Protokollen](FIELD54.md) ergeben sich zwei blockierende Fehler. Flash Next verarbeitet beim n-Gramm-Retry nach dem letzten Fortschrittsbericht minutenlang weitere Batches. Nano erreicht auch bei aktivem Test54-Profil die HC-Typprüfung und bricht ab.
+[Ursprünglicher Auftrag](TEST55.md) · [Paket und Bedienung](BUILD55.md) · [Fallstatus](STATUS.md) · [Test54 im Feld](FIELD54.md)
 
-| Priorität | Geplanter Umfang |
-| --- | --- |
-| P0 · 55a–c | Endtoken und Replay bei Checkpoints, Abbruch und Fortsetzung, Nano-HC-Typvertrag, Flash-EXL3-Klassifikation, eindeutige Startparameter und sichtbare Rückfälle. |
-| P1 · 55d–e | Automatische lokale Drafterauswahl, sichere Textanfragen bei geladenem Projektor, Einzel- und Dualvergleich, dynamische Prefill-Wahl, Muse-Speicher und qualifizierte Geräteaufteilung. |
-| P2 · 55f | Exakte Treffer, Suchkosten, adaptive Pausen, Zähler und Skipgram mit getrennten Erfolgsmaßen. |
-| Freigabe · 55g | Normalstart ohne zusätzliche Schalter, Vorrang expliziter Werte und Nachweis der realen Ausführung, Parität und des Nutzens je Modell. |
+**21.12.2026** · 55a bis 55g sind in den experimentellen Windows-Bau integriert. Die nachfolgenden Prüfungen benötigen echte Modelle und Geräte. [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325) und [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) sind gesondert dokumentiert. Die Leistungsfreigabe bleibt offen.
+
+| Bereich | Integriert und kontrolliert | Nächster Gerätenachweis |
+| --- | --- | --- |
+| 55a | Terminales Replay ohne Bonus, Schutz vor zweiter Rücknahme, Abschlusszähler | Ursprünglicher langer Dialog, Stop und Abbruch bei tatsächlichem MTP, DFlash und Lookup. Zustand danach prüfen. |
+| 55b | Nano-F32-Vertrag und Mischgewichte | Typ der echten Matrix, Graphreservierung und 7.359 Tokens, FA und MTP getrennt. Alle acht HIP-Kandidaten auf Dispatch, Logits und Zeit prüfen. |
+| 55c | EXL3-Header, doppelte Aliasse, automatische Profile und Vetos | Studio-Neustart, Retry und Modellwechsel. Effektive Argumente und Ausführung getrennt belegen. |
+| 55d | Lokale Kopfsuche und automatische Medienprüfung | Text → Bild → Folgefrage mit Bildhistorie → neuer Text ohne Projektorwechsel. Einzelköpfe bei Sampling, Dual nur unter zugelassenen Bedingungen. |
+| 55e | Vorabentscheidung für Muse und Druckregel für Flash/Nano. Messprogramm mit drei gepaarten Durchläufen. Test53-NPU-Prüfung erhalten | Reale RAM-Spitzen, TTFT und Durchsatz über die Kontextanker. Separate QSA-, PLE-, Kopier-, HIP- und Providerzeiten. |
+| 55f | Quellkosten, bestätigte Fortsetzung, Wiederprobe, Ziffern und Positionen | Wörterbuch aus, exakt und vollständig bei gleicher Modellwahl. Freier Text, Code, Zahlen und entfernte Kopien getrennt. |
+| 55g | Quellprüfung, Windows-Paket, Regression und Archivvergleich | Unveränderte Parameter, kalte und warme A/B-Paare, keine semantischen Abweichungen. Bei Rückschritt Ursache zuordnen und Einzelweg zurücknehmen. |
 
 ## Bisheriger Bau und offene Nachweise
 
 [Entwicklungsstand](STATUS.md) · [Regler und Schalter](TEST48.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Frühere Abnahmeanforderungen](REGRESSION45.md)
 
-**Aktueller Entwicklungsstand [Test54a und Test54b](TEST54.md)** · Der gemeinsame Windows-Bau übernimmt die Test53-Profile. Die neuen Nano-Pfade bleiben bis zur Geräteabnahme einzeln oder als Gruppe zuschaltbar.
+**Vorheriger Entwicklungsstand [Test54a und Test54b](TEST54.md)** · Der gemeinsame Windows-Bau übernimmt die Test53-Profile. Die neuen Nano-Pfade bleiben bis zur Geräteabnahme einzeln oder als Gruppe zuschaltbar.
 
 | Bereich | Integriert | Noch zu prüfen |
 | --- | --- | --- |
