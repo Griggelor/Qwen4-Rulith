@@ -11,7 +11,7 @@ Laut GitHub läuft das Artefakt am 20.01.2027 um 20:29 Uhr MEZ ab. Angemeldet he
 | GitHub-Archiv | 150078496 | `9bdb27946edaebd35d32f85faa6a78815780831c7088b7d8a439d118f68dff50` |
 | `Qwen4-Rulith_Portable_gfx1151_Test59-Studio.zip` | 150078288 | `f6b3c57a914724a6445ec0a52b3d18eca41ef5621b66d7054e0f1f40b68e155e` |
 
-Der unabhängige Download-Abgleich bestätigt 335 Einträge, 132 Quelldateien, alle acht neu gebauten Engine-DLLs, 23 x64-Dateien und 4.316 lokale Importsymbole. Dynamische Aufrufe einschließlich der Windows-DXGI-Abfrage erfordern einen gesonderten Gerätetest. [Artefakt und getrenntes Bauprotokoll](../verification/analysis59/artifacts.json) · [Elf Originalpakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) · [Offene Geräteabnahme](STATUS.md)
+Der unabhängige Download-Abgleich bestätigt 335 Einträge, 132 Quelldateien, alle acht neu gebauten Engine-DLLs, 23 x64-Dateien und 4.316 lokale Importsymbole. Die [erste Studio-Serie](FIELD59.md) bestätigt auf der 8060S auch die dynamische DXGI-Abfrage für das lokale Speicherbudget. [Artefakt und getrenntes Bauprotokoll](../verification/analysis59/artifacts.json) · [Elf Originalpakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) · [Stand der Geräteabnahme](STATUS.md)
 
 ## Test58 · Windows x64 für Unsloth Studio
 

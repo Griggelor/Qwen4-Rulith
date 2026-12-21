@@ -1,6 +1,6 @@
 # Entwicklungsroadmap · Test59
 
-**21.12.2026** · [Prüfstatus](STATUS.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
+**21.12.2026** · [Prüfstatus](STATUS.md) · [Erste Studio-Serie](FIELD59.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
 
 ## Stand und nächste Schritte
 
@@ -8,7 +8,14 @@
 
 1. **Speicherentscheidung umgesetzt.** Bei bestätigter Auslagerung auf eine ROCm-GPU prüft Test59 den gemeinsamen Bedarf von MTP und DFlash2 gegen das verfügbare VRAM-Budget. Die Host-Prüfung berücksichtigt eine Notreserve und gegebenenfalls eine eigene Eingabetabelle. Nach dem Laden kontrolliert der Server die Schichten, Gewichte und KV-Caches beider Drafter. Bei unerwarteter Platzierung wechselt er auf Einzel-MTP.
 2. **Studio-Paket geprüft.** Acht DLLs nativ gebaut und den vollständigen Download unabhängig mit Manifest, Lizenzen und dem Build-Protokoll abgeglichen. Die Testmatrix umfasst synthetische Nano-, Muse- und Flash-Kontrollen.
-3. **Als Nächstes auf der 8060S.** Tatsächliche HIP- und LOCAL-Werte, Druckwechsel und realen Spitzenverbrauch einschließlich langer Bildhistorie erfassen. Bei Ablehnung zuerst Grund, Platzierung und Zähler prüfen. Erst nach belegten Vorschlägen Vergleichsmessungen beginnen.
+3. **Erste Serie auf der 8060S ausgewertet.** Beide Drafter sind auf der GPU und liefern bei reinem Text tatsächlich Vorschläge. Bei elf Anfragen mit Bildhistorie ist DFlash2 geparkt. Die 15 Budgetmessungen zeigen keinen Speicherdruck. Die Test58-Prüfung hätte ebenfalls zugelassen.
+
+## Nächste Versuche nach Test59
+
+1. **Kurzer Flash-Text.** Der Rückgang von 36,25 auf 31,22 t/s gegenüber Test57 hat Vorrang beim nächsten Vergleich. Automatik gegen `Q4R_DUAL56=0` im gleichen Bau testen und `owner=mtp` bestätigen. Mindestens drei abwechselnde Paare je Szenario. `Q4R_VRAM59=0` isoliert nur die Budgetregel. In der ersten Antwort waren 162 von 279 Runden direkte Zielschritte. In beiden Antworten lagen die DFlash2-Runden zusammen bei 19,98 t/s gegenüber 36,49 t/s für MTP. Startphase, reguläre Auswahl, erzwungene Proben, aufgeschobene Nachführung und Kopierquellen getrennt zählen. Wenn Einzel-MTP reproduzierbar gewinnt, MTP als Startpfad mit begrenzten Proben für die Alternativen testen. Eine Übernahme erfordert bessere Antwortzeiten bei gleichbleibender Qualität.
+2. **Langer Flash-Verlauf.** Kalten 126k-Prefill mit neun Bildern, Folgeanfragen ohne neues Bild und Nachträge mit einem Bild getrennt messen. 128,389 s liegen nahe bei Test55 und Test57. Bei den zwei Nachträgen entfielen 78 bis 89 % auf Bildarbeit. Zeit bis zum ersten Token im Client und Serverzeit gemeinsam erfassen. Bei langen Antworten die MTP-Breiten eins und zwei bei gleicher Historie vergleichen. Bildpositionen und Ausgabe mit einem frischen Lauf abgleichen.
+3. **Nano.** 636,65 t/s mit neun Bildern und 945,63 t/s in Test57 ohne aktiven Projektor sind verschiedene Versuche. Dasselbe Textpräfix ohne Projektor, mit geladenem Projektor ohne Bild und mit Bild vergleichen. Vor jeder Freigabe von Textoptimierungen Profilwahl, tatsächlich ausgeführte Berechnung, Qualität und Stabilität prüfen. Den ursprünglichen Schleifenfall mit Folgefrage und den Nutzen der dritten MTP-Position separat testen.
+4. **Muse.** 477,47 t/s im Prefill, 25,53 und 17,72 t/s im Decode. Den Einfluss der Annahmequote bei gleicher Antwortaufgabe wiederholt messen. Erst danach die Breitenwahl oder die teuerste bestätigte Prefill-Phase ändern.
 
 ## Zurückgestellt
 
@@ -20,14 +27,14 @@ Gufo #2273, #2274 und #2277 sind für Test59 zurückgestellt. Die [Quellenprüfu
 | --- | --- | --- |
 | 1 · Nano | Periodenprüfung, Kopierpause und Limit bei aktiver Denkphase, Protokoll und getrennte Vergleichsläufe | Am zurückgespulten Werkzeugergebnis eine inhaltlich brauchbare Antwort und eine erfolgreiche Folgefrage. Begrenzte Schleifen getrennt zählen. Keine unerwünschte Kürzung absichtlich wiederholter Ausgaben. |
 | 2 · Flash Next | Zeit pro tatsächlich ausgegebenem Token, direkte Vergleichsschritte und feste Breiten | Bildfolge unverändert verarbeiten. Bei drei oder mehr vergleichbaren Paaren stabiler oder besserer Median für Decode und gesamte Antwortzeit. Den alten Feldwert 30,18 t/s nur als Orientierung verwenden. |
-| 3 · Zwei Drafter | VRAM mit LOCAL-Grenze, eigene Host-Reserve und Prüfung der Gewichte und KV-Puffer nach dem Laden | Tatsächliche Vorschläge beider Köpfe im Text, Bild-MTP und Rückkehr zum Textpaar. Reserven und Spitzen prüfen. Bei unzureichendem Speicher muss die MTP-Rückkehr funktionieren. |
+| 3 · Zwei Drafter | VRAM mit LOCAL-Grenze, eigene Host-Reserve und Prüfung der Gewichte und KV-Puffer nach dem Laden | Nach dem beobachteten Wechsel von Text auf Bild-MTP die Rückkehr zum Textpaar nachweisen. Reserven und Spitzen prüfen. Bei unzureichendem Speicher muss die MTP-Rückkehr funktionieren. |
 | 4 · Muse | Eigene Breitenproben in Blöcken, kürzere Pausen und frühe Phasenmessung | Kalten Prefill und Decode einzeln verbessern, Qualität erhalten. 476,32 und 21,52 t/s aus einer Test57-Antwort sind Ausgangswerte für die Planung. |
 | 5 · Bestandsschutz | Tokenizer, Zustandswiederherstellung, Paket- und Auswahlkontrollen | Lange Verläufe, Abbruch, erneute Anfrage, Bilder, Werkzeuge, Speicher und explizite Einstellungen in Studio prüfen. NPU erst nach echter Ausführung und Vergleich mit der Zielreferenz bewerten. |
 
 ## Entscheidungen nach dem Gerätetest
 
 - Bei einer erneuten Nano-Schleife zuerst prüfen, ob der Sampler die Denkphase gemeldet und der Detektor eine exakte Periode gefunden hat. Bei `action=limit` ohne brauchbare Antwort die vorzeitige Beendigung der Denkphase getrennt untersuchen. Ohne Erkennung Phasensignal, abweichende Tokens und Periodenlänge eingrenzen. Kein pauschales Abbrechen sichtbarer Ausgabe.
-- Für Flash eine Breitenvorgabe nur übernehmen, wenn sie im wiederholten Vergleich bei gleicher Medienroute gewinnt. Bei weiterem MTP-Rückfall zuerst Metadaten, wirksame GPU-Reserve, Platzierung und Laufzeitprüfung abgleichen. Die Host-Notgrenze getrennt auswerten.
+- Für Flash eine Breitenvorgabe nur übernehmen, wenn sie im wiederholten Vergleich bei gleicher Medienroute gewinnt. Bei unerwartetem Einzelbetrieb im reinen Text zuerst Metadaten, wirksame GPU-Reserve, Platzierung und Laufzeitprüfung abgleichen. Der Wechsel zu MTP bei Bildhistorie ist vorgesehen. Die Host-Notgrenze getrennt auswerten.
 - Für Muse nur die nachweislich langsamste Phase weiter optimieren. Die frühere Zusammenführung von Schichtausgaben machte rund 0,42 Prozent des gemessenen Prefills aus. Die synchronisierte Messung dient der Zuordnung.
 - Keine allgemeine Leistungszusage vor Qualitätskontrolle mit den Originalmodellen. [Messprotokoll](BENCHMARK_PROTOCOL.md) und die folgenden Feldversuche gehören zusammen.
 

@@ -52,7 +52,9 @@ Test58 verlangt zusätzlich, dass die gesamte Schätzung in **jede** der beiden 
 
 **Beispiel mit 96 GiB und 79 GiB Belegung** unter der Annahme, dass beide Werte dieselbe lokale Budgetmessung vor dem Laden bezeichnen. 17 GiB freier Spielraum abzüglich 11,10 GiB Planbedarf und 2 GiB Abstand ergeben etwa 3,90 GiB rechnerischen Rest. Test58 ließe bei einem Gesamtwert von 96 GiB und 15 Prozent Reserve nur 2,60 GiB zur Verfügung. Mit den tatsächlich anders definierten HIP-Werten kann die Entscheidung anders ausfallen. Die Konfiguration wird live gemessen.
 
-## Auswertung im nächsten Gerätelauf
+## Auswertung auf der Radeon 8060S
+
+Im [ersten Studio-Lauf](FIELD59.md) waren vor dem Paar 38.113 MiB laut HIP frei, nach dem Laden 31.348 MiB. Beide Platzierungsprüfungen gelangen. Die kleinste beobachtete HIP-Reserve über alle 15 Stichproben lag bei 27.084 MiB freiem Speicher. `legacy58=1` zeigt, dass auch Test58 zugelassen hätte. Die Messung belegt weder das absolute Speichermaximum noch das Verhalten bei Speicherdruck.
 
 | Marker | Aussage |
 | --- | --- |
@@ -101,4 +103,4 @@ Der vorhandene Diagnosepfad aus Test54 ist auf einzelne direkte Nano-Zeilen besc
 
 [Vorprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) · [Früherer Quellstand](https://github.com/Griggelor/Qwen4-Rulith/commit/1d6f462bf70b4a23805bdb024216691e25626c95)
 
-Der [Windows-Ablauf](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/.github/workflows/test59-vram.yml) prüft zuerst die bisherige Quellkette und das neue Inventar. Er führt die Rechenfälle aus, kompiliert den Windows-CPU-Server mit DXGI-Pfad und prüft Start und Medienverarbeitung. Der Nachweis echter HIP-Auslagerung und gepaarte Leistungsmessungen benötigen die Zielhardware. Rohlogs, Pfade, Gewichte und Gesprächsinhalte bleiben privat.
+Der [Windows-Ablauf](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/.github/workflows/test59-vram.yml) prüft zuerst die bisherige Quellkette und das neue Inventar. Er führt die Rechenfälle aus, kompiliert den Windows-CPU-Server mit DXGI-Pfad und prüft Start und Medienverarbeitung. Die erste Studio-Serie ergänzt den Nachweis der HIP-Platzierung. Gepaarte Leistungsmessungen stehen aus. Rohlogs, Pfade, Gewichte und Gesprächsinhalte bleiben privat.

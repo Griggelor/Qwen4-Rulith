@@ -1,4 +1,4 @@
-# Test59 · Studio-Paket geprüft · 21.12.2026
+# Test59 · Erste Messungen auf der Radeon 8060S · 21.12.2026
 
 **[Test59 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172)** · [Anwendung](BUILD59.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Speicherentscheidung](VRAM59.md) · [Reproduktion](../verification/analysis59/README.md)
 
@@ -8,11 +8,12 @@
 | [Unabhängiger Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) | **PASS** für beide ZIP-Ebenen, separates Bauprotokoll, 335 Einträge, 132 Quelldateien und lokale PE-Importe. |
 | [Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) | **PASS** für elf Originaldistributionen mit synthetischen Muse- und Nano-Kontrollen und zusätzliche Tests des Test59-Downloads. |
 | Speicher und Routing | **PASS** für Grenzwerte, gemischte Geräte und Puffer mit simulierten Zählern, CPU-Vergleich und getrennte synthetische Medienabläufe. |
-| Studio auf der 8060S | **NOT_RUN** für reale HIP-Ausführung, LOCAL-Werte, tatsächliche Paaraktivität, Speichermaximum, Leistung, NPU und Qualität mit Originalgewichten. |
+| [Studio auf der 8060S](FIELD59.md) | **PASS** für 22 abgeschlossene Anfragen, HIP- und LOCAL-Messung, Platzierung beider Flash-Drafter, echte Vorschläge im Text und Wechsel auf MTP bei Bildern. |
+| Leistung und Qualität | Erste Beobachtung mit Originalmodellen. Flash Next bei Text 31,22 t/s, mit Bildhistorie 32,27 t/s. Großer Prefill 128,389 s. **NOT_RUN** für kontrollierten Paarvergleich, Rückwechsel zu reinem Text, Drucktest, Spitzenmessung, Qualitätsabnahme und NPU. |
 
-Als Nächstes Flash Next in Studio mit Text, Bild, reinem Text und dem langen zurückgespulten Bildverlauf prüfen. Die [Test58-Kontrollen](BUILD58.md) für Nano und Muse bleiben relevant. Die drei Gufo-Optimierungen sind zurückgestellt. Der [frühere Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt getrennt.
+Als Nächstes die Automatik mit Einzel-MTP (`Q4R_DUAL56=0`) im gleichen Test59-Bau vergleichen. Beide Speicherregeln hätten hier das Paar zugelassen. Bei Nano den Einfluss des geladenen Projektors von der Bildverarbeitung trennen. Die [Test58-Kontrollen](BUILD58.md) für Nano und Muse bleiben relevant. Die drei Gufo-Optimierungen sind zurückgestellt. Der [frühere Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt getrennt.
 
-## Chronik des Test59-Paketbaus
+## Chronik von Bau und Gerätetest
 
 1. Windows-HIP-Baurezept für alle acht DLLs, Paket und separaten Build-Nachweis hinzugefügt. Die früheren Quellen und Rezepte bleiben unverändert. Gufo #2273, #2274 und #2277 sind zurückgestellt.
 2. Der direkte Draft-Lader gibt negative Schichtzahlen an das Modell weiter. Dort bedeuten sie alle Schichten plus Ausgabe. Für die eigene Zulassung die zwei bestätigten Geometrien vorausgesetzt und die bewusste CPU-Eingabetabelle vor dem Laden zur Host-Reserve addiert. Beide Drafter müssen anschließend alle Schichten, die Ausgabe, die übrigen eigenen Tensoren und den gesamten Kontext auf der ausgewählten GPU nachweisen. Gemischte Platzierung führt zurück zu MTP.
@@ -29,6 +30,7 @@ Als Nächstes Flash Next in Studio mit Text, Bild, reinem Text und dem langen zu
 13. **PASS** für den [Windows-HIP-Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) mit acht DLLs und die Prüfungen im entpackten Studio-Paket auf dem Windows-Runner. Das [GitHub-Artefakt](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172) und der separate Build-Nachweis sind mit Lauf, Commit, Größe und SHA-256 [festgehalten](../verification/analysis59/artifacts.json). SHA-256 des Bauprotokolls und alle acht Einträge geprüft. Der unabhängige Download-Abgleich steht noch aus.
 14. **PASS** für den [unabhängigen Archivabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493). Bestätigt wurden 335 Einträge, alle acht neu gebauten DLLs, 132 Quelldateien, Lizenznachweise, 23 x64-Dateien und 4316 lokale Importsymbole. Der [Paketbericht](../verification/analysis59/package.json) hält beide ZIP-Prüfsummen fest. Dynamisch geladene Komponenten und die GPU-Ausführung bleiben gesonderte Prüfpunkte. Der Test mit elf Originalpaketen ist eingerichtet.
 15. **PASS** für den [Vergleich der elf Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) Test45, 48, 49 und 52 bis 59. Identische Greedy-IDs für die generierten Muse-Direktläufe und Nano mit F16 und Q8_0, direkt sowie mit MTP. Asymmetrische F32-Probe über Test54 bis 59 je Flash-Attention-Modus bestanden. Das erneut entpackte Test59-Paket bestand außerdem Tokenisierung, kurze kalte Prefills, Endtoken, Grammatik, Cache-Neustart, Q8-Kontrolle, beide DFlash2-Startprüfungen, Bildfolge und Unterbrechung. Die CPU-Probe bestätigte bei gleichem Seed für Automatik und beide Test59-Rückschalter die jeweiligen Startmarker und identische Ausgaben. Sie prüft keine GPU-Allokation.
+16. **PASS** für die Funktionsnachweise der [ersten Studio-Serie](FIELD59.md) mit 13 Flash-, sieben Nano- und zwei Muse-Antworten. Die Nachrechnung bestätigt alle Endzähler und 7.635 Ausgabetokens. 45 DFlash2-Runden im reinen Text mit 27 von 86 angenommenen Vorschlägen. Bei elf Anfragen mit Bildhistorie blieb DFlash2 geparkt. Kein erfasster Speicherdruck. Gegenüber Test57 sank der Textdurchsatz um 13,9 %. Der große Flash-Prefill lag bei gleicher Positionszahl rund 1,25 s unter Test57. Nano verarbeitete diesmal echte Bilder, der Wiederholungsschutz griff nicht ein. Der Muse-Prefill blieb nahezu gleich. **NOT_RUN** für eine kontrollierte Leistungsabnahme. [Messplan](BENCHMARK_PROTOCOL.md) und [Roadmap](ROADMAP.md) aktualisiert. Der gebaute Quellstand bleibt unverändert.
 
 ---
 

@@ -8,7 +8,7 @@ Test59 prüft das [VRAM-Budget für Flash Next](docs/VRAM59.md) mit MTP und DFla
 
 [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) · [Elf Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) · [Nano mit 130.000 Texttokens und Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874499856) · [Reproduktion](verification/analysis59/README.md)
 
-Experimentelles Testpaket. Die Ausführung mit Originalmodellen auf der Radeon 8060S, der tatsächliche Einsatz beider Drafter in Studio und die Leistung sind noch offen.
+Die [erste Studio-Serie auf der Radeon 8060S](docs/FIELD59.md) bestätigt Vorschläge beider Drafter bei reinem Text und MTP bei Bildhistorie. Der große Flash-Prefill lag nahe bei Test57. Kurzer Text war im Decode langsamer. Der kontrollierte Vergleich mit Einzel-MTP steht aus. Das Paket bleibt experimentell.
 
 ## Vorgänger Test58
 

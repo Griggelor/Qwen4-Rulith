@@ -7,6 +7,6 @@
 3. Erst reinen Text testen. Für ein bestätigtes Paar zählen die wirksame [VRAM-Prüfung](VRAM59.md), beide erfolgreichen Platzierungsmeldungen und `Q4R_LOAD56 mode=dual`. Positive Vorschläge mit `owner=1` und `owner=2` belegen die Aktivität. Danach Bilder und einen separaten reinen Textverlauf vergleichen.
 4. Den langen zurückgespulten Bildverlauf, die Nano-Wiederholung am Werkzeugergebnis und Muse getrennt prüfen. [Messplan](BENCHMARK_PROTOCOL.md) · [Optionale lokale Auswertung](../verification/analysis59/EXPERIMENTS.md). Rohlogs und Gesprächsinhalte bleiben privat.
 
-Die reale Geräteabnahme ist offen. Zur Gegenprobe im selben Build dient `Q4R_VRAM59=0`. Der vorherige [Test58-Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt separat verfügbar.
+Die [erste Studio-Serie](FIELD59.md) bestätigt beide Drafter im Textbetrieb. Für den Leistungsvergleich mit Einzel-MTP dient `Q4R_DUAL56=0` bei automatischer Auswahl. `Q4R_VRAM59=0` prüft die frühere Speicherregel. Beide hätten hier zugelassen. Der vorherige [Test58-Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt separat verfügbar.
 
 Für die Weiterentwicklung zuerst [Status](STATUS.md), [Roadmap](ROADMAP.md), [Baseline](BASELINE.md) und [Prüfabläufe](../verification/analysis59/README.md) lesen. Die späteren Nachweise und Dokumentationsänderungen lassen den gebauten Quellstand unverändert.

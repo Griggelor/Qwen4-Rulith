@@ -24,6 +24,7 @@ Bei 17 GiB freiem VRAM und rund 11,10 GiB geschätztem Zusatzbedarf bleiben im R
 
 | Beobachtung | Bedeutung |
 | --- | --- |
+| `Q4R_ADMISSION59 requested=1 gpu=1 legacy58=1` | Test59 verwendet die GPU-Regel. Auch die Test58-Prüfung hätte das Paar zugelassen. So lief die [erste Studio-Serie](FIELD59.md). |
 | `Q4R_ADMISSION59 gpu=1 legacy58=0` und `Q4R_VRAM59 phase=pre ok=1` | Test58 hätte abgelehnt. Die neue Vorprüfung lässt den Ladeversuch zu. Die Reihenfolge der beiden Zeilen ist unerheblich. |
 | `Q4R_PLACEMENT59` für `mtp` und `dflash2` mit jeweils `weights=1`, `ok=1` und `other_kv=0` | Schichten, Ausgang, eigene Gewichte außer der Eingabe und der Kontext beider Drafter wurden auf dem gewählten Gerät bestätigt. Die Größen stehen in Bytes. |
 | `Q4R_VRAM59 phase=pair ok=1` und `Q4R_LOAD56 mode=dual` | Das Paar wurde nach der zweiten Budgetprüfung übernommen. |
@@ -36,8 +37,9 @@ Bei 17 GiB freiem VRAM und rund 11,10 GiB geschätztem Zusatzbedarf bleiben im R
 
 ## Rückkehr und Vergleich
 
+- `Q4R_DUAL56=0` verhindert die automatische Paarwahl. Für den Vergleich mit Einzel-MTP keine manuelle Auswahl erzwingen und im neuen Prozess `Q4R_ENGINE55 owner=mtp` bestätigen. Alle anderen Parameter gleich lassen.
 - `Q4R_VRAM59=0` schaltet bei sonst unveränderten Standardeinstellungen auf die Test58-Speicherprüfung zurück. `Q4R_TEST59=0` deaktiviert die Test59-Steuerung ebenfalls. Das sind getrennte Versuche mit jeweils einem neuen Prozess. Diagnosezeilen dürfen weiterhin erscheinen.
 - `Q4R_BUDGET58=0` schaltet bereits die Test58-Budgetsteuerung und damit auch den neuen Pfad ab. `Q4R_TEST58=0` betrifft zusätzlich weitere Regler. Der manuelle Versuch `Q4R_DMTP_EXPERIMENT` ist kein Vergleich der automatischen Speicherentscheidung.
 - Für den exakten früheren Binärstand das getrennte [Test58-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) verwenden. [Nano-Schutz, Muse und Flash-Breiten aus Test58](BUILD58.md) bleiben erhalten. Bei Nano eine begrenzte Wiederholung separat von einer vollständig beantworteten Aufgabe werten.
 
-Die Änderungen enthalten keine Gufo-Optimierung aus #2273, #2274 oder #2277. Es gibt noch keine Qualifikation für die reale GPU, die privaten Modelle oder die Leistung in Studio. Die [lokale Auswertung](../verification/analysis59/EXPERIMENTS.md) ist optional. Rohlogs, Pfade, Gewichte und Gesprächsinhalte bleiben privat.
+Die Änderungen enthalten keine Gufo-Optimierung aus #2273, #2274 oder #2277. Die [erste Studio-Serie](FIELD59.md) zeigt beide Drafter in Aktion. Kontrollierte Leistungs- und Qualitätstests sind offen. Die [lokale Auswertung](../verification/analysis59/EXPERIMENTS.md) ist optional. Rohlogs, Pfade, Gewichte und Gesprächsinhalte bleiben privat.

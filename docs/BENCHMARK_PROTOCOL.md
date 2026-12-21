@@ -1,5 +1,14 @@
 # Consolidated development protocol
 
+## Test59 follow-up after the first Studio series
+
+[Observed results](FIELD59.md) · [Next experiments](ROADMAP.md)
+
+- For the speed comparison keep Test59 and all model files fixed. Alternate automatic selection and `Q4R_DUAL56=0` in fresh processes. Require `Q4R_ENGINE55 owner=mtp` in the control and actual proposals from both heads in the paired mode. In the first series `legacy58=1`, so the budget control below can retain both heads. Retain mode mismatches separately.
+- Separate first and subsequent pure-text replies, cold long history with the same nine images, warm reuse without a new image and additions with one image. After media, check a fresh text-only history. Report server processing and client first-token time separately. Image encode and decode times are contained in prefill. Never add them twice.
+- Weight decode as `1000 × Σ(gen − 1) / Σ gen_ms` over complete replies, with the first token in prefill. Reconcile `Q4R_ROUTE45` totals with request counters. Report target, MTP, DFlash2 and copies separately. Selected rounds differ in difficulty. Their throughput cannot predict a full run with only one head. Record missing probe reasons as unknown.
+- For Nano compare the same long text without a projector, with a loaded projector and no images, then with the original images. Match initial cache state. Check profiles, MTP widths, actual image calls, repeat handling, task completion and the next reply. For Muse repeat both response lengths and record acceptance and time per round. Retain the same quality checks and paired timing rules below.
+
 ## 2026-12-21 · Test59 qualification
 
 [Memory rules](VRAM59.md) · [Live status](STATUS.md) · [Redacted summary](../verification/analysis59/report.py)
