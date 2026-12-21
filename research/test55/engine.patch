@@ -1,0 +1,1206 @@
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 3fa7855..1e1db95 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -773,6 +773,7 @@ static void common_params_apply_system_config(common_params & params, llama_exam
+ 
+ static bool common_params_parse_ex(int argc, char ** argv, common_params_context & ctx_arg) {
+     common_params & params = ctx_arg.params;
++    if (ctx_arg.ex == LLAMA_EXAMPLE_SERVER) params.speculative.q4r_spec55_paths.clear();
+ 
+     // setup log directly from params.verbosity: see tools/cli/cli.cpp
+     common_log_set_verbosity_thold(params.verbosity);
+@@ -862,6 +863,10 @@ static bool common_params_parse_ex(int argc, char ** argv, common_params_context
+                 // arg with single value
+                 check_arg(i);
+                 std::string val = argv[++i];
++                if (ctx_arg.ex == LLAMA_EXAMPLE_SERVER) {
++                    if (arg == "--spec-draft-model" || arg == "--model-draft" || arg == "-md")
++                        params.speculative.q4r_spec55_paths.push_back(val);
++                }
+                 if (opt.handler_int) {
+                     opt.handler_int(params, std::stoi(val));
+                     if (arg == "--spec-draft-n-max") max38.observe(params.speculative.draft.n_max);
+diff --git a/common/common.h b/common/common.h
+index 767c827..5a51f87 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -375,6 +375,8 @@ struct common_params_speculative_ngram_cache {
+ };
+ 
+ struct common_params_speculative {
++    // Server parser preserves aliases before the single draft path is overwritten.
++    std::vector<std::string> q4r_spec55_paths;
+     std::vector<enum common_speculative_type> types = { COMMON_SPECULATIVE_TYPE_NONE };
+ 
+     double synth_len = -1.0;
+diff --git a/common/sampling.cpp b/common/sampling.cpp
+index 76d8ced..517ff79 100644
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
+@@ -1043,9 +1043,8 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+ 
+         result.push_back(id);
+ 
+-        // do not accept draft tokens after an EOG - they are not output but would stay in the context
+-        // on replay the last token is from the target and can be EOG, so a trailing EOG is still accepted
+-        if (draft[i] != id || (llama_vocab_is_eog(vocab, id) && i + 1 < draft.size())) {
++        // Do not sample beyond an EOG.
++        if (draft[i] != id || llama_vocab_is_eog(vocab, id)) {
+             break;
+         }
+     }
+@@ -1081,6 +1080,8 @@ std::vector<llama_token> common_sampler_sample_and_accept_n_rejection(struct com
+     std::vector<llama_token> result;
+     result.reserve(idxs.size());
+ 
++    const llama_vocab * vocab = llama_model_get_vocab(llama_get_model(ctx));
++
+     // draws come from the sampler's own stream, so they stay independent of what was drafted
+     std::uniform_real_distribution<float> uni(0.0f, 1.0f);
+ 
+@@ -1136,6 +1137,9 @@ std::vector<llama_token> common_sampler_sample_and_accept_n_rejection(struct com
+         if (q_x > 0.0f && (p_x >= q_x || uni(gsmpl->rng) < p_x / q_x)) {
+             common_sampler_accept(gsmpl, draft[i], true);
+             result.push_back(draft[i]);
++            if (llama_vocab_is_eog(vocab, draft[i])) {
++                return result;
++            }
+             continue;
+         }
+ 
+@@ -1752,7 +1756,7 @@ std::vector<llama_token> common_sampler_sample_and_accept_n_spec30(
+ 
+         result.push_back(id);
+ 
+-        if (stop || id != draft[i]) {
++        if (stop || llama_vocab_is_eog(llama_model_get_vocab(llama_get_model(ctx)), id) || id != draft[i]) {
+             break;
+         }
+     }
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 17b49e5..6456b2b 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -3,6 +3,7 @@
+ #include "phase35.h"
+ #include "phase38.h"
+ #include "q4r33.h"
++#include "prefill55.h"
+ #include "../common/copy43.h"
+ #include "llama-context.h"
+ 
+@@ -422,6 +423,26 @@ llama_context::llama_context(
+ 
+     cparams.n_ubatch = std::min(cparams.n_batch, params.n_ubatch == 0 ? params.n_batch : params.n_ubatch);
+ 
++    // A server may mark Studio sizes as defaults/upper bounds only after
++    // resolving user choices. The numeric values alone are not provenance.
++    if (model.arch == LLM_ARCH_MUSE_GLIMMER) {
++        const bool eligible55 = params.ctx_type == LLAMA_CONTEXT_TYPE_DEFAULT && !params.ctx_other &&
++            cparams.causal_attn && !cparams.embeddings && cparams.n_seq_max == 1 &&
++            !hparams.vocab_only && !hparams.no_alloc &&
++            llama_model_n_layer(&model) == 52 && llama_model_n_embd(&model) == 6656 &&
++            llama_model_n_head(&model) == 32 && llama_model_n_head_kv(&model) == 2 &&
++            llama_vocab_n_tokens(llama_model_get_vocab(&model)) == 202048;
++        const auto choice55 = prefill55::muse(cparams.n_batch, cparams.n_ubatch,
++            params.n_batch, params.n_ubatch, cparams.n_rs_seq, eligible55,
++            std::getenv("Q4R_PREFILL55_DEFAULTS"), std::getenv("Q4R_MEMORY43"),
++            std::getenv("Q4R_PROFILE"), std::getenv("Q4R_TEST55"));
++        cparams.n_batch = choice55.batch;
++        cparams.n_ubatch = choice55.ubatch;
++        LLAMA_LOG_INFO("Q4R_PREFILL55 model=muse reason=%s eligible=%d requested_batch=%u requested_ubatch=%u batch=%u ubatch=%u ctx=%u rollback=%u\n",
++            choice55.reason, int(eligible55), params.n_batch, params.n_ubatch,
++            cparams.n_batch, cparams.n_ubatch, cparams.n_ctx, cparams.n_rs_seq);
++    }
++
+     // Test44: opt-in control only (Q4R_MEMORY43=1). A server consumes long prompts in multiple logical batches.  Bound
+     // both sizes: layer-input and nextn host buffers are sized by n_batch, not
+     // n_ubatch, and the Muse five-tap path retains one row per input token.
+@@ -462,11 +483,37 @@ llama_context::llama_context(
+         const uint32_t floor = std::max<uint32_t>(512, cparams.n_rs_seq + 1);
+         const uint32_t plan = q4r33::prefill(wanted, cparams.n_ctx, available, floor);
+         const char * mode = std::getenv("Q4R_PREFILL33");
++        const auto family55 = q4r33::identify(model.arch == LLM_ARCH_NEMOCHONK ? "nemochonk" : "qwen4exp",
++            llama_model_n_layer(&model), llama_model_n_embd(&model), llama_model_n_head(&model),
++            llama_model_n_head_kv(&model), hparams.n_expert, hparams.n_expert_used_max(),
++            llama_vocab_n_tokens(llama_model_get_vocab(&model)));
++        bool full_device55 = model.n_devices() == 1 && model.n_gpu_layers() >= hparams.n_layer_all;
++        for (uint32_t i = 0; full_device55 && i < hparams.n_layer_all; ++i) {
++            auto * dev55 = model.dev_layer(i);
++            full_device55 = dev55 && (ggml_backend_dev_type(dev55) == GGML_BACKEND_DEVICE_TYPE_GPU ||
++                                     ggml_backend_dev_type(dev55) == GGML_BACKEND_DEVICE_TYPE_IGPU);
++        }
++        const bool eligible55 = (family55 == q4r33::flash || family55 == q4r33::nano) && full_device55 &&
++            params.ctx_type == LLAMA_CONTEXT_TYPE_DEFAULT && !params.ctx_other && cparams.causal_attn &&
++            !cparams.embeddings && cparams.n_seq_max == 1;
++        const auto pressure55 = prefill55::pressure(cparams.n_batch, cparams.n_ubatch,
++            params.n_batch, params.n_ubatch, plan, available, eligible55,
++            std::getenv("Q4R_PREFILL55_DEFAULTS"), std::getenv("Q4R_MEMORY43"), mode,
++            std::getenv("Q4R_PROFILE"), std::getenv("Q4R_TEST55"));
++        cparams.n_ubatch = pressure55.ubatch;
++        LLAMA_LOG_INFO("Q4R_PREFILL55 model=%s reason=%s eligible=%d requested_batch=%u requested_ubatch=%u batch=%u ubatch=%u plan=%u ctx=%u rollback=%u free_mib=%llu total_mib=%llu\n",
++            family55 == q4r33::nano ? "nano" : family55 == q4r33::flash ? "flash" : "other",
++            pressure55.reason, int(eligible55), params.n_batch, params.n_ubatch, cparams.n_batch,
++            cparams.n_ubatch, plan, cparams.n_ctx, cparams.n_rs_seq,
++            (unsigned long long)(available >> 20), (unsigned long long)(total >> 20));
+         if (mode && std::strcmp(mode, "1") == 0 && cparams.causal_attn && cparams.n_seq_max == 1) {
+             cparams.n_ubatch = plan;
+         }
+-        LLAMA_LOG_INFO("Q4R_PREFILL33 batch=%u requested=%u plan=%u actual=%u free_mib=%llu kv=%d,%d\n",
+-            cparams.n_batch, wanted, plan, cparams.n_ubatch, (unsigned long long)(available >> 20),
++        LLAMA_LOG_INFO("Q4R_PREFILL33 model=%s reason=%s batch=%u requested=%u plan=%u actual=%u ctx=%u rollback=%u free_mib=%llu total_mib=%llu kv=%d,%d\n",
++            model.arch == LLM_ARCH_NEMOCHONK ? "nano" : "flash_or_qwen",
++            mode && std::strcmp(mode, "1") == 0 && cparams.causal_attn && cparams.n_seq_max == 1 ? "manual_opt_in" : "advisory_unqualified",
++            cparams.n_batch, wanted, plan, cparams.n_ubatch, cparams.n_ctx, cparams.n_rs_seq,
++            (unsigned long long)(available >> 20), (unsigned long long)(total >> 20),
+             (int)params.type_k, (int)params.type_v);
+     }
+ 
+diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
+index 67ad8ce..35f01a4 100644
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -320,6 +320,23 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+         view->ne[1] = rows35;
+         return view;
+     };
++    // HC operators and the unfused arithmetic both consume F32. Convert only
++    // these tiny model weights, before constructing any transposed/broadcast views.
++    auto hc_weight = [&](ggml_tensor * w, int64_t n0, int64_t n1, int il, const char * role) {
++        if (!w) {
++            throw std::runtime_error(format("NemoChonk HC layer %d %s: missing weight", il, role));
++        }
++        LLAMA_LOG_DEBUG("NemoChonk HC layer %d %s: type=%s ne=[%lld,%lld,%lld,%lld] nb=[%zu,%zu,%zu,%zu] rows=%lld pre=%d post=%d gemm=%d\n",
++                il, role, ggml_type_name(w->type), (long long) w->ne[0], (long long) w->ne[1],
++                (long long) w->ne[2], (long long) w->ne[3], w->nb[0], w->nb[1], w->nb[2], w->nb[3],
++                (long long) rows35, hc_pre, hc_post, streams_gemm);
++        if ((w->type != GGML_TYPE_F32 && w->type != GGML_TYPE_F16 && w->type != GGML_TYPE_BF16) ||
++                w->ne[0] != n0 || w->ne[1] != n1 || w->ne[2] != 1 || w->ne[3] != 1 ||
++                !ggml_is_contiguous(w)) {
++            throw std::runtime_error(format("NemoChonk HC layer %d %s: unsupported weight type %s, shape or strides", il, role, ggml_type_name(w->type)));
++        }
++        return w->type == GGML_TYPE_F32 ? w : ggml_cast(ctx0, w, GGML_TYPE_F32);
++    };
+     ggml_tensor * x = build_inp_embd(model.tok_embd);
+     ggml_tensor * streams = streams_gemm ?
+         ggml_repeat_4d(ctx0, ggml_reshape_2d(ctx0, x, 1, n_embd*rows35), n_stream, n_embd*rows35, 1, 1) :
+@@ -331,7 +348,8 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+     };
+ 
+     // x = norm(sum_s read[s]*stream[s])
+-    auto read = [&](ggml_tensor * weights, ggml_tensor * norm, int il) {
++    auto read = [&](ggml_tensor * weights, ggml_tensor * norm, int il, const char * role) {
++        weights = hc_weight(weights, n_stream, 1, il, role);
+         ggml_tensor * sum = nullptr;
+         if (streams_gemm) {
+             sum = ggml_reshape_2d(ctx0, ggml_mul_mat(ctx0, weights, streams), n_embd, rows35);
+@@ -354,7 +372,9 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+         return build_norm(sum, norm, nullptr, LLM_NORM_RMS, il);
+     };
+     // stream[s] = retention[s]*stream[s] + write[s]*update (mix is diag(retention))
+-    auto write = [&](ggml_tensor * mix, ggml_tensor * weights, ggml_tensor * update, int il) {
++    auto write = [&](ggml_tensor * mix, ggml_tensor * weights, ggml_tensor * update, int il, const char * mix_role, const char * write_role) {
++        mix = hc_weight(mix, n_stream, n_stream, il, mix_role);
++        weights = hc_weight(weights, n_stream, 1, il, write_role);
+         if (streams_gemm) {
+             ggml_tensor * w = ggml_reshape_2d(ctx0, weights, 1, n_stream);
+             ggml_tensor * u = ggml_reshape_2d(ctx0, update, 1, n_embd*rows35);
+@@ -398,10 +418,10 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+     for (int il = 0; il < n_layer; ++il) {
+         const auto & l = model.layers[il];
+ 
+-        ggml_tensor * cur = read(l.hc_attn_read, l.attn_norm, il);
++        ggml_tensor * cur = read(l.hc_attn_read, l.attn_norm, il, "attention read");
+         cb(cur, "attn_norm", il);
+         // the routed experts read the residual at the start of the block
+-        ggml_tensor * shortcut = l.hc_moe_read ? read(l.hc_moe_read, l.ffn_pre_exp_norm, il) : nullptr;
++        ggml_tensor * shortcut = l.hc_moe_read ? read(l.hc_moe_read, l.ffn_pre_exp_norm, il, "moe read") : nullptr;
+         if (shortcut) {
+             cb(shortcut, "moe_shortcut", il);
+         }
+@@ -427,10 +447,10 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+                     (long long)n_tokens, (long long)n_outputs);
+         }
+         cb(cur, "mixer_out", il);
+-        write(l.hc_attn_mix, l.hc_attn_write, cur, il);
++        write(l.hc_attn_mix, l.hc_attn_write, cur, il, "attention mix", "attention write");
+ 
+         if (l.ffn_norm) {
+-            cur = read(l.hc_ffn_read, l.ffn_norm, il);
++            cur = read(l.hc_ffn_read, l.ffn_norm, il, "ffn read");
+             cb(cur, "ffn_norm", il);
+             if (shortcut) {
+                 cur = build_moe(cur, shortcut, il);
+@@ -443,12 +463,12 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+                         LLM_FFN_RELU_SQR, LLM_FFN_PAR, il);
+             }
+             cb(cur, "ffn_out", il);
+-            write(l.hc_ffn_mix, l.hc_ffn_write, cur, il);
++            write(l.hc_ffn_mix, l.hc_ffn_write, cur, il, "ffn mix", "ffn write");
+         }
+         cb(streams, "l_out", il);
+     }
+ 
+-    x = read(model.hc_head_read, model.output_norm, n_layer - 1);
++    x = read(model.hc_head_read, model.output_norm, n_layer - 1, "head read");
+     cb(x, "result_norm_in", -1);
+     return x;
+ }
+diff --git a/src/prefill55.h b/src/prefill55.h
+new file mode 100644
+index 0000000..c9bf662
+--- /dev/null
++++ b/src/prefill55.h
+@@ -0,0 +1,72 @@
++#pragma once
++
++#include <algorithm>
++#include <cstdint>
++#include <cstring>
++#include <limits>
++
++// The caller supplies provenance; numeric batch sizes alone cannot establish
++// whether a user explicitly chose them. No context or KV size is changed here.
++namespace prefill55 {
++inline bool is(const char * value, const char * expected) {
++    return value && std::strcmp(value, expected) == 0;
++}
++struct decision {
++    uint32_t batch;
++    uint32_t ubatch;
++    const char * reason;
++};
++inline decision muse(uint32_t batch, uint32_t ubatch, uint32_t requested_batch,
++                     uint32_t requested_ubatch, uint32_t rollback, bool eligible,
++                     const char * defaults, const char * memory, const char * profile,
++                     const char * test55) {
++    decision result{batch, ubatch, "unqualified"};
++    if (is(test55, "0")) { result.reason = "test55_disabled"; return result; }
++    if (is(profile, "0")) { result.reason = "profile_disabled"; return result; }
++    // Any explicit old control owns the decision, including 0 or invalid values.
++    if (memory) { result.reason = "memory43_override"; return result; }
++    if (is(defaults, "0")) { result.reason = "exact_pin"; return result; }
++    if (!is(defaults, "1") && !is(defaults, "2")) {
++        result.reason = "provenance_unknown"; return result;
++    }
++    if (!eligible) return result;
++    const bool studio_pair = requested_batch == requested_ubatch &&
++                             (requested_batch == 4096 || requested_batch == 8192);
++    if (!studio_pair) { result.reason = "nonstandard_pair"; return result; }
++    const uint32_t rollback_rows = rollback == std::numeric_limits<uint32_t>::max() ? rollback : rollback + 1;
++    const uint32_t limit = std::max<uint32_t>(2048, rollback_rows);
++    result.batch = std::min(batch, limit);
++    result.ubatch = std::min(ubatch, result.batch);
++    result.reason = is(defaults, "2") ? "studio_upper_bound" : "studio_default";
++    return result;
++}
++// Reuse the existing workspace estimate only for an explicitly authorized
++// Studio pair on a fully qualified device reporting very low free memory.
++// A zero free-memory report is unknown, never evidence of pressure.
++inline decision pressure(uint32_t batch, uint32_t ubatch, uint32_t requested_batch,
++                         uint32_t requested_ubatch, uint32_t plan, uint64_t free_bytes,
++                         bool eligible, const char * defaults, const char * memory,
++                         const char * prefill, const char * profile, const char * test55) {
++    decision result{batch, ubatch, "unqualified"};
++    if (is(test55, "0")) { result.reason = "test55_disabled"; return result; }
++    if (is(profile, "0")) { result.reason = "profile_disabled"; return result; }
++    if (memory) { result.reason = "memory43_override"; return result; }
++    if (prefill) { result.reason = "prefill33_override"; return result; }
++    if (is(defaults, "0")) { result.reason = "exact_pin"; return result; }
++    if (!is(defaults, "1") && !is(defaults, "2")) {
++        result.reason = "provenance_unknown"; return result;
++    }
++    if (!eligible) return result;
++    if (requested_batch != requested_ubatch ||
++            (requested_batch != 4096 && requested_batch != 8192)) {
++        result.reason = "nonstandard_pair"; return result;
++    }
++    if (!free_bytes) { result.reason = "memory_unknown"; return result; }
++    if (free_bytes > (uint64_t(2) << 30)) { result.reason = "no_tight_pressure"; return result; }
++    if (plan >= ubatch) { result.reason = "estimate_unchanged"; return result; }
++    result.ubatch = plan;
++    result.reason = "tight_device_memory";
++    return result;
++}
++
++}
+diff --git a/tools/server/advanced55.h b/tools/server/advanced55.h
+new file mode 100644
+index 0000000..656093c
+--- /dev/null
++++ b/tools/server/advanced55.h
+@@ -0,0 +1,84 @@
++#pragma once
++#include "advanced45.h"
++#include <algorithm>
++#include <cstdint>
++#include <string>
++#include <vector>
++
++namespace q4r55 {
++// Conservative decimal extrapolation over observed token pieces. No new token
++// IDs are synthesized: the output is segmented using valid historical pieces.
++struct counter {
++    template<class Token,class Text>
++    q4r45::proposal find(int n,int cap,Token token,Text text) const {
++        q4r45::proposal out;
++        if(n<2 || cap<1) return out;
++        cap=std::min(cap,7);
++        struct piece { int id; std::string text; };
++        std::vector<piece> pieces;
++        std::string input;
++        const int first=std::max(0,n-256);
++        for(int i=first;i<n;++i) {
++            const int id=token(i);
++            if(id<0) { input.clear(); pieces.clear(); continue; }
++            const char * raw=text(id);
++            if(!raw || !*raw) { input.clear(); pieces.clear(); continue; }
++            std::string part(raw);
++            if(part.size()>64) { input.clear(); pieces.clear(); continue; }
++            input+=part; pieces.push_back({id,part});
++        }
++        if(input.size()>16384) return out;
++        auto number=[&](size_t & p, int64_t & value, int & digits)->bool {
++            size_t end=p;
++            while(p && input[p-1]>='0' && input[p-1]<='9') --p;
++            digits=int(end-p);
++            if(!digits || digits>6) return false;
++            value=0;
++            for(size_t i=p;i<end;++i) value=value*10+(input[i]-'0');
++            if(p && (input[p-1]=='-' || input[p-1]=='+')) {
++                if(input[--p]=='-') value=-value;
++            }
++            return true;
++        };
++        auto separator=[](char c){return c==' ' || c=='\t' || c=='\n' || c==',' || c==';' || c=='|';};
++        size_t p=input.size(); int64_t current=0,previous=0; int digits=0,previous_digits=0;
++        if(!number(p,current,digits)) return out;
++        const size_t sep_end=p;
++        while(p && separator(input[p-1])) --p;
++        if(p==sep_end) return out;
++        const std::string sep=input.substr(p,sep_end-p);
++        if(sep.size()>8) return out;
++        if(!number(p,previous,previous_digits)) return out;
++        // A preceding digit or sign means parsing began in a larger number.
++        if(p && ((input[p-1]>='0' && input[p-1]<='9') || input[p-1]=='-' || input[p-1]=='+')) return out;
++        const int64_t next=current+(current-previous);
++        if(next < -999999 || next > 999999) return out;
++        const bool negative=next<0;
++        std::string magnitude=std::to_string(negative?-next:next);
++        // Preserve zero padding only when it was actually present.
++        const size_t cur_start=sep_end;
++        const size_t digit_start=cur_start+(input[cur_start]=='-' || input[cur_start]=='+');
++        if(digits>1 && input[digit_start]=='0' && magnitude.size()<size_t(digits))
++            magnitude.insert(0,size_t(digits)-magnitude.size(),'0');
++        const bool explicit_plus=input[cur_start]=='+';
++        const std::string target=sep+(negative?"-":explicit_plus?"+":"")+magnitude;
++        // Shortest available tokenization, bounded by the draft capacity.
++        const int unreachable=1000;
++        std::vector<int> best(target.size()+1,unreachable), chosen(target.size()+1,-1);
++        best[target.size()]=0;
++        for(size_t off=target.size();off-->0;) for(size_t j=0;j<pieces.size();++j) {
++            const auto & piece=pieces[j];
++            if(piece.text.size()<=target.size()-off && target.compare(off,piece.text.size(),piece.text)==0 &&
++               best[off+piece.text.size()]+1<best[off]) {
++                best[off]=best[off+piece.text.size()]+1; chosen[off]=int(j);
++            }
++        }
++        if(best[0]>cap) return out;
++        for(size_t off=0;off<target.size();) {
++            const auto & piece=pieces[size_t(chosen[off])];
++            out.ids[out.count++]=piece.id; off+=piece.text.size();
++        }
++        out.source=2; out.distance=int(n-first); return out;
++    }
++};
++}
+diff --git a/tools/server/media55.h b/tools/server/media55.h
+new file mode 100644
+index 0000000..50fa9f6
+--- /dev/null
++++ b/tools/server/media55.h
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cstddef>
++namespace q4r55 {
++// Match the actual positions retained by the cache, including placeholders.
++// The presence of a projector alone never proves there is media in the prompt.
++enum media : unsigned { image=1, audio=2, unknown=4 };
++struct request {
++    unsigned incoming, reused;
++    bool text, suspend;
++};
++inline request decide(bool enabled, bool projector, bool legacy_text, bool draft_text_only,
++        unsigned incoming, unsigned reused, bool audio_stream) {
++    const bool present = incoming || reused || audio_stream;
++    const bool automatic = enabled && projector;
++    return {incoming, reused, !present && (legacy_text || automatic),
++            automatic && present && draft_text_only};
++}
++}
+diff --git a/tools/server/policy55.h b/tools/server/policy55.h
+new file mode 100644
+index 0000000..6de417d
+--- /dev/null
++++ b/tools/server/policy55.h
+@@ -0,0 +1,59 @@
++#pragma once
++#include "policy45.h"
++#include <algorithm>
++#include <cstdint>
++
++namespace q4r55 {
++// Request-local experimental policy. Search and verification remain outside
++// this object; its observations are committed, end-to-end wall-clock rounds.
++struct policy {
++    struct sample { std::uint64_t rounds=0, offered=0, kept=0, emitted=0, us=0; };
++    sample widths[9][8]{};
++    std::uint64_t opportunities[9]{};
++    bool cooled[9]{};
++
++    bool use(q4r45::arm source, int width, double baseline_rate, bool chained, bool old_choice) {
++        const int s=int(source);
++        if (s<3 || s>8 || width<1 || width>7) return false;
++        ++opportunities[s];
++        if (source==q4r45::arm::exact && chained) return true;
++        sample sum;
++        for (int w=1;w<=7;++w) {
++            const auto & b=widths[s][w];
++            sum.rounds+=b.rounds; sum.offered+=b.offered; sum.kept+=b.kept;
++            sum.emitted+=b.emitted; sum.us+=b.us;
++        }
++        // Four or ten proposals cannot reliably identify an unhelpful source.
++        if (sum.rounds>=16 && sum.offered>=32 && sum.us && baseline_rate>0) {
++            const double acceptance=double(sum.kept)/sum.offered;
++            const double rate=1000.0*sum.emitted/sum.us;
++            if (!cooled[s] && acceptance<0.20 && rate<baseline_rate*0.90) cooled[s]=true;
++            if (cooled[s] && (acceptance>0.35 || rate>baseline_rate*1.05)) cooled[s]=false;
++        }
++        if (cooled[s]) return opportunities[s]%32==0;
++        return old_choice;
++    }
++    int depth(q4r45::arm source,int available) const {
++        const int s=int(source);
++        if (s<3 || s>8 || available<1 || available>7) return available;
++        int best=available;
++        const auto & current=widths[s][available];
++        if (current.rounds<16 || !current.us) return available;
++        double rate=double(current.emitted)/current.us;
++        for(int w=1;w<available;++w) {
++            const auto & b=widths[s][w];
++            if(b.rounds>=16 && b.us && double(b.emitted)/b.us > rate*1.05) {
++                best=w; rate=double(b.emitted)/b.us;
++            }
++        }
++        return best;
++    }
++    void record(q4r45::arm source,int requested,int offered,int kept,int emitted,std::int64_t us) {
++        int s=int(source);
++        if(s<3 || s>8 || requested<1 || requested>7 || offered<0 || offered>requested ||
++           kept<0 || kept>offered || emitted<1 || us<=0) return;
++        auto & b=widths[s][requested];
++        ++b.rounds; b.offered+=offered; b.kept+=kept; b.emitted+=emitted; b.us+=us;
++    }
++};
++}
+diff --git a/tools/server/realtime45.h b/tools/server/realtime45.h
+index 04faa44..35d996b 100644
+--- a/tools/server/realtime45.h
++++ b/tools/server/realtime45.h
+@@ -1,6 +1,8 @@
+ #pragma once
+ #include "policy45.h"
++#include "policy55.h"
+ #include "advanced45.h"
++#include "advanced55.h"
+ #include <algorithm>
+ #include <cstdint>
+ 
+@@ -13,6 +15,10 @@ struct realtime {
+         int64_t us=0;
+     };
+     policy cost;
++    q4r55::policy route55;
++    bool enabled55=false;
++    uint64_t offered_pos55[9][7]{}, kept_pos55[9][7]{};
++    uint64_t hits55[9]{}, selected55[9]{}, opportunities55=0;
+     arm model=arm::ar, source=arm::ar;
+     bool enabled=false, dictionary=false, extra=false, shadow=false;
+     int requested=0, offered=-1, distance=0, copies[7]{}, pending=-1;
+@@ -31,13 +37,20 @@ struct realtime {
+     static int bucket(int d) {
+         return (d>512)+(d>2048)+(d>8192)+(d>32768)+(d>131072);
+     }
++    // Existing callers without a token text provider keep the Test54 contract.
+     template<class History,class Valid,class Digit,class Base,class Chat,class Clock>
+     int begin(int cap,int limit,const History & h,int last,Valid valid,Digit digit,
+               Base & base,Chat & chat,Clock now,bool dual=false,
+               int (*rank)(Base &,int,double,int)=nullptr) {
++        return begin55(cap,limit,h,last,valid,digit,[](int)->const char *{return nullptr;},base,chat,now,dual,rank);
++    }
++    template<class History,class Valid,class Digit,class Text,class Base,class Chat,class Clock>
++    int begin55(int cap,int limit,const History & h,int last,Valid valid,Digit digit,
++              Text text,Base & base,Chat & chat,Clock now,bool dual=false,
++              int (*rank)(Base &,int,double,int)=nullptr) {
+         miss46=false; start=now(); offered=pending=-1; distance=0;
+         const int group=int(h.size()/32768);
+-        if(group!=band) { cost.reset(); band=group; }
++        if(group!=band) { cost.reset(); route55=q4r55::policy{}; band=group; }
+         if(nano_prior_pending) {
+             if(group==nano_prior_band && cap==nano_prior_cap)
+                 cost.import_nano_timing(nano_prior,cap);
+@@ -53,8 +66,10 @@ struct realtime {
+             size_t size() const { return tokens.size(); }
+             int operator[](size_t i) const { const int t=tokens[i]; return ok(t)?t:-1; }
+         } seen{h,valid};
+-        ++searches;
++        ++searches; ++opportunities55;
++        const int chains_before=base.copy42.chain_hits;
+         int count=base.find(seen,last,limit);
++        const bool chained=count>0 && base.copy42.chain_hits>chains_before;
+         arm kind=arm::exact;
+         int dist=count?n+1-base.copy42.pending_at:0;
+         const int * ids=base.candidate;
+@@ -65,7 +80,9 @@ struct realtime {
+                 kind=chat.which==1?arm::lex:arm::phrase;
+                 ids=chat.active(base).candidate;
+             } else if(extra) {
+-                p=advanced{}.find(n+1,std::min(3,limit),
++                if(enabled55) p=q4r55::counter{}.find(n+1,std::min(3,limit),
++                    [&](int i){return i==n?last:seen[i];},text);
++                if(!p.count) p=advanced{}.find(n+1,std::min(3,limit),
+                     [&](int i){return i==n?last:seen[i];},digit);
+                 if(p.count) {
+                     ++probes[p.source];
+@@ -75,6 +92,7 @@ struct realtime {
+                 }
+             }
+         }
++        if(count>0) ++hits55[int(kind)];
+         miss46=count==0;
+         if(miss46) ++misses46; else ++hits46[int(kind)];
+         // A genuine match veto is not a miss and must not trigger TLAR.
+@@ -86,7 +104,11 @@ struct realtime {
+         }
+         // Bench counters and model statistics stay independent of copy outcomes.
+         if(count>0 && count<=limit && count<=7 && std::all_of(ids,ids+count,valid)) {
+-            if(!shadow && (ranked || cost.use(kind,count,model,cap))) {
++            const bool old_choice=ranked || cost.use(kind,count,model,cap);
++            const bool take=enabled55 ? route55.use(kind,count,cost.baseline49(model,cap),chained,old_choice) : old_choice;
++            if(!shadow && take) {
++                if(enabled55) count=route55.depth(kind,count);
++                ++selected55[int(kind)];
+                 requested=count; source=kind; distance=dist;
+                 std::copy_n(ids,count,copies);
+             } else ++veto;
+@@ -106,6 +128,11 @@ struct realtime {
+         if(pending>=0) { width=offered; kept=pending; pending=-1; }
+         if(us<=0 || width>requested || kept>width || kept<0 || emitted<=0 || requested<0 || requested>7) return;
+         cost.record_requested(source,requested,width,kept,emitted,us);
++        if(enabled55) route55.record(source,requested,width,kept,emitted,us);
++        for(int p=0;p<width && p<7;++p) {
++            ++offered_pos55[int(source)][p];
++            if(p<kept) ++kept_pos55[int(source)][p];
++        }
+         const auto add=[&](bin & b){++b.rounds;b.offered+=width;b.kept+=kept;b.emitted+=emitted;b.us+=us;};
+         add(by[int(source)][requested]);
+         if(source==arm::exact && distance>0) add(span[bucket(distance)]);
+diff --git a/tools/server/server-common.h b/tools/server/server-common.h
+index 4cd2ac6..02011d6 100644
+--- a/tools/server/server-common.h
++++ b/tools/server/server-common.h
+@@ -6,6 +6,7 @@
+ #include "chat.h"
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
++#include "media55.h"
+ #include "subproc.h"
+ 
+ #include "json.h"
+@@ -209,6 +210,19 @@ public:
+ 
+     const mtmd::input_chunk_ptr & find_chunk(size_t idx) const;
+ 
++    // Works for live media and for serialized prefix placeholders, including position zero.
++    unsigned media55(size_t end) const {
++        unsigned mask = 0;
++        for (const auto & item : map_idx_to_media) {
++            if (item.first >= end) break;
++            if (!item.second) { mask |= q4r55::unknown; continue; }
++            const auto type = mtmd_input_chunk_get_type(item.second.get());
++            mask |= type == MTMD_INPUT_CHUNK_TYPE_IMAGE ? q4r55::image :
++                    type == MTMD_INPUT_CHUNK_TYPE_AUDIO ? q4r55::audio : q4r55::unknown;
++        }
++        return mask;
++    }
++
+     // find next media chunk after idx
+     // returns a pair of pointer to the chunk (nullptr if not found) and its start index in tokens
+     std::pair<const mtmd::input_chunk_ptr *, size_t> find_next_media_chunk(size_t idx) const;
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 29ba2a4..ad3de97 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -490,19 +490,28 @@ static std::vector<llama_token> server_accept_replay(
+         common_sampler * smpl,
+         llama_context * ctx,
+         const std::vector<int32_t> & idxs,
+-        const llama_tokens & draft) {
+-    GGML_ASSERT(idxs.size() == draft.size() + 1);
++        const llama_tokens & draft,
++        bool terminal = false,
++        bool native_spec = false,
++        bool synthetic = false) {
++    GGML_ASSERT(idxs.size() == draft.size() + (terminal ? 0 : 1));
+ 
+     std::vector<llama_token> result;
+     result.reserve(idxs.size());
+ 
+     for (size_t i = 0; i < draft.size(); ++i) {
+-        // the token is discarded - the call is what advances the sampler over this position
+-        common_sampler_sample(smpl, ctx, idxs[i]);
+-        common_sampler_accept(smpl, draft[i], true);
++        // Exact and synthetic replay advance the sampler at each position.
++        if (!native_spec) {
++            common_sampler_sample(smpl, ctx, idxs[i]);
++        }
++        common_sampler_accept(smpl, draft[i], !synthetic || i + 1 == draft.size());
+         result.push_back(draft[i]);
+     }
+ 
++    if (terminal) {
++        return result;
++    }
++
+     const llama_token id = common_sampler_sample(smpl, ctx, idxs[draft.size()]);
+     common_sampler_accept(smpl, id, true);
+     result.push_back(id);
+@@ -938,6 +947,7 @@ struct server_slot {
+     q4r_pause43 pause43;
+     bool pause43_round = false;
+     bool spec_is_replay = false;
++    bool media_suspend55 = false;
+     std::mt19937 spec_synth_rng;
+ 
+     // strixllama: speculative sampling (STRIX_SPEC_SAMPLING, see common_sampler_sample_and_accept_n_spec): when this
+@@ -1498,6 +1508,7 @@ struct server_slot {
+         pause43 = {};
+         pause43_round = false;
+         spec_is_replay = false;
++        media_suspend55 = false;
+         ple_announced  = -1;
+ 
+         last_nl_pos    = 0;
+@@ -1668,7 +1679,7 @@ struct server_slot {
+     int get_n_draft_max() const {
+         GGML_ASSERT(task);
+ 
+-        if (!can_speculate()) {
++        if (!can_speculate() || media_suspend55) {
+             return 0;
+         }
+ 
+@@ -1723,29 +1734,38 @@ struct server_slot {
+ 
+             GGML_ASSERT(spec_i_batch.empty());
+ 
++            const bool terminal_replay = spec_is_replay && llama_vocab_is_eog(
++                    llama_model_get_vocab(llama_get_model(ctx_tgt)), spec_draft.back());
++            const size_t n_decoded = spec_draft.size() - (terminal_replay ? 1 : 0);
+             spec_i_batch.push_back(batch.size());
+-            for (size_t i = 0; i < spec_draft.size(); i++) {
++            for (size_t i = 0; i < n_decoded; i++) {
+                 spec_i_batch.push_back(batch.size() + i + 1);
+             }
+ 
+             auto pos0 = prompt.tokens.pos_next();
+ 
+             add_ok &= batch.add(id, sampled, pos0++, true, false);
+-            for (auto token : spec_draft) {
+-                add_ok &= batch.add(this->id, token, pos0++, true, false);
++            for (size_t i = 0; i < n_decoded; ++i) {
++                add_ok &= batch.add(this->id, spec_draft[i], pos0++, true, false);
+             }
+         }
+ 
+         GGML_ASSERT(add_ok && "batch must be large enough to hold the sampled and draft tokens");
+ 
+         prompt.tokens.push_back(tok_track);
+-        prompt.tokens.insert(spec_draft);
++        const bool terminal_replay = spec_is_replay && !spec_draft.empty() && llama_vocab_is_eog(
++                llama_model_get_vocab(llama_get_model(ctx_tgt)), spec_draft.back());
++        prompt.tokens.insert({spec_draft.begin(), spec_draft.end() - (terminal_replay ? 1 : 0)});
+     }
+ 
+     void release() {
+         if (is_processing()) {
+             GGML_ASSERT(task);
+ 
++            SLT_INF(*this,"Q4R_END55 gen=%llu drafted=%llu accepted=%llu verifies=%llu restores=%llu replay=%d sent_bytes=%llu stop=%d\n",
++                (unsigned long long)stats.n_gen,(unsigned long long)stats.n_draft_tokens,
++                (unsigned long long)stats.n_draft_accepted,(unsigned long long)stats.n_draft_verif_steps,
++                (unsigned long long)q4r_restore_count,int(spec_is_replay),(unsigned long long)n_sent_text,int(stop));
+             SLT_INF(*this, "stop processing: n_tokens = %d, truncated = %d\n", prompt.n_tokens(), truncated);
+ 
+             t_last_used = ggml_time_us();
+@@ -3428,6 +3448,12 @@ private:
+         }
+ 
+         q4r_configure_profile(has_mmproj);
++        SRV_INF("Q4R_ENGINE55 owner=%s projector=%d slots=%d batch=%u ubatch=%u n_min=%d n_max=%d\n",
++            q4r_dual ? "dual" : !spec ? "target" : common_speculative_q4r_pure_mtp(spec.get()) ? "mtp" :
++            (q4r_muse36 || common_speculative_q4r_flash45(spec.get())) ? "dflash2" :
++            !ctx_dft ? "lookup" : "other", int(has_mmproj), params_base.n_parallel,
++            llama_n_batch(ctx_tgt), llama_n_ubatch(ctx_tgt),params_base.speculative.draft.n_min,
++            spec ? common_speculative_n_max(spec.get()) : 0);
+ 
+         for (int i = 0; i < params_base.n_parallel; i++) {
+             server_slot & slot = slots[i];
+@@ -5084,6 +5110,7 @@ private:
+                 }
+                 auto & rt=slot.rt45;
+                 rt={};
++                rt.enabled55=q4r_env_state("Q4R_TEST55")!=0 && q4r_env_state("Q4R_ROUTE55")==1;
+                 const auto & cfg45=task.params.sampling;
+                 const bool requested_mode45=q4r_feature_on(true,-1,q4r_env_state("Q4R_REALTIME45"));
+                 const bool flash_df45=requested_mode45 && spec && common_speculative_q4r_flash45(spec.get());
+@@ -5096,12 +5123,26 @@ private:
+                         llama_model_n_layer_nextn(llama_get_model(ctx_dft)),llama_get_model(ctx_dft)==model_tgt,q4r_projector37);
+                 const bool df45=q4r_muse36 || flash_df45;
+                 const bool requested45=requested_mode45 && (mtp45 || df45);
++                const bool flash55=family45==q4r33::flash && slots.size()==1;
++                const bool auto55=flash55 && q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_TEST55")) &&
++                    q4r_env_state("Q4R_COMPAT45")!=1 && q4r_env_state("Q4R_PERF_AUTO")!=0 &&
++                    q4r_env_state("Q4R_TEST53")!=0 && q4r_env_state("Q4R_MEDIA55")!=0;
++                const unsigned input55=task.tokens.media55(task.tokens.size());
++                // Only a prefix of this input can be reused. Stale images in an
++                // unrelated slot must not disable drafting on a new text chat.
++                const size_t common55=input55 && task.params.cache_prompt && slot.prompt.tokens.has_mtmd ?
++                    slot.prompt.tokens.get_common_prefix(task.tokens) : 0;
++                const auto media55=q4r55::decide(auto55,q4r_projector37,
++                    !task.tokens.has_mtmd && !slot.prompt.tokens.has_mtmd,
++                    spec && !common_speculative_q4r_pure_mtp(spec.get()),input55,
++                    slot.prompt.tokens.media55(common55),bool(slot.audio_stream));
++                slot.media_suspend55=media55.suspend;
+                 rt.enabled=requested45 && !q4r_dual && ctx_dft && slots.size()==1 &&
+                     spec_adapt_on() && q4r_feature_on(true,q4r_env_state("Q4R_PROFILE"),q4r_env_state("Q4R_SINGLE_ADAPT")) &&
+                     !params_base.speculative.has_synth() && !params_base.speculative.draft.probabilistic &&
+                     params_base.speculative.draft.n_min<=1 && common_speculative_n_max(spec.get())>0 &&
+                     task.type==SERVER_TASK_TYPE_COMPLETION && !task.is_child() && !task.is_parent() &&
+-                    task.params.n_cmpl==1 && !slot.audio_stream && !task.tokens.has_mtmd && !slot.prompt.tokens.has_mtmd &&
++                    task.params.n_cmpl==1 && media55.text &&
+                     !cfg45.backend_sampling && (cfg45.temp==0.f || (slot.spec_sampling && cfg45.temp>0.f &&
+                     cfg45.seed==LLAMA_DEFAULT_SEED && !std::getenv("STRIX_SPEC_QSCALE")));
+                 if(rt.enabled) {
+@@ -5146,6 +5187,12 @@ private:
+                         int(slot.chat37.use_lex),int(slot.chat37.use_echo),int(base.second36));
+                     slot.rounds36.on=false; // use source-specific Q4R_ROUTE45 counters
+                 }
++                if (flash55) SLT_INF(slot,"Q4R_MEDIA55 task=%d auto=%d projector=%d image=%d audio=%d reused_mask=%u text=%d mode=%s realtime=%d sampler=%d fixed=%d\n",
++                        task.id,int(auto55),int(q4r_projector37),int((input55&q4r55::image)!=0),
++                        int((input55&q4r55::audio)!=0 || slot.audio_stream),media55.reused,int(media55.text),
++                        !spec ? "target" : media55.suspend ? "target_media" : rt.enabled ? "text_routing" :
++                        !media55.text && (input55 || media55.reused) ? "legacy_media" : "standard",
++                        int(rt.enabled),int(slot.spec_sampling),int(cfg45.seed!=LLAMA_DEFAULT_SEED));
+                 if(requested45) SLT_INF(slot,"Q4R_REALTIME45 active=%d model=%d dict=%d advanced=%d shadow=%d flash_df=%d\n",
+                     int(rt.enabled),int(rt.model),int(rt.dictionary),int(rt.extra),int(rt.shadow),int(flash_df45));
+             }
+@@ -5486,6 +5533,16 @@ private:
+                 r.searches,(long long)r.search_us,r.veto,r.probes[1],r.probes[2],r.probes[3],r.restores);
+             SLT_INF(slot,"Q4R_SEARCH46 blocked=%d misses=%d exact=%d lex=%d phrase=%d short=%d long=%d fit=%d\n",
+                     r.blocked46,r.misses46,r.hits46[3],r.hits46[4],r.hits46[5],r.class46[0],r.class46[1],r.fits46);
++            SLT_INF(slot,"Q4R_ROUTE55 active=%d opportunities=%llu search_us=%lld\n",int(r.enabled55),
++                    (unsigned long long)r.opportunities55,(long long)r.search_us);
++            for(int i=3;i<9;++i) {
++                if(r.hits55[i]) SLT_INF(slot,"Q4R_SOURCE55 source=%d hits=%llu selected=%llu\n",i,
++                    (unsigned long long)r.hits55[i],(unsigned long long)r.selected55[i]);
++            }
++            for(int i=0;i<9;++i) for(int p=0;p<7;++p) {
++                if(r.offered_pos55[i][p]) SLT_INF(slot,"Q4R_POSITION55 source=%d position=%d offered=%llu kept=%llu\n",i,p+1,
++                    (unsigned long long)r.offered_pos55[i][p],(unsigned long long)r.kept_pos55[i][p]);
++            }
+             if (r.rank49) SLT_INF(slot,"Q4R_MATCH49 decisions=%d declined=%d verified=%d recalled=%d longer=%d\n",
+                     r.decisions49,r.declined49,slot.lookup32.verified,slot.lookup32.recovered36,slot.lookup32.longer36);
+             for(int i=0;i<9;++i) for(int j=0;j<8;++j) {
+@@ -6488,6 +6545,12 @@ private:
+                     bool found = false;
+                     for (auto & slot : slots) {
+                         if (slot.task && slot.task->id == task.id_target) {
++                            if (slot.spec_is_replay) {
++                                SLT_INF(slot, "cancel replay: draft=%zu checkpoint=%d generated=%llu restores=%llu\n",
++                                        slot.spec_draft.size(), slot.spec_ckpt.pos_max, (unsigned long long) slot.stats.n_gen,
++                                        (unsigned long long) slot.q4r_restore_count);
++                                slot.prompt_clear();
++                            }
+                             slot.release();
+                             found = true;
+                             break;
+@@ -6981,6 +7044,7 @@ private:
+             }
+             auto & rt=slot.rt45;
+             rt.enabled=true;
++            rt.enabled55=q4r_env_state("Q4R_TEST55")!=0 && q4r_env_state("Q4R_ROUTE55")==1;
+             rt.model=type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH?q4r45::arm::dflash:
+                 type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP?q4r45::arm::mtp:q4r45::arm::ar;
+             rt.compat46=q4r_env_state("Q4R_COMPAT45")==1;
+@@ -7015,7 +7079,8 @@ private:
+                 const char * piece=llama_vocab_get_text(vocab,t);
+                 return piece && piece[0]>='0' && piece[0]<='9' && !piece[1]?int(piece[0]-'0'):-1;
+             };
+-            rt.begin(ticket.arm.width,dict_cap,prompt,anchor,valid,digit,slot.lookup32,slot.chat37,
++            rt.begin55(ticket.arm.width,dict_cap,prompt,anchor,valid,digit,
++                [&](int t){ return llama_vocab_get_text(vocab,t); },slot.lookup32,slot.chat37,
+                 [](){return ggml_time_us();},true);
+             rt.start=t0;
+             if(rt.copy()) draft.assign(rt.copies,rt.copies+rt.requested);
+@@ -7680,8 +7745,8 @@ private:
+                     const bool cool46=slot.lookup32.cooldown || chat46.learned.cooldown || chat46.phrase.cooldown;
+                     const int matches46=chat46.learned.matches+chat46.phrase.matches;
+                     const int ranks49=rt.decisions49;
+-                    int w=rt.begin(width46,lim,slot.prompt.tokens,slot.sampled,valid,digit,
+-                        slot.lookup32,slot.chat37,[](){return ggml_time_us();},pause46 || probe46 || rt.muse46,
++                    int w=rt.begin55(width46,lim,slot.prompt.tokens,slot.sampled,valid,digit,
++                        [&](int t){ return llama_vocab_get_text(vocab,t); },slot.lookup32,slot.chat37,[](){return ggml_time_us();},pause46 || probe46 || rt.muse46,
+                         +[](q4r_lookup32 & base,int available,double rate,int group) {
+                             return base.choose(available,rate,group);
+                         });
+@@ -8833,6 +8898,12 @@ private:
+                         metrics.add_prompt_cached(n_past);
+ 
+                         slot.prompt.tokens.keep_first(n_past);
++                        // Defensive check after checkpoint restoration and exact prefix clipping.
++                        if (slot.rt45.enabled && slot.prompt.tokens.media55(n_past)) {
++                            slot.rt45={}; slot.lookup32={}; slot.chat37={}; slot.flash41={}; slot.checked42={};
++                            slot.media_suspend55=spec && !common_speculative_q4r_pure_mtp(spec.get());
++                            SLT_WRN(slot,"%s","Q4R_MEDIA55 late_media=1 text_index_reset=1\n");
++                        }
+ 
+                         // this is to signal the client that the request has started processing
+                         if (slot.task->params.stream) {
+@@ -9825,7 +9896,8 @@ private:
+                 if (need_clone) ++slot.q4r_clone_kept;
+                 else ++slot.q4r_clone_skipped;
+ 
+-                GGML_ASSERT(spec_i_batch.size() == n_draft + 1);
++                const bool terminal_replay = slot.spec_is_replay && llama_vocab_is_eog(vocab, slot.spec_draft.back());
++                GGML_ASSERT(spec_i_batch.size() == n_draft + (terminal_replay ? 0 : 1));
+                 GGML_ASSERT(slot.spec_draft_q.empty() || (slot.spec_draft_q.size() == slot.spec_draft.size()));
+                 const auto & synth_probs = common_speculative_get_synth_probs(spec.get());
+                 const int64_t t_smp0 = strixllama_spec_timing::enabled() ? ggml_time_us() : 0;
+@@ -9839,7 +9911,11 @@ private:
+                 const bool use_rejection = !slot.spec_sampling && slot.use_spec_rejection() && !slot.spec_draft_q.empty();
+ 
+                 std::vector<llama_token> accepted;
+-                if (!synth_probs.empty()) {
++                if (terminal_replay) {
++                    SLT_INF(slot,"Q4R_REPLAY55 phase=terminal rows=%zu bonus=0\n",spec_i_batch.size());
++                    accepted = server_accept_replay(slot.smpl.get(), slot.ctx_tgt, spec_i_batch, slot.spec_draft,
++                            true, use_spec, !synth_probs.empty());
++                } else if (!synth_probs.empty()) {
+                     // synthetic acceptance replaces verification entirely, so it comes first
+                     accepted = server_sample_and_accept_synth(
+                             slot.smpl.get(), slot.ctx_tgt, spec_i_batch, slot.spec_draft,
+@@ -9871,7 +9947,7 @@ private:
+                     }
+                 }
+ 
+-                const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
++                const uint32_t n_rollback = slot.spec_draft.size() + (terminal_replay ? 0 : 1) - accepted.size();
+ 
+                 const bool use_ckpt_tgt =
+                     ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
+@@ -9880,6 +9956,14 @@ private:
+                 // check for partial draft acceptance
+                 if (n_rollback > 0) {
+                     if (use_ckpt_tgt) {
++                        if (slot.spec_is_replay) {
++                            SLT_ERR(slot, "replay made no progress: draft=%zu accepted=%zu rollback=%u checkpoint=%d generated=%llu\n",
++                                    n_draft, accepted.size(), n_rollback, slot.spec_ckpt.pos_max, (unsigned long long) slot.stats.n_gen);
++                            send_error(slot, "speculative replay made no progress", ERROR_TYPE_SERVER);
++                            slot.prompt_clear();
++                            slot.release();
++                            return;
++                        }
+                         if (branch53.pending) { branch53.pending=false; branch53.stopped=true; }
+                         if (trace > 0) {
+                             SLT_INF(slot, "accepted %2zu/%2zu draft tokens (restore checkpoint)\n", accepted.size() - 1, slot.spec_draft.size());
+@@ -9919,6 +10003,12 @@ private:
+                         if (slot.rounds36.start) slot.rounds36.finish(q4r_round36::restore,int(n_draft),0,ggml_time_us());
+                         slot.rt45.defer(int(n_draft),int(slot.spec_draft.size())-1);
+                         ++slot.q4r_restore_count;
++                        if (slot.q4r_restore_count < 3 || !(slot.q4r_restore_count % 128) ||
++                                llama_vocab_is_eog(vocab,slot.spec_draft.back())) {
++                            SLT_INF(slot,"Q4R_REPLAY55 phase=restore n=%zu rollback=%u checkpoint=%d terminal=%d gen=%llu restores=%llu\n",
++                                slot.spec_draft.size(),n_rollback,ckpt.pos_max,int(llama_vocab_is_eog(vocab,slot.spec_draft.back())),
++                                (unsigned long long)slot.stats.n_gen,(unsigned long long)slot.q4r_restore_count);
++                        }
+                         common_sampler_copy(smpl_save.get(), slot.smpl.get());
+ 
+                         return;
+@@ -9955,7 +10045,7 @@ private:
+                     slot.pause43.observe(int(n_draft), int(accepted.size())-1);
+                 }
+                 if (glim_trace) {
+-                    for (size_t i = 0; i <= n_draft; ++i) {
++                    for (size_t i = 0; i < spec_i_batch.size(); ++i) {
+                         glim_row(slot.ctx_tgt, spec_i_batch[i], slot.stats.n_gen, i, n_draft + 1,
+                                 i < n_draft ? slot.spec_draft[i] : -1, i < accepted.size() ? accepted[i] : -1);
+                     }
+@@ -10009,7 +10099,7 @@ private:
+             const auto ids = std::move(slot.spec_draft);
+ 
+             size_t n_accepted = ids.size() - 1;
+-            if (slot.spec_is_replay && n_accepted > 0) {
++            if (slot.spec_is_replay && spec_i_batch.size() != n_draft && n_accepted > 0) {
+                 n_accepted--;
+             }
+             if (!slot.spec_is_replay) {
+@@ -10034,7 +10124,9 @@ private:
+             }
+ 
+             // add accepted tokens to the prompt
+-            slot.prompt.tokens.keep_first(slot.prompt.n_tokens() - n_draft);
++            // The final bonus may itself be EOG on a *nonterminal* replay.
++            const bool terminal_replay = replay40 && spec_i_batch.size() == n_draft;
++            slot.prompt.tokens.keep_first(slot.prompt.n_tokens() - n_draft + (terminal_replay ? 1 : 0));
+             slot.prompt.tokens.insert({ids.begin(), ids.end() - 1});
+ 
+             slot.sampled = ids.back(); // last accepted token
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 2fbe0a8..9510ed5 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -6,6 +6,12 @@
+ #include "server-stream.h"
+ #include "server-tools.h"
+ #include "profile53.h"
++extern "C" {
++#include "vendor/hash/sha256/sha256.h"
++}
++#include <fstream>
++#include <algorithm>
++#include <cctype>
+ 
+ #include "arg.h"
+ #include "build-info.h"
+@@ -37,11 +43,11 @@
+ // narrower than the kernel guards; it does not replace those guards.
+ enum class q4r_perf_family { none=0, qwen4_q8=1, flash_next=2 };
+ struct q4r_perf_header {
+-    bool arch=false, nano39=false, muse39=false;
++    bool arch=false, nano39=false, muse39=false, missing_type55=false;
+     uint32_t file_type=UINT32_MAX, layers=0, nextn=0, embd=0, heads=0, kv_heads=0, experts=0, picks=0;
+ };
+ static q4r_perf_family q4r_perf_classify(const q4r_perf_header & h) {
+-    if (!h.arch || h.file_type==UINT32_MAX || h.nextn>=h.layers || h.nextn>8) return q4r_perf_family::none;
++    if (!h.arch || (h.file_type==UINT32_MAX && !h.missing_type55) || h.nextn>=h.layers || h.nextn>8) return q4r_perf_family::none;
+     const auto trunk=h.layers-h.nextn;
+     if (trunk==40 && h.embd==2048 && h.heads==16 && h.kv_heads==2 &&
+             h.experts==256 && h.picks==8 && h.file_type==7) return q4r_perf_family::qwen4_q8;
+@@ -129,6 +135,10 @@ static q4r_perf_header q4r_perf_header_read(const std::string & path) {
+             q4r_perf_u32(g.get(),"muse-glimmer.embedding_length")==6656;
+     h.arch=q4r_perf_string(g.get(),"general.architecture","qwen4exp");
+     h.file_type=q4r_perf_u32(g.get(),"general.file_type");
++    // Some local split EXL3 headers omit this optional key. A malformed
++    // present key is not equivalent to absence. Q8 still requires type 7.
++    h.missing_type55=gguf_find_key(g.get(),"general.file_type")<0 &&
++        q4r_perf_env_state(std::getenv("Q4R_TEST55"))!=0;
+     h.layers=q4r_perf_u32(g.get(),"qwen4exp.block_count");
+     h.nextn=q4r_perf_u32(g.get(),"qwen4exp.nextn_predict_layers",0);
+     h.embd=q4r_perf_u32(g.get(),"qwen4exp.embedding_length");
+@@ -177,6 +187,141 @@ static bool q4r_normalize_local_spec(std::vector<common_speculative_type> & type
+     types.erase(types.begin());
+     return true;
+ }
++// A digest pin is an admission check, not a filename heuristic.  The normal
++// DFlash constructor still validates the target, vocabulary and graph.
++static bool q4r_spec55_flash_digest(const std::filesystem::path & file) {
++    std::error_code ec;
++    if (!std::filesystem::is_regular_file(file, ec) || ec || std::filesystem::is_symlink(file, ec) || ec) return false;
++    const auto size = std::filesystem::file_size(file, ec);
++    if (ec || size == 0 || size > (uint64_t(1) << 30)) return false;
++    std::ifstream in(file, std::ios::binary);
++    if (!in) return false;
++    sha256_t state; sha256_init(&state);
++    std::vector<unsigned char> data(1024*1024);
++    uint64_t count=0;
++    while (in) {
++        in.read(reinterpret_cast<char *>(data.data()), data.size());
++        const auto n=in.gcount();
++        if (n>0) { count+=(uint64_t)n; if (count>size) return false; sha256_update(&state,data.data(),(size_t)n); }
++    }
++    if (!in.eof() || in.bad() || count!=size || std::filesystem::file_size(file,ec)!=size || ec) return false;
++    unsigned char digest[SHA256_DIGEST_SIZE]; sha256_final(&state,digest);
++    static const char * chars="0123456789abcdef";
++    std::string hex;
++    for (auto b:digest) { hex.push_back(chars[b>>4]); hex.push_back(chars[b&15]); }
++    return hex=="541f4d6ee230747a34d4a2c6890e6e08cc8b19c461226dc1829701a544e46e8a" ||
++           hex=="65d12cda9c658a7cb6f63abf0bc73ade5c33b4f8511161a8a203dabfa5bf8f8c";
++}
++static bool q4r_spec55_mtp(const std::string & path) {
++    try { const auto h=q4r_perf_header_read(path); return q4r_perf_classify(h)==q4r_perf_family::flash_next && h.nextn==1; }
++    catch (const std::exception &) { return false; }
++}
++static bool q4r_spec55_local_target(const common_params & p) {
++    if (!q4r_perf_local(p.model) || p.n_gpu_layers==0 || p.embedding || !p.kv_overrides.empty() ||
++        !p.lora_adapters.empty() || !p.control_vectors.empty()) return false;
++    try { return q4r_perf_classify(q4r_perf_header_read(p.model.path))==q4r_perf_family::flash_next; }
++    catch (const std::exception &) { return false; }
++}
++static bool q4r_spec55_none_explicit(const common_params & p) {
++    // One NONE is the parser's initial sentinel. Further NONE entries are explicit.
++    return std::count(p.speculative.types.begin(),p.speculative.types.end(),COMMON_SPECULATIVE_TYPE_NONE)>1;
++}
++static bool q4r_spec55_set_dual(const std::string & path) {
++    // Never override a user-provided experimental setting or sidecar.
++    if (std::getenv("Q4R_DMTP_EXPERIMENT") || std::getenv("Q4R_DMTP_DFLASH_MODEL")) return false;
++    if (_putenv_s("Q4R_DMTP_DFLASH_MODEL",path.c_str()) != 0 ||
++        !SetEnvironmentVariableA("Q4R_DMTP_DFLASH_MODEL",path.c_str())) return false;
++    if (_putenv_s("Q4R_DMTP_EXPERIMENT","1") != 0 || !SetEnvironmentVariableA("Q4R_DMTP_EXPERIMENT","1")) {
++        _putenv_s("Q4R_DMTP_DFLASH_MODEL",""); SetEnvironmentVariableA("Q4R_DMTP_DFLASH_MODEL",nullptr);
++        return false;
++    }
++    return true;
++}
++static bool q4r_spec55_startup(common_params & p) {
++    auto & s=p.speculative;
++    const auto & paths=s.q4r_spec55_paths;
++    const bool mtp=std::find(s.types.begin(),s.types.end(),COMMON_SPECULATIVE_TYPE_DRAFT_MTP)!=s.types.end();
++    const bool dflash=std::find(s.types.begin(),s.types.end(),COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH)!=s.types.end();
++    std::vector<std::string> unique=paths;
++    std::sort(unique.begin(),unique.end()); unique.erase(std::unique(unique.begin(),unique.end()),unique.end());
++    if (!q4r_spec55_local_target(p)) return true;
++    if (unique.size()>1 && !(mtp && dflash)) {
++        SRV_ERR("%s", "Q4R_SPEC55 conflicting draft paths: provide a single path and type, or a separately approved DMTP sidecar\n");
++        return false;
++    }
++    if (mtp && dflash) {
++        const auto non_sentinel=std::count_if(s.types.begin(),s.types.end(),[](common_speculative_type t) { return t!=COMMON_SPECULATIVE_TYPE_NONE; });
++        if (unique.size()!=2 || non_sentinel!=2 || q4r_spec55_none_explicit(p) ||
++            !q4r_perf_local(s.draft.mparams)) {
++            SRV_ERR("%s", "Q4R_SPEC55 ambiguous dual declaration: supply one model and one type, or a separately approved DMTP sidecar; no paths were selected\n");
++            return false;
++        }
++        std::string primary, sidecar;
++        for (const auto & path:unique) {
++            std::error_code ec;
++            const bool same_target=std::filesystem::equivalent(std::filesystem::u8path(path),
++                    std::filesystem::u8path(p.model.path),ec);
++            if (ec || same_target) continue;
++            if (q4r_spec55_mtp(path)) { if (!primary.empty()) return false; primary=path; }
++            else if (q4r_spec55_flash_digest(std::filesystem::u8path(path))) { if (!sidecar.empty()) return false; sidecar=path; }
++        }
++        if (primary.empty()) {
++            SRV_ERR("%s", "Q4R_SPEC55 dual declaration has no uniquely compatible local MTP; use one model and one type\n");
++            return false;
++        }
++        s.draft.mparams.path=primary; s.draft.mparams.hf_file.clear();
++        s.types={COMMON_SPECULATIVE_TYPE_DRAFT_MTP};
++        const bool safe=!sidecar.empty() && p.n_parallel==1 && !p.embedding && p.mmproj.empty() &&
++            p.lora_adapters.empty() && p.control_vectors.empty() && p.sleep_idle_seconds<=0 &&
++            p.sampling.temp==0.0f && !s.has_synth() && !s.draft.probabilistic &&
++            s.draft.n_max>=1 && s.draft.n_max<=7 && s.draft.n_min>=0 && s.draft.n_min<=1 &&
++            s.draft.n_min<=s.draft.n_max && p.n_batch>=8 && (p.n_ubatch==0 || p.n_ubatch>=8);
++        const bool dual=safe && q4r_spec55_set_dual(sidecar);
++        SRV_WRN("Q4R_SPEC55 explicit_pair=1 mtp=1 approved_sidecar=%d dual=%d reason=%s\n",int(!sidecar.empty()),int(dual),dual?"admitted_experiment":"single_mtp_fallback");
++        return true;
++    }
++    if (!paths.empty() || !s.draft.mparams.empty() || !s.draft.mparams.url.empty() ||
++        !s.draft.mparams.hf_file.empty() || std::getenv("Q4R_DMTP_EXPERIMENT") ||
++        std::getenv("Q4R_DMTP_DFLASH_MODEL") || mtp || dflash || q4r_spec55_none_explicit(p) ||
++        p.n_parallel!=1 || s.has_synth() || s.draft.probabilistic ||
++        (q4r_perf_env_state(std::getenv("Q4R_PERF_AUTO")) != -1 && q4r_perf_env_state(std::getenv("Q4R_PERF_AUTO")) != 1) ||
++        (q4r_perf_env_state(std::getenv("Q4R_PROFILE")) != -1 && q4r_perf_env_state(std::getenv("Q4R_PROFILE")) != 1) ||
++        q4r_perf_env_state(std::getenv("Q4R_COMPAT45")) == 1) return true;
++    for (auto t:s.types) if (t!=COMMON_SPECULATIVE_TYPE_NONE && t!=COMMON_SPECULATIVE_TYPE_NGRAM_MOD) return true;
++    std::vector<std::string> mtps, flashes;
++    try {
++        const auto target=std::filesystem::u8path(p.model.path);
++        auto dir=target.parent_path(); if (dir.empty()) dir=".";
++        for (const auto & e:std::filesystem::directory_iterator(dir)) {
++            std::error_code ec;
++            if (e.is_symlink(ec) || ec || !e.is_regular_file(ec) || ec || e.path()==target ||
++                std::filesystem::equivalent(e.path(),target,ec) || ec) continue;
++            auto name=e.path().filename().u8string();
++            std::transform(name.begin(),name.end(),name.begin(),[](unsigned char c){ return char(std::tolower(c)); });
++            if (name.size()<5 || name.substr(name.size()-5)!=".gguf" || name.find("-of-")!=std::string::npos || name.find("mmproj")!=std::string::npos) continue;
++            const auto path=e.path().u8string();
++            if (name.find("mtp")==std::string::npos && name.find("dflash")==std::string::npos) continue;
++            if (q4r_spec55_mtp(path)) mtps.push_back(path);
++            else if (q4r_spec55_flash_digest(e.path())) flashes.push_back(path);
++        }
++    } catch (const std::exception &) { SRV_WRN("%s", "Q4R_SPEC55 local candidate scan failed\n"); return true; }
++    // Ambiguous candidates are not selected arbitrarily. MTP is the reference
++    // when both independent single-head candidates are present.
++    std::string chosen; common_speculative_type type=COMMON_SPECULATIVE_TYPE_NONE;
++    if (mtps.size()==1) { chosen=mtps.front(); type=COMMON_SPECULATIVE_TYPE_DRAFT_MTP; }
++    else if (mtps.empty() && flashes.size()==1) { chosen=flashes.front(); type=COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH; }
++    if (!chosen.empty()) {
++        s.draft.mparams.path=chosen; s.draft.mparams.hf_file.clear();
++        // Flash DFlash admits one neural owner only. A Studio ngram-only
++        // fallback is superseded, rather than combined into an invalid list.
++        s.types={type};
++    }
++    SRV_INF("Q4R_SPEC55 automatic=1 mtp_candidates=%zu dflash_candidates=%zu selected=%s reason=%s\n",
++        mtps.size(),flashes.size(),type==COMMON_SPECULATIVE_TYPE_DRAFT_MTP?"mtp":type==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH?"dflash2":"none",
++        chosen.empty()?"missing_or_ambiguous":"local_candidate");
++    return true;
++}
++
+ static bool q4r_perf_configure(const common_params & p) {
+     const int master=q4r_perf_env_state(std::getenv("Q4R_PERF_AUTO"));
+     q4r_perf_family family=q4r_perf_family::none;
+@@ -234,15 +379,30 @@ static bool q4r_perf_configure(const common_params & p) {
+         if (!enable || std::getenv(name)) return true;
+         return set(name,"1") && read(name,"1")==1;
+     };
++    const int mode55=q4r_perf_env_state(std::getenv("Q4R_TEST55"));
++    const bool enable55=(mode55==-1 || mode55==1) && q4r_perf_env_state(std::getenv("Q4R_COMPAT45"))!=1;
+     const auto test53 = q4r_profile53::select(q4r_perf_env_state(std::getenv("Q4R_TEST53")),
+             q4r_perf_env_state(std::getenv("Q4R_PROFILE")), q4r_perf_env_state(std::getenv("Q4R_COMPAT45")),
+-            nano39, muse39, family == q4r_perf_family::flash_next && p.n_parallel==1 && p.mmproj.empty(),
++            nano39, muse39, family == q4r_perf_family::flash_next && p.n_parallel==1 && (p.mmproj.empty() || enable55),
+             q4r_perf_env_state(std::getenv("Q4R_DMTP_EXPERIMENT")) == 1);
+     if (!q4r_profile53::apply(test53, set_default)) {
+         SRV_ERR("%s", "Q4R_TEST53 environment update failed; refusing partially configured process\n");
+         return false;
+     }
+-    const bool active54=test53.nano && q4r_perf_env_state(std::getenv("Q4R_TEST54"))==1;
++    const bool eligible55=test53.active && enable55;
++    const bool studio55=p.n_batch==p.n_ubatch && (p.n_batch==4096 || p.n_batch==8192);
++    const char * provenance55=studio55?"2":!p.n_ubatch_explicit?"1":"0";
++    if (eligible55 && !std::getenv("Q4R_PREFILL55_DEFAULTS") && !set("Q4R_PREFILL55_DEFAULTS",provenance55)) return false;
++    if (!set_default("Q4R_ROUTE55",eligible55) ||
++        !set_default("Q4R_DFLASH_FEATURE_BATCH",eligible55 && test53.flash &&
++            p.speculative.types.size()==1 && p.speculative.types[0]==COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH)) return false;
++    // Test package only. Each kernel still checks its own shape, cache and backend.
++    const int request54=q4r_perf_env_state(std::getenv("Q4R_TEST54"));
++    const bool active54=test53.nano && (request54==1 || (eligible55 && request54==-1));
++    SRV_INF("Q4R_PROFILE55 eligible=%d family=%d projector=%d route=%d batch_source=%s nano_source=%s overrides=%u\n",
++            int(eligible55),int(family),int(!p.mmproj.empty()),read("Q4R_ROUTE55","1"),
++            read("Q4R_PREFILL55_DEFAULTS","2")==1?"studio_limit":read("Q4R_PREFILL55_DEFAULTS","1")==1?"default":"pin",
++            request54==-1?"profile":"environment",decision.explicit_mask);
+     for (const char * name : {"Q4R_MTP_NORM54","Q4R_NANO_SPARSE54","STRIX_NANO_ROUTER_RANK54",
+                               "Q4R_NANO54_GDP","Q4R_NANO_PREFILL54","Q4R_NANO_PRUNE54",
+                               "Q4R_NANO_PAIR54","Q4R_NANO54_GDP_PREFILL"}) {
+@@ -470,6 +630,9 @@ int llama_server(int argc, char ** argv) {
+     }
+ 
+ #if defined(_WIN32)
++    if (q4r_perf_env_state(std::getenv("Q4R_TEST55"))!=0 &&
++        q4r_perf_env_state(std::getenv("Q4R_AUTODRAFT55"))!=0 &&
++        q4r_perf_env_state(std::getenv("Q4R_COMPAT45"))!=1 && !q4r_spec55_startup(params)) return 1;
+     // Only the standalone server entrypoint owns the process-wide defaults.
+     // Called after actual CLI/environment parameter resolution, before any
+     // model, graph, draft or warm-up. Never set process defaults in router/CLI embedding.
+@@ -486,7 +649,8 @@ int llama_server(int argc, char ** argv) {
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
+-    SRV_INF("Q4R_TEST54 build=%s nano=experimental opt_in=1\n", Q4R_BUILD44_STR(Q4R_BUILD44));
++    SRV_INF("Q4R_TEST55 build=%s experimental=1 media=request\n", Q4R_BUILD44_STR(Q4R_BUILD44));
++    SRV_INF("Q4R_TEST54 build=%s nano=experimental opt_in=0\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST53 build=%s layers=46,47,48,49,52,53 experimental=1\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST52 build=%s layers=46,47,48,49,52\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST49 build=%s layers=46,47,48,49\n", Q4R_BUILD44_STR(Q4R_BUILD44));
