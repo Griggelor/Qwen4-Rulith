@@ -1,5 +1,7 @@
 # Portable Windows-Bauten für gfx1151
 
+**[Test57 im Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](STATUS.md) · [Testplan](BUILD57.md) · [Roadmap](ROADMAP.md)
+
 ## Test55 · Windows x64 für Unsloth Studio
 
 [Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325) · [Bau-Commit](https://github.com/Griggelor/Qwen4-Rulith/tree/5041f44c5adf268b127f7393306cf286d54f67c8) · [Paketbericht](../verification/analysis55/package.json) · [DLL-Hashes](../verification/analysis55/native.json) · [Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) · [Automatik und Grenzen](BUILD55.md)

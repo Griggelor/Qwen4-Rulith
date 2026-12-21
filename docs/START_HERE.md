@@ -1,6 +1,7 @@
-# Einstieg · Test55 für Studio
+# Einstieg · Test57
 
-[Test56 in Arbeit](BUILD56.md) · [Prüfstatus](STATUS.md) · [Feldvergleich Test55](FIELD55.md)
+**[Test57 im Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](STATUS.md) · [Testplan](BUILD57.md) · [Roadmap](ROADMAP.md)
+
 
 Vergleichszweig [test55-auto-media-replay](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay). [Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Prüfsummen und Entpacken](PORTABLE.md) · [Anwendung und Schalter](BUILD55.md) · [Prüfstatus](STATUS.md) · [Reproduktion](../verification/analysis55/README.md)
 

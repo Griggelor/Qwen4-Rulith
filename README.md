@@ -1,6 +1,7 @@
 # Qwen4-Rulith
 
-**[Test56 in Arbeit](docs/BUILD56.md)** · [Prüfstatus und offene Integrationstests](docs/STATUS.md) · [Feldvergleich Test55](docs/FIELD55.md)
+**[Test57 im Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](docs/STATUS.md) · [Testplan](docs/BUILD57.md) · [Roadmap](docs/ROADMAP.md)
+
 
 **[Test55 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Automatik und Grenzen](docs/BUILD55.md) · [Prüfsummen](docs/PORTABLE.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
