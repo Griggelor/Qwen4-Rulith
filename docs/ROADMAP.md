@@ -1,4 +1,17 @@
-# Entwicklungsroadmap · Test46 bis Test54b
+# Entwicklungsroadmap · Test46 bis Test55
+
+## Nächste Testversion · [Test55](TEST55.md)
+
+**21.12.2026 · Planung, noch keine Umsetzung.** Aus [13 Studio-Protokollen](FIELD54.md) ergeben sich zwei blockierende Fehler. Flash Next verarbeitet beim n-Gramm-Retry nach dem letzten Fortschrittsbericht minutenlang weitere Batches. Nano erreicht auch bei aktivem Test54-Profil die HC-Typprüfung und bricht ab.
+
+| Priorität | Geplanter Umfang |
+| --- | --- |
+| P0 · 55a–c | Endtoken und Replay bei Checkpoints, Abbruch und Fortsetzung, Nano-HC-Typvertrag, Flash-EXL3-Klassifikation, eindeutige Startparameter und sichtbare Rückfälle. |
+| P1 · 55d–e | Automatische lokale Drafterauswahl, sichere Textanfragen bei geladenem Projektor, Einzel- und Dualvergleich, dynamische Prefill-Wahl, Muse-Speicher und qualifizierte Geräteaufteilung. |
+| P2 · 55f | Exakte Treffer, Suchkosten, adaptive Pausen, Zähler und Skipgram mit getrennten Erfolgsmaßen. |
+| Freigabe · 55g | Normalstart ohne zusätzliche Schalter, Vorrang expliziter Werte und Nachweis der realen Ausführung, Parität und des Nutzens je Modell. |
+
+## Bisheriger Bau und offene Nachweise
 
 [Entwicklungsstand](STATUS.md) · [Regler und Schalter](TEST48.md) · [Prüfprotokoll](BENCHMARK_PROTOCOL.md) · [Frühere Abnahmeanforderungen](REGRESSION45.md)
 
@@ -11,7 +24,7 @@
 | 54b Prefill | [Direkte Attention und Maskenprüfung](PREFILL54.md), [Experten](EXPERT54.md) und GDP | 7.359 Tokens, lange Präfixe, Ausreißer der Expertenlast, Speichermaximum, echte Cache-Fortsetzung und abwechselnde Zeitmessungen |
 | Bestandsschutz | Test53-Profil, Flash-EXL3-Pfade, Muse-DFlash2, Wörterbuch, NPU und Checkpoints | Geräteabnahme der drei Ziele bleibt offen. Frühere Schalter und Rückfälle weiter gegenprüfen. |
 
-Der [Vergleich der sechs Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) prüft die synthetischen Ausgaben von Muse sowie Nano mit F16 und Q8_0, jeweils mit direkter Erzeugung und bei Nano zusätzlich mit MTP. Die CPU-Fälle mit ausdrücklich angeforderten Prefill-Varianten prüfen auch den Rückfall ohne HIP-Gerät. Echte Gerätedaten bleiben ausstehend.
+Der [Vergleich der sechs Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) prüft die synthetischen Ausgaben von Muse sowie Nano mit F16 und Q8_0, jeweils mit direkter Erzeugung und bei Nano zusätzlich mit MTP. Die CPU-Fälle mit ausdrücklich angeforderten Prefill-Varianten prüfen auch den Rückfall ohne HIP-Gerät. Die ersten [Studio-Befunde](FIELD54.md) ergänzen die Paketprüfung. Die kontrollierte Geräteabnahme bleibt offen.
 
 ## Ausgangsstand Test53
 

@@ -1,5 +1,9 @@
 # Test54a und Test54b · Entwicklung ab Test53
 
+**21.12.2026 · [Echtsystembefunde](FIELD54.md) und [Plan Test55](TEST55.md).** Erste Studio-Läufe liegen vor. Nano-Start FAIL an der HC-F32-Prüfung auch mit angefordertem Test54-Profil. Flash Next mit MTP sowie Muse mit DFlash2 erzeugen Text. Flash-Doppelkonfiguration wie vorgesehen abgewiesen, anschließender n-Gramm-Retry mit ausbleibendem Fortschritt FAIL. Der echte Flash-DFlash2-Einzel- und Dualvergleich bleibt NOT_RUN. Kein neuer Bau, keine geänderten Vorgaben. Die ältere Momentaufnahme unten dokumentiert den Stand vor den Studio-Läufen.
+
+## Paketprüfung vor den ersten Feldmessungen
+
 21.12.2026 · [Test54a und 54b](TEST54.md) · [Studio-ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Prüfsummen](PORTABLE.md) · [Prefill](PREFILL54.md) · [Roadmap](ROADMAP.md). Bau e003f1f49c1c08744fdeb6dd11789a8c6714c52a, Paketprüfung, Host- und CPU-Regression einschließlich sechs Originalpaketen PASS. Test53 bleibt Referenz. Tatsächlicher HIP-Dispatch, Geräteparität, Studio, NPU und reale Modelle NOT_RUN. Keine Aussage zu Durchsatz oder Speichergewinn.
 
 ## Verlauf Test54

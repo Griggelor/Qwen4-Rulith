@@ -1,5 +1,7 @@
 # Qwen4-Rulith
 
+**[Plan für Test55](docs/TEST55.md)** · [Erste Ergebnisse aus Studio](docs/FIELD54.md) · Priorität haben der Stillstand bei Flash Next, der Nano-Start und automatische Profile ohne zusätzliche BAT-Schalter. Der Plan ändert das Test54-Paket nicht.
+
 **Entwicklungsstand für Flash Next, Muse und Nano** · [Roadmap](docs/ROADMAP.md) · [Prüfergebnisse](docs/STATUS.md) · [Einstieg](docs/START_HERE.md)
 
 [Test54a und Test54b](docs/TEST54.md) sind die aktuelle Entwicklung. [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Prüfsummen](docs/PORTABLE.md) · [Sechs Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598) · [Nano-Prefill](docs/PREFILL54.md) · [Schalter und Grenzen](docs/TEST54.md) · [Reproduktion](verification/analysis54/README.md)

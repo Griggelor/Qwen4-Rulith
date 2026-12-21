@@ -1,4 +1,6 @@
-# Einstieg · Entwicklung vor dem Echtsystemtest
+# Einstieg · Auswertung Test54 und Planung Test55
+
+[Echtsystembefunde Test54](FIELD54.md) · [Test55 planen](TEST55.md). Zuerst Flash-Replay und Nano-Hyper-Connections absichern, dann automatische Modellprofile qualifizieren. Test54 bleibt der aktuelle Bau.
 
 Der aktive Zweig ist [test54-nano-decode-prefill](https://github.com/Griggelor/Qwen4-Rulith/tree/test54-nano-decode-prefill). Die Engine auf `main` und die früheren Paketstände sind unverändert.
 

@@ -1,5 +1,7 @@
 # Portable Windows-Bauten für gfx1151
 
+[Echtsystembefunde zu Test54](FIELD54.md) · [Test55 ist in Planung](TEST55.md). Für Test55 gibt es noch kein Paket.
+
 ## Test54a und Test54b
 
 [Windows-ZIP für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048/artifacts/17425510678) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50766448048) · [Quellstand e003f1f4](https://github.com/Griggelor/Qwen4-Rulith/tree/e003f1f49c1c08744fdeb6dd11789a8c6714c52a) · [Paketbericht](../verification/analysis54/package.json) · [DLL-Hashes](../verification/analysis54/native.json) · [Schalter](TEST54.md) · [Vergleich von sechs Paketen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50772652598)
