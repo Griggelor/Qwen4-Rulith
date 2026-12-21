@@ -5,6 +5,7 @@
 1. Windows-HIP-Baurezept für alle acht DLLs, Paket und separaten Build-Nachweis hinzugefügt. Die früheren Quellen und Rezepte bleiben unverändert. Gufo #2273, #2274 und #2277 sind zurückgestellt.
 2. Der direkte Draft-Lader gibt negative Schichtzahlen an das Modell weiter. Dort bedeuten sie alle Schichten plus Ausgabe. Für die eigene Zulassung die zwei bestätigten Geometrien vorausgesetzt und die bewusste CPU-Eingabetabelle vor dem Laden zur Host-Reserve addiert. Beide Drafter müssen anschließend alle Schichten, die Ausgabe, die übrigen eigenen Tensoren und den gesamten Kontext auf der ausgewählten GPU nachweisen. Gemischte Platzierung führt zurück zu MTP.
 3. **PASS** für Patch-Anwendung und lokalen C++17-Test mit UBSan einschließlich Teil-Offload, genauem Host-Grenzwert, Überlauf und Nachprüfung ohne erneuten Abzug. Der Bau und die Windows-Kontrollen stehen noch aus.
+4. [Paketbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) und [Windows-Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874265113) aus [87ce97c](https://github.com/Griggelor/Qwen4-Rulith/commit/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) gestartet. Zusätzliche Windows-Prüfungen für den Text- und Bildverlauf, Nano-Wiederholungen, Flash-Paarbetrieb und die bisherige CPU-Matrix eingerichtet. Für den langen Prefill mit und ohne Bilder wird dieselbe unveränderte CPU-Referenz gebaut. Die Tests mit angepasster Zulassung bleiben in separaten Arbeitskopien.
 
 ---
 
