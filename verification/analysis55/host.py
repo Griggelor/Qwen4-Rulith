@@ -73,6 +73,11 @@ with tempfile.TemporaryDirectory() as d:
     for f in [dual]+[tests/(name+'.cpp') for name in ('advanced','policy','prefill','route')]:
         if f!=dual:
             original=f.read_text()
+            if f.stem=='route':
+                # The Test45 stub predates the confirmed-copy counter. Mirror
+                # the production member without changing any expected result.
+                assert original.count('int pending_at = 0;')==1
+                original=original.replace('int pending_at = 0;', 'int pending_at = 0, chain_hits = 0;')
             f=Path(d)/f.name
             f.write_text(original.replace('../../research/test45/',''))
         exe=Path(d)/f.stem
