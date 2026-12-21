@@ -1,3 +1,9 @@
+# Test56 · Automatischer Drafterwechsel
+
+**21.12.2026 · Vorprüfung** · Der Zweig baut auf [Test55](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay) auf. Der Windows-Bau und die Integrationstests laufen. Es gibt noch keine Freigabe auf dem Zielgerät.
+
+Flash Next erhält eine automatische Paarwahl, einen zeitbasierten Wechsel für Text und eine MTP-Übergabe für Medien. Temperatur 0,6 wird über den Ziel-Sampler geprüft. Der lokale Test mit festen Logits, der Speicher- und Richtlinientest sowie der Test der Umschaltmethoden mit echten MTMD-Blöcken und simulierten Treibern sind bestanden. [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814992666) · [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814992683) · [Isoliertes Paar](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814758760)
+
 # Test55 · Flash Next, Muse und Nano
 
 **21.12.2026 · [Bedienung und Grenzen](BUILD55.md)** · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis55/README.md)
