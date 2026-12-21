@@ -1,0 +1,7 @@
+Test54a decode source inspection
+
+PASS: exact Gufo revision inspected. Gufo uses separate scratch storage and fork, latent and join events for parallel MoE decode. Its MTP input has two independent norms in one launch.
+PASS: local source wiring inspection: opt-in name, two output markers, scalar 1024-thread reduction and one two-block launch are present.
+NOT_RUN: HIP/CUDA compilation (toolchain not available in this environment).
+NOT_RUN: actual model dispatch, elementwise parity, end-to-end greedy/sampling parity, stream behavior, graph capture/replay and timing on gfx1151.
+Separate overlap experiment documented in OVERLAP54.md.

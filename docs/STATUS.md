@@ -1,6 +1,11 @@
 # Test54a und Test54b · Entwicklung ab Test53
 
-21.12.2026 · Aufbau des geprüften Ausgangsstands für Nano-Decode und Prefill auf gfx1151. Test53 bleibt Referenz. Keine Freigabe und kein Geräteversuch.
+21.12.2026 · Quellstand integriert. Freiwilliges Nano-Profil, Vollbau der acht Bibliotheken und Regression gegen Test53 in Prüfung. Geräteparität und Studio NOT_RUN.
+
+## Verlauf Test54
+
+- 21.12.2026 · [Quellkette bis Test53](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50764574709) PASS. Lokaler Replay der Overlay-Hashes, 7.560 Planungsfälle, 693 Maskenfälle sowie GDP-Hostprüfung PASS. Kontrollierte [Projektionen](OVERLAP54.md), [MTP](DECODE54.md), [GDP](GDP54.md), [Router](ROUTER54.md), [MXFP4](SPARSE54.md), [Experten](EXPERT54.md) und [Ausgabekopf](SCREEN54_SHADOW.md) integriert. HIP-Läufe ausstehend.
+- 21.12.2026 · Aufbau des geprüften Ausgangsstands für Nano-Decode und Prefill auf gfx1151. Test53 bleibt Referenz. Keine Freigabe und kein Geräteversuch.
 
 # Test53 · Windows-Kandidat vor der Geräteabnahme
 

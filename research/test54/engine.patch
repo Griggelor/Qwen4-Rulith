@@ -1,0 +1,1060 @@
+--- a/ggml/src/ggml-cuda/experts40.h
++++ b/ggml/src/ggml-cuda/experts40.h
+@@ -37,3 +37,20 @@
+         return e && e[0] == '1' && e[1] == '\0'; }();
+     return enabled;
+ }
++
++// Opt-in only: route reuse with a common 64-column pitch for Nano prefill.
++// Respect all legacy explicit route/layout controls.
++static bool q4r_pair54_enabled() {
++    static const bool enabled = [] {
++        const char * e = std::getenv("Q4R_NANO_PAIR54");
++        const char * pair = std::getenv("NEMO_MMQ_PAIR");
++        const char * compact = std::getenv("NEMO_MMQ_COMPACT");
++        return e && !std::strcmp(e, "1") && !std::getenv("FORK_COMPACT_J") &&
++            !std::getenv("Q4R_N5_MXFP4") && !std::getenv("Q4R_N5_LAYOUT") &&
++            (!pair || std::atoi(pair) != 0) && (!compact || std::atoi(compact) != 0);
++    }();
++    return enabled;
++}
++static bool q4r_pair54_rows(int64_t rows) {
++    return q4r_pair54_enabled() && rows >= 17 && rows <= 2048;
++}
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -1,3 +1,4 @@
++#include <cstring>
+ #include "common.cuh"
+ #include "fattn-common.cuh"
+ #include "fattn-mma-f16.cuh"
+@@ -835,6 +836,8 @@
+     GGML_ASSERT((uintptr_t) Vc->data % align == 0 && Vc->nb[1] % align == 0 && Vc->nb[2] % align == 0);
+     const int64_t n_sel = mask->ne[0];
+     const int64_t n_seq = Q->ne[3];
++    if (!std::strcmp(dst->name,"nano.gather54") && getenv("Q4R_NANO54_TRACE") && !std::strcmp(getenv("Q4R_NANO54_TRACE"),"1"))
++        fprintf(stderr,"Q4R_NANO_PREFILL54 dispatch rows=%lld k=%lld cache=%s\n",(long long)n_seq,(long long)n_sel,ggml_type_name(Kc->type));
+     const int64_t n_head_kv = Kc->ne[1];
+ 
+     ggml_tensor K = *Kc;
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -1,5 +1,8 @@
+ #include "muse40.h"
+ #include "hc-mix.cuh"
++#ifdef GGML_USE_HIP
++#include "q4r-decode54.cuh"
++#endif
+ #include "idx-relu-sum.cuh"
+ #include "mmb.cuh"
+ #include "gdn-conv.cuh"
+@@ -2454,6 +2457,8 @@
+     return ptr;
+ }
+ #endif
++
++#include "screen54-shadow.cuh"
+ 
+ static void ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
+     GGML_TENSOR_BINARY_OP_LOCALS
+@@ -3625,6 +3630,9 @@
+             break;
+         case GGML_OP_MUL_MAT:
+             ggml_cuda_mul_mat(ctx, dst->src[0], dst->src[1], dst);
++#if defined(GGML_USE_HIP)
++            q4r_screen54_shadow(ctx, dst);
++#endif
+             break;
+         case GGML_OP_MUL_MAT_ID:
+             ggml_cuda_mul_mat_id(ctx, dst);
+@@ -7619,6 +7627,10 @@
+     return 0;
+ }
+ 
++#if defined(GGML_USE_HIP)
++#include "q4r-gdp54.cuh"
++#endif
++
+ static int ggml_cuda_try_fuse(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, int i) {
+ 
+     if (ggml_cuda_fusion_disabled()) {
+@@ -7629,6 +7641,45 @@
+     if (q4r_route_skip) return q4r_route_skip;
+     ggml_tensor * node = cgraph->nodes[i];
+ 
++#ifdef GGML_USE_HIP
++    // MTP input norms have independent inputs and outputs. Reject any alias.
++    static const bool mtp54 = [] { const char * p = getenv("Q4R_MTP_NORM54"); return p && p[0] == '1' && p[1] == 0; }();
++    const char * rms_vec54 = mtp54 ? getenv("STRIX_RMS_VEC") : nullptr;
++    if (mtp54 && !(rms_vec54 && atoi(rms_vec54)) && i + 3 < cgraph->n_nodes &&
++        GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[cuda_ctx->device].cc) &&
++        cuda_ctx->stream_context().concurrent_events.empty()) {
++        ggml_tensor * n0 = node, * y0 = cgraph->nodes[i + 1], * n1 = cgraph->nodes[i + 2], * y1 = cgraph->nodes[i + 3];
++        if (n0->op == GGML_OP_RMS_NORM && n1->op == GGML_OP_RMS_NORM &&
++            y0->op == GGML_OP_MUL && y1->op == GGML_OP_MUL &&
++            !strcmp(y0->name, "q4r_mtp_enorm54") && !strcmp(y1->name, "q4r_mtp_hnorm54") &&
++            y0->src[0] == n0 && y1->src[0] == n1 && n0->src[0] && n1->src[0] && y0->src[1] && y1->src[1] &&
++            n0->type == GGML_TYPE_F32 && n1->type == GGML_TYPE_F32 &&
++            (n0->flags & GGML_TENSOR_FLAG_COMPUTE) && (n1->flags & GGML_TENSOR_FLAG_COMPUTE) &&
++            (y0->flags & GGML_TENSOR_FLAG_COMPUTE) && (y1->flags & GGML_TENSOR_FLAG_COMPUTE) &&
++            ggml_node_has_n_uses(cgraph, i, 1) && ggml_node_has_n_uses(cgraph, i + 2, 1)) {
++            const ggml_tensor * ts[] = { n0->src[0], y0->src[1], y0, n1->src[0], y1->src[1], y1 };
++            bool safe = true;
++            for (const auto * t : ts) {
++                safe = safe && t->type == GGML_TYPE_F32 && ggml_is_contiguous(t) &&
++                    t->ne[0] == 3072 && ggml_nrows(t) == 1 && t->data;
++            }
++            // Neither output may overwrite any input or the other output.
++            for (int o : {2, 5}) for (int k = 0; k < 6; ++k) if (k != o) {
++                const uintptr_t a = (uintptr_t) ts[o]->data, b = (uintptr_t) ts[k]->data;
++                if (a <= b ? b - a < ggml_nbytes(ts[o]) : a - b < ggml_nbytes(ts[k])) safe = false;
++            }
++            if (safe) {
++                q4r_mtp_norm_pair_kernel<<<2, 1024, 0, cuda_ctx->stream()>>>(
++                    (const float *) ts[0]->data, (const float *) ts[1]->data, (float *) ts[2]->data,
++                    (const float *) ts[3]->data, (const float *) ts[4]->data, (float *) ts[5]->data,
++                    ggml_get_op_params_f32(n0, 0), ggml_get_op_params_f32(n1, 0));
++                static std::atomic<bool> logged{false};
++                if (!logged.exchange(true)) { GGML_LOG_INFO("Q4R_MTP_NORM54: paired input RMS dispatch\n"); }
++                return 3;
++            }
++        }
++    }
++#endif
+ 
+     // Muse40 down: do not materialize an otherwise private GLU intermediate.
+     if (node->op == GGML_OP_GLU && i + 1 < cgraph->n_nodes &&
+@@ -8310,7 +8361,11 @@
+ #ifdef GGML_USE_HIP
+             static const bool pair = !getenv("NEMO_MMQ_PAIR") || atoi(getenv("NEMO_MMQ_PAIR")) != 0;
+             const int end = last + 1;
+-            if (pair && fork_compact_j(x->ne[2]*10, 512) == 64 && x->ne[1] == 1 && x->ne[0] == 768 &&
++            const auto pair54_cfg = ggml_cuda_mmq_get_config(GGML_TYPE_MXFP4, 64, false, cc, GGML_PREC_Q8);
++            const bool pair54_admitted = q4r_pair54_rows(x->ne[2]) && pair54_cfg.type == GGML_TYPE_MXFP4 &&
++                    !pair54_cfg.stream_k && pair54_cfg.nthreads == 256 && pair54_cfg.I == 128 &&
++                    mmq_get_nbytes_shared(pair54_cfg, cc) <= ggml_cuda_info().devices[cuda_ctx->device].smpbo;
++            if (pair && (fork_compact_j(x->ne[2]*10, 512) == 64 || pair54_admitted) && x->ne[1] == 1 && x->ne[0] == 768 &&
+                     cuda_ctx->stream_context().concurrent_events.empty() && ggml_is_contiguous(x) &&
+                     ids->type == GGML_TYPE_I32 && ids->ne[1] == x->ne[2] && ggml_is_matrix(ids) &&
+                     ids->nb[0] == 4 && ids->nb[1] >= 40 && ids->nb[1] <= 512*4 && ids->nb[1] % 4 == 0 &&
+@@ -9015,6 +9070,7 @@
+ 
+ #if defined(GGML_USE_HIP)
+     if (node->op==GGML_OP_ADD && q4r_try_gdn_alpha(*cuda_ctx,cgraph,i))return 2;
++    if (node->op == GGML_OP_UNARY && q4r_gdp54_run(*cuda_ctx, cgraph, i)) return 5;
+ #endif
+ 
+     if (ggml_cuda_can_fuse(cgraph, i, { GGML_OP_UNARY, GGML_OP_MUL }, { GGML_UNARY_OP_SILU }) ||
+@@ -9073,6 +9129,68 @@
+     }
+     return 0;
+ }
++
++#ifdef GGML_USE_HIP
++static bool q4r_nano_overlap54(ggml_backend_cuda_context & ctx, const ggml_cgraph * graph, int i) {
++    if (graph->nodes[i]->op != GGML_OP_MUL_MAT || strcmp(graph->nodes[i]->name, "q4r_latent54")) return false;
++    const char * enabled = getenv("Q4R_NANO_OVERLAP54");
++    if (!enabled || enabled[0] != '1' || enabled[1] != 0 || i + 2 >= graph->n_nodes ||
++        ctx.curr_stream_no != 0 || !ctx.stream_context().concurrent_events.empty() ||
++        !GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[ctx.device].cc) ||
++        getenv("STRIX_SKIP_OPS") || getenv("STRIX_NODE_TIMING") || getenv("Q4R_STEP44") ||
++        getenv("STRIX_REPEAT") || getenv("STRIX_SKIP_NODES") || getenv("STRIX_REPEAT_FILE") ||
++        getenv("LLAMA_GRAPH_TRACE") || ggml_cuda_fusion_disabled()) return false;
++    hipStreamCaptureStatus capture = hipStreamCaptureStatusNone;
++    CUDA_CHECK(hipStreamIsCapturing(ctx.stream(), &capture));
++    if (capture != hipStreamCaptureStatusNone) return false;
++    ggml_tensor * a = graph->nodes[i], * b = graph->nodes[i + 1];
++    if (strcmp(a->name, "q4r_latent54") || strcmp(b->name, "q4r_shared_up54") ||
++        a->op != GGML_OP_MUL_MAT || b->op != GGML_OP_MUL_MAT ||
++        !(a->flags & GGML_TENSOR_FLAG_COMPUTE) || !(b->flags & GGML_TENSOR_FLAG_COMPUTE)) return false;
++    const ggml_tensor * ts[] = { a->src[0], a->src[1], a, b->src[0], b->src[1], b };
++    for (const ggml_tensor * t : ts) {
++        if (!t || !t->data || !t->buffer || !ggml_backend_buffer_is_cuda(t->buffer) ||
++            ((ggml_backend_cuda_buffer_context *) t->buffer->context)->device != ctx.device ||
++            !ggml_is_contiguous(t) || (uintptr_t) t->data > UINTPTR_MAX - ggml_nbytes(t)) return false;
++    }
++    for (ggml_tensor * t : {a, b}) {
++        const ggml_tensor * w = t->src[0], * x = t->src[1];
++        if (w->type != GGML_TYPE_Q8_0 || w->op != GGML_OP_NONE || w->view_src ||
++            ggml_backend_buffer_get_usage(w->buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS ||
++            x->type != GGML_TYPE_F32 || t->type != GGML_TYPE_F32 ||
++            w->ne[0] != 3072 || x->ne[0] != 3072 || ggml_nrows(x) != 1 ||
++            t->ne[0] != w->ne[1] || ggml_nrows(t) != 1 || w->ne[2] != 1 || w->ne[3] != 1 ||
++            ggml_get_op_params_i32(t, 0) != GGML_PREC_DEFAULT || ggml_get_op_params_i32(t, 1) != 0 ||
++            !ggml_cuda_should_use_mmvq(w->type, ggml_cuda_info().devices[ctx.device].cc, 1)) return false;
++    }
++    if (a->ne[0] != 768 || b->ne[0] != 4096 || g_hc_inject.node == a || g_hc_inject.node == b ||
++        ggml_cuda_op_mul_mat_use_fwht(a) || ggml_cuda_op_mul_mat_use_fwht(b)) return false;
++    // Read/read aliases are harmless. Neither output may overlap any other range.
++    for (int o : {2, 5}) for (int k = 0; k < 6; ++k) if (k != o) {
++        const uintptr_t x = (uintptr_t) ts[o]->data, y = (uintptr_t) ts[k]->data;
++        if (x < y + ggml_nbytes(ts[k]) && y < x + ggml_nbytes(ts[o])) return false;
++    }
++    hipEvent_t fork, done;
++    CUDA_CHECK(hipEventCreateWithFlags(&fork, hipEventDisableTiming));
++    CUDA_CHECK(hipEventCreateWithFlags(&done, hipEventDisableTiming));
++    hipStream_t main = ctx.stream(), side = ctx.stream(ctx.device, 1);
++    CUDA_CHECK(hipEventRecord(fork, main));
++    CUDA_CHECK(hipStreamWaitEvent(side, fork, 0));
++    ggml_cuda_mul_mat_vec_q(ctx, a->src[0], a->src[1], nullptr, a);
++    ctx.curr_stream_no = 1;
++    ggml_cuda_mul_mat_vec_q(ctx, b->src[0], b->src[1], nullptr, b);
++    CUDA_CHECK(hipEventRecord(done, side));
++    ctx.curr_stream_no = 0;
++    CUDA_CHECK(hipStreamWaitEvent(main, done, 0));
++    // Bound event resources: HIP defers destruction of an unfinished event.
++    CUDA_CHECK(hipEventSynchronize(done));
++    CUDA_CHECK(hipEventDestroy(fork));
++    CUDA_CHECK(hipEventDestroy(done));
++    static std::atomic<bool> logged{false};
++    if (!logged.exchange(true)) GGML_LOG_INFO("Q4R_NANO_OVERLAP54: latent and shared-up dispatch\n");
++    return true;
++}
++#endif
+ 
+ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, const bool use_cuda_graph, const bool cuda_graph_update_required, const void * graph_key) {
+     bool graph_evaluated_or_captured = false;
+@@ -9318,6 +9436,13 @@
+                 if ((node->flags & GGML_TENSOR_FLAG_COMPUTE) == 0) {
+                     continue;
+                 }
++
++#ifdef GGML_USE_HIP
++                if (!use_cuda_graph && !is_concurrent_event_active && q4r_nano_overlap54(*cuda_ctx, cgraph, i)) {
++                    ++i;
++                    continue;
++                }
++#endif
+ 
+                 // strixllama ablation: STRIX_SKIP_OPS=SCALE,UNARY,UNARY:SIGMOID,... replaces those nodes by a
+                 // zero fill so the per-token cost of an op class can be measured (output is garbage)
+--- a/ggml/src/ggml-cuda/lightning-indexer.cu
++++ b/ggml/src/ggml-cuda/lightning-indexer.cu
+@@ -1,3 +1,6 @@
++#include <cstring>
++#include <cstdlib>
++#include <cstdio>
+ #include "common.cuh"
+ #include "lightning-indexer.cuh"
+ #include "mma.cuh"
+@@ -797,7 +800,7 @@
+ 
+ struct indexer_layout {
+     size_t q1, q2, q3, k2, k3, w1, w3, m1, m3, d1, d3;
+-    int nq, nk, nm;
++    int nq, nk, nm, prune54;
+ };
+ 
+ template <typename K>
+@@ -810,6 +813,27 @@
+     using C=tile<16,16,float,DATA_LAYOUT_J_MAJOR>;
+     const int warp=threadIdx.y,lane=threadIdx.x,tid=warp*32+lane;
+     const int qfirst=int(blockIdx.y)*16,kfirst=int(blockIdx.x)*64,stream=blockIdx.z;
++    if (s.prune54) {
++        // Only a fully masked 16x64 tile is dead. Never infer visibility from
++        // positions: cached prefixes, padding and causal holes can coexist.
++        __shared__ int visible;
++        if (tid==0) visible=0;
++        __syncthreads();
++        bool live=false;
++        const int col=kfirst+tid%64;
++        for (int row=qfirst+tid/64; row<qfirst+16 && row<s.nq && col<s.nk; row+=2) {
++            const uint16_t * mr=(const uint16_t *)(mask+size_t(stream%s.nm)*s.m3+size_t(row)*s.m1);
++            live |= mr[col]!=0xfc00u;
++        }
++        if (live) atomicExch(&visible,1);
++        __syncthreads();
++        if (!visible) {
++            for (int row=qfirst+tid/64; row<qfirst+16 && row<s.nq && col<s.nk; row+=2) {
++                ((float *)(dst+size_t(stream)*s.d3+size_t(row)*s.d1))[col]=-INFINITY;
++            }
++            return;
++        }
++    }
+     __shared__ half2 query_tile[16][260];
+ #pragma unroll 1
+     for(int i=tid;i<16*128;i+=128) {
+@@ -897,7 +921,9 @@
+     }
+     const auto * q=dst->src[0], * k=dst->src[1], * w=dst->src[2], * m=dst->src[3];
+     indexer_layout s{q->nb[1],q->nb[2],q->nb[3],k->nb[2],k->nb[3],w->nb[1],w->nb[3],
+-        m->nb[1],m->nb[3],dst->nb[1],dst->nb[3],int(q->ne[2]),int(k->ne[2]),int(m->ne[3])};
++        m->nb[1],m->nb[3],dst->nb[1],dst->nb[3],int(q->ne[2]),int(k->ne[2]),int(m->ne[3]),!std::strcmp(dst->name,"nano.index54")};
++    if (s.prune54 && std::getenv("Q4R_NANO54_TRACE") && !std::strcmp(std::getenv("Q4R_NANO54_TRACE"),"1"))
++        fprintf(stderr,"Q4R_NANO_PRUNE54 dispatch rows=%d cells=%d\n",s.nq,s.nk);
+     const dim3 grid((s.nk+63)/64,(s.nq+15)/16,q->ne[3]), block(32,4);
+     ggml_cuda_kernel_launch_params launch(grid,block,0,ctx.stream());
+     if (k->type==GGML_TYPE_F32) {
+--- a/ggml/src/ggml-cuda/mmq.cu
++++ b/ggml/src/ggml-cuda/mmq.cu
+@@ -5,6 +5,7 @@
+ #include "mmid.cuh"
+ 
+ #include <cstdint>
++#include <atomic>
+ 
+ template<ggml_type type, int width, glim_store mode>
+ static __global__ void glim_product(const char * weight, const int * packed, float * output, const float * extra,
+@@ -295,12 +296,13 @@
+ 
+ #ifdef GGML_USE_HIP
+ // One descriptor covers up to 64 sorted routes. Reuse the operand LDS after the last dot barrier.
+-template <bool short_tiles>
++template <bool short_tiles, bool persistent = false>
+ static __global__ void __launch_bounds__(256) mxfp4_up_pack(
+         const char * weights, const int * input, const int * bounds, const uint32_t * descriptors,
+-        block_q8_1_mmq * packed, int routes, int min_width) {
++        block_q8_1_mmq * packed, int routes, int min_width, int capacity) {
+ #if defined(RDNA3_5) && defined(AMD_WMMA_AVAILABLE)
+-    const uint32_t desc = descriptors[blockIdx.y];
++    for (int di = blockIdx.y; di < capacity; di += persistent ? gridDim.y : capacity) {
++    const uint32_t desc = descriptors[di];
+     if (desc == UINT32_MAX) {
+         return;
+     }
+@@ -308,7 +310,7 @@
+     const int first = bounds[expert] + 64*(desc >> 16);
+     const int live = min(64, bounds[expert + 1] - first);
+     if ((min_width == 16 && live <= 32) != short_tiles) {
+-        return;
++        continue;
+     }
+     const int offset = (expert*4096 + blockIdx.x*128)*(768/32);
+     const int * y = input + first*(sizeof(block_q8_1_mmq)/sizeof(int));
+@@ -343,8 +345,10 @@
+             block.d4[lane/8] = amax == 0.0f ? 0.0f : 1.0f / inv;
+         }
+     }
++    if constexpr (persistent) __syncthreads();
++    }
+ #else
+-    GGML_UNUSED_VARS(weights, input, bounds, descriptors, packed, routes, min_width);
++    GGML_UNUSED_VARS(weights, input, bounds, descriptors, packed, routes, min_width, capacity);
+ #if defined(__HIP_DEVICE_COMPILE__)
+     NO_DEVICE_CODE;
+ #endif
+@@ -440,6 +444,18 @@
+             J_best        = j;
+             nthreads_best = config.nthreads;
+             ntiles_J_best = 1;
++        }
++
++        // The paired FFN uses the same descriptor pitch and quantized hidden rows
++        // for both products. Force that pitch only for the explicit 54 experiment.
++        if (down && ids && q4r_pair54_rows(ne12) && src0->type == GGML_TYPE_MXFP4 &&
++                prec_src1 == GGML_PREC_Q8 &&
++                fork_compact_shape(src0->type, fallback, cc, true, ne02, ne02, ne03, ne13,
++                    ne12, ne12*ids->ne[0], ne00, ne01)) {
++            const auto cfg = ggml_cuda_mmq_get_config(src0->type, 64, fallback, cc, prec_src1);
++            if (cfg.type == src0->type && !cfg.stream_k && mmq_get_nbytes_shared(cfg, cc) <= smpbo) {
++                J_best = 64; nthreads_best = cfg.nthreads; ntiles_J_best = 1;
++            }
+         }
+ 
+         // Both N5 layouts use this same width before allocation and padding.
+@@ -707,11 +723,19 @@
+     if (down) {
+         GGML_ASSERT(J_best == 64 && prec_src1 == GGML_PREC_Q8 && dedup_bcast && relu_sqr);
+         const int routes = ne_get_rows;
+-        const int capacity = (routes + 63)/64 + 512;
++        const bool pair54 = q4r_pair54_rows(ne12);
++        const int capacity = pair54 ? std::min(routes, (routes + 63)/64 + 511) : (routes + 63)/64 + 512;
++        const int grid54 = pair54 ? (routes + 63)/64 : capacity;
+         ggml_cuda_pool_alloc<uint32_t> descriptors(ctx.pool(), capacity);
+         ggml_cuda_pool_alloc<char> hidden(ctx.pool(), size_t(routes)*32*sizeof(block_q8_1_mmq) + src1_q8_1_padding);
+-        build_mmq_routed_descriptors<64><<<1, MMQ_ROUTED_MAX_EXPERTS, 0, stream>>>(
+-                expert_bounds, descriptors.get(), 512, capacity);
++        if (pair54) {
++            build_mmq_routed_descriptors<64, true, true><<<1, 512, 0, stream>>>(
++                    expert_bounds, descriptors.get(), 512, capacity);
++        } else {
++            build_mmq_routed_descriptors<64><<<1, MMQ_ROUTED_MAX_EXPERTS, 0, stream>>>(
++                    expert_bounds, descriptors.get(), 512, capacity);
++        }
++        CUDA_CHECK(cudaGetLastError());
+ 
+         const auto config = ggml_cuda_mmq_get_config(GGML_TYPE_MXFP4, 64, false, cc, GGML_PREC_Q8);
+         const size_t lds = mmq_get_nbytes_shared(config, cc);
+@@ -719,24 +743,35 @@
+         const int min_width = mxfp4_tail_width();
+         const uint3 one = init_fastdiv_values(1);
+         auto up_tile = [&](auto kernel) {
+-            kernel<<<dim3(32, capacity), dim3(32, 8), lds, stream>>>(
+-                    args.x, args.y, args.expert_bounds, descriptors.get(), (block_q8_1_mmq *) hidden.get(), routes, min_width);
++            kernel<<<dim3(32, grid54), dim3(32, 8), lds, stream>>>(
++                    args.x, args.y, args.expert_bounds, descriptors.get(), (block_q8_1_mmq *) hidden.get(), routes, min_width, capacity);
+             CUDA_CHECK(cudaGetLastError());
+         };
+         auto down_tile = [&](auto kernel) {
+-            kernel<<<dim3(6, capacity), dim3(32, 8), lds, stream>>>(
++            kernel<<<dim3(6, grid54), dim3(32, 8), lds, stream>>>(
+                     (const char *) down->src[0]->data, (const int *) hidden.get(), args.ids_dst, args.expert_bounds,
+                     descriptors.get(), capacity, (float *) down->data, nullptr, false, min_width,
+                     init_fastdiv_values(4096/32), 768, 4096/32, routes, 768, one, 768*(4096/32), one, 0);
+             CUDA_CHECK(cudaGetLastError());
+         };
+-        up_tile(mxfp4_up_pack<false>);
+-        if (min_width == 16) {
+-            up_tile(mxfp4_up_pack<true>);
++        if (pair54) {
++            up_tile(mxfp4_up_pack<false, true>);
++            if (min_width == 16) up_tile(mxfp4_up_pack<true, true>);
++        } else {
++            up_tile(mxfp4_up_pack<false>);
++            if (min_width == 16) up_tile(mxfp4_up_pack<true>);
+         }
+         down_tile(mul_mat_q_routed_compact<GGML_TYPE_MXFP4, 64, false, GGML_PREC_Q8>);
+         if (min_width == 16) {
+             down_tile(mul_mat_q_routed_compact<GGML_TYPE_MXFP4, 64, false, GGML_PREC_Q8, true>);
++        }
++        if (pair54) {
++            // Enqueue evidence, not proof of device completion or numerical parity.
++            static std::atomic<bool> logged[4] = {};
++            const int bucket = ne12 == 512 ? 0 : ne12 == 1024 ? 1 : ne12 == 2048 ? 2 : 3;
++            if (!logged[bucket].exchange(true, std::memory_order_relaxed)) {
++                fprintf(stderr, "Q4R_NANO_PAIR54 enqueue=1 rows=%lld routes=%d pitch=64 descriptor_capacity=%d grid=%d\n", (long long) ne12, routes, capacity, grid54);
++            }
+         }
+         return;
+     }
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -669,7 +669,7 @@
+     return 1;
+ }
+ 
+-template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false, bool halve_iters = false, bool unroll_q8 = false>
++template <ggml_type type, int ncols_dst, bool has_fusion, bool small_k = false, bool halve_iters = false, bool unroll_q8 = false, bool sparse_mxfp4 = false>
+ __launch_bounds__(calc_nwarps(type, ncols_dst, get_device_table_id(), small_k, halve_iters)*ggml_cuda_get_physical_warp_size(), 1)
+ static __global__ void mul_mat_vec_q(
+         const void * vx_ptr, const void * vy_ptr, const int32_t * ids_ptr, const ggml_cuda_mm_fusion_args_device fusion, float * dst_ptr,
+@@ -839,8 +839,22 @@
+             for (int j = 0; j < ncols_dst; ++j) {
+ #pragma unroll
+                 for (int i = 0; i < rows_per_cuda_block; ++i) {
+-                    tmp[j][i] += vec_dot_q_cuda(
+-                        vx, &y[j*stride_col_y + kby], kbx_offset + i*stride_row_x + kbx, kqs);
++                    if constexpr (sparse_mxfp4) {
++                        const block_q8_1 * a = &y[j*stride_col_y + kby];
++                        const int * q = (const int *) a->qs + kqs;
++                        const block_mxfp4 * w = (const block_mxfp4 *) vx + kbx_offset + i*stride_row_x + kbx;
++                        const unsigned ah = __half_as_ushort(__low2half(a->ds));
++                        // Guard exceptional and overflowing scales before omitting quant payload loads.
++                        if ((q[0] | q[1] | q[4] | q[5]) == 0 && w->e <= 239 && (ah & 0x7c00u) != 0x7c00u) {
++                            const float d = ggml_cuda_e8m0_to_fp32(w->e) * 0.5f * __low2float(a->ds);
++                            tmp[j][i] += d * 0.0f;
++                        } else {
++                            tmp[j][i] += vec_dot_q_cuda(vx, a, kbx_offset + i*stride_row_x + kbx, kqs);
++                        }
++                    } else {
++                        tmp[j][i] += vec_dot_q_cuda(
++                            vx, &y[j*stride_col_y + kby], kbx_offset + i*stride_row_x + kbx, kqs);
++                    }
+                     if constexpr (has_fusion) {
+                         if (use_gate) {
+                             tmp_gate[j][i] += vec_dot_q_cuda(
+@@ -2935,6 +2949,33 @@
+         return;
+     }
+ 
++    static const bool sparse54 = [] { const char * v = getenv("Q4R_NANO_SPARSE54"); return v && v[0] == '1' && v[1] == '\0'; }();
++    if (sparse54 && src0->type == GGML_TYPE_MXFP4 && ids && !fusion && ncols_dst == 1 &&
++            ne03 == 1 && ne13 == 1 && ne3 == 1 && GGML_CUDA_CC_IS_RDNA3_5(dev.cc) &&
++            strstr(src0->name, ".ffn_down_exps.weight") != nullptr) {
++        const auto table_id = get_device_table_id(dev.cc);
++        const int blocks = ne00 / QK_MXFP4;
++        static const int sk = getenv("STRIX_MMVQ_SK") ? atoi(getenv("STRIX_MMVQ_SK")) : 8;
++        const bool small = (sk & 1) || ((sk & 2) && blocks <= 32) || (sk & 4) ||
++                           ((sk & 8) && ne00 > 320 && ne00 <= 1024);
++        const auto launch = [&](auto tag) {
++            constexpr bool small_k = decltype(tag)::value;
++            const auto dims = calc_launch_params<GGML_TYPE_MXFP4>(1, ne01, nchannels_dst, ne3, dev.warp_size, table_id, small_k, false);
++            const ggml_cuda_kernel_launch_params lp(dims.first, dims.second, 0, stream);
++            ggml_cuda_kernel_launch(mul_mat_vec_q<GGML_TYPE_MXFP4, 1, false, small_k, false, false, true>, lp,
++                src0->data, src1_q8_1.get(), ids_d, fusion_local, dst_d, (uint32_t)ne00,
++                init_fastdiv_values(nchannels_y), (uint32_t)s01, (uint32_t)stride_col_y, (uint32_t)stride_col_dst,
++                make_uint3(0, 0, 0), (uint32_t)s02, (uint32_t)stride_channel_y, (uint32_t)stride_channel_dst,
++                init_fastdiv_values(ne3 / ne03), (uint32_t)s03, (uint32_t)s13, (uint32_t)s3, (uint32_t)ids_stride);
++        };
++        if (small) { launch(std::true_type{}); } else { launch(std::false_type{}); }
++        static std::atomic<bool> logged{false};
++        if (!logged.exchange(true, std::memory_order_relaxed)) {
++            fprintf(stderr, "Q4R_NANO_SPARSE54 active=1 K=%lld M=%lld small=%d\n", (long long)ne00, (long long)ne01, int(small));
++        }
++        return;
++    }
++
+     mul_mat_vec_q_switch_type(
+         src0->data, src0->type, src1_q8_1.get(), ids_d, fusion_local, dst_d, ne00,
+         ne01,              ncols_dst,     s01, stride_col_y,     stride_col_dst,
+--- /dev/null
++++ b/ggml/src/ggml-cuda/q4r-decode54.cuh
+@@ -0,0 +1,24 @@
++#pragma once
++#include "common.cuh"
++
++// Two independent MTP input RMS norms, using the scalar norm kernel's order.
++static __global__ void q4r_mtp_norm_pair_kernel(const float * x0, const float * w0, float * y0,
++                                                const float * x1, const float * w1, float * y1,
++                                                float eps0, float eps1) {
++    const bool second = blockIdx.x != 0;
++    const float * x = second ? x1 : x0;
++    const float * w = second ? w1 : w0;
++    float * y = second ? y1 : y0;
++    const float eps = second ? eps1 : eps0;
++    __shared__ float sum[32];
++    float v = 0.0f;
++    for (int col = threadIdx.x; col < 3072; col += 1024) {
++        const float xi = x[col];
++        v += xi * xi;
++    }
++    v = block_reduce<block_reduce_method::SUM, 1024>(v, sum);
++    const float scale = rsqrtf(v / 3072 + eps);
++    for (int col = threadIdx.x; col < 3072; col += 1024) {
++        y[col] = scale * x[col] * w[col];
++    }
++}
+--- /dev/null
++++ b/ggml/src/ggml-cuda/q4r-gdp54.cuh
+@@ -0,0 +1,99 @@
++#pragma once
++
++// Nano: fuse only the pointwise tail and the per-head reduction. No state,
++// cache, or projection pointers are redirected. Also used by the host graph test.
++#include "ggml-impl.h"
++#include <cmath>
++#include <cstdlib>
++#include <cstring>
++
++static bool q4r_gdp54_on(const char * value) {
++    return value && value[0] == '1' && value[1] == '\0';
++}
++
++static bool q4r_gdp54_match(const ggml_cgraph * graph, int i, bool short_rows, bool long_rows) {
++    if (i < 0 || i + 5 >= graph->n_nodes) return false;
++    auto * const * n = graph->nodes + i;
++    const int64_t rows = n[0]->ne[1];
++    if (rows < 1 || rows > 32768 || !(rows <= 4 ? short_rows : long_rows) ||
++            strcmp(n[0]->name, "q4r_nano_gdp54_gate") != 0 ||
++            !ggml_can_fuse_subgraph(graph, i, { GGML_OP_UNARY, GGML_OP_MUL, GGML_OP_RESHAPE,
++                                                GGML_OP_RMS_NORM, GGML_OP_RESHAPE, GGML_OP_MUL }, { i + 5 }) ||
++            ggml_get_unary_op(n[0]) != GGML_UNARY_OP_SILU ||
++            n[1]->src[1] != n[0] || n[2]->src[0] != n[1] || n[3]->src[0] != n[2] ||
++            n[4]->src[0] != n[3] || n[5]->src[0] != n[4] ||
++            n[2]->view_src != n[1] || n[4]->view_src != n[3] || n[2]->view_offs || n[4]->view_offs) {
++        return false;
++    }
++    const auto shape = [](const ggml_tensor * t, int64_t x, int64_t y, int64_t z) {
++        return t && t->type == GGML_TYPE_F32 && ggml_is_contiguous(t) &&
++               t->ne[0] == x && t->ne[1] == y && t->ne[2] == z && t->ne[3] == 1;
++    };
++    for (const auto * t : {n[0], n[1], n[4], n[5], n[0]->src[0], n[1]->src[0]}) {
++        if (!shape(t, 1536, rows, 1)) return false;
++    }
++    const float eps = ggml_get_op_params_f32(n[3], 0);
++    return std::isfinite(eps) && eps > 0 && !n[0]->view_src && !n[1]->view_src &&
++           !n[3]->view_src && !n[5]->view_src && n[1]->src[0] != n[0] &&
++           shape(n[2], 64, 24, rows) && shape(n[3], 64, 24, rows) && shape(n[5]->src[1], 64, 1, 1);
++}
++
++static bool q4r_gdp54_storage(const ggml_cgraph * graph, int i) {
++    auto * const * n = graph->nodes + i;
++    const ggml_tensor * out = n[5];
++    // An exact in-place input is safe: each block owns a disjoint 64-float
++    // slice and loads it before block_reduce's barrier. Weights are shared.
++    const auto overlaps = [out](const ggml_tensor * t) {
++        const uintptr_t a = (uintptr_t) out->data, b = (uintptr_t) t->data;
++        return a <= b ? b - a < ggml_nbytes(out) : a - b < ggml_nbytes(t);
++    };
++    for (const ggml_tensor * t : {n[0]->src[0], n[1]->src[0]}) {
++        if (t->data != out->data && overlaps(t)) return false;
++    }
++    return !overlaps(out->src[1]);
++}
++
++#if defined(GGML_USE_HIP)
++static __global__ void q4r_gdp54_tail(const float * gate, const float * x, const float * weight, float * dst, float eps) {
++    // Match norm.cu's scalar F32 dispatch (<1024 columns), including the
++    // inactive lanes. Vector RMS uses another sum order and is excluded.
++    extern __shared__ float partial[];
++    const int col = threadIdx.x;
++    const int index = blockIdx.x * 64 + col;
++    const float v = col < 64 ? ggml_cuda_op_silu_single(gate[index]) * x[index] : 0.0f;
++    const float sum = block_reduce<block_reduce_method::SUM, 256>(v * v, partial);
++    if (col < 64) {
++        const float scale = rsqrtf(sum / 64.0f + eps);
++        dst[index] = (scale * v) * weight[col];
++    }
++}
++
++static bool q4r_gdp54_run(ggml_backend_cuda_context & ctx, const ggml_cgraph * graph, int i) {
++    static const bool short_rows = q4r_gdp54_on(std::getenv("Q4R_NANO54_GDP"));
++    static const bool long_rows = q4r_gdp54_on(std::getenv("Q4R_NANO54_GDP_PREFILL"));
++    static const bool vec = [] { const char * p = std::getenv("STRIX_RMS_VEC"); return p && std::atoi(p) != 0; }();
++    if ((!short_rows && !long_rows) || vec || !q4r_gdp54_match(graph, i, short_rows, long_rows)) return false;
++    const auto & dev = ggml_cuda_info().devices[ctx.device];
++    if (dev.cc != GGML_CUDA_CC_OFFSET_AMD + 0x1151 || dev.warp_size != 32 ||
++            !ctx.stream_context().concurrent_events.empty()) return false;
++    auto * const * n = graph->nodes + i;
++    const ggml_tensor * gate = n[0]->src[0], * x = n[1]->src[0], * weight = n[5]->src[1], * out = n[5];
++    for (const auto * t : {gate, x, weight, out}) {
++        if (!t->data || !t->buffer || !ggml_backend_buffer_is_cuda(t->buffer) ||
++                ((ggml_backend_cuda_buffer_context *) t->buffer->context)->device != ctx.device) return false;
++    }
++    if (!q4r_gdp54_storage(graph, i)) return false;
++
++    const int rows = (int) out->ne[1];
++    const ggml_cuda_kernel_launch_params params(dim3(24 * rows), dim3(256), 32 * sizeof(float), ctx.stream());
++    ggml_cuda_kernel_launch(q4r_gdp54_tail, params, (const float *) gate->data, (const float *) x->data,
++            (const float *) weight->data, (float *) out->data, ggml_get_op_params_f32(n[3], 0));
++    static thread_local unsigned logged = 0;
++    const unsigned bit = 1u << (rows <= 4 ? rows - 1 : 4);
++    if (!(logged & bit)) {
++        logged |= bit;
++        fprintf(stderr, "Q4R_NANO54_GDP launch rows=%d device=%d heads=24 width=64\n", rows, ctx.device);
++    }
++    return true;
++}
++#endif
+--- /dev/null
++++ b/ggml/src/ggml-cuda/screen54-shadow.cuh
+@@ -0,0 +1,85 @@
++// Research-only shadow check. Never writes the real output tensor.
++#if defined(GGML_USE_HIP)
++struct q4r_screen54_result { int winner_retained, exact_match, candidates, finite; };
++__global__ static void q4r_screen54_rows(const block_q8_0 *w, const float *x,
++        const float *full, int n, int k, int *keep, double *exact) {
++    const int row = blockIdx.x * blockDim.x + threadIdx.x;
++    if (row >= n) return;
++    double a=0, e2=0, nx2=0, magnitude=0;
++    for (int j=0; j<k; ++j) {
++        const block_q8_0 &b=w[(size_t)row*(k/32)+j/32];
++        const int q=b.qs[j%32], c=q/16;
++        const double d=__half2float(b.d), v=x[j];
++        const double p=d*(16*c)*v, e=d*(q-16*c);
++        a+=p; magnitude+=fabs(p); e2+=e*e; nx2+=v*v;
++    }
++    const double residual=sqrt(e2)*sqrt(nx2), seed=full[0];
++    const double hi=a+residual+1e-10*(1.0+magnitude+fabs(residual)+fabs(seed));
++    const bool retain=!isfinite(hi)||!isfinite(seed)||hi>=seed;
++    keep[row]=retain;
++    double v=0;
++    if (retain) {
++        for (int j=0; j<k; ++j) {
++            const block_q8_0 &b=w[(size_t)row*(k/32)+j/32];
++            v+=(double)__half2float(b.d)*(double)b.qs[j%32]*(double)x[j];
++        }
++    }
++    exact[row]=retain?v:-INFINITY;
++}
++__global__ static void q4r_screen54_compare(const float *full,const int *keep,
++        const double *exact,int n,q4r_screen54_result *out) {
++    if (threadIdx.x || blockIdx.x) return;
++    int a=0, b=-1, count=0; bool finite=true;
++    for (int r=0;r<n;++r) {
++        if (!isfinite(full[r])) finite=false;
++        if (full[r]>full[a]) a=r;
++        if (keep[r]) {
++            ++count;
++            if (!isfinite(exact[r])) finite=false;
++            if (b<0 || exact[r]>exact[b]) b=r;
++        }
++    }
++    out->winner_retained=keep[a]; out->exact_match=(a==b);
++    out->candidates=count; out->finite=finite;
++}
++static void q4r_screen54_shadow(ggml_backend_cuda_context &ctx, const ggml_tensor *dst) {
++    if (strcmp(dst->name,"q4r.nano.screen54.shadow")) return;
++    const char *enabled=getenv("Q4R_NANO_SCREEN54_SHADOW");
++    const char *no_graph=getenv("GGML_CUDA_DISABLE_GRAPHS");
++    if (!enabled || strcmp(enabled,"1") || !no_graph || strcmp(no_graph,"1") ||
++            strcmp(dst->name,"q4r.nano.screen54.shadow")) return;
++    if (ggml_cuda_info().devices[ctx.device].cc != GGML_CUDA_CC_OFFSET_AMD + 0x1151) return;
++    const ggml_tensor *w=dst->src[0], *x=dst->src[1];
++    if (!w || !x || !w->data || !x->data || !dst->data ||
++            !w->buffer || !x->buffer || !dst->buffer ||
++            !ggml_backend_buffer_is_cuda(w->buffer) || !ggml_backend_buffer_is_cuda(x->buffer) ||
++            !ggml_backend_buffer_is_cuda(dst->buffer) ||
++            ((ggml_backend_cuda_buffer_context *)w->buffer->context)->device!=ctx.device ||
++            ((ggml_backend_cuda_buffer_context *)x->buffer->context)->device!=ctx.device ||
++            ((ggml_backend_cuda_buffer_context *)dst->buffer->context)->device!=ctx.device ||
++            strcmp(w->name,"output.weight") || w->op!=GGML_OP_NONE ||
++            w->type!=GGML_TYPE_Q8_0 || x->type!=GGML_TYPE_F32 || dst->type!=GGML_TYPE_F32 ||
++            !ggml_is_contiguous(w) || !ggml_is_contiguous(x) || !ggml_is_contiguous(dst) ||
++            w->ne[0]<32 || w->ne[0]>4096 || w->ne[0]%32 || w->ne[1]<2 || w->ne[1]>262144 ||
++            w->ne[2]!=1 || w->ne[3]!=1 || x->ne[0]!=w->ne[0] || x->ne[1]!=1 ||
++            x->ne[2]!=1 || x->ne[3]!=1 || dst->ne[0]!=w->ne[1] || dst->ne[1]!=1 ||
++            dst->ne[2]!=1 || dst->ne[3]!=1) return;
++    hipStreamCaptureStatus cap=hipStreamCaptureStatusNone;
++    CUDA_CHECK(hipStreamIsCapturing(ctx.stream(),&cap));
++    if (cap!=hipStreamCaptureStatusNone) return;
++    const int n=(int)w->ne[1], k=(int)w->ne[0];
++    ggml_cuda_pool_alloc<int> keep(ctx.pool(),n);
++    ggml_cuda_pool_alloc<double> exact(ctx.pool(),n);
++    ggml_cuda_pool_alloc<q4r_screen54_result> result(ctx.pool(),1);
++    q4r_screen54_rows<<<(n+127)/128,128,0,ctx.stream()>>>(
++        (const block_q8_0 *)w->data,(const float *)x->data,(const float *)dst->data,n,k,keep.get(),exact.get());
++    q4r_screen54_compare<<<1,1,0,ctx.stream()>>>(
++        (const float *)dst->data,keep.get(),exact.get(),n,result.get());
++    CUDA_CHECK(cudaGetLastError());
++    q4r_screen54_result host{};
++    CUDA_CHECK(cudaMemcpyAsync(&host,result.get(),sizeof(host),cudaMemcpyDeviceToHost,ctx.stream()));
++    CUDA_CHECK(cudaStreamSynchronize(ctx.stream()));
++    fprintf(stderr,"Q4R_NANO_SCREEN54_SHADOW finite=%d retained=%d exact_match=%d candidates=%d rows=%d k=%d\n",
++            host.finite,host.winner_retained,host.exact_match,host.candidates,n,k);
++}
++#endif
+--- a/ggml/src/ggml-cuda/topk-moe.cu
++++ b/ggml/src/ggml-cuda/topk-moe.cu
+@@ -391,6 +391,83 @@
+     }
+ }
+ 
++// Test54a: one thread per expert. The key is the already biased sigmoid;
++// normalization retains the existing wave's expert-lane accumulation order.
++// This is an independent rank-pass implementation; the production wave kernel
++// remains the fallback for every other geometry.
++#if defined(GGML_USE_HIP) && WARP_SIZE == 32
++template<bool has_bias>
++static __global__ void topk_moe_rank54(const float * logits, const float * bias,
++                                       float * weights, int32_t * ids,
++                                       float clamp_val, float scale_val) {
++    __shared__ float keys[512];
++    __shared__ float probs[512];
++    __shared__ int selected[10];
++    __shared__ float values[10];
++    __shared__ int exceptional;
++    const int e = threadIdx.x;
++    const int row = blockIdx.x;
++    if (e == 0) exceptional = 0;
++    ggml_cuda_pdl_sync();
++    float p = 1.f / (1.f + expf(-logits[(size_t) row * 512 + e]));
++    if (__isnanf(p)) p = -FLT_MAX;
++    const float key = has_bias ? p + bias[e] : p;
++    keys[e] = key;
++    probs[e] = p;
++    __syncthreads();
++    if (!isfinite(key)) atomicOr(&exceptional, 1);
++    __syncthreads();
++    ggml_cuda_pdl_lc();
++    if (!exceptional) {
++        int rank = 0;
++        for (int j = 0; j < 512; ++j) {
++            const float other = keys[j];
++            rank += other > key || (other == key && j < e);
++        }
++        if (rank < 10) {
++            selected[rank] = e;
++            values[rank] = p;
++        }
++    } else if (e < 32) {
++        // Match the existing biased wave argmax even for NaNs/infinities.
++        float sk[16];
++        for (int i = 0; i < 16; ++i) sk[i] = keys[e + i * 32];
++        for (int k = 0; k < 10; ++k) {
++            float best = sk[0];
++            int expert = e;
++            for (int i = 1; i < 16; ++i) {
++                if (sk[i] > best) { best = sk[i]; expert = e + i * 32; }
++            }
++            float value = probs[expert];
++            for (int mask = 16; mask > 0; mask >>= 1) {
++                const float other = __shfl_xor_sync(0xffffffff, best, mask, 32);
++                const float other_value = __shfl_xor_sync(0xffffffff, value, mask, 32);
++                const int other_e = __shfl_xor_sync(0xffffffff, expert, mask, 32);
++                if (other > best || (other == best && other_e < expert)) {
++                    best = other; value = other_value; expert = other_e;
++                }
++            }
++            if ((expert & 31) == e) sk[expert / 32] = -INFINITY;
++            if (e == k) { selected[k] = expert; values[k] = value; }
++        }
++    }
++    __syncthreads();
++    if (e < 32) {
++        float sum = 0.f;
++        for (int k = 0; k < 10; ++k) {
++            if ((selected[k] & 31) == e) sum += values[k];
++        }
++        sum = warp_reduce_sum(sum);
++        sum = max(sum, clamp_val);
++        const float inv = 1.f / sum;
++        if (e < 10) {
++            ids[(size_t) row * 512 + e] = selected[e];
++            weights[(size_t) row * 10 + e] = (values[e] * inv) * scale_val;
++        }
++    }
++}
++#endif
++
+ template<bool has_bias>
+ static void launch_topk_moe_cuda(ggml_backend_cuda_context & ctx,
+                                  const float *               logits,
+@@ -521,6 +598,33 @@
+     config.n_groups          = args.n_groups;
+     config.n_group_used      = args.n_group_used;
+ 
++#if defined(GGML_USE_HIP) && WARP_SIZE == 32
++    // Keep aliased tensors on the original block-wide read-before-write path.
++    const auto overlaps = [](const ggml_tensor * a, const ggml_tensor * b) {
++        const uintptr_t x = (uintptr_t) a->data, y = (uintptr_t) b->data;
++        const size_t nx = ggml_nbytes(a), ny = ggml_nbytes(b);
++        return x <= y ? y - x < nx : x - y < ny;
++    };
++    static const bool rank54 = getenv("STRIX_NANO_ROUTER_RANK54") &&
++                               atoi(getenv("STRIX_NANO_ROUTER_RANK54")) == 1;
++    if (rank54 && GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[ctx.device].cc) &&
++        n_experts == 512 && n_expert_used == 10 && n_rows > 0 && n_rows <= 8 &&
++        (bias == nullptr || args.prob_bias) && args.sigmoid && !args.sqrt_softplus && !args.delayed_softmax &&
++        with_norm && args.n_groups == 0 && !overlaps(logits, weights) && !overlaps(logits, ids) &&
++        (!bias || (!overlaps(bias, weights) && !overlaps(bias, ids))) && !overlaps(weights, ids)) {
++        if (getenv("STRIX_NANO_ROUTER_RANK54_DEBUG") && atoi(getenv("STRIX_NANO_ROUTER_RANK54_DEBUG")) == 1) {
++            fprintf(stderr, "ROUTER_RANK54 dispatch rows=%d experts=512 used=10\n", n_rows);
++        }
++        const ggml_cuda_kernel_launch_params lp(dim3(n_rows, 1, 1), dim3(512, 1, 1), 0, ctx.stream());
++        if (bias) {
++            ggml_cuda_kernel_launch(topk_moe_rank54<true>, lp, logits_d, bias_d, weights_d, ids_d, clamp_val, scale_val);
++        } else {
++            ggml_cuda_kernel_launch(topk_moe_rank54<false>, lp, logits_d, bias_d, weights_d, ids_d, clamp_val, scale_val);
++        }
++        return;
++    }
++#endif
++
+     if (bias) {
+         launch_topk_moe_cuda<true>(ctx, logits_d, weights_d, ids_d, bias_d, n_rows, n_experts, n_expert_used, clamp_val,
+                              scale_val, config);
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -1,6 +1,8 @@
+ #include "models.h"
++#include "screen54-shadow-gate.h"
+ #include "llama-impl.h"
+ #include "nano34.h"
++#include "prefill54.h"
+ #include "llama-memory-hybrid-idx.h"
+ #include "llama-memory-recurrent.h"
+ 
+@@ -277,6 +279,13 @@
+     res->t_embd = hidden;
+     res->t_logits = build_lora_mm(model.output, hidden);
+     cb(res->t_logits, "result_output", -1);
++    // Diagnostic marker only. The CUDA backend keeps the full logits authoritative.
++    if (screen54::graph_gate(nano34::flag("Q4R_NANO_SCREEN54_SHADOW", false), draft,
++            cparams.training, cparams.n_seq_max, ubatch.n_seqs, n_tokens, n_outputs,
++            model.output->type == GGML_TYPE_Q8_0, res->t_logits->op == GGML_OP_MUL_MAT &&
++            res->t_logits->src[0] == model.output)) {
++        ggml_set_name(res->t_logits, "q4r.nano.screen54.shadow");
++    }
+     ggml_build_forward_expand(gf, res->t_logits);
+ }
+ 
+@@ -467,6 +476,8 @@
+ 
+     token  = build_norm(token,  layer.nextn.enorm, nullptr, LLM_NORM_RMS, il);
+     hidden = build_norm(hidden, layer.nextn.hnorm, nullptr, LLM_NORM_RMS, il);
++    ggml_set_name(token, "q4r_mtp_enorm54");
++    ggml_set_name(hidden, "q4r_mtp_hnorm54");
+     auto * projected = build_lora_mm(layer.nextn.eh_proj, ggml_concat(ctx0, token, hidden, 0), layer.nextn.eh_proj_s);
+     auto * cur = build_norm(projected, layer.attn_norm, nullptr, LLM_NORM_RMS, il);
+     auto * attn = build_mqa(inp, cur, il, store_only);
+@@ -529,13 +540,36 @@
+             ((nano34::flag("Q4R_NANO_GATHER34") && nano34::compact_unsliced(n_tokens,cells,width,band)) ||
+              (prefill && width>0 && cells>=2*width));
+     ggml_tensor * kc=nullptr, * vc=nullptr;
++    const bool allow54 = single && !store && n_tokens > 6 && cells > width && nano34::enabled() &&
++            nano34::flag("Q4R_TEST54") && nano34::flag("Q4R_PROFILE") && !nano34::flag("Q4R_COMPAT45",false) &&
++            cparams.offload_kqv && dev && (ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU ||
++                    ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_IGPU);
++    const bool prune54 = allow54 && nano34::flag("Q4R_NANO_PRUNE54",false) && dim==128 && heads==4;
++    const int64_t plan54 = allow54 && nano34::flag("Q4R_NANO_PREFILL54",false) &&
++            nano34::flag("Q4R_NANO_STRIP34") && nano34::flag("STRIX_FA_GATHER") &&
++            cparams.flash_attn && !hparams.attn_soft_cap && hparams.f_max_alibi_bias==0.0f &&
++            n_embd_head_k==256 && n_embd_head_v==256 && q->type==GGML_TYPE_F32 ?
++            prefill54::plan(n_tokens,cells,width,n_head) : 0;
++    bool direct54 = false;
+     bool q849 = false;
+-    if (!store && (gather || q849_requested || band<n_tokens || nano34::flag("Q4R_NANO_SPARSE44",false))) {
++    if (!store && (gather || q849_requested || plan54 || band<n_tokens || nano34::flag("Q4R_NANO_SPARSE44",false))) {
+         kc=mem->get_k(ctx0,il);
+         vc=mem->get_v(ctx0,il);
+         // Bound both F32 selected banks and scores to 64 MiB per strip.
+         const int64_t limit49 = 64LL*1024*1024;
+-        if (q849_requested && kc->type == GGML_TYPE_Q8_0 && vc->type == GGML_TYPE_Q8_0 &&
++        if (plan54 && kc->type==vc->type &&
++                ((kc->type==GGML_TYPE_Q8_0 && nano34::flag("Q4R_NANO_Q849")) ||
++                 (kc->type==GGML_TYPE_F16 && nano34::flag("Q4R_NANO_PREFILL_GATHER44")))) {
++            const size_t align = kc->type==GGML_TYPE_F16 ? 16 : 4;
++            const auto valid=[&](ggml_tensor * t) {
++                return t->ne[0]==256 && t->ne[1]==1 && t->ne[2]==cells && t->ne[3]==1 &&
++                    t->nb[1]<=t->nb[2] && !(t->nb[1]%align || t->nb[2]%align || t->view_offs%align) &&
++                    (!t->data || uintptr_t(t->data)%align==0);
++            };
++            direct54 = valid(kc) && valid(vc);
++            if (direct54) band=plan54;
++        }
++        if (!direct54 && q849_requested && kc->type == GGML_TYPE_Q8_0 && vc->type == GGML_TYPE_Q8_0 &&
+             kc->ne[3] == 1 && vc->ne[3] == 1 && kc->ne[1] == 1 && vc->ne[1] == 1 &&
+             kc->nb[1] <= kc->nb[2] && vc->nb[1] <= vc->nb[2] &&
+             kc->ne[0] <= limit49/8/width && vc->ne[0] <= limit49/8/width && cells <= limit49/8) {
+@@ -550,7 +584,10 @@
+                 kc->nb[1]<=kc->nb[2] && vc->nb[1]<=vc->nb[2] && kc->type==vc->type &&
+                 kc->type==GGML_TYPE_F16; // Q8_0 retains native cache arithmetic after the paired parity check.
+     }
+-    gather = gather || q849;
++    gather = gather || q849 || direct54;
++    if (direct54 && il>=0 && nano34::flag("Q4R_NANO54_TRACE",false))
++        LLAMA_LOG_INFO("Q4R_NANO_PREFILL54 plan layer=%d cache=%s rows=%lld cells=%lld k=%lld band=%lld\n",
++            il, ggml_type_name(kc->type), (long long)n_tokens, (long long)cells, (long long)width, (long long)band);
+     if (q849) LLAMA_LOG_INFO("Q4R_NANO_Q849 graph=get_rows cache=q8_0 rows=%lld cells=%lld topk=%lld band=%lld\n",
+             (long long)n_tokens, (long long)cells, (long long)width, (long long)band);
+     const bool sliced = band<n_tokens;
+@@ -586,6 +623,7 @@
+         auto * scores=ggml_lightning_indexer(ctx0,query,keys,wi,
+                 mi->type==GGML_TYPE_F16 ? mi : ggml_cast(ctx0,mi,GGML_TYPE_F16));
+         cb(scores,"indexer_score",il);
++        if (prune54) ggml_set_name(scores,"nano.index54");
+         auto * ids=ggml_top_k(ctx0,scores,width);
+         cb(ids,"indexer_top_k",il);
+         ggml_tensor * out=nullptr;
+@@ -596,7 +634,7 @@
+             auto * vis=ggml_get_rows(ctx0,m3,ids);
+             vis=ggml_cast(ctx0,ggml_reshape_4d(ctx0,vis,width,1,1,len),GGML_TYPE_F16);
+             auto * rows=ggml_reshape_1d(ctx0,ids,width*len);
+-            if (!q849 && (prefill || nano34::flag("Q4R_NANO_FUSED34",false)) && nano34::flag("STRIX_FA_GATHER") &&
++            if (!q849 && (direct54 || prefill || nano34::flag("Q4R_NANO_FUSED34",false)) && nano34::flag("STRIX_FA_GATHER") &&
+                     cparams.offload_kqv && dev && width%256==0 && n_embd_head_k==256 &&
+                     (ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU ||
+                      ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_IGPU)) {
+@@ -604,10 +642,17 @@
+                             q->nb[1],q->nb[2],q->nb[2],start*q->nb[2]),0,2,1,3);
+                 auto * fa=ggml_flash_attn_ext_gather(ctx0,q4,kc,vc,vis,rows,scale);
+                 if (ggml_backend_dev_supports_op(dev,fa)) {
++                    if (direct54) ggml_set_name(fa,"nano.gather54");
+                     res->add_fused_node({LLM_FUSED_OP_FLASH_ATTN,fa,il});
+                     out=ggml_reshape_2d(ctx0,fa,fa->ne[0]*fa->ne[1],len);
+                     ggml_build_forward_expand(gf,out);
+                 }
++            }
++            if (!out && direct54) {
++                // Refused by the device. Never expand a direct-sized strip to F32 K/V banks.
++                auto * sparse=build_top_k_mask(mi,ids,"indexer_kq_mask",il);
++                auto * qs=sliced ? ggml_view_3d(ctx0,q,q->ne[0],q->ne[1],len,q->nb[1],q->nb[2],start*q->nb[2]) : q;
++                out=build_attn_mha(qs,kc,vc,nullptr,sparse,nullptr,nullptr,0,scale,il);
+             }
+             if (!out) {
+                 auto select=[&](ggml_tensor * bank) {
+@@ -711,7 +756,11 @@
+     cb(out, "gdp_out", il);
+ 
+     // gate, then a per-head RMSNorm
+-    out = ggml_mul(ctx0, out, ggml_silu(ctx0, build_lora_mm(l.wqkv_gate, x)));
++    ggml_tensor * gate = ggml_silu(ctx0, build_lora_mm(l.wqkv_gate, x));
++    if (s == 1 && h == 24 && d == 128 && v == 64 && r == 3) {
++        ggml_set_name(gate, "q4r_nano_gdp54_gate");
++    }
++    out = ggml_mul(ctx0, out, gate);
+     out = ggml_rms_norm(ctx0, ggml_reshape_3d(ctx0, out, v, h, n_tokens), hparams.f_norm_rms_eps);
+     out = ggml_mul(ctx0, ggml_reshape_2d(ctx0, out, v*h, n_tokens), l.ssm_norm);
+ 
+@@ -725,6 +774,20 @@
+     ggml_tensor * logits = build_lora_mm(l.ffn_gate_inp, shortcut);
+     cb(logits, "ffn_moe_logits", il);
+     ggml_tensor * latent = build_lora_mm(l.ffn_latent_down, shortcut);
++    ggml_tensor * shared_up54 = nullptr;
++    const char * overlap54 = getenv("Q4R_NANO_OVERLAP54");
++    if (overlap54 && overlap54[0] == '1' && overlap54[1] == 0 && n_tokens == 1) {
++        shared_up54 = build_lora_mm(l.ffn_up_shexp, x);
++        cb(shared_up54, "ffn_up", il);
++        if (latent->op == GGML_OP_MUL_MAT && shared_up54->op == GGML_OP_MUL_MAT) {
++            ggml_set_name(latent, "q4r_latent54");
++            ggml_set_name(shared_up54, "q4r_shared_up54");
++            ggml_build_forward_expand(gf, x);
++            ggml_build_forward_expand(gf, shortcut);
++            ggml_build_forward_expand(gf, latent);
++            ggml_build_forward_expand(gf, shared_up54);
++        }
++    }
+ 
+     latent = build_moe_ffn(latent,
+             l.ffn_gate_inp,
+@@ -740,12 +803,15 @@
+     latent = build_norm(latent, l.ffn_routed_norm, nullptr, LLM_NORM_RMS, il);
+     cb(latent, "ffn_moe_routed", il);
+ 
+-    ggml_tensor * shared = build_ffn(x,
+-            l.ffn_up_shexp,   nullptr, nullptr,
++    ggml_tensor * shared = build_ffn(shared_up54 ? shared_up54 : x,
++            shared_up54 ? nullptr : l.ffn_up_shexp, nullptr, nullptr,
+             nullptr,          nullptr, nullptr,
+             l.ffn_down_shexp, nullptr, nullptr,
+             nullptr,
+             LLM_FFN_RELU_SQR, LLM_FFN_PAR, il);
++    if (shared_up54 && shared_up54->op == GGML_OP_MUL_MAT) {
++        ggml_set_name(shared_up54, "q4r_shared_up54");
++    }
+     cb(shared, "ffn_shexp", il);
+ 
+     return ggml_add(ctx0, shared, build_lora_mm(l.ffn_latent_up, latent));
+--- /dev/null
++++ b/src/prefill54.h
+@@ -0,0 +1,17 @@
++#pragma once
++#include <algorithm>
++#include <cstdint>
++
++namespace prefill54 {
++// Bound the score, selected IDs, visibility, mask and the query/result slab.
++// Excludes weights, the persistent KV store and backend workspace.
++inline int64_t plan(int64_t rows, int64_t cells, int64_t k, int64_t heads) {
++    constexpr int64_t limit = 64LL << 20;
++    if (rows < 7 || rows > 8192 || cells < rows || cells > limit/8 ||
++        k < 256 || k % 256 || k > cells/2 || heads < 1 || heads > 256) return 0;
++    const int64_t stride = 8*cells + 16*k + 8*256*heads;
++    const int64_t cap = std::min<int64_t>(256, limit/stride);
++    const int64_t band = std::min(rows, cap < 16 ? cap : cap/16*16);
++    return band*32 >= rows ? band : 0;
++}
++}
+--- /dev/null
++++ b/src/screen54-shadow-gate.h
+@@ -0,0 +1,9 @@
++#pragma once
++// Graph-side admission for diagnostics; backend performs further checks.
++namespace screen54 {
++inline bool graph_gate(bool enabled, bool draft, bool training, int max_sequences,
++                       int sequences, int tokens, int outputs, bool q8, bool direct) {
++    return enabled && !draft && !training && max_sequences==1 && sequences==1 &&
++           tokens==1 && outputs==1 && q8 && direct;
++}
++}
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -242,6 +242,19 @@
+         SRV_ERR("%s", "Q4R_TEST53 environment update failed; refusing partially configured process\n");
+         return false;
+     }
++    const bool active54=test53.nano && q4r_perf_env_state(std::getenv("Q4R_TEST54"))==1;
++    for (const char * name : {"Q4R_MTP_NORM54","Q4R_NANO_SPARSE54","STRIX_NANO_ROUTER_RANK54",
++                              "Q4R_NANO54_GDP","Q4R_NANO_PREFILL54","Q4R_NANO_PRUNE54",
++                              "Q4R_NANO_PAIR54","Q4R_NANO54_GDP_PREFILL"}) {
++        if (!set_default(name,active54)) {
++            SRV_ERR("Q4R_TEST54 failed to set %s\n",name);
++            return false;
++        }
++    }
++    SRV_INF("Q4R_PROFILE54 active=%d mtp=%d sparse=%d router=%d gdp=%d direct=%d prune=%d pair=%d tail=%d\n",
++            int(active54), read("Q4R_MTP_NORM54","1"),read("Q4R_NANO_SPARSE54","1"),read("STRIX_NANO_ROUTER_RANK54","1"),
++            read("Q4R_NANO54_GDP","1"),read("Q4R_NANO_PREFILL54","1"),read("Q4R_NANO_PRUNE54","1"),
++            read("Q4R_NANO_PAIR54","1"),read("Q4R_NANO54_GDP_PREFILL","1"));
+     SRV_INF("Q4R_PROFILE53 active=%d nano=%d muse=%d flash=%d dual=%d mask=%d q8=%d match=%d depth=%d pause=%d nano46=%d muse_adapt=%d dual52=%d prefix=%d\n",
+             int(test53.active), int(test53.nano), int(test53.muse), int(test53.flash), int(test53.dual),
+             read("Q4R_NANO_MASK49","1"), read("Q4R_NANO_Q849","1"), read("Q4R_MATCH49","1"),
+@@ -473,6 +486,7 @@
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST54 build=%s nano=experimental opt_in=1\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST53 build=%s layers=46,47,48,49,52,53 experimental=1\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST52 build=%s layers=46,47,48,49,52\n", Q4R_BUILD44_STR(Q4R_BUILD44));
+     SRV_INF("Q4R_TEST49 build=%s layers=46,47,48,49\n", Q4R_BUILD44_STR(Q4R_BUILD44));

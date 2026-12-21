@@ -1,0 +1,6 @@
+Test54a overlap source inspection
+
+PASS: two named NemoChonk Q8_0 matmuls share a fork/join at direct execution. The graph builder places the latent-down and shared-up projections adjacent only in the opt-in single-token graph. Both are dispatched by the existing Q8 matvec path; separate stream pools are indexed by curr_stream_no.
+PASS: source wiring check verifies the fork record/wait, side completion record/main wait and host completion before event destruction, and guards for device, shapes, operation names, local CUDA buffers, all output/input and output/output ranges, pending HC fusion, graph capture, graph replay, and existing concurrent regions.
+NOT_RUN: HIP compilation, actual dispatch, GPU intermediate and full-model parity, multi-device scheduler split, stream race detection, sustained event lifetime behavior, repeated requests, MTP/rollback, or performance.
+Scope: one Q8_0 3072->768 latent-down and one Q8_0 3072->4096 shared-up projection; not the complete shared-expert or MoE path. No code copied from Gufo.
