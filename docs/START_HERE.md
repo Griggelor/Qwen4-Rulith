@@ -1,10 +1,12 @@
 # Einstieg · Test55 für Studio
 
-Aktiver Zweig [test55-auto-media-replay](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay). [Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Prüfsummen und Entpacken](PORTABLE.md) · [Anwendung und Schalter](BUILD55.md) · [Prüfstatus](STATUS.md) · [Reproduktion](../verification/analysis55/README.md)
+[Test56 in Arbeit](BUILD56.md) · [Prüfstatus](STATUS.md) · [Feldvergleich Test55](FIELD55.md)
+
+Vergleichszweig [test55-auto-media-replay](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay). [Windows-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Prüfsummen und Entpacken](PORTABLE.md) · [Anwendung und Schalter](BUILD55.md) · [Prüfstatus](STATUS.md) · [Reproduktion](../verification/analysis55/README.md)
 
 Flash Next mit einem Slot und geladenem Projektor starten. Für die automatische Wahl beide alten Drafter-Paare entfernen. MTP erhält bei zwei passenden Köpfen Vorrang. Der Server entscheidet je nach Text, Bild, Audio und wirksamer Historie über die Vorschläge. Der erste Blick ins Protokoll gilt `Q4R_ENGINE55` und `Q4R_MEDIA55`.
 
-Die [sieben Arbeitspakete](TEST55.md) sind im Testbau vertreten. [Test54-Feldbefunde](FIELD54.md) und [sieben archivierte Bauten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) liefern die Vergleichsbasis. Für den nächsten Schritt gilt die Geräteabnahme.
+Die [sieben Arbeitspakete](TEST55.md) sind im Testbau vertreten. [Test54-Feldbefunde](FIELD54.md) und [sieben archivierte Bauten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) liefern die Vergleichsbasis. Der [erste Feldtest mit 27 Antworten](FIELD55.md) dokumentiert einen Nano-Fehler nach dem Start, die Flash-Bildhistorie und die erreichten Kopiertiefen bei Muse.
 
 - [Test54a und 54b](TEST54.md) · [Prefill](PREFILL54.md) · [Reproduktion Test54](../verification/analysis54/README.md)
 - [Test53](TEST53.md) · [Modellvorgaben](PROFILE53.md) · [NPU und GPU](NPU53.md) · [Reproduktion](../verification/analysis53/README.md)
@@ -22,4 +24,4 @@ Der Nachbau verifiziert 96 Dateien aus Test44, 100 aus Test45, 101 aus Test46, 1
 
 ## Nächste Arbeiten
 
-Die offenen Forschungsaufgaben und die Modellabnahme stehen getrennt in der [Roadmap](ROADMAP.md). Flash Next mit MTP, DFlash2 und dem Dualversuch getrennt betrachten. Bei Muse zwischen freier Ausgabe und entfernten Kopien unterscheiden. Bei Nano den Fall mit 7.359 Tokens zuerst ohne MTP untersuchen. Das Echtsystem und die installierten Modelle bleiben während der Entwicklung unangetastet.
+Die offenen Forschungsaufgaben und die Modellabnahme stehen getrennt in der [Roadmap](ROADMAP.md). Flash Next mit MTP, DFlash2 und dem Dualversuch getrennt betrachten. Bei Muse zwischen freier Ausgabe und entfernten Kopien unterscheiden. Bei Nano zuerst den Fehler im Tekken-Tokenizer eingrenzen und danach den 7.359-Token-Vergleich ohne und mit MTP nachholen. Das Echtsystem und die installierten Modelle bleiben während der Entwicklung unangetastet.

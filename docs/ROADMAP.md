@@ -1,5 +1,11 @@
 # Entwicklungsroadmap · Test46 bis Test55
 
+## Prioritäten nach dem [ersten Test55-Feldlauf](FIELD55.md)
+
+1. **Nano stabilisieren.** `tekken-num3` unter Windows isolieren, Token-IDs mit der Referenz abgleichen und normale sowie gestreamte Folgeanfragen absichern. Bei unverändertem Modell die 7.225- und 7.359-Token-Fälle trennen. Den bisherigen MTP-Weg mit Lookup und die acht HIP-Schalter als Vergleich erhalten.
+2. **Flash mit Bildhistorie messen.** Text mit Projektor, erstes Bild, Folgefrage, weiteres Bild und neuer bildfreier Text. Gegen eine frische Referenz prüfen. Kosten für Bildkodierung, Bild-Decodes, Speicher und verlorene Präfixe getrennt ausweisen. In dieser Serie lagen 82,9 % der Decode-Zeit auf dem Medienpfad.
+3. **Drafterbreite bei Muse und Flash prüfen.** Je Modell neuronale Breiten zwei und drei abwechseln, exakte Kopien bis sieben unabhängig halten. Bei Muse GPU-Zeit des Zielgraphen von Wartezeit beim Abruf der Schichtdaten trennen.
+
 ## Test55 · Umsetzung und Geräteabnahme
 
 [Ursprünglicher Auftrag](TEST55.md) · [Paket und Bedienung](BUILD55.md) · [Fallstatus](STATUS.md) · [Test54 im Feld](FIELD54.md)
@@ -11,7 +17,7 @@
 | 55a | Terminales Replay ohne Bonus, Schutz vor zweiter Rücknahme, Abschlusszähler | Ursprünglicher langer Dialog, Stop und Abbruch bei tatsächlichem MTP, DFlash und Lookup. Zustand danach prüfen. |
 | 55b | Nano-F32-Vertrag und Mischgewichte | Typ der echten Matrix, Graphreservierung und 7.359 Tokens, FA und MTP getrennt. Alle acht HIP-Kandidaten auf Dispatch, Logits und Zeit prüfen. |
 | 55c | EXL3-Header, doppelte Aliasse, automatische Profile und Vetos | Studio-Neustart, Retry und Modellwechsel. Effektive Argumente und Ausführung getrennt belegen. |
-| 55d | Lokale Kopfsuche und automatische Medienprüfung | Text → Bild → Folgefrage mit Bildhistorie → neuer Text ohne Projektorwechsel. Einzelköpfe bei Sampling, Dual nur unter zugelassenen Bedingungen. |
+| 55d | Lokale Kopfsuche und automatische Medienprüfung | Text → Bild → Bildhistorie im Feld beobachtet. Rückkehr zu neuem Text, Exaktheit der Wiederaufnahme und Audiopfad offen. Dualprüfung separat. |
 | 55e | Vorabentscheidung für Muse und Druckregel für Flash/Nano. Messprogramm mit drei gepaarten Durchläufen. Test53-NPU-Prüfung erhalten | Reale RAM-Spitzen, TTFT und Durchsatz über die Kontextanker. Separate QSA-, PLE-, Kopier-, HIP- und Providerzeiten. |
 | 55f | Quellkosten, bestätigte Fortsetzung, Wiederprobe, Ziffern und Positionen | Wörterbuch aus, exakt und vollständig bei gleicher Modellwahl. Freier Text, Code, Zahlen und entfernte Kopien getrennt. |
 | 55g | Quellprüfung, Windows-Paket, Regression und Archivvergleich | Unveränderte Parameter, kalte und warme A/B-Paare, keine semantischen Abweichungen. Bei Rückschritt Ursache zuordnen und Einzelweg zurücknehmen. |
