@@ -1,0 +1,50 @@
+name: Test60 isolated Nano repetition and HTTP recovery
+on:
+  push:
+    branches: [test60-strix]
+    paths: ['.github/workflows/test60-guard.yml', 'verification/analysis58/guard_http.py', 'research/test60/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 36
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test60/sdk.py
+      - name: Admit only tiny synthetic Nano in this disposable test tree
+        run: python verification/analysis58/guard_http.py --prepare work/rulith/src/llama.cpp
+      - id: cpu
+        name: Build isolated CPU test server
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S work/rulith/src/llama.cpp -B work/cpu -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=OFF -DGGML_HIP=OFF -DLLAMA_CURL=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON "-DCMAKE_CXX_FLAGS=-DQ4R_BUILD44=%GITHUB_SHA% -I%CD:\=/%/work/ort52"
+          if errorlevel 1 exit /b 1
+          ninja -C work/cpu -j 4 llama-server
+      - name: Test periodic reasoning, ordinary text, streaming, reuse and rollback
+        run: python -u verification/test38/fixture.py verification/analysis58/guard_http.py --exe "$pwd/work/cpu/bin/llama-server.exe"

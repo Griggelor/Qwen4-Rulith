@@ -1,3 +1,11 @@
+# Test60 · Integration · 22.12.2026
+
+**In Prüfung.** Auf `test60-strix` sind 17 Dateien gegenüber dem verifizierten Test59-Stand geändert oder neu. Die 142 Dateien des resultierenden Inventars sind im [Bauverzeichnis](../research/test60/expected.json) erfasst. Vier C++-Übersetzungseinheiten bestanden die lokale Syntaxprüfung. Windows-Bau, Paketabnahme und Zielgeräteversuche stehen aus. Test59 bleibt bis zur Abnahme der geprüfte Download.
+
+## Chronik
+
+22.12.2026 · Test60 integriert die [Strix-Erkenntnisse](STRIX60.md) in die Vorschlagsauswahl, die Prüfung von Werkzeugfolgen, die Nano-Attention und die W1-Aufteilung. Neuer GPU-Code und die Reparatur von Anfragen erfordern ausdrückliche Aktivierung. Die [Planung](ROADMAP.md) trennt Softwarekontrollen und Messungen auf der 8060S.
+
 # Test59 · Agentenlauf und Test60-Planung · 22.12.2026
 
 **[Test59 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172)** · [Anwendung](BUILD59.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Speicherentscheidung](VRAM59.md) · [Reproduktion](../verification/analysis59/README.md)

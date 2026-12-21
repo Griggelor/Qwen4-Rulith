@@ -1,3 +1,7 @@
+# Test60 · Integration und Prüfung
+
+**22.12.2026** · 60a–g sind in der ersten Integration. Zuerst werden der saubere Aufbau auf Test59, die bisherigen CPU-Kontrollen und der native Windows-HIP-Bau geprüft. Danach folgen unabhängige Archivprüfung, Vergleich der bisherigen Pakete und die Messreihe auf der 8060S. Die neuen HIP-Varianten bleiben bis zur Prüfung von Dispatch, Parität und Laufzeit optional.
+
 # Entwicklungsroadmap · Test59 im Feld und Planung für Test60
 
 **22.12.2026** · [Strix-Recherche](STRIX60.md) · [Nano im Agentenlauf](AGENT59.md) · [Prüfstatus](STATUS.md) · [Erste Studio-Serie](FIELD59.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
