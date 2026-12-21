@@ -1,0 +1,40 @@
+name: Test54 compare six original distributions
+on:
+  push:
+    branches: [test54-nano-decode-prefill]
+    paths: ['.github/workflows/test54-packages.yml','verification/analysis54/compare.py','verification/analysis54/package.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the six archived builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/analysis54/compare.py fetch 17425510678
+      - name: Require greedy equality with Test45, Test48, Test49, Test52 and Test53
+        run: python -u verification/test38/fixture.py verification/analysis54/compare.py run
+      - name: Confirm the Test49 Q8 prefill path in the downloaded package
+        run: python -u verification/test49/q8.py "$pwd/version54/hip/llama-server.exe"
+      - name: Repeat the disk integrity and interruption suite on another runner
+        run: python -u verification/test38/fixture.py verification/test52/disk.py "$pwd/version54/hip/llama-server.exe"
+      - name: Confirm automatic defaults from the archived launch binary
+        run: python -u verification/test53/profiles.py "$pwd/version54/hip/llama-server.exe"
+      - name: Confirm opted-in Nano features and vetoes from the downloaded server
+        run: python -u verification/analysis54/profiles.py "$pwd/version54/hip/llama-server.exe"
+      - name: Require clean CPU fallback with prefill switches on for both cache formats
+        run: |
+          foreach ($fmt in 'f16','q8_0') {
+            python -u verification/analysis54/prefill_ab.py "$pwd/version54/hip/llama-server.exe" --cpu-fixture --cache $fmt
+            if ($LASTEXITCODE) {throw 'fixture A/B'}
+          }
