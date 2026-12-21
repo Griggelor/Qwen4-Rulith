@@ -1,0 +1,113 @@
+name: Test58 synthetic CPU controls
+on:
+  push:
+    branches: [test58-nano-guard]
+    paths: ['.github/workflows/test58-cpu.yml', 'verification/test53/**', 'research/test58/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test58/sdk.py
+      - name: Build CPU-only reference and isolated admission fixture
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/test53/cpu.py
+      - name: Exercise server branch winner and target-only parity
+        id: fork52
+        env:
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test38/fixture.py verification/test52/branches.py "work/synthetic36/hip/llama-server.exe"
+      - name: Check prefill provider join and CPU reference
+        if: ${{ !cancelled() && steps.fork52.outcome != 'skipped' }}
+        env:
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test38/fixture.py verification/test52/graph.py "work/reference/hip/llama-server.exe"
+      - name: Check Test53 graph and opt outs on synthetic Muse
+        if: ${{ !cancelled() && steps.fork52.outcome != 'skipped' }}
+        env:
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test38/fixture.py verification/test53/graph.py "work/reference/hip/llama-server.exe"
+      - name: Check full checkpoint restart, integrity and cold parity
+        if: ${{ !cancelled() && steps.fork52.outcome != 'skipped' }}
+        run: python -u verification/test38/fixture.py verification/test52/disk.py "$pwd/work/reference/hip/llama-server.exe"
+      - name: Generate the Nano fixture and compare MTP, HC and KV variants
+        id: nano
+        if: ${{ !cancelled() && steps.fork52.outcome != 'skipped' }}
+        run: python -u verification/test44/nano.py "$pwd/work/reference/hip/llama-server.exe"
+      - name: Verify Muse production controls
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        run: |
+          python -u verification/test38/fixture.py verification/test35/muse_smoke.py "work/reference/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'Muse target-only'}
+          python -u verification/test38/fixture.py verification/test36/muse_pair.py "work/reference/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'Muse incompatible pair'}
+      - name: Measure the actual batch shapes on CPU
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        run: python -u verification/test38/fixture.py verification/test44/batches.py "work/reference/hip/llama-server.exe" $env:GITHUB_SHA
+      - name: Verify positive DFlash-2 pairs on isolated synthetic build
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        env:
+          TEST36_TINY_CONTRACT: '1'
+          Q4R_MUSE_CHAT39: '0'
+          Q4R_REALTIME45: '0'
+          PYTHONUTF8: '1'
+        run: |
+          foreach ($case in 'test36/muse_pair','test36/mixed','test43/native','test45/realtime') {
+            python -u verification/test38/fixture.py "verification/$case.py" "work/synthetic36/hip/llama-server.exe"
+            if ($LASTEXITCODE) {throw $case}
+          }
+      - name: Verify Test46 controls and confirmed copies
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        env:
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test38/fixture.py verification/test46/controls.py "work/synthetic36/hip/llama-server.exe"
+      - name: Verify two independent branches against target-only generation
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        run: python -u verification/test38/fixture.py verification/test48/branches.py "work/reference/hip/llama-server.exe"
+      - name: Compare Nano selected Q8 rows with dense reference on CPU
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        run: python -u verification/test49/q8.py "$pwd/work/reference/hip/llama-server.exe"
+      - name: Verify match-class and legacy control selection
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        env:
+          TEST36_TINY_CONTRACT: '1'
+        run: python -u verification/test38/fixture.py verification/test49/muse.py "work/synthetic36/hip/llama-server.exe"
+      - name: Load real pinned Flash draft models on CPU without a target
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/test45/loader.py
+      - name: Verify isolated Nano realtime MTP on generated weights
+        if: ${{ !cancelled() && steps.nano.outcome != 'skipped' }}
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/test38/fixture.py verification/test45/nano_route.py

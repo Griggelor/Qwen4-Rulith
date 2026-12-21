@@ -1,3 +1,11 @@
+# Test58 · Integrationsstand vom 21.12.2026
+
+[Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) auf [Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb). [Feldbefund](FIELD57.md) · [Roadmap](ROADMAP.md).
+
+- PASS lokal für die vier C++17-Tests mit UBSan. Exakte Wiederholungen in der Denkphase, Flash-Kostenrechnung, Muse-Breiten und Pausen sowie getrennte Speicherreserven geprüft. Das Overlay umfasst elf Dateien, das Inventar 131 Einträge.
+- Ausstehend sind Windows-HIP-Bau, HTTP-Vergleich, langer Prefill, Regressionen und unabhängige Archivprüfung. Gerätegeschwindigkeit und Qualität mit Originalgewichten sind NOT_RUN. Das letzte geprüfte Paket bleibt vorerst Test57.
+- Die folgenden Einträge beschreiben frühere Bauten.
+
 # Test57 · Nano, Bildhistorie und Drafterwahl
 
 **21.12.2026 · [Bau 41730bf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) und Export erfolgreich.** Aktiver Zweig [test57-nano-vision](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision), Stand vor dem Overlay [42b1dda](https://github.com/Griggelor/Qwen4-Rulith/commit/42b1dda10fd0edaf6f32792e2df28240659b92c9). [Änderungen und Prüfkriterien](BUILD57.md) · [Roadmap](ROADMAP.md) · [Test55 mit Nachtrag](FIELD55.md).

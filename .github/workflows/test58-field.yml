@@ -1,0 +1,59 @@
+name: Test58 field regressions and profile preflight
+on:
+  push:
+    branches: [test58-nano-guard]
+    paths: ['.github/workflows/test58-field.yml', 'verification/analysis55/field.py','verification/analysis58/sidecars.py','verification/analysis55/device.py','verification/test55/profiles.py', 'research/test58/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test58/sdk.py
+      - id: cpu
+        name: Build CPU-only reference and isolated admission fixture
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/test53/cpu.py
+      - name: Probe real argument resolution and profile selection
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/test55/profiles.py "$pwd/work/reference/hip/llama-server.exe"
+      - name: Exercise the terminal replay and stop limits
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/work/reference/hip/llama-server.exe" eog
+      - name: Verify HC storage and MTP
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/work/reference/hip/llama-server.exe" hc
+
+      - name: Check both approved DFlash2 files in the real Windows startup parser
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/analysis58/sidecars.py "$pwd/work/reference/hip/llama-server.exe"
+
+      - name: Exercise process counters, streaming, disconnect and prefix comparison
+        if: ${{ !cancelled() && steps.cpu.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis55/device.py "$pwd/work/reference/hip/llama-server.exe" --cpu-fixture --context 512 --tokens 141 --pairs 128/128 --repeats 1 --interrupt

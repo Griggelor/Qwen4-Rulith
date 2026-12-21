@@ -1,3 +1,9 @@
+# Test58 · Umsetzung vom 21.12.2026
+
+Nano erhält eine exakte Periodenprüfung für bestätigte Ausgabe mit getrennter Denkphase. Flash bekommt gewichtete Zeit- und Tokenmessung sowie eine eng begrenzte Schätzung für verifizierte lokale DFlash-Caches und Einzel-MTP. Muse erhält eigene Breitenproben, kürzere Pausen und frühe Messwerte. Die allgemeinen Test57-Korrekturen bleiben aktiv. [Stand der Prüfungen](STATUS.md).
+
+## Prüfziele aus der Planung
+
 # Entwicklungsroadmap · Test57 im Feld
 
 ## Test58 · Vorschlag nach der ersten [Studio-Serie mit Test57](FIELD57.md)
