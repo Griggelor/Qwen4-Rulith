@@ -2,7 +2,7 @@
 
 **21.12.2026** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) · [Engine c36e211](https://github.com/Griggelor/Qwen4-Rulith/commit/c36e211082dcaf8df2368d62f2ec30fbced13fe8) · [Ausgangsstand Test57](https://github.com/Griggelor/Qwen4-Rulith/commit/3845f3235a16dbbe0a00592103fca41eb797d7eb) · [Änderungen](BUILD58.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis58/README.md)
 
-Die acht fachlichen Kontrollläufe sind bestanden. [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) und Paketfreigabe stehen aus. Das zuletzt unabhängig geprüfte Paket ist Test57.
+Der native Export ist abgeschlossen. Die unabhängige Prüfung und der Vergleich der Originalpakete stehen noch aus.
 
 ## Entwicklung und Prüfnachweise vom 21.12.2026
 
@@ -14,7 +14,7 @@ Die acht fachlichen Kontrollläufe sind bestanden. [Windows-HIP-Bau](https://git
 6. **PASS** für den [isolierten Nano-HTTP-Versuch](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849761534). Eine Grammatik erzwang einen Starttoken und einen Block von 157 Tokens. Der Schutz meldete drei Kopien und stoppte bei Token 786 im Zielbetrieb und bei gestreamtem MTP, ebenso mit deaktiviertem älterem Lookup. Der nächste Aufruf im selben Slot lieferte zwölf Tokens. Sichtbarer Text, Beobachtungsmodus und Rückfall auf die bisherigen Vorgaben erreichten jeweils die angeforderten 960 Tokens. Nur die Zulassung der winzigen Modellgröße wurde in der separaten CPU-Kopie geändert. Das ausgeschaltete automatische Profil erlaubt keine Aussage zur Ursache der Feldschleife.
 7. **PASS** für den [Nano-Bildlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50850035641) aus unverändertem Engine-Quellstand auf Windows-CPU. 36 Greedy-IDs im kurzen Fall entsprechen der kalten Zielreferenz. Lang mit MTP zunächst 130.008 neue Positionen, dann 130.008 erhalten und sechs neu, schließlich 130.014 erhalten und sieben neu. Drei vollständige Antworten zu je zwölf Tokens, zwei erfolgreiche PNG-Decodes. Die langen Antworten haben keine separate Vergleichsreferenz. Synthetische Gewichte und kleiner LLaVA-Projektor.
 8. **PASS** für lokale Diagnosekontrollen. Die Auswertung trennt reguläre Antworten, Schutzstopps, Abbrüche und unvollständige Läufe. In den sieben privaten Test55- und Test57-Protokollen sind 48 reguläre Abschlüsse und ein Abbruch zugeordnet. Mit einem lokalen Testserver acht Anfragen in vier frischen Prozessen geprüft. [Ablauf und Grenzen](../verification/analysis58/EXPERIMENTS.md). Keine privaten Daten im Repository.
-
+9. **PASS** für den [nativen Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) mit ROCm und gfx1151. Acht Engine-DLLs gebaut, Launcher und CPU-Kontrollen aus dem extrahierten Paket ausgeführt. Die Prüfsummen von ZIP und Bauprotokoll wurden nach dem Export erfasst.
 
 ## Offene Abnahme
 
