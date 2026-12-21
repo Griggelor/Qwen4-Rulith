@@ -4,6 +4,14 @@
 
 **[Test58 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · [Prüfsummen und Ablaufdatum](PORTABLE.md) · [Einstieg](START_HERE.md). Der native HIP-Bau, die unabhängige Archivprüfung und die Windows-CPU-Vergleiche sind bestanden. Experimenteller Stand für den Gerätetest.
 
+## Nachtrag zur GPU-Speicherprüfung
+
+**21.12.2026 · [Flash Next, VRAM und Gufo](VRAM59.md)** · [Roadmap](ROADMAP.md) · [Test59-Entwicklung](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Der Quellstand für die neue Zulassung ist getrennt vom Test58-Paket. Die Prüfung umfasst das lokale Windows-GPU-Budget und die Platzierung beider Drafter. Der RAM muss bei vollständig ausgelagerten Draftern keine zweite Kopie des GPU-Bedarfs decken.
+
+**PASS** für den [korrigierten Windows-CPU-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) aus [1d6f462](https://github.com/Griggelor/Qwen4-Rulith/commit/1d6f462bf70b4a23805bdb024216691e25626c95). Alle 132 Quelldateien geprüft. Test58-Vergleich, neue GPU-Rechenfälle, Startprüfung mit beiden freigegebenen DFlash2-Dateien und synthetischen Ziel- und MTP-Headern sowie Bildprobe mit 36 identischen Greedy-Tokens bestanden. Die DXGI-Prüfung meldete auf dem Windows-Testrechner keinen passenden 8060S-Adapter. **PASS** für den [Abgleich beider DFlash2-Tensorverzeichnisse](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870909608). Beide SHA-256-Werte bestätigt. Je 81 Tensoren, keine vollständigen Eingabe- oder Ausgabetabellen. Die von Gufo gemeldete Ersparnis für BF16 und Q6_K wird nicht als Einsparung in unserer Konfiguration verbucht. Die drei Gufo-Vorschläge sind bewertet. Die Änderungen an den Gufo-Kerneln und der DFlash2-Breitenwahl sind nicht Bestandteil des Patches.
+
+**NOT_RUN** für GPU-Ausführung auf der 8060S, tatsächliche Windows-LOCAL-Werte, Dualbetrieb in Studio und Geschwindigkeitsvergleiche. Kein neuer HIP-Paketexport. Test58 bleibt das letzte vollständige Studio-Paket.
+
 ## Entwicklung und Prüfnachweise vom 21.12.2026
 
 1. Auf Grundlage der [Test57-Feldserie](FIELD57.md) drei Änderungen umgesetzt. Nano prüft bestätigte Ausgabetokens auf exakte Wiederholungen und kann bei aktiver Denkphase begrenzen. Flash Next bewertet Zeit pro Ausgabetoken und prüft bei automatischer Paarwahl die beiden freien Speicherwerte getrennt. Muse vergleicht DFlash2-Breiten in Blöcken und prüft nach schwachen Vorschlägen früher erneut. Die Phasenmessung meldet Zwischenstände. Elf Dateien im Overlay, 131 Einträge im Quellinventar.

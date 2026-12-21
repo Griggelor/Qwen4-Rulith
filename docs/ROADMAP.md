@@ -4,6 +4,15 @@
 
 Die erste Test57-Serie lieferte drei konkrete Ansatzpunkte. Test58 prüft wiederholte Nano-Ausgabe, berechnet die Zeit pro Ausgabetoken für Flash Next neu und trennt bei Muse Breitenwahl, Pausen und die Wartezeitmessung. Die automatische Paarwahl erhält eine eigene Prüfung für lokalen KV-Speicher. Frühere Korrekturen bleiben enthalten.
 
+## VRAM und Gufo · 21.12.2026
+
+[Analyse, Zahlen und Prüffälle](VRAM59.md) · [Test59-Entwicklung](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram). Das bisherige Studio-Paket bleibt Test58. Die folgenden Aufgaben ergänzen die geplanten Geräteversuche mit Nano, Flash Next und Muse.
+
+1. **Speicherentscheidung für Flash Next.** Der separate Entwicklungsstand Test59 berechnet den Zusatzbedarf vollständig ausgelagerter Drafter aus dem freien GPU-Budget mit lokaler Windows-Grenze und prüft nach dem Laden die Modell- und Kontextpuffer beider Drafter. Host-RAM bleibt ein eigener Schutz vor Speichermangel. Auf der 8060S die tatsächlichen Werte vor und nach Laden, Druckwechsel und realen Spitzenverbrauch einschließlich langer Bildhistorie erfassen. Bei Ablehnung zuerst Grund, Platzierung und Zähler prüfen.
+2. **Lange Sitzungen nach Gufo #2273.** Für einen Text-Slot die bisherige Mittelung der Einzelkosten im Paar mit dem Quotienten aus gesamter Zeit und tatsächlich ausgegebenen Tokens vergleichen. Kosten für Nachholen, Umschalten und Rücksetzen einbeziehen. Gegenproben mit identischem MTP und ohne zweiten Kopf. Bei Medien-MTP ist das Ergebnis kein DFlash2-Vergleich. Kein neuer Standard ohne gemessenen Vorteil bei gleicher Qualität.
+3. **Gewichte nach Gufo #2274.** Beide geprüften DFlash2-Dateien enthalten je 81 Tensoren und keine eigene vollständige Eingabe- oder Ausgabetabelle. Nun die neuen Typ- und Pufferangaben des Zielmodells und MTP mit den GGUF-Headern vergleichen. Nur nachgewiesene Dubletten zusammenführen und Eigentümer, Lebensdauer und alle Abnehmer prüfen. Keine pauschale Gutschrift von 1,35 GB. Eingabe- und Ausgabetabellen getrennt beurteilen.
+4. **Verifikation nach Gufo #2277.** Eignung des konkreten Q8_0-Ausgabekopfs prüfen. Zunächst vollständige Referenz und exakte Vorauswahl nebeneinander ausführen. Greedy, Sampling, Wiederholungsstrafen und Werkzeugausgaben einbeziehen. Bei Abweichung oder nicht unterstützter Anforderung immer auf den vollständigen Zielpfad zurückgehen. Prefill und Decode getrennt ausweisen.
+
 ## Vor einer allgemeinen Freigabe
 
 | Priorität | Was Test58 enthält | Was auf der Radeon 8060S noch nachzuweisen ist |
@@ -14,10 +23,10 @@ Die erste Test57-Serie lieferte drei konkrete Ansatzpunkte. Test58 prüft wieder
 | 4 · Muse | Eigene Breitenproben in Blöcken, kürzere Pausen und frühe Phasenmessung | Kalten Prefill und Decode einzeln verbessern, Qualität erhalten. 476,32 und 21,52 t/s aus einer Test57-Antwort sind Ausgangswerte für die Planung. |
 | 5 · Bestandsschutz | Tokenizer, Zustandswiederherstellung, Paket- und Auswahlkontrollen | Lange Verläufe, Abbruch, erneute Anfrage, Bilder, Werkzeuge, Speicher und explizite Einstellungen in Studio prüfen. NPU erst nach echter Ausführung und Vergleich mit der Zielreferenz bewerten. |
 
-## Entscheidungen für Test59
+## Weitere Entscheidungen für Test59
 
 - Bei einer erneuten Nano-Schleife zuerst prüfen, ob der Sampler die Denkphase gemeldet und der Detektor eine exakte Periode gefunden hat. Bei `action=limit` ohne brauchbare Antwort die vorzeitige Beendigung der Denkphase getrennt untersuchen. Ohne Erkennung Phasensignal, abweichende Tokens und Periodenlänge eingrenzen. Kein pauschales Abbrechen sichtbarer Ausgabe.
-- Für Flash eine Breitenvorgabe nur übernehmen, wenn sie im wiederholten Vergleich bei gleicher Medienroute gewinnt. Bei weiterem MTP-Rückfall zuerst Metadaten, beide Reserven, tatsächlichen Speicherbedarf und Laufzeitprüfung abgleichen. Reserven beibehalten.
+- Für Flash eine Breitenvorgabe nur übernehmen, wenn sie im wiederholten Vergleich bei gleicher Medienroute gewinnt. Bei weiterem MTP-Rückfall zuerst Metadaten, wirksame GPU-Reserve, Platzierung und Laufzeitprüfung abgleichen. Die Host-Notgrenze getrennt auswerten.
 - Für Muse nur die nachweislich langsamste Phase weiter optimieren. Die frühere Zusammenführung von Schichtausgaben machte rund 0,42 Prozent des gemessenen Prefills aus. Die synchronisierte Messung dient der Zuordnung.
 - Keine allgemeine Leistungszusage vor Qualitätskontrolle mit den Originalmodellen. [Messprotokoll](BENCHMARK_PROTOCOL.md) und die folgenden Feldversuche gehören zusammen.
 
