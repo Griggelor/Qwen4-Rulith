@@ -4,6 +4,8 @@
 
 ## Chronik
 
+22.12.2026 · [Synthetische Werkzeugfolgen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652628) bestanden mit Standard, expliziter Fortsetzung und abgeschaltetem Test60. [Text und Bildwechsel](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069582) sowie [CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069459) bestanden. Die neue [isolierte Nano-Probe](../verification/analysis60/admission.py) ersetzt in einem Wegwerfbaum nur Modellidentifikation und GPU-Zulassung für die kleine CPU-Fixture. Die [W1-Nachbildung](../verification/analysis60/queues.py) des extrahierten Produktionscodes bestand lokal 26.577 Verteilungen mit ASan und UBSan. Die separate Leckprüfung war im lokalen Prozessmonitor nicht verfügbar. Kein Gerätebeleg.
+
 22.12.2026 · [Erster Replay](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069518) mit erfolgreichem Windows-Aufbau. Die Linux-Probe aus Test49 extrahierte den Kopiercode ohne den neuen Muse-Header. Der [Test60-Ableger](../verification/analysis60/copies.py) ergänzt den Include bei unveränderten Assertions. Der lokale Nachtest bestand ebenso wie die elf Distanzgrenzen und 26.577 W1-Verteilungen. Die HTTP-Probe prüft drei Prozesskonfigurationen mit synthetischen Werkzeugaufrufen. Keine Änderung der Paketquellen.
 
 22.12.2026 · Test60 integriert die [Strix-Erkenntnisse](STRIX60.md) in die Vorschlagsauswahl, die Prüfung von Werkzeugfolgen, die Nano-Attention und die W1-Aufteilung. Neuer GPU-Code und die Reparatur von Anfragen erfordern ausdrückliche Aktivierung. Die [Planung](ROADMAP.md) trennt Softwarekontrollen und Messungen auf der 8060S.
