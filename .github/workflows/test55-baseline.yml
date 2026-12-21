@@ -28,3 +28,21 @@ jobs:
         run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version54/hip/llama-server.exe" baseline
       - name: Require F32 success and reproduce the HC assertion with only F16 mix
         run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version54/hip/llama-server.exe" baseline_hc
+      - name: Record the original dependence of F32 tokens on Flash Attention
+        shell: python
+        run: |
+          import sys, tempfile
+          from pathlib import Path
+          sys.path.insert(0,'verification/analysis55')
+          from field import nano,convert
+          exe=Path('version54/hip/llama-server.exe').resolve()
+          with tempfile.TemporaryDirectory() as d:
+              a,b=Path(d)/'nano.gguf',Path(d)/'original_f32.gguf'
+              nano.generate(a)
+              convert(a,b,False)
+              controls={}
+              for flash in (False,True):
+                  controls[flash]=nano.run(exe,b,0,'f16',flash)
+                  assert controls[flash]==nano.run(exe,b,3,'f16',flash)
+              print('Test54 F32 cross-FA token equality',controls[True]==controls[False])
+              print('PASS Test54 F32 MTP parity within each attention setting')
