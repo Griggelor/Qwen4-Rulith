@@ -2,11 +2,13 @@
 
 **21.12.2026** · [Prüfstatus](STATUS.md) · [Speicherentscheidung](VRAM59.md) · [Befund vor Test58](FIELD57.md) · [Vergleichsabläufe](../verification/analysis59/EXPERIMENTS.md)
 
-## Ziel von Test59
+## Stand und nächste Schritte
 
-1. **Flash Next mit einem ROCm-Gerät.** MTP und DFlash2 vor dem Laden gemeinsam gegen den verfügbaren VRAM prüfen. Den Host nur für die unabhängige Notreserve und eine eigene Eingabetabelle belasten. Nach dem Laden die Platzierung aller Schichten, Gewichte außer der Eingabe und beider KV-Caches kontrollieren. Bei einer Abweichung auf Einzel-MTP zurückgehen.
-2. **Studio-Paket.** Alle acht DLLs nativ bauen, dann den vollständigen Download unabhängig mit Manifest, Lizenzen und dem Build-Protokoll abgleichen. Bisherige Nano-, Muse- und Flash-Kontrollen wiederholen.
-3. **Gerätelauf auf der 8060S.** Tatsächliche HIP- und LOCAL-Werte, Druckwechsel und realen Spitzenverbrauch einschließlich langer Bildhistorie erfassen. Bei Ablehnung zuerst Grund, Platzierung und Zähler prüfen. Erst nach belegten Vorschlägen Vergleichsmessungen beginnen.
+[Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172) · [Anwendung](BUILD59.md) · [Prüfsummen](PORTABLE.md) · [Elf Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888)
+
+1. **Speicherentscheidung umgesetzt.** Bei bestätigter Auslagerung auf eine ROCm-GPU prüft Test59 den gemeinsamen Bedarf von MTP und DFlash2 gegen das verfügbare VRAM-Budget. Die Host-Prüfung berücksichtigt eine Notreserve und gegebenenfalls eine eigene Eingabetabelle. Nach dem Laden kontrolliert der Server die Schichten, Gewichte und KV-Caches beider Drafter. Bei unerwarteter Platzierung wechselt er auf Einzel-MTP.
+2. **Studio-Paket geprüft.** Acht DLLs nativ gebaut und den vollständigen Download unabhängig mit Manifest, Lizenzen und dem Build-Protokoll abgeglichen. Die Testmatrix umfasst synthetische Nano-, Muse- und Flash-Kontrollen.
+3. **Als Nächstes auf der 8060S.** Tatsächliche HIP- und LOCAL-Werte, Druckwechsel und realen Spitzenverbrauch einschließlich langer Bildhistorie erfassen. Bei Ablehnung zuerst Grund, Platzierung und Zähler prüfen. Erst nach belegten Vorschlägen Vergleichsmessungen beginnen.
 
 ## Zurückgestellt
 

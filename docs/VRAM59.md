@@ -1,6 +1,6 @@
 # Flash Next und DFlash2 auf der Radeon 8060S
 
-**21.12.2026** · [Test57 im Feld](FIELD57.md) · [Ausgangspunkt Test58](BUILD58.md) · [Entwicklungszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram) · [Quelländerung](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/research/test59/engine.patch) · [Kontrollfälle](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/verification/analysis59/vram.cpp)
+**21.12.2026** · [Test57 im Feld](FIELD57.md) · [Studio-Anleitung](BUILD59.md) · [Ausgangspunkt Test58](BUILD58.md) · [Entwicklungszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram) · [Quelländerung](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/research/test59/engine.patch) · [Kontrollfälle](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/verification/analysis59/vram.cpp)
 
 ## Was den zweiten Drafter blockiert hat
 

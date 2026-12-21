@@ -1,14 +1,18 @@
 # Qwen4-Rulith
 
-**Entwicklung Test59** · [GPU-Speicherprüfung und Gufo](docs/VRAM59.md) · [Prüfstatus](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md). Der folgende Download enthält weiterhin Test58. Der neue Quellstand ist separat zu qualifizieren.
+**[Test59 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Anleitung](docs/BUILD59.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-**[Test58 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD58.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken und in Studio `hip` wählen. `.kpack` bleibt direkt daneben. Modelle und Drafter bleiben separat. Es sind keine zusätzlichen Startskripte erforderlich.
 
-Beide ZIP-Ebenen entpacken und in Studio `hip` wählen. `.kpack` bleibt daneben. Test58 reagiert auf die [erste Studio-Serie mit Test57](docs/FIELD57.md). Nano kann exakt periodische Ausgaben in der Denkphase begrenzen. Flash Next misst Kosten pro Ausgabetoken und prüft das Speicherbudget für zwei Drafter getrennt für Host und Gerät. Muse Glimmer 1.5 testet die Breiten in längeren Blöcken und verkürzt Pausen.
+Test59 prüft das [VRAM-Budget für Flash Next](docs/VRAM59.md) mit MTP und DFlash2 auf einer ROCm-GPU. Es berücksichtigt die lokale Windows-Grenze, schützt die Host-Reserve und kontrolliert nach dem Laden die Platzierung beider Drafter. Der Nano-Schutz und die Muse-Regler aus Test58 bleiben erhalten. Die drei Gufo-Vorschläge sind zurückgestellt.
 
-[Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) · [Nano mit 130.000 Texttokens und Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50850035641) · [Wiederholungstest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849761534) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854558910) · [Zehn Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854889675) · [Reproduktion](verification/analysis58/README.md)
+[Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) · [Elf Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) · [Nano mit 130.000 Texttokens und Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874499856) · [Reproduktion](verification/analysis59/README.md)
 
-Experimenteller Stand. Der Schutz kann eine Antwort unvollständig lassen. Die reale Wiederholung, Modellqualität, GPU-Leistung und der Speicherbedarf auf der Radeon 8060S sind noch zu prüfen.
+Experimentelles Testpaket. Die Ausführung mit Originalmodellen auf der Radeon 8060S, der tatsächliche Einsatz beider Drafter in Studio und die Leistung sind noch offen.
+
+## Vorgänger Test58
+
+[Test58 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) · [Änderungen](docs/BUILD58.md) · [Test57 im Feld](docs/FIELD57.md) · [Reproduktion](verification/analysis58/README.md)
 
 ## Vorgänger Test57
 

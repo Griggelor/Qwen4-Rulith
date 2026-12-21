@@ -1,21 +1,12 @@
-# Einstieg · Test59 im Bau
+# Einstieg · Test59
 
-[Quellstand des Baus](https://github.com/Griggelor/Qwen4-Rulith/commit/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) · [Test59-Anleitung](BUILD59.md) · [Speicherentscheidung](VRAM59.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md). Der Download unten ist der vorherige Stand, bis Test59 exportiert und unabhängig geprüft wurde.
+**[Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram) · [Quellstand des Baus](https://github.com/Griggelor/Qwen4-Rulith/tree/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) · [Anleitung](BUILD59.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md)
 
-## Test58
+1. Beide ZIP-Ebenen in einen neuen Ordner entpacken. In Unsloth Studio `hip` wählen. `.kpack` bleibt daneben. Alte Installation, Modelle und Projektor aufbewahren.
+2. Im letzten gestarteten Prozess `Q4R_TEST59 build=87ce97c88191b11e1ff9f9b36cdf7aab7af29d23` prüfen. Die Automatik braucht keine neuen Schalter. Für Flash Next einen Slot, Temperatur 0,6, offenen Seed, passenden MTP-Kopf und eine zugelassene DFlash2-Datei verwenden.
+3. Erst reinen Text testen. Für ein bestätigtes Paar zählen die wirksame [VRAM-Prüfung](VRAM59.md), beide erfolgreichen Platzierungsmeldungen und `Q4R_LOAD56 mode=dual`. Positive Vorschläge mit `owner=1` und `owner=2` belegen die Aktivität. Danach Bilder und einen separaten reinen Textverlauf vergleichen.
+4. Den langen zurückgespulten Bildverlauf, die Nano-Wiederholung am Werkzeugergebnis und Muse getrennt prüfen. [Messplan](BENCHMARK_PROTOCOL.md) · [Optionale lokale Auswertung](../verification/analysis59/EXPERIMENTS.md). Rohlogs und Gesprächsinhalte bleiben privat.
 
-**[Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test58-nano-guard) · [Bedienung und Schalter](BUILD58.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md)
+Die reale Geräteabnahme ist offen. Zur Gegenprobe im selben Build dient `Q4R_VRAM59=0`. Der vorherige [Test58-Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt separat verfügbar.
 
-Ziel ist eine portable HIP-Engine für Muse Glimmer 1.5, Mistral Nano und Flash Next in Unsloth Studio. Sie soll große Kontexte korrekt verarbeiten, die erste Ausgabe beschleunigen und die Zeit pro Ausgabetoken senken. Der Zielsampler prüft die Vorschläge. Antwortqualität, Kontextverhalten und Quantisierung bleiben eigene Prüfkriterien.
-
-Windows x64, Strix Halo gfx1151, Rulith 0.10.0, Engine `e71cd5c6`, ROCm `10.2.0a20260925`. Das Paket enthält die Laufzeit und den Studio-Launcher. Beide ZIPs entpacken. In Studio `hip` wählen, `.kpack` daneben lassen. Modelle und bisherige Installation beibehalten.
-
-## Erste Geräteserie
-
-1. **Nano** am zurückgespulten Werkzeugergebnis im großen Chat testen. Auf normale Antwort, Schutzlimit oder erneute Wiederholung sowie eine kurze Folgefrage achten. Die lange Variante mit aktivem Bildprojektor separat prüfen.
-2. **Flash Next** mit offenem Seed, einem Slot und den bisherigen Einstellungen erst im Text, dann mit gleicher Bildhistorie und wieder mit Text testen. Beide Speicherberichte und tatsächliche Drafter-Aktivität festhalten.
-3. **Muse** mit identischem DFlash2 und kaltem Prefill vergleichen. Die lange Antwort für die Breiten- und Pausenauswertung verwenden. Keine zusätzliche Synchronisation im normalen Lauf.
-
-Der [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745), die [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854558910) und der [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854889675) sind abgeschlossen. Die synthetischen Kontrollen liefern keinen Geschwindigkeitsnachweis für die echten Modelle. Bisher liegen [Gerätedaten für Test57](FIELD57.md) vor.
-
-[Entwicklungsregeln](../AGENTS.md) · [Ausgangsstand](BASELINE.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md) · [Reproduktion](../verification/analysis58/README.md)
+Für die Weiterentwicklung zuerst [Status](STATUS.md), [Roadmap](ROADMAP.md), [Baseline](BASELINE.md) und [Prüfabläufe](../verification/analysis59/README.md) lesen. Die späteren Nachweise und Dokumentationsänderungen lassen den gebauten Quellstand unverändert.

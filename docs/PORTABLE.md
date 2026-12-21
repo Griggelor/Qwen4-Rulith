@@ -1,5 +1,18 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test59 · Windows x64 für Unsloth Studio
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) · [Unabhängige Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) · [Paketbericht](../verification/analysis59/package.json) · [DLL-Hashes](../verification/analysis59/native.json) · [Anwendung](BUILD59.md)
+
+Laut GitHub läuft das Artefakt am 20.01.2027 um 20:29 Uhr MEZ ab. Angemeldet herunterladen, das GitHub-Archiv und das enthaltene Studio-ZIP in ein neues Verzeichnis entpacken. In Studio `hip` wählen und `.kpack` daneben belassen. Enthalten sind Launcher, Laufzeit, beide Kernelpakete, Lizenzen und Herkunftsnachweise. Die Modelle bleiben separat.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150078496 | `9bdb27946edaebd35d32f85faa6a78815780831c7088b7d8a439d118f68dff50` |
+| `Qwen4-Rulith_Portable_gfx1151_Test59-Studio.zip` | 150078288 | `f6b3c57a914724a6445ec0a52b3d18eca41ef5621b66d7054e0f1f40b68e155e` |
+
+Der unabhängige Download-Abgleich bestätigt 335 Einträge, 132 Quelldateien, alle acht neu gebauten Engine-DLLs, 23 x64-Dateien und 4.316 lokale Importsymbole. Dynamische Aufrufe einschließlich der Windows-DXGI-Abfrage erfordern einen gesonderten Gerätetest. [Artefakt und getrenntes Bauprotokoll](../verification/analysis59/artifacts.json) · [Elf Originalpakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888) · [Offene Geräteabnahme](STATUS.md)
+
 ## Test58 · Windows x64 für Unsloth Studio
 
 [Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/c36e211082dcaf8df2368d62f2ec30fbced13fe8) · [Unabhängige Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50854558910) · [Paketbericht](../verification/analysis58/package.json) · [DLL-Hashes](../verification/analysis58/native.json) · [Anwendung](BUILD58.md)
