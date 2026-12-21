@@ -1,8 +1,14 @@
 # Test56 · Automatischer Drafterwechsel
 
-**21.12.2026 · Vorprüfung** · Der Zweig baut auf [Test55](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay) auf. Der Windows-Bau und die Integrationstests laufen. Es gibt noch keine Freigabe auf dem Zielgerät.
+**21.12.2026 · Zwischenstand** · Der Zweig baut auf [Test55](https://github.com/Griggelor/Qwen4-Rulith/tree/test55-auto-media-replay) auf. Der Windows-Bau und die Integrationstests laufen. Es gibt noch keine Freigabe auf dem Zielgerät.
 
-Flash Next erhält eine automatische Paarwahl, einen zeitbasierten Wechsel für Text und eine MTP-Übergabe für Medien. Temperatur 0,6 wird über den Ziel-Sampler geprüft. Der lokale Test mit festen Logits, der Speicher- und Richtlinientest sowie der Test der Umschaltmethoden mit echten MTMD-Blöcken und simulierten Treibern sind bestanden. [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814992666) · [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814992683) · [Isoliertes Paar](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814758760)
+Flash Next erhält eine automatische Paarwahl, einen zeitbasierten Wechsel für Text und eine MTP-Übergabe für Medien. Temperatur 0,6 wird über den Ziel-Sampler geprüft. Der lokale Test mit festen Logits, der Speicher- und Richtlinientest sowie der Test der Umschaltmethoden mit echten MTMD-Blöcken und simulierten Treibern sind bestanden.
+
+- PASS mit [128 geprüften Quelldateien und Host-Matrix](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815889341), [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814992666), [Feldregression und Startprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814399950) sowie [ONNX-Kontrolle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50814992695).
+- FAIL im [ersten isolierten HTTP-Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815543545). Die schmale CPU-Testgeometrie brach auch im Zielmodell allein ab. Der isolierte Teststart übernahm zudem einen Dateialias. Die größere Testgeometrie, die Aliasbereinigung und der PNG-Test werden separat geprüft.
+- [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815204342) läuft. Reale Gewichte, Studio, HIP-Durchsatz und NPU-Ausführung sind NOT_RUN.
+
+[Bedienung](BUILD56.md) · [Prüfaufbau](../verification/analysis56/README.md)
 
 # Test55 · Flash Next, Muse und Nano
 
