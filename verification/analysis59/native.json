@@ -1,0 +1,34 @@
+{
+  "ggml-base.dll": {
+    "bytes": 900608,
+    "sha256": "6d86826251b565207746fbc8b93a54123e7ee70fdb3f209484acb4cc4ea709b2"
+  },
+  "ggml-cpu.dll": {
+    "bytes": 1442816,
+    "sha256": "1afc2cb4243c5e1a7b6d56c2f93704db7c2ecc1aabfb6164d4b19220433e0b8e"
+  },
+  "ggml-hip.dll": {
+    "bytes": 135425536,
+    "sha256": "1bd66171ac1386cac010b2954427a2363c31083a6037317acf8925b3861384ab"
+  },
+  "ggml.dll": {
+    "bytes": 88576,
+    "sha256": "26aeb99a2ae9c2b41098db0cd3763b0dca8a4b24bfb9a85d88e960e3d17f396a"
+  },
+  "llama-common.dll": {
+    "bytes": 6711808,
+    "sha256": "e7a095246507faba0f8ebae4dfef54c025a6509d27c83c165155cfc1efec3acc"
+  },
+  "llama-server-impl.dll": {
+    "bytes": 5319168,
+    "sha256": "135123dea50586912737cc887e66db547ca29095a99694e0429eb472e6a1a3ed"
+  },
+  "llama.dll": {
+    "bytes": 4386816,
+    "sha256": "a102d342b864defe9a93fc757a52446e98b7b1cae4852853399f2be21af3bb48"
+  },
+  "mtmd.dll": {
+    "bytes": 2163712,
+    "sha256": "f5e147894ea8cf31fae764bff92a11587936d8f536c19ed084ccbe1f492aaf2d"
+  }
+}
