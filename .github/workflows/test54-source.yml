@@ -1,0 +1,39 @@
+name: Test54 verified Test53 source snapshot
+on:
+  push:
+    branches: [test54-nano-decode-prefill]
+    paths: ['.github/workflows/test54-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./verification/test44/prepare.ps1
+      - shell: pwsh
+        run: |
+          foreach ($n in 45,48,49,52,53) {
+            python research/test$n/stage.py work
+            if ($LASTEXITCODE) {throw "stage $n"}
+          }
+          $src='work/rulith/src/llama.cpp'
+          $files=(Get-Content work/source53.json -Raw | ConvertFrom-Json).files.PSObject.Properties.Name
+          git -C $src add -f -- $files
+          if ($LASTEXITCODE) {throw 'index'}
+          $tree=git -C $src write-tree
+          git -C $src archive -o "$pwd/source.zip" $tree
+          if ($LASTEXITCODE) {throw 'source'}
+          Copy-Item work/source53.json .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-test53-sources
+          path: |
+            source.zip
+            source53.json
+          retention-days: 1
+          compression-level: 0

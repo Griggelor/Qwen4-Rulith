@@ -1,3 +1,7 @@
+# Test54a und Test54b · Entwicklung ab Test53
+
+21.12.2026 · Aufbau des geprüften Ausgangsstands für Nano-Decode und Prefill auf gfx1151. Test53 bleibt Referenz. Keine Freigabe und kein Geräteversuch.
+
 # Test53 · Windows-Kandidat vor der Geräteabnahme
 
 [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50695712819/artifacts/17394985285) · [Prüfsummen](PORTABLE.md) · [Schalter](TEST53.md) · [Roadmap](ROADMAP.md) · [NPU](NPU53.md)
