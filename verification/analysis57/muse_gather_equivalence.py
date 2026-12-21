@@ -38,7 +38,7 @@ int main() {
    }
 }
 '''
-with tempfile.TemporaryDirectory(prefix='muse57-', dir=root / 'tmp/muse57') as tmp:
+with tempfile.TemporaryDirectory(prefix='muse57-') as tmp:
     cpp = Path(tmp) / 'test.cpp'
     exe = Path(tmp) / 'test'
     cpp.write_text(program)

@@ -2,7 +2,7 @@ name: Test57 source replay and scheduler controls
 on:
   push:
     branches: [test57-nano-vision]
-    paths: ['.github/workflows/test57-host.yml', 'verification/analysis57/replay.py', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis57/host.py','verification/analysis57/policy*','verification/analysis57/tekken*','verification/analysis57/muse*', 'research/test57/**']
+    paths: ['.github/workflows/test57-host.yml', 'verification/analysis57/replay.py', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis57/host.py','verification/analysis57/policy*','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test57/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -68,6 +68,7 @@ jobs:
           set -eu
           bash verification/analysis57/tekken57.sh engine
           python3 verification/analysis57/muse_gather_equivalence.py
+          python3 verification/analysis57/gdn57.py engine
           g++ -std=c++17 -Wall -Wextra -Werror -Iengine/tools/server -fsanitize=undefined -fno-sanitize-recover=all verification/analysis57/policy57.cpp -o /tmp/policy57
           /tmp/policy57
           python3 verification/test55/media.py engine
