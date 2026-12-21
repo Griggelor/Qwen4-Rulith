@@ -37,6 +37,13 @@ with tempfile.TemporaryDirectory() as d:
     assert 'executed=1 exact=1 fallback=0' in output and 'executed=1 exact=0 fallback=1' in output
     run(*flags,'-DQ4R_CPU53_CONTROL',v/'test53/projection.cpp',*Path(d).glob('*.o'),'-ldl','-o',exe)
     run(exe)
+    exe=Path(d)/'media'
+    run('g++','-std=c++17','-pthread','-ffunction-sections','-fdata-sections','-Wl,--gc-sections',
+        *['-I'+str(src/p) for p in ('.','include','src','common','ggml/include','ggml/src','vendor',
+           'vendor/cpp-httplib','tools/server','tools/mtmd','tools')],
+        v/'analysis55/media.cpp',v/'analysis55/chunks.cpp',src/'tools/server/server-common.cpp',
+        *Path(d).glob('*.o'),'-ldl','-o',exe)
+    run(exe)
     run(*flags,'-DQ4R_CPU53_CONTROL',v/'analysis53/encoded.cpp',*Path(d).glob('*.o'),'-ldl','-o',exe)
     run(exe)
     print('PASS Test55 replay',flush=True)
