@@ -1,6 +1,31 @@
-# Entwicklungsroadmap bis Test57
+# Entwicklungsroadmap · Test57 im Feld
 
-## Test57 · Reihenfolge und Abnahme
+## Test58 · Vorschlag nach der ersten [Studio-Serie mit Test57](FIELD57.md)
+
+**Planungsstand vom 21.12.2026.** Der ausgelieferte Bau bleibt Test57. Zuerst muss die lange Nano-Folgeantwort zuverlässig enden. Bei Flash und Muse sind weniger Tokens pro Runde der wichtigste messbare Unterschied. Die Regler getrennt untersuchen.
+
+### 1 · Nano im großen Chat
+
+- An derselben Stelle nach dem Werkzeugergebnis starten. Die tatsächliche Eingabe, den Sampler und die Ausgabelänge konstant halten. Jeweils mit wiederverwendetem Präfix und kalt vergleichen. Text ohne Projektor, kurzer Bildtest und langer Bildverlauf mit bestätigtem Bild-Decode sind drei verschiedene Fälle.
+- Drei Varianten im Diagnoseaufbau vergleichen. A ist Test57 unverändert, B ist MTP mit `Q4R_LOOKUP32=0`, C verwendet nur das Zielmodell mit `--spec-type none` ohne Drafter. Gewählten Pfad pro Anfrage prüfen. `Q4R_REALTIME45 active=0` schließt den älteren Lookup nicht aus. Ein expliziter Seed kann die Routenauswahl ändern. Zuerst offene Seeds wie im Studio-Fall mit Wiederholungen verwenden. Für einen exakten Vergleich die Zielverteilung am selben vorgegebenen Präfix prüfen und die Zufallsziehung im Testaufbau kontrollieren.
+- Bei wiederholten längeren Tokenblöcken Periode, Anzahl, Phase, Quelle und Zeit zählen. Keine Promptinhalte oder Tokenfolgen ins öffentliche Protokoll übernehmen. Als Gegenproben bewusste Zitate, Code, Tabellen und wiederholte Werkzeugausgaben verwenden. Hohe Akzeptanz allein darf keinen Abbruch auslösen.
+- Wenn die Wiederholung nur mit Lookup auftritt, die erste Abweichung gegenüber dem Zielmodell samt Sampler- und Cachezustand untersuchen. Bleibt sie ohne Lookup bestehen, MTP und reine Zielausgabe trennen. Bei einer Abhängigkeit vom warmen Präfix die Zustandswiederherstellung prüfen. Tritt sie auch im kalten Zielmodell auf, die Denkphase und ein explizites Ausgabelimit separat testen. Eine Lookup-Pause allein garantiert kein Ende. Keine stillen Änderungen am Sampler.
+- Die Antwort muss sinnvoll enden oder einen expliziten Abbruch melden. Anschließend erneute Anfrage im selben Slot, Streaming, Antwortqualität und Kontextintegrität prüfen. Den erfolgreichen langen Prefill und den kurzen Bildtest als Regressionen behalten.
+
+### 2 · Flash Next mit Bildhistorie
+
+- Die bestehende Medienroute gegen `Q4R_VISION57=0` vergleichen. Der Schalter bündelt mehrere Änderungen. Für die isolierte Messung die Bildverarbeitung festhalten und nur den Regler variieren. MTP-Breiten eins bis drei, direkte Zielschritte und zulässige Kopiertiefe separat erfassen. Quotient aus geglätteter Zeit und geglätteter Ausgabe gegen den bisherigen Mittelwert der Einzelquotienten testen. Kurze und lange Antworten getrennt auswerten.
+- Beide freien Speicherwerte unmittelbar vor der Paarentscheidung, reservierte Anteile und gemessene Spitzen getrennt protokollieren. Die Reserve beibehalten. Erst nach tatsächlicher Zulassung und Vorschlägen beider Köpfe den Textbetrieb, den Wechsel auf Bild-MTP sowie die Rückkehr zum Textpaar bewerten.
+- Originale Bilder in identischer Größe und Reihenfolge verwenden. Präfix, neue Bild-Decodes, M-RoPE-Fortschritt und Ergebnis gegen kalten Start prüfen. Die beobachteten Positionswarnungen weiter erfassen.
+
+### 3 · Muse mit DFlash2
+
+- Die eigene Breitensteuerung und Pausen getrennt testen. Anzahl und Dauer direkter Zielrunden, Ausgaben je Runde und Wechselkosten ausweisen. Breiten zwei und drei auf denselben Aufgaben prüfen und die schnelle exakte Kopie bis sieben zulassen. Einen pauschalen Zwang zu Breite drei rechtfertigt die erste Serie nicht.
+- Kalten Prefill mit `Q4R_MUSE57_TRACE=1` aufschlüsseln. In einem separaten Diagnoseversuch zusätzlich `Q4R_MUSE57_FENCE=1` setzen. Wartezeit, Abruf, Zusammenführen und Übergabe trennen. Synchronisierte Läufe nicht in den normalen Durchsatz einrechnen.
+
+Für die Leistungsbewertung mindestens drei abwechselnde Paare je Bedingung verwenden. Median und Streuung für Prefill, Decode und gesamte Antwortzeit angeben. Gleiche Modell- und Cacheeinstellungen, identische Eingaben und eine Qualitätsprüfung gehören zum Vergleich. Fehlgeschlagene oder abgebrochene Antworten separat ausweisen. [Messplan](BENCHMARK_PROTOCOL.md)
+
+## Historischer Prüfplan für Test57 vor dem ersten Feldlauf
 
 | Priorität | Stand im Quellcode | Nächster Nachweis |
 | --- | --- | --- |
@@ -10,7 +35,7 @@
 | 4 · Muse und Lookup | Fünf Schichtausgaben effizienter sammeln, optionale Synchronisationsmessung, zeitbasierte Einzelbreiten und Pausen für schwache Quellen | Breiten 2 und 3 bei identischem Kontext, exakte Kopien bis 7, Qualität, Zeit je ausgegebenem Token und kalter Prefill. |
 | 5 · Auslieferung | [Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) und [neun Paketstände](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729) geprüft | Vollständiger Studio-Test auf der 8060S. Frühere Pakete und explizite Rückfalloptionen bewahren. |
 
-## Nächste Feldserie
+## Test55 als Ausgangspunkt für Test57
 
 Die [Geräteserie aus Test55](FIELD55.md) liefert Vergleichswerte, keinen gepaarten Geschwindigkeitsnachweis. Für Test57 zuerst die Stabilität des Modellwechsels und die Antwort nach dem großen Kontext prüfen. Für den Leistungsvergleich dieselbe Stelle und dieselben Einstellungen wählen, Cachetreffer und neue Zeilen trennen und die Ergebnisse von mindestens drei Paaren vergleichen.
 

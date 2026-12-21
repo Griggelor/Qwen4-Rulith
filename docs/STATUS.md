@@ -2,7 +2,14 @@
 
 **21.12.2026 · [Bau 41730bf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) und Export erfolgreich.** Aktiver Zweig [test57-nano-vision](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision), Stand vor dem Overlay [42b1dda](https://github.com/Griggelor/Qwen4-Rulith/commit/42b1dda10fd0edaf6f32792e2df28240659b92c9). [Änderungen und Prüfkriterien](BUILD57.md) · [Roadmap](ROADMAP.md) · [Test55 mit Nachtrag](FIELD55.md).
 
-**NOT_RUN** mit echten Zielgewichten auf der Radeon 8060S, in Studio und auf der NPU. Geschwindigkeit und Qualität sind für das Zielgerät noch offen.
+## 21.12.2026 · [Erste Studio-Feldserie mit echten Modellen auf der Radeon 8060S](FIELD57.md)
+
+Vier Starts, 21 reguläre Abschlüsse und eine abgebrochene Nano-Folgeantwort. Der Paketstand bleibt unverändert. **Keine allgemeine Freigabe.**
+
+- **PASS** für Nano mit 138.150 Texteingabetokens und erster Antwort. Keine erneute Regex-Meldung. **FAIL** für die lange Folgeantwort mit wiederholtem Absatz und Abbruch nach 4.926 Tokens. Die Ursache ist offen. **PASS** für einen separaten kurzen Bildtest mit 659 Bildzeilen.
+- **PASS** für 16 Flash-Next-Antworten im MTP-Betrieb einschließlich zwölf Bild-Decodes. Mit Bildhistorie 30,18 statt 33,67 t/s. **BLOCKED** für den Versuch mit zwei Draftern durch die Speicherprüfung.
+- **PASS** für eine Muse-Antwort mit DFlash2. Kalter Prefill 476,32 t/s, Decode 21,52 t/s. Kein nachgewiesener Geschwindigkeitsgewinn.
+- **NOT_RUN** für den langen Nano-Verlauf mit bestätigter Bildverarbeitung, gepaarte Leistungsmessungen, vollständige Qualitätsprüfung und NPU auf dem Gerät. [Nächste Schritte](ROADMAP.md).
 
 ## Aktueller Prüfstand
 

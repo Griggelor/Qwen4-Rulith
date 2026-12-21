@@ -6,7 +6,7 @@ Beide ZIP-Ebenen entpacken und in Studio `hip` wählen. `.kpack` bleibt neben `h
 
 [130.000 Texttokens mit synthetischem Nano](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) · [Bildverlauf gegen kalte Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190) · [Unabhängige Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) · [Neun Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729) · [Reproduktion](verification/analysis57/README.md)
 
-Die Freigabe für echte Modelle, Bildqualität und Leistung auf der Radeon 8060S steht aus.
+[Erster Studio-Feldtest auf der Radeon 8060S](docs/FIELD57.md) · Nano verarbeitet den langen Text und ein separates Bild im kurzen Chat. Die lange Folgeantwort wiederholte sich bis zum Abbruch. Flash Next und Muse lieferten reguläre Antworten mit geringerem Decode-Durchsatz als in der Test55-Serie. Test57 bleibt experimentell.
 
 ## Vorherige Versionen
 

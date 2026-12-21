@@ -4,11 +4,13 @@
 
 Das Ziel ist eine portable Studio-Engine für Muse Glimmer 1.5, Mistral Nano und Flash Next. Sie soll große Kontexte verarbeiten und die Zeit bis zur Antwort sowie die Zeit pro Ausgabetoken senken. Der Ziel-Sampler prüft alle Vorschläge. Modellqualität, Quantisierung und Kontextverhalten bleiben eigene Abnahmekriterien.
 
-## Was zuerst prüfen
+## Stand nach dem ersten [Studio-Feldtest](FIELD57.md)
 
-- **Nano** vom kurzen Chat in den zurückgespulten großen Verlauf wechseln. Der unter Test55 reproduzierte Regex-Fehler hat jetzt einen iterativen Textpfad. Die Bildübergabe und der reale Prefill werden getrennt geprüft.
-- **Flash Next** mit einem Slot, Projektor und Temperatur 0,6 laden. Text, Bild, Folgefrage, zweites Bild und neuen bildfreien Text testen. Ein geladener Projektor allein löst keinen Medienwechsel aus.
-- **Muse** kalten Prefill und lange Kopieraufgaben getrennt mit [Test55](FIELD55.md) vergleichen. Einzelne Abrufzeiten können GPU-Wartezeit enthalten.
+- **Nano** verarbeitet den großen Verlauf als Text. Die Folgeantwort wiederholte einen längeren Absatz bis zum Abbruch. Der separate kurze Bildtest mit geladenem Projektor gelang. Zuerst Lookup, MTP und Zielmodell im langen Fall voneinander trennen.
+- **Flash Next** lieferte 16 Antworten. Die Speicherprüfung ließ nur MTP zu. Bei Bildhistorie fiel der Decode von 33,67 auf 30,18 t/s. Die neue Breitenwahl und das Speicherbudget getrennt prüfen.
+- **Muse** blieb beim Prefill nahezu unverändert. Die lange Antwort erreichte 21,52 t/s. Die eigene Breitensteuerung und die zusätzlichen Pausen sind die nächsten Messpunkte.
+
+Die [Roadmap](ROADMAP.md) beschreibt die Vergleichsversuche. Test57 bleibt experimentell. Ein neuer Bau ist mit dieser Auswertung nicht verbunden.
 
 ## Umgebung und Methode
 
