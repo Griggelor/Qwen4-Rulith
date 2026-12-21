@@ -1,6 +1,6 @@
-# Einstieg · Test59 in Vorbereitung
+# Einstieg · Test59 im Bau
 
-Dieses Arbeitsverzeichnis enthält die [neue Speicherprüfung und die Gufo-Auswertung](VRAM59.md). [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/commit/1d6f462bf70b4a23805bdb024216691e25626c95) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50870718625) · [Roadmap](ROADMAP.md). Test58 bleibt das letzte vollständige Studio-Paket. Die Anleitung und der Download unten beziehen sich auf Test58.
+[Quellstand des Baus](https://github.com/Griggelor/Qwen4-Rulith/commit/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) · [Test59-Anleitung](BUILD59.md) · [Speicherentscheidung](VRAM59.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md). Der Download unten ist der vorherige Stand, bis Test59 exportiert und unabhängig geprüft wurde.
 
 ## Test58
 

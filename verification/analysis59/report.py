@@ -64,6 +64,7 @@ def parse(lines):
             role=known(fields,'role','target draft dflash')
             if role!='unknown':
                 types='absent f32 f16 bf16 q4_0 q4_1 q5_0 q5_1 q8_0 q8_1 q2_k q3_k q4_k q5_k q6_k q8_k q2_K q3_K q4_K q5_K q6_K q8_K iq2_xxs iq2_xs iq3_xxs iq1_s iq4_nl iq3_s iq2_s iq4_xs iq1_m'
+                types+=' exl3_m1 exl3_m2 exl3_m3 exl3_m4 exl3_m5 exl3_m6 exl3_m7 exl3_m8 exl3_m1h exl3_m2h exl3_m3h exl3_g1 exl3_g2 exl3_g3 exl3_g4 exl3_g5 exl3_g6 exl3_g7 exl3_g8 exl3_t1 exl3_t2 exl3_t3 exl3_t4 exl3_t5 exl3_t6 exl3_t7 exl3_t8'
                 current.setdefault('heads59',[]).append(dict(role=role,
                     embedding=known(fields,'embedding',types),head=known(fields,'head',types),**nums(fields,'tied other')))
         elif key=='Q4R_TEST58':
@@ -250,7 +251,7 @@ Q4R_TEST55 build=secret
 Q4R_ADMISSION59 requested=1 gpu=1 legacy58=0 draft_layers=-1 kv_offload=1
 Q4R_VRAM59 phase=pre ok=1 reason=ok hip_mib=32000 usable_mib=30000 guard_mib=2048 required_mib=20000 host_input_mib=500
 Q4R_MEMORY58 admit=0
-Q4R_HEAD59 role=target embedding=q4_0 head=f16 tied=0 other=0
+Q4R_HEAD59 role=target embedding=exl3_m3h head=q8_0 tied=0 other=0
 Q4R_PLACEMENT59 owner=mtp gpu_model=3 gpu_kv=4 other_model=0 weights=1 ok=1
 Q4R_PLACEMENT59 owner=dflash2 gpu_model=3 gpu_kv=4 other_kv=1 weights=1 ok=0
 Q4R_PRESSURE59 active=1 reason=host_emergency host_mib=1000
@@ -267,7 +268,7 @@ Q4R_PRESSURE59 active=1 reason=secret
     assert a['admission59']['draft_layers']==-1 and a['placement59']['mtp']['gpu_kv']==4
     assert a['placement59']['mtp']['weights']==1 and a['placement59']['dflash2']['ok']==0
     assert a['vram_checks59'][0]['host_input_mib']==500
-    assert a['heads59'][0]['embedding']=='q4_0' and a['load']['fallback']=='placement'
+    assert a['heads59'][0]['embedding']=='exl3_m3h' and a['load']['fallback']=='placement'
     assert a['pressure59'][0]['reason']=='host_emergency' and not b['vram59']['vram']
     assert 'vram_checks59' not in b and b['heads59'][0]['embedding']=='unknown' and b['pressure59'][0]['reason']=='unknown'
     assert 'secret' not in json.dumps((a,b)) and 'private' not in json.dumps((a,b))

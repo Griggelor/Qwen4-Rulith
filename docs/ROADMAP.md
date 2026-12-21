@@ -14,11 +14,11 @@ Gufo #2273, #2274 und #2277 sind für Test59 zurückgestellt. Die [Quellenprüfu
 
 ## Vor einer allgemeinen Freigabe
 
-| Priorität | Was Test58 enthält | Was auf der Radeon 8060S noch nachzuweisen ist |
+| Priorität | Stand in Test59 | Was auf der Radeon 8060S noch nachzuweisen ist |
 | --- | --- | --- |
 | 1 · Nano | Periodenprüfung, Kopierpause und Limit bei aktiver Denkphase, Protokoll und getrennte Vergleichsläufe | Am zurückgespulten Werkzeugergebnis eine inhaltlich brauchbare Antwort und eine erfolgreiche Folgefrage. Begrenzte Schleifen getrennt zählen. Keine unerwünschte Kürzung absichtlich wiederholter Ausgaben. |
 | 2 · Flash Next | Zeit pro tatsächlich ausgegebenem Token, direkte Vergleichsschritte und feste Breiten | Bildfolge unverändert verarbeiten. Bei drei oder mehr vergleichbaren Paaren stabiler oder besserer Median für Decode und gesamte Antwortzeit. Den alten Feldwert 30,18 t/s nur als Orientierung verwenden. |
-| 3 · Zwei Drafter | Getrennte Reserven, begrenzte KV-Schätzung für bestätigte Geometrie, Kontrolle nach dem Laden | Tatsächliche Vorschläge beider Köpfe im Text, Bild-MTP und Rückkehr zum Textpaar. Reserven und Spitzen prüfen. Bei unzureichendem Speicher muss die MTP-Rückkehr funktionieren. |
+| 3 · Zwei Drafter | VRAM mit LOCAL-Grenze, eigene Host-Reserve und Prüfung der Gewichte und KV-Puffer nach dem Laden | Tatsächliche Vorschläge beider Köpfe im Text, Bild-MTP und Rückkehr zum Textpaar. Reserven und Spitzen prüfen. Bei unzureichendem Speicher muss die MTP-Rückkehr funktionieren. |
 | 4 · Muse | Eigene Breitenproben in Blöcken, kürzere Pausen und frühe Phasenmessung | Kalten Prefill und Decode einzeln verbessern, Qualität erhalten. 476,32 und 21,52 t/s aus einer Test57-Antwort sind Ausgangswerte für die Planung. |
 | 5 · Bestandsschutz | Tokenizer, Zustandswiederherstellung, Paket- und Auswahlkontrollen | Lange Verläufe, Abbruch, erneute Anfrage, Bilder, Werkzeuge, Speicher und explizite Einstellungen in Studio prüfen. NPU erst nach echter Ausführung und Vergleich mit der Zielreferenz bewerten. |
 
