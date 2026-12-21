@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 def require(ok, message):
     if not ok: raise RuntimeError(message)
 
-def run(exe, models, out, dual, temp):
+def run(exe, models, out, dual, temp, mtp=False, exact=False):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
     url=f'http://127.0.0.1:{port}'
@@ -28,7 +28,7 @@ def run(exe, models, out, dual, temp):
          '--device','none','-ngl','0','-c','256','-np','1','-b','128','-ub','128',
          '--no-warmup','--fit','off','--flash-attn','on','--threads','1','--threads-batch','1','--load-mode','none','-lv','3',
          '--temp',str(temp)]
-    if dual:
+    if dual or mtp:
         cmd += ['--spec-type','draft-mtp','--model-draft',str(models/'mtp.gguf'),
                 '--spec-draft-n-max','3','--spec-draft-n-min','0']
     else: cmd += ['--spec-type','none']
@@ -37,7 +37,8 @@ def run(exe, models, out, dual, temp):
     env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
     env['Q4R_PROFILE']='0'; env['Q4R_REALTIME45']='0'; env['Q4R_LOOKUP32']='0'
     if dual: env['TEST56_TINY_DFLASH']=str(models/'dflash.gguf')
-    label=('dual' if dual else 'target')+'-'+str(temp).replace('.','_')
+    if exact: env['STRIX_SPEC_SAMPLING']='0'
+    label=('dual' if dual else 'mtp' if mtp else 'target')+('-exact' if exact else '')+'-'+str(temp).replace('.','_')
     logpath=out/(label+'.log'); results=[]
     with logpath.open('w+b') as log:
         proc=subprocess.Popen(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
@@ -56,6 +57,7 @@ def run(exe, models, out, dual, temp):
             # Exercise both directions in the same process, without a projector.
             requests.extend([(prefix,False),(prefix,False)])
             for idx,(prompt,cache) in enumerate(requests):
+                if mtp and idx!=3: continue
                 payload={'prompt':prompt,'n_predict':64,'ignore_eos':True,'cache_prompt':cache,
                          'temperature':temp,'seed':1937,'return_tokens':True,
                          'logit_bias':[[i,30.] for i in range(259,272)]}
@@ -64,6 +66,7 @@ def run(exe, models, out, dual, temp):
                 with urlopen(req,timeout=180) as r: result=json.load(r)
                 require(len(result.get('tokens',[]))==64,f'{label} bad completion: {result}')
                 results.append(result)
+            if mtp: return results[0]['tokens']
             require(results[1]['tokens']==results[2]['tokens'],f'{label} warm/cold mismatch')
             require(results[1].get('timings',{}).get('cache_n',0)>0,f'{label} no warm prefix reuse')
             require(results[2].get('timings',{}).get('cache_n')==0,f'{label} cold request reused cache')
@@ -107,8 +110,23 @@ def main():
                 traceback.print_exc()
         if len(answers)!=2: continue
         reference,paired=answers
-        require(reference==paired,f'target/dual token mismatch at temperature {temp}; see {out}')
+        for i,(ref,pair) in enumerate(zip(reference,paired)):
+            diff=[j for j,(a,b) in enumerate(zip(ref,pair)) if a!=b]
+            print('COMPARE',temp,'request',i,'mode',('mtp' if i==3 else 'dual'),'different',len(diff),'first',diff[:1],flush=True)
+        if temp==0.6:
+            # n_probs intentionally lends the single MTP driver, whose p/q sampler
+            # draws a different random stream from the target sampler. Compare that
+            # one request to standalone MTP, then require full target ID equality
+            # for all requests with p/q disabled in the loan as a second control.
+            single=run(exe,models,out,False,temp,mtp=True)
+            require(paired[3]==single,'MTP logprob handoff differs from standalone sampled MTP')
+            exact=run(exe,models,out,True,temp,exact=True)
+            print('EXACT comparison per request', [a==b for a,b in zip(reference,exact)],flush=True)
+            require(reference==exact,'full target/dual equality with exact verification failed')
+            require(paired[:3]+paired[4:]==reference[:3]+reference[4:],'seeded sampled dual IDs differ from target')
+        else:
+            require(reference==paired,f'target/dual token mismatch at temperature {temp}; see {out}')
         print(f'PASS synthetic CPU HTTP target/dual temperature={temp}',flush=True)
     require(not failures,f'fixtured requests failed {failures}')
-    print('PASS Test56 isolated synthetic dual HTTP; GPU and real models NOT_RUN',flush=True)
+    print('PASS Test57 isolated synthetic dual HTTP; GPU and real models NOT_RUN',flush=True)
 if __name__=='__main__': main()

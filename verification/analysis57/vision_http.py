@@ -77,6 +77,13 @@ def main():
                 except OSError: pass
                 time.sleep(.25)
             else: raise RuntimeError(f'server health timeout; see {logpath}')
+            # The /completion server intentionally randomizes this marker on each launch.
+            with urlopen(url+'/props',timeout=10) as r: marker=json.load(r)['media_marker']
+            require(isinstance(marker,str) and marker,'server returned no media marker')
+            image_prefix=image_prefix.replace('<__media__>',marker)
+            for prompt in prompts:
+                if isinstance(prompt,dict):
+                    prompt['prompt_string']=prompt['prompt_string'].replace('<__media__>',marker)
             for label,prompt in zip(labels,prompts):
                 if label=='image-follow-up': prompt['prompt_string']=image_prefix+results[-1]['content']+' abcdefghijklm'
                 body={'prompt':prompt,'n_predict':16,'ignore_eos':True,'cache_prompt':True,
@@ -84,7 +91,12 @@ def main():
                       'logit_bias':[[i,30.] for i in range(259,272)]}
                 if a.auto or a.veto: body.pop('seed')
                 req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
-                with urlopen(req,timeout=180) as r: result=json.load(r)
+                try:
+                    with urlopen(req,timeout=180) as r: result=json.load(r)
+                except Exception as e:
+                    print('Failed fixture stage',label,e,flush=True)
+                    if hasattr(e,'read'): print(e.read()[:512],flush=True)
+                    raise
                 require(len(result.get('tokens',[]))==16,f'{label} incomplete: {result}')
                 require(not result.get('truncated',False),f'{label} unexpectedly truncated')
                 results.append(result)
