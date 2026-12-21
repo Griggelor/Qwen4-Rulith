@@ -1,0 +1,25 @@
+name: Test57 archived Nano tokenizer control
+on:
+  push:
+    branches: [test57-nano-vision]
+    paths: ['.github/workflows/test57-baseline.yml', 'verification/analysis57/baseline.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  control:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python verification/analysis57/report.py --test
+      - name: Run generated Tekken probes in the verified Test55 Studio launcher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/test38/fixture.py verification/analysis57/baseline.py
