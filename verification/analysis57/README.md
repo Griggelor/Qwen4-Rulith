@@ -11,6 +11,7 @@
 | HTTP | [Isolated server](../../.github/workflows/test57-tiny.yml) | A disposable source copy admits tiny shapes and a generated DFlash2 digest, with a diagnostic Windows exception handler. Normal sampler, GDN, projector, slot, KV and drafter code run in that copy. Never ship this build. |
 | Full text prefills | [Windows CPU](../../.github/workflows/test57-prefill.yml) | Same generated Nano layout with its test-only context metadata set to 131,072. Require the exact cold token count, 12 generated IDs, no truncation and actual MTP drafts where requested. No images or hardware-performance claims. |
 | Distribution | [Native HIP](../../.github/workflows/test57.yml) and [independent audit](../../.github/workflows/test57-audit.yml) | Original Studio runtime plus eight freshly built DLLs. Re-download by ID, verify both ZIP digests, member list, DLL record, PE imports, licenses, source inventory and embedded build ID. |
+| Package regression | [Nine original builds](../../.github/workflows/test57-packages.yml) | Exact archives checked against their own outer and inner SHA-256 values. Compare direct Muse, Nano F16/Q8 direct and MTP, and the separate F32 control per FA setting. Run tokenizer and shorter prefills in the shipped server. |
 | Private device | [device.py](device.py) and [report.py](report.py) | The device program uses a separate loopback server and generated token IDs. It cannot replace the Studio chat or reproduce its pictures. |
 
 ## Local controls for maintainers

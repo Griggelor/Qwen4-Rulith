@@ -13,6 +13,8 @@ Das GitHub-Artefakt läuft laut Metadaten am 20.01.2027 um 16:13 Uhr MEZ ab. Bei
 
 Unabhängig geprüft wurden 335 Einträge, 130 Quelldateien, acht native Engine-DLLs, 23 x64-Programme und Bibliotheken sowie 4300 lokale Importsymbole. Der Quellstand lautet `41730bff88220a8923eda80484b6f950a3af3fc6`.
 
+[Neun Originalpakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729) · [Nachweise und Abgrenzung](BUILD57.md#auslieferung). Die reale Studio- und GPU-Abnahme steht aus.
+
 ## Test56 · Windows x64 für Unsloth Studio
 
 [Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815204342/artifacts/17446159992) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815204342) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/92ab1d00c156fae9d08646f9f8423a2457294693) · [Unabhängige Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826929884) · [Paketbericht](../verification/analysis56/package.json) · [DLL-Hashes](../verification/analysis56/native.json) · [Anwendung](BUILD56.md)

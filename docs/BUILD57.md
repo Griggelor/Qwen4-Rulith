@@ -57,3 +57,11 @@ Der [gesonderte CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs
 | 141 im selben Prozess danach | Nicht Teil dieser Probe | PASS, 27 vorgeschlagene Tokens |
 
 Der große Test führt die Tokenisierung, Slot-Zuteilung, Prefill-Batches und Generierung tatsächlich aus. Er verwendet weder Originalgewichte noch Bildblöcke oder GPU-Offload. Die lange Eingabe hat keine Aussagekraft für die Modellqualität oder die Geschwindigkeit auf der 8060S.
+
+## Auslieferung
+
+Der [HIP-Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) hat das [Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) exportiert. Der [unabhängige Audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) prüft das neu heruntergeladene Archiv gegen die Quellstände und den separat erzeugten DLL-Bericht. [Prüfsummen und Ablaufdatum](PORTABLE.md).
+
+Der [Paketvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729) prüft Test45, 48, 49, 52, 53, 54, 55, 56 und 57. Muse im Zielbetrieb und Nano mit F16- und Q8-Cache liefern die erwarteten Greedy-IDs. Bei Nano gilt dies mit und ohne MTP. Die asymmetrische F32-Kontrolle stimmt von Test54 bis Test57 jeweils bei gleicher Flash-Attention-Einstellung überein. Das heruntergeladene Test57-Paket besteht die langen Tokenizerproben, normale und gestreamte Folgeantworten sowie die beiden kalten Prefills mit 7.225 und 7.359 Tokens. Die vollständige 130.000er Generierung wurde im separaten CPU-Bau geprüft. Die echten DFlash2-Dateien bestehen die Startprüfung mit generierten Ziel- und MTP-Headern. Die letzte Kontrolle deckt Prozesszähler, wiederverwendetes Präfix, Abbruch und Wiederanfrage ab.
+
+Die nachfolgenden Commits auf dem Test57-Zweig ändern Prüfungen und Dokumentation. Der für das Paket maßgebliche [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/41730bff88220a8923eda80484b6f950a3af3fc6) bleibt fest.

@@ -8,7 +8,19 @@
 | 2 · Windows | Korrektur der GDN-Record-Adressen und des Append-Pfads, gültige Ladeoption | Der isolierte Zielvergleich bei 0 und 0,6 besteht. Auf dem Zielgerät nach Abbruch, Speicherwechsel und Studio-Neustart nachprüfen. |
 | 3 · Flash Next | Automatische Text-Paarwahl aus Test56, Bild-MTP mit Textsuche, Einzelbild ohne Zusatzkopie | Kalter Bildvergleich besteht synthetisch. Reale Bilder, Präfix, Speicher, Positionsverlauf und je ein Wechsel in beide Richtungen prüfen. Audio separat. |
 | 4 · Muse und Lookup | Fünf Schichtausgaben effizienter sammeln, optionale Synchronisationsmessung, zeitbasierte Einzelbreiten und Pausen für schwache Quellen | Breiten 2 und 3 bei identischem Kontext, exakte Kopien bis 7, Qualität, Zeit je ausgegebenem Token und kalter Prefill. |
-| 5 · Auslieferung | Neuer vollständiger Build auf gepinnten Quellen | Archiv, Dateiinventar, Lizenzen und Launcher getrennt vom Hardwaretest prüfen. Frühere Pakete bewahren. |
+| 5 · Auslieferung | [Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) und [neun Paketstände](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50832008729) geprüft | Vollständiger Studio-Test auf der 8060S. Frühere Pakete und explizite Rückfalloptionen bewahren. |
+
+## Nächste Feldserie
+
+Die [Geräteserie aus Test55](FIELD55.md) liefert Vergleichswerte, keinen gepaarten Geschwindigkeitsnachweis. Für Test57 zuerst die Stabilität des Modellwechsels und die Antwort nach dem großen Kontext prüfen. Für den Leistungsvergleich dieselbe Stelle und dieselben Einstellungen wählen, Cachetreffer und neue Zeilen trennen und die Ergebnisse von mindestens drei Paaren vergleichen.
+
+| Modell | Bezug aus Test55 | Woran eine Änderung erkennbar ist |
+| --- | --- | --- |
+| Nano MXFP4 | 7.225 kalte Zeilen in 5,654 s. Nach vier Antworten 16 Regex-Meldungen. | Erfolgreiche Vorbereitung und Antwort im großen Verlauf, anschließend normale und gestreamte Folgeanfragen. Keine still verworfenen Bilder. |
+| Flash Next EXL3 | 33,67 t/s bei Bildhistorie, 37,53 t/s bei Text. 82,9 % der Decode-Zeit im Medienpfad. | Gesamtzeit mit neuem Bild, mehrfacher Bildhistorie und zusätzlichem Bild. Sichtbare Moduswechsel, neue Bild-Decodes, Speicher und erhaltenes Präfix. |
+| Muse INT4 | Kalter Prefill 473,97 t/s und Decode 22,86 t/s über drei Antworten. | Ziel-Wartezeit, Schichtabruf und Kopierzeit getrennt. Zeit je ausgegebenem Token und tatsächliche Kopierbreite bei gleichem Inhalt. |
+
+Bei einer Abweichung im Bildvergleich den unveränderten Sampler und die kalte Referenz zuerst prüfen. Neue HIP-Pfade erst nach tatsächlichem Dispatch, numerischem Vergleich und gepaarter Messung weiter freigeben. Direkte Bildunterstützung für Nano benötigt einen nachgewiesen kompatiblen Modell- und Projektorpfad.
 
 ## Historische Prioritäten nach dem [ersten Test55-Feldlauf](FIELD55.md)
 
