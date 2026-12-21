@@ -1,8 +1,8 @@
 # Test55 · Stabile Generierung und automatische Modellwahl
 
-**Entwicklungsplan vom 21.12.2026 · Umsetzung und Tests NOT_RUN.** Die aktuelle ausführbare Version bleibt [Test54a/b](TEST54.md). [Echtsystembefunde](FIELD54.md) · [vollständige Roadmap](ROADMAP.md) · [Prüfstand](STATUS.md) · [Modellprofile](PROFILE53.md)
+**Ursprünglicher Entwicklungsplan vom 21.12.2026.** [Umgesetzter Stand Test55](BUILD55.md) · [Prüfergebnisse](STATUS.md) · [Rückfall Test54a/b](TEST54.md). [Echtsystembefunde](FIELD54.md) · [vollständige Roadmap](ROADMAP.md) · [Prüfstand](STATUS.md) · [Modellprofile](PROFILE53.md)
 
-Ziel ist ein gemeinsames Studio-Paket für Flash Next EXL3, Muse Glimmer und Mistral Nano auf Windows x64, HIP und gfx1151. Der normale Start soll ohne BAT-Schalter die passenden, nachweislich funktionierenden Optimierungen auswählen. Den Anfang bilden zwei Fehler, die einen Leistungsvergleich verfälschen oder verhindern. Alle Arbeitspakete unten sind offen. Die Reihenfolge erlaubt unabhängige Entwicklung von 55a und 55b. Die automatische Freigabe setzt beide Korrekturen und die jeweilige Modellprüfung voraus.
+Ziel ist ein gemeinsames Studio-Paket für Flash Next EXL3, Muse Glimmer und Mistral Nano auf Windows x64, HIP und gfx1151. Der normale Start soll ohne BAT-Schalter die passenden, nachweislich funktionierenden Optimierungen auswählen. Den Anfang bilden zwei Fehler, die einen Leistungsvergleich verfälschen oder verhindern. Die nachstehenden Anforderungen dokumentieren den Auftrag vor der Umsetzung. Die Reihenfolge erlaubt unabhängige Entwicklung von 55a und 55b. Die automatische Freigabe setzt beide Korrekturen und die jeweilige Modellprüfung voraus.
 
 | Reihenfolge | Aufgabe | Bedingung für die nächste Stufe |
 | --- | --- | --- |
@@ -85,4 +85,4 @@ Abfolge auf demselben Ziel mit gleicher Präzision und vergleichbaren Parametern
 | Leistung | Mindestens drei abwechselnde A/B-Paare je relevanter Konfiguration nach getrennter Aufwärmung. Median, Streuung und schlechtesten Lauf ausweisen. Bei überlappender Streuung nachmessen. Kalte und warme Reihen trennen. Abbrüche als Fehler berichten. Für den Standard muss der Vorteil die Messschwankung übersteigen und die Geräteausführung belegt sein. |
 | Bestandsschutz | [Regression](REGRESSION45.md), [Test52-Fälle](CASES52.md), Zweigverifikation, persistente Zustände mit expliziter Freigabe, PLE/QSA, Mediengrenzen und [Profilvorrang](PROFILE53.md) erhalten. Langsamen Host-Gather und ungeprüfte arithmetische Experimente nicht automatisch einschalten. Andere Modellfamilien unverändert lassen. |
 
-Jeder Fall erhält einzeln PASS, FAIL, BLOCKED oder NOT_RUN mit Modell, Bau, Route, Ausschlussgrund und Vergleichsbasis. Für die spätere Geräteabnahme ein einziges portables Paket vorbereiten. Test54 bleibt als Rückfall erhalten. In dieser Planungsrunde entstehen weder Engine-Änderungen noch ein neues Paket.
+Jeder Fall erhält einzeln PASS, FAIL, BLOCKED oder NOT_RUN mit Modell, Bau, Route, Ausschlussgrund und Vergleichsbasis. Für die spätere Geräteabnahme ein einziges portables Paket vorbereiten. Test54 bleibt als Rückfall erhalten. Der Umsetzungs- und Gerätestatus wird gesondert im [Prüfstand](STATUS.md) geführt.

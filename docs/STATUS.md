@@ -1,4 +1,19 @@
-# Test54a und Test54b · Entwicklung ab Test53
+# Test55 · Flash Next, Muse und Nano
+
+**21.12.2026 · [Bedienung und Grenzen](BUILD55.md)** · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis55/README.md)
+
+Alle sieben Arbeitsbereiche sind im Testzweig vertreten. Der [native Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801446230) und die erweiterten Kontrollen laufen. Bis zur unabhängigen Paketprüfung bleibt Test54 der letzte ausgewiesene Download. Die Abnahme mit den privaten Modellen, gfx1151, Studio und NPU ist NOT_RUN.
+
+## Chronik Test55 · 21.12.2026
+
+- [Technischer Stand b3154412](https://github.com/Griggelor/Qwen4-Rulith/commit/b3154412795b878333c182545b2d87d52e76315d) auf [Test54 mit Feldanalyse](https://github.com/Griggelor/Qwen4-Rulith/tree/a5d123167f1289fa7a2f2848facda2e8ee5a71a0). 13 geänderte oder neue Engine-Dateien, 126 kontrollierte Quellstände. Das historische Inventar, Lizenzen und alte Pakete sind unverändert.
+- [Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801446257) PASS. Künstliche Zielmodelle, Nano bis 7.359 Eingabetokens, Vergleich F16/Q8_0, MTP, Muse und isolierte DFlash2-Positivfälle, persistente Zustände, Zweig- und Profilkontrollen. Zwei echte, hashgeprüfte Flash-DFlash2-Köpfe wurden ohne Flash-Ziel auf CPU geladen. [Isolierte Laufzeitprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801446245) PASS. CPU-Orakel und Ablehnung eines ungeeigneten Providers, reale NPU NOT_RUN.
+- [Erster Hostlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801446174) FAIL wegen eines fehlenden Zählers in der Test45-Attrappe. [Nur Testadapter ergänzt](https://github.com/Griggelor/Qwen4-Rulith/commit/b6a3cf15022df6c93dd8407c95e0612d1656a610). [Wiederholung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50801724386) und [erweiterter Hostlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50803088218) PASS. Echte MTMD-Platzhalter und Präfixgrenzen, neun numerische HC-Vergleiche, 7 × 200.000 Samplerbeobachtungen, 7.560 Prefill-Pläne, 693 Maskenfälle, 1.339 Expertenszenarien. Keine reale Ausführung der HIP-Kernel in diesen Tests.
+- [Test54-Baseline](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50804508052) PASS für die Reproduktion zweier Fehler. Die F32-Kontrolle läuft. Allein der Wechsel der 3×3-Mischmatrizen auf F16 reproduziert `comb->type == GGML_TYPE_F32`. Der Grammatikfall bei Temperatur 0,6 reproduziert den Stillstand mit 64 Durchläufen, 192 Zeilen und null neuer Draftzeit je Fenster. Das belegt beide Fehlermechanismen an kontrollierten Beispielen. Das konkrete Endtoken und der genaue HC-Gewichtstyp des ursprünglichen Feldfalls bleiben unbekannt.
+- [Erster Windows-Feldvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50803088230) PASS für die automatische Profilauswahl, 20 n-Gramm-Fälle gegen 20 Direktkontrollen und gemischte HC-Gewichte einschließlich unfusioniertem Pfad, GEMM und MTP. Zehn terminale Replays mit ein bis drei Zeilen ohne Bonus.
+- [Erweiterung mit echten Sidecars](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50803719928) PASS für Dateiauswahl, Konflikte, Greedy, Projektor, Sampling und Mehrdeutigkeit. Gesamtjob FAIL im neuen Messprogramm, das eine separate Streammeldung je Token voraussetzte. UTF-8-Teilfolgen können die Ausgabe verzögern. Der korrigierte Test vergleicht Streampositionen und vollständige Kontrollantworten separat.
+
+## Archiv · Test54a und Test54b
 
 **21.12.2026 · [Echtsystembefunde](FIELD54.md) und [Plan Test55](TEST55.md).** Erste Studio-Läufe liegen vor. Nano-Start FAIL an der HC-F32-Prüfung auch mit angefordertem Test54-Profil. Flash Next mit MTP sowie Muse mit DFlash2 erzeugen Text. Flash-Doppelkonfiguration wie vorgesehen abgewiesen, anschließender n-Gramm-Retry mit ausbleibendem Fortschritt FAIL. Der echte Flash-DFlash2-Einzel- und Dualvergleich bleibt NOT_RUN. Kein neuer Bau, keine geänderten Vorgaben. Die ältere Momentaufnahme unten dokumentiert den Stand vor den Studio-Läufen.
 
