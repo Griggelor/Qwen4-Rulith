@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Exercise sampled Test56 dual/MTP handoffs with a real encoded PNG over HTTP.
+
+Uses the isolated synthetic server from tiny_build.py and the generated tiny
+Qwen fixtures. vision_fixture produces an actual LLaVA CLIP+MLP projector; the
+standard MTMD implementation decodes the PNG. The weights and output are
+random and provide no vision-quality or GPU coverage.
+"""
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess
+import time
+from urllib.request import Request, urlopen
+
+import vision_fixture
+
+
+def require(condition, message):
+    if not condition: raise RuntimeError(message)
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--exe',required=True,type=Path,help='isolated tiny CPU llama-server.exe')
+    ap.add_argument('--models',required=True,type=Path,help='target.gguf, mtp.gguf and dflash.gguf')
+    ap.add_argument('--out',required=True,type=Path,help='scratch directory for projector, PNG and log')
+    a=ap.parse_args(); exe=a.exe.resolve(); models=a.models.resolve(); out=a.out.resolve()
+    require(exe.is_file(),f'missing server: {exe}')
+    for name in ('target.gguf','mtp.gguf','dflash.gguf'): require((models/name).is_file(),f'missing {name}')
+    out.mkdir(parents=True,exist_ok=True)
+    projector=out/'vision.gguf'; image=out/'image.png'
+    vision_fixture.projector(projector); image.write_bytes(vision_fixture.png_bytes())
+    encoded=base64.b64encode(image.read_bytes()).decode('ascii')
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
+    url=f'http://127.0.0.1:{port}'
+    cmd=[str(exe),'-m',str(models/'target.gguf'),'--model-draft',str(models/'mtp.gguf'),
+         '--spec-type','draft-mtp','--spec-draft-n-max','3','--spec-draft-n-min','0',
+         '--mmproj',str(projector),'--no-mmproj-offload','--host','127.0.0.1','--port',str(port),
+         '--device','none','-ngl','0','-c','256','-np','1','-b','128','-ub','128',
+         '--no-warmup','--fit','off','--flash-attn','on','--threads','1','--threads-batch','1','--load-mode','none','-lv','3','--temp','0.6']
+    prefixes=('Q4R_','STRIX_','LLAMA_','GGML_','HIP_','HSA_','ROCBLAS_','TEST56_')
+    env={k:v for k,v in os.environ.items() if not k.upper().startswith(prefixes)}
+    env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
+    env.update(Q4R_PROFILE='1',Q4R_REALTIME45='0',Q4R_LOOKUP32='0',
+               TEST56_TINY_DFLASH=str(models/'dflash.gguf'))
+    image_prefix='abcdefghijklm <__media__> abcdefghijklm '
+    prompts=['abcdefghijklm abcdefghijklm',
+             {'prompt_string':image_prefix,'multimodal_data':[encoded]},
+             {'prompt_string':image_prefix+'abcdefghijklm','multimodal_data':[encoded]},
+             'abcdefghijklm abcdefghijklm abc']
+    logpath=out/'vision-server.log'; results=[]; data=''
+    with logpath.open('w+b') as log:
+        proc=subprocess.Popen(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
+        try:
+            for _ in range(240):
+                require(proc.poll() is None,f'server exited early; see {logpath}')
+                try:
+                    with urlopen(url+'/health',timeout=1) as r:
+                        if r.status==200: break
+                except OSError: pass
+                time.sleep(.25)
+            else: raise RuntimeError(f'server health timeout; see {logpath}')
+            for label,prompt in zip(('text','image','image-follow-up','text-after-image'),prompts):
+                if label=='image-follow-up': prompt['prompt_string']=image_prefix+results[-1]['content']+' abcdefghijklm'
+                body={'prompt':prompt,'n_predict':16,'ignore_eos':True,'cache_prompt':True,
+                      'temperature':0.6,'seed':1937,'return_tokens':True,
+                      'logit_bias':[[i,30.] for i in range(259,272)]}
+                req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
+                with urlopen(req,timeout=180) as r: result=json.load(r)
+                require(len(result.get('tokens',[]))==16,f'{label} incomplete: {result}')
+                require(not result.get('truncated',False),f'{label} unexpectedly truncated')
+                results.append(result)
+                print('completed',label,'cache_n',result.get('timings',{}).get('cache_n'),flush=True)
+        finally:
+            if proc.poll() is None: proc.terminate()
+            try: proc.wait(timeout=20)
+            except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=20)
+            log.flush(); log.seek(0); data=log.read().decode('utf-8',errors='replace')
+    require('TEST_ONLY_56 synthetic CPU contract' in data, 'isolated test server marker missing')
+    require('Q4R_DUAL_OWNER contexts=2 drivers=2' in data, 'real dual drivers not created')
+    pattern=(r'Q4R_MODE56 mode=(\w+) changed=(\d+) projector=(\d+) image=(\d+) '
+             r'audio=(\d+) unknown=(\d+) sampled=(\d+) pressure=(\d+)')
+    modes=re.findall(pattern,data)
+    expected=[('dual','0','1','0','0','0','1','0'),('mtp','1','1','1','0','0','1','0'),
+              ('mtp','0','1','1','0','0','1','0'),('dual','1','1','0','0','0','1','0')]
+    require(modes==expected,f'incorrect mode sequence {modes}; see {logpath}')
+    # The second image request must reuse a prefix containing the same media,
+    # not merely the text before it. This also proves identical image identity.
+    require(results[2].get('timings',{}).get('cache_n',0)>0, 'image follow-up reported no cache reuse')
+    media=re.findall(r'Q4R_MEDIA55[^\n]*image=1[^\n]*reused_mask=(\d+)',data)
+    require(len(media)>=2 and int(media[1]) & 1,f'image prefix not reused: {media}; see {logpath}')
+    print('PASS synthetic sampled HTTP text -> image -> image follow-up -> text; GPU and real models NOT_RUN',flush=True)
+if __name__=='__main__': main()
