@@ -1,0 +1,82 @@
+name: Test56 source replay and scheduler controls
+on:
+  push:
+    branches: [test56-automatic-dual-vision]
+    paths: ['.github/workflows/test56-host.yml', 'verification/analysis56/replay.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis56/host.py', 'research/test56/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    outputs:
+      digest: ${{ steps.patch.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Replay all historical inventories on their original platform
+        shell: pwsh
+        run: ./verification/test44/prepare.ps1
+      - name: Verify the full chain and export only the source delta
+        id: patch
+        shell: pwsh
+        run: |
+          foreach ($n in 45,48,49,52,53,54,55,56) {
+            python research/test$n/stage.py work
+            if ($LASTEXITCODE) {throw "stage $n"}
+          }
+          $src='work/rulith/src/llama.cpp'
+          $files=(Get-Content work/source56.json -Raw | ConvertFrom-Json).files.PSObject.Properties.Name
+          git -C $src add -f -- $files
+          if ($LASTEXITCODE) {throw 'index'}
+          git -C $src diff --binary --cached --output="$pwd/delta54.patch"
+          if ($LASTEXITCODE) {throw 'delta'}
+          "digest=$((Get-FileHash delta54.patch).Hash.ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: staged-source-delta-${{ github.run_attempt }}
+          path: delta54.patch
+          if-no-files-found: error
+          retention-days: 1
+  replay:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Apply exact Windows delta to the pinned upstream tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.stage.outputs.digest }}
+        run: |
+          set -eu
+          gh run download "$GITHUB_RUN_ID" -n "staged-source-delta-$GITHUB_RUN_ATTEMPT"
+          echo "$DIGEST  delta54.patch" | sha256sum -c -
+          sha=$(jq -er .engine.commit research/test44/source-lock.json)
+          git init engine
+          git -C engine fetch --depth 1 "$(jq -er .engine.url research/test44/source-lock.json)" "$sha"
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = "$sha"
+          git -C engine apply --whitespace=nowarn ../delta54.patch
+      - name: Verify all source hashes and run host controls
+        run: |
+          set -eu
+          python3 verification/test55/media.py engine
+          python3 verification/test56/discover_test.py engine
+          python3 verification/test55/replay_test.py engine
+          python3 verification/test56/defer_contract.py engine
+          for unit in memory policy; do
+            g++ -std=c++17 -Wall -Wextra -Werror -Iengine/tools/server -fsanitize=undefined -fno-sanitize-recover=all verification/test56/$unit.cpp -o /tmp/$unit
+            /tmp/$unit
+          done
+          for unit in routing55 prefill55_test; do
+            g++ -std=c++17 -Wall -Wextra -Werror -Iengine -fsanitize=undefined -fno-sanitize-recover=all verification/test55/$unit.cpp -o /tmp/$unit
+            /tmp/$unit
+          done
+          python3 verification/analysis52/test_trio.py
+          python3 -u verification/analysis56/replay.py engine

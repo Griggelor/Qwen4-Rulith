@@ -1,0 +1,25 @@
+name: Test56 isolated ONNX Runtime CPU and rejection check
+on:
+  push:
+    branches: [test56-automatic-dual-vision]
+    paths: ['.github/workflows/test56-runtime.yml','verification/analysis53/runtime.*','research/test56/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: New-Item -ItemType Directory -Path work
+      - run: python research/test56/sdk.py
+      - name: Require NPU refusal and run the same graph with a separate CPU oracle
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python -u verification/analysis52/runtime.py
+          if errorlevel 1 exit /b 1
+          python -u verification/analysis53/runtime.py
