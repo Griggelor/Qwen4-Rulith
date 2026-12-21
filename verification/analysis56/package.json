@@ -1,0 +1,40 @@
+{
+  "package": "Qwen4-Rulith_Portable_gfx1151_Test56-Studio.zip",
+  "bytes": 150060905,
+  "sha256": "9f80d0fbf9cdb876d3aae0a43d958b6378f9acde256c3c0aef288487fd9e39ad",
+  "outer_bytes": 150061113,
+  "outer_sha256": "a1cdbdafd2cdb6ee83fb1335eee36edb524c9e5e717fff6cfeefad3fdd9e95bb",
+  "commit": "92ab1d00c156fae9d08646f9f8423a2457294693",
+  "members": 335,
+  "source_files": 128,
+  "pe": {
+    "x64_pe_files": 23,
+    "local_import_symbols_checked": 4300,
+    "system_imports": [
+      "advapi32.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "psapi.dll",
+      "setupapi.dll",
+      "shell32.dll",
+      "shlwapi.dll",
+      "user32.dll",
+      "version.dll",
+      "ws2_32.dll"
+    ],
+    "dynamic_loads": "NOT_FULLY_TESTED"
+  }
+}

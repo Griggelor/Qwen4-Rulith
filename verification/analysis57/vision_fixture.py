@@ -39,12 +39,12 @@ def projector(path):
     tiny.write(path,meta,tensors,1956)
 
 
-def png_bytes():
+def png_bytes(offset=0):
     # Standard RGB PNG with explicit per-row filter bytes and CRC-checked chunks.
     def chunk(tag, data):
         return struct.pack('>I',len(data))+tag+data+struct.pack('>I',binascii.crc32(tag+data)&0xffffffff)
     width=height=8
-    raw=b''.join(b'\0'+b''.join(bytes(((x*31)&255,(y*31)&255,((x+y)*17)&255))
+    raw=b''.join(b'\0'+b''.join(bytes(((x*31+offset)&255,(y*31)&255,((x+y)*17)&255))
                               for x in range(width)) for y in range(height))
     return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',width,height,8,2,0,0,0))+
             chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))

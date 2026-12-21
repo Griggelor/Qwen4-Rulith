@@ -29,6 +29,8 @@ def main():
     ap.add_argument('--exe',required=True,type=Path,help='isolated tiny CPU llama-server.exe')
     ap.add_argument('--models',required=True,type=Path,help='target.gguf, mtp.gguf and dflash.gguf')
     ap.add_argument('--out',required=True,type=Path,help='scratch directory for projector, PNG and log')
+    ap.add_argument('--auto',action='store_true')
+    ap.add_argument('--veto',action='store_true')
     a=ap.parse_args(); exe=a.exe.resolve(); models=a.models.resolve(); out=a.out.resolve()
     require(exe.is_file(),f'missing server: {exe}')
     for name in ('target.gguf','mtp.gguf','dflash.gguf'): require((models/name).is_file(),f'missing {name}')
@@ -49,12 +51,21 @@ def main():
     env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
     env.update(Q4R_PROFILE='1',Q4R_REALTIME45='0',Q4R_LOOKUP32='0',
                TEST56_TINY_DFLASH=str(models/'dflash.gguf'))
+    if a.auto or a.veto:
+        env.pop('Q4R_REALTIME45')
+        env.pop('Q4R_LOOKUP32')
+        if a.veto: env['Q4R_VISION57']='0'
     image_prefix='abcdefghijklm <__media__> abcdefghijklm '
     prompts=['abcdefghijklm abcdefghijklm',
              {'prompt_string':image_prefix,'multimodal_data':[encoded]},
              {'prompt_string':image_prefix+'abcdefghijklm','multimodal_data':[encoded]},
              'abcdefghijklm abcdefghijklm abc']
-    logpath=out/'vision-server.log'; results=[]; data=''
+    labels=['text','image','image-follow-up','text-after-image']
+    if a.auto or a.veto:
+        labels.insert(3,'second-image')
+        prompts.insert(3,{'prompt_string':image_prefix+' abcdefghijklm <__media__> abcdefghijklm',
+            'multimodal_data':[encoded,base64.b64encode(vision_fixture.png_bytes(71)).decode('ascii')]})
+    logpath=out/('vision-veto.log' if a.veto else 'vision-auto.log' if a.auto else 'vision-server.log'); results=[]; data=''
     with logpath.open('w+b') as log:
         proc=subprocess.Popen(cmd,cwd=out,env=env,stdout=log,stderr=subprocess.STDOUT)
         try:
@@ -66,11 +77,12 @@ def main():
                 except OSError: pass
                 time.sleep(.25)
             else: raise RuntimeError(f'server health timeout; see {logpath}')
-            for label,prompt in zip(('text','image','image-follow-up','text-after-image'),prompts):
+            for label,prompt in zip(labels,prompts):
                 if label=='image-follow-up': prompt['prompt_string']=image_prefix+results[-1]['content']+' abcdefghijklm'
                 body={'prompt':prompt,'n_predict':16,'ignore_eos':True,'cache_prompt':True,
                       'temperature':0.6,'seed':1937,'return_tokens':True,
                       'logit_bias':[[i,30.] for i in range(259,272)]}
+                if a.auto or a.veto: body.pop('seed')
                 req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
                 with urlopen(req,timeout=180) as r: result=json.load(r)
                 require(len(result.get('tokens',[]))==16,f'{label} incomplete: {result}')
@@ -89,11 +101,21 @@ def main():
     modes=re.findall(pattern,data)
     expected=[('dual','0','1','0','0','0','1','0'),('mtp','1','1','1','0','0','1','0'),
               ('mtp','0','1','1','0','0','1','0'),('dual','1','1','0','0','0','1','0')]
+    if a.auto or a.veto: expected.insert(3,expected[2])
     require(modes==expected,f'incorrect mode sequence {modes}; see {logpath}')
     # The second image request must reuse a prefix containing the same media,
     # not merely the text before it. This also proves identical image identity.
     require(results[2].get('timings',{}).get('cache_n',0)>0, 'image follow-up reported no cache reuse')
     media=re.findall(r'Q4R_MEDIA55[^\n]*image=1[^\n]*reused_mask=(\d+)',data)
     require(len(media)>=2 and int(media[1]) & 1,f'image prefix not reused: {media}; see {logpath}')
+    if a.auto or a.veto:
+        routes=re.findall(r'Q4R_VISION57[^\n]*mask=1 [^\n]*pure_mtp=1 route=(\d) skip_copy=(\d) parked=1',data)
+        assert routes==([('0','0')] if a.veto else [('1','1')])*3,routes
+        assert 'Q4R_MEDIA55 late_media=1' not in data
+        assert len(re.findall(r'Q4R_IMAGE57 phase=decode [^\n]*status=0',data))>=2
+        if not a.veto:
+            assert 'Q4R_VISION_HISTORY_COPY schema=1 skipped=1' in data
+            assert 'Q4R_REALTIME45 active=1 model=1 dict=1' in data
+        print('PASS automatic PNG, reused image, second distinct PNG, text, veto=',a.veto,flush=True)
     print('PASS synthetic sampled HTTP text -> image -> image follow-up -> text; GPU and real models NOT_RUN',flush=True)
 if __name__=='__main__': main()
