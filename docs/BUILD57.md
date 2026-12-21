@@ -1,6 +1,6 @@
 # Test57 · Entwicklung und Nachweise
 
-[Status](STATUS.md) · [Reproduktionsprotokoll](BENCHMARK_PROTOCOL.md) · [Roadmap](ROADMAP.md) · [Feldbefund](FIELD55.md)
+[Studio-ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Reproduktionsprotokoll](BENCHMARK_PROTOCOL.md) · [Roadmap](ROADMAP.md) · [Feldbefund](FIELD55.md)
 
 ## In Studio prüfen
 

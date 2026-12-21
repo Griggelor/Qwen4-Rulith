@@ -1,6 +1,30 @@
 # Portable Windows-Bauten für gfx1151
 
-**[Test57 im Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](STATUS.md) · [Testplan](BUILD57.md) · [Roadmap](ROADMAP.md)
+## Test57 · Windows x64 für Unsloth Studio
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/41730bff88220a8923eda80484b6f950a3af3fc6) · [Unabhängige Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) · [Paketbericht](../verification/analysis57/package.json) · [DLL-Hashes](../verification/analysis57/native.json) · [Anwendung](BUILD57.md)
+
+Das GitHub-Artefakt läuft laut Metadaten am 20.01.2027 um 16:13 Uhr MEZ ab. Beide ZIP-Ebenen in einen neuen Ordner entpacken. In Studio `hip` wählen und `.kpack` daneben lassen. Bisherige Engine-Ordner aufbewahren. Das Paket enthält den Studio-Launcher und die Laufzeit einschließlich der Lizenznachweise. Modelle sind separat vorhanden.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150068303 | `90c0cbf50588863d2c045c5d24c7e1ce3a1e18ce0176ebb9691d9c500d4ff896` |
+| `Qwen4-Rulith_Portable_gfx1151_Test57-Studio.zip` | 150068095 | `d2b6c1a63674f8c4d9df69900cf7e10ad595defaeb97f6678593b8f649374296` |
+
+Unabhängig geprüft wurden 335 Einträge, 130 Quelldateien, acht native Engine-DLLs, 23 x64-Programme und Bibliotheken sowie 4300 lokale Importsymbole. Der Quellstand lautet `41730bff88220a8923eda80484b6f950a3af3fc6`.
+
+## Test56 · Windows x64 für Unsloth Studio
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815204342/artifacts/17446159992) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50815204342) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/92ab1d00c156fae9d08646f9f8423a2457294693) · [Unabhängige Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826929884) · [Paketbericht](../verification/analysis56/package.json) · [DLL-Hashes](../verification/analysis56/native.json) · [Anwendung](BUILD56.md)
+
+Das GitHub-Artefakt läuft laut Metadaten am 20.01.2027 um 15:26 Uhr MEZ ab. Dieser Stand dokumentiert die frühere Paarintegration vor der Korrektur des CPU-GDN-Pfads.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150061113 | `a1cdbdafd2cdb6ee83fb1335eee36edb524c9e5e717fff6cfeefad3fdd9e95bb` |
+| `Qwen4-Rulith_Portable_gfx1151_Test56-Studio.zip` | 150060905 | `9f80d0fbf9cdb876d3aae0a43d958b6378f9acde256c3c0aef288487fd9e39ad` |
+
+Unabhängig geprüft wurden 335 Einträge, 128 Quelldateien, acht native Engine-DLLs, 23 x64-Programme und Bibliotheken sowie 4300 lokale Importsymbole. Der Quellstand lautet `92ab1d00c156fae9d08646f9f8423a2457294693`.
 
 ## Test55 · Windows x64 für Unsloth Studio
 

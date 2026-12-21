@@ -1,0 +1,71 @@
+name: Test57 compare nine original distributions
+on:
+  push:
+    branches: [test57-nano-vision]
+    paths: ['.github/workflows/test57-packages.yml','verification/analysis57/compare.py','verification/analysis56/sidecars.py','verification/analysis54/prefill_ab.py','verification/analysis55/field.py','verification/analysis57/device.py','verification/analysis57/report.py','verification/analysis57/package.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify field summary and redaction
+        run: python verification/analysis57/report.py --test
+      - name: Fetch and verify the nine archived builds
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/analysis57/compare.py fetch 17450841573
+      - name: Check short Tekken IDs on the original Test56 launcher
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis57/nano_http.py "$pwd/version56/hip/llama-server.exe" --short-only
+      - name: Verify the shipped Test57 tokenizer and HTTP recovery
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis57/nano_http.py "$pwd/version57/hip/llama-server.exe"
+      - name: Repeat the two shorter cold Nano prompt lengths in the exact Studio package
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis57/prefill_http.py "$pwd/version57/hip/llama-server.exe"
+      - name: Check end token, recovery, grammar, stop and output limits
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version57/hip/llama-server.exe" eog
+      - name: Compare Nano half-precision HC with the asymmetric F32 control
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis55/field.py "$pwd/version57/hip/llama-server.exe" hc
+      - name: Require greedy equality with Test45, Test48, Test49, Test52, Test53, Test54, Test55 and Test56
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis57/compare.py run
+      - name: Confirm the Test49 Q8 prefill path in the downloaded package
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test49/q8.py "$pwd/version57/hip/llama-server.exe"
+      - name: Repeat the disk integrity and interruption suite on another runner
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/test52/disk.py "$pwd/version57/hip/llama-server.exe"
+      - name: Confirm automatic defaults from the archived launch binary
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test53/profiles.py "$pwd/version57/hip/llama-server.exe"
+      - name: Confirm automatic Nano features and vetoes from the downloaded server
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test55/profiles.py "$pwd/version57/hip/llama-server.exe"
+      - name: Require clean CPU fallback with prefill switches on for both cache formats
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: |
+          foreach ($fmt in 'f16','q8_0') {
+            python -u verification/test38/fixture.py verification/analysis54/prefill_ab.py "$pwd/version57/hip/llama-server.exe" --cpu-fixture --cache $fmt
+            if ($LASTEXITCODE) {throw 'fixture A/B'}
+          }
+      - name: Confirm automatic selection with real DFlash2 files, synthetic target and MTP headers
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/analysis56/sidecars.py "$pwd/version57/hip/llama-server.exe"
+
+      - name: Exercise process counters, streaming, disconnect and prefix comparison
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis57/device.py "$pwd/version57/hip/llama-server.exe" --cpu-fixture --context 512 --tokens 141 --pairs 128/128 --repeats 1 --interrupt

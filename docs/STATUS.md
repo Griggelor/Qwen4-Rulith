@@ -6,7 +6,7 @@
 
 ## Aktueller Prüfstand
 
-- PASS für den nativen HIP-Bau einschließlich Launcher und Paketexport. Unabhängiger Abgleich des Downloads mit dem separaten DLL-Protokoll gestartet.
+- PASS für den nativen HIP-Bau einschließlich Launcher und Paketexport. PASS für die [unabhängige Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005). [Studio-ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) mit [Prüfsummen](PORTABLE.md), 335 Einträgen und allen acht DLLs. Der Vergleich der neun Originalpakete ist gestartet.
 
 - PASS [vollständiger Bildvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190). Alle 80 Greedy-Ausgabetokens der fünf Anfragen sind identisch zur kalten Zielreferenz. Die Bildfolge verwendet 61 und dann 93 Positionen wieder. Zwei statt vier Bild-Decodes im synthetischen Test.
 - PASS [Windows-Prefilltest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) für 7.225 und 7.359 mit und ohne MTP auf synthetischen Nano-Gewichten. Auch 130.000 Texttokens mit MTP ohne Cache oder Kürzung sowie danach 141 Tokens bestehen. Alle sechs Anfragen erzeugen jeweils zwölf Ausgabetokens.

@@ -1,11 +1,16 @@
 # Qwen4-Rulith
 
-**[Test57 im Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](docs/STATUS.md) · [Testplan](docs/BUILD57.md) · [Roadmap](docs/ROADMAP.md)
+**[Test57 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD57.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
+Beide ZIP-Ebenen entpacken und in Studio `hip` wählen. `.kpack` bleibt neben `hip`. Test57 behebt einen reproduzierten Tokenisierungsfehler bei Nano und korrigiert die CPU-Wiederherstellung des rekurrenten Zustands. Flash Next kann bei Bildern MTP und Textsuche kombinieren und für reinen Text zur Paarsteuerung zurückkehren. Muse erhält eine überarbeitete Kopierschleife und getrennte Zeitmessungen.
 
-**[Test55 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Automatik und Grenzen](docs/BUILD55.md) · [Prüfsummen](docs/PORTABLE.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+[130.000 Texttokens mit synthetischem Nano](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50829315495) · [Bildverlauf gegen kalte Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50828891190) · [Unabhängige Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50831610005) · [Reproduktion](verification/analysis57/README.md)
 
-Flash Next wählt lokale Drafter und berücksichtigt Bild, Audio und Präfix pro Anfrage. Nano erhält die HC-Korrektur und die automatischen Test54-Vorgaben. Muse begrenzt große Standardbatches. Der Test54-Stillstand wurde nachgestellt und die Korrektur mit Kontrollantworten geprüft. [Sieben Pakete im Vergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50810280763) · [Reproduktion](verification/analysis55/README.md). [Erster Feldtest auf der Radeon 8060S](docs/FIELD55.md) mit 27 abgeschlossenen Antworten. Nano lädt, scheitert aber nach vier Antworten bei der Tokenisierung. Flash erkennt die Bildhistorie. Die Freigabe bleibt offen.
+Die Freigabe für echte Modelle, Bildqualität und Leistung auf der Radeon 8060S steht aus.
+
+## Vorherige Versionen
+
+[Test56 und Paarsteuerung](docs/BUILD56.md) · [Test55 im Feld](docs/FIELD55.md) · [Test55-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Frühere Pakete](docs/PORTABLE.md)
 
 ## Rückfall Test54
 

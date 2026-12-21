@@ -1,6 +1,6 @@
 # Einstieg · Test57
 
-**[Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](STATUS.md) · [Studio-Einstellungen](BUILD57.md) · [Pakete](PORTABLE.md) · [Roadmap](ROADMAP.md)
+**[Test57 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573)** · [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971) · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test57-nano-vision) · [Prüfstatus](STATUS.md) · [Studio-Einstellungen](BUILD57.md) · [Pakete](PORTABLE.md) · [Roadmap](ROADMAP.md)
 
 Das Ziel ist eine portable Studio-Engine für Muse Glimmer 1.5, Mistral Nano und Flash Next. Sie soll große Kontexte verarbeiten und die Zeit bis zur Antwort sowie die Zeit pro Ausgabetoken senken. Der Ziel-Sampler prüft alle Vorschläge. Modellqualität, Quantisierung und Kontextverhalten bleiben eigene Abnahmekriterien.
 
