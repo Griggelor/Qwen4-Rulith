@@ -1,0 +1,48 @@
+name: Test54 extract only native image digests
+on:
+  push:
+    branches: [test54-nano-decode-prefill]
+    paths: ['.github/workflows/test54-digests.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify job provenance and report bounded build counters and digests
+        shell: python
+        run: |
+          import json, os, re, subprocess, time
+          repo=os.environ['GITHUB_REPOSITORY']
+          def read(part):
+              return subprocess.check_output(['gh','api','repos/'+repo+'/actions/'+part])
+          run='50766448048'
+          job='156658241883'
+          info=json.loads(read('runs/'+run))
+          if info['head_sha']!='e003f1f49c1c08744fdeb6dd11789a8c6714c52a' or info['path']!='.github/workflows/test54.yml':
+              raise ValueError('unexpected build')
+          for step in range(90):
+              data=json.loads(read('jobs/'+job))
+              if str(data['run_id'])!=run: raise ValueError('job provenance')
+              final=data['status']=='completed'
+              if final or step%5==0:
+                  try:
+                      log=read('jobs/'+job+'/logs').decode('utf-8','replace')
+                  except subprocess.CalledProcessError:
+                      if final: raise
+                  else:
+                      progress=re.findall(r'\[(\d{1,5}/\d{1,5})\] (?:Building|Linking|Generating)',log)
+                      if progress: print('Ninja progress',progress[-1],flush=True)
+                      if final:
+                          records=re.findall(r'\bNATIVE54 ([a-z0-9-]+\.dll) (\d+) ([0-9a-f]{64})\s*$',log,re.M)
+                          for name,size,digest in sorted(records): print('NATIVE54',name,size,digest)
+                          print('errors',len(re.findall(r'(?:error:|FAILED:)',log)))
+                          for entry in re.findall(r'\b(?:AssertionError|RuntimeError|ValueError): ([a-zA-Z0-9 ._=-]{1,120})$',log,re.M)[-3:]: print('check',entry)
+                          if data['conclusion']!='success' or len(set(x[0] for x in records))!=8: raise ValueError('native job or inventory')
+                          break
+              time.sleep(60)
+          else: raise TimeoutError('job still running')
