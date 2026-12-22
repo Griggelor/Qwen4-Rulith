@@ -2,6 +2,25 @@
 
 [Roadmap](../../docs/ROADMAP.md) · [Test61-Paket](../../docs/BUILD61.md) · [Vorheriger MCP-Test](../test61/README.md) · [Windows-Prüfung](../../.github/workflows/test62-templates.yml)
 
+## MCP-Namen und oMLX #6647
+
+[oMLX #6647](https://github.com/jundot/omlx/issues/6647) betraf die Mistral-Auswertung in MLX-VLM. Die Suche nach Wortzeichen vor `[ARGS]` konnte erst hinter dem letzten Bindestrich anschlagen. [oMLX änderte dafür die Parserwahl](https://github.com/jundot/omlx/commit/ee8e69875c8496f1bbafea042f9e7a7271a95fbf). Die Wiederholung eines Aufrufs an ein unbekanntes Werkzeug und die früher beobachtete periodische Wiederholung im Thinking sind getrennte Symptome.
+
+**Quellvergleich am 22.12.2026** · Im geprüften Studio-Stand erzeugen [Anlage](https://github.com/unslothai/unsloth/blob/bbbb2e89673f0352445a1bdfaa6ef65126f576d8/studio/backend/routes/mcp_servers.py#L745-L749) und [Import](https://github.com/unslothai/unsloth/blob/bbbb2e89673f0352445a1bdfaa6ef65126f576d8/studio/backend/routes/mcp_servers.py#L1267-L1271) eine 16-stellige Hex-ID. Die [Namensbildung](https://github.com/unslothai/unsloth/blob/bbbb2e89673f0352445a1bdfaa6ef65126f576d8/studio/backend/core/inference/tools.py#L15439-L15473) nutzt für gewöhnliche Server diese ID und den Werkzeugnamen. Der Anzeigename ist dabei kein Teil des Präfixes. Verwaltete Server und zu lange oder ungültige Namen haben Sonderregeln. Die [Mistral-Namensregel](https://github.com/unslothai/unsloth/blob/bbbb2e89673f0352445a1bdfaa6ef65126f576d8/studio/backend/core/inference/tool_call_parser.py#L417) erlaubt Bindestriche und wird [direkt hinter dem Marker](https://github.com/unslothai/unsloth/blob/bbbb2e89673f0352445a1bdfaa6ef65126f576d8/studio/backend/core/inference/tool_call_parser.py#L3366-L3376) angesetzt. Die installierte Studio-Version, der damalige Modellkatalog und der tatsächlich benutzte Pfad sind unbekannt.
+
+Beim isolierten Vergleich der beiden regulären Ausdrücke blieben `ha_config_set_helper` und die Variante mit Hex-ID in beiden Fällen intakt. Bei `mcp__home-assistant__ha_config_set_helper` blieb unter der alten VLM-Regel nur `assistant__ha_config_set_helper` übrig. Die Studio-Regel erhielt den vollständigen Namen. Dieser Vergleich prüft nur die Namensausdrücke.
+
+Die [Rulith-Grammatik](https://github.com/rulith-dev/llama.cpp/blob/e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944/common/parsers/ministral3.cpp#L87-L103) verwendet den angebotenen Namen wörtlich. Die [Test61-Abschlussprüfung](../../research/test61/engine.patch#L190-L242) vergleicht den Rohtext vor `[ARGS]` mit dem Katalog (`unknown_name`) und den erkannten Namen mit der Parserausgabe (`parser_name`). Wenn das Modell selbst ein anderes zulässiges Werkzeug wählt, kann ein reiner Namensvergleich die Absicht nicht erkennen.
+
+**[Windows-CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51017080187) am [Prüfstand 2e9cfa3](https://github.com/Griggelor/Qwen4-Rulith/tree/2e9cfa3f749bdd05cec81633f0776ac872945287/verification/test62) · PASS**. Das ursprüngliche Test61-Paket bestand die 52 bisherigen und 32 zusätzlichen Anfragen. Insgesamt vier Vorschauen, 20 isoliert gespeicherte und zurückgelesene Updates, 60 gesperrte Längenstopps. Die neuen Aufrufe verwenden die erweiterte Struktur mit sechs äußeren und fünf inneren Feldern. Der jeweils kürzere Name war bewusst als zweites Werkzeug mit identischem Schema zugelassen.
+
+| Vorgegebener Name | Zusätzlich angebotener Name | Vollständig und exakt | Abbrüche gesperrt |
+| --- | --- | ---: | ---: |
+| `mcp__0123456789abcdef__ha_config_set_helper` | `ha_config_set_helper` | 4/4 | 12/12 |
+| `mcp__home-assistant__ha_config_set_helper` | `assistant__ha_config_set_helper` | 4/4 | 12/12 |
+
+[Versuchsaufbau](template_http.py) mit synthetischen Tokenstücken, HTTP und SSE sowie Direktpfad und MTP-Konfiguration. Der zweite Name ist unmittelbar hinter dem Bindestrich geteilt. Erst nach exakter Prüfung von Name und Argumenten geht der Auftrag an den lokalen Testempfänger. Die MTP-Kontrolle bestätigt Vorschläge in einer gesonderten Anfrage. Kein Nachweis für akzeptierte Entwürfe pro Werkzeugaufruf. Freie Generierung mit Nano, der Studio-Client, die Ziel-GPU und das reale MCP-System wurden in diesem Lauf nicht ausgeführt.
+
 ## Erweiterte Serie am Originalpaket
 
 [Windows-CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51012805778) · [Prüfstand 6d4145f](https://github.com/Griggelor/Qwen4-Rulith/tree/6d4145f5d5942f4ade709e4c3181d0757cc533fc/verification/test62) · **PASS**. 52 kontrollierte Anfragen einschließlich der 36 ursprünglichen Fälle. Vier Vorschauen ohne Änderung, zwölf in isolierten Testdatenbanken gespeicherte und zurückgelesene Updates, 36 Längenstopps ohne Freigabe.
