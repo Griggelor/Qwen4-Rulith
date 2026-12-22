@@ -24,6 +24,10 @@ TOOLS=[{'type':'function','function':{'name':NAME, 'description':'Update one syn
 def generate(path):
     gen.generate(path)
     data=path.read_bytes()
+    # The fixture inherits a 512-token training limit. Give the ten tool turns room.
+    context=gen.nano.kv('nemochonk.context_length',4,512)
+    assert data.count(context)==1
+    data=data.replace(context,gen.nano.kv('nemochonk.context_length',4,4096))
     vocab=list(gen.vocab)
     for i,raw in enumerate(PIECES):
         vocab[259+i]=''.join(gen.alphabet[b] for b in (raw+STOP).encode('ascii'))

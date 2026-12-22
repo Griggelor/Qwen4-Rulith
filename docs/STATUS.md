@@ -2,9 +2,11 @@
 
 [Roadmap](ROADMAP.md) · [Test60-Feldbefunde](FIELD60.md) · [Ausgangsfehler](TOOLS61.md) · [Test61-Quellen](../research/test61) · [Prüfprogramme](../verification/test61)
 
-Aktuell im Bau. Das letzte abgenommene Paket ist [Test60](BUILD60.md). Test61 ergänzt die Validierung und gemeinsame Freigabe von Mistral-Aufrufen, Diagnose der Nano-Zulassung und Lernpause bei Wiederholungen, Messpunkte für Flash, Muse und Hyperconnections. Erste Windows-CPU- und Linux-Regressionen bestanden. HIP-Bau und weitere Tests laufen. Gerätemessungen und echte Studio-/MCP-Kopplung **NOT_RUN**.
+Aktuell im Bau. Das letzte abgenommene Paket ist [Test60](BUILD60.md). Test61 ergänzt die Validierung und gemeinsame Freigabe von Mistral-Aufrufen, Diagnose der Nano-Zulassung und Lernpause bei Wiederholungen, Messpunkte für Flash, Muse und Hyperconnections. Parser-, HTTP-, Persistenz- und CPU-Logit-Prüfungen mit synthetischen Daten bestanden. HIP-Bau und weitere Tests laufen. Gerätemessungen und echte Studio-/MCP-Kopplung **NOT_RUN**.
 
 ## Chronik Test61
+
+22.12.2026 · [Abschluss- und Leitungsprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947916486) mit 568 gültigen Varianten, 810 fehlerhaften Varianten und 1.378 Längenstopps bestanden. Vier gültige und zwölf negative HTTP-Fälle verhielten sich im synthetischen Schreibtest wie erwartet. Die gesonderte [Kontrolle am unveränderten Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50948496658) stoppte vor der Ausgabe. Im generierten Miniaturmodell waren 512 Tokens hinterlegt, die Historie benötigte 1.511. Nur in diesem Test die Modellmetadaten an den angeforderten Kontext von 4.096 angepasst. Lokale Auswertung der Test61-Zähler ergänzt.
 
 22.12.2026 · [Linux-Wiederholung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947916131), [CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392380), [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392363) und [Paarwechsel](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392459) bestanden. [Weitere Kontrolle](../verification/test61/native_calls.py) mit künstlichen Tokenstücken, zehn vorherigen Werkzeugrunden und Logit-Bias am unveränderten Server ergänzt. Der Test untersucht die Verarbeitung vorgegebener Inhalte, keine Modellqualität.
 
