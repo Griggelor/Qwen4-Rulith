@@ -21,6 +21,8 @@ Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeic
 
 ## Chronik Test61
 
+22.12.2026 · [Erster Feldvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51019930955) FAIL. Bereits der Fall mit explizitem `false` endete vor dem Vergleich mit der ausgelassenen Option mit HTTP 422 und `interrupted`. Der künstliche Katalog setzte die Lesebestätigung als Pflichtfeld hinter ein optionales Feld. Beide Optionen im Vergleichsschema nun syntaktisch optional. Vier zusätzliche Prüfungen zur Reihenfolge der Felder vorbereitet. Kein Rückschluss auf die damalige Modellantwort.
+
 22.12.2026 · Manuelle Kontrolle als ausgebliebene Speicherung erfasst. [Teiländerungen](../verification/test62/template_http.py) um den direkten Vergleich mit und ohne das optionale Feld `MandatoryBPS` im selben synthetischen Schema ergänzt. Gesonderte Simulation für drei Feldvarianten und drei Bestätigungszustände. Windows-Prüfung ausstehend.
 
 22.12.2026 · [Zweiter Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018390721) PASS. Nur die Steuerung des künstlichen Testvokabulars geändert. Die Ergebnisse für die Teiländerungen belegen die Übertragung bis zum HTTP-Empfänger. Die Warnung zum fehlenden Rücklesen nach Abschluss des Flows ist ein eigenständiger Prüfpunkt.

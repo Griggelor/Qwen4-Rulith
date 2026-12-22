@@ -49,8 +49,7 @@ QUALIFIED = [('mcp__0123456789abcdef__' + SAVE,), ('mcp__home-', 'assistant__' +
 # Metadata is optional here. Never assume a live server merges it.
 STATE_ONLY = {'patch_balance': PATCHED['balance'], 'patch_threshold': EXPANDED}
 PATCH_CONFIG = dict(FULL_SCHEMA['properties']['config'], required=['state'])
-PATCH_SCHEMA = dict(FULL_SCHEMA,
-                    required=[k for k in FULL_SCHEMA['required'] if k != 'MandatoryBPS'],
+PATCH_SCHEMA = dict(FULL_SCHEMA, required=['helper_type', 'helper_id', 'action', 'config'],
                     properties=dict(FULL_SCHEMA['properties'], config=PATCH_CONFIG,
                                     MandatoryBPS={'type': 'boolean', 'default': True}))
 PATCH_TOOLS = [TOOLS[0], dict(type='function', function=dict(FULL_TOOLS[1]['function'],
@@ -65,6 +64,49 @@ def payload(name, kind, omit_flag=False):
     if omit_flag:
         del base['MandatoryBPS']
     return dict(base, helper_id='ref_' + kind, config={'state': STATE_ONLY[kind]})
+
+
+def order_case(label):
+    """Same data within each pair, only the serialization order varies."""
+    props = PATCH_SCHEMA['properties']
+    if label in ('key_before', 'key_after'):
+        # Reproduce the first synthetic catalog, where the receipt was required.
+        schema = dict(PATCH_SCHEMA, required=PATCH_SCHEMA['required'] + ['BestPracticeKey'])
+        args = payload(SAVE, 'patch_balance')
+        if label == 'key_before':
+            args['MandatoryBPS'] = args.pop('MandatoryBPS')
+    else:
+        # Reduced property sequence from the public helper signature. This is
+        # not a capture of Studio's effective tools/list.
+        assert label in ('declared_order', 'action_early')
+        keys = ['helper_type', 'helper_id', 'config', 'action', 'MandatoryBPS', 'BestPracticeKey']
+        schema = dict(PATCH_SCHEMA, required=['helper_type'], properties={k:props[k] for k in keys})
+        args = payload(SAVE, 'patch_balance', True)
+        if label == 'action_early':
+            keys.insert(1, keys.pop(3))
+        args = {k:args[k] for k in keys if k in args}
+    tools = [TOOLS[0], dict(type='function', function=dict(FULL_TOOLS[1]['function'], parameters=schema))]
+    return args, tools
+
+
+def probe_order(url, label):
+    args, tools = order_case(label)
+    bias = {str(259+i):100.0 - 12*i for i in range(6)}
+    bias['2'] = 20.0
+    body = dict(model='synthetic', tools=tools, stream=False, parallel_tool_calls=False,
+                messages=[dict(role='user', content='Run the synthetic tool check.')],
+                temperature=0.6, top_p=0.95, min_p=0, seed=7, top_k=20,
+                max_tokens=9, logit_bias=bias, repeat_last_n=6, repeat_penalty=4.0)
+    status, data = fixture.post(url, '/v1/chat/completions', body)
+    if status == 200:
+        tool, received = extract(data, False)
+        assert tool == SAVE and args == received
+        assert 'MandatoryBPS' not in args or received['MandatoryBPS'] is False
+    else:
+        assert label in ('key_after', 'action_early') and status == 422, (label, status)
+        assert 'invalid_tool_call' in data and '"tool_calls"' not in data
+    print('ORDER', label, status, flush=True)
+    return status
 
 
 def catalog(name, kind, parts):
@@ -143,8 +185,9 @@ def exercise(url, name, kind, depth, parts, omit_flag):
         assert status == 200 and strict_json(data)['timings'].get('draft_n', 0) > 0
 
 
-def run(exe, template, name, kind, depth, parts=(), *, omit_flag=False):
-    args = json.dumps(payload(name, kind, omit_flag), separators=(',', ':'))
+def run(exe, template, name, kind, depth, parts=(), *, omit_flag=False, probe=None):
+    fields = order_case(probe)[0] if probe else payload(name, kind, omit_flag)
+    args = json.dumps(fields, separators=(',', ':'))
     split = args.index(':"{%') + 1
     fixture.PIECES = ['[TOOL_CALLS]', *(parts or (name,)), '[ARGS]', args[:split], args[split:]]
     if kind in STATE_ONLY:
@@ -197,7 +240,10 @@ def run(exe, template, name, kind, depth, parts=(), *, omit_flag=False):
                     time.sleep(.25)
                 else:
                     raise RuntimeError('server health timeout')
-                exercise(url, name, kind, depth, parts, omit_flag)
+                if probe:
+                    outcome = probe_order(url, probe)
+                else:
+                    exercise(url, name, kind, depth, parts, omit_flag)
             finally:
                 server.terminate()
                 server.wait(timeout=45)
@@ -205,6 +251,10 @@ def run(exe, template, name, kind, depth, parts=(), *, omit_flag=False):
                 decisions = [r for r in out.read().decode(errors='replace').splitlines() if 'Q4R_TOOL61' in r]
                 for line in decisions:
                     print(line[line.index('Q4R_TOOL61'):])
+            if probe:
+                assert len(decisions) == 1
+                assert ('released=1 result=validated' if outcome == 200 else 'released=0') in decisions[0]
+                return
             blocked = 6 if kind == FULL or kind in STATE_ONLY else 4
             assert len(decisions) == blocked + 2
             assert sum('released=1 result=validated' in r for r in decisions) == 2
@@ -225,3 +275,10 @@ if __name__ == '__main__':
                     omit_flag=omit)
     print('PASS 148 controlled calls: 4 previews, 20 persisted in isolated stores, '
           '16 exact state-only updates (transport only), 108 interrupted')
+    for pair in [('key_before', 'key_after'), ('declared_order', 'action_early')]:
+        (left, cat1), (right, cat2) = map(order_case, pair)
+        assert left == right and list(left) != list(right)
+        assert json.dumps(cat1) == json.dumps(cat2)
+        for label in pair:
+            run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, 'patch_balance', 0,
+                probe=label)
