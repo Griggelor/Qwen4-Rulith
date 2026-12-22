@@ -2,7 +2,7 @@ name: Test62 source replay and scheduler controls
 on:
   push:
     branches: [test62-strix]
-    paths: ['verification/test62/engine/*.cpp','verification/test61/schema.cpp','verification/test61/nano61.cpp','verification/test61/hc/**','.github/workflows/test62-host.yml', 'verification/analysis60/replay.py','verification/analysis60/copies.py','verification/analysis60/units.py','verification/analysis60/*.cpp', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis60/host.py','verification/analysis57/policy*','verification/analysis58/*.cpp','verification/analysis59/vram.cpp','verification/analysis59/placement.py','verification/analysis59/report.py','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test62/**']
+    paths: ['verification/analysis62/*qualify.py','verification/test62/engine/*.cpp','verification/test61/schema.cpp','verification/test61/nano61.cpp','verification/test61/hc/**','.github/workflows/test62-host.yml', 'verification/analysis60/replay.py','verification/analysis60/copies.py','verification/analysis60/units.py','verification/analysis60/*.cpp', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis60/host.py','verification/analysis57/policy*','verification/analysis58/*.cpp','verification/analysis59/vram.cpp','verification/analysis59/placement.py','verification/analysis59/report.py','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test62/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -110,3 +110,19 @@ jobs:
           sed -i 's|research/test60|research/test62|g' verification/analysis60/host.py
           python3 -u verification/analysis60/units.py engine
           python3 -u verification/analysis60/replay.py engine
+
+      - name: Compare ordered GGML IDs, actual visibility and mask fallback on CPU
+        run: |
+          set -eu
+          python3 verification/analysis62/test_qualify.py
+          cp verification/test62/engine/views.cpp engine/views62.cpp
+          cat >> engine/CMakeLists.txt <<'END'
+
+          add_executable(views62 views62.cpp)
+          target_include_directories(views62 PRIVATE src)
+          target_link_libraries(views62 PRIVATE ggml ggml-cpu ggml-base)
+          target_compile_features(views62 PRIVATE cxx_std_17)
+          END
+          cmake -S engine -B viewbuild -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_HIP=OFF -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build viewbuild --target views62 -j 4
+          viewbuild/bin/views62
