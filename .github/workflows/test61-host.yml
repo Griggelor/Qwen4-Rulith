@@ -2,7 +2,7 @@ name: Test61 source replay and scheduler controls
 on:
   push:
     branches: [test61-strix]
-    paths: ['.github/workflows/test61-host.yml', 'verification/analysis60/replay.py','verification/analysis60/copies.py','verification/analysis60/units.py','verification/analysis60/*.cpp', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis60/host.py','verification/analysis57/policy*','verification/analysis58/*.cpp','verification/analysis59/vram.cpp','verification/analysis59/placement.py','verification/analysis59/report.py','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test61/**']
+    paths: ['verification/test61/schema.cpp','verification/test61/nano61.cpp','verification/test61/hc/**','.github/workflows/test61-host.yml', 'verification/analysis60/replay.py','verification/analysis60/copies.py','verification/analysis60/units.py','verification/analysis60/*.cpp', 'verification/analysis56/rows.py','verification/analysis56/media.cpp','verification/analysis56/dual.py','verification/analysis56/report.py', 'verification/test56/**', 'verification/test55/**', 'verification/analysis53/encoded.cpp', 'verification/analysis60/host.py','verification/analysis57/policy*','verification/analysis58/*.cpp','verification/analysis59/vram.cpp','verification/analysis59/placement.py','verification/analysis59/report.py','verification/analysis57/tekken*','verification/analysis57/muse*','verification/analysis57/gdn57.py', 'research/test61/**']
   workflow_dispatch:
 permissions:
   contents: read

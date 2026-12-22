@@ -9,7 +9,7 @@ Controls for separate runs: default; `NEMO_HC_NORM=0` for generic pre; `NEMO_HC_
 From the workspace root:
 
 ```sh
-python3 repo60/verification/test61/hc/run.py --source engine61/ggml/src/ggml-cuda/dsv4-hc.cu
+python3 verification/test61/hc/run.py --source work/rulith/src/llama.cpp/ggml/src/ggml-cuda/dsv4-hc.cu
 ```
 
 Python 3 and a C++17 compiler are required. The script extracts the actual generic pre/post and specialized post3 kernel bodies from the specified source, compiles them as scalar host functions with synthetic CUDA indexing, and compares them against independently evaluated FP64 formulas. It covers dimensions 1/7/31/3072, stream counts 1/3/4, token counts 1/2/16/65, padded strides, gated/ungated and present/identity combinations, plus specialized 3072-by-3 post at 16 and 65 tokens. Inputs are deterministic, contain signed values and non-diagonal mixing. The acceptance bound is `abs_error <= 2e-6 + 2e-6*abs(reference)`, plus a finite check. Maximum relative error can be large near zero; the bound includes an absolute term.

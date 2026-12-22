@@ -6,6 +6,8 @@ Aktuell im Bau. Das letzte abgenommene Paket ist [Test60](BUILD60.md). Test61 er
 
 ## Chronik Test61
 
+22.12.2026 · [Kandidat fc32449](https://github.com/Griggelor/Qwen4-Rulith/commit/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) in der Windows-Pipeline. Die erste Linux-Prüfung stoppte nach dem HC-Vergleich wegen eines lokalen Include-Pfads im Schematest. Auf das Include-Verzeichnis des verifizierten Baums umgestellt. [Zusatzprüfung](../.github/workflows/test61-final.yml) für Parser, Endformate, HTTP, synthetische Persistenz und CPU-Logits ergänzt. Die temporäre Ersetzung der Modellantwort erfolgt erst nach dem unveränderten Parserlauf und ausschließlich im separaten Testszenario.
+
 22.12.2026 · Erste Umsetzung auf dem eingefrorenen [Test60-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/c7bf17bae754fc4c7a408a36653a8f6609c93eb9). 13 geänderte oder ergänzte Engine-Dateien mit 149 Einträgen im Inventar. Lokale C++-Syntaxprüfung der geänderten Host-Einheiten, Schema- und Nano-Prüfungen sowie synthetischer JSON-RPC-Speichertest bestanden. GPU- und Studio-Abnahme offen. Die früheren Nachweise folgen unverändert.
 
 # Test60 · Erste Feldserie und Test61-Planung · 22.12.2026

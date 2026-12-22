@@ -1,0 +1,77 @@
+name: Test61 guarded calls, HTTP, readback and numeric checks
+on:
+  push:
+    branches: [test61-strix]
+    paths: ['.github/workflows/test61-final.yml','verification/test61/final.cpp','verification/test61/wire.py','verification/test61/mcp61.py','verification/test61/matrix*','research/test61/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 48
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test61/sdk.py
+      - name: Add isolated diagnostic executable to the temporary build tree
+        run: |
+          $src='work/rulith/src/llama.cpp'
+          Copy-Item verification/test61/matrix_logits.cpp "$src/tools/server/matrix_logits.cpp"
+          Copy-Item verification/test61/final.cpp "$src/tools/server/probe61.cpp"
+          Add-Content "$src/tools/server/CMakeLists.txt" @'
+
+          add_executable(matrix61 matrix_logits.cpp)
+          target_link_libraries(matrix61 PRIVATE llama)
+          target_compile_features(matrix61 PRIVATE cxx_std_17)
+          add_executable(probe61 probe61.cpp)
+          target_include_directories(probe61 PRIVATE ../mtmd ../..)
+          target_link_libraries(probe61 PRIVATE server-context cpp-httplib)
+          target_compile_features(probe61 PRIVATE cxx_std_17)
+          '@
+      - id: cpu
+        name: Build pinned CPU reference without synthetic admission changes
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S work/rulith/src/llama.cpp -B work/cpu -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=OFF -DGGML_HIP=OFF -DLLAMA_CURL=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON "-DCMAKE_CXX_FLAGS=-DQ4R_BUILD44=%GITHUB_SHA% -I%CD:\=/%/work/ort52"
+          if errorlevel 1 exit /b 1
+          ninja -C work/cpu -j 4 probe61 matrix61 llama-server
+      - name: Require atomic finalization, valid arguments and genuine error states
+        run: |
+          & "$pwd/work/cpu/bin/probe61.exe" "$pwd/work/rulith/src/llama.cpp/models/templates/mistralai-NemoChonk.jinja"
+
+      - name: Compare CPU synthetic Nano logits at 32 to 2048
+        if: always() && steps.cpu.outcome == 'success'
+        run: python -u verification/test38/fixture.py verification/test61/wire.py logits "$pwd/work/cpu/bin/matrix61.exe"
+      - name: Inject only synthetic outputs into a separate test reader, exercise HTTP and read back durable state
+        if: always() && steps.cpu.outcome == 'success'
+        run: |
+          python verification/test61/wire.py prepare work/rulith/src/llama.cpp
+          if ($LASTEXITCODE) {throw 'fixture injection'}
+          cmd /c 'call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" && ninja -C work/cpu -j 4 llama-server'
+          if ($LASTEXITCODE) {throw 'isolated HTTP build'}
+          python -u verification/test38/fixture.py verification/test61/wire.py wire "$pwd/work/cpu/bin/llama-server.exe" "$pwd/work/rulith/src/llama.cpp/models/templates/mistralai-NemoChonk.jinja"

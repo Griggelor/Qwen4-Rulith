@@ -1,4 +1,4 @@
-#include "../../../engine61/tools/server/toolcheck61.h"
+#include "toolcheck61.h"
 #include <cassert>
 #include <iostream>
 #include <string>
