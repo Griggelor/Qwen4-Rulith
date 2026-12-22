@@ -140,6 +140,36 @@ Alle drei Gruppen zeigen dasselbe Muster. Zunächst rund 7,0 MB mit HTTP 400, da
 - Bei aktivierter automatischer Kontextkürzung kann Studio nach einem [Überlauf neu planen](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L36126-L36144), eine [Zusammenfassung anfordern](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L34500-L34536) und bei Bedarf [Werkzeugausgaben kürzen oder ältere Beiträge auslassen](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L34544-L34575). Das passt zur Abfolge. Der identisch große zweite Versuch könnte die Zusammenfassung sein. Die Logdaten enthalten weder den Inhalt der Anfragen noch einen Beleg für die verwendete Studio-Version oder den aktiven Modus.
 - Für die Gegenprobe zuerst die Ladezeile von Full mit `context_tokens`, den ersten großen `cache=miss` und die anonymisierte 400-`error.message` prüfen. In Studio nach [`context_truncated`](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L1162-L1173), `dropped_messages`, `summary_failed` und `external_provider.summary_failed` suchen. Falls in der installierten Version verfügbar, [Gufo direkt vorab zählen lassen](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/docs/internal/server.md#L1002-L1023). Neben dem unveränderten Prompt auch Bildanzahl, Projektor und tatsächlich geladene Kapazität belegen. Keine Chat-Inhalte oder Rohlogs ins Repository übernehmen.
 
+## Gufo Full im laufenden Agenteneinsatz
+
+22.12.2026 · Neuer Ausschnitt aus Studio über Lemonade. Fünf vollständige Anfragen mit HTTP 200 und regulärem Stopp. Kein Kontextfehler in diesem Ausschnitt. Die sechste Anfrage hat beim Ende des Ausschnitts den Cache übernommen. Sie zählt nicht zur Auswertung. Der Verlauf setzt bei 84.270 vorhandenen Positionen ein und erreicht nach der fünften Antwort 100.669. Der vorherige [Kontextfehler](#gufo-full-im-langen-studio-chat) bei einer anderen Last ist damit weiterhin ungeklärt.
+
+| Anfrage | Prompt | Frisch | Ausgabe | PP / TG in Tokens/s | Annahmen / Vorschläge | Runden | Zeit zum ersten Token |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| r31 | 91.432 | 7.162 | 1.449 | 2.048,9 / 55,8 | 816 / 1.510 | 633 | 3.530,8 ms |
+| r32 | 100.110 | 8.678 | 167 | 2.091,1 / 70,6 | 112 / 151 | 55 | 4.210,7 ms |
+| r33 | 100.409 | 132 | 36 | 646,7 / 65,4 | 23 / 38 | 13 | 242,1 ms |
+| r34 | 100.563 | 118 | 61 | 643,8 / 73,2 | 42 / 59 | 19 | 223,9 ms |
+| r35 | 100.640 | 16 | 29 | 201,4 / 66,5 | 19 / 30 | 10 | 126,3 ms |
+
+**Raten und Grenzen.** 16.106 frisch verarbeitete Positionen und 1.742 Ausgabetokens. 1.012 von 1.788 Vorschlägen angenommen (56,6 %). Für jede Zeile gilt Ausgabe = Annahmen + Runden. Aus Summe Tokens geteilt durch Summe (Tokens / jeweilige Rate) folgen rund 1.985 PP und 57,8 TG. Die zwei großen Prefills allein erreichen zusammen 2.072 PP über 15.840 neue Positionen. Mit der bisherigen Vergleichsrechnung ab dem zweiten Token ergeben 1.737 Folgetokens in 30,2318 s rund 57,46 TG und 41,41 ms je Runde. Die kleine Differenz folgt aus der Messgrenze und den gerundeten Raten.
+
+**Warum 70 TG hier möglich waren.** In r32 liefern 55 Runden 166 Folgetokens, also 3,02 je Runde bei geschätzt 43,33 ms. In r31 sind es 2,29 bei 41,04 ms. Die höhere Ausbeute trägt die Spitze. 83 % der gesamten Ausgabe stammen aus der langen Antwort r31. Auch dieser Einzelwert erreicht gleichzeitig das gewünschte Tempo für inkrementellen Prefill und Generierung. Eine dauerhaft mit 70 TG laufende lange Antwort und ein kalter Aufbau bei 131.072 stehen aus.
+
+### Vergleich zweier langer Antworten bei rund 90k
+
+| Messung | Prompt | Ausgabe | Folgetokens je Runde | ms je Runde | TG ab zweitem Token |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Rulith Test61, Antwort 17](FIELD61B.md) | 89.923 | 1.711 | 2,308 | 65,70 | 35,13 |
+| Gufo Full r31 | 91.432 | 1.449 | 2,288 | 41,04 | 55,74 |
+
+Der Test61-Agentenlauf liefert bei 86.441 vorhandenen und 3.482 neuen Positionen 969 angenommene Vorschläge in 741 Runden. 48.680,344 ms Generierungszeit / 741. Für Gufo ergeben (29.509,6 − 3.530,8) ms / 633 rund 37,5 % weniger Zeit je Runde und rechnerisch 58,7 % mehr Durchsatz bei fast gleicher Ausbeute. Das passt auch zum früheren Gufo-Fall mit 805 Ausgabetokens und 40,34 ms je Runde. Das sind beobachtete Unterschiede. Aufgaben, Softwarestände, Modellformat, effektive Sampler, Draft-Breiten und Zeitgrenzen sind nicht angeglichen. Der Anteil einzelner Kernel bleibt offen.
+
+### Cache und Zeit zwischen den Anfragen
+
+- r32 verwendet den RAM-Stand nach dem Prompt von r31 mit 91.432 Positionen statt des späteren Stands mit 92.881. Die Differenz entspricht exakt 1.449 Ausgabetokens. Welche davon erneut verarbeitet wurden oder im nächsten Prompt fehlen, lässt sich ohne Präfixvergleich nicht entscheiden. Der Restore selbst brauchte 19,4 ms. Ab r33 wird jeweils der vorherige Endstand direkt weiterverwendet, auch beim Beginn von r36.
+- Vom Empfang von r31 bis zum Ende von r35 vergehen 70,796 s. Gufo weist 38,566 s HTTP-Bearbeitung aus, davon rund 30,232 s nach dem ersten Token. 32,230 s (45,5 %) liegen zwischen den Anfragen. Die längsten Lücken betragen 12,471 und 15,007 s. Die interne Warteschlange summiert sich auf nur 211 ms innerhalb der Bearbeitung. Für die Lücken fehlen Client-, Werkzeug- und Wartezeiten. Der Ausschnitt belegt keine einzelnen Werkzeugwirkungen und keinen abgeschlossenen Gesamtauftrag.
+
 ## Gufo auf derselben GPU
 
 [Öffentliche Tabelle](https://gufo.blog/benchmarks/nemochonk-nano) und [Versuchsaufbau](https://github.com/gufo-org/gufo/blob/ae1cae70b14c1ca371672586a46d194c8a4a609c/docs/internal/models/nemochonk-nano/BENCHMARKS.md), Messstand 20.12.2026 bei `c9d91a33`. Radeon 8060S, Linux, ROCm 10.1, UD-Q4_K_XL mit separatem Q8_0-MTP, Greedy, Seed 1, eine aufgewärmte Probe pro Punkt. 131.072 Positionen liegen bereits im Cache. Hinzu kommen 2.048 neue Texttokens und 128 Ausgabetokens.
