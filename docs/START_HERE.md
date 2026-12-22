@@ -1,14 +1,12 @@
-# Einstieg · Test59
+# Einstieg · Test60
 
-**[Studio-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172)** · [Arbeitszweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram) · [Quellstand des Baus](https://github.com/Griggelor/Qwen4-Rulith/tree/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) · [Anleitung](BUILD59.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md)
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Zwölf Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696)
 
-1. Beide ZIP-Ebenen in einen neuen Ordner entpacken. In Unsloth Studio `hip` wählen. `.kpack` bleibt daneben. Alte Installation, Modelle und Projektor aufbewahren.
-2. Im letzten gestarteten Prozess `Q4R_TEST59 build=87ce97c88191b11e1ff9f9b36cdf7aab7af29d23` prüfen. Die Automatik braucht keine neuen Schalter. Für Flash Next einen Slot, Temperatur 0,6, offenen Seed, passenden MTP-Kopf und eine zugelassene DFlash2-Datei verwenden.
-3. Erst reinen Text testen. Für ein bestätigtes Paar zählen die wirksame [VRAM-Prüfung](VRAM59.md), beide erfolgreichen Platzierungsmeldungen und `Q4R_LOAD56 mode=dual`. Positive Vorschläge mit `owner=1` und `owner=2` belegen die Aktivität. Danach Bilder und einen separaten reinen Textverlauf vergleichen.
-4. Den langen zurückgespulten Bildverlauf, die Nano-Wiederholung am Werkzeugergebnis und Muse getrennt prüfen. [Messplan](BENCHMARK_PROTOCOL.md) · [Optionale lokale Auswertung](../verification/analysis59/EXPERIMENTS.md). Rohlogs und Gesprächsinhalte bleiben privat.
+1. Beide ZIP-Ebenen in einen neuen Ordner entpacken. In Unsloth Studio `hip` wählen und `.kpack` daneben lassen. Alle bisherigen Modell- und Projektordateien beibehalten.
+2. Im letzten Serverprozess `Q4R_TEST60 build=50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e` prüfen. Den ersten Durchlauf ohne neue Variablen ausführen.
+3. Flash Next zuerst mit reinem Text testen. Danach den gespeicherten langen Verlauf mit Bildern, ein zweites Bild und einen neuen Textchat vergleichen. Beim kurzen Text ist eine fehlende DFlash2-Probe allein kein Ladefehler.
+4. Bei Nano einen kurzen Bildchat und den langen Werkzeuglauf getrennt prüfen. Für Muse einen tatsächlich als Muse erkannten Lauf mit Dateibearbeitung und freiem Text erfassen. Gleiche Modell- und Samplingbedingungen beibehalten.
 
-Die [erste Studio-Serie](FIELD59.md) bestätigt beide Drafter im Textbetrieb. Für den Leistungsvergleich mit Einzel-MTP dient `Q4R_DUAL56=0` bei automatischer Auswahl. `Q4R_VRAM59=0` prüft die frühere Speicherregel. Beide hätten hier zugelassen. Der vorherige [Test58-Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) bleibt separat verfügbar.
+[Schalter und Rückkehr zu Test59](BUILD60.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Messverfahren](BENCHMARK_PROTOCOL.md) · [Ergebnisse](STATUS.md) · [Lokale Auswertung](../verification/analysis60/README.md)
 
-Der [lange Agentenlauf mit Nano](AGENT59.md) und die [Strix-Recherche für Test60](STRIX60.md) ergänzen die erste Serie. Test59 bleibt das aktuelle Testpaket.
-
-Für die Weiterentwicklung zuerst [Status](STATUS.md), [Roadmap](ROADMAP.md), [Baseline](BASELINE.md) und [Prüfabläufe](../verification/analysis59/README.md) lesen. Die späteren Nachweise und Dokumentationsänderungen lassen den gebauten Quellstand unverändert.
+Für die Weiterentwicklung auf [test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test60-strix) arbeiten. Die [Quellen](STRIX60.md), der [Flash-Feldvergleich](FIELD59.md) und der [lange Nano-Lauf](AGENT59.md) erklären die Entscheidungen. Originalgewichte, private Anfragen und Rohlogs bleiben außerhalb des Repositorys.

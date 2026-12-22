@@ -2,7 +2,7 @@
 
 **22.12.2026** · [Prüfstatus](STATUS.md) · [Test60-Betrieb](BUILD60.md) · [Quellen und Begründung](STRIX60.md) · [Versuchsaufbau](../verification/analysis60/README.md)
 
-**Bau in Prüfung.** Der [Test59-Download](BUILD59.md) bleibt bis zur Abnahme der Referenzstand. Für die Entscheidung zählen Zeit bis zum ersten Token, Zeit bis zur vollständigen korrekten Antwort, Wiederverwendung und Speicher bei identischer Aufgabe. Ein Vorsprung von ein bis zwei Prozent ohne stabilen Vorteil im Gesamtverlauf reicht nicht für eine Übernahme.
+**[Test60](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) ist als experimentelles Studio-Paket geprüft.** [Test59](BUILD59.md) bleibt die Kontrolle für die noch ausstehende Radeon-Serie. Für die Entscheidung zählen Zeit bis zum ersten Token, Zeit bis zur vollständigen korrekten Antwort, Wiederverwendung und Speicher bei identischer Aufgabe. Ein Vorsprung von ein bis zwei Prozent ohne stabilen Vorteil im Gesamtverlauf reicht nicht für eine Übernahme.
 
 ## Was aus der Recherche geworden ist
 
@@ -267,4 +267,3 @@ Der [Flash-Lauf](TEST44_FLASH.md) belegt die Nutzung des Wörterbuchs bis Tiefe 
 | Geschwindigkeit | Zeit bis zum ersten Token, Prefill je neuem Token, Decode ab dem zweiten Token, gesamte Antwortzeit und Prozessspeicher melden. Auswahl im Graphen und tatsächlichen HIP-Aufruf belegen. Bei unklarer Parität oder fehlendem Nettogewinn den bewährten Pfad beibehalten. |
 | Auslieferung | Windows-x64-HIP neu bauen. Vollständiges portables ZIP mit `hip/` und benachbartem `.kpack/`, Abhängigkeiten, Lizenzhinweisen und Prüfsummen unabhängig prüfen. Kein eingefrorenes DeepSeek-Paket. Studio- und Gerätetests getrennt vom Bau ausweisen. |
 | Rückgabe an Rulith | [Beitragsplan](../contrib/rulith/README.md) mit eng begrenzten Änderungen, Vergleichsmessungen, Negativtests und Herkunft. Die fremden Sparse-PRs bleiben als Vorarbeiten gekennzeichnet. |
-

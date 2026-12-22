@@ -1,5 +1,18 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test60 · Windows x64 für Unsloth Studio
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Zwölf Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696) · [Anwendung](BUILD60.md)
+
+GitHub nennt als Ablaufdatum 21.01.2027 um 01:28 Uhr MEZ. Angemeldet herunterladen, beide ZIP-Ebenen in ein neues Verzeichnis entpacken und in Studio `hip` auswählen. `.kpack` bleibt direkt daneben. Modelle, Projektor und Drafter bleiben separat. Die bestehende Installation kann unverändert für den Rückvergleich verwendet werden.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150100593 | `24381ac2b0ed5844aacbadd83b0bbf9eee98c75cd78ac0e69d80d7e218c23531` |
+| `Qwen4-Rulith_Portable_gfx1151_Test60-Studio.zip` | 150100385 | `2de33410bbf7066b11598c75c806cea308f2ffe5d5e527ee387adc65eb648766` |
+
+[Artefakt-IDs](../verification/analysis60/artifacts.json) · [Acht native DLLs](../verification/analysis60/native.json) · [Manifest und Importprüfung](../verification/analysis60/package.json) · [Prüfstatus](STATUS.md). Die neue Distribution enthält die bisherige Laufzeit mit beiden Kernelpaketen, Lizenztexten und Herkunftsnachweis. Experimentell, ohne Nachweis auf dem Zielgerät.
+
 ## Test59 · Windows x64 für Unsloth Studio
 
 [Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172) · [Vollbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/87ce97c88191b11e1ff9f9b36cdf7aab7af29d23) · [Unabhängige Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) · [Paketbericht](../verification/analysis59/package.json) · [DLL-Hashes](../verification/analysis59/native.json) · [Anwendung](BUILD59.md)

@@ -1,5 +1,17 @@
 # Qwen4-Rulith
 
+**[Test60 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD60.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Unsloth Studio `hip` wählen und `.kpack` direkt daneben belassen. Die automatische Auswahl benötigt keine zusätzlichen Skripte oder Variablen. Modelle, Projektoren und Drafter bleiben separat.
+
+Test60 startet die automatische Flash-Next-Kombination mit MTP, misst die Kosten der einzelnen Quellen und lässt DFlash2 gezielt mitprüfen. Nano lernt die Entwurfslänge auch mit geladenem Projektor. Muse bewertet exakte Kopien nach Zeit und Annahme. Der [Test59-Speicherschutz](docs/VRAM59.md), die Wiederholungssicherung und die Medienpfade bleiben erhalten.
+
+Die beiden neuen GPU-Versuche und die Fortsetzung nach einem leeren Assistenten erfordern eine explizite Aktivierung. [Versuchsaufbau und bekannte Grenzen](verification/analysis60/README.md) · [Strix-Recherche](docs/STRIX60.md). Geschwindigkeit und Parität auf der 8060S mit Originalmodellen sind noch offen.
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Zwölf Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696)
+
+## Vorgänger Test59
+
 **[Test59 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Anleitung](docs/BUILD59.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
 Beide ZIP-Ebenen in ein neues Verzeichnis entpacken und in Studio `hip` wählen. `.kpack` bleibt direkt daneben. Modelle und Drafter bleiben separat. Es sind keine zusätzlichen Startskripte erforderlich.
@@ -10,7 +22,7 @@ Test59 prüft das [VRAM-Budget für Flash Next](docs/VRAM59.md) mit MTP und DFla
 
 Die [erste Studio-Serie auf der Radeon 8060S](docs/FIELD59.md) bestätigt Vorschläge beider Drafter bei reinem Text und MTP bei Bildhistorie. Der große Flash-Prefill lag nahe bei Test57. Kurzer Text war im Decode langsamer. Der kontrollierte Vergleich mit Einzel-MTP steht aus. Das Paket bleibt experimentell.
 
-Der [lange Nano-Agentenlauf](docs/AGENT59.md) und die [Strix-Recherche](docs/STRIX60.md) ergänzen die [Planung für Test60](docs/ROADMAP.md). Test59 bleibt der aktuelle Download.
+Der [lange Nano-Agentenlauf](docs/AGENT59.md) und die [Strix-Recherche](docs/STRIX60.md) ergänzen die [Planung für Test60](docs/ROADMAP.md). Test59 bleibt als Vergleich verfügbar.
 
 ## Vorgänger Test58
 

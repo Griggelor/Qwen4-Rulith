@@ -1,9 +1,14 @@
-# Test60 · Windows-Bau abgeschlossen · 22.12.2026
+# Test60 · Studio-Paket geprüft · 22.12.2026
 
-Der [native Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) zum [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) hat das Studio-ZIP und die DLL-Nachweise erzeugt. Die gesonderte Archivprüfung und die Prüfung der zwölf Versionen folgen. Bis zur Abnahme bleibt [Test59](BUILD59.md) die Referenz.
+**[Test60 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894)** · [Start](START_HERE.md) · [Anleitung und Schalter](BUILD60.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis60/README.md)
+
+Arbeitszweig [test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test60-strix). Das Paket stammt aus [`50b2b7cdaf1c`](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e). Alle nachfolgenden Änderungen auf diesem Zweig betreffen Prüfungen und Dokumentation. Der vorherige [Test59-Stand](BUILD59.md) bleibt separat verfügbar.
 
 | Kontrolle | Ergebnis |
 | --- | --- |
+| [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) | **PASS** für acht neue DLLs, vollständiges Archiv und CPU-Tests im entpackten Studio-Paket. |
+| [Unabhängiger Download](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) | **PASS** für beide ZIP-Ebenen, Bauprotokoll, 335 Einträge, 142 Quelldateien, Lizenzen und statische Importe von 23 x64-PE-Dateien. Dynamisch geladene Abhängigkeiten wurden nicht vollständig geprüft. |
+| [Vergleich der zwölf Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696) | **PASS** für die festgelegten CPU-Kontrollen mit synthetischen Modellen, darunter Muse, Nano F16 und Q8 sowie MTP. |
 | [Quellstand und Linux-Regression](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652450) | **PASS** für alle 142 Einträge, Regler, Overlay und historische CPU-Kontrollen. |
 | [CPU-Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069459) und [Schleifenschutz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069438) | **PASS** für synthetische Modellpfade, Wiederholungsfälle, Streaming, Wiederverwendung und Abschaltung. |
 | [Paar und Bildwechsel](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069582) | **PASS** bei Temperatur 0 und 0,6. Fünf Greedy-Bildverläufe mit 80 gleichen Ausgabe-IDs, Wechsel zurück zu Text sowie Tokenizer-Stress. |
@@ -14,7 +19,7 @@ Der [native Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069
 
 ## Chronik Test60
 
-22.12.2026 · [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) **PASS**. Acht native DLLs, [tatsächliche Artefakt-IDs und Prüfsummen](../verification/analysis60/artifacts.json) für Bauprotokoll und ZIP erfasst. Unabhängige Auslieferungsprüfung gestartet.
+22.12.2026 · [Paketabnahme](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) und [Versionsvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696) abgeschlossen. [Prüfsummen](PORTABLE.md), [Baunachweis](../verification/analysis60/native.json) und [Paketnachweis](../verification/analysis60/package.json) sind für den heruntergeladenen Stand festgeschrieben. Die eingebetteten NOT_RUN-Felder beschreiben die Lage beim Erstellen des ZIP vor dem nachfolgenden Smoke-Test.
 
 22.12.2026 · [Nano-Nachtest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50931385879) bestanden. Bei offener Stichprobe und geladenem Projektor durchlief der Server 18 Entscheidungsblöcke mit voller Kapazität. Die letzten internen Stichprobenzähler waren 24, 24 und 7. Mit fest eingestellter Breite zwei kamen 19 volle Blöcke ausschließlich mit dieser Breite zustande. Das belegt den Regelweg im isolierten CPU-Test, keine optimale Breite auf gfx1151.
 
