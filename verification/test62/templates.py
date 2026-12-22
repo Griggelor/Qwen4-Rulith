@@ -132,7 +132,7 @@ def classify_update(args, *, strict=True, catalog_current=True):
         return 'confirmation_required'
     if args.get('helper_id') != TARGET or args.get('action') != 'update':
         return 'wrong_target_or_action'
-    if type(args.get('MandatoryBPS')) is not bool:
+    if type(args.get('MandatoryBPS', True)) is not bool:
         return 'wrong_flag_type'
     if args.get('config') != {'state': EXPANDED, **META}:
         return 'payload_changed'
@@ -238,9 +238,16 @@ def check_actions():
     assert classify_update(full, catalog_current=False) == 'client_schema'
     no_ack = {k:v for k,v in full.items() if k != 'BestPracticeKey'}
     assert classify_update(no_ack, strict=False) == 'admitted'
-    for flag in (False, True):
-        for case in (no_ack, dict(full, BestPracticeKey='SYNTHETIC-EXPIRED')):
-            assert classify_update(dict(case, MandatoryBPS=flag)) == 'confirmation_required'
+    # A missing response-content flag defaults to true. It does not decide
+    # whether the write carries the required acknowledgement in strict mode.
+    for opts in ({}, {'MandatoryBPS': False}, {'MandatoryBPS': True}):
+        trial = {k:v for k,v in full.items() if k != 'MandatoryBPS'}
+        trial.update(opts)
+        assert classify_update(trial) == 'admitted'
+        trial.pop('BestPracticeKey')
+        assert classify_update(trial) == 'confirmation_required'
+        assert classify_update(dict(trial, BestPracticeKey='SYNTHETIC-EXPIRED')) == 'confirmation_required'
+    print('PASS 9 simulated strict-mode combinations of response flag and acknowledgement')
     for case in (dict(full, action='create'), dict(full, helper_id='TEST_ENTRY_B')):
         assert classify_update(case) == 'wrong_target_or_action'
     for flag in (0, 'false', None):

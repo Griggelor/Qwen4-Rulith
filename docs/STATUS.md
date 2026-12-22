@@ -11,13 +11,17 @@
 
 ## Test62-Vorstudie · Mehrzeilige Sensortemplates
 
+**Feldbefund korrigiert** · Die manuelle Kontrolle nach dem ursprünglichen Nano-Versuch hat bestätigt, dass die beabsichtigte Änderung nicht gespeichert war. Eine bloß fehlende Rückmeldung erklärt den Befund nicht. Die Best Practices wurden laut Rückmeldung auch im ursprünglichen Lauf gelesen. Die überarbeiteten Beispiele sind Textsimulationen. Ob der damalige Schreibaufruf den Dienst erreichte und welche Argumente dort ankamen, bleibt offen.
+
 Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen übereinstimmende Rechenergebnisse und bestehen elf separate Ausfallprüfungen. [52 kontrollierte HTTP-Fälle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51012805778) und sechs lokale C++-Schemafälle bestanden. Für den Schwellenwert-Helfer ist der Flash-Aufruf zur Aktualisierung mit positiver Bestätigung belegt. Ein unabhängiger Abruf der gespeicherten Konfiguration ist im Ausschnitt nicht enthalten. Die früheren Nano-Aufrufe sind nach dem Zurückspulen nicht mehr verfügbar. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
 
 **[Namensprüfung zu oMLX #6647](../verification/test62/README.md)** · [84 kontrollierte Anfragen bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51017080187), einschließlich der bisherigen 52. Die acht neuen vollständigen Updates behielten den exakten Namen bei, auch bei einer ebenfalls gültigen Kurzform. 24 weitere Abbrüche wurden gesperrt. Der tatsächlich an Nano übergebene Katalog und der damalige Verlauf in Studio bleiben unbekannt.
 
-**[Subtraktion in Vorlagen](../verification/test62/README.md)** · [116 kontrollierte Anfragen bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018390721), einschließlich der bisherigen 84. Bei zwei synthetischen Teiländerungen mit sechs äußeren Feldern und nur `config.state` blieben alle acht vollständigen Aufrufe unverändert. 24 Abbrüche wurden gesperrt. Die Textsimulation ist kein ausgeführter Werkzeugaufruf. Ob ein früherer Schreibversuch scheiterte oder seine Wirkung unbestätigt blieb, ist offen.
+**[Subtraktion in Vorlagen](../verification/test62/README.md)** · [116 kontrollierte Anfragen bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018390721), einschließlich der bisherigen 84. Bei zwei synthetischen Teiländerungen mit sechs äußeren Feldern und nur `config.state` blieben alle acht vollständigen Aufrufe unverändert. 24 Abbrüche wurden gesperrt.
 
 ## Chronik Test61
+
+22.12.2026 · Manuelle Kontrolle als ausgebliebene Speicherung erfasst. [Teiländerungen](../verification/test62/template_http.py) um den direkten Vergleich mit und ohne das optionale Feld `MandatoryBPS` im selben synthetischen Schema ergänzt. Gesonderte Simulation für drei Feldvarianten und drei Bestätigungszustände. Windows-Prüfung ausstehend.
 
 22.12.2026 · [Zweiter Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018390721) PASS. Nur die Steuerung des künstlichen Testvokabulars geändert. Die Ergebnisse für die Teiländerungen belegen die Übertragung bis zum HTTP-Empfänger. Die Warnung zum fehlenden Rücklesen nach Abschluss des Flows ist ein eigenständiger Prüfpunkt.
 

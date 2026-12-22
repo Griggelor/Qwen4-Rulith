@@ -45,19 +45,25 @@ FULL_TOOLS = [TOOLS[0], {'type': 'function', 'function': {
 # catalog a shorter name is also valid. A dropped prefix must fail the test.
 QUALIFIED = [('mcp__0123456789abcdef__' + SAVE,), ('mcp__home-', 'assistant__' + SAVE)]
 
-# Six outer fields as in FULL, but only the template is changed. Leave
-# metadata optional in this catalog. Never assume a live server merges it.
+# Both variants use the same schema with an optional response-content flag.
+# Metadata is optional here. Never assume a live server merges it.
 STATE_ONLY = {'patch_balance': PATCHED['balance'], 'patch_threshold': EXPANDED}
 PATCH_CONFIG = dict(FULL_SCHEMA['properties']['config'], required=['state'])
-PATCH_SCHEMA = dict(FULL_SCHEMA, properties=dict(FULL_SCHEMA['properties'], config=PATCH_CONFIG))
+PATCH_SCHEMA = dict(FULL_SCHEMA,
+                    required=[k for k in FULL_SCHEMA['required'] if k != 'MandatoryBPS'],
+                    properties=dict(FULL_SCHEMA['properties'], config=PATCH_CONFIG,
+                                    MandatoryBPS={'type': 'boolean', 'default': True}))
 PATCH_TOOLS = [TOOLS[0], dict(type='function', function=dict(FULL_TOOLS[1]['function'],
                                                           parameters=PATCH_SCHEMA))]
 
 
-def payload(name, kind):
+def payload(name, kind, omit_flag=False):
     if kind not in STATE_ONLY:
+        assert not omit_flag
         return arguments(name, kind)
     base = arguments(name, FULL)
+    if omit_flag:
+        del base['MandatoryBPS']
     return dict(base, helper_id='ref_' + kind, config={'state': STATE_ONLY[kind]})
 
 
@@ -92,7 +98,7 @@ def extract(data, streaming):
     return fn['name'], strict_json(fn['arguments'])
 
 
-def exercise(url, name, kind, depth, parts):
+def exercise(url, name, kind, depth, parts, omit_flag):
     tools = catalog(name, kind, parts)
     expected = ''.join(parts) if parts else name
     for i, piece in enumerate(fixture.PIECES, 259):
@@ -122,10 +128,12 @@ def exercise(url, name, kind, depth, parts):
             assert status == 200, (name, kind, depth, status)
             tool, args = extract(data, streaming)
             assert tool == expected, (expected, tool, streaming, depth)
-            assert args == payload(name, kind)
+            assert args == payload(name, kind, omit_flag)
             if kind in STATE_ONLY:
-                # Check the typed Boolean separately (False compares equal to 0).
-                assert args['MandatoryBPS'] is False
+                if omit_flag:
+                    assert 'MandatoryBPS' not in args
+                else:
+                    assert args['MandatoryBPS'] is False
                 continue  # Transport only. Do not invent a form or a readback.
             # Only the exact match maps to the synthetic local action.
             assert effect(name, kind, args) == ('evaluated' if name == EVAL else 'persisted')
@@ -135,15 +143,15 @@ def exercise(url, name, kind, depth, parts):
         assert status == 200 and strict_json(data)['timings'].get('draft_n', 0) > 0
 
 
-def run(exe, template, name, kind, depth, parts=()):
-    args = json.dumps(payload(name, kind), separators=(',', ':'))
+def run(exe, template, name, kind, depth, parts=(), *, omit_flag=False):
+    args = json.dumps(payload(name, kind, omit_flag), separators=(',', ':'))
     split = args.index(':"{%') + 1
     fixture.PIECES = ['[TOOL_CALLS]', *(parts or (name,)), '[ARGS]', args[:split], args[split:]]
     if kind in STATE_ONLY:
         # Stop exactly before the first subtraction or just after the last.
         state = STATE_ONLY[kind]
         assert state.count(' - ') == (4 if kind == 'patch_balance' else 3)
-        end = args.index('"MandatoryBPS":')
+        end = args.index('"BestPracticeKey":')
         if kind == 'patch_balance':
             cut = args.index(' - ', split, end) + 1
             assert args[cut] == '-'
@@ -173,7 +181,7 @@ def run(exe, template, name, kind, depth, parts=()):
                '--jinja', '--chat-template-file', str(template)]
         if depth:
             cmd.extend(['--spec-draft-n-max', str(depth), '--spec-draft-n-min', '0'])
-        print('START', ''.join(parts) or name, kind, depth, flush=True)
+        print('START', ''.join(parts) or name, kind, depth, 'omit_flag', omit_flag, flush=True)
         with (root / 'server.log').open('w+b') as out:
             server = subprocess.Popen(cmd, cwd=root, env=env, stdout=out, stderr=subprocess.STDOUT)
             try:
@@ -189,7 +197,7 @@ def run(exe, template, name, kind, depth, parts=()):
                     time.sleep(.25)
                 else:
                     raise RuntimeError('server health timeout')
-                exercise(url, name, kind, depth, parts)
+                exercise(url, name, kind, depth, parts, omit_flag)
             finally:
                 server.terminate()
                 server.wait(timeout=45)
@@ -212,6 +220,8 @@ if __name__ == '__main__':
             run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, FULL, mtp, parts)
     for kind in STATE_ONLY:
         for mtp in (0, 3):
-            run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, kind, mtp)
-    print('PASS 116 controlled calls: 4 previews, 20 persisted in isolated stores, '
-          '8 exact state-only updates (transport only), 84 interrupted')
+            for omit in (False, True):
+                run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, kind, mtp,
+                    omit_flag=omit)
+    print('PASS 148 controlled calls: 4 previews, 20 persisted in isolated stores, '
+          '16 exact state-only updates (transport only), 108 interrupted')
