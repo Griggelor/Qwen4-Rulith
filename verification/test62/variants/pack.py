@@ -1,4 +1,4 @@
-"""Build two explicitly selected in-process test launchers for an audited export."""
+"""Build two explicitly selected profile test launchers for an audited export."""
 from pathlib import Path
 import io, json, os, re, subprocess as sp, sys, zipfile
 here = Path(__file__).resolve().parent
@@ -32,20 +32,21 @@ def build():
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         base={n:z.read(n) for n in inventory(z)}
     payload='hip/llama-server.exe'
-    impl='llama-server-impl.dll'
-    symbols=pe(base[payload])[0][impl]
-    entry,=[s for s in symbols if isinstance(s,str) and re.fullmatch(r'\?llama_server@@YAHHPEAPEAD@Z',s)]
-    require(entry in pe(base['hip/'+impl])[1],'C++ entry point')
-    Path('server62.def').write_text('LIBRARY '+impl+'\nEXPORTS\n '+entry+'\n',encoding='ascii')
-    sp.run(['lib.exe','/nologo','/machine:x64','/def:server62.def','/out:server62.lib'],check=True)
+    wrapper=json.loads(base['licenses/profile-wrapper-provenance.json'])
+    require(digest(base[payload])==wrapper['sha256'],'base launcher')
+    for f in ('launcher.cpp','profiles.hpp'):
+        content=(root/'research/test26_profiles'/f).read_bytes().replace(b'\r\n',b'\n')
+        require(digest(content)==wrapper['sources'][f],'original wrapper '+f)
+    require(base['hip/q4r-profile.txt'].strip()==b'auto-mtp','profile')
+    require('hip/q4r-pathfix.exe' in base,'path fix')
     for code,(name,flag) in enumerate([('PP','Q4R_NANO_PREFILL62'),('MTP','Q4R_NANO_TABLE62')],1):
         output=Path('launcher'+name+'.exe')
-        sp.run(['cl.exe','/nologo','/std:c++17','/MD','/W4','/WX','/O2','/EHsc','/D_CRT_SECURE_NO_WARNINGS',
-                '/DQ4R_VARIANT='+str(code),str(here/'main.cpp'),'server62.lib','/Fe:'+str(output),
+        sp.run(['cl.exe','/nologo','/std:c++17','/MT','/utf-8','/W4','/WX','/O2','/EHsc','/D_CRT_SECURE_NO_WARNINGS',
+                '/DQ4R_VARIANT='+str(code),str(here/'main.cpp'),'/Fe:'+str(output),
                 '/link','/Brepro','/INCREMENTAL:NO'],check=True)
         changed=dict(base)
         changed[payload]=output.read_bytes()
-        require(pe(changed[payload])[0][impl]==[entry],'server import')
+        require(set(pe(changed[payload])[0])==set(pe(base[payload])[0])=={'kernel32.dll'},'profile imports')
         title='Test62-Nano-'+name
         changed['START_HIER.txt']=(
             title+' | Experimentelles Vergleichspaket fuer Windows x64, gfx1151\r\n'
@@ -57,7 +58,7 @@ def build():
         require(manifest['build_id']==pins['commit'],'engine identity')
         manifest.update(variant=dict(name=title,flag=flag,default=1,launcher_source=sha,
             launcher_cpp=digest((here/'main.cpp').read_bytes()),base_inner=digest(raw),
-            base_outer=pins['package']['sha256'],base_launcher=digest(base[payload])))
+            base_outer=pins['package']['sha256'],base_launcher=digest(base[payload]),launcher_parents={n:wrapper['sources'][n] for n in ('launcher.cpp','profiles.hpp')}))
         manifest['checks']['pe']=closure(changed)
         manifest['files']={n:index(b) for n,b in sorted(changed.items())}
         changed['portable-manifest.json']=(json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode()

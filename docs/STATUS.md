@@ -4,6 +4,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · Lokaler, unabhängiger Abruf des vollständigen Standardpakets **PASS** für äußere SHA-256, 335 Archivmitglieder, 152 Quelldateien, acht DLLs und 4.318 aufgelöste lokale Importe. Den ersten Entwurf zur Variantenbildung verworfen. Er nahm einen direkten DLL-Import im Einstiegspunkt an. Das tatsächliche Archiv verwendet die Test26-Profilsteuerung und einen eigenen Pfadhelfer. Deren Quellen sind im Herkunftsnachweis verankert. Die überarbeitete Variante ruft den geprüften Starter samt Pfadhelfer auf. Unverändertes Standardpaket.
+
 22.12.2026 · [Nativer HIP-Export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) und Starttests **PASS**. Separaten Build-Nachweis aus dem abgeschlossenen Lauf heruntergeladen und vor Übernahme der acht DLL-Prüfsummen anhand des GitHub-Digests geprüft. [Metadaten](../verification/analysis62/artifacts.json) aus dem abgeschlossenen Lauf fixiert. Der unabhängige Abruf und die beiden einzeln angewählten Varianten folgen.
 
 22.12.2026 · [Langkontextprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) **PASS** für 130.008 frische Positionen mit PNG, Wiederaufnahme und neues Bild sowie 130.000 frische Textpositionen mit anschließendem Kurzauftrag. [Zähler und numerische Messwerte](../verification/test62/engine/results.json) sind synthetische CPU-Nachweise.

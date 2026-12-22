@@ -1,34 +1,30 @@
-// Same in-process C++ entry point and arguments as upstream tools/server/main.cpp.
-// Each experimental package requests ONE option, only for this process.
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-__declspec(dllimport) int llama_server(int, char **);
+// Retain the verified profile launcher's normal validation, path fix,
+// process lifetime, Unicode command line and handle inheritance.
+#define main q4r_profile_entry26
+#include "../../../research/test26_profiles/launcher.cpp"
+#undef main
+
+static void select_variant62() {
 #if Q4R_VARIANT == 1
-constexpr auto flag = "Q4R_NANO_PREFILL62";
-constexpr auto profile = "PP";
+    constexpr auto variable62 = L"Q4R_NANO_PREFILL62";
+    constexpr auto label62 = "PP";
 #elif Q4R_VARIANT == 2
-constexpr auto flag = "Q4R_NANO_TABLE62";
-constexpr auto profile = "MTP";
+    constexpr auto variable62 = L"Q4R_NANO_TABLE62";
+    constexpr auto label62 = "MTP";
 #else
 #error Unknown variant
 #endif
-static bool absent(const char * name) {
-    char value[2];
-    SetLastError(ERROR_SUCCESS);
-    return GetEnvironmentVariableA(name, value, sizeof value) == 0 &&
-           GetLastError() == ERROR_ENVVAR_NOT_FOUND && !std::getenv(name);
+    const auto master62 = env(L"Q4R_TEST62");
+    const bool permit62 = !master62 || *master62 == L"1";
+    const bool set62 = permit62 && !env(variable62).has_value();
+    if (set62 && !SetEnvironmentVariableW(variable62,L"1")) fail("select_variant62");
+    const auto value62 = env(variable62);
+    const bool request62 = permit62 && value62 && *value62 == L"1";
+    if (set62 && !request62) fail("readback_variant62");
+    std::fprintf(stderr,"Q4R_VARIANT62 profile=%s set=%d requested=%d\n",label62,int(set62),int(request62));
+    std::fflush(stderr);
 }
-int main(int argc, char ** argv) {
-    const char * master = std::getenv("Q4R_TEST62");
-    const bool permitted = master ? !std::strcmp(master, "1") : absent("Q4R_TEST62");
-    const bool requested = permitted && absent(flag);
-    if (requested && _putenv_s(flag,"1") != 0) return 125;
-    const char * value = std::getenv(flag);
-    const bool on = permitted && value && !std::strcmp(value, "1");
-    if (requested && !on) return 125;
-    std::fprintf(stderr, "Q4R_VARIANT62 profile=%s set=%d requested=%d\n", profile, int(requested), int(on));
-    return llama_server(argc, argv);
+int main() {
+    try { select_variant62(); return q4r_profile_entry26(); }
+    catch (...) { return 125; }
 }
