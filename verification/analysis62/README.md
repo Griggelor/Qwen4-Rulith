@@ -6,6 +6,19 @@ Nur Analyse und isolierte CPU-Experimente. Die Programme greifen weder auf Studi
 
 ## Nach dem Bau
 
+### Gufo und Studio
+
+[Untersuchung](../../docs/GUFO_STUDIO.md) und [isolierte Gegenprobe](gufo_studio_probe.py) vom 22.12.2026. Als eigenständigen Prozess mit Python 3.12.16, httpx 0.28.1 und Pydantic 2.13.4 geprüft. Das Argument bezeichnet die Wurzel eines [Unsloth-Checkouts](https://github.com/unslothai/unsloth/tree/28affbc99932c51de59b0bb4809c0f0a12edd060). Vier unveränderte Python-Dateien aus diesem Stand reichen aus. Ihre SHA-256 werden vor jeder Ausführung kontrolliert.
+
+```sh
+python -I verification/analysis62/gufo_studio_probe.py "$UNSLOTH_CHECKOUT"
+python -I verification/test61/mcp61.py
+```
+
+Die erste Probe isoliert ausgewählte Funktionen aus den geprüften Quelltexten und registriert einen temporären Testeintrag. Sie ersetzt Anwendungsdienste, Tokenwerte und HTTP-Gegenstelle und simuliert einen Bildteil ohne Dekodierung. Ein absichtlich anderer Quellstand wurde abgewiesen. Der zweite Aufruf prüft davon getrennt das bisherige lokale Schreibmodell. Beide Prüfungen verwenden weder ein installiertes Studio noch eine laufende Gufo-Instanz.
+
+### Test62
+
 Für neue Test62-Logs gilt [qualify.py](qualify.py) mit [Einsatzgrenzen](../test62/engine/README.md). [Standardarchiv](package.json), [native Prüfsummen](native.json) und [Varianten](variants.json) sind in der [Paketübersicht](../../docs/PORTABLE.md) zugeordnet. Die folgenden früheren Programme sind auf Test61 und die Originalkontrollen begrenzt.
 
 ## Drei Test62-Läufe mit Bildern

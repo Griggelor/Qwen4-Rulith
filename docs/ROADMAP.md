@@ -6,6 +6,10 @@
 
 ## Test63 · Vorschlag nach dem Gerätetest
 
+**Vorgeschaltete Entscheidung zur Engine.** [Gufo direkt in Studio](GUFO_STUDIO.md) zunächst mit denselben Dateien wie unter Lemonade als lokalen OpenAI-Dienst vergleichen. Dann einen registrierten Studio-Adapter für Windows/GGUF mit eigener Bereitschaftsprüfung, automatischer Zuordnung von MTP und Projektor sowie exakter Zählung einschließlich Tools und Bildern erproben. Ziel ist eine Auswahl im Modellwähler. Ein zusätzlicher Dienst zwischen Studio und Gufo ist im Entwurf nicht vorgesehen. Die bestehende Installation bleibt bis zur Abnahme der Rückweg.
+
+**Kriterien für die Auswahl.** Exakt gezählte Eingabelänge, keine verdeckte Kürzung im Vergleichslauf, korrekte Werkzeugwirkung nach Rücklesen und gleiche oder bessere Zeit bis zum bestätigten Ergebnis. Beim Chat-Wörterbuch zwei Varianten einzeln gegen Gufos vorhandene Suche messen. Die erste ergänzt kürzere Treffer, die zweite durchsucht auch den Verlauf vor den jüngsten 16.384 Tokens. Einen eigenen Gufo-Bau nur für belegte Lücken in der Engine prüfen. Die folgenden Test63-Arbeiten bleiben der getrennt bewertbare Rulith-Pfad.
+
 **Praxiskontrolle.** Der Nutzer bestätigt den [funktionierenden Nano-Agenten über Gufo](FIELD62.md#gufo-full-im-laufenden-agenteneinsatz). Für den nächsten Vergleich mit Flash Next denselben Ausgangsstand und ein überprüfbares Aufgabenziel verwenden. Jeweils Zeit bis zum bestätigten Ergebnis, Korrekturen und vollständige Kontextübernahme erfassen.
 
 **Agentenlauf bei 90k bis 100k.** [Gufo Full und Rulith bei ähnlicher Ausgabelänge](FIELD62.md#vergleich-zweier-langer-antworten-bei-rund-90k) liefern je rund 2,3 Folgetokens pro Runde bei 41 bzw. 66 ms. Für 63A/B daher bei ca. 90k eine lange Kontrollantwort mit gleichem Prompt, identischem Sampling und festen Vorschlagsbreiten ergänzen. Ziel- und Draftarbeit sowie Synchronisation getrennt messen. Zusätzlich pro Folgeanfrage übernommenen Präfix, veränderte Antwortteile und Zeit zwischen zwei HTTP-Aufrufen von der Modellzeit trennen. Die beobachteten Pausen belegen keine bestimmte Ursache.

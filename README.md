@@ -1,5 +1,7 @@
 # Qwen4-Rulith
 
+[Studie zur direkten Gufo-Anbindung in Studio](docs/GUFO_STUDIO.md) · Quellvergleich und isolierter Schnittstellentest. Die Test62-Pakete bleiben unverändert.
+
 **Test62 für Unsloth Studio** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Schalter](docs/BUILD62.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
 [Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)

@@ -10,9 +10,13 @@
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
 | PASS | [Erste Studio-Feldserie](FIELD62.md) mit realen Gewichten auf der 8060S. Drei Varianten, 22 regulär beendete Antworten, PP-Dispatch und adaptive MTP-Vorschläge in den jeweiligen Varianten bestätigt. |
 | UNQUALIFIED | 134.073 frische Positionen mit neun Bildern. Bester Aufbau 991,39 PP und höchste mittlere Ausgabe 33,54 TG in verschiedenen Läufen. Das Leistungsziel wurde in keinem Feldlauf erreicht. |
+| PASS | [Gufo in Studio](GUFO_STUDIO.md) im isolierten Schnittstellentest mit simuliertem Server. Bei Bildern schätzt der untersuchte Studio-Pfad die Eingabelänge. |
+| NOT_RUN | Direkter Start von Gufo in Studio unter Windows mit der 8060S, vollständigem Bildverlauf und einem durchgehenden MCP-Schreibtest am isolierten Ziel. |
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+22.12.2026 · [Direkte Gufo-Anbindung](GUFO_STUDIO.md) untersucht. **PASS** für den [isolierten Studio-Test](../verification/analysis62/gufo_studio_probe.py) mit simulierten Antworten, Registrierung, Argumentübertragung, aufgeteiltem SSE und Abbruch vor dem Senden. Bei Bildern schätzt der untersuchte Studio-Pfad trotz verfügbarem Zähler. Fünf isolierte MCP-Szenarien erneut **PASS**. **NOT_RUN** für die native Windows-Anbindung, Vision, GPU und vollständige Agentenschleife über den neuen Pfad. [Roadmap](ROADMAP.md) um Entscheidungskriterien ergänzt. Keine Forks angelegt, keine Pakete geändert.
 
 22.12.2026 · [Praxismeldung](FIELD62.md#gufo-full-im-laufenden-agenteneinsatz). Der Nutzer bestätigt die Funktion des Agenten mit Nano über Gufo in diesem Lauf und eine spürbar schnellere Ausgabe als mit Flash Next. Der Vergleich mit identischer Aufgabe bleibt offen.
 
