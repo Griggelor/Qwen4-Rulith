@@ -14,6 +14,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Nano-Sampling](FIELD62.md#nano-sampling-im-studio-vergleich) mit Mistrals Modellkarte und dem Eingabefeld von Studio abgeglichen. In allen drei Feldläufen Präsenzstrafe 1,5 über 64 Tokens. Qualitätsvergleich mit neutralen Strafen und Mistral-Profil **NOT_RUN**. Keine Änderung der Pakete oder Nutzereinstellungen.
+
 22.12.2026 · [Feldvergleich](FIELD62.md) und [Prioritäten für Test63](ROADMAP.md). Nano-PP spart 73,17 s im kalten Aufbau. Adaptive Breite und ausgelassene Sampler-Kopien verkürzen zusammen die Runden bei geringerer Ausbeute, +4,13 % TG beobachtet. 34 kleine Zielgraphen zeigen kompakte K/V-Auswahl ohne Fusion. [Analyse](../verification/analysis62/README.md) lokal **PASS** für Reihenfolge, acht Negativkontrollen und fünf bestehende Tests. Nur aggregierte Zähler. Build, Standardwerte und Pakete bleiben unverändert.
 
 22.12.2026 · Nach dem Upload alle drei Pakete erneut über GitHub heruntergeladen. **PASS** für äußere und innere Hashes, die vollständigen Dateiverzeichnisse, 152 Quellnachweise, alle acht neu gebauten DLLs, die Importtabellen und beide Startvarianten. Der einzige Binärunterschied zum Standard ist der jeweilige Profilstarter. [Erster Variantenlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040042563) und [zweiter Variantenlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040449400) jeweils **FAIL** nach erfolgreicher Prüfung des Standardpakets wegen der nachfolgend beschriebenen Annahmen zum Starter. Beide wurden vor der Veröffentlichung der Vergleichsvarianten korrigiert.

@@ -52,6 +52,26 @@ In den ausgewählten etwa dreisekündigen Serverfenstern mit aktiver Spekulation
 
 **Konkrete Stelle im Test62-Quellstand.** In allen 34 erfassten kleinen Zielgraphen mit Indexer und 2–4 Zeilen stehen `compact=8` und `fused=0`. Der PP-Pfad für mehr als sechs Zeilen erfasst sie nicht. In `src/models/nemochonk.cpp`, Zeilen 720–764 des erzeugten Baums, materialisiert `ggml_get_rows` ausgewählte K/V-Zeilen als F32. Bei vier Zeilen entsprechen 4 × 8 Schichten × 2 Banken × 2.048 Schlüssel × 256 Werte × 4 Bytes genau 128 MiB logischen Zwischenergebnissen über alle Schichten. Die Zahl ist weder ein gemessener DRAM-Transfer noch ein Spitzenbedarf oder eine Zeitprognose. Ein direkter Gather-Pfad existiert bereits hinter `Q4R_NANO_FUSED34` und weiteren Geräteprüfungen. Vor jeder Freigabe tatsächlichen Dispatch, Parität und Gesamtzeit für kleine Batches isoliert prüfen.
 
+## Nano-Sampling im Studio-Vergleich
+
+22.12.2026 · Laut Nutzer stammten die Werte aus Studio. Alle drei Prozesse bestätigen dasselbe wirksame Profil. Kein Beleg für ein universelles Nano-Standardprofil in sämtlichen Studio-Versionen.
+
+| Parameter | Test62 bisher | Vorerst für den Qualitätsvergleich |
+| --- | ---: | ---: |
+| Temperatur | 0,6 | 1,0 |
+| Top-p | 0,95 | 1,0 |
+| Min-p | 0 | 0,005 |
+| Top-k | 20 | 0 (aus) |
+| Präsenzstrafe | 1,5 | 0 |
+| Häufigkeitsstrafe | 0 | 0 |
+| Wiederholungsfaktor | 1 | 1 |
+
+Die ersten drei Werte empfiehlt [Mistral für NemoChonk Nano Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview). Die restlichen Werte sind unsere Wahl für einen Vergleich ohne weitere Einschränkungen. Das bisherige Profil zieht bei jedem kürzlich gesehenen Token einmal 1,5 vom Logit ab, mit einem Fenster von 64 Tokens vor Top-k und Top-p. Gerade JSON, wiederkehrende Schlüssel und ähnliche Template-Zeilen erfordern Wiederholungen. Einen Zusammenhang mit dem früheren fehlgeschlagenen Schreibversuch belegen diese Logs nicht.
+
+In der untersuchten Studio-Revision setzt der [Min-p-Regler](https://github.com/unslothai/unsloth/blob/af91a321bf72a52f74a64b58693544e9f333ad72/studio/frontend/src/features/chat/chat-settings-sheet.tsx#L1615-L1664) eine Schrittweite von 0,01. Das [Zahlenfeld](https://github.com/unslothai/unsloth/blob/af91a321bf72a52f74a64b58693544e9f333ad72/studio/frontend/src/features/model-picker/components/numeric-value-input.tsx#L108-L124) rundet neue Eingaben ebenfalls. Falls die installierte Version nur Hundertstel übernimmt, 0,01 als separat gekennzeichnete Annäherung testen. Der Filter ist damit strenger. Punkt als Dezimalzeichen benutzen und den am Server eingegangenen Wert kontrollieren. Die installierte Version ist hier nicht verifiziert.
+
+**NOT_RUN** für das neue Profil. Zuerst bei konstantem Nano-PP nur die Präsenzstrafe entfernen, anschließend das vollständige Vergleichsprofil separat messen. Identische Eingaben, mehrere Wiederholungen, vollständige Argumente, isoliertes Schreiben und Rücklesen, Schleifen, MTP-Ausbeute und Zeit bis zum korrekten Ergebnis zählen. Keine neue Geschwindigkeitszusage und keine automatische Umstellung.
+
 ## Gufo auf derselben GPU
 
 [Öffentliche Tabelle](https://gufo.blog/benchmarks/nemochonk-nano) und [Versuchsaufbau](https://github.com/gufo-org/gufo/blob/ae1cae70b14c1ca371672586a46d194c8a4a609c/docs/internal/models/nemochonk-nano/BENCHMARKS.md), Messstand 20.12.2026 bei `c9d91a33`. Radeon 8060S, Linux, ROCm 10.1, UD-Q4_K_XL mit separatem Q8_0-MTP, Greedy, Seed 1, eine aufgewärmte Probe pro Punkt. 131.072 Positionen liegen bereits im Cache. Hinzu kommen 2.048 neue Texttokens und 128 Ausgabetokens.
