@@ -8,6 +8,8 @@ Ausgangszweig `test61-strix` mit Commit `8544332c66097536bd5539a17ad880a6713180b
 
 ## Reproduzierte Beobachtungen
 
+[Aggregierte Messwerte und Laufnummern](results.json)
+
 | Nachweis | Geprüft | Aussagegrenze |
 | --- | --- | --- |
 | [Linux und Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149) | Ausgangsinventare und Quellabgleich. C++-Prüfungen mit UBSan für die Grenzen des Planers, Regler, Rückfall, sechs Ausschlussfälle und 60 geordnete Top-k-Vergleiche. | Die Host-Auswahl prüft die Schranke mit synthetischen ganzzahligen Schlüsseln. Die konkrete Wellenreduktion auf HIP bleibt offen. |
@@ -17,6 +19,7 @@ Ausgangszweig `test61-strix` mit Commit `8544332c66097536bd5539a17ad880a6713180b
 | [Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) | 13 CPU-Vergleiche, je ein Endpunkt nach 2.048 Eingaben. Microbatches 32, 64, 65, 128, 256, 512, 1.024 und 2.048 bei Batch 2.048 sowie Batches 64 bis 1.024 bei Microbatch 64. Top-1 und Top-5-Menge jeweils gleich. Größte absolute Differenz 0,000207722 bei 32 und 65. Keine nicht endlichen Werte oder Überschreitungen der Testtoleranz. | Synthetisches CPU-Modell. Kein Nachweis zu ROCm-Hyperconnections auf gfx1151. |
 | [Routen](tools_http.md) und [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) | Ein bis fünf offene Aufrufe, einzeln und gruppiert. Ab zwei getrennten Assistant-Nachrichten scheitert die Platzanfrage. Alle gruppierten Formen erfolgreich. Bei zehn historischen Werkzeugrunden zusätzlich eine ungültige Endfolge. Insgesamt fünf erwartete Ablehnungen über Template, eine über Chat, null über Responses. | Responses konvertiert die Eingabe anders. Kein Nachweis für die im installierten Studio laufende Version oder den verlorenen Schreibversuch. |
 | [Werkzeugabläufe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) | 24 + 24 native Fälle bei Tiefe 0 und 3 mit zehn vorherigen Runden. Weitere 148 kontrollierte Aufrufe mit vier Vorschauen, 20 isolierten Speicherungen, 16 reinen Transportfällen und 108 absichtlichen Unterbrechungen. 3.125 Wertekombinationen und elf Einzelkontrollen der Ersatzwerte. Fünf gesonderte lokale MCP-Tests mit zwei verlorenen Antworten, Neustart und Rücklesen. | Die abschließende Leitungsprobe speist synthetische Antworten ausschließlich in einen separaten CPU-Testbau ein. Vorgegebene Testdaten sind keine freie Nano-Generierung. Kein Zugriff auf produktives Home Assistant. |
+| [Bild- und Textgrenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) | Kurzer PNG-Test mit 36 gleichen Token-IDs für kalten Direktlauf und MTP mit Wiederverwendung. Langer Verlauf mit 130.008 frischen Positionen, dann sechs und sieben neuen. Dabei 130.008 und 130.014 aus dem Cache, zwei tatsächliche PNG-Decodierungen. Gleiche Token-IDs bei 7.225 und 7.359. Separat 130.000 frische Textpositionen und danach ein kurzer Auftrag mit 141. | Nur synthetisches CPU-Modell. Der lange MTP-Lauf prüft Abschluss, Cache und Bildverarbeitung. Der direkte Tokenvergleich gilt für die kurzen Kontrollfälle. |
 
 ## Lokale, datensparsame Feldauswertung
 

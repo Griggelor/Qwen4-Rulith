@@ -4,6 +4,10 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Nativer HIP-Export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) und Starttests **PASS**. Separaten Build-Nachweis aus dem abgeschlossenen Lauf heruntergeladen und vor Übernahme der acht DLL-Prüfsummen anhand des GitHub-Digests geprüft. [Metadaten](../verification/analysis62/artifacts.json) aus dem abgeschlossenen Lauf fixiert. Der unabhängige Abruf und die beiden einzeln angewählten Varianten folgen.
+
+22.12.2026 · [Langkontextprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) **PASS** für 130.008 frische Positionen mit PNG, Wiederaufnahme und neues Bild sowie 130.000 frische Textpositionen mit anschließendem Kurzauftrag. [Zähler und numerische Messwerte](../verification/test62/engine/results.json) sind synthetische CPU-Nachweise.
+
 22.12.2026 · [GGML-CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149) **PASS** für 1.191.936 geordnete IDs und 21.110.784 Maskenzellen über zwei Größen. [Slot-Tabellen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477) **PASS** mit tatsächlich ausgeführten Vorschlägen bis zum vorgegebenen Limit zwei bzw. drei. [Referenzvergleich](STRIX62.md), [Prüfgrenzen](../verification/test62/engine/README.md) und [Roadmap](ROADMAP.md) aktualisiert. Der HIP-Dispatch auf dem Zielgerät bleibt **NOT_RUN**.
 
 22.12.2026 · [Werkzeug- und CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) **PASS** mit 48 nativen Varianten, 148 kontrollierten Aufrufen inklusive 20 isolierter Speicherungen, fünf MCP-Szenarien und 13 Logit-Vergleichen. Die 108 gezielt unterbrochenen Aufrufe sind Negativkontrollen. [Text und PNG](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890217) **PASS** im gesonderten kleinen CPU-Modell. Zusätzliche Prüfung der tatsächlichen GGML-Sichten und Masken angelegt. Das lokale Auswerteprogramm trennt Messläufe, Diagnose und fehlende Ausführungssignale.

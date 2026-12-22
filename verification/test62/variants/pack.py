@@ -1,0 +1,77 @@
+"""Build two explicitly selected in-process test launchers for an audited export."""
+from pathlib import Path
+import io, json, os, re, subprocess as sp, sys, zipfile
+here = Path(__file__).resolve().parent
+root = here.parents[2]
+sys.path.insert(0,str(root/'research/test62'))
+from portable import closure, digest, inventory, pe, require
+
+def index(data):
+    return {'bytes':len(data), 'sha256':digest(data)}
+
+def trial(folder, flag, name):
+    exe=folder/'hip/llama-server.exe'
+    for override, state in (({},'1 requested=1'),({flag:'0'},'0 requested=0'),
+                            ({flag:'1'},'0 requested=1'),({'Q4R_TEST62':'0'},'0 requested=0')):
+        env=dict(os.environ)
+        for key in (flag,'Q4R_TEST62'):
+            env.pop(key,None)
+        env.update(override)
+        p=sp.run([exe.resolve(),'--version'],cwd=folder,env=env,stdout=sp.PIPE,stderr=sp.STDOUT,timeout=60)
+        marker=f'Q4R_VARIANT62 profile={name} set={state}'
+        require(not p.returncode and marker.encode() in p.stdout, 'profile version/veto '+marker+' '+str(p.returncode))
+
+def build():
+    sha=os.environ['GITHUB_SHA']
+    pins,=json.loads((root/'verification/analysis62/artifacts.json').read_bytes())
+    original=Path('62-package.zip')
+    require(digest(original.read_bytes())==pins['package']['sha256'],'base package')
+    with zipfile.ZipFile(original) as outer:
+        inner,=inventory(outer)
+        raw=outer.read(inner)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        base={n:z.read(n) for n in inventory(z)}
+    payload='hip/llama-server.exe'
+    impl='llama-server-impl.dll'
+    symbols=pe(base[payload])[0][impl]
+    entry,=[s for s in symbols if isinstance(s,str) and re.fullmatch(r'\?llama_server@@YAHHPEAPEAD@Z',s)]
+    require(entry in pe(base['hip/'+impl])[1],'C++ entry point')
+    Path('server62.def').write_text('LIBRARY '+impl+'\nEXPORTS\n '+entry+'\n',encoding='ascii')
+    sp.run(['lib.exe','/nologo','/machine:x64','/def:server62.def','/out:server62.lib'],check=True)
+    for code,(name,flag) in enumerate([('PP','Q4R_NANO_PREFILL62'),('MTP','Q4R_NANO_TABLE62')],1):
+        output=Path('launcher'+name+'.exe')
+        sp.run(['cl.exe','/nologo','/std:c++17','/MD','/W4','/WX','/O2','/EHsc','/D_CRT_SECURE_NO_WARNINGS',
+                '/DQ4R_VARIANT='+str(code),str(here/'main.cpp'),'server62.lib','/Fe:'+str(output),
+                '/link','/Brepro','/INCREMENTAL:NO'],check=True)
+        changed=dict(base)
+        changed[payload]=output.read_bytes()
+        require(pe(changed[payload])[0][impl]==[entry],'server import')
+        title='Test62-Nano-'+name
+        changed['START_HIER.txt']=(
+            title+' | Experimentelles Vergleichspaket fuer Windows x64, gfx1151\r\n'
+            'In einen neuen Ordner entpacken. In Studio hip auswaehlen, .kpack daneben belassen.\r\n'
+            'Setzt im Prozess bei fehlender Vorgabe '+flag+'=1. Keine GPU-Freigabe.\r\n'
+            'Mit Test62-Studio unter gleichen Bedingungen vergleichen. Keine produktiven Schreibtests.\r\n'
+        ).encode('ascii')
+        manifest=json.loads(changed.pop('portable-manifest.json'))
+        require(manifest['build_id']==pins['commit'],'engine identity')
+        manifest.update(variant=dict(name=title,flag=flag,default=1,launcher_source=sha,
+            launcher_cpp=digest((here/'main.cpp').read_bytes()),base_inner=digest(raw),
+            base_outer=pins['package']['sha256'],base_launcher=digest(base[payload])))
+        manifest['checks']['pe']=closure(changed)
+        manifest['files']={n:index(b) for n,b in sorted(changed.items())}
+        changed['portable-manifest.json']=(json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode()
+        target=Path('Qwen4-Rulith_Portable_gfx1151_'+title+'.zip')
+        with zipfile.ZipFile(target,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+            for n,b in sorted(changed.items()):
+                z.writestr(n,b)
+        with zipfile.ZipFile(target) as z:
+            require(inventory(z)==set(base),'variant contents')
+            delta={n for n in base if z.read(n)!=base[n]}
+            require(delta=={payload,'START_HIER.txt','portable-manifest.json'},'variant delta')
+            require(all(index(z.read(n))==m for n,m in manifest['files'].items()),'variant manifest')
+            z.extractall(name)
+        trial(Path(name),flag,name)
+        print('VARIANT62',name,target.stat().st_size,digest(target.read_bytes()),digest(changed[payload]),flush=True)
+if __name__=='__main__':
+    build()

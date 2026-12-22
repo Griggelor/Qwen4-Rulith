@@ -1,0 +1,240 @@
+{
+  "version": 62,
+  "source_commit": "d66da40f357372ab1dc7035424cfee2b59e15047",
+  "cpu_reference": {
+    "run": 51033890191,
+    "model": "synthetic",
+    "gpu": "NOT_RUN",
+    "compared": [
+      {
+        "batch": 2048,
+        "ubatch": 64,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 32,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0.00020772200000002128,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 65,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0.00020772200000002128,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 128,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 256,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 512,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 1024,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 2048,
+        "ubatch": 2048,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 64,
+        "ubatch": 64,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 128,
+        "ubatch": 64,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 256,
+        "ubatch": 64,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 512,
+        "ubatch": 64,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      },
+      {
+        "batch": 1024,
+        "ubatch": 64,
+        "positions": [
+          2048
+        ],
+        "top1": 1,
+        "top5_set": 1,
+        "max_abs": 0,
+        "nonfinite": 0,
+        "outside": 0
+      }
+    ],
+    "reference_batch": 2048,
+    "reference_ubatch": 64,
+    "absolute_tolerance": 0.001,
+    "relative_tolerance": 0.001
+  },
+  "cpu_tools": {
+    "run": 51033890191,
+    "native_per_depth": {
+      "0": 24,
+      "3": 24
+    },
+    "prior_rounds": 10,
+    "pending_rejections": {
+      "template": 5,
+      "chat": 1,
+      "responses": 0
+    },
+    "controlled": {
+      "preview": 4,
+      "isolated_saved": 20,
+      "transport_only": 16,
+      "interrupted": 108
+    },
+    "mcp_scenarios": 5
+  },
+  "cpu_graph": {
+    "run": 51035731149,
+    "comparisons": [
+      {
+        "cells": 8192,
+        "rows": 449,
+        "ordered_ids": 919552,
+        "mask_cells": 3678208
+      },
+      {
+        "cells": 131072,
+        "rows": 133,
+        "ordered_ids": 272384,
+        "mask_cells": 17432576
+      }
+    ]
+  },
+  "cpu_admission": {
+    "run": 51034946477,
+    "isolated": true,
+    "proposed": {
+      "cap2": [
+        1,
+        2
+      ],
+      "cap3": [
+        1,
+        2,
+        3
+      ]
+    },
+    "qscale_veto": true
+  },
+  "cpu_media": {
+    "run": 51033890361,
+    "first_fresh": 130008,
+    "next_cached": [
+      130008,
+      130014
+    ],
+    "png_decodes": 2,
+    "cold_text": 130000,
+    "subsequent_short": 141
+  },
+  "real_weights": "NOT_RUN",
+  "studio": "NOT_RUN",
+  "gpu_parity": "NOT_RUN",
+  "rates_130k": "NOT_RUN",
+  "actual_home_assistant": "NOT_RUN"
+}
