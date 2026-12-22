@@ -6,7 +6,7 @@
 
 | Status | Gegenstand |
 | --- | --- |
-| PASS | [G63b für unverändertes Studio](PORTABLE.md#gufo-für-unverändertes-studio) mit Gufo-Direktstart und Adapter im benutzerdefinierten llama.cpp-Ordner. Windows-CLI, Paketprüfung und isolierte Ordnerauswahl bestanden. |
+| PASS | [G63c für unverändertes Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51070844816/artifacts/17551822411). [Windows-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51070844816), echte Gufo-CLI, Archivprüfung, isolierte Studio-Argumente und Ordnerauswahl bestanden. |
 | FAIL | G63 verweigert im Feld `--spec-default` mit Exitcode 2 vor dem Start von Gufo. |
 | PASS | [OwnGufo, Branch studio](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio). G63c akzeptiert den Schalter im lokalen Prozesstest. |
 | NOT_RUN | G63c auf der Radeon 8060S mit echtem Studio und Modell. |
@@ -19,6 +19,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+22.12.2026 · [G63c-Windows-Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51070844816) **PASS**. 20 Windows-Tests und neun Wiederholungen mit den verpackten Startern und simuliertem Kindprozess. Fünf isolierte MCP-Szenarien bestanden. Die echte Gufo-CLI meldet die benötigten Optionen. Das erneut heruntergeladene [Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51070844816/artifacts/17551822411) hat 393 Dateien. Alle 392 Manifestprüfsummen und die beiden ZIP-Prüfsummen stimmen. Der [isolierte Starttest](../verification/analysis62/stock_launch63c.py) bestand zwölf Argumentkombinationen mit der ausgelieferten Laufzeit. Echte Studio-Sitzung, Nano, MTP-Vorschläge und Vision auf gfx1151 **NOT_RUN**. [Details und Grenzen](G63.md).
 
 22.12.2026 · [G63c-Quellstand](https://github.com/Griggelor/OwnGufo/commit/d529a9391060cc3b6d5700e3ab38b713c5d344f2) und [Windows-Prüflauf](../.github/workflows/gufo63c.yml) vorbereitet. G63-Abbruch reproduziert. Das automatische `--spec-default` bleibt im Adapter, die nativen Drafter-Profile bleiben erhalten. Denkmodus-Vorgaben für Zählung und Chat geprüft. 19 lokale Tests bestanden, eine Windows-Prüfung ausstehend. Lokale Archivprüfung und isolierte Ordnererkennung bestanden. Der Nutzer hat den GitHub-Fork angelegt. `main` bleibt frei für Upstream.
 

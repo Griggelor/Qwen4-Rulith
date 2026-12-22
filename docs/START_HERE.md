@@ -1,6 +1,6 @@
 # Einstieg · Test62
 
-**Aktuell wird [Gufo über die vorhandene Ordnerauswahl](../gufo63/README.md) getestet.** [Pakete](PORTABLE.md#gufo-für-unverändertes-studio) · [Prüfprotokoll](G63.md). Studio bleibt unverändert. Der Test62-Installationsweg unten gilt weiterhin für Rulith.
+**Aktuell wird [OwnGufo G63c über die vorhandene Ordnerauswahl](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio) getestet.** [Pakete](PORTABLE.md#gufo-für-unverändertes-studio) · [Prüfprotokoll](G63.md). Studio bleibt unverändert. Bei einem Abbruch mit `--spec-default` das neue Paket separat entpacken und dessen `hip` auswählen. Spekulative Dekodierung auf Auto lassen. Der Test62-Installationsweg unten gilt weiterhin für Rulith.
 
 [Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
 
