@@ -15,9 +15,11 @@ Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeic
 
 **[Namensprüfung zu oMLX #6647](../verification/test62/README.md)** · [84 kontrollierte Anfragen bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51017080187), einschließlich der bisherigen 52. Die acht neuen vollständigen Updates behielten den exakten Namen bei, auch bei einer ebenfalls gültigen Kurzform. 24 weitere Abbrüche wurden gesperrt. Der tatsächlich an Nano übergebene Katalog und der damalige Verlauf in Studio bleiben unbekannt.
 
-**Subtraktion in Vorlagen** · Die neue Textsimulation motiviert zwei zusätzliche Fälle mit sechs äußeren Feldern und nur `config.state` im Inneren. Der HTTP-Versuch mit einem Schnitt unmittelbar vor oder nach dem Minus steht noch aus. Aus der Simulation liegt kein ausgeführter Werkzeugaufruf vor.
+**Subtraktion in Vorlagen** · Die neue Textsimulation motiviert zwei zusätzliche Fälle mit sechs äußeren Feldern und nur `config.state` im Inneren. Erster Lauf im synthetischen Test abgebrochen, Wiederholung mit angepasster Steuerung der vorgegebenen Token ausstehend. Aus der Simulation liegt kein ausgeführter Werkzeugaufruf vor.
 
 ## Chronik Test61
+
+22.12.2026 · [Erster Versuch](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018074969) FAIL. Die erste geplante vollständige Ausgabe mit Schnitt im offenen JSON-String endete mit HTTP 422 und `interrupted`. Bereits bevorzugte Token wie der Werkzeugname sind innerhalb einer Zeichenkette erneut zulässig. Keine Rohfolge im Protokoll. Nur für diese synthetischen Sechs-Token-Fälle die Wiederholung der stark bevorzugten Teststücke abgewertet. Keine Änderung der Engine oder ihres Profils.
 
 22.12.2026 · [Prüfung der Argumente](../verification/test62/template_http.py) um beide synthetischen Teiländerungen ergänzt. Der Test trennt Zeichen im JSON-String von der Namensprüfung vor `[ARGS]`. Bei den neuen Fällen wird ausschließlich der Transport bewertet. Die tatsächliche Übernahme ausgelassener Felder hängt vom Dienst und seinem Formular ab.
 

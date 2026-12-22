@@ -107,6 +107,12 @@ def exercise(url, name, kind, depth, parts):
                         messages=[dict(role='user', content='Run the synthetic tool check.')],
                         temperature=0.6, top_p=0.95, min_p=0, seed=7, top_k=20,
                         max_tokens=limit, logit_bias=bias if kind == FULL or kind in STATE_ONLY else fixture.BIAS)
+            if kind in STATE_ONLY:
+                # Inside an open JSON string, already emitted, high-bias pieces
+                # such as the tool name are legal content. Keep the synthetic
+                # six-piece sequence ordered only for these two fixtures.
+                assert count == len(set(fixture.PIECES)) == 6
+                body.update(repeat_last_n=count, repeat_penalty=4.0)
             status, data = fixture.post(url, '/v1/chat/completions', body)
             if limit <= count:
                 # After the header or even with closed JSON, a length stop is not a commit.
