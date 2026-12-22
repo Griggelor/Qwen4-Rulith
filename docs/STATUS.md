@@ -15,9 +15,11 @@ Arbeitszweig [test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test6
 | [Nano mit echtem Bildencoder](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069483) | **PASS** für die synthetischen langen Eingaben, beide PNGs, Wiederverwendung und kurze Folgeanfrage nach reinem 130k-Prefill. |
 | [Nano mit isolierter Zulassung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50931385879) | **PASS** für automatisches Lernen bei Sampling, vorgegebene Breite zwei und Abschaltung. Greedy-Text und PNG-Ausgaben stimmen mit der direkten Referenz überein. |
 | [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652628) | **PASS** für drei HTTP-Konfigurationen. Ursprung der neun früheren Ablehnungen mangels vollständiger originaler Rollenfolge weiterhin **offen**. |
-| 8060S, echte Gewichte, Unsloth Studio, GPU-Dispatch und -Parität, Durchsatz, Leistungsaufnahme und NPU | **NOT_RUN** für Test60. Die beiden neuen HIP-Versuche und die Werkzeugkorrektur bleiben standardmäßig aus. |
+| Radeon 8060S im Feld | Vier Test60-Starts, darunter eine begrenzte Nano-Wiederholung. MTP aktiv, Nano-Breitenregler bei beiden Starts inaktiv. MCP-Persistenz offen. Kontrollierte GPU-Parität, Energie und NPU **NOT_RUN**. |
 
 ## Chronik Test60
+
+22.12.2026 · Erste Feldserie mit vier Starts ausgewertet. Für die Test61-Planung prüft eine [isolierte CPU-Messung](../verification/analysis61/parser.cpp) mit [eigenem Lauf](../.github/workflows/test61-parser.yml) die Verarbeitung synthetischer Nano-Werkzeugaufrufe und die Ausgabe der Chat-Completions-Deltas. Der Test sendet keine Schreibbefehle und verändert weder Paket noch Bauanleitung.
 
 22.12.2026 · [Paketabnahme](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) und [Versionsvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696) abgeschlossen. [Prüfsummen](PORTABLE.md), [Baunachweis](../verification/analysis60/native.json) und [Paketnachweis](../verification/analysis60/package.json) sind für den heruntergeladenen Stand festgeschrieben. Die eingebetteten NOT_RUN-Felder beschreiben die Lage beim Erstellen des ZIP vor dem nachfolgenden Smoke-Test.
 
