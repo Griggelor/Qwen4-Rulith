@@ -2,7 +2,7 @@ name: Test62 isolated Nano width learning with projector
 on:
   push:
     branches: [test62-strix]
-    paths: ['.github/workflows/test62-admission.yml', 'verification/analysis60/admission.py','verification/analysis60/queues.py', 'research/test62/**']
+    paths: ['verification/test62/engine/tables.py','.github/workflows/test62-admission.yml', 'verification/analysis60/admission.py','verification/analysis60/queues.py', 'research/test62/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,5 +47,7 @@ jobs:
           cmake -S work/rulith/src/llama.cpp -B work/cpu -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=OFF -DGGML_HIP=OFF -DLLAMA_CURL=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON "-DCMAKE_CXX_FLAGS=-DQ4R_BUILD44=%GITHUB_SHA% -I%CD:\=/%/work/ort52"
           if errorlevel 1 exit /b 1
           ninja -C work/cpu -j 4 llama-server
+      - name: Check both tables, actual caps, QScale veto and rollback
+        run: python -u verification/test38/fixture.py verification/test62/engine/tables.py "$pwd/work/cpu/bin/llama-server.exe"
       - name: Compare greedy outputs and verify sampled width choices
         run: python -u verification/test38/fixture.py verification/analysis60/admission.py "$pwd/work/cpu/bin/llama-server.exe"

@@ -4,6 +4,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Quellabgleich und Host-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890398) **PASS**. Das Prüfsystem bekommt einen eigenen Lauf mit vorgegebenen Slot-Tabellen, zwei verschiedenen Limits, QScale-Veto und Rückfall. Hierfür identifiziert ein separater CPU-Testbau das kleine Prüfmodell explizit als Nano. Seine Binärdateien gelangen nicht ins Studio-Paket.
+
 22.12.2026 · [Build d66da40](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) gestartet. Lokale C++17-Tests mit UBSan **PASS** für Gruppen, Tabellen, Klonen und 60 geordnete Top-k-Vergleiche auf der CPU. Getrennte Windows-Prüfungen für den unveränderten Server, vorbereitete Testmodelle und isolierte Testeingriffe angelegt. Der Prozessorvergleich beweist keine HIP-Ausführung.
 
 22.12.2026 · Overlay für Windows HIP aus dem geprüften Test61-Stand abgeleitet. Lokaler Abgleich der 152 Quelldateien bestanden. Native Erstellung und CPU-Prüfungen folgen. **NOT_RUN** für GPU-Parität, reale Werkzeuge und Durchsatz. Die Referenz bleibt bis zur Prüfung verfügbar.
