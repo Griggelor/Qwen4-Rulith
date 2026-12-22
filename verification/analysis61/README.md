@@ -21,3 +21,7 @@ Der [Workflow](../../.github/workflows/test61-parser.yml) baut [parser.cpp](pars
 - `final_call` zählt Varianten mit mindestens einem Aufruf, `final_object` nur Fälle mit genau einem Aufruf und lesbarem Objekt. `any_delta` zählt Varianten mit mindestens einem Tool-Delta auch beim direkten Abschluss im Prüfprogramm. Diese Zahl ist keine Netzwerkbeobachtung. `exception` zählt Ausnahmen der geprüften Kette.
 - `chat_eos_tool` und `chat_limit_length` prüfen die beiden Chat-Stoppgründe am identischen Endzustand. `responses_eos_call` und `responses_limit_call` zählen Varianten mit wenigstens einem als abgeschlossen markierten Funktionsaufruf in einer abgeschlossenen Responses-Antwort. `invalid_json_items_limit` zählt darin einzelne fehlende oder unlesbare Argumentobjekte. Lesbare Objekte können trotzdem das Schema verletzen. Es wird keine Ausführung ausgelöst.
 - Die CI verlangt im zweiten Lauf korrekte Positivfälle. Die Negativfälle messen den Iststand. Ein grüner Lauf bescheinigt ihnen **keine** sichere Behandlung. Test61 muss daraus verbindliche Prüfungen einschließlich Client, HTTP, Abbrüchen und keinerlei unerwünschter Schreibwirkung machen.
+
+## Test61-Paketnachweise
+
+Der allgemeine Versionsvergleich liest seine Prüfsummen aus diesem Verzeichnis. [Archiv-IDs](artifacts.json), [DLL-Hashes](native.json) und [Paketbericht](package.json) beziehen sich auf das exportierte Test61-Paket. [Archivprüfung](archive.py) und [Vergleich](compare.py) lesen die heruntergeladenen Originale. Die Vorstudie oben bezieht sich weiterhin auf Test60.
