@@ -1,6 +1,14 @@
 # Consolidated development protocol
 
-## 2026-12-22 · Planned Test60 comparisons
+## 2026-12-22 · Test60 measurement contract
+
+[Implemented controls](BUILD60.md) · [Local experiments and counter definitions](../verification/analysis60/README.md) · [Status](STATUS.md)
+
+Compare the original Test59 server with the Test60 default and with `Q4R_TEST60=0` in that same binary. Use at least three paired runs with alternating order. Keep the first cold start separate. Compare wall time through the complete response, time to first token, fresh and cached prompt lengths, generated tokens, stop reason, high-water memory and correctness. Report each pair and its median, including runs where a controller loses. Never count truncated or guarded answers as speedups.
+
+For dual text, collect complete `Q4R_FLASH60_TOTAL` bins. Catch-up is already included in `us` and may reflect earlier work. A loaded pair can complete a short task before the first DFlash2 probe. Missing proposals do not establish DFlash2 throughput. Compare against a separately verified single-MTP process. Nano choice logs count blocks, not individual proposals. Muse availability beyond seven is an upper bound. Trace and enqueue markers cannot qualify GPU execution, numerical parity or performance.
+
+## 2026-12-22 · Original Test60 comparison plan
 
 [Long Nano session](AGENT59.md) · [Planner bounds and external evidence](STRIX60.md) · [Roadmap](ROADMAP.md)
 

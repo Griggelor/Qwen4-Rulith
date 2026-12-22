@@ -77,9 +77,13 @@ def trial(exe,root,mode):
     if enabled:
         assert 'Q4R_NANO60_LOOKUP projector=1 media=1 text_exact=0 veto=1' in data
         assert 'Q4R_NANO60_LOOKUP projector=1 media=0' in data
-        sampled=re.split(r'Q4R_ADAPT reset [^\n]*sampled=1',data)[-1]
+        # End-of-request budget contraction starts a new timing segment at cap=2.
+        # Keep every cap=3 choice after the first sampled reset, including earlier
+        # blocks. The last reset alone only covers the tail of the request.
+        sampled=re.split(r'Q4R_ADAPT reset [^\n]*sampled=1',data,maxsplit=1)[-1]
         assert re.search(r'Q4R_ADAPT reset [^\n]*sampled=1',data)
         choices=re.findall(r'Q4R_NANO60_CHOICE width=(\d+) cap=3 samples=(\d+),(\d+),(\d+)',sampled)
+        print('full-cap sampled choices',mode,len(choices),choices[-1:] or 'none',flush=True)
         if mode=='fixed': assert choices and {x[0] for x in choices}=={'2'},choices
         if mode=='auto': assert choices and all(int(n)>=4 for n in choices[-1][1:]),choices
     else: assert 'Q4R_NANO60_CHOICE' not in data
