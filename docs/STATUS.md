@@ -1,8 +1,10 @@
-# Test60 · Studio-Paket geprüft · 22.12.2026
+# Test60 · Erste Feldserie und Test61-Planung · 22.12.2026
 
 **[Test60 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894)** · [Start](START_HERE.md) · [Anleitung und Schalter](BUILD60.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis60/README.md)
 
 Arbeitszweig [test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test60-strix). Das Paket stammt aus [`50b2b7cdaf1c`](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e). Alle nachfolgenden Änderungen auf diesem Zweig betreffen Prüfungen und Dokumentation. Der vorherige [Test59-Stand](BUILD59.md) bleibt separat verfügbar.
+
+[Vier Feldläufe](FIELD60.md) · [Werkzeugbefund und Quellen](TOOLS61.md) · [Test61-Plan](ROADMAP.md) · [Reproduktion](../verification/analysis61/README.md). Der nächste Schritt ist die verlässliche Finalisierung von Tool Calls. Die Ursache des konkreten Speicherfehlers bleibt offen. Test60 ist weiterhin das aktuelle Paket.
 
 | Kontrolle | Ergebnis |
 | --- | --- |
@@ -16,9 +18,12 @@ Arbeitszweig [test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test6
 | [Nano mit isolierter Zulassung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50931385879) | **PASS** für automatisches Lernen bei Sampling, vorgegebene Breite zwei und Abschaltung. Greedy-Text und PNG-Ausgaben stimmen mit der direkten Referenz überein. |
 | [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652628) | **PASS** für drei HTTP-Konfigurationen. Ursprung der neun früheren Ablehnungen mangels vollständiger originaler Rollenfolge weiterhin **offen**. |
 | Radeon 8060S im Feld | Vier Test60-Starts, darunter eine begrenzte Nano-Wiederholung. MTP aktiv, Nano-Breitenregler bei beiden Starts inaktiv. MCP-Persistenz offen. Kontrollierte GPU-Parität, Energie und NPU **NOT_RUN**. |
-| Nano-Parser auf Windows-CPU | 475 gültige Varianten rekonstruiert. Abgeschnittenes JSON kann als Aufruf im Serverzustand bleiben. Auswirkungen auf den konkreten Schreibversuch offen. |
+| [Nano-Parser auf Windows-CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50943881813) | **PASS** für 475 gültige Varianten. **FAIL** für den sicheren Abschluss der künstlich defekten Eingaben. 60 abgeschnittene und 16 falsch maskierte Varianten mit ungültigem JSON wurden bei simuliertem Limit als abgeschlossene Funktionsaufrufe in Responses ausgegeben. |
+| Studio bis zur persistenten Änderung | **NOT_RUN** als kontrollierte Reproduktion. Der berichtete Fehler und der erfolgreiche Modellwechsel sind nicht mit einem einzelnen Serverauftrag korreliert. |
 
 ## Chronik Test60
+
+22.12.2026 · [Zweiter Parserlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50943881813) mit [904 Verarbeitungsvarianten](../verification/analysis61/parser.csv) abgeschlossen. Der Abschluss hängt bei ungültigem Escape von der Stream-Aufteilung ab. Diagnose und Abnahme für Test61 in der [Roadmap](ROADMAP.md) festgelegt. [Test60-Feldwerte](FIELD60.md) mit 26 Zeitmessungen, einer begrenzten Wiederholung und einem zusätzlichen Abbruch nachgerechnet. Kein Eingriff in Installation, Engine oder Paket.
 
 22.12.2026 · [Erster Parserlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50943063308) mit Test60-Quellen. 60 von 60 künstlich abgeschnittenen Aufrufen verbleiben als Aufruf ohne vollständiges JSON-Objekt. Bei einem falschen Escape hängt der Endzustand von der Stückelung ab. Der Nachtest prüft zusätzlich die JSON-Endausgabe für Chat Completions und Responses bei zwei Stoppgründen. Die [lokale Feldrechnung](../verification/analysis61/field.py) gleicht Endzähler und Zeiten ab.
 

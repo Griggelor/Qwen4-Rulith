@@ -11,7 +11,7 @@ GitHub nennt als Ablaufdatum 21.01.2027 um 01:28 Uhr MEZ. Angemeldet herunterlad
 | GitHub-Archiv | 150100593 | `24381ac2b0ed5844aacbadd83b0bbf9eee98c75cd78ac0e69d80d7e218c23531` |
 | `Qwen4-Rulith_Portable_gfx1151_Test60-Studio.zip` | 150100385 | `2de33410bbf7066b11598c75c806cea308f2ffe5d5e527ee387adc65eb648766` |
 
-[Artefakt-IDs](../verification/analysis60/artifacts.json) · [Acht native DLLs](../verification/analysis60/native.json) · [Manifest und Importprüfung](../verification/analysis60/package.json) · [Prüfstatus](STATUS.md). Die neue Distribution enthält die bisherige Laufzeit mit beiden Kernelpaketen, Lizenztexten und Herkunftsnachweis. Experimentell, ohne Nachweis auf dem Zielgerät.
+[Artefakt-IDs](../verification/analysis60/artifacts.json) · [Acht native DLLs](../verification/analysis60/native.json) · [Manifest und Importprüfung](../verification/analysis60/package.json) · [Prüfstatus](STATUS.md). Die neue Distribution enthält die bisherige Laufzeit mit beiden Kernelpaketen, Lizenztexten und Herkunftsnachweis. Experimentelles Paket mit [ersten Feldmessungen](FIELD60.md). Die kontrollierte GPU-Parität ist offen. [Bekannte Grenzen der Werkzeugausgabe](TOOLS61.md).
 
 ## Test59 · Windows x64 für Unsloth Studio
 

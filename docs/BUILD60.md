@@ -2,6 +2,8 @@
 
 **Windows x64 · Radeon 8060S · gfx1151** · [Download und Prüfsummen](PORTABLE.md) · [Prüfstatus](STATUS.md) · [Roadmap](ROADMAP.md) · [Messverfahren](BENCHMARK_PROTOCOL.md)
 
+**Befund nach der Auslieferung.** Beide [Nano-Feldstarts](FIELD60.md) melden `Q4R_NANO60 active=0` trotz aktivem MTP. Der [Parser-Nachtest](TOOLS61.md) zeigt unvollständige Funktionsaufrufe mit positivem Abschlussstatus. Bei Schreibzugriffen Rückmeldung und gespeicherten Zustand prüfen. Die optionale Fortsetzung für eingehende Nachrichten behebt diesen Ausgabefehler nicht.
+
 ## Erstversuch
 
 Das GitHub-Archiv und das darin liegende `Qwen4-Rulith_Portable_gfx1151_Test60-Studio.zip` in einen neuen Ordner entpacken. In Unsloth Studio den Unterordner `hip` wählen. `.kpack` bleibt direkt daneben. Frühere Installationen unverändert lassen. Modelle, Projektoren und Drafter kommen weiter aus der vorhandenen Installation. Der Standardlauf braucht keine Skripte oder zusätzlichen Einstellungen.

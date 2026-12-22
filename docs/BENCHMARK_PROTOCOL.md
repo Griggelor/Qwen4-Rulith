@@ -1,5 +1,13 @@
 # Consolidated development protocol
 
+## 2026-12-22 · Test61 acceptance plan
+
+[Baseline on device](FIELD60.md) · [Server finalization](TOOLS61.md) · [Reproduction](../verification/analysis61/README.md) · [Test matrix](ROADMAP.md)
+
+Measure first-attempt success and wall time through an independently verified persistent change. Use synthetic data with an isolated state store. Reset the store and the conversation between arms. Keep retries, failures, duplicate writes and inconclusive outcomes visible. Record whether the expected formula survives a fresh session and restart and produces the expected values on two inputs. The server alone cannot assert a commit. Never retry a write with unknown outcome before checking state.
+
+Separate the input template, sampler and grammar, streaming parser, endpoint serializer, client tool selection, MCP acknowledgment and readback. Test normal EOS, length cutoff, cancellation, split escapes, invalid schema, duplicate keys and mixed valid and invalid calls. Require zero unintended side effects. Keep raw production arguments, tool results and private identifiers out of diagnostics. Compare effective GPU paths at fixed input positions separately from sampled case outcomes and timing.
+
 ## 2026-12-22 · Test60 measurement contract
 
 [Implemented controls](BUILD60.md) · [Local experiments and counter definitions](../verification/analysis60/README.md) · [Status](STATUS.md)
