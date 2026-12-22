@@ -6,6 +6,8 @@
 
 ## Test63 · Vorschlag nach dem Gerätetest
 
+**Neue Messung mit Gufo Full.** [Studio über Lemonade](FIELD62.md#gufo-full-im-langen-studio-chat) erreicht 49,4 TG über 805 Tokens bei 118.911 Promptpositionen und 1.984 PP über 4.163 neue Positionen. Rund 40,34 ms je Runde bei 1,985 Folgetokens als Orientierung. Vor dem Leistungsvergleich je Backend den effektiven Kontext, gleiche Bild- und Nachrichtenfolge, Kaltstart und eventuelle Kürzungen prüfen. Sechs 400-Antworten vor drei erfolgreichen Anfragen separat erfassen. Zeit bis zum ersten Token auch ab dem allerersten Aufruf messen. Ein erfolgreicher verkürzter Versuch zählt nicht als Vollvergleich.
+
 **Nano zuerst.** Den Gewinn beim langen Aufbau sichern und die Zeit im Zielmodell senken. Für die beobachteten 134.073 Positionen fehlen noch 68,20 s bis 2.000 PP. Bei der beobachteten Ausbeute der adaptiven Variante muss die Runde für 50 TG von 57,49 auf 38,57 ms fallen. Eine breitere Suche nach Draft-Längen ist derzeit nachrangig. Kein neues Paket oder Wechsel des Standards beschlossen.
 
 | Priorität | Versuch und Einfluss | Entscheidung |

@@ -14,6 +14,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Gufo Full im langen Studio-Chat](FIELD62.md#gufo-full-im-langen-studio-chat). Drei reguläre Antworten und sechs Kontextfehler in drei Gruppen. 49,4 TG über 805 Tokens bei 118.911 Promptpositionen. Die 1.984 PP gelten für 4.163 frische Positionen. Der vollständige 134k-Kaltstart mit neun nachgewiesenen Bildern bleibt offen. [Messplan](ROADMAP.md) um Prüfung des Kontextfensters, der Kürzungen und der Zeit einschließlich Neuversuchen ergänzt. Keine Engine-Änderung.
+
 22.12.2026 · [Lokaler Gufo-Vergleich in Lemonade](FIELD62.md#gufo-unter-windows-in-lemonade) auf Windows/gfx1151. **PASS** für zwei reguläre Kurzantworten mit aktiver Spekulation und stimmigen Rundensummen. **NOT_RUN** für den gepaarten Vergleich mit Rulith bei gleichem Modell, identischer Eingabe und gleichem Sampling sowie für einen langen Bildchat und die Wirkung von Werkzeugaufrufen unter Gufo. Nur Auswertung und [Messplan](ROADMAP.md) ergänzt.
 
 22.12.2026 · [Nano-Sampling](FIELD62.md#nano-sampling-im-studio-vergleich) mit Mistrals Modellkarte und dem Eingabefeld von Studio abgeglichen. In allen drei Feldläufen Präsenzstrafe 1,5 über 64 Tokens. Qualitätsvergleich mit neutralen Strafen und Mistral-Profil **NOT_RUN**. Keine Änderung der Pakete oder Nutzereinstellungen.

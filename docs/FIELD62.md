@@ -99,6 +99,47 @@ Die Cacheübernahme der zweiten Anfrage dauerte 5,7 ms. Der gleiche Präfix von 
 
 **Warum sieben kein Zielwert für die Draft-Länge ist.** Im untersuchten [Gufo-Quellstand](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/models/nemochonk_nano/nemochonk_engine.hpp#L268-L277) erlaubt eine Prüfung acht Zeilen. Der reguläre MTP-Kopf hat Tiefe drei. Für Treffer aus dem Kontext sind bis zu sieben Vorschläge vorgesehen. Der [Vorschlagspfad](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/models/nemochonk_nano/nemochonk_speculative.cpp#L599-L652) unterscheidet diese Quellen. Ein [gesampelter Pfad](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/models/nemochonk_nano/nemochonk_speculative.cpp#L675-L712) nutzt eine Wahrscheinlichkeitsschwelle für weitere Vorschläge. Das Nutzerlog belegt weder die exakte Version noch den Quellenmix. Für Test63 daher Breite, Zeit und Ertrag nach Quelle trennen. Aus dem protokollierten Limit allein folgt keine Änderung des Rulith-Profils.
 
+## Gufo Full im langen Studio-Chat
+
+22.12.2026 · Unsloth Studio über Lemonade unter Windows. Der Nutzer startete den zurückgespulten Bildchat. Der Ausschnitt setzt bei einem bereits aufgebauten Zustand von 114.643 Positionen ein. **PASS** für drei abgeschlossene Antworten mit spekulativer Generierung. **FAIL** für sechs HTTP-Anfragen mit `context_length_exceeded`. **UNQUALIFIED** als gepaarter Kaltstart mit Test62. Der Alias endet diesmal auf `Full`. Die vorigen 262.144 Positionen, Gewichte, Projektion und Sampler des anderen Alias sind für diesen Prozess nicht belegt.
+
+| Erfolgreicher Versuch | Prompt | Wiederverwendet | Frisch | Ausgabe | PP / TG in Tokens/s | Zeit bis zum ersten Token laut Gufo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 114.698 | 114.643 live | 55 | 50 | 436,8 / 60,9 | 158,8 ms |
+| 2 | 115.880 | 114.748 live | 1.132 | 43 | 1.573,4 / 61,2 | 748,7 ms |
+| 3 | 118.911 | 114.748 aus RAM | 4.163 | 805 | 1.984,0 / 49,4 | 2.157,6 ms |
+
+Der lange Durchlauf endet bei 119.716 Positionen. 96,50 % des Prompts waren bereits vorhanden. Die Wiederherstellung aus dem RAM dauerte 20,3 ms. Der dritte Versuch setzt erneut am Zustand nach der ersten Antwort an. Zur unmittelbaren Vorgängergrenze von 115.923 fehlen 1.175 wiederverwendete Positionen. Das kann erneute Verarbeitung umfassen und belegt keinen Verlust dieser Inhalte. Ein identischer Präfix ist kein Beweis für identische Bilder oder den vollständigen Verlauf.
+
+### Zeit je Prüfrunde
+
+| Versuch | Angenommen / angeboten | Runden | Vorschläge je Runde | Folgetokens je Runde | Geschätzte ms je Runde |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 33 / 65 | 17 | 3,824 | 2,882 | 49,09 |
+| 2 | 26 / 44 | 17 | 2,588 | 2,471 | 42,48 |
+| 3 | 400 / 910 | 405 | 2,247 | 1,985 | 40,34 |
+
+In allen drei Versuchen ist die Ausgabe gleich angenommene Tokens plus Runden. Für die Rate nach dem ersten Token zählen (Ausgabe − 1) / Runden. Die Schätzung (HTTP-Dauer − Zeit bis zum ersten Token) / Runden enthält Nebenkosten. Im langen Versuch (18.494,7 − 2.157,6) / 405 = 40,34 ms. Die beiden sehr kurzen Antworten haben zusammen nur 34 Runden. Die erste liegt mit den gezählten Vorschlägen über drei je Runde. Die Quelle der Vorschläge ist offen.
+
+Zum Vergleich die jeweils letzte lange Antwort aus den drei lokalen Test62-Logs. Die Messgrenze dort ist `gen_ms / verifies`. Die Promptgrößen ergeben sich aus vorhandenen und neuen Positionen.
+
+| Lauf | Prompt | Ausgabe | Folgetokens / Runde | ms / Runde | TG |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Test62 Studio | 142.361 | 820 | 2,089 | 68,83 | 30,35 |
+| Test62 Nano-PP | 139.187 | 861 | 1,924 | 68,36 | 28,14 |
+| Test62 Nano-MTP | 148.882 | 659 | 1,880 | 59,36 | 31,67 |
+
+Ähnliche Ausbeute bei deutlich kürzeren Runden macht die Kosten im Zielmodell weiter zur Priorität. Der lange Gufo-Lauf hat gegenüber dem eigenen Kurzlauf mit 1.271 Tokens eine etwas längere Runde (40,34 gegenüber 37,83 ms) und eine kleinere Ausbeute (1,985 gegenüber 2,272). Der Kontext allein erklärt den Unterschied nicht nachweislich. Die Vergleiche sind wegen anderer Prompts, Kontextgrößen, möglicher Modell- und Samplerunterschiede sowie unterschiedlicher Zeitgrenzen keine Messung eines isolierten Engine-Vorteils.
+
+### Sechs Kontextfehler vor drei Antworten
+
+Alle drei Gruppen zeigen dasselbe Muster. Zunächst rund 7,0 MB mit HTTP 400, dann jedes Mal exakt 1.071.391 Bytes mit demselben Fehler, anschließend rund 1,90 bis 1,91 MB mit HTTP 200. Die Nutzlast schrumpft vom ersten zum erfolgreichen Request in den ersten beiden Gruppen um jeweils exakt 5.114.561 Bytes, in der letzten um 5.119.613 Bytes. Das spricht für eine systematische Änderung des Requests. Bytes verraten weder die Tokenzahl noch die Anzahl der übertragenen Bilder.
+
+- Die sechs Fehler beanspruchen bei Gufo zusammen 455,3 ms. Vom jeweils ersten POST bei Lemonade bis zum Empfang der erfolgreichen Anfrage bei Gufo vergehen 1,721 / 1,789 / 1,805 s. Diese Zeit enthält auch Transport und Verarbeitung zwischen den Anfragen. In der letzten Gruppe ergeben sich rund 3,96 s bis zum ersten Token und 20,30 s bis zum Ende. Die Anzeige von 49,4 t/s beschreibt die Ausgabephase.
+- [Gufo prüft die Promptlänge](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/serving/text/text_generation_scheduler.cpp#L3077-L3088) gegen das wirksame Kontextfenster und benötigt einen freien Platz. [Auch andere Längenfehler](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/serving/api/openai_chat.cpp#L1074-L1081) können den gleichen Fehlercode erhalten. Die konkrete Meldung fehlt. Ein Fenster von 131.072 würde bereits für Test62 mit 134.073 Positionen nicht reichen. Die tatsächliche Größe bei Full ist offen.
+- Bei aktivierter automatischer Kontextkürzung kann Studio nach einem [Überlauf neu planen](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L36126-L36144), eine [Zusammenfassung anfordern](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L34500-L34536) und bei Bedarf [Werkzeugausgaben kürzen oder ältere Beiträge auslassen](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L34544-L34575). Das passt zur Abfolge. Der identisch große zweite Versuch könnte die Zusammenfassung sein. Die Logdaten enthalten weder den Inhalt der Anfragen noch einen Beleg für die verwendete Studio-Version oder den aktiven Modus.
+- Für die Gegenprobe zuerst die Ladezeile von Full mit `context_tokens`, den ersten großen `cache=miss` und die anonymisierte 400-`error.message` prüfen. In Studio nach [`context_truncated`](https://github.com/unslothai/unsloth/blob/d2631274fab7e3ed200bd12d121e3d8777eee050/studio/backend/routes/inference.py#L1162-L1173), `dropped_messages`, `summary_failed` und `external_provider.summary_failed` suchen. Falls in der installierten Version verfügbar, [Gufo direkt vorab zählen lassen](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/docs/internal/server.md#L1002-L1023). Neben dem unveränderten Prompt auch Bildanzahl, Projektor und tatsächlich geladene Kapazität belegen. Keine Chat-Inhalte oder Rohlogs ins Repository übernehmen.
+
 ## Gufo auf derselben GPU
 
 [Öffentliche Tabelle](https://gufo.blog/benchmarks/nemochonk-nano) und [Versuchsaufbau](https://github.com/gufo-org/gufo/blob/ae1cae70b14c1ca371672586a46d194c8a4a609c/docs/internal/models/nemochonk-nano/BENCHMARKS.md), Messstand 20.12.2026 bei `c9d91a33`. Radeon 8060S, Linux, ROCm 10.1, UD-Q4_K_XL mit separatem Q8_0-MTP, Greedy, Seed 1, eine aufgewärmte Probe pro Punkt. 131.072 Positionen liegen bereits im Cache. Hinzu kommen 2.048 neue Texttokens und 128 Ausgabetokens.
