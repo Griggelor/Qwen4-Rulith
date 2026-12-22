@@ -33,7 +33,13 @@ def build():
         base={n:z.read(n) for n in inventory(z)}
     payload='hip/llama-server.exe'
     wrapper=json.loads(base['licenses/profile-wrapper-provenance.json'])
-    require(digest(base[payload])==wrapper['sha256'],'base launcher')
+    # Test42 rebuilt the pinned Test26 sources. Its new image, retained
+    # by Test43, has a different hash from the older Test26 binary.
+    history=json.loads(base['licenses/test26-manifest.json'])['files'][payload]
+    require(history['sha256']==wrapper['sha256'],'original Test26 provenance')
+    for stage in (42,43):
+        proof=json.loads(base[f'licenses/test{stage}-manifest.json'])['files'][payload]
+        require(index(base[payload])=={k:proof[k] for k in ('bytes','sha256')},'base launcher identity')
     for f in ('launcher.cpp','profiles.hpp'):
         content=(root/'research/test26_profiles'/f).read_bytes().replace(b'\r\n',b'\n')
         require(digest(content)==wrapper['sources'][f],'original wrapper '+f)
