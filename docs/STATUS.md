@@ -4,6 +4,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Build d66da40](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) gestartet. Lokale C++17-Tests mit UBSan **PASS** für Gruppen, Tabellen, Klonen und 60 geordnete Top-k-Vergleiche auf der CPU. Getrennte Windows-Prüfungen für den unveränderten Server, vorbereitete Testmodelle und isolierte Testeingriffe angelegt. Der Prozessorvergleich beweist keine HIP-Ausführung.
+
 22.12.2026 · Overlay für Windows HIP aus dem geprüften Test61-Stand abgeleitet. Lokaler Abgleich der 152 Quelldateien bestanden. Native Erstellung und CPU-Prüfungen folgen. **NOT_RUN** für GPU-Parität, reale Werkzeuge und Durchsatz. Die Referenz bleibt bis zur Prüfung verfügbar.
 
 # Test61 · Studio-Testpaket auf test61-strix · 22.12.2026
