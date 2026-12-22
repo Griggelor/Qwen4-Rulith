@@ -1,4 +1,4 @@
-"""Unpatched server smoke: synthetic single-piece calls selected through public logit_bias.
+"""Unpatched server smoke: synthetic multi-piece calls selected through public logit_bias.
 This is a deterministic protocol test, not a free-generation quality measurement.
 """
 from pathlib import Path
@@ -10,14 +10,14 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 sys.path.insert(0,str(here.parent/'analysis57'))
 import nano_http as gen
-from mcp61 import executable
+from mcp61 import executable, Client, verify_persisted
 
 NAME='home-assistant__write_sensor'
 ARGS='{"formula":"2 * x + 3"}'
-CALL='[TOOL_CALLS]'+NAME+'[ARGS]'
-PIECES=[CALL+ARGS, CALL+'{"formula":"x', CALL+'{}', CALL+'{"formula":"x","formula":"y"}',
-        CALL+ARGS+CALL+'{"formula":42}', CALL+'{"formula":"x\\q"}']
-STOP='<END61>'
+PIECES=['[TOOL_CALLS]',NAME,'[ARGS]','{"formula":','"2 * x + 3"}']
+# The marker comes first. The active grammar must mask each preceding piece
+# and permit EOS only after one complete call. Never append a stop to JSON.
+BIAS={'259':100., '260':85., '261':70., '262':55., '263':40., '2':25.}
 TOOLS=[{'type':'function','function':{'name':NAME, 'description':'Update one synthetic formula.',
        'parameters':{'type':'object','properties':{'formula':{'type':'string'}},'required':['formula']}}}]
 
@@ -30,7 +30,7 @@ def generate(path):
     data=data.replace(context,gen.nano.kv('nemochonk.context_length',4,4096))
     vocab=list(gen.vocab)
     for i,raw in enumerate(PIECES):
-        vocab[259+i]=''.join(gen.alphabet[b] for b in (raw+STOP).encode('ascii'))
+        vocab[259+i]=''.join(gen.alphabet[b] for b in raw.encode('ascii'))
     before=gen.nano.kv('tokenizer.ggml.tokens',8,gen.vocab)
     after=gen.nano.kv('tokenizer.ggml.tokens',8,vocab)
     extra=gen.nano.kv('fixture.call.padding',8,'')
@@ -73,18 +73,18 @@ def run(exe,root,depth):
             # Check synthetic token decoding before testing any endpoint.
             for i,raw in enumerate(PIECES):
                 status,data=post(url,'/detokenize',{'tokens':[259+i]})
-                assert status==200 and json.loads(data)['content']==raw+STOP, ('detokenize',i,status)
+                assert status==200 and json.loads(data)['content']==raw, ('detokenize',i,status)
             history=[{'role':'user','content':'Update the synthetic formula.'}]
             for i in range(10):
                 tid='test%05d'%i
                 history.extend([{'role':'assistant','content':'','tool_calls':[{'type':'function','id':tid,
                     'function':{'name':NAME,'arguments':ARGS}}]}, {'role':'tool','tool_call_id':tid,'name':NAME,'content':'{"ok":true}'}])
             history.append({'role':'user','content':'Change the formula.'})
-            for i in range(len(PIECES)):
+            for i in (0,1,2,3,4,5):
                 for stream in (False,True):
                     for profile in (0,1):
-                        body=dict(model='synthetic',messages=history,tools=TOOLS,stream=stream,parallel_tool_calls=True,
-                                  max_tokens=8,stop=[STOP],seed=7,logit_bias={str(259+i):100.0},top_k=20,
+                        body=dict(model='synthetic',messages=history,tools=TOOLS,stream=stream,parallel_tool_calls=False,
+                                  max_tokens=i or 8,seed=7,logit_bias=BIAS,top_k=20,
                                   presence_penalty=1.5,temperature=1. if profile else .6,
                                   top_p=1. if profile else .95,min_p=.005 if profile else 0.)
                         status,data=post(url,'/v1/chat/completions',body)
@@ -98,6 +98,15 @@ def run(exe,root,depth):
                                 obj={'choices':[{'finish_reason':choices[-1]['finish_reason'],'message':{'tool_calls':calls}}]}
                             else: obj=json.loads(data)
                             assert executable('chat',obj)==json.loads(ARGS),('valid',depth,stream,profile,data[:250])
+                            with tempfile.TemporaryDirectory() as state:
+                                c=Client(os.path.join(state,'fixture.sqlite'))
+                                try:
+                                    assert c.attempt(NAME,executable('chat',obj))=='success'
+                                    verify_persisted(c)
+                                    assert c.attempt(NAME,executable('chat',obj))=='already_persisted'
+                                    assert c.writes==1
+                                finally:
+                                    c.stop()
                         else:
                             assert status==(200 if stream else 422) and 'invalid_tool_call' in data and '"tool_calls"' not in data,('bad',i,status,stream,data[:160])
                         checks+=1
@@ -111,6 +120,7 @@ def run(exe,root,depth):
                 if 'Q4R_TOOL61' in row or 'error' in row.lower() or 'failed' in row.lower(): print(row[-240:])
         decisions=[row for row in rows if 'Q4R_TOOL61' in row]
         assert len(decisions)==checks and sum('result=validated' in r for r in decisions)==4
+        assert sum('result=interrupted' in r for r in decisions)==20
         print('PASS61 native calls depth=%d cases=%d history_rounds=10'%(depth,checks),flush=True)
 
 if __name__=='__main__':

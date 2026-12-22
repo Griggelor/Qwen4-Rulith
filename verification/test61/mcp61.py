@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Test61d: isolated synthetic JSON-RPC write/readback and client replay test.
 
-This stdlib-only fixture uses a subprocess and a temporary SQLite store. It is not
-an MCP implementation, Studio integration, a model test, or a Home Assistant
+This stdlib-only fixture uses a subprocess and a temporary SQLite store. It exercises a
+small MCP stdio subset. It has no Studio integration, weights or Home Assistant
 connection. Fault injection models lost receipts, false receipts, and volatile
 writes. No external service, package script, credentials, or real device is used.
 
@@ -25,39 +25,76 @@ INITIAL = 'x + 1'
 NEIGHBOR = 'unchanged'
 
 
+VERSION = '2025-06-18'
+READ = 'home-assistant__read_sensor'
+TOOLS = [{'name': NAME, 'description': 'Change one synthetic formula.',
+          'inputSchema': {'type': 'object', 'properties': {'formula': {'type': 'string'}},
+                          'required': ['formula'], 'additionalProperties': False}},
+         {'name': READ, 'description': 'Read persisted synthetic configuration.',
+          'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False}}]
+
+
+def evaluated(formula):
+    # Only the two expected fixtures are executable, irrespective of client input.
+    funcs = {INITIAL: lambda x: x + 1, ARGS['formula']: lambda x: 2 * x + 3}
+    return [funcs[formula](x) for x in (4, 0)]
+
+
 def serve(path):
     db = sqlite3.connect(path)
     db.execute('CREATE TABLE IF NOT EXISTS sensor (id INTEGER PRIMARY KEY, formula TEXT NOT NULL, neighbor TEXT NOT NULL, version INTEGER NOT NULL, commits INTEGER NOT NULL)')
     db.execute('INSERT OR IGNORE INTO sensor VALUES (1, ?, ?, 0, 0)', (INITIAL, NEIGHBOR))
     db.commit()
     runtime = None
+    state = 'new'
     for line in sys.stdin:
-        req = json.loads(line)
-        method = req.get('method')
+        req = strict_json(line)
+        method = req['method']
         params = req.get('params', {})
-        result = None
-        if method == 'read':
-            formula, neighbor, version, commits = db.execute('SELECT formula, neighbor, version, commits FROM sensor WHERE id=1').fetchone()
-            result = {'formula': formula, 'neighbor': neighbor, 'version': version, 'commits': commits, 'runtime': runtime}
-        elif method == 'tools/call':
-            if params.get('name') != NAME or params.get('arguments') != ARGS:
+        assert req['jsonrpc'] == '2.0'
+        reply = {'jsonrpc': '2.0', 'id': req.get('id')}
+        if method == 'initialize' and state == 'new':
+            assert params['protocolVersion'] == VERSION and 'capabilities' in params and 'clientInfo' in params
+            reply['result'] = {'protocolVersion': VERSION, 'capabilities': {'tools': {'listChanged': False}},
+                               'serverInfo': {'name': 'sensor-fixture', 'version': '1'}}
+            state = 'accepted'
+        elif method == 'notifications/initialized' and state == 'accepted':
+            assert 'id' not in req
+            state = 'ready'
+            continue
+        elif method == 'tools/list' and state == 'ready':
+            reply['result'] = {'tools': TOOLS}
+        elif method == 'tools/call' and state == 'ready':
+            name = params.get('name')
+            arguments = params.get('arguments', {})
+            if name == READ and arguments == {}:
+                formula, neighbor, version, commits = db.execute('SELECT formula, neighbor, version, commits FROM sensor WHERE id=1').fetchone()
+                result = {'formula': formula, 'neighbor': neighbor, 'version': version, 'commits': commits, 'runtime': runtime,
+                          'values': evaluated(formula)}
+            elif name != NAME or arguments != ARGS:
                 result = {'receipt': 'rejected'}
             else:
-                fault = params.get('fault', 'none')
+                fault = params.get('_meta', {}).get('fixtureFault', 'none')
                 if fault == 'before':
-                    result = {'receipt': 'uncertain'}
-                elif fault == 'false_success':
-                    result = {'receipt': 'success'}
-                elif fault == 'volatile':
+                    db.close()
+                    return  # Actual transport ends without a receipt.
+                if fault == 'volatile':
                     runtime = ARGS['formula']
-                    result = {'receipt': 'success'}
-                else:
+                elif fault != 'false_success':
                     db.execute('UPDATE sensor SET formula=?, version=version+1, commits=commits+1 WHERE id=1', (ARGS['formula'],))
                     db.commit()
-                    result = {'receipt': 'uncertain' if fault == 'after' else 'success'}
+                    if fault == 'after':
+                        db.close()
+                        return
+                result = {'receipt': 'success'}
+            if name not in (NAME, READ):
+                reply['error'] = {'code': -32602, 'message': 'Unknown synthetic tool'}
+            else:
+                reply['result'] = {'content': [{'type': 'text', 'text': json.dumps(result)}],
+                                   'structuredContent': result, 'isError': result.get('receipt') == 'rejected'}
         else:
-            result = {'error': 'unknown_method'}
-        print(json.dumps({'jsonrpc': '2.0', 'id': req.get('id'), 'result': result}), flush=True)
+            reply['error'] = {'code': -32601, 'message': 'Method unavailable'}
+        print(json.dumps(reply), flush=True)
     db.close()
 
 
@@ -70,10 +107,17 @@ class Client:
         self.duplicates = 0
         self.writes = 0
         self.reads = 0
+        self.disconnects = 0
         self.start()
 
     def start(self):
         self.proc = subprocess.Popen([sys.executable, __file__, '--serve', self.path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        hello = self.rpc('initialize', {'protocolVersion': VERSION, 'capabilities': {},
+                                        'clientInfo': {'name': 'fixture-client', 'version': '1'}})
+        assert hello['protocolVersion'] == VERSION and 'tools' in hello['capabilities']
+        self.proc.stdin.write(json.dumps({'jsonrpc':'2.0', 'method':'notifications/initialized'}) + '\n')
+        self.proc.stdin.flush()
+        assert self.rpc('tools/list')['tools'] == TOOLS
 
     def stop(self):
         self.proc.stdin.close()
@@ -85,13 +129,30 @@ class Client:
         self.n += 1
         self.proc.stdin.write(json.dumps({'jsonrpc': '2.0', 'id': self.n, 'method': method, 'params': params or {}}) + '\n')
         self.proc.stdin.flush()
-        response = json.loads(self.proc.stdout.readline())
+        line = self.proc.stdout.readline()
+        if not line:
+            assert method == 'tools/call' and params['name'] == NAME
+            self.disconnects += 1
+            self.stop()
+            self.start()
+            return {'receipt': 'uncertain'}
+        response = strict_json(line)
         assert response['jsonrpc'] == '2.0' and response['id'] == self.n
-        return response['result']
+        if 'error' in response:
+            assert response['error']['code'] == -32602 and params['name'] not in (READ, NAME)
+            return {'receipt': 'rejected'}
+        r = response['result']
+        if method != 'tools/call':
+            return r
+        data = r['structuredContent']
+        assert r['isError'] == (data.get('receipt') == 'rejected')
+        assert len(r['content']) == 1 and r['content'][0]['type'] == 'text'
+        assert data == strict_json(r['content'][0]['text'])
+        return data
 
     def read(self):
         self.reads += 1
-        return self.rpc('read')
+        return self.rpc('tools/call', {'name': READ, 'arguments': {}})
 
     def attempt(self, name, args, fault='none'):
         # Observe repeated calls separately from token generation. Read before any
@@ -107,16 +168,14 @@ class Client:
                 return 'conflict'
         self.history.add(key)
         self.writes += 1
-        return self.rpc('tools/call', {'name': name, 'arguments': args, 'fault': fault})['receipt']
+        return self.rpc('tools/call', {'name': name, 'arguments': args, '_meta': {'fixtureFault': fault}})['receipt']
 
 
 def verify_persisted(client):
     client.stop()
     client.start()
     s = client.read()
-    assert s == {'formula': ARGS['formula'], 'neighbor': NEIGHBOR, 'version': 1, 'commits': 1, 'runtime': None}
-    # Evaluate only the fixed expected synthetic formula, not arbitrary input.
-    assert [2 * x + 3 for x in (4, 0)] == [11, 3]
+    assert s == {'formula': ARGS['formula'], 'neighbor': NEIGHBOR, 'version': 1, 'commits': 1, 'runtime': None, 'values': [11, 3]}
     return s
 
 
@@ -125,8 +184,7 @@ def scenario(fault):
         c = Client(os.path.join(d, 'test.sqlite'))
         try:
             initial = c.read()
-            assert initial == {'formula': INITIAL, 'neighbor': NEIGHBOR, 'version': 0, 'commits': 0, 'runtime': None}
-            assert [x + 1 for x in (4, 0)] == [5, 1]
+            assert initial == {'formula': INITIAL, 'neighbor': NEIGHBOR, 'version': 0, 'commits': 0, 'runtime': None, 'values': [5, 1]}
             receipt = c.attempt(NAME, dict(ARGS), fault)
             assert receipt == ('uncertain' if fault in ('before', 'after') else 'success')
             observed = c.read()  # required even for a purported success
@@ -143,7 +201,7 @@ def scenario(fault):
                 assert observed['formula'] == ARGS['formula']
                 assert c.attempt(NAME, dict(ARGS)) == 'already_persisted'
                 assert c.writes == 1
-            assert c.duplicates == 1
+            assert c.duplicates == 1 and c.disconnects == int(fault in ("before","after"))
             verify_persisted(c)
         finally:
             c.stop()
@@ -249,7 +307,7 @@ def main():
         serve(opts.serve)
         return
     selftest()
-    print('selftest: PASS (5 isolated fault scenarios; restart and readback)')
+    print('selftest: PASS (5 isolated MCP stdio scenarios, two lost replies, restart and readback)')
     if opts.records:
         counts = records(opts.records)
         print('records:', json.dumps(counts, sort_keys=True))

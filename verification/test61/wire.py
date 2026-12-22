@@ -118,16 +118,20 @@ def main():
         root=Path(d)
         nano.generate(root/'nano.gguf')
         if sys.argv[1]=='logits':
-            for n in (32,64,65,128,256,512,1024,2048):
+            cases=[(2048,n) for n in (64,32,65,128,256,512,1024,2048)]
+            cases.extend((n,64) for n in (64,128,256,512,1024))
+            for batch,n in cases:
                 run=[sys.executable,str(here/'matrix.py'),'logits','--reference',str(exe),'--candidate',str(exe),
-                     '--model',str(root/'nano.gguf'),'--batch','2048','--tokens','2048','--ref-ubatch','64',
+                     '--model',str(root/'nano.gguf'),'--ref-batch','2048','--batch',str(batch),'--tokens','2048','--ref-ubatch','64',
                      '--ubatch',str(n),'--atol','0.001','--rtol','0.001']
                 p=subprocess.run(run,capture_output=True,text=True,timeout=240)
                 print('LOGITS61',n,p.returncode,p.stdout[-1500:],p.stderr[-250:],flush=True)
                 if p.returncode not in (0,1) or not p.stdout.strip(): raise RuntimeError('no comparison')
                 report=json.loads(p.stdout)
-                if report['nonfinite_values'] or (n==64 and report['outside_tolerance']):
-                    raise RuntimeError('unstable baseline')
+                if (report['nonfinite_values'] or report['outside_tolerance'] or report['top1_equal']!=1
+                        or report['top5_set_equal']!=1 or report['compared_prefix_lengths']!=[2048]
+                        or report['candidate_effective']['batch']!=batch or report['candidate_effective']['ubatch']!=n):
+                    raise RuntimeError('unexpected synthetic result or shape')
             return
         (root/'fixture.jinja').write_bytes(Path(sys.argv[3]).read_bytes())
         with (root/'records.jsonl').open('w',encoding='utf-8') as out:

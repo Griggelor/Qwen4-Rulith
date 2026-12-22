@@ -48,9 +48,9 @@ def compare(a, b, atol, rtol):
             'reference_min_top1_margin': min(margins) if margins else None}
 
 
-def run_probe(exe, model, args, ubatch):
+def run_probe(exe, model, args, ubatch, batch):
     # stdout is transient: it contains logits and must never be logged or saved.
-    proc = subprocess.run([exe, model, str(args.tokens), str(args.batch), str(ubatch),
+    proc = subprocess.run([exe, model, str(args.tokens), str(batch), str(ubatch),
                            str(args.gpu_layers), str(args.seed)], stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True, check=False)
     if proc.returncode: raise ValueError('probe failed (exit %d)' % proc.returncode)
@@ -59,18 +59,27 @@ def run_probe(exe, model, args, ubatch):
     meta=[int(x) for x in lines[0].split()]
     if len(meta)!=4: raise ValueError('invalid probe metadata')
     rows=[[float(v) for v in line.split()] for line in lines[1:]]
-    if len(rows) != (args.tokens+args.batch-1)//args.batch or any(len(r)!=meta[3] for r in rows):
+    if len(rows) != (args.tokens+batch-1)//batch or any(len(r)!=meta[3] for r in rows):
         raise ValueError('invalid probe dimensions')
     return meta, rows
 
 
 def logits(args):
-    a, x = run_probe(args.reference, args.model, args, args.ref_ubatch)
-    b, y = run_probe(args.candidate, args.model, args, args.ubatch)
+    ref = args.ref_batch if args.ref_batch is not None else args.batch
+    if not (0 < args.ref_ubatch <= ref and 0 < args.ubatch <= args.batch and args.tokens > 0):
+        raise ValueError('invalid shapes')
+    a, x = run_probe(args.reference, args.model, args, args.ref_ubatch, ref)
+    b, y = run_probe(args.candidate, args.model, args, args.ubatch, args.batch)
     if a[3] != b[3]: raise ValueError('vocabulary size differs')
-    if a[0] < args.tokens or b[0] < args.tokens or a[1] < args.batch or b[1] < args.batch:
+    if a[0] < args.tokens or b[0] < args.tokens or a[1] < ref or b[1] < args.batch:
         raise ValueError('effective context or batch too small')
-    result=compare(x,y,args.atol,args.rtol)
+    # Intersect end positions. Never compare two different prefix lengths.
+    left = dict(zip([*range(ref,args.tokens,ref), args.tokens], x))
+    right = dict(zip([*range(args.batch,args.tokens,args.batch), args.tokens], y))
+    positions = sorted(left.keys() & right.keys())
+    result=compare([left[i] for i in positions], [right[i] for i in positions], args.atol, args.rtol)
+    result['compared_prefix_lengths'] = positions
+    result['requested_reference_batch'] = ref
     result.update({'reference_effective':{'context':a[0], 'batch':a[1], 'ubatch':a[2]},
                    'candidate_effective':{'context':b[0], 'batch':b[1], 'ubatch':b[2]},
                    'requested':{'tokens':args.tokens,'batch':args.batch,'reference_ubatch':args.ref_ubatch,
@@ -203,6 +212,7 @@ def main():
     s.add_argument('--top-k',type=int,default=20); s.add_argument('--presence-penalty',type=float,default=1.5)
     s.add_argument('--frequency-penalty',type=float,default=0.); s.add_argument('--repeat-penalty',type=float,default=1.); s.add_argument('--repeat-last-n',type=int,default=64); s.add_argument('--max-tokens',type=int,default=256); s.set_defaults(func=sample)
     s=sub.add_parser('logits'); s.add_argument('--reference',required=True); s.add_argument('--candidate',required=True); s.add_argument('--model',required=True)
+    s.add_argument('--ref-batch',type=int)
     s.add_argument('--tokens',type=int,default=256); s.add_argument('--batch',type=int,default=256); s.add_argument('--ref-ubatch',type=int,default=32)
     s.add_argument('--ubatch',type=int,default=64); s.add_argument('--gpu-layers',type=int,default=0); s.add_argument('--seed',type=int,default=1)
     s.add_argument('--atol',type=float,required=True); s.add_argument('--rtol',type=float,required=True); s.set_defaults(func=logits)
