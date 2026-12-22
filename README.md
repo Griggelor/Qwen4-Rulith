@@ -1,14 +1,18 @@
 # Qwen4-Rulith
 
-**[Active development on test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test60-strix)**
+**[Active development on test61-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test61-strix)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/AGENTS.md)
+
+[Test61 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/docs/BUILD61.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279)
+
+Test61 is the experimental Windows x64 build for gfx1151. Extract both archives, select `hip` in Unsloth Studio and keep `.kpack` beside it. The server checks supported Mistral tool calls before releasing the group and reports Nano controller eligibility. The [verification matrix](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/verification/test61/README.md) includes synthetic HTTP and MCP checks and thirteen original packages on CPU. Real-model GPU parity, Studio integration and durable changes in Home Assistant remain unverified. The main engine baseline is unchanged.
+
+## Previous builds
 
 [Test60 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/BUILD60.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696)
 
 Test60 is the experimental Windows x64 build for gfx1151. Extract both archives, select `hip` in Unsloth Studio and keep `.kpack` beside it. The [verification matrix](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/verification/analysis60/README.md) covers synthetic CPU tests and twelve original distributions. Performance and parity with real models on the Radeon 8060S remain open. The main engine baseline is unchanged.
-
-## Previous builds
 
 [Test59 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/BUILD59.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888)
 
