@@ -2,6 +2,27 @@
 
 [Roadmap](../../docs/ROADMAP.md) · [Test61-Paket](../../docs/BUILD61.md) · [Vorheriger MCP-Test](../test61/README.md) · [Windows-Prüfung](../../.github/workflows/test62-templates.yml)
 
+## Erweiterte Serie am Originalpaket
+
+[Windows-CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51012805778) · [Prüfstand 6d4145f](https://github.com/Griggelor/Qwen4-Rulith/tree/6d4145f5d5942f4ade709e4c3181d0757cc533fc/verification/test62) · **PASS**. 52 kontrollierte Anfragen einschließlich der 36 ursprünglichen Fälle. Vier Vorschauen ohne Änderung, zwölf in isolierten Testdatenbanken gespeicherte und zurückgelesene Updates, 36 Längenstopps ohne Freigabe.
+
+Die 16 zusätzlichen Fälle verwenden die nachgereichte Argumentstruktur mit synthetischen Werten. Äußere Felder sind `helper_type`, `helper_id`, `action`, `config`, `MandatoryBPS` und `BestPracticeKey`. Die Konfiguration enthält `state`, `device_class`, `state_class`, `unit_of_measurement` und `device_id`. Alle vier vollständigen Kombinationen aus direkter Ausgabe oder MTP-Konfiguration und normaler oder gestreamter Antwort kamen unverändert an. Die zwölf weiteren Anfragen endeten vor dem Vorlagentext, vor dem booleschen Wert bzw. nach geschlossenem JSON ohne EOS. Alle wurden gesperrt. Der Prüfdienst trennt Rückmeldung, fehlende Rücklesung, abweichenden Inhalt und bestätigten Zustand.
+
+### Lokale Gegenprobe mit dem Test61-Validator
+
+[schema_probe.py](schema_probe.py) extrahiert `toolcheck61.h` aus der unveränderten Test61-Quelldifferenz und prüft dessen SHA-256. Der lokale C++17-Lauf mit sechs synthetischen Fällen bestand. Hier ist die Lesebestätigung im Schema optional, um das Verhalten der getrennten Dienstprüfung untersuchen zu können.
+
+| Prüfung | Ergebnis der abschließenden Schemaprüfung |
+| --- | --- |
+| Vollständiger Aufruf, Feld deklariert | angenommen |
+| Feld fehlt im Schema, zusätzliche Felder verboten | `schema_mismatch` |
+| Feld fehlt im Schema, zusätzliche Felder erlaubt | angenommen |
+| Optionale Bestätigung ausgelassen | angenommen |
+| Formal gültige Zeichenfolge, in der Simulation abgelaufen | angenommen |
+| Zeichenfolge statt booleschem Wert | `schema_mismatch` |
+
+Nur der Dienst kann beurteilen, ob die übermittelte Bestätigung aktuell und erforderlich ist. Diese Gegenprobe gibt bereits erzeugte Argumente direkt an die Abschlussprüfung. Der produktive Werkzeugkatalog, die Wirkung der Grammatik während der Erzeugung und das damalige Verhalten von Nano sind unbekannt. Die neue Test61-Abschlussprüfung kann den früheren Vorfall nicht verursacht haben.
+
 ## Erste Serie am Originalpaket
 
 [Windows-CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51011626646) · [Prüfstand 369f9d1](https://github.com/Griggelor/Qwen4-Rulith/tree/369f9d1852cdc6a560f3025927f962c096c4c099/verification/test62) · **PASS**. 36 kontrollierte Anfragen über Chat Completions mit und ohne Streaming. Alle zwölf vollständigen Aufrufe kamen mit dem erwarteten Werkzeugnamen und allen Argumenten einschließlich der richtigen Zeilenumbrüche an. Vier Vorschauen blieben ohne Schreibwirkung. Acht simulierte Änderungen wurden aus frischen Datenbankverbindungen korrekt zurückgelesen. In allen 24 Längenstopps war `released=0`. Keine Aussage über die Häufigkeit solcher Ausgaben im Modell.
@@ -37,6 +58,8 @@ Lokal mit Python 3, Jinja2 3.1.6 und eingeschalteten Assertions aus dem Projekts
 
 ```sh
 python verification/test62/templates.py
+# Zusätzlich mit einem C++17-Compiler auf Linux
+python verification/test62/schema_probe.py
 ```
 
 Der Windows-Lauf prüft das heruntergeladene Archiv gegen die [Paketdaten](../analysis61/package.json). Nach Ablauf des Artefakts lässt sich der HTTP-Test am aufbewahrten Original mit `python verification/test38/fixture.py verification/test62/template_http.py SERVER_EXE VORLAGE` wiederholen. Die [Vorlage](https://github.com/rulith-dev/llama.cpp/blob/e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944/models/templates/mistralai-NemoChonk.jinja) ist im Workflow mit SHA-256 festgelegt.
