@@ -11,9 +11,11 @@
 
 ## Test62-Vorstudie · Mehrzeilige Sensortemplates
 
-Der [neue lokale Test](../verification/test62/templates.py) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen denselben Schwellenwert und bestehen elf separate Ausfallprüfungen. Für den realen Vorgang fehlt der belegte Schreibaufruf. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
+Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen übereinstimmende Rechenergebnisse und bestehen elf separate Ausfallprüfungen. Für den realen Vorgang fehlt der belegte Schreibaufruf. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
 
 ## Chronik Test61
+
+22.12.2026 · [Vorlagentest auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51011626646) mit dem heruntergeladenen Test61-Paket und künstlichen Tokenstücken bestanden. Vier Auswertungen ohne Änderung, acht gezielte Änderungen mit lokalem Rücklesen, 24 gesperrte Grenzfälle. Keine Änderung der Engine oder am Studio-Archiv. [Abgrenzung zur echten Werkzeugkette](../verification/test62/README.md).
 
 22.12.2026 · Vorstudie mit neuen synthetischen Namen und Testwerten auf dem Stand a8fdd18. Zwei getrennte Vorlagen, fünf und sechs explizite Rückfallwerte, Auswerten ohne Schreiben, gezielte Änderungen und Rücklesen aus separaten lokalen Testdatenbanken geprüft. Die zusätzliche [Windows-Prüfung](../.github/workflows/test62-templates.yml) verwendet den exportierten Test61-Server auf CPU. Die tatsächliche Home-Assistant-Installation bleibt unberührt.
 
