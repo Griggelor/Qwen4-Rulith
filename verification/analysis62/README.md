@@ -8,6 +8,16 @@ Nur Analyse und isolierte CPU-Experimente. Die Programme greifen weder auf Studi
 
 Für neue Test62-Logs gilt [qualify.py](qualify.py) mit [Einsatzgrenzen](../test62/engine/README.md). [Standardarchiv](package.json), [native Prüfsummen](native.json) und [Varianten](variants.json) sind in der [Paketübersicht](../../docs/PORTABLE.md) zugeordnet. Die folgenden früheren Programme sind auf Test61 und die Originalkontrollen begrenzt.
 
+## Drei Test62-Läufe mit Bildern
+
+[Bericht und Einordnung](../../docs/FIELD62.md) · [Aggregierte Ausgabe](field62.json) · [Skript](field62.py)
+
+`python verification/analysis62/field62.py studio.log pp.log mtp.log`
+
+Die Auswertung ist auf diese Feldserie zugeschnitten. Sie prüft unter anderem Bau, die drei Konfigurationen, das Sampling, die neun Bildpositionen, die Graphen, Werkzeugergebnisse im Server und die Rundensummen. Intervalle verwenden die gerundeten Fortschrittszeiten. Für die Serverfenster gelten höchstens 512 Zeilen, positive Draft-Zeit, Pause unter 50 ms und 2,95 bis 3,30 Sekunden Wandzeit. Die Zuordnung ist unabhängig von der Dateireihenfolge. Das Programm gibt keine Rohzeilen aus.
+
+Lokal geprüft mit umgedrehter Reihenfolge und gleichbleibendem Ergebnis. Acht Gegenproben wurden abgewiesen. Sie umfassen doppelte Variante, fehlende Datei, anderen Bau, verschobene Bildposition, abgeschnittene letzte Antwort, Wiederholungsmarker, ungültiges Werkzeugergebnis und geändertes Top-k. Die fünf Tests in [test_qualify.py](test_qualify.py) bestehen weiterhin. Für andere Lastfälle gilt der allgemeine Prüfer oben.
+
 ## Auswertung
 
 Aus dem Repository-Stamm mit Python 3 auf vollständigen lokalen Serverlogs ausführen.

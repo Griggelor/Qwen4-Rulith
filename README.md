@@ -8,7 +8,7 @@ Test62 konzentriert sich auf NemoChonk Nano. Das Standardpaket ist die Vergleich
 
 [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) · [Paketprüfung und Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955) · [Prüfnachweise](verification/test62/engine/README.md) · [Agentenlauf](docs/FIELD61B.md) · [Referenzprojekte](docs/STRIX62.md)
 
-Die Windows- und CPU-Prüfungen sind bestanden. Ein Leistungssprung mit realen Gewichten und zuverlässige Schreibzugriffe durch Studio müssen noch auf dem Zielgerät nachgewiesen werden. Flash Next behält sein Profil und erhält eine Zeitmessung im Bildpfad. Muse bleibt zurückgestellt.
+Die Windows- und CPU-Prüfungen sind bestanden. Im [ersten Test62-Gerätevergleich](docs/FIELD62.md) mit neun Bildern verkürzt Nano-PP den Aufbau von 208,41 auf 135,24 Sekunden. Der separate Nano-MTP-Lauf erreicht 33,54 Tokens/s bei der Ausgabe. Wiederholungen und verifizierte Schreibzugriffe stehen aus. Flash Next behält sein Profil und erhält eine Zeitmessung im Bildpfad. Muse bleibt zurückgestellt.
 
 ## Vorgänger Test61
 

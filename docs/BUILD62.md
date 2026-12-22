@@ -4,7 +4,7 @@
 
 ## Was zuerst ausprobieren
 
-Ziel ist ein verlässlicher Nano-Agent auf der Radeon 8060S. Die beiden Test61-Logs zeigen einen Slot, 2.048er Batch und Microbatch, F16-KV, aktive Flash Attention, eingebettetes MTP, Projektor und zwei gesetzte Draft-Tabellen. Diese Kombination begründet die Auswahl der Versuche. Kein Gerätetest von Test62 liegt vor.
+Ziel ist ein verlässlicher Nano-Agent auf der Radeon 8060S. Die beiden Test61-Logs zeigen einen Slot, 2.048er Batch und Microbatch, F16-KV, aktive Flash Attention, eingebettetes MTP, Projektor und zwei gesetzte Draft-Tabellen. Diese Kombination begründet die Auswahl der Versuche. Die [erste Feldserie](FIELD62.md) bestätigt den aktiven PP-Pfad und die adaptive Variante in getrennten Läufen. Nano-PP ist für lange Chats der aussichtsreichste weitere Versuch.
 
 1. Das Studio-Vergleichspaket in ein eigenes Verzeichnis entpacken, einschließlich der inneren ZIP. In Studio `hip` auswählen, `.kpack` direkt daneben belassen. Modell, Projektor, Sampler, Bildhistorie und KV-Formate beibehalten. Kein Skript und keine zusätzliche Installation.
 2. Zuerst eine kurze Kontrollantwort. Dann im frisch gestarteten Server denselben langen Chat ab derselben Stelle laden. Auf mehrere hundert normale Ausgabetokens, intakte Antwort und korrektes Bildverständnis achten. Reine Text-, Bild- und Werkzeugläufe separat führen.

@@ -8,9 +8,13 @@
 | --- | --- |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
-| NOT_RUN | HIP-Dispatch und Geräteparität auf der 8060S, reale Gewichte in Studio, dauerhafte Wirkung bei Home Assistant, Leistungsziel von 2.000 PP und 50–70 TG im selben 130k-Lauf. |
+| PASS | [Erste Studio-Feldserie](FIELD62.md) mit realen Gewichten auf der 8060S. Drei Varianten, 22 regulär beendete Antworten, PP-Dispatch und adaptive MTP-Vorschläge in den jeweiligen Varianten bestätigt. |
+| UNQUALIFIED | 134.073 frische Positionen mit neun Bildern. Bester Aufbau 991,39 PP und höchste mittlere Ausgabe 33,54 TG in verschiedenen Läufen. Das Leistungsziel wurde in keinem Feldlauf erreicht. |
+| NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+22.12.2026 · [Feldvergleich](FIELD62.md) und [Prioritäten für Test63](ROADMAP.md). Nano-PP spart 73,17 s im kalten Aufbau. Adaptive Breite und ausgelassene Sampler-Kopien verkürzen zusammen die Runden bei geringerer Ausbeute, +4,13 % TG beobachtet. 34 kleine Zielgraphen zeigen kompakte K/V-Auswahl ohne Fusion. [Analyse](../verification/analysis62/README.md) lokal **PASS** für Reihenfolge, acht Negativkontrollen und fünf bestehende Tests. Nur aggregierte Zähler. Build, Standardwerte und Pakete bleiben unverändert.
 
 22.12.2026 · Nach dem Upload alle drei Pakete erneut über GitHub heruntergeladen. **PASS** für äußere und innere Hashes, die vollständigen Dateiverzeichnisse, 152 Quellnachweise, alle acht neu gebauten DLLs, die Importtabellen und beide Startvarianten. Der einzige Binärunterschied zum Standard ist der jeweilige Profilstarter. [Erster Variantenlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040042563) und [zweiter Variantenlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040449400) jeweils **FAIL** nach erfolgreicher Prüfung des Standardpakets wegen der nachfolgend beschriebenen Annahmen zum Starter. Beide wurden vor der Veröffentlichung der Vergleichsvarianten korrigiert.
 

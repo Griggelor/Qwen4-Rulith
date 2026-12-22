@@ -2,13 +2,27 @@
 
 [Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)
 
-**Stand 22.12.2026** · [Drei vollständige Pakete](PORTABLE.md) sind geprüft. Nächster Schritt ist der gepaarte Gerätetest.
+**Stand 22.12.2026** · [Drei vollständige Pakete](PORTABLE.md) und [erste Feldmessung mit neun Bildern](FIELD62.md). Nano-PP erreicht 991,39 statt 643,31 PP, die separate adaptive Variante 33,54 statt 32,21 TG. Ein Lauf pro Variante. Keine Zusammenlegung der Bestwerte. Das Ziel bleibt 2.000 PP und 50–70 TG im selben 130k-Lauf mit korrektem Ergebnis.
 
-## Ziel und aktuelle Entscheidung
+## Test63 · Vorschlag nach dem Gerätetest
+
+**Nano zuerst.** Den Gewinn beim langen Aufbau sichern und die Zeit im Zielmodell senken. Für die beobachteten 134.073 Positionen fehlen noch 68,20 s bis 2.000 PP. Bei der beobachteten Ausbeute der adaptiven Variante muss die Runde für 50 TG von 57,49 auf 38,57 ms fallen. Eine breitere Suche nach Draft-Längen ist derzeit nachrangig. Kein neues Paket oder Wechsel des Standards beschlossen.
+
+| Priorität | Versuch und Einfluss | Entscheidung |
+| --- | --- | --- |
+| 63A · Messbasis | Studio und PP wiederholt paaren. Gesonderte HIP-Messungen für Indexer, Top-k, Attention, Experten, GDP, Projektionen und MTP bei 16k, 64k und 131k. Prefill und 2–4 Zeilen getrennt. Zeitmessung ohne Diagnose wiederholen. | Vorab drei Lasten trennen. Kalt 131.072 Positionen, Gufo-ähnlich 131.072 vorhanden plus 2.048 neu und 128 Ausgabe, echter Bildchat mit Tools. Greedy und Studio-Sampling separat. Direkten Lauf ohne Draft mitführen. |
+| 63B · Kleine Prüfungen | Bei gleichem PP und fester Breite den bestehenden direkten Zugriff auf ausgewählte K/V-Zeilen gegen die F32-Zwischentensoren stellen. Zielgraph und Draft explizit trennen. Feste Breite 3, dann 2, Kopierverhalten konstant halten. | Nur bei tatsächlichem Dispatch, unveränderten sichtbaren IDs, korrekter Maskierung und Logits sowie besserer Gesamtzeit übernehmen. Rückweg bei fehlender Unterstützung. Anschließend Kopien und adaptive Breite einzeln testen. |
+| 63C · Grundkosten | Bei hoher MoE- oder GDP-Zeit zuerst Eingaben und Gewichte über mehrere Zeilen wiederverwenden, danach passende Matrixkacheln und fusionierte Rekurrenz prüfen. [Gufos Datenlayout und parallele Arbeit](FIELD62.md) als Referenz. | Keine zweite vollständige Gewichtskopie. Direct-Read, Projektor, Budget für VRAM und Host, F16-KV, Modell und Sampling erhalten. Mehrere Streams nur bei messbarem Gewinn und nach Synchronisationsprüfung. |
+| 63D · Lange Auswahl | Bei hoher Indexerzeit Score und Selektion zusammenführen. Exakte konservative Schwelle, geordnete IDs, alle gültigen Zellen, Restblöcke und reproduzierbarer Rückfall. | Kontrollfälle direkt um 65.536, bei 131.072, für mehr als 4.096 gleiche Werte an der Grenze, leere Treffer, Überlauf und kausale Lücken. Keine ungeprüften Indizes an Attention. |
+| 63E · Abnahme | Erst qualifizierte Änderungen verbinden. Mindestens drei wechselnde Paare, Streuung, Geräteparität, lange Antworten, Bildverständnis, Schleifen und isolierte MCP-Schreibaufgabe mit unabhängigem Rücklesen. | Keine Standardübernahme bei Verlust von Qualität oder innerhalb der Streuung. Flash Next nur bei günstigem nachgewiesenem Nebeneffekt, Muse bleibt zurückgestellt. |
+
+[Messprotokoll](BENCHMARK_PROTOCOL.md) · [Test62-Daten](../verification/analysis62/field62.json) · [Auswirkungen und Rückfallpfade](PLAN62.md)
+
+## Test62 · Ausgangslage vor dem ersten Gerätetest
 
 2.000 Tokens/s für den vollständigen kalten Aufbau von 131.072 Positionen und mindestens 50, möglichst 70 Tokens/s Generierung im selben Lauf. Richtige Antwort und verlässliche Werkzeugwirkung sind Pflicht. Das frühere [Feldprofil](FIELD61.md) erreichte 657,62 PP bei 124.271 frischen und 2.048 vorhandenen Positionen sowie 33,57 TG über drei Antworten nahe 130k. Der [Agentenverlauf](FIELD61B.md) erreichte 37,92 TG bei bis zu 102.805 Positionen. Die Werte stammen aus verschiedenen Lastfällen.
 
-Für den kalten Zielpunkt stehen 65,536 s zur Verfügung. Beim heutigen Ertrag von 2,298 Folgetokens pro Prüfung müssten die bisherigen 68,462 ms je Runde auf rund 46 ms für 50 TG oder 33 ms für 70 TG fallen. Selbst vier sichere Ausgaben je Runde ergäben bei unveränderter Dauer nur 58,43 TG. Höhere Trefferquote allein reicht für das obere Ziel nicht.
+Für den kalten Zielpunkt stehen 65,536 s zur Verfügung. Beim damaligen Ertrag von 2,298 Folgetokens pro Prüfung müssten die bisherigen 68,462 ms je Runde auf rund 46 ms für 50 TG oder 33 ms für 70 TG fallen. Selbst vier sichere Ausgaben je Runde ergäben bei unveränderter Dauer nur 58,43 TG. Höhere Trefferquote allein reicht für das obere Ziel nicht.
 
 | Arbeit | In Test62 umgesetzt | Nächste Entscheidung auf der 8060S |
 | --- | --- | --- |
@@ -18,7 +32,7 @@ Für den kalten Zielpunkt stehen 65,536 s zur Verfügung. Beim heutigen Ertrag v
 | 62D · P0 | HTTP-Routen getrennt. Budgetfehler reproduziert. Isolierte Tool- und Schreibtests wiederholt. | Den ersten echten Fehler vom Rohaufruf bis zum Rücklesen lokalisieren. Clientstand dokumentieren. Keine Wiederholung eines unbestätigten Schreibbefehls ohne Lesen. |
 | 62E · begrenzt | Bild-Callback im gemeinsamen Pfad zeitlich erfasst. Flash Next behält seine bestehenden Vorgaben. Muse zurückgestellt. | Neun Bilder bei vergleichbarer Cachelage prüfen. Nur einen belegten, günstigen Eingriff weiterverfolgen. |
 
-## Auswahl für die folgende Umsetzung
+## Test62 · Ursprüngliche Auswahlkriterien
 
 1. **Prefill vor Detailoptimierungen.** Für Standard und PP kurze und lange Last trennen. Testpunkte bei 16k, 32k, 64k und 131.072, optional 220k. Inkrementelle 2.048 bei vorhandenem Präfix separat. Von 657,62 auf 2.000 PP müssten unter vergleichbaren Bedingungen etwa 67 % der bisherigen Gesamtdauer entfallen. Einen Teilpfad mit geringerem Anteil kann man allein durch seine Beschleunigung nicht zum Ziel bringen.
 2. **Wenn Indexer und Auswahl dominieren**, den von Gufo gezeigten gemeinsamen Score- und Auswahlpfad als eigenständige HIP-Arbeit vorbereiten. Gleiche Score-Arithmetik, konservative Schranke, vollständige sichtbare Zellmenge, nachgewiesene Puffergrenzen und geordneter Referenzvergleich. Der Test62-Filter arbeitet noch nach dem Schreiben der Scores.

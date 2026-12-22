@@ -9,4 +9,4 @@
 
 [Anwendung und Grenzen](BUILD62.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Prüfnachweise](../verification/test62/engine/README.md) · [Vorherige Referenz](BUILD61.md)
 
-Aktive Entwicklung auf [test62-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test62-strix). Der native HIP-Bau und die synthetischen Kontrollen sind bestanden. Reale Geräteparität, Studio-Integration, Aufgabenerfolg und Durchsatz am 130k-Zielpunkt stehen aus.
+Aktive Entwicklung auf [test62-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test62-strix). Der native HIP-Bau und die synthetischen Kontrollen sind bestanden. [Erste Messung am Gerät](FIELD62.md) mit neun Bildern und 134.073 frischen Positionen. Nano-PP verkürzt den Aufbau von 208,41 auf 135,24 s und ist der bevorzugte nächste Langchat-Versuch. Geräteparität, gesicherter Aufgabenerfolg und der exakte 130k-Zieltest stehen aus.

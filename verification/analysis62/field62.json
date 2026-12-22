@@ -1,0 +1,222 @@
+{
+  "build": "d66da40f357372ab1dc7035424cfee2b59e15047",
+  "comparison": {
+    "mtp_tg_delta_pct": 4.125,
+    "outside_image_phases_s": 67.722086,
+    "pp_duration_reduction_pct": 35.11,
+    "pp_gain_pct": 54.107,
+    "seconds_saved": 73.172726
+  },
+  "matched_media_geometry": true,
+  "rates": "single observations",
+  "runs": {
+    "Nano-MTP": {
+      "accepted": 1335,
+      "accepted_pct": 52.169,
+      "actual_tool_effect": "NOT_VERIFIED",
+      "answers": 8,
+      "callback_s_included": 14.58047,
+      "clone_skipped": 1438,
+      "dispatch_seen": 0,
+      "drafted": 2559,
+      "encode_s": 9.357309,
+      "first_gen": 62,
+      "first_pp": 134073,
+      "first_tg_tps": 30.284,
+      "following_prefix_hits": 7,
+      "following_tokens": 2773,
+      "gen_ms": 82673.236,
+      "image_decode_s": 15.08769,
+      "image_rows": 7017,
+      "interval_tps_approx": {
+        "121186-127330": 447.162,
+        "34816-59392": 761.103,
+        "6144-20480": 1180.89
+      },
+      "last_ctx": 149540,
+      "ms_round": 57.492,
+      "output_per_round": 1.92837,
+      "pp_2048_target_samples": {
+        "compact": 0,
+        "fused": 0,
+        "mask": 57,
+        "samples": 58
+      },
+      "pp_ms": 216635.913,
+      "pp_tps": 618.886,
+      "remaining_pp_s": 192.190914,
+      "repeat_or_invalid_tool_events": 0,
+      "small_target_samples": {
+        "compact": 13,
+        "fused": 0,
+        "mask": 0,
+        "samples": 13
+      },
+      "table_regulator": 1,
+      "tg_tps": 33.542,
+      "tool_released": 7,
+      "verifies": 1438,
+      "widths": {
+        "1": {
+          "accepted": 297,
+          "ms_round": 49.278,
+          "offered": 445,
+          "rounds": 445,
+          "through_tps": 33.837,
+          "through_us": 21928717
+        },
+        "2": {
+          "accepted": 898,
+          "ms_round": 58.897,
+          "offered": 1730,
+          "rounds": 865,
+          "through_tps": 34.606,
+          "through_us": 50945489
+        },
+        "3": {
+          "accepted": 140,
+          "ms_round": 71.681,
+          "offered": 384,
+          "rounds": 128,
+          "through_tps": 29.209,
+          "through_us": 9175217
+        }
+      },
+      "windows": {
+        "catchup_pct": 1.419,
+        "decode_pct": 75.78,
+        "draft_pct": 18.301,
+        "sample_pct": 2.737,
+        "samples": 24
+      }
+    },
+    "Nano-PP": {
+      "accepted": 1505,
+      "accepted_pct": 37.976,
+      "actual_tool_effect": "NOT_VERIFIED",
+      "answers": 7,
+      "callback_s_included": 8.383627,
+      "clone_skipped": 0,
+      "dispatch_seen": 1,
+      "drafted": 3963,
+      "encode_s": 9.199612,
+      "first_gen": 103,
+      "first_pp": 134073,
+      "first_tg_tps": 28.985,
+      "following_prefix_hits": 6,
+      "following_tokens": 2826,
+      "gen_ms": 91021.545,
+      "image_decode_s": 8.880321,
+      "image_rows": 7017,
+      "interval_tps_approx": {
+        "121186-127330": 986.196,
+        "34816-59392": 1158.699,
+        "6144-20480": 1242.288
+      },
+      "last_ctx": 140047,
+      "ms_round": 68.904,
+      "output_per_round": 2.13929,
+      "pp_2048_target_samples": {
+        "compact": 0,
+        "fused": 57,
+        "mask": 0,
+        "samples": 58
+      },
+      "pp_ms": 135237.614,
+      "pp_tps": 991.388,
+      "remaining_pp_s": 117.157681,
+      "repeat_or_invalid_tool_events": 0,
+      "small_target_samples": {
+        "compact": 12,
+        "fused": 0,
+        "mask": 0,
+        "samples": 12
+      },
+      "table_regulator": 0,
+      "tg_tps": 31.048,
+      "tool_released": 6,
+      "verifies": 1321,
+      "widths": {
+        "3": {
+          "accepted": 1505,
+          "ms_round": 68.274,
+          "offered": 3963,
+          "rounds": 1321,
+          "through_tps": 31.334,
+          "through_us": 90189377
+        }
+      },
+      "windows": {
+        "catchup_pct": 1.322,
+        "decode_pct": 68.02,
+        "draft_pct": 25.301,
+        "sample_pct": 2.578,
+        "samples": 29
+      }
+    },
+    "Studio": {
+      "accepted": 1129,
+      "accepted_pct": 40.597,
+      "actual_tool_effect": "NOT_VERIFIED",
+      "answers": 7,
+      "callback_s_included": 14.101783,
+      "clone_skipped": 0,
+      "dispatch_seen": 0,
+      "drafted": 2781,
+      "encode_s": 8.981593,
+      "first_gen": 89,
+      "first_pp": 134073,
+      "first_tg_tps": 32.264,
+      "following_prefix_hits": 6,
+      "following_tokens": 2056,
+      "gen_ms": 63825.2,
+      "image_decode_s": 14.54898,
+      "image_rows": 7017,
+      "interval_tps_approx": {
+        "121186-127330": 463.698,
+        "34816-59392": 817.565,
+        "6144-20480": 1194.667
+      },
+      "last_ctx": 143180,
+      "ms_round": 68.851,
+      "output_per_round": 2.21791,
+      "pp_2048_target_samples": {
+        "compact": 0,
+        "fused": 0,
+        "mask": 57,
+        "samples": 58
+      },
+      "pp_ms": 208410.34,
+      "pp_tps": 643.313,
+      "remaining_pp_s": 184.879767,
+      "repeat_or_invalid_tool_events": 0,
+      "small_target_samples": {
+        "compact": 9,
+        "fused": 0,
+        "mask": 0,
+        "samples": 9
+      },
+      "table_regulator": 0,
+      "tg_tps": 32.213,
+      "tool_released": 6,
+      "verifies": 927,
+      "widths": {
+        "3": {
+          "accepted": 1129,
+          "ms_round": 68.234,
+          "offered": 2781,
+          "rounds": 927,
+          "through_tps": 32.504,
+          "through_us": 63253066
+        }
+      },
+      "windows": {
+        "catchup_pct": 1.244,
+        "decode_pct": 68.928,
+        "draft_pct": 24.651,
+        "sample_pct": 2.345,
+        "samples": 16
+      }
+    }
+  }
+}
