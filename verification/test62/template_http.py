@@ -9,7 +9,7 @@ import tempfile
 import time
 from urllib.request import urlopen
 
-from templates import EVAL, SAVE, CASES, arguments, effect
+from templates import EVAL, SAVE, CASES, FULL, arguments, effect
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent / 'test61'))
@@ -30,6 +30,16 @@ SCHEMAS = {EVAL: obj({'template': STRING, 'report_errors': {'type': 'boolean'}})
            SAVE: obj({'helper_type': STRING, 'helper_id': STRING, 'config': obj({'state': STRING})})}
 TOOLS = [{'type': 'function', 'function': {'name': name, 'description': 'Synthetic fixture only',
                                            'parameters': spec}} for name, spec in SCHEMAS.items()]
+
+
+# Extend the reduced test catalog only for the new update. Requiring all fields
+# in this fixture is a test of preservation, not a claim about HA's live schema.
+FULL_SCHEMA = obj({'helper_type': STRING, 'helper_id': STRING, 'action': STRING,
+                   'config': obj({k: STRING for k in ('state', 'device_class', 'state_class',
+                                                      'unit_of_measurement', 'device_id')}),
+                   'MandatoryBPS': {'type': 'boolean'}, 'BestPracticeKey': STRING})
+FULL_TOOLS = [TOOLS[0], {'type': 'function', 'function': {
+    'name': SAVE, 'description': 'Synthetic update only', 'parameters': FULL_SCHEMA}}]
 
 
 def extract(data, streaming):
@@ -53,14 +63,17 @@ def exercise(url, name, kind, depth):
     for i, piece in enumerate(fixture.PIECES, 259):
         status, body = fixture.post(url, '/detokenize', dict(tokens=[i]))
         assert status == 200 and strict_json(body)['content'] == piece
+    count = len(fixture.PIECES)
+    bias = {str(259+i):100.0 - 12*i for i in range(count)}
+    bias['2'] = 20.0
     for streaming in (False, True):
-        for limit in (4, 5, 8):
-            body = dict(model='synthetic', tools=TOOLS, stream=streaming, parallel_tool_calls=False,
+        for limit in [*range(4, count+1), count+3]:
+            body = dict(model='synthetic', tools=FULL_TOOLS if kind == FULL else TOOLS, stream=streaming, parallel_tool_calls=False,
                         messages=[dict(role='user', content='Run the synthetic tool check.')],
                         temperature=0.6, top_p=0.95, min_p=0, seed=7, top_k=20,
-                        max_tokens=limit, logit_bias=fixture.BIAS)
+                        max_tokens=limit, logit_bias=bias if kind == FULL else fixture.BIAS)
             status, data = fixture.post(url, '/v1/chat/completions', body)
-            if limit < 8:
+            if limit <= count:
                 # After the header or even with closed JSON, a length stop is not a commit.
                 assert status == (200 if streaming else 422), (limit, status)
                 assert 'invalid_tool_call' in data and '"tool_calls"' not in data
@@ -79,6 +92,11 @@ def run(exe, template, name, kind, depth):
     args = json.dumps(arguments(name, kind), separators=(',', ':'))
     split = args.index(':"{%') + 1
     fixture.PIECES = ['[TOOL_CALLS]', name, '[ARGS]', args[:split], args[split:]]
+    if kind == FULL:
+        # Interrupt at three points, including after state and device metadata
+        # but before the Boolean and the rotating confirmation stand-in.
+        cut = args.index('"MandatoryBPS":') + len('"MandatoryBPS":')
+        fixture.PIECES[4:] = [args[split:cut], args[cut:]]
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         fixture.generate(root / 'nano.gguf')
@@ -120,12 +138,14 @@ def run(exe, template, name, kind, depth):
                 decisions = [r for r in out.read().decode(errors='replace').splitlines() if 'Q4R_TOOL61' in r]
                 for line in decisions:
                     print(line[line.index('Q4R_TOOL61'):])
-            assert len(decisions) == 6 and sum('result=validated' in r for r in decisions) == 2
-            assert sum('result=interrupted' in r for r in decisions) == 4
+            blocked = 2 * (len(fixture.PIECES) - 3)
+            assert len(decisions) == blocked + 2
+            assert sum('released=1 result=validated' in r for r in decisions) == 2
+            assert sum('released=0 result=interrupted' in r for r in decisions) == blocked
 
 
 if __name__ == '__main__':
     for action, target in CASES:
         for mtp in (0, 3):
             run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), action, target, mtp)
-    print('PASS 36 controlled calls: 4 previews, 8 persisted in isolated stores, 24 interrupted')
+    print('PASS 52 controlled calls: 4 previews, 12 persisted in isolated stores, 36 interrupted')

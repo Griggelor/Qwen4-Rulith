@@ -16,6 +16,11 @@ SAVE = 'ha_config_set_helper'
 KEYS = ['sensor.fixture_' + name for name in ('input', 'a', 'b', 'c', 'd')]
 DERIVED = 'sensor.fixture_threshold'
 LIMIT = 5000
+FULL = 'expanded_update'
+TARGET = '01' + 'A' * 24
+ACK = 'SYNTHETIC-RECEIPT-' + 'X' * 30
+META = {'device_class': 'power', 'state_class': 'measurement',
+        'unit_of_measurement': 'W', 'device_id': 'a' * 32}
 NO_DEFAULT = object()
 
 
@@ -105,6 +110,10 @@ def check_math():
 def arguments(tool, kind):
     if tool == EVAL:
         return {'template': EXPANDED, 'report_errors': True}
+    if tool == SAVE and kind == FULL:
+        return {'helper_type': 'template', 'helper_id': TARGET, 'action': 'update',
+                'config': {'state': EXPANDED, **META},
+                'MandatoryBPS': False, 'BestPracticeKey': ACK}
     assert tool == SAVE and kind in PATCHED
     return {'helper_type': 'template', 'helper_id': 'ref_' + kind,
             'config': {'state': PATCHED[kind]}}
@@ -115,8 +124,71 @@ def read(path):
         return dict((key, (body, revision, unit)) for key, body, revision, unit in db.execute('SELECT * FROM fixture'))
 
 
+def classify_update(args, *, strict=True, catalog_current=True):
+    """Simulated boundaries. No settings from any running HA installation."""
+    if not catalog_current and 'BestPracticeKey' in args:
+        return 'client_schema'
+    if strict and args.get('BestPracticeKey') != ACK:
+        return 'confirmation_required'
+    if args.get('helper_id') != TARGET or args.get('action') != 'update':
+        return 'wrong_target_or_action'
+    if type(args.get('MandatoryBPS')) is not bool:
+        return 'wrong_flag_type'
+    if args.get('config') != {'state': EXPANDED, **META}:
+        return 'payload_changed'
+    if args.get('helper_type') != 'template':
+        return 'wrong_type'
+    return 'admitted'
+
+
+def saved_state(reply, stored):
+    # A successful flow (including its create_entry end step) is not a readback.
+    if reply.get('success') is not True or reply.get('updated') is not True:
+        return 'unconfirmed'
+    if reply.get('action') != 'update' or reply.get('entry_id') != TARGET:
+        return 'wrong_receipt'
+    if stored is None:
+        return 'unknown'
+    return 'persisted' if stored == {'state': EXPANDED, **META} else 'mismatch'
+
+
+def full_effect(args):
+    # Require exact parity with the fixture, independent of server defaults.
+    if classify_update(args) != 'admitted' or args != arguments(SAVE, FULL):
+        return 'rejected'
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / 'helpers.sqlite'
+        initial = {'state': template('threshold', False, multiline=True), **META}
+        assert initial['state'].replace('| float', '| float(0)') == EXPANDED
+        with closing(sqlite3.connect(path)) as db:
+            db.execute('CREATE TABLE helpers (id TEXT PRIMARY KEY, config TEXT, revision INTEGER)')
+            db.executemany('INSERT INTO helpers VALUES (?, ?, 0)',
+                           [(TARGET, json.dumps(initial)), ('TEST_ENTRY_B', '{}')])
+            count = db.execute('UPDATE helpers SET config=?, revision=revision+1 WHERE id=? AND revision=0',
+                               (json.dumps(args['config']), args['helper_id'])).rowcount
+            assert count == 1
+            db.commit()
+        reply = dict(success=True, updated=True, action='update', method='config_flow',
+                     entry_id=TARGET, step={'type': 'create_entry'},
+                     warnings=['readback unavailable', 'no snapshot'])
+        assert saved_state(reply, None) == 'unknown'
+        assert saved_state(reply, initial) == 'mismatch'
+        assert saved_state(dict(reply, entry_id='TEST_ENTRY_B'), args['config']) == 'wrong_receipt'
+        with closing(sqlite3.connect(path)) as db:
+            rows = db.execute('SELECT * FROM helpers ORDER BY id').fetchall()
+        assert len(rows) == 2 and rows[1] == ('TEST_ENTRY_B', '{}', 0)
+        assert rows[0][0] == TARGET and rows[0][2] == 1
+        config = json.loads(rows[0][1])
+        values = dict.fromkeys(KEYS, '0')
+        values[KEYS[0]] = '5001'
+        assert render(config['state'], values) == 5001
+        return saved_state(reply, config)
+
+
 def effect(tool, kind, received):
     """Classify a completed action against a fixed task, then verify the store."""
+    if kind == FULL:
+        return full_effect(received) if tool == SAVE else 'rejected'
     if tool not in (SAVE, EVAL) or kind not in PATCHED or (tool == EVAL and kind != 'threshold'):
         return 'rejected'
     if received != arguments(tool, kind) or (tool == EVAL and received['report_errors'] is not True):
@@ -145,7 +217,7 @@ def effect(tool, kind, received):
         return 'persisted'
 
 
-CASES = [(EVAL, 'threshold'), (SAVE, 'threshold'), (SAVE, 'balance')]
+CASES = [(EVAL, 'threshold'), (SAVE, 'threshold'), (SAVE, 'balance'), (SAVE, FULL)]
 
 
 def check_actions():
@@ -160,7 +232,23 @@ def check_actions():
     foreign['helper_id'] = 'ref_threshold'
     assert effect(SAVE, 'balance', foreign) == 'rejected'
     assert effect(SAVE, 'threshold', arguments(EVAL, 'threshold')) == 'rejected'
-    print('PASS isolated preview without writes, two separate configuration updates, eight negative controls')
+    print('PASS preview, three independent writes and ten target/escaping/fallback controls')
+    full = arguments(SAVE, FULL)
+    assert len(full) == 6 and len(full['config']) == 5
+    assert classify_update(full, catalog_current=False) == 'client_schema'
+    no_ack = {k:v for k,v in full.items() if k != 'BestPracticeKey'}
+    assert classify_update(no_ack, strict=False) == 'admitted'
+    for flag in (False, True):
+        for case in (no_ack, dict(full, BestPracticeKey='SYNTHETIC-EXPIRED')):
+            assert classify_update(dict(case, MandatoryBPS=flag)) == 'confirmation_required'
+    for case in (dict(full, action='create'), dict(full, helper_id='TEST_ENTRY_B')):
+        assert classify_update(case) == 'wrong_target_or_action'
+    for flag in (0, 'false', None):
+        assert classify_update(dict(full, MandatoryBPS=flag)) == 'wrong_flag_type'
+    for field in META:
+        changed = {k:v for k,v in full['config'].items() if k != field}
+        assert classify_update(dict(full, config=changed)) == 'payload_changed'
+    print('PASS simulated catalog, conditional confirmation, intent, metadata and receipt checks')
 
 
 if __name__ == '__main__':

@@ -11,9 +11,11 @@
 
 ## Test62-Vorstudie · Mehrzeilige Sensortemplates
 
-Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen übereinstimmende Rechenergebnisse und bestehen elf separate Ausfallprüfungen. Für den realen Vorgang fehlt der belegte Schreibaufruf. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
+Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen übereinstimmende Rechenergebnisse und bestehen elf separate Ausfallprüfungen. Für den Schwellenwert-Helfer ist der Flash-Aufruf zur Aktualisierung mit positiver Bestätigung belegt. Ein unabhängiger Abruf der gespeicherten Konfiguration ist im Ausschnitt nicht enthalten. Die früheren Nano-Aufrufe sind nach dem Zurückspulen nicht mehr verfügbar. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
 
 ## Chronik Test61
+
+22.12.2026 · [Vorstudie erweitert](../verification/test62/README.md). Der erfolgreiche Vergleichsaufruf enthält sechs äußere Felder und fünf Felder in `config`. Der vorherige Test verwendete eine verkürzte Form. Synthetischen Fall für vollständigen Update-Auftrag, Gerätedaten und Lesebestätigung ergänzt. Lokale Simulation für veralteten Werkzeugkatalog, bedingte Bestätigung und getrennte Rücklesung bestanden. Die Namens- und Gerätedaten sowie der tatsächliche Bestätigungswert bleiben außerhalb des Repositorys.
 
 22.12.2026 · [Vorlagentest auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51011626646) mit dem heruntergeladenen Test61-Paket und künstlichen Tokenstücken bestanden. Vier Auswertungen ohne Änderung, acht gezielte Änderungen mit lokalem Rücklesen, 24 gesperrte Grenzfälle. Keine Änderung der Engine oder am Studio-Archiv. [Abgrenzung zur echten Werkzeugkette](../verification/test62/README.md).
 
