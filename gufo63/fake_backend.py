@@ -10,7 +10,10 @@ def flag(key):
 ALIAS = flag("--served-model-name")
 CONTEXT = int(flag("--context"))
 assert flag("--host") == "127.0.0.1" and flag("--sessions") == "1"
-assert flag("--speculative") == "mtp" and flag("--mtp-model") and flag("--mmproj")
+mode = flag("--speculative")
+assert mode in ("mtp", "dflash2") and flag("--mmproj")
+assert flag("--mtp-model" if mode == "mtp" else "--dflash-model")
+assert ("Qwen" in flag("--model")) == (mode == "dflash2")
 assert "LLAMA_API_KEY" not in __import__("os").environ
 
 

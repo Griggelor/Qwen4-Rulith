@@ -1,29 +1,49 @@
-"""Resolve the documented NemoChonk Nano GGUF and build a local Gufo command.
-
-Component names and options match Gufo v0.44.0's Nano extension manifest.
-File existence is checked here; GGUF integrity is checked by Gufo at load time.
-"""
-
+"""Profiles from Gufo v0.44.0's Windows extension manifests. No model downloads."""
 from dataclasses import dataclass
 from pathlib import Path
 
 MODEL = "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf"
-SECOND = "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf"
+SECOND = MODEL.replace("-00001-", "-00002-")
 MTP = "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
 MMPROJ = "mmproj-BF16.gguf"
 
 
 @dataclass(frozen=True)
+class Profile:
+    name: str
+    first: str
+    mtp: str | None
+    dflash: str | None
+
+    @property
+    def quant(self):
+        return "UD-Q8_K_XL" if "UD-Q8" in self.first else "UD-Q4_K_XL"
+
+
+PROFILES = (
+    Profile("gufo-nano", MODEL, MTP, None),
+    Profile("gufo-flash-next", "Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+            "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf", "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"),
+    Profile("gufo-qwen4-q4", "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+            "mtp-Qwen4-35B-A3B-Q8_0.gguf", "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"),
+    Profile("gufo-qwen4-q8", "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+            None, "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"),
+)
+
+
+@dataclass(frozen=True)
 class Components:
     model: Path
-    mtp: Path
+    draft: Path
     mmproj: Path
+    profile: Profile
+    mode: str
 
 
 def _file(path: Path, label: str) -> Path:
     path = path.expanduser().absolute()
     if not path.is_file() or path.suffix.lower() != ".gguf":
-        raise ValueError(f"{label} must be an existing GGUF file: {path}")
+        raise ValueError(f"{label} must be an existing GGUF file: {path.name}")
     return path
 
 
@@ -31,39 +51,52 @@ def _one(paths, label):
     # Keep logical filenames when a Hub snapshot points at content-addressed blobs.
     found = list({p.resolve(): p.absolute() for p in paths if p.is_file()}.values())
     if not found:
-        raise ValueError(f"Missing {label}; provide its explicit path.")
+        raise ValueError(f"Missing {label}. Check the model components.")
     if len(found) != 1:
-        raise ValueError(f"Ambiguous {label}; provide its explicit path: " + ", ".join(map(str, sorted(found))))
+        raise ValueError(f"Ambiguous {label}. Select one explicitly.")
     return found[0]
 
 
-def resolve(model: str, mtp_model: str | None = None, mmproj: str | None = None) -> Components:
-    """Resolve a Nano model directory or its first split and both sidecars.
-
-    Stay inside the selected model repository. In particular never take a
-    generically named vision projector from another model.
-    """
+def resolve(model: str, mtp_model: str | None = None, mmproj: str | None = None,
+            dflash_model: str | None = None) -> Components:
+    """Only search the selected repository. Never borrow another model's projector."""
     selected = Path(model).expanduser().absolute()
     if selected.is_dir():
-        first = _one((selected / MODEL, selected / "UD-Q4_K_XL" / MODEL), "first Nano Q4_K_XL split")
+        first = _one((base / p.first for p in PROFILES for base in (selected, selected / p.quant)),
+                     "first GGUF split")
     else:
         first = _file(selected, "Model")
-        if first.name.lower() != MODEL.lower():
-            raise ValueError("Select the first NemoChonk Nano UD-Q4_K_XL split.")
-    _file(first.with_name(SECOND), "Second Nano split")
+    profile = next((p for p in PROFILES if first.name.casefold() == p.first.casefold()), None)
+    if not profile:
+        raise ValueError("Select the first supported Nano, Flash-Next or Qwen4 GGUF split.")
+    shards = [first]
+    for i in range(2, int(profile.first[-10:-5]) + 1):
+        shards.append(_file(first.with_name(profile.first.replace("-00001-", f"-{i:05d}-")),
+                            "Second" if i == 2 else f"Split {i}"))
 
     folder = first.parent
-    parent = folder.parent
-    root = parent if folder.name.casefold() == "ud-q4_k_xl" else folder
-    dirs = list(dict.fromkeys([folder, root, root / "MTP", root / "mmproj", root / "vision"]))
+    root = folder.parent if folder.name.casefold() == profile.quant.casefold() else folder
+    dirs = list(dict.fromkeys([folder, root, root / "MTP", root / "mmproj", root / "vision",
+                               root / "DFlash2", root / "dflash"]))
 
     def sidecar(explicit, name, label):
         return _file(Path(explicit), label) if explicit is not None else _one((d / name for d in dirs), label)
 
-    parts = Components(first, sidecar(mtp_model, MTP, "MTP model"), sidecar(mmproj, MMPROJ, "vision projector"))
-    paths = (parts.model, parts.model.with_name(SECOND), parts.mtp, parts.mmproj)
-    if len({p.resolve() for p in paths}) != 4:
-        raise ValueError("Model components must be four distinct files.")
+    if mtp_model and dflash_model:
+        raise ValueError("Choose only one draft source.")
+    if (mtp_model and not profile.mtp) or (dflash_model and not profile.dflash):
+        raise ValueError("Draft type not supported by this Gufo profile.")
+    use_dflash = bool(dflash_model or (profile.dflash and not mtp_model and
+                      (not profile.mtp or any((d / profile.dflash).is_file() for d in dirs))))
+    if use_dflash:
+        draft = sidecar(dflash_model, profile.dflash, "DFlash2 model")
+    else:
+        draft = sidecar(mtp_model, profile.mtp, "MTP model")
+    parts = Components(first, draft, sidecar(mmproj, MMPROJ, "vision projector"),
+                       profile, "dflash2" if use_dflash else "mtp")
+    paths = [*shards, parts.draft, parts.mmproj]
+    if len({p.resolve() for p in paths}) != len(paths):
+        raise ValueError("Model components must be distinct files.")
     for path in paths:
         with path.open("rb") as f:
             if f.read(4) != b"GGUF":
@@ -83,5 +116,6 @@ def command(exe, parts: Components, port: int, alias: str, context: int) -> list
         raise ValueError("A Gufo executable is required.")
     return [str(exe), "serve", "--host", "127.0.0.1", "--port", str(port),
             "llm", "--model", str(parts.model), "--served-model-name", alias,
-            "--sessions", "1", "--context", str(context), "--speculative", "mtp",
-            "--mtp-model", str(parts.mtp), "--mmproj", str(parts.mmproj)]
+            "--sessions", "1", "--context", str(context), "--speculative", parts.mode,
+            "--dflash-model" if parts.mode == "dflash2" else "--mtp-model",
+            str(parts.draft), "--mmproj", str(parts.mmproj)]

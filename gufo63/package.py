@@ -59,6 +59,14 @@ def main():
         cwd=SOURCE, env=dict(os.environ, TEST_G63_PACKED=str(test)), timeout=150)
     digest = pack_gufo.package_gufo(GUFO)
     print("Verified Gufo", digest)
+    help_result = subprocess.run([str(GUFO / "gufo.exe"), "serve", "llm", "--help"],
+                                 cwd=GUFO, capture_output=True, timeout=45)
+    usage = help_result.stdout + help_result.stderr
+    print("G63-CLI", help_result.returncode, "available flags:",
+          [f for f in ("--context", "--mtp-model", "--dflash-model", "--mmproj",
+                       "--sessions", "--served-model-name") if f.encode() in usage])
+    if help_result.returncode:
+        print("Native CLI unavailable on this non-GPU runner", usage[:350])
     if not any(GUFO.glob("*.dll")) or not any(p.is_dir() for p in GUFO.iterdir()):
         raise RuntimeError("Gufo runtime directory missing")
     if not (RUNTIME / "LICENSE.txt").exists():
@@ -71,7 +79,7 @@ def main():
         urllib.request.urlretrieve(base + name, notes / name)
     shutil.copyfile(SOURCE / "README.md", TOP / "README.md")
     for p in SOURCE.glob("*"):
-        if p.suffix in (".py", ".cpp"):
+        if p.name in ("host.cpp", "bridge.py", "gufo_model.py", "win_guard.py"):
             (TOP / "adapter-source").mkdir(exist_ok=True)
             shutil.copyfile(p, TOP / "adapter-source" / p.name)
     files = {f.relative_to(TOP).as_posix(): pack_gufo._sha256(f) for f in TOP.rglob("*") if f.is_file()}

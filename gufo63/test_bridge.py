@@ -40,7 +40,7 @@ def fetch(port, path, body=None, headers=AUTH):
 
 
 @contextmanager
-def launch(direct=False, via_env=False):
+def launch(direct=False, via_env=False, profile=g.PROFILES[0]):
     packed = os.environ.get("TEST_G63_PACKED")
     with tempfile.TemporaryDirectory(prefix="G63 local ") as tmp:
         base = Path(tmp)
@@ -49,7 +49,9 @@ def launch(direct=False, via_env=False):
         port = port_reservation.getsockname()[1]
         key = base / "key"
         key.write_text(TOKEN, encoding="utf-8")
-        for file in (g.MODEL, g.SECOND, g.MTP, g.MMPROJ):
+        pieces = [profile.first.replace("00001", f"{i:05d}") for i in
+                  range(1, (4 if profile.name == "gufo-flash-next" else 2) + 1)]
+        for file in (*pieces, profile.dflash or profile.mtp, g.MMPROJ):
             (base / file).write_bytes(b"GGUF")
         if packed:
             cmd = [str(Path(packed) / ("Gufo-Direct.exe" if direct else "llama-server.exe"))]
@@ -63,9 +65,11 @@ def launch(direct=False, via_env=False):
             cmd = [sys.executable, "-c", code, str(HERE), str(HERE / "fake_backend.py"), str(base)]
             if direct:
                 cmd.append("--direct")
-        cmd.extend(["-m", str(base / g.MODEL), "--port", str(port), "--parallel", "1",
-                    "-c", "262144", "--alias", "test-nano", "--fit", "off", "-ngl", "-1",
+        cmd.extend(["-m", str(base / profile.first), "--port", str(port), "--parallel", "1",
+                    "-c", "262144", "--fit", "off", "-ngl", "-1",
                     "--batch-size", "2048", "--ubatch-size", "512", "--mmproj", str(base / g.MMPROJ)])
+        if profile == g.PROFILES[0]:
+            cmd.extend(["--alias", "test-nano"])
         env = os.environ.copy()
         env.pop("LLAMA_API_KEY", None)
         if via_env:
@@ -157,6 +161,13 @@ class BridgeTests(unittest.TestCase):
     def test_direct(self):
         with launch(direct=True) as port:
             self.assertEqual(fetch(port, "/v1/models", headers={})[0], 200)
+
+    def test_qwen_start(self):
+        for profile in g.PROFILES[1:]:
+            with self.subTest(qwen=profile.name), launch(profile=profile) as port:
+                status, data = fetch(port, "/v1/models")
+                self.assertEqual(status, 200)
+                self.assertEqual(json.loads(data)["data"][0]["id"], profile.name)
 
 
 if __name__ == "__main__":

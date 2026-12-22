@@ -25,7 +25,7 @@ LIMIT = 128 * 1024 * 1024
 GETS = {"/props", "/slots", "/v1/slots", "/models", "/v1/models", "/ready"}
 POSTS = {CHAT, COUNT, "/apply-template", "/tokenize", "/completion",
          "/v1/completions", "/v1/responses", "/v1/responses/input_tokens"}
-HELP = """Gufo Studio adapter G63 for Nano Q4_K_XL (one GPU and one slot)
+HELP = """Gufo Studio adapter G63 for Nano, Flash-Next and Qwen4 GGUF (one GPU and one slot)
 -m, --model FILE             first split
 -c, --ctx-size N             total context (0 selects 262144)
 --port PORT                  Studio loopback port
@@ -35,12 +35,13 @@ HELP = """Gufo Studio adapter G63 for Nano Q4_K_XL (one GPU and one slot)
 --api-key-file FILE          Studio bearer key
 --mmproj FILE                BF16 vision projector
 --mtp-model FILE             Q8_0 MTP head (automatic by default)
+--dflash-model FILE          DFlash2 Q4_K_M for supported Qwen profiles
 --no-context-shift           preserves context boundaries
 --list-devices               query HIP runtime
 --direct                     native Gufo control, port 8091 by default
 --version                    show adapter version
 """
-VERSION = "version: Gufo Studio G63 / Gufo v0.44.0, native MTP and vision"
+VERSION = "version: Gufo Studio G63 / Gufo v0.44.0, MTP, DFlash2 and vision"
 
 
 def note(message):
@@ -59,11 +60,12 @@ def parse(argv):
     p.add_argument("-c", "--ctx-size", type=int, default=0)
     p.add_argument("--host", default=HOST)
     p.add_argument("--port", type=int)
-    p.add_argument("--alias", "-a", default="gufo-nano")
+    p.add_argument("--alias", "-a")
     p.add_argument("--parallel", "-np", type=int, default=1)
     p.add_argument("--api-key-file")
     p.add_argument("--mmproj")
-    p.add_argument("--mtp-model", "--model-draft", "-md")
+    p.add_argument("--mtp-model")
+    p.add_argument("--dflash-model")
     p.add_argument("--direct", action="store_true")
     p.add_argument("--no-context-shift", action="store_true")
     p.add_argument("--no-mmproj-auto", action="store_true")
@@ -80,9 +82,9 @@ def parse(argv):
         flag = next((v.split("=")[0] for v in unknown if v.startswith("-")), "argument")
         raise ValueError("Unsupported Studio option " + flag[:60] + ". Reset custom engine flags.")
     if args.host not in (HOST, "localhost") or args.parallel != 1:
-        raise ValueError("Use loopback and one parallel slot for Nano.")
+        raise ValueError("Use loopback and one parallel slot.")
     if args.no_mmproj_auto and not args.mmproj:
-        raise ValueError("This Nano profile needs vision. Enable the projector in Studio.")
+        raise ValueError("This profile needs vision. Enable the projector in Studio.")
     if args.gpu_layers is not None and args.gpu_layers not in ("-1", "all", "auto", "999", "9999"):
         raise ValueError("This profile requires full GPU offload. Use Auto or -1.")
     if args.flash_attn in ("off", "0") or any(x not in (None, "auto", "f16")
@@ -92,7 +94,7 @@ def parse(argv):
         # Studio automatically materializes templates, including repaired defaults.
         if not Path(args.chat_template_file).name.startswith("unsloth_chat_template_"):
             raise ValueError("Custom launch templates are unsupported.")
-        note("Studio supplied a template file. Gufo uses its built-in Nano template exclusively.")
+        note("Studio supplied a template file. Gufo uses its own built-in template exclusively.")
     if args.direct:
         if args.api_key_file:
             raise ValueError("Direct mode has no authentication. Use the Studio engine for bearer checks.")
@@ -341,7 +343,7 @@ def run_studio(args, key, build, env, home):
                     try:
                         if ready(server):
                             server.live.set()
-                            note(f"ready context={args.ctx_size} session=1 vision=on mtp=on")
+                            note(f"ready context={args.ctx_size} session=1 vision=on draft={args.draft_mode}")
                             return proc.wait()
                     except (OSError, http.client.HTTPException, ValueError, AttributeError):
                         pass
@@ -368,15 +370,18 @@ def main(argv, home, direct=False):
         return 0
     args = parse(argv + (["--direct"] if direct else []))
     if not args.model:
-        raise ValueError("Select the first Nano Q4_K_XL split.")
-    parts = resolve(args.model, args.mtp_model, args.mmproj)
+        raise ValueError("Select the first supported GGUF split.")
+    parts = resolve(args.model, args.mtp_model, args.mmproj, args.dflash_model)
+    args.alias = args.alias or parts.profile.name
+    args.draft_mode = parts.mode
     exe = home / "gufo.exe"
     if not exe.is_file():
         raise ValueError("Missing packaged gufo.exe")
     env = {k: v for k, v in os.environ.items() if not k.startswith(("LLAMA_", "GUFO_"))}
     def build(port):
         return command(exe, parts, port, args.alias, args.ctx_size)
-    note(f"Gufo 0.44.0 native scheduler/KV/template, MTP Q8_0, BF16 vision, context={args.ctx_size}")
+    note(f"Gufo 0.44.0 profile={parts.profile.name} native scheduler/KV/template, "
+         f"draft={parts.mode}, BF16 vision, context={args.ctx_size}")
     if args.direct:
         note(f"Native local provider http://127.0.0.1:{args.port}/v1 (no authentication)")
         with child(build(args.port), env, home) as proc:

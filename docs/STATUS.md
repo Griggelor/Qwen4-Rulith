@@ -17,6 +17,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [G63 erster Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51064647784) **PASS**. 20 Windows-Tests, sechs weitere Prüfungen mit den kompilierten Startern, fünf isolierte MCP-Szenarien. Der Export mit vollständiger Git-Historie ließ sich erneut klonen. Flash Next und Qwen4 anschließend als gesonderte GGUF-Profile mit Tests ergänzt. Der erste Lauf war auf Nano begrenzt.
+
 22.12.2026 · G63 verbindet den Direktvergleich und die Auswahl des Engine-Ordners. **PASS** für den lokalen HTTP-Test mit simuliertem Kindprozess, Werkzeugfragmenten, Zählung, Authentifizierung und Ablehnung von Kontextüberlauf. Windows-Paket und eigenständiger Git-Export mit Gufo-Historie zur Prüfung eingereicht. **NOT_RUN** für echtes Studio und GPU. Der Binärvergleich nutzt Gufo v0.44.0, der separate Quellzweig enthält zusätzlich den Stand nach #2331.
 
 22.12.2026 · [Direkte Gufo-Anbindung](GUFO_STUDIO.md) untersucht. **PASS** für den [isolierten Studio-Test](../verification/analysis62/gufo_studio_probe.py) mit simulierten Antworten, Registrierung, Argumentübertragung, aufgeteiltem SSE und Abbruch vor dem Senden. Bei Bildern schätzt der untersuchte Studio-Pfad trotz verfügbarem Zähler. Fünf isolierte MCP-Szenarien erneut **PASS**. **NOT_RUN** für die native Windows-Anbindung, Vision, GPU und vollständige Agentenschleife über den neuen Pfad. [Roadmap](ROADMAP.md) um Entscheidungskriterien ergänzt. Keine Forks angelegt, keine Pakete geändert.

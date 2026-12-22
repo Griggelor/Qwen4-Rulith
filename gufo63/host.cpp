@@ -30,8 +30,8 @@ int wmain(int argc, wchar_t **argv) {
             dialog.lStructSize = sizeof(dialog);
             dialog.lpstrFile = name;
             dialog.nMaxFile = 32768;
-            dialog.lpstrFilter = L"Nano UD-Q4_K_XL (first part)\0*UD-Q4_K_XL-00001-of-00002.gguf\0\0";
-            dialog.lpstrTitle = L"Gufo Direct - Nano GGUF";
+            dialog.lpstrFilter = L"Gufo GGUF (first part)\0*-00001-of-*.gguf\0\0";
+            dialog.lpstrTitle = L"Gufo Direct - Nano / Flash-Next / Qwen4";
             dialog.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
             if (!GetOpenFileNameW(&dialog)) return CommDlgExtendedError() ? 2 : 0;
             values.emplace_back(L"-m");
