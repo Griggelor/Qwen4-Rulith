@@ -142,6 +142,8 @@ Alle drei Gruppen zeigen dasselbe Muster. Zunächst rund 7,0 MB mit HTTP 400, da
 
 ## Gufo Full im laufenden Agenteneinsatz
 
+**Rückmeldung aus dem Einsatz.** Der Nutzer bestätigt, dass der Agent in diesem Lauf funktioniert und die Ausgabe im Vergleich zu Flash Next spürbar schneller ist. Der Vergleich ab dem zweiten Token ergibt rund 57,46 Tokens/s bei Nano über Gufo und 29,46 Tokens/s bei [Flash Next Test61 mit MTP und Bildhistorie](FIELD61.md). Das entspricht rechnerisch rund 17,4 bzw. 33,9 Sekunden für 1.000 Folgetokens. Die Kontexte und Aufgaben unterscheiden sich. Für Aussagen über die Dauer bis zum geprüften Ergebnis fehlen gleichartige Aufgaben und unabhängige Kontrollen. Der frühere Home-Assistant-Schreibfall bleibt offen.
+
 22.12.2026 · Neuer Ausschnitt aus Studio über Lemonade. Fünf vollständige Anfragen mit HTTP 200 und regulärem Stopp. Kein Kontextfehler in diesem Ausschnitt. Die sechste Anfrage hat beim Ende des Ausschnitts den Cache übernommen. Sie zählt nicht zur Auswertung. Der Verlauf setzt bei 84.270 vorhandenen Positionen ein und erreicht nach der fünften Antwort 100.669. Der vorherige [Kontextfehler](#gufo-full-im-langen-studio-chat) bei einer anderen Last ist damit weiterhin ungeklärt.
 
 | Anfrage | Prompt | Frisch | Ausgabe | PP / TG in Tokens/s | Annahmen / Vorschläge | Runden | Zeit zum ersten Token |

@@ -6,6 +6,8 @@
 
 ## Test63 · Vorschlag nach dem Gerätetest
 
+**Praxiskontrolle.** Der Nutzer bestätigt den [funktionierenden Nano-Agenten über Gufo](FIELD62.md#gufo-full-im-laufenden-agenteneinsatz). Für den nächsten Vergleich mit Flash Next denselben Ausgangsstand und ein überprüfbares Aufgabenziel verwenden. Jeweils Zeit bis zum bestätigten Ergebnis, Korrekturen und vollständige Kontextübernahme erfassen.
+
 **Agentenlauf bei 90k bis 100k.** [Gufo Full und Rulith bei ähnlicher Ausgabelänge](FIELD62.md#vergleich-zweier-langer-antworten-bei-rund-90k) liefern je rund 2,3 Folgetokens pro Runde bei 41 bzw. 66 ms. Für 63A/B daher bei ca. 90k eine lange Kontrollantwort mit gleichem Prompt, identischem Sampling und festen Vorschlagsbreiten ergänzen. Ziel- und Draftarbeit sowie Synchronisation getrennt messen. Zusätzlich pro Folgeanfrage übernommenen Präfix, veränderte Antwortteile und Zeit zwischen zwei HTTP-Aufrufen von der Modellzeit trennen. Die beobachteten Pausen belegen keine bestimmte Ursache.
 
 **Neue Messung mit Gufo Full.** [Studio über Lemonade](FIELD62.md#gufo-full-im-langen-studio-chat) erreicht 49,4 TG über 805 Tokens bei 118.911 Promptpositionen und 1.984 PP über 4.163 neue Positionen. Rund 40,34 ms je Runde bei 1,985 Folgetokens als Orientierung. Vor dem Leistungsvergleich je Backend den effektiven Kontext, gleiche Bild- und Nachrichtenfolge, Kaltstart und eventuelle Kürzungen prüfen. Sechs 400-Antworten vor drei erfolgreichen Anfragen separat erfassen. Zeit bis zum ersten Token auch ab dem allerersten Aufruf messen. Ein erfolgreicher verkürzter Versuch zählt nicht als Vollvergleich.

@@ -14,6 +14,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Praxismeldung](FIELD62.md#gufo-full-im-laufenden-agenteneinsatz). Der Nutzer bestätigt die Funktion des Agenten mit Nano über Gufo in diesem Lauf und eine spürbar schnellere Ausgabe als mit Flash Next. Der Vergleich mit identischer Aufgabe bleibt offen.
+
 22.12.2026 · [Gufo Full im Agentenlauf](FIELD62.md#gufo-full-im-laufenden-agenteneinsatz). Fünf vollständige Antworten, 1.742 Ausgabetokens, rund 57,8 TG aus den Einzelraten. Die lange Antwort erreicht 2.048,9 PP und 55,8 TG bei 91.432 Promptpositionen, davon 7.162 neu. Sechste Anfrage offen. 32,23 s zwischen den Anfragen zeitlich abgegrenzt. [Messplan](ROADMAP.md) ergänzt. Keine Freigabe für einen vollständigen 130k-Kaltstart oder die externe Werkzeugwirkung aus diesem Ausschnitt.
 
 22.12.2026 · [Gufo Full im langen Studio-Chat](FIELD62.md#gufo-full-im-langen-studio-chat). Drei reguläre Antworten und sechs Kontextfehler in drei Gruppen. 49,4 TG über 805 Tokens bei 118.911 Promptpositionen. Die 1.984 PP gelten für 4.163 frische Positionen. Der vollständige 134k-Kaltstart mit neun nachgewiesenen Bildern bleibt offen. [Messplan](ROADMAP.md) um Prüfung des Kontextfensters, der Kürzungen und der Zeit einschließlich Neuversuchen ergänzt. Keine Engine-Änderung.
