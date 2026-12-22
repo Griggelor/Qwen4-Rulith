@@ -4,6 +4,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [GGML-CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149) **PASS** für 1.191.936 geordnete IDs und 21.110.784 Maskenzellen über zwei Größen. [Slot-Tabellen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477) **PASS** mit tatsächlich ausgeführten Vorschlägen bis zum vorgegebenen Limit zwei bzw. drei. [Referenzvergleich](STRIX62.md), [Prüfgrenzen](../verification/test62/engine/README.md) und [Roadmap](ROADMAP.md) aktualisiert. Der HIP-Dispatch auf dem Zielgerät bleibt **NOT_RUN**.
+
 22.12.2026 · [Werkzeug- und CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) **PASS** mit 48 nativen Varianten, 148 kontrollierten Aufrufen inklusive 20 isolierter Speicherungen, fünf MCP-Szenarien und 13 Logit-Vergleichen. Die 108 gezielt unterbrochenen Aufrufe sind Negativkontrollen. [Text und PNG](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890217) **PASS** im gesonderten kleinen CPU-Modell. Zusätzliche Prüfung der tatsächlichen GGML-Sichten und Masken angelegt. Das lokale Auswerteprogramm trennt Messläufe, Diagnose und fehlende Ausführungssignale.
 
 22.12.2026 · [Quellabgleich und Host-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890398) **PASS**. Das Prüfsystem bekommt einen eigenen Lauf mit vorgegebenen Slot-Tabellen, zwei verschiedenen Limits, QScale-Veto und Rückfall. Hierfür identifiziert ein separater CPU-Testbau das kleine Prüfmodell explizit als Nano. Seine Binärdateien gelangen nicht ins Studio-Paket.

@@ -1,20 +1,28 @@
-# Test62 in Prüfung · Nano bei 130k
+# Test62 · Nano auf der Radeon 8060S
 
-**Stand 22.12.2026** · [Test61 anwenden](BUILD61.md) · [Prüfergebnisse](../verification/test61/README.md) · [Status](STATUS.md) · [Messverfahren](BENCHMARK_PROTOCOL.md) · [Test61-Feldwerte](FIELD61.md) · [Strix-Vergleich](STRIX62.md) · [Test60-Feldwerte](FIELD60.md) · [Vorstudie](TOOLS61.md)
+[Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)
 
-## Aktueller Auftrag · Nano zuerst
+## Ziel und aktuelle Entscheidung
 
-**[Umsetzungsplan und Auswirkungsanalyse](PLAN62.md) · [Neuer Agentenlauf und Originale](FIELD61B.md) · [Prüfprogramme](../verification/analysis62/README.md)**
+2.000 Tokens/s für den vollständigen kalten Aufbau von 131.072 Positionen und mindestens 50, möglichst 70 Tokens/s Generierung im selben Lauf. Richtige Antwort und verlässliche Werkzeugwirkung sind Pflicht. Das frühere [Feldprofil](FIELD61.md) erreichte 657,62 PP bei 124.271 frischen und 2.048 vorhandenen Positionen sowie 33,57 TG über drei Antworten nahe 130k. Der [Agentenverlauf](FIELD61B.md) erreichte 37,92 TG bei bis zu 102.805 Positionen. Die Werte stammen aus verschiedenen Lastfällen.
 
-Ziel sind mindestens 2.000 t/s beim vollständigen Aufbau von 131.072 Positionen und 50 t/s bei der Generierung mit Ausbauziel 70, jeweils mit demselben Nano-Profil und intakter Werkzeugkette. Das entspricht 65,536 s für den kalten Prefill. Die bisherige Ausgabe nahe 130k liegt bei 33,57 t/s. Test61 bleibt die ausgelieferte Basis. Die CPU-Prototypen laufen getrennt.
+Für den kalten Zielpunkt stehen 65,536 s zur Verfügung. Beim heutigen Ertrag von 2,298 Folgetokens pro Prüfung müssten die bisherigen 68,462 ms je Runde auf rund 46 ms für 50 TG oder 33 ms für 70 TG fallen. Selbst vier sichere Ausgaben je Runde ergäben bei unveränderter Dauer nur 58,43 TG. Höhere Trefferquote allein reicht für das obere Ziel nicht.
 
-| Folge | Änderung oder Versuch | Entscheidung |
+| Arbeit | In Test62 umgesetzt | Nächste Entscheidung auf der 8060S |
 | --- | --- | --- |
-| 62A · P0 | Zielgraph und MTP am tatsächlichen Synchronisationspunkt trennen. Erstlauf ohne und mit MTP, dann zusätzliche Zeitmessung. Tabellenherkunft und wirksame Grenzen ausweisen. | Aus dem Zeitanteil bestimmen, welche Arbeiten gemeinsam mindestens 67 % der angenäherten PP-Zeit einsparen könnten. |
-| 62B · P0 | Vorhandenen Gather-Pfad isolieren. Bei ungünstigen 43 Abschnitten Indexer und Attention getrennt zuschneiden. Exakte Auswahl und MXFP4-Experten nach Zeitprofil. | Dispatch, numerische Gleichwertigkeit und Gesamtzeit einschließlich aller Streifen prüfen. |
-| 62C · P0 | Breiten 1–3 mit nachgewiesener Wahl. Zielprüfung, Nachführung und Sampler getrennt beschleunigen. | Rund 46 ms pro Prüfung bei heutiger Ausbeute für 50 t/s, rund 33 ms für 70. Nur höhere Akzeptanz reicht bei der heutigen Dauer und Breite 3 nicht. |
-| 62D · P0 parallel | Studio #24800 bei der Platzberechnung verifizieren. Separater isolierter Schreibtest mit Rücklesen. | Keine stillen Rollenreparaturen, keine verlorenen oder doppelten Änderungen. |
-| 62E · begrenzt | Flash Next nur an Bild-Callback und Nachführung untersuchen. Muse zurückgestellt. | Kein Ausbau anderer Modellpfade zulasten der Nano-Arbeit. Bestehende Profile und Regressionstests bewahren. |
+| 62A · P0 | Zielwartezeit, MTP-Nachführung, Abtastung der Operatorzeiten, getrennte Breiten- und Routenbelege. | Zuerst uninstrumentierte Paarläufe. Bei unklarer Ursache separat messen. Zeit von Zielgraph und MTP nicht doppelt zählen. |
+| 62B · P0 | Gruppierter F16-Gather in der PP-Variante. Getrennter HIP-Versuch mit garantierter Top-k-Schranke. CPU-Vergleich realer ID-Sichten und Masken. | Tatsächlichen Dispatch, Spitzenbelegung und Antworten prüfen. Nur bei gleicher Qualität und schnellerem Gesamtauftrag weiterführen. Den Top-k-Sonderpfad zunächst mit geordnetem Referenzvergleich testen. |
+| 62C · P0 | Wiederverwendung dichter MTP-Zeilen, bedingtes Auslassen von Sampler-Kopien und explizite Anpassung unter Slot-Tabellen in der MTP-Variante. | Gleiche Station im Chat, gleiche Sampler. Breite und Ausbeute je Modellrunde auswerten. Kopien, Vorlage, Replay und fehlerhafte Ausgaben abgrenzen. |
+| 62D · P0 | HTTP-Routen getrennt. Budgetfehler reproduziert. Isolierte Tool- und Schreibtests wiederholt. | Den ersten echten Fehler vom Rohaufruf bis zum Rücklesen lokalisieren. Clientstand dokumentieren. Keine Wiederholung eines unbestätigten Schreibbefehls ohne Lesen. |
+| 62E · begrenzt | Bild-Callback im gemeinsamen Pfad zeitlich erfasst. Flash Next behält seine bestehenden Vorgaben. Muse zurückgestellt. | Neun Bilder bei vergleichbarer Cachelage prüfen. Nur einen belegten, günstigen Eingriff weiterverfolgen. |
+
+## Auswahl für die folgende Umsetzung
+
+1. **Prefill vor Detailoptimierungen.** Für Standard und PP kurze und lange Last trennen. Testpunkte bei 16k, 32k, 64k und 131.072, optional 220k. Inkrementelle 2.048 bei vorhandenem Präfix separat. Von 657,62 auf 2.000 PP müssten unter vergleichbaren Bedingungen etwa 67 % der bisherigen Gesamtdauer entfallen. Einen Teilpfad mit geringerem Anteil kann man allein durch seine Beschleunigung nicht zum Ziel bringen.
+2. **Wenn Indexer und Auswahl dominieren**, den von Gufo gezeigten gemeinsamen Score- und Auswahlpfad als eigenständige HIP-Arbeit vorbereiten. Gleiche Score-Arithmetik, konservative Schranke, vollständige sichtbare Zellmenge, nachgewiesene Puffergrenzen und geordneter Referenzvergleich. Der Test62-Filter arbeitet noch nach dem Schreiben der Scores.
+3. **Wenn die Grundkosten dominieren**, nach dem Anteil der Expertenmatrixprodukte, der dichten Projektionen und der Rekurrenz priorisieren. Ohne neue Gewichte zuerst Wiederverwendung und Speicherzugriffe von MXFP4 untersuchen. Direct-Read unverändert halten. Skalen nur nach vollständigem verlustfreien Nachweis anders verpacken.
+4. **Decode nach Kosten pro korrektem Token.** Standard und MTP vergleichen, dann gegebenenfalls feste Breiten 1, 2 und 3 sowie echten Direktlauf ohne aktiven Draft-Graphen. Bei hohen Zielkosten die kleinen Verifikationsbatches untersuchen, bei hohen Draftkosten den Kopf. Verzweigte Greedy-Entwürfe erst nach korrekter Behandlung gesampelter Verläufe erwägen.
+5. **Freigaberegel.** Mindestens drei wechselnde Paare, Median und Streuung pro Lastfall, identische Eingaben und Modellparameter. Unter ungefähr 5 % oder im Streubereich zurückstellen. Bei falschen IDs, zusätzlichen Wiederholungen, Medienfehlern oder verlorenen bzw. doppelten Änderungen zurücknehmen. Erst einzeln qualifizierte Vorteile kombinieren. [Vollständiges Protokoll](BENCHMARK_PROTOCOL.md)
 
 ## Was Test61 abdeckt
 
@@ -29,7 +37,7 @@ Ziel sind mindestens 2.000 t/s beim vollständigen Aufbau von 131.072 Positionen
 | 61g · Hyperconnections | Host-Abgleich mit FP64, CPU-Logit-Prüfung bei mehreren Formen und Diagnose vor HIP-Kernelstarts. | Tatsächlicher Dispatch, Synchronisation, Tensoren, volle Modellausgaben und Geschwindigkeit auf gfx1151. |
 | 61h · Flash und Muse | Zusätzliche Routenstatistik, Auswertung alternierender Paare und bestehende Regressionskontrollen. | Erste Feldläufe ausgewertet. Originalkontrollen hinzugefügt. Gepaarte Flash-Messungen fehlen. Muse-Optimierung zurückgestellt. |
 
-## Test62 · Detaillierte Kontrollen
+## Test62 · Ursprünglicher Kontrollplan
 
 **Entscheidung vom 22.12.2026.** [17 Antworten auf der 8060S](FIELD61.md) und der [Vergleich mit Loom, Gufo, Strata, Talus und Rulith](STRIX62.md) begründen die folgenden Versuche. Test61 bleibt die Referenz. Die isolierten Vorstudien sind vorhanden. Alle Laufzeitänderungen in dieser Tabelle sind noch offen.
 
@@ -45,7 +53,7 @@ Ziel sind mindestens 2.000 t/s beim vollständigen Aufbau von 131.072 Positionen
 
 **Messregel.** [Protokoll](BENCHMARK_PROTOCOL.md) anwenden. Mindestens drei wechselnde Paare je Variante mit denselben Eingaben, KV-Typen und einer dokumentierten Leistungsgrenze. Für numerische Kontrollen identische Seeds verwenden. Bei zeitbasierter Wahl mit Sampling die zulässige Seed-Voreinstellung beibehalten und die wirksame Wahl nachweisen. Einzelzeiten, Median und Streuung angeben. Als Arbeitsziel für eine spürbare Änderung mindestens 5 % weniger Zeit in der betroffenen Aufgabe **und** einen Abstand über der Messstreuung ansetzen. Kleinere Effekte gesondert dokumentieren. Korrektheitsreparaturen unabhängig von diesem Leistungsziel bewerten. Profiling mit Synchronisation und regulären Durchsatz in getrennten Läufen bestimmen.
 
-## Bestehende Test62-Versuche und Schutzmaßnahmen
+## Vorstudien und Schutzmaßnahmen
 
 **[Priorität für Nano nach der manuellen Kontrolle](../verification/test62/README.md)** · Die Änderung blieb aus. Eine verlorene Rückmeldung allein erklärt diesen Vorfall nicht. Im [kontrollierten Versuch](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51020390697) gelang der Transport mit und ohne `MandatoryBPS`. Zwei fest vorgegebene Feldreihenfolgen endeten dagegen mit `interrupted`. Als Nächstes Reihenfolge und Pflichtfelder des tatsächlich wirksamen Schemas an einem isolierten Nachbau vergleichen. Bei frühem `action` prüfen, ob `helper_id` und `config` noch erzeugt werden können. Mit echter Tokenisierung und freier Generierung je Modell messen, ob der Auftrag vollständig bleibt, der Client ihn weiterleitet und der Dienst ihn annimmt. Fehlende Lesebestätigung, Unterbrechung und offener Flow separat zählen. Keine Schlüsselwerte aufzeichnen. Erst nach Reproduktion über eine gezielte Änderung an der Grammatik entscheiden.
 

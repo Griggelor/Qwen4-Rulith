@@ -2,7 +2,9 @@
 
 22.12.2026 · [Feldbefunde](FIELD61B.md) · [Roadmap](ROADMAP.md) · [Referenzen](STRIX62.md) · [Vorbereitete Prüfungen](../verification/analysis62/README.md)
 
-**Umfang dieser Runde.** Messdaten, Quellprüfung, zwei CPU-Prototypen, Versuchsaufbau und Auswirkungsanalyse. Kein neuer Laufzeitstandard und kein neues Paket. Basis ist [Test61 fc32449](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) auf `test61-strix`. Das [Inventar](../research/test61/expected.json) fixiert den angewandten Engine-Stand. Pfade und Zeilenangaben unten beziehen sich auf das Ergebnis der Patchfolge im llama.cpp-Quellbaum. Die versionierten Test61-Dateien bleiben unverändert.
+**Historische Vorstudie.** Der [Umsetzungsstand von Test62](BUILD62.md) und die [Prüfergebnisse](STATUS.md) aktualisieren den folgenden Plan.
+
+**Umfang der Vorstudie.** Messdaten, Quellprüfung, zwei CPU-Prototypen, Versuchsaufbau und Auswirkungsanalyse. Kein neuer Laufzeitstandard und kein neues Paket. Basis ist [Test61 fc32449](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) auf `test61-strix`. Das [Inventar](../research/test61/expected.json) fixiert den angewandten Engine-Stand. Pfade und Zeilenangaben unten beziehen sich auf das Ergebnis der Patchfolge im llama.cpp-Quellbaum. Die versionierten Test61-Dateien bleiben unverändert.
 
 ## 1. Was der Sprung tatsächlich erfordert
 

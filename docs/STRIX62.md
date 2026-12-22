@@ -4,6 +4,21 @@
 
 **Externe Projektangaben, lokal nicht reproduziert.** Mehrere Projekte melden deutlich höhere Werte. Die größte offene Frage ist die Verarbeitung langer Nano-Kontexte. Für Muse ist zunächst zu klären, wie stark die Antwortart die DFlash2-Treffer begrenzt. Bei Flash Next fehlt ein externer Lauf mit identischem Bildverlauf. Verlinkte Projektseiten können später aktualisiert werden.
 
+## Was Test62 aus den Referenzen übernimmt
+
+Die folgenden Angaben beziehen sich auf die am 22.12.2026 sichtbaren Projektstände. Es handelt sich um eigenständige Implementierungen und abgeleitete Gegenproben. Kein externer Kernel wurde unverändert eingebaut.
+
+| Fundstelle | Verfahren | Konsequenz für Rulith |
+| --- | --- | --- |
+| [Gufo #2240](https://github.com/gufo-org/gufo/pull/2240) und [#2244](https://github.com/gufo-org/gufo/pull/2244) | Exakte untere Schranke, alle relevanten Schlüssel prüfen, nur verbleibende Kandidaten materialisieren. Für kurze Decode-Batches beweist Gufo ausreichende Kapazität für jede Teilliste. | Im Test62-Radixpfad liegt die Schranke noch hinter der Score-Berechnung. Der reguläre Versuch bleibt asynchron. Ein eigener Kontrollmodus vergleicht geordnete IDs. Der wichtige nächste Schritt wäre die Auswahl direkt beim Scoring. |
+| [Gufo #2246](https://github.com/gufo-org/gufo/pull/2246) | Mehrere WMMA-Kacheln pro Arbeitseinheit und mehr unabhängige Gruppen, um Daten wiederzuverwenden und am Ende eines Auftrags mehr Recheneinheiten auszulasten. | Die neue Aufteilung trennt Indexer und Attention. Die konkrete WMMA-Kachel ist nicht portiert. Graphgröße, Registerdruck, Speicher und Gesamtzeit entscheiden über die nächste Änderung. |
+| [Gufo #2236](https://github.com/gufo-org/gufo/pull/2236) und [#2243](https://github.com/gufo-org/gufo/pull/2243) | Eingaben über mehrere Zeilen wiederverwenden, Skalen bei passender Verteilung verlustfrei verdichten. | Bei hoher MoE-Zeit zuerst vorhandene MXFP4-Formate und Skalenverteilung prüfen. Der Direct-Read-Pfad bleibt erhalten. Ohne verlustfreien Rückweg und Speichermessung kein Umpacken. |
+| [Gufo #2248](https://github.com/gufo-org/gufo/pull/2248) | Vier Zeilen als lineare oder verzweigte MTP-Verifikation. Im ausgewiesenen Greedy-Test mit 2.048 Eingaben etwa 3–4 % Zugewinn, der separate Kurzbenchmark mit Lookup bleibt fast gleich. | Bei den gesampelten Studio-Sitzungen zuerst echte Kosten pro akzeptiertem Token und Slot-Limits kontrollieren. Für Verzweigungen wären außerdem korrekte Zustände von Rekurrenz, KV, Grammatik und Sampler pro Elternzeile nachzuweisen. |
+| [Loom Nano](https://huggingface.co/loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom) | Eigene Langkontextmessungen und Mehrfachaufrufe mit Werkzeughistorie. | Separate Kalt- und Folgemessung, zehn vorherige Werkzeugrunden, verschiedene Serialisierungen und tatsächliches Rücklesen im isolierten Dienst prüfen. |
+| [Unsloth Studio #24800](https://github.com/unslothai/unsloth/pull/24800) | Ausstehende parallele Aufrufe für die Platzschätzung gemeinsam darstellen. | Alter und gruppierter Aufbau gegen den echten Testserver. Route und Ablehnungsgrund erfassen. Weder den installierten Client ändern noch echte Assistant-Nachrichten still umschreiben. |
+
+**Einordnung des Leistungsziels.** Loom meldet im 128K-Profil 2.571,6 PP und 71,5 TG. Bei Gufo stehen bei Tiefe 131.072 für gemischte Daten mit MTP 1.873,94 PP und 59,27 TG. Die dortige PP-Messung umfasst 2.048 neue Tokens. Beide Berichte begründen die Priorität für Nano. Die Übertragbarkeit auf Windows, MXFP4, die vorhandene Bildhistorie und die reale Aufgabenqualität bleibt offen. Der größte Unterschied zum aktuellen Rulith-Versuch ist das Vermeiden der großen Zwischenergebnisse im Indexer. Ein schnellerer Top-k-Schritt allein kann diese Einsparung nicht erreichen.
+
 ## Wie die Zahlen zu lesen sind
 
 - Ein Kaltlauf mit 126.247 neuen Positionen umfasst den Aufbau des gesamten Kontexts. Ein Benchmark mit 131.072 bereits vorhandenen Positionen plus 2.048 neuen misst einen anderen Arbeitsabschnitt. Die Kapazität eines Slots ist wiederum keine Angabe zur verarbeiteten Promptlänge.
