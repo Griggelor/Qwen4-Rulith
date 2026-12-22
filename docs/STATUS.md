@@ -1,8 +1,20 @@
 # Test62 · Nano auf test62-strix · 22.12.2026
 
-**IN PRÜFUNG** · [Plan und Auswirkung](PLAN62.md) · [Roadmap](ROADMAP.md) · [Vorherige Referenz](BUILD61.md)
+[Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
+
+[Einstieg](START_HERE.md) · [Prüfsummen](PORTABLE.md) · [Schalter und Grenzen](BUILD62.md) · [Messwerte](../verification/test62/engine/README.md) · [Roadmap](ROADMAP.md)
+
+| Status | Gegenstand |
+| --- | --- |
+| PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
+| PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
+| NOT_RUN | HIP-Dispatch und Geräteparität auf der 8060S, reale Gewichte in Studio, dauerhafte Wirkung bei Home Assistant, Leistungsziel von 2.000 PP und 50–70 TG im selben 130k-Lauf. |
 
 ## Chronik Test62
+
+22.12.2026 · Nach dem Upload alle drei Pakete erneut über GitHub heruntergeladen. **PASS** für äußere und innere Hashes, die vollständigen Dateiverzeichnisse, 152 Quellnachweise, alle acht neu gebauten DLLs, die Importtabellen und beide Startvarianten. Der einzige Binärunterschied zum Standard ist der jeweilige Profilstarter. [Erster Variantenlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040042563) und [zweiter Variantenlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040449400) jeweils **FAIL** nach erfolgreicher Prüfung des Standardpakets wegen der nachfolgend beschriebenen Annahmen zum Starter. Beide wurden vor der Veröffentlichung der Vergleichsvarianten korrigiert.
+
+22.12.2026 · [Abschließende Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955) **PASS**. Drei vollständige Varianten mit getrennten IDs und Prüfsummen. [Ausgangsdaten und Kontrollen](../verification/analysis62/variants.json). Das reguläre Paket behält die bisherigen Grenzen für unbekannte Tabellen. Beide Versuche sind einzeln anwählbar. Kein automatischer Wechsel zu einer experimentellen HIP-Selektion.
 
 22.12.2026 · Vorprüfung der Starter-Datei korrigiert. [Test42](../research/test42/portable.py) baute die festgelegten Test26-Quellen neu. Die aktuelle Binärdatei wird daher gegen Test42 und Test43 geprüft, der ältere Binärhash gegen das historische Test26-Manifest. Die SHA-256 der beiden Quelldateien stimmen mit dem Herkunftsnachweis überein. Kein Eingriff in die regulären Engine-Dateien.
 
@@ -30,7 +42,7 @@
 | --- | --- |
 | PASS | [Nativer HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) am [Quellstand fc32449](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9), Start des exportierten Pakets mit CPU-Tests, [unabhängiger Archivabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) und [13 heruntergeladene Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279). |
 | PASS | [Abschlussprüfung, HTTP, MCP-Testdienst, CPU-Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50951516536), [native Aufrufe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50950261330), [Quellabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50950261342), [langer Kontext mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392313). [Messdaten](../verification/test61/results.json) |
-| PLANUNG | [Nano bei 130k](PLAN62.md) · [Feldvergleich](FIELD61B.md) · [Lokale Prüfungen](../verification/analysis62/README.md). Neue Nano-Serie mit 22 Antworten bis 102.805 Positionen und 37,92 t/s. Test62 ist vorbereitet. Flash nur begleitend, Muse zurückgestellt. |
+| PLANUNG | [Nano bei 130k](PLAN62.md) · [Feldvergleich](FIELD61B.md) · [Lokale Prüfungen](../verification/analysis62/README.md). Neue Nano-Serie mit 22 Antworten bis 102.805 Positionen und 37,92 t/s. Damals war Test62 in Vorbereitung. Flash nur begleitend, Muse zurückgestellt. |
 | BEOBACHTET | [Drei Test61-Feldläufe](FIELD61.md) mit Modellgewichten auf der 8060S. 17 reguläre Antworten. Nano 33,27 t/s, Flash Next mit Bildern 29,46 t/s, Muse im Kurzchat 15,79 t/s. Ein abgebrochener Nano-Prefill und eine gesonderte HTTP-400-Ablehnung. [Externe Vergleichswerte](STRIX62.md) und [Plan für Test62](ROADMAP.md). |
 | BEKANNT | Ein künstlicher Token mit vollständiger Aktion und Stoppsuffix kann im Grammatikschritt vor der Ausgabeprüfung scheitern. Die unterstützte Schemateilmenge ist begrenzt. Die automatische Nano-Breitenwahl war in [zwei Test60-Starts](FIELD60.md) inaktiv. Die damalige Ursache bleibt offen. In Test61 sperrten beide vorhandenen Slot-Tabellen den Regler. |
 | NOT_RUN | Kontrollierte numerische Parität auf der 8060S, ursprünglicher Schreibfehler im isolierten Nachbau, vollständige Studio- und Home-Assistant-Kette, reproduzierbarer Geschwindigkeitsgewinn. |

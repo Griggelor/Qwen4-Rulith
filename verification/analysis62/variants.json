@@ -1,0 +1,32 @@
+{
+  "PP": {
+    "id": 17538064183,
+    "bytes": 151420223,
+    "sha256": "263a208d6103eb8c4262a2927176059a3b6a2bf39ef802be5e343f1b409ce2e4",
+    "run": 51040670955,
+    "base_commit": "d66da40f357372ab1dc7035424cfee2b59e15047",
+    "commit": "d2d73b7c22425c01319735c0642f1761728a392b",
+    "expires_at": "2027-01-21T11:05:53Z",
+    "launcher_sha256": "bc7b0fa6543050a52882e1c640acbcbe845b804ec26dde1200a740aeeaf4a410",
+    "inner": {
+      "name": "Qwen4-Rulith_Portable_gfx1151_Test62-Nano-PP.zip",
+      "bytes": 151420013,
+      "sha256": "dce6e7d7a9ba17f3a3b98692cf6ffaf802c0fb2c0673602ecf43a468a3e6dac0"
+    }
+  },
+  "MTP": {
+    "id": 17539318519,
+    "bytes": 151420221,
+    "sha256": "76087b1f98e489cf36669d67ce4c9083290a3f1c2394c5d50a7d283f001b88a8",
+    "run": 51040670955,
+    "base_commit": "d66da40f357372ab1dc7035424cfee2b59e15047",
+    "commit": "d2d73b7c22425c01319735c0642f1761728a392b",
+    "expires_at": "2027-01-21T11:05:56Z",
+    "launcher_sha256": "3c456ad04cef737e91c3351f12c1def107d839eada87fafacceb369ee7ff1abb",
+    "inner": {
+      "name": "Qwen4-Rulith_Portable_gfx1151_Test62-Nano-MTP.zip",
+      "bytes": 151420009,
+      "sha256": "3f0b3d86aeaa7ab5124576d90bf2661ad6163869274a9adfc2f46a05760df862"
+    }
+  }
+}

@@ -1,12 +1,12 @@
-# Einstieg · Test61
+# Einstieg · Test62
 
-[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [13 Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279)
+[Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
 
-1. Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Unsloth Studio `hip` auswählen und `.kpack` direkt daneben belassen. Gewichte, Projektoren und Drafter unverändert weiterverwenden.
-2. Im letzten Serverprozess `Q4R_TEST61 build=fc32449e89b571897d2ba8a929ae02c1f3b5efa9` und `enabled=1` prüfen. Den ersten Durchlauf ohne zusätzliche Variablen ausführen.
-3. Nano in einem isolierten Testzustand eine Sensorformel ändern lassen. Nach der Werkzeugantwort neu lesen und das Ergebnis unabhängig prüfen. Bei unklarer Rückmeldung vor jedem weiteren Schreibversuch lesen. Den identischen Fall nach Zurücksetzen mit Flash Next vergleichen.
-4. Bei Nano Kurzchat, kalten 130k-Aufbau und langen Werkzeugverlauf mit Bildern trennen. `Q4R_TOOL61` zeigt die Freigabe am Server. `Q4R_NANO61 admission` und `switches` zeigen, ob und warum die Automatik für die MTP-Breite aktiv ist. Flash Next mit der bekannten Bildhistorie abgleichen. Muse bleibt vorerst beim Regressionstest.
+1. Zunächst Test62-Studio als Vergleich laden. Die beiden ZIP-Ebenen jeweils in einen neuen Ordner entpacken. In Unsloth Studio `hip` auswählen und `.kpack` daneben belassen. Keine Laufzeitdateien austauschen.
+2. Im letzten Serverprozess `Q4R_TEST62 build=d66da40f357372ab1dc7035424cfee2b59e15047` und `enabled=1` prüfen. Erst ein kurzer Kontrolllauf, anschließend denselben langen Chat aus einem frisch gestarteten Server laden.
+3. Nano-PP mit gleicher Konfiguration separat testen. `Q4R_NANO_PREFILL62 dispatch=1` belegt den ersten Aufruf des gruppierten HIP-Pfads. Anschließend wieder Standard und dann Nano-MTP prüfen. Bei MTP `Q4R_NANO62` mit `active=1` und tatsächliche Vorschläge beachten. Beide Varianten sind Experimente.
+4. Für die Beurteilung die vollständigen Serverlogs je Prozess getrennt aufbewahren. Gleiche Modellversion, Sampling, Cache, Bilder und Ausgangsstelle sichern. Antworten auf Schleifen und Bildverständnis prüfen. Für Werkzeuge ausschließlich isolierte Tests mit unabhängigem Rücklesen.
 
-[Schalter und Grenzen](BUILD61.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Messverfahren](BENCHMARK_PROTOCOL.md) · [Prüfprogramme](../verification/test61/README.md)
+[Anwendung und Grenzen](BUILD62.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Prüfnachweise](../verification/test62/engine/README.md) · [Vorherige Referenz](BUILD61.md)
 
-Aktive Entwicklung auf [test61-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test61-strix). Der [Nano-Plan für Test62](PLAN62.md) und die [zweite Feldserie](FIELD61B.md) ergänzen die [ersten Test61-Feldwerte](FIELD61.md). Der [Strix-Vergleich](STRIX62.md) und die [Vorstudie](TOOLS61.md) begründen die nächsten Messungen. Die ausgewertete Parserlücke ist reproduzierbar. Die Ursache des konkreten Speicherfehlers bleibt offen. Originalgewichte, private Nachrichten und Rohlogs bleiben außerhalb des Repositorys.
+Aktive Entwicklung auf [test62-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test62-strix). Der native HIP-Bau und die synthetischen Kontrollen sind bestanden. Reale Geräteparität, Studio-Integration, Aufgabenerfolg und Durchsatz am 130k-Zielpunkt stehen aus.

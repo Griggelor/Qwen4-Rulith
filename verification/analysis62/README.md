@@ -4,6 +4,10 @@
 
 Nur Analyse und isolierte CPU-Experimente. Die Programme greifen weder auf Studio noch auf einen Dienst oder eine GPU zu. Die Engine enthält diese Programme nicht. Echte Logs, Studio-Verläufe und Modelle bleiben lokal. Die folgenden Namen sind Beispiele.
 
+## Nach dem Bau
+
+Für neue Test62-Logs gilt [qualify.py](qualify.py) mit [Einsatzgrenzen](../test62/engine/README.md). [Standardarchiv](package.json), [native Prüfsummen](native.json) und [Varianten](variants.json) sind in der [Paketübersicht](../../docs/PORTABLE.md) zugeordnet. Die folgenden früheren Programme sind auf Test61 und die Originalkontrollen begrenzt.
+
 ## Auswertung
 
 Aus dem Repository-Stamm mit Python 3 auf vollständigen lokalen Serverlogs ausführen.

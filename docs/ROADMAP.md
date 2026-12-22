@@ -2,6 +2,8 @@
 
 [Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)
 
+**Stand 22.12.2026** · [Drei vollständige Pakete](PORTABLE.md) sind geprüft. Nächster Schritt ist der gepaarte Gerätetest.
+
 ## Ziel und aktuelle Entscheidung
 
 2.000 Tokens/s für den vollständigen kalten Aufbau von 131.072 Positionen und mindestens 50, möglichst 70 Tokens/s Generierung im selben Lauf. Richtige Antwort und verlässliche Werkzeugwirkung sind Pflicht. Das frühere [Feldprofil](FIELD61.md) erreichte 657,62 PP bei 124.271 frischen und 2.048 vorhandenen Positionen sowie 33,57 TG über drei Antworten nahe 130k. Der [Agentenverlauf](FIELD61B.md) erreichte 37,92 TG bei bis zu 102.805 Positionen. Die Werte stammen aus verschiedenen Lastfällen.

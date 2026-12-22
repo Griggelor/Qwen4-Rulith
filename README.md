@@ -1,5 +1,17 @@
 # Qwen4-Rulith
 
+**Test62 für Unsloth Studio** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Schalter](docs/BUILD62.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+[Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
+
+Test62 konzentriert sich auf NemoChonk Nano. Das Standardpaket ist die Vergleichsbasis. Nano-PP erprobt eine gemeinsame Indexberechnung für mehrere Attention-Abschnitte. Nano-MTP erprobt die Wahl der Draft-Länge unter vorhandenen Slot-Limits. Alle Varianten sind vollständige Pakete. Beide ZIP-Ebenen jeweils in ein neues Verzeichnis entpacken, in Studio `hip` wählen und `.kpack` daneben belassen.
+
+[HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) · [Paketprüfung und Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955) · [Prüfnachweise](verification/test62/engine/README.md) · [Agentenlauf](docs/FIELD61B.md) · [Referenzprojekte](docs/STRIX62.md)
+
+Die Windows- und CPU-Prüfungen sind bestanden. Ein Leistungssprung mit realen Gewichten und zuverlässige Schreibzugriffe durch Studio müssen noch auf dem Zielgerät nachgewiesen werden. Flash Next behält sein Profil und erhält eine Zeitmessung im Bildpfad. Muse bleibt zurückgestellt.
+
+## Vorgänger Test61
+
 **[Test61 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Schalter](docs/BUILD61.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
 Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Studio `hip` wählen und `.kpack` daneben belassen. Die automatische Auswahl braucht keine zusätzlichen Skripte oder Variablen. Modelle, Projektoren und Drafter bleiben separat.

@@ -1,5 +1,28 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test62 · Windows x64 für Unsloth Studio
+
+[Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
+
+[Bau des Standardpakets](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) · [Engine-Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047) · [Archivprüfung und Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955) · [Einsatz und Rückfall](BUILD62.md)
+
+Alle drei sind vollständige eigenständige Studio-Pakete. GitHub nennt als frühesten Ablauf den 21.01.2027 um 11:56 Uhr MEZ. Angemeldet herunterladen, beide ZIP-Ebenen in jeweils ein eigenes Verzeichnis entpacken und in Unsloth Studio `hip` auswählen. `.kpack` bleibt direkt daneben. Modelle, Projektoren und weitere Gewichte bleiben separat. Die äußere Prüfsumme gilt für das von GitHub gelieferte Artefakt, die innere für das darin enthaltene Archiv.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) | 150162407 | `5824514bfc91dfbc194f656c5b102c63b7989874065bec694800086292236f93` |
+| `Qwen4-Rulith_Portable_gfx1151_Test62-Studio.zip` | 150162199 | `e6d3325bcf176bc2c79bf1bf5d50a217d61f72eb31d88239e0c20bd72fb1d87b` |
+| [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) | 151420223 | `263a208d6103eb8c4262a2927176059a3b6a2bf39ef802be5e343f1b409ce2e4` |
+| `Qwen4-Rulith_Portable_gfx1151_Test62-Nano-PP.zip` | 151420013 | `dce6e7d7a9ba17f3a3b98692cf6ffaf802c0fb2c0673602ecf43a468a3e6dac0` |
+| [Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519) | 151420221 | `76087b1f98e489cf36669d67ce4c9083290a3f1c2394c5d50a7d283f001b88a8` |
+| `Qwen4-Rulith_Portable_gfx1151_Test62-Nano-MTP.zip` | 151420009 | `3f0b3d86aeaa7ab5124576d90bf2661ad6163869274a9adfc2f46a05760df862` |
+
+Die Standardausgabe enthält 335 Einträge. 152 Quelldateien, 23 Windows-Programme und Bibliotheken sowie 4318 lokale Importverweise wurden geprüft. Der statische Importabgleich deckt dynamisch geladene Komponenten nur teilweise ab. Die Prüfung nach dem Entpacken ist im jeweiligen Actions-Lauf ausgewiesen. Die Manifeste entstehen zuvor.
+
+Die Varianten unterscheiden sich vom Standard ausschließlich in `hip/llama-server.exe`, `START_HIER.txt` und `portable-manifest.json`. Der normale Profilstarter wurde zur Vorwahl genau einer Option ergänzt. `q4r-pathfix.exe`, Profil, Laufzeit, alle DLLs, Kernelpakete und Lizenzen bleiben bytegleich. Die Herkunftsdateien zu Test26, Test42 und Test43 beschreiben die jeweiligen historischen Stufen. Die Auswahl der Varianten steht im Feld `variant` des aktuellen Manifests. Die Prüfsumme `launcher_cpp` bezieht sich auf den Windows-Checkout mit CRLF, die beiden `launcher_parents` auf die mit LF normalisierten Originalquellen.
+
+[Build-Artefakte](../verification/analysis62/artifacts.json) · [Acht DLLs](../verification/analysis62/native.json) · [Archivabgleich](../verification/analysis62/package.json) · [Varianten und Ablauf](../verification/analysis62/variants.json) · [Prüfstatus](STATUS.md)
+
 ## Test61 · Windows x64 für Unsloth Studio
 
 [Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [13 Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279) · [Anwendung](BUILD61.md)
