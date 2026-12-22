@@ -1,0 +1,49 @@
+name: Test61 tool history and continuation over HTTP
+on:
+  push:
+    branches: [test61-strix]
+    paths: ['.github/workflows/test61-tools.yml', 'verification/analysis60/tools.py','verification/analysis60/http_smoke.py', 'research/test61/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 48
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test61/sdk.py
+      - id: cpu
+        name: Build pinned CPU reference without synthetic admission changes
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S work/rulith/src/llama.cpp -B work/cpu -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=OFF -DGGML_HIP=OFF -DLLAMA_CURL=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON "-DCMAKE_CXX_FLAGS=-DQ4R_BUILD44=%GITHUB_SHA% -I%CD:\=/%/work/ort52"
+          if errorlevel 1 exit /b 1
+          ninja -C work/cpu -j 4 llama-server
+      - name: Exercise default, explicit recovery and rollback on the HTTP route
+        run: python -u verification/test38/fixture.py verification/analysis60/tools.py "$pwd/work/cpu/bin/llama-server.exe"

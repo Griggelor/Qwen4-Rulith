@@ -1,0 +1,894 @@
+diff --git a/common/chat.cpp b/common/chat.cpp
+index 99ed74f..664f02d 100644
+--- a/common/chat.cpp
++++ b/common/chat.cpp
+@@ -1,4 +1,5 @@
+ #include "chat.h"
++#include <cstdlib>
+ 
+ #include "chat-auto-parser-helpers.h"
+ #include "chat-auto-parser.h"
+@@ -1664,8 +1665,7 @@ common_chat_msg common_chat_peg_parse(const common_peg_arena &          src_pars
+             }
+             return msg;
+         }
+-        LOG_WRN("%s: unparsed %s output: %s\n", __func__, common_chat_format_name(params.format), ctx.input.substr(result.end).c_str());
+-        LOG_DBG("%s: full %s output triggering error:\n=== BEGIN ===\n%s\n=== END ===\n", __func__, common_chat_format_name(params.format), ctx.input.c_str());
++        LOG_WRN("%s: unparsed %s output (%zu bytes)\n", __func__, common_chat_format_name(params.format), ctx.input.size());
+         throw std::runtime_error(std::string("The model produced output that does not match the expected ") + common_chat_format_name(params.format) + " format");
+     }
+ 
+@@ -1699,6 +1699,17 @@ common_chat_session::common_chat_session(const common_chat_templates *        tm
+                                          const common_chat_session_params &   params) {
+     auto applied = common_chat_templates_apply(tmpls, inputs);
+ 
++    const char * master61=std::getenv("Q4R_TEST61");
++    const auto & keep61=applied.preserved_tokens;
++    if ((!master61 || std::string(master61)!="0") && !inputs.tools.empty() &&
++        inputs.tool_choice!=COMMON_CHAT_TOOL_CHOICE_NONE && inputs.json_schema.empty() &&
++        applied.thinking_start_tag=="[THINK]" &&
++        std::find(keep61.begin(),keep61.end(),"[TOOL_CALLS]")!=keep61.end() &&
++        std::find(keep61.begin(),keep61.end(),"[ARGS]")!=keep61.end()) {
++        catalog61=std::make_shared<const std::vector<common_chat_tool>>(inputs.tools);
++        parallel61=inputs.parallel_tool_calls;
++        required61=inputs.tool_choice==COMMON_CHAT_TOOL_CHOICE_REQUIRED;
++    }
+     templated    = true;
+     prompt_parts = std::move(applied.prompt);
+     result.role  = "assistant";
+@@ -1765,7 +1776,7 @@ const common_chat_msg & common_chat_session::finish(const common_chat_input & ch
+     finished = true;
+     input.append(chunk);
+     auto msg = common_chat_parse(input, false, parser_params);
+-    if (!msg.empty()) {
++    if (catalog61 || !msg.empty()) {
+         result = std::move(msg);
+     }
+     return result;
+diff --git a/common/chat.h b/common/chat.h
+index 4de9e20..ac269c2 100644
+--- a/common/chat.h
++++ b/common/chat.h
+@@ -437,6 +437,13 @@ class common_chat_session {
+ 
+     void apply_sampling(common_params_sampling & sampling) const;
+ 
++    // A shared read-only catalog follows copies into the response reader.
++    std::shared_ptr<const std::vector<common_chat_tool>> catalog61;
++    bool parallel61 = false;
++    bool required61 = false;
++    void hold61(const common_chat_input & chunk) { input.append(chunk); }
++    bool lazy61() const { return grammar_lazy; }
++    size_t triggers61() const { return grammar_triggers.size(); }
+     bool has_template() const { return templated; }
+ 
+     const common_chat_msg & feed(const common_chat_input & chunk);
+diff --git a/ggml/src/ggml-cuda/dsv4-hc.cu b/ggml/src/ggml-cuda/dsv4-hc.cu
+index c9379a2..2bdcc10 100644
+--- a/ggml/src/ggml-cuda/dsv4-hc.cu
++++ b/ggml/src/ggml-cuda/dsv4-hc.cu
+@@ -1,6 +1,24 @@
+ #include "common.cuh"
+ #include "dsv4-hc.cuh"
+ 
++#include <atomic>
++
++
++// Host-side launch records only; a captured CUDA/HIP graph may replay without a new record.
++// Bounded and disabled by default. Never print tensor values, addresses, or names.
++static void q4r_hc_trace(unsigned kind, const char * path, int64_t embd, int64_t hc, int64_t tokens,
++                         bool gated, bool comb, bool contiguous) {
++    static const bool enabled = [] { const char * p = getenv("Q4R_HC_TRACE"); return p && atoi(p) != 0; }();
++    if (!enabled) return;
++    static std::atomic<unsigned> counts[4]{};
++    unsigned n = counts[kind].load(std::memory_order_relaxed);
++    while (n < 64 && !counts[kind].compare_exchange_weak(n, n + 1, std::memory_order_relaxed)) {}
++    if (n < 64) {
++        fprintf(stderr, "Q4R_HC_TRACE launch=%u path=%s embd=%lld hc=%lld tokens=%lld gated=%d comb=%d contiguous=%d\n",
++                n + 1, path, (long long) embd, (long long) hc, (long long) tokens,
++                int(gated), int(comb), int(contiguous));
++    }
++}
+ 
+ static constexpr int DSV4_HC = 4;
+ 
+@@ -278,6 +296,8 @@ static __global__ void hc_pre_norm_3(const float * x, const float * w, const flo
+ 
+ void ggml_cuda_op_hc_pre_norm(ggml_backend_cuda_context & ctx, const ggml_tensor * pre, ggml_tensor * mul) {
+     const auto * w = pre->src[1];
++    q4r_hc_trace(0, "pre_norm_3", pre->ne[0], pre->src[0]->ne[1], pre->ne[1], false, false,
++                 ggml_is_contiguous(pre->src[0]) && ggml_is_contiguous(w) && ggml_is_contiguous(mul));
+     const ggml_cuda_kernel_launch_params params(dim3(pre->ne[1]), dim3(1024), 32*sizeof(float), ctx.stream());
+     ggml_cuda_kernel_launch(hc_pre_norm_3, params, (const float *) pre->src[0]->data, (const float *) w->data,
+             (const float *) mul->src[1]->data, (float *) mul->data, int64_t(w->nb[1]/sizeof(float)),
+@@ -309,6 +329,8 @@ void ggml_cuda_op_dsv4_hc_pre(ggml_backend_cuda_context & ctx, ggml_tensor * dst
+     const dim3 grid_dims((nr + block_size - 1) / block_size, 1, 1);
+     const ggml_cuda_kernel_launch_params launch_params = ggml_cuda_kernel_launch_params(grid_dims, block_dims, 0, ctx.stream());
+ 
++    q4r_hc_trace(1, "pre_generic", n_embd, hc, n_tokens, gated, false,
++                 ggml_is_contiguous(x) && ggml_is_contiguous(weights) && ggml_is_contiguous(dst));
+     auto kernel = gated ? dsv4_hc_pre_f32<true> : dsv4_hc_pre_f32<false>;
+     ggml_cuda_kernel_launch(kernel, launch_params,
+             (const float *) x->data, (const float *) weights->data, (float *) dst->data,
+@@ -380,6 +402,7 @@ void ggml_cuda_op_dsv4_hc_post(ggml_backend_cuda_context & ctx, ggml_tensor * ds
+             ggml_is_contiguous(comb) && ggml_is_contiguous(dst)) {
+         static const int logged = fprintf(stderr, "NEMO_HC_POST3 shared residuals\n");
+         GGML_UNUSED(logged);
++        q4r_hc_trace(2, "post_3", n_embd, hc, n_tokens, gated, true, true);
+         const ggml_cuda_kernel_launch_params params(dim3(12, n_tokens), dim3(256), 0, ctx.stream());
+         ggml_cuda_kernel_launch(hc_post_3, params, (const float *) x->data, (const float *) residual->data,
+                 (const float *) post->data, (const float *) comb->data, (float *) dst->data);
+@@ -392,6 +415,9 @@ void ggml_cuda_op_dsv4_hc_post(ggml_backend_cuda_context & ctx, ggml_tensor * ds
+     const dim3 grid_dims((nr + block_size - 1) / block_size, 1, 1);
+     const ggml_cuda_kernel_launch_params launch_params = ggml_cuda_kernel_launch_params(grid_dims, block_dims, 0, ctx.stream());
+ 
++    q4r_hc_trace(3, "post_generic", n_embd, hc, n_tokens, gated, comb != nullptr,
++                 ggml_is_contiguous(x) && ggml_is_contiguous(residual) && ggml_is_contiguous(post) &&
++                 (!comb || ggml_is_contiguous(comb)) && ggml_is_contiguous(dst));
+     auto kernel = comb ? (gated ? dsv4_hc_post_f32<true,  true> : dsv4_hc_post_f32<true,  false>)
+                        : (gated ? dsv4_hc_post_f32<false, true> : dsv4_hc_post_f32<false, false>);
+     ggml_cuda_kernel_launch(kernel, launch_params,
+diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
+index 445e4e9..f592e9a 100644
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -7,6 +7,8 @@
+ #include "llama-memory-hybrid-idx.h"
+ #include "llama-memory-recurrent.h"
+ 
++#include <atomic>
++
+ // Mistral 5 NemoChonk: three static residual streams, gated DeltaProduct (GDP) mixers, sparse MQA mixers with a
+ // DSA lightning indexer, latent MoE FFNs whose routed experts read the residual at the start of the block, dense FFNs
+ 
+@@ -303,6 +305,18 @@ ggml_tensor * llama_model_nemochonk::graph::build_trunk(llm_graph_input_mem_hybr
+     static const bool hc_unfused = getenv("NEMO_HC_UNFUSED") && atoi(getenv("NEMO_HC_UNFUSED")) != 0;
+     const bool hc_pre  = cparams.fused_dsv4_hc_pre  && !hc_unfused;
+     const bool hc_post = cparams.fused_dsv4_hc_post && !hc_unfused;
++    // Graph construction is distinct from a backend launch or graph replay.
++    static const bool hc_trace = [] { const char * p = getenv("Q4R_HC_TRACE"); return p && atoi(p) != 0; }();
++    if (hc_trace) {
++        static std::atomic<unsigned> graph_count{0};
++        unsigned n = graph_count.load(std::memory_order_relaxed);
++        while (n < 64 && !graph_count.compare_exchange_weak(n, n + 1, std::memory_order_relaxed)) {}
++        if (n < 64) {
++            fprintf(stderr, "Q4R_HC_TRACE graph=%u embd=%lld hc=%lld tokens=%lld gemm=%d pre_op=%d post_op=%d\n",
++                    n + 1, (long long) n_embd, (long long) n_stream, (long long) rows35,
++                    int(streams_gemm), int(!streams_gemm && hc_pre), int(!streams_gemm && hc_post));
++        }
++    }
+     static const bool direct = !getenv("NEMO_HC_DIRECT") || atoi(getenv("NEMO_HC_DIRECT")) != 0;
+     static const bool broadcast = !getenv("NEMO_HC_BATCH") || atoi(getenv("NEMO_HC_BATCH")) != 0;
+     const bool direct_weights = direct && n_tokens == 1;
+diff --git a/tools/server/finalize61.h b/tools/server/finalize61.h
+new file mode 100644
+index 0000000..537c5c2
+--- /dev/null
++++ b/tools/server/finalize61.h
+@@ -0,0 +1,85 @@
++#pragma once
++#include "chat.h"
++#include "toolcheck61.h"
++#include <unordered_set>
++
++// Validate the raw Mistral envelope before running the final PEG mapper, then
++// compare with its actual calls. A syntactically valid prefix is never a commit.
++namespace q4r_tool61 {
++struct group {
++    struct entry { std::string name, args; };
++    std::vector<entry> calls;
++    static constexpr const char * marker = "[TOOL_CALLS]";
++    static size_t first(const std::string & raw) {
++        size_t pos = raw.find_first_not_of(" \n\r\t");
++        if (pos == std::string::npos) return pos;
++        if (raw.compare(pos,7,"[THINK]")==0) {
++            pos = raw.find("[/THINK]",pos+7);
++            if (pos == std::string::npos) return pos; // no executable action in reasoning
++            pos += 8;
++        }
++        return raw.find(marker,pos);
++    }
++
++    const char * collect(const std::string & raw, size_t pos,
++                         const std::vector<common_chat_tool> & tools, bool parallel) {
++        if (pos==std::string::npos) return nullptr;
++        if (raw.size()-pos > 1048576) return "byte_limit";
++        while (pos!=std::string::npos) {
++            if (calls.size()>=64 || (!parallel && !calls.empty())) return "call_count";
++            if (raw.compare(pos,12,marker)!=0) return "trailing_data";
++            pos += 12;
++            const size_t a = raw.find("[ARGS]",pos);
++            if (a==std::string::npos || a<=pos || a-pos>1024) return "malformed_header";
++            const std::string name = raw.substr(pos,a-pos);
++            const common_chat_tool * match=nullptr;
++            for (const auto & t : tools) {
++                if (t.name!=name) continue;
++                if (match) return "ambiguous_name";
++                match=&t;
++            }
++            if (!match) return "unknown_name";
++            pos=raw.find_first_not_of(" \r\n\t",a+6);
++            if (pos==std::string::npos || raw[pos]!='{') return "missing_object";
++            // Walk braces only outside strings, including quoted marker literals.
++            const size_t start=pos;
++            int depth=0;
++            bool quoted=false, escaped=false;
++            for (;pos<raw.size();++pos) {
++                const char c=raw[pos];
++                if (quoted) {
++                    if (escaped) escaped=false;
++                    else if (c=='\\') escaped=true;
++                    else if (c=='"') quoted=false;
++                } else if (c=='"') quoted=true;
++                else if (c=='{') ++depth;
++                else if (c=='}' && --depth==0) { ++pos; break; }
++            }
++            if (depth || quoted) return "incomplete";
++            std::string args=raw.substr(start,pos-start);
++            const char * error=check(args,match->parameters.empty() ? "{}" : match->parameters);
++            if (error) return error;
++            calls.push_back({name,std::move(args)});
++            pos=raw.find_first_not_of(" \r\n\t",pos);
++        }
++        return nullptr;
++    }
++
++    const char * compare(const common_chat_msg & parsed) const {
++        if (calls.size()!=parsed.tool_calls.size()) return "parser_count";
++        std::unordered_set<std::string> ids;
++        for (size_t i=0;i<calls.size();++i) {
++            const auto & tc=parsed.tool_calls[i];
++            if (tc.id.empty() || !ids.insert(tc.id).second) return "call_id";
++            if (calls[i].name!=tc.name) return "parser_name";
++            if (calls[i].args!=tc.arguments) {
++                detail::value a,b;
++                detail::budget work;
++                if (!detail::parser(calls[i].args).document(a) || !detail::parser(tc.arguments).document(b) ||
++                    !detail::equal(a,b,work)) return "parser_arguments";
++            }
++        }
++        return nullptr;
++    }
++};
++}
+diff --git a/tools/server/nano61.h b/tools/server/nano61.h
+new file mode 100644
+index 0000000..c7cd745
+--- /dev/null
++++ b/tools/server/nano61.h
+@@ -0,0 +1,7 @@
++#pragma once
++#include <cstdlib>
++#include <cstring>
++namespace q4r_nano61 {
++// This switch rolls back Test61 changes while retaining the Test60 controller.
++inline bool enabled() { const char * v=std::getenv("Q4R_TEST61"); return !v || std::strcmp(v,"0")!=0; }
++}
+diff --git a/tools/server/realtime45.h b/tools/server/realtime45.h
+index 44645a1..fca900c 100644
+--- a/tools/server/realtime45.h
++++ b/tools/server/realtime45.h
+@@ -137,14 +137,14 @@ struct realtime {
+     void defer(int width,int accepted) {
+         if(start && pending<0) { offered=width; pending=accepted; ++restores; }
+     }
+-    void finish(int width,int kept,int emitted,int64_t now) {
++    void finish(int width,int kept,int emitted,int64_t now, bool learn_nano=true) {
+         if(!start) return;
+         const auto us=now-start; start=0;
+         if(pending>=0) { width=offered; kept=pending; pending=-1; }
+         if(us<=0 || width>requested || kept>width || kept<0 || emitted<=0 || requested<0 || requested>7) return;
+-        cost.record_requested(source,requested,width,kept,emitted,us);
+-        if(nano_width60 && source==arm::mtp && width==requested) nano60.record(requested,emitted,us);
+-        if(enabled55 || adaptive57()) route55.record(source,requested,width,kept,emitted,us);
++        if(learn_nano || !nano_width60) cost.record_requested(source,requested,width,kept,emitted,us);
++        if(learn_nano && nano_width60 && source==arm::mtp && width==requested) nano60.record(requested,emitted,us);
++        if((learn_nano || !nano_width60) && (enabled55 || adaptive57())) route55.record(source,requested,width,kept,emitted,us);
+         for(int p=0;p<width && p<7;++p) {
+             ++offered_pos55[int(source)][p];
+             if(p<kept) ++kept_pos55[int(source)][p];
+diff --git a/tools/server/repeat58.h b/tools/server/repeat58.h
+index 08fa883..e5ccf61 100644
+--- a/tools/server/repeat58.h
++++ b/tools/server/repeat58.h
+@@ -10,6 +10,7 @@
+ namespace repeat58 {
+ 
+ struct event {
++    bool early = false;
+     bool warn = false;
+     bool pause_lookup = false;
+     bool stop = false;
+@@ -31,6 +32,7 @@ public:
+         if (period_ != 0) {
+             if (token == tokens_[(pos - period_) % ring_size]) {
+                 ++matched_;
++                if (!early_ && thinking && matched_ >= period_) { early_ = true; result.early = true; }
+                 if (!warned_ && matched_ >= 2 * period_) {
+                     warned_ = true;
+                     result.warn = true;
+@@ -47,6 +49,7 @@ public:
+                 period_ = 0;
+                 matched_ = 0;
+                 thinking_after_warning_ = 0;
++                early_ = false;
+                 warned_ = false;
+                 stopped_ = false;
+             }
+@@ -106,6 +109,7 @@ private:
+     std::size_t period_ = 0;
+     std::size_t matched_ = 0;
+     std::size_t thinking_after_warning_ = 0;
++    bool early_ = false;
+     bool warned_ = false;
+     bool stopped_ = false;
+ };
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index d394515..6ce1a6d 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,4 +1,5 @@
+ #include "nano60.h"
++#include "nano61.h"
+ #include "nano34.h"
+ #include "muse38.h"
+ #include "muse39.h"
+@@ -1021,6 +1022,8 @@ struct server_slot {
+     q4r45::realtime rt45;
+     q4r_pause43 pause43;
+     std::unique_ptr<repeat58::detector> repeat58_state;
++    bool repeat61_tainted=false;
++    int nano61_width_logs=0;
+     bool repeat58_pending=false;
+     bool repeat58_shadow=false;
+     bool repeat58_finish=false;
+@@ -1590,6 +1593,8 @@ struct server_slot {
+         rt45 = {};
+         pause43 = {};
+         repeat58_state.reset();
++        repeat61_tainted=false;
++        nano61_width_logs=0;
+         repeat58_pending = repeat58_shadow = repeat58_finish = false;
+         pause43_round = false;
+         spec_is_replay = false;
+@@ -2744,16 +2749,28 @@ private:
+         }
+         // Nano's embedded MTP remains the same driver with a projector loaded.
+         // This admits only the timing controller; it never changes media replay.
+-        q4r_nano60_active=q4r_nano60::enabled() && nano33 && head==model_tgt && head &&
+-                llama_model_n_layer_nextn(head)==1 && pure28 && owner35 && !q4r_dual &&
+-                !params_base.speculative.has_synth() &&
+-                params_base.n_parallel==1 && params_base.n_gpu_layers!=0 && draft28.n_min<=1 &&
+-                q4r_feature_on(true,master,q4r_env_state("Q4R_SINGLE_ADAPT")) &&
+-                q4r_env_state("Q4R_ADAPT30")!=0 && q4r_env_state("Q4R_NANO_LEARN36")!=0 &&
+-                q4r_env_state("Q4R_EXPERIMENTAL_AUTO26")!=0 && !std::getenv("STRIX_SPEC_QSCALE") &&
+-                !std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS") && !std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED") && spec_adapt_on();
+-        if (nano33) SRV_INF("Q4R_NANO60 active=%d projector=%d fixed=%d\n",
+-                int(q4r_nano60_active),int(has_mmproj),q4r_nano60::fixed());
++        const bool nano61_on=q4r_nano61::enabled();
++        const bool nano61_embedded=head && head==model_tgt && llama_model_n_layer_nextn(head)==1;
++        const bool nano61_bounds=draft28.n_min>=0 && draft28.n_min<=1 && draft28.n_max>=1 && max26>=1;
++        const bool nano61_profile=q4r_feature_on(true,master,q4r_env_state("Q4R_SINGLE_ADAPT"));
++        const bool nano61_controls=q4r_env_state("Q4R_ADAPT30")!=0 && q4r_env_state("Q4R_NANO_LEARN36")!=0 &&
++                q4r_env_state("Q4R_EXPERIMENTAL_AUTO26")!=0 && spec_adapt_on();
++        const bool nano61_overrides=!std::getenv("STRIX_SPEC_QSCALE") && !std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS") &&
++                !std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED");
++        q4r_nano60_active=q4r_nano60::enabled() && nano33 && nano61_embedded && pure28 && owner35 && !q4r_dual &&
++                !params_base.speculative.has_synth() && params_base.n_parallel==1 && params_base.n_gpu_layers!=0 &&
++                (nano61_on ? nano61_bounds : draft28.n_min<=1) && nano61_profile && nano61_controls && nano61_overrides;
++        if (nano33) SRV_INF("Q4R_NANO60 active=%d projector=%d fixed=%d\n",int(q4r_nano60_active),int(has_mmproj),q4r_nano60::fixed());
++        if (nano33) {
++            if (nano61_on) SRV_INF("Q4R_NANO61 admission active=%d test60=%d embedded=%d pure=%d owner=%d dual=%d synthetic=%d slots=%d gpu=%d bounds=%d configured=%d initialized=%d min=%d profile=%d controls=%d overrides=%d methods=%zu leading_none=%d projector=%d\n",
++                    int(q4r_nano60_active),int(q4r_nano60::enabled()),int(nano61_embedded),int(pure28),int(owner35),int(bool(q4r_dual)),int(params_base.speculative.has_synth()),params_base.n_parallel,
++                    int(params_base.n_gpu_layers!=0),int(nano61_bounds),int(draft28.n_max),max26,int(draft28.n_min),int(nano61_profile),int(nano61_controls),int(nano61_overrides),params_base.speculative.types.size(),
++                    int(!params_base.speculative.types.empty() && params_base.speculative.types.front()==COMMON_SPECULATIVE_TYPE_NONE),int(has_mmproj));
++            if (nano61_on) SRV_INF("Q4R_NANO61 switches profile=%d single=%d adapt30=%d learn36=%d auto26=%d adapt=%d qscale_set=%d slots_set=%d sampled_slots_set=%d rollback=%u\n",
++                    master,q4r_env_state("Q4R_SINGLE_ADAPT"),q4r_env_state("Q4R_ADAPT30"),q4r_env_state("Q4R_NANO_LEARN36"),
++                    q4r_env_state("Q4R_EXPERIMENTAL_AUTO26"),int(spec_adapt_on()),int(bool(std::getenv("STRIX_SPEC_QSCALE"))),
++                    int(bool(std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS"))),int(bool(std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"))),llama_n_rs_seq(ctx_tgt));
++        }
+         q4r_nano36_active=nano33;
+         q4r_flash41 = q4r_auto_active26 && match33 && flash26 && family33==q4r33::flash && pure28;
+         char arch40[32]{};
+@@ -2923,6 +2940,7 @@ private:
+     // time between requests, not a prompt's prefill)
+     void spec_adapt_done() {
+         auto & sa = spec_adapt;
++        if (q4r_nano61::enabled() && q4r_nano60_active && !slots.empty() && slots.front().repeat61_tainted) return;
+         if (sa.t0 <= 0 || !sa.t_pure || sa.t_ng < 1 || sa.t_d < 0 || sa.t_d >= spec_adapt_t::ND) {
+             return;
+         }
+@@ -5766,6 +5784,22 @@ private:
+             const bool thinking58=common_sampler_thinking58(slot.smpl.get());
+             const auto e58=slot.repeat58_state->observe(result.tok,thinking58);
+             const auto period58=slot.repeat58_state->period();
++            if (q4r_nano61::enabled() && (e58.early || e58.warn) && thinking58) {
++                if (!slot.repeat61_tainted) {
++                    slot.repeat61_tainted=true;
++                    slot.rt45.nano60={};
++                    if (slot.rt45.nano_width60) { slot.rt45.cost.reset(); slot.rt45.route55=q4r55::policy{}; }
++                    // Do not carry loop-trained timing into subsequent choices.
++                    for (int w=1;w<=3;++w) { spec_adapt.n[1][w]=0; spec_adapt.ms[1][w]=spec_adapt.tok[1][w]=0; }
++                    SLT_INF(slot,"Q4R_NANO61 learning=excluded period=%zu early=%d\n",period58,int(e58.early));
++                }
++                if (e58.early && q4r_env_state("Q4R_NANO61_EARLY")==1 && !slot.repeat58_shadow) {
++                    slot.lookup32.enabled=false;
++                    slot.chat37.use_lex=slot.chat37.use_echo=false;
++                    slot.rt45.dictionary=slot.rt45.extra=false;
++                    SLT_INF(slot,"Q4R_NANO61 intervention=pause_lookup period=%zu\n",period58);
++                }
++            }
+             if (e58.warn) {
+                 const bool pause58=thinking58 && !slot.repeat58_shadow && e58.pause_lookup;
+                 if (pause58) {
+@@ -5976,6 +6010,11 @@ private:
+                 const auto & b=r.by[i][j];
+                 if(b.rounds) SLT_INF(slot,"Q4R_ROUTE45 source=%d requested=%d rounds=%d offered=%d kept=%d emitted=%d us=%lld\n",
+                     i,j,b.rounds,b.offered,b.kept,b.emitted,(long long)b.us);
++                // Opt-in aggregate diagnostics only; probe identity is unavailable here.
++                if(b.rounds && q4r_env_state("Q4R_ROUTE61_DIAG")==1) SLT_INF(slot,
++                    "Q4R_ROUTE61 schema=1 active=1 image_route=%d vision_policy=%d width_policy=%d fixed=%d source=%d width=%d probe=unknown rounds=%d offered=%d kept=%d emitted=%d us=%lld\n",
++                    int(slot.image_route57),int(r.flash_media60),int(r.flash_width58 && q4r45::width58()),
++                    q4r45::fixed_width58(),i,j,b.rounds,b.offered,b.kept,b.emitted,(long long)b.us);
+             }
+             for(int i=0;i<6;++i) {
+                 const auto & b=r.span[i];
+@@ -8823,7 +8862,7 @@ private:
+                 common_speculative_draft(spec.get());
+             });
+             if (st) { g_spec_timing.draft += ggml_time_us() - t0; }
+-            if (!routed45 && q4r_auto_active26 && q4r_single && !drafting.empty()) {
++            if (!routed45 && (q4r_auto_active26 || (q4r_nano61::enabled() && q4r_nano60_active)) && q4r_single && !drafting.empty()) {
+                 const auto * s35 = drafting.front();
+                 static int logged_exec35=0;
+                 if (logged_exec35 < 32) {
+@@ -10385,7 +10424,7 @@ private:
+             // here we have synchronized the llama_context (due to the sampling above), so we can do time measurement
+             const int64_t t_now = ggml_time_us();
+ 
+-            if (slot.rt45.start && slot.stats.n_gen>0) slot.rt45.finish(0,0,1,t_now);
++            if (slot.rt45.start && slot.stats.n_gen>0) slot.rt45.finish(0,0,1,t_now, !q4r_nano61::enabled() || !slot.repeat61_tainted);
+             if (slot.rounds36.start && slot.stats.n_gen>0)
+                 slot.rounds36.finish(q4r_round36::target,0,0,ggml_time_us());
+             slot.stats.n_gen += 1;
+@@ -10683,7 +10722,12 @@ private:
+             SLT_DBG(slot, "add accepted tokens: sampled=%d, ids.size=%zu, n_draft=%zu\n", slot.sampled, ids.size(), n_draft);
+ 
+             slot.mem.seq_rm(slot.id, slot.prompt.tokens.pos_next(), -1);
+-            if(slot.rt45.start) slot.rt45.finish(int(n_draft),int(n_accepted),int(ids.size()),ggml_time_us());
++            if (q4r_nano61::enabled() && q4r_nano60_active && slot.rt45.start && slot.nano61_width_logs<32) {
++                ++slot.nano61_width_logs;
++                SLT_INF(slot,"Q4R_NANO61 execution source=%d requested=%d offered=%zu accepted=%zu emitted=%zu replay=%d learning=%d\n",
++                        int(slot.rt45.source),slot.rt45.requested,n_draft,n_accepted,ids.size(),int(replay40),int(!slot.repeat61_tainted));
++            }
++            if(slot.rt45.start) slot.rt45.finish(int(n_draft),int(n_accepted),int(ids.size()),ggml_time_us(), !q4r_nano61::enabled() || !slot.repeat61_tainted);
+             if (glim_trace) {
+                 fprintf(stderr, "GD keep %d %zu %d %d\n", (int) slot.stats.n_gen, ids.size(),
+                         (int) slot.prompt.tokens.pos_next(), (int) llama_memory_seq_pos_max(llama_get_memory(ctx_tgt), slot.id));
+@@ -11108,6 +11152,15 @@ std::unique_ptr<server_res_generator> server_routes::handle_completions_impl(
+                 GGML_ASSERT(dynamic_cast<server_task_result_cmpl_final*>(res.get()) != nullptr);
+                 arr.push_back(res->to_json());
+             }
++            // Reject the complete non-streamed result before aggregating choices.
++            for (const auto & item61 : arr) {
++                if (item61.contains("error") && item61.at("error").is_object() &&
++                    json_value(item61.at("error"),"code",std::string())=="invalid_tool_call") {
++                    res->ok(item61);
++                    res->status=422;
++                    return res;
++                }
++            }
+             GGML_ASSERT(!arr.empty() && "empty results");
+             if (arr.size() == 1) {
+                 // if single request, return single object instead of array
+diff --git a/tools/server/server-task.cpp b/tools/server/server-task.cpp
+index 40b7908..3dd387f 100644
+--- a/tools/server/server-task.cpp
++++ b/tools/server/server-task.cpp
+@@ -1,4 +1,6 @@
+ #include "server-task.h"
++#include "finalize61.h"
++#include <cstdio>
+ 
+ #include "build-info.h"
+ #include "server-chat.h"
+@@ -183,11 +185,55 @@ common_chat_msg task_result_state::update_chat_msg(
+         bool is_partial,
+         std::vector<common_chat_msg_diff> & diffs,
+         bool filter_tool_calls) {
+-    auto msg_prv_copy = chat_msg;
++    const size_t previous61=generated_text.size();
+     generated_text += added.text;
+-    auto new_msg = is_partial ? chat_session.feed(added) : chat_session.finish(added);
++    const auto & catalog=chat_session.catalog61;
++    if (catalog && is_partial && (hold61 ||
++            generated_text.find(q4r_tool61::group::marker,previous61>11 ? previous61-11 : 0)!=std::string::npos)) {
++        // Defer all chunks from the first marker. Avoid quadratic PEG reparsing
++        // of a long call and keep speculative action fragments off every wire.
++        hold61=true;
++        chat_session.hold61(added);
++        diffs.clear();
++        return chat_msg;
++    }
++    auto msg_prv_copy = chat_msg;
++    common_chat_msg new_msg;
++    q4r_tool61::group group61;
++    bool marked61=false;
++    try {
++        if (catalog && !is_partial) {
++            const size_t first=q4r_tool61::group::first(generated_text);
++            marked61=first!=std::string::npos;
++            if (stopped61 && (marked61 || hold61 || chat_session.required61)) error61="interrupted";
++            else if (!marked61 && chat_session.required61) error61="required";
++            else error61=group61.collect(generated_text,first,*catalog,chat_session.parallel61);
++        }
++        if (!error61) {
++            new_msg=is_partial ? chat_session.feed(added) : chat_session.finish(added);
++            if (catalog && is_partial) new_msg.tool_calls.clear();
++            new_msg.set_tool_call_ids(generated_tool_call_ids,gen_tool_call_id);
++            if (catalog && !is_partial) error61=group61.compare(new_msg);
++        }
++    } catch (...) {
++        if (!catalog || is_partial) throw;
++        error61="parse_failed";
++    }
++    if (catalog && !is_partial) {
++        static std::atomic<unsigned long long> seq{0};
++        std::fprintf(stderr,"Q4R_TOOL61 seq=%llu offered=%zu grammar=%d lazy=%d triggers=%zu marker=%d held=%d raw_valid=%zu parsed=%zu released=%zu result=%s\n",
++            ++seq,catalog->size(),int(!chat_session.grammar().empty()),int(chat_session.lazy61()),
++            chat_session.triggers61(),int(marked61),int(hold61),group61.calls.size(),new_msg.tool_calls.size(),
++            error61?size_t(0):new_msg.tool_calls.size(),error61?error61:group61.calls.empty()?"text":"validated");
++        if (error61) {
++            diffs.clear();
++            chat_msg=common_chat_msg{};
++            chat_msg.role="assistant";
++            generated_tool_call_ids.clear();
++            return chat_msg;
++        }
++    }
+     if (!new_msg.empty()) {
+-        new_msg.set_tool_call_ids(generated_tool_call_ids, gen_tool_call_id);
+         chat_msg = new_msg;
+         auto all_diffs = common_chat_msg_diff::compute_diffs(msg_prv_copy, chat_msg);
+ 
+@@ -426,7 +472,17 @@ json server_task_result_cmpl_final::to_json_oaicompat() {
+     return res;
+ }
+ 
++static json invalid_tool61() {
++    return json{{"code","invalid_tool_call"},{"type","invalid_tool_call"},
++                {"message","Tool call incomplete or invalid. No tool was released. Check state before retrying."}};
++}
++static json failed_response61(const std::string & id) {
++    return json{{"id",id},{"object","response"},{"status","failed"},
++                {"output",json::array()},{"error",invalid_tool61()}};
++}
++
+ json server_task_result_cmpl_final::to_json_oaicompat_chat() {
++    if (error61) return json{{"error",invalid_tool61()}};
+     std::string finish_reason = "length";
+     common_chat_msg msg;
+     if (!oaicompat_msg.empty()) {
+@@ -475,6 +531,7 @@ json server_task_result_cmpl_final::to_json_oaicompat_chat() {
+ }
+ 
+ json server_task_result_cmpl_final::to_json_oaicompat_chat_stream() {
++    if (error61) return json::array({json{{"error",invalid_tool61()}}});
+     std::time_t t = std::time(0);
+     std::string finish_reason = "length";
+     if (stop == STOP_TYPE_WORD || stop == STOP_TYPE_EOS) {
+@@ -592,6 +649,7 @@ static json resp_tool_call_item(const std::shared_ptr<const json> & tools, const
+ }
+ 
+ json server_task_result_cmpl_final::to_json_oaicompat_resp() {
++    if (error61) return failed_response61(oai_resp_id);
+     common_chat_msg msg;
+     if (!oaicompat_msg.empty()) {
+         msg = oaicompat_msg;
+@@ -656,6 +714,8 @@ json server_task_result_cmpl_final::to_json_oaicompat_resp() {
+ }
+ 
+ json server_task_result_cmpl_final::to_json_oaicompat_resp_stream() {
++    if (error61) return json::array({json{{"event","response.failed"},
++        {"data",json{{"type","response.failed"},{"response",failed_response61(oai_resp_id)}}}}});
+     std::vector<json> server_sent_events;
+     std::vector<json> output;
+     size_t output_index = 0;
+@@ -736,6 +796,20 @@ json server_task_result_cmpl_final::to_json_oaicompat_resp_stream() {
+     for (const common_chat_tool_call & tool_call : oaicompat_msg.tool_calls) {
+         const size_t item_output_index = output_index++;
+         const json output_item = resp_tool_call_item(resp_tools, tool_call);
++        if (guarded61 && output_item.at("type")=="function_call") {
++            // In guarded sessions no earlier SSE chunk announced this action.
++            json added=output_item;
++            added["arguments"]="";
++            added["status"]="in_progress";
++            server_sent_events.push_back(json{{"event","response.output_item.added"},
++                {"data",json{{"type","response.output_item.added"},{"output_index",item_output_index},{"item",added}}}});
++            for (const bool done : {false,true}) {
++                const std::string event=done?"response.function_call_arguments.done":"response.function_call_arguments.delta";
++                json data={{"type",event},{"output_index",item_output_index},{"item_id",output_item.at("id")}};
++                data[done?"arguments":"delta"]=output_item.at("arguments");
++                server_sent_events.push_back(json{{"event",event},{"data",data}});
++            }
++        }
+         if (output_item.at("type") == "custom_tool_call") {
+             // strixllama: the partial results held a custom call's events back (its arguments are the JSON the model
+             // wrote around the input); the whole input goes out now
+@@ -825,6 +899,7 @@ json server_task_result_cmpl_final::to_json_oaicompat_asr() {
+ }
+ 
+ json server_task_result_cmpl_final::to_json_anthropic() {
++    if (error61) return json{{"type","error"},{"error",invalid_tool61()}};
+     std::string stop_reason = "max_tokens";
+     if (stop == STOP_TYPE_WORD || stop == STOP_TYPE_EOS) {
+         stop_reason = oaicompat_msg.tool_calls.empty() ? "end_turn" : "tool_use";
+@@ -891,6 +966,8 @@ json server_task_result_cmpl_final::to_json_anthropic() {
+ }
+ 
+ json server_task_result_cmpl_final::to_json_anthropic_stream() {
++    if (error61) return json::array({json{{"event","error"},
++        {"data",json{{"type","error"},{"error",invalid_tool61()}}}}});
+     json events = json::array();
+ 
+     std::string stop_reason = "max_tokens";
+diff --git a/tools/server/server-task.h b/tools/server/server-task.h
+index 2c39016..0376008 100644
+--- a/tools/server/server-task.h
++++ b/tools/server/server-task.h
+@@ -142,6 +142,9 @@ struct task_result_state {
+     std::vector<common_chat_msg_diff> diffs;
+     common_chat_session chat_session; // owns all parsing for this generation
+     common_chat_msg chat_msg;
++    const char * error61=nullptr;
++    bool hold61=false;
++    bool stopped61=false;
+     std::string generated_text;   // strixllama: the raw output, for the request log (STRIX_REQUEST_LOG)
+     std::vector<std::string> generated_tool_call_ids;
+     std::unordered_set<size_t> sent_tool_call_names;
+@@ -462,6 +465,8 @@ struct server_task_result_cmpl_final : server_task_result {
+     common_chat_msg    oaicompat_msg; // to be populated by update()
+ 
+     std::vector<common_chat_msg_diff> oaicompat_msg_diffs; // to be populated by update()
++    const char * error61=nullptr;
++    bool guarded61=false;
+     bool is_updated = false;
+ 
+     // for OpenAI Responses API
+@@ -478,7 +483,10 @@ struct server_task_result_cmpl_final : server_task_result {
+ 
+     virtual void update(task_result_state & state) override {
+         is_updated = true;
++        state.stopped61 = stop!=STOP_TYPE_EOS && stop!=STOP_TYPE_WORD;
++        guarded61 = bool(state.chat_session.catalog61);
+         oaicompat_msg = state.update_chat_msg(content, false, oaicompat_msg_diffs);
++        error61 = state.error61;
+ 
+         oai_resp_id = state.oai_resp_id;
+         oai_resp_reasoning_id = state.oai_resp_reasoning_id;
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 4073116..03165d7 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -691,6 +691,8 @@ int llama_server(int argc, char ** argv) {
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST61 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
++            int(!std::getenv("Q4R_TEST61") || std::strcmp(std::getenv("Q4R_TEST61"),"0")!=0));
+     SRV_INF("Q4R_TEST60 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
+             int(!std::getenv("Q4R_TEST60") || q4r_perf_env_state(std::getenv("Q4R_TEST60"))==1));
+     SRV_INF("Q4R_TEST59 build=%s experimental=1 vram=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
+diff --git a/tools/server/toolcheck61.h b/tools/server/toolcheck61.h
+new file mode 100644
+index 0000000..d8b6c8d
+--- /dev/null
++++ b/tools/server/toolcheck61.h
+@@ -0,0 +1,207 @@
++#pragma once
++
++// Bounded, dependency-free JSON / JSON-Schema subset for final tool-call checks.
++// Supports direct local $defs/definitions references; no regex or coercion.
++#include <algorithm>
++#include <cctype>
++#include <cstdint>
++#include <map>
++#include <set>
++#include <string>
++#include <vector>
++
++namespace q4r_tool61 {
++namespace detail {
++struct value {
++    enum kind { null_v, boolean, number, string, array, object } type = null_v;
++    bool b = false;
++    std::string s; // string, or canonical number significand
++    int exponent = 0;
++    std::vector<value> a;
++    std::map<std::string, value> o;
++};
++struct parser {
++    const std::string & in;
++    size_t p = 0, nodes = 0;
++    bool limited = false;
++    explicit parser(const std::string & x) : in(x) {}
++    void ws() { while (p < in.size() && (in[p]==' ' || in[p]=='\t' || in[p]=='\r' || in[p]=='\n')) ++p; }
++    bool take(char c) { if (p < in.size() && in[p] == c) { ++p; return true; } return false; }
++    static int hex(char c) { if (c >= '0' && c <= '9') return c-'0'; if (c >= 'a' && c <= 'f') return c-'a'+10; if (c >= 'A' && c <= 'F') return c-'A'+10; return -1; }
++    bool hex4(uint32_t & x) { x=0; for(int i=0;i<4;i++) { if(p==in.size()) return false; int h=hex(in[p++]); if(h<0) return false; x=(x<<4)|unsigned(h); } return true; }
++    static void utf8(std::string & out, uint32_t c) {
++        if (c < 0x80) out.push_back(char(c));
++        else if (c < 0x800) { out.push_back(char(0xc0|(c>>6))); out.push_back(char(0x80|(c&63))); }
++        else if (c < 0x10000) { out.push_back(char(0xe0|(c>>12))); out.push_back(char(0x80|((c>>6)&63))); out.push_back(char(0x80|(c&63))); }
++        else { out.push_back(char(0xf0|(c>>18))); out.push_back(char(0x80|((c>>12)&63))); out.push_back(char(0x80|((c>>6)&63))); out.push_back(char(0x80|(c&63))); }
++    }
++    bool str(std::string & out) {
++        if (!take('"')) return false;
++        while (p < in.size()) {
++            unsigned char c = static_cast<unsigned char>(in[p++]);
++            if (c == '"') return true;
++            if (c < 0x20) return false;
++            if (c == '\\') {
++                if (p == in.size()) return false;
++                char e=in[p++];
++                switch(e) {
++                case '"': case '\\': case '/': out.push_back(e); break;
++                case 'b': out.push_back('\b'); break; case 'f': out.push_back('\f'); break;
++                case 'n': out.push_back('\n'); break; case 'r': out.push_back('\r'); break; case 't': out.push_back('\t'); break;
++                case 'u': { uint32_t cp; if (!hex4(cp)) return false;
++                    if (cp >= 0xd800 && cp <= 0xdbff) { if (p+2 > in.size() || in[p]!='\\' || in[p+1]!='u') return false; p+=2; uint32_t lo; if (!hex4(lo) || lo<0xdc00 || lo>0xdfff) return false; cp=0x10000+((cp-0xd800)<<10)+(lo-0xdc00); }
++                    else if (cp >= 0xdc00 && cp <= 0xdfff) return false;
++                    utf8(out,cp); break; }
++                default: return false;
++                }
++            } else if (c < 0x80) out.push_back(char(c));
++            else {
++                int n; uint32_t cp;
++                if (c>=0xc2 && c<=0xdf) { n=1; cp=c&31; }
++                else if (c>=0xe0 && c<=0xef) { n=2; cp=c&15; }
++                else if (c>=0xf0 && c<=0xf4) { n=3; cp=c&7; }
++                else return false;
++                for(int i=0;i<n;i++) { if(p==in.size()) return false; unsigned char d=static_cast<unsigned char>(in[p++]); if((d&0xc0)!=0x80) return false; cp=(cp<<6)|(d&63); }
++                if ((n==2 && cp<0x800) || (n==3 && cp<0x10000) || cp>0x10ffff || (cp>=0xd800 && cp<=0xdfff)) return false;
++                utf8(out,cp);
++            }
++        }
++        return false;
++    }
++    bool num(value & v) {
++        bool neg=take('-'); std::string digits;
++        if (take('0')) { digits="0"; if(p<in.size() && in[p]>='0' && in[p]<='9') return false; }
++        else { if(p==in.size() || in[p]<'1' || in[p]>'9') return false; do { digits.push_back(in[p++]); } while(p<in.size() && in[p]>='0' && in[p]<='9'); }
++        int frac=0;
++        if(take('.')) { if(p==in.size() || in[p]<'0' || in[p]>'9') return false; do { digits.push_back(in[p++]); ++frac; } while(p<in.size() && in[p]>='0' && in[p]<='9'); }
++        int ex=0; bool eneg=false;
++        if(p<in.size() && (in[p]=='e'||in[p]=='E')) { ++p; if(!take('+')) eneg=take('-'); if(p==in.size()||in[p]<'0'||in[p]>'9') return false; do { if(ex>100000) { limited=true; return false; } ex=ex*10+(in[p++]-'0'); } while(p<in.size() && in[p]>='0' && in[p]<='9'); }
++        if (ex > 100000) { limited=true; return false; }
++        ex=(eneg?-ex:ex)-frac;
++        size_t first=digits.find_first_not_of('0');
++        if(first==std::string::npos) { v.s="0"; v.exponent=0; }
++        else { digits.erase(0,first); while(digits.size()>1 && digits.back()=='0') { digits.pop_back(); ++ex; } v.s=(neg?"-":"")+digits; v.exponent=ex; }
++        v.type=value::number; return true;
++    }
++    bool parse(value & v, unsigned depth=0) {
++        if(depth>64 || ++nodes>100000) { limited=true; return false; }
++        ws(); if(p==in.size()) return false;
++        char c=in[p];
++        if(c=='"') { v.type=value::string; return str(v.s); }
++        if(c=='{' || c=='[') {
++            ++p; v.type=(c=='{'?value::object:value::array); ws(); char close=(c=='{'?'}':']'); if(take(close)) return true;
++            for(;;) { if(c=='{') { std::string key; if(!str(key)) return false; ws(); if(!take(':')) return false; value child; if(!parse(child,depth+1)) return false; if(!v.o.emplace(std::move(key),std::move(child)).second) return false; }
++                else { value child; if(!parse(child,depth+1)) return false; v.a.push_back(std::move(child)); }
++                ws(); if(take(close)) return true; if(!take(',')) return false; ws(); }
++        }
++        if(in.compare(p,4,"null")==0) { p+=4; v.type=value::null_v; return true; }
++        if(in.compare(p,4,"true")==0) { p+=4; v.type=value::boolean; v.b=true; return true; }
++        if(in.compare(p,5,"false")==0) { p+=5; v.type=value::boolean; v.b=false; return true; }
++        if(c=='-' || (c>='0'&&c<='9')) return num(v);
++        return false;
++    }
++    bool document(value & v) { if(in.size()>1048576) { limited=true; return false; } if(!parse(v)) return false; ws(); return p==in.size(); }
++};
++inline const value * get(const value & v, const char * k) { auto i=v.o.find(k); return i==v.o.end()?nullptr:&i->second; }
++struct budget { size_t remaining = 1000000; void tick() { if (!remaining--) throw 1; } };
++inline bool equal(const value & x, const value & y, budget & work) {
++    work.tick();
++    if(x.type!=y.type) return false;
++    switch(x.type) { case value::null_v:return true; case value::boolean:return x.b==y.b; case value::number:return x.s==y.s && x.exponent==y.exponent; case value::string:return x.s==y.s; case value::array: if(x.a.size()!=y.a.size()) return false; for(size_t i=0;i<x.a.size();++i) if(!equal(x.a[i],y.a[i],work)) return false; return true; case value::object: if(x.o.size()!=y.o.size()) return false; for(const auto & it:x.o) { auto j=y.o.find(it.first); if(j==y.o.end() || !equal(it.second,j->second,work)) return false; } return true; } return false;
++}
++inline bool typename_ok(const std::string & t) { return t=="null"||t=="boolean"||t=="number"||t=="integer"||t=="string"||t=="array"||t=="object"; }
++inline bool matches_type(const value & v, const std::string & t) { return (t=="null"&&v.type==value::null_v)||(t=="boolean"&&v.type==value::boolean)||(t=="number"&&v.type==value::number)||(t=="integer"&&v.type==value::number&&(v.s=="0"||v.exponent>=0))||(t=="string"&&v.type==value::string)||(t=="array"&&v.type==value::array)||(t=="object"&&v.type==value::object); }
++// Decimal comparison is exact, including numbers outside floating-point range.
++inline int number_compare(const value & x, const value & y) {
++    if (x.s==y.s && x.exponent==y.exponent) return 0;
++    bool xn=x.s[0]=='-', yn=y.s[0]=='-';
++    if (xn!=yn) return xn?-1:1;
++    if (x.s=="0") return yn?1:-1;
++    if (y.s=="0") return xn?-1:1;
++    std::string a=x.s.substr(xn?1:0), b=y.s.substr(yn?1:0);
++    long long al=static_cast<long long>(a.size())+x.exponent, bl=static_cast<long long>(b.size())+y.exponent;
++    int c=al<bl?-1:al>bl?1:0;
++    if (!c) { size_t n=std::max(a.size(),b.size()); for(size_t i=0;i<n;++i) { char ac=i<a.size()?a[i]:'0', bc=i<b.size()?b[i]:'0'; if(ac!=bc) { c=ac<bc?-1:1; break; } } }
++    return xn?-c:c;
++}
++inline bool nonnegative_size(const value & v, size_t & n) {
++    if(v.type!=value::number || v.s[0]=='-' || (v.s!="0" && v.exponent<0)) return false;
++    if(v.s=="0") { n=0; return true; }
++    if(v.s.size()+static_cast<size_t>(v.exponent)>7) { n=1000001; return true; }
++    n=0; for(char c:v.s) n=n*10+size_t(c-'0'); for(int i=0;i<v.exponent;++i) n*=10;
++    return true;
++}
++inline const value * reference(const value & root, const value & r) {
++    if(r.type!=value::string) return nullptr;
++    std::string rest;
++    if(r.s.compare(0,8,"#/$defs/")==0) rest=r.s.substr(8);
++    else if(r.s.compare(0,14,"#/definitions/")==0) rest=r.s.substr(14);
++    else return nullptr;
++    if(rest.empty() || rest.find('/')!=std::string::npos) return nullptr;
++    std::string name;
++    for(size_t i=0;i<rest.size();++i) { if(rest[i]=='~') { if(++i==rest.size() || (rest[i]!='0' && rest[i]!='1')) return nullptr; name.push_back(rest[i]=='0'?'~':'/'); } else name.push_back(rest[i]); }
++    const value * defs=get(root,r.s.compare(0,8,"#/$defs/")==0?"$defs":"definitions");
++    if(!defs || defs->type!=value::object) return nullptr;
++    auto it=defs->o.find(name); return it==defs->o.end()?nullptr:&it->second;
++}
++inline bool schema_ok(const value & s, const value & root, budget & work, unsigned depth=0) {
++    work.tick();
++    if(depth>64) return false;
++    if(s.type==value::boolean) return true;
++    if(s.type!=value::object) return false;
++    // Reject known assertion/applicator keywords not implemented here; annotations and
++    // extension keywords remain harmless. This avoids silently accepting violations.
++    static const std::set<std::string> unsupported={"$dynamicRef","$recursiveRef","pattern","patternProperties","propertyNames","multipleOf","uniqueItems","contains","minContains","maxContains","minProperties","maxProperties","dependentRequired","dependentSchemas","dependencies","if","then","else","prefixItems","unevaluatedItems","unevaluatedProperties","additionalItems","contentSchema"};
++    for(const auto & kv:s.o) if(unsupported.count(kv.first)) return false;
++    if(const value * r=get(s,"$ref")) if(!reference(root,*r)) return false;
++    for(const char * k:{"$defs","definitions"}) if(const value * d=get(s,k)) { if(d->type!=value::object) return false; for(const auto & kv:d->o) if(!schema_ok(kv.second,root,work,depth+1)) return false; }
++    for(const char * k:{"minimum","maximum","exclusiveMinimum","exclusiveMaximum"}) if(const value * n=get(s,k)) if(n->type!=value::number) return false;
++    for(const char * k:{"minLength","maxLength","minItems","maxItems"}) if(const value * n=get(s,k)) { size_t ignored; if(!nonnegative_size(*n,ignored)) return false; }
++    if(const value * t=get(s,"type")) { if(t->type==value::string) { if(!typename_ok(t->s)) return false; } else if(t->type==value::array && !t->a.empty()) { std::set<std::string> seen; for(const auto & x:t->a) if(x.type!=value::string || !typename_ok(x.s) || !seen.insert(x.s).second) return false; } else return false; }
++    if(const value * e=get(s,"enum")) { if(e->type!=value::array || e->a.empty()) return false; for(size_t i=0;i<e->a.size();++i) for(size_t j=0;j<i;++j) if(equal(e->a[i],e->a[j],work)) return false; }
++    if(const value * r=get(s,"required")) { if(r->type!=value::array) return false; std::set<std::string> seen; for(const auto & x:r->a) if(x.type!=value::string || !seen.insert(x.s).second) return false; }
++    if(const value * p=get(s,"properties")) { if(p->type!=value::object) return false; for(const auto & kv:p->o) if(!schema_ok(kv.second,root,work,depth+1)) return false; }
++    for(const char * k:{"items","additionalProperties","not"}) if(const value * p=get(s,k)) if(!schema_ok(*p,root,work,depth+1)) return false;
++    for(const char * k:{"allOf","anyOf","oneOf"}) if(const value * p=get(s,k)) { if(p->type!=value::array || p->a.empty()) return false; for(const auto & x:p->a) if(!schema_ok(x,root,work,depth+1)) return false; }
++    return true;
++}
++inline bool validate(const value & v,const value & s, const value & root, budget & work, unsigned depth=0) {
++    work.tick();
++    if(depth>64) throw 1;
++    if(s.type==value::boolean) return s.b;
++    if(const value * r=get(s,"$ref")) if(!validate(v,*reference(root,*r),root,work,depth+1)) return false;
++    if(v.type==value::number) {
++        for(const char * k:{"minimum","maximum","exclusiveMinimum","exclusiveMaximum"}) if(const value * n=get(s,k)) { int c=number_compare(v,*n); std::string key(k); if((key=="minimum"&&c<0)||(key=="maximum"&&c>0)||(key=="exclusiveMinimum"&&c<=0)||(key=="exclusiveMaximum"&&c>=0)) return false; }
++    }
++    if(v.type==value::string || v.type==value::array) {
++        size_t length=0; if(v.type==value::array) length=v.a.size(); else for(unsigned char c:v.s) if((c&0xc0)!=0x80) ++length;
++        const char * min=v.type==value::string?"minLength":"minItems", * max=v.type==value::string?"maxLength":"maxItems";
++        size_t n; if(const value * x=get(s,min)) { nonnegative_size(*x,n); if(length<n) return false; } if(const value * x=get(s,max)) { nonnegative_size(*x,n); if(length>n) return false; }
++    }
++    if(const value * t=get(s,"type")) { bool ok=false; if(t->type==value::string) ok=matches_type(v,t->s); else for(const auto & x:t->a) ok=ok||matches_type(v,x.s); if(!ok) return false; }
++    if(const value * e=get(s,"enum")) { bool ok=false; for(const auto & x:e->a) ok=ok||equal(v,x,work); if(!ok) return false; }
++    if(const value * c=get(s,"const")) if(!equal(v,*c,work)) return false;
++    if(v.type==value::object) {
++        if(const value * r=get(s,"required")) for(const auto & x:r->a) if(v.o.find(x.s)==v.o.end()) return false;
++        const value * props=get(s,"properties"), * additional=get(s,"additionalProperties");
++        for(const auto & kv:v.o) { const value * sub=nullptr; if(props) { auto i=props->o.find(kv.first); if(i!=props->o.end()) sub=&i->second; } if(!sub) sub=additional; if(sub && !validate(kv.second,*sub,root,work,depth+1)) return false; }
++    }
++    if(v.type==value::array) if(const value * items=get(s,"items")) for(const auto & x:v.a) if(!validate(x,*items,root,work,depth+1)) return false;
++    if(const value * n=get(s,"not")) if(validate(v,*n,root,work,depth+1)) return false;
++    for(const char * k:{"allOf","anyOf","oneOf"}) if(const value * p=get(s,k)) { size_t n=0; for(const auto & x:p->a) if(validate(v,x,root,work,depth+1)) ++n; if((std::string(k)=="allOf" && n!=p->a.size()) || (std::string(k)=="anyOf" && n==0) || (std::string(k)=="oneOf" && n!=1)) return false; }
++    return true;
++}
++} // namespace detail
++// Literal failure categories only; no input or schema content is exposed.
++inline const char * check(const std::string & arguments, const std::string & schema) {
++    try {
++        detail::value a,s; detail::parser ap(arguments), sp(schema);
++        if(!ap.document(a)) return ap.limited?"limit":"invalid_json";
++        if(a.type!=detail::value::object) return "invalid_root";
++        if(!sp.document(s)) return sp.limited?"limit":"invalid_schema";
++        detail::budget work;
++        if(!detail::schema_ok(s,s,work)) return "unsupported_or_invalid_schema";
++        return detail::validate(a,s,s,work)?nullptr:"schema_mismatch";
++    } catch(...) { return "limit"; }
++}
++} // namespace q4r_tool61

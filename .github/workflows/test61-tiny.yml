@@ -1,0 +1,67 @@
+name: Test61 isolated CPU pair and sampled HTTP
+on:
+  push:
+    branches: [test61-strix]
+    paths: ['.github/workflows/test61-tiny.yml', 'verification/analysis57/tiny*', 'verification/analysis57/vision*', 'verification/analysis57/nano_http.py', 'research/test61/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test61/sdk.py
+      - id: build
+        name: Generate tiny GGUFs and build disposable CPU pair
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          python verification/analysis57/tiny_fixture.py work/tiny
+          python -u verification/analysis57/tiny_build.py --src work/rulith/src/llama.cpp --scratch work/pair --ort work/ort52 --dflash work/tiny/dflash.gguf
+      - name: Verify target and dual HTTP completions
+        run: |
+          python -u verification/analysis57/tiny_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs
+      - name: Verify text, PNG, image history and return to sampled dual text
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/analysis57/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs
+      - name: Require 130k Tekken IDs and server recovery after stress inputs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/test38/fixture.py verification/analysis57/nano_http.py "$pwd/work/pair/build/bin/llama-server.exe"
+      - name: Exercise automatic MTP routing with a distinct second PNG
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/analysis57/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs --auto
+      - name: Confirm explicit image policy veto
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/analysis57/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs --veto
+      - name: Require greedy cold target equivalence with retained image state and the second PNG
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -u verification/analysis57/vision_http.py --exe work/pair/build/bin/llama-server.exe --models work/tiny --out work/tiny-logs --parity
+      - if: failure() && hashFiles('work/tiny-logs/*.log') != ''
+        run: |
+          Get-ChildItem work/tiny-logs/*.log | ForEach-Object { Write-Host $_.Name; Get-Content $_ -Tail 30; Get-Content $_ | Where-Object { $_ -match "SYNTHETIC_FRAME|LOAD56|MODE56|MEMORY56|DMTP|Q4R_DUAL|failed|error|Q4R_ENGINE55|DEFER56|MEDIA55|VISION57|IMAGE57|REALTIME45|Q4R_ROUTE45|Q4R_DUAL_CYCLE" } | Select-Object -Last 35 }

@@ -1,3 +1,13 @@
+# Test61 · Entwicklung auf test61-strix · 22.12.2026
+
+[Roadmap](ROADMAP.md) · [Test60-Feldbefunde](FIELD60.md) · [Ausgangsfehler](TOOLS61.md) · [Test61-Quellen](../research/test61) · [Prüfprogramme](../verification/test61)
+
+Aktuell im Bau. Das letzte abgenommene Paket ist [Test60](BUILD60.md). Test61 ergänzt die Validierung und gemeinsame Freigabe von Mistral-Aufrufen, Diagnose der Nano-Zulassung und Lernpause bei Wiederholungen, Messpunkte für Flash, Muse und Hyperconnections. Native Windows- und Integrationstests ausstehend. Gerätemessungen und echte Studio-/MCP-Kopplung **NOT_RUN**.
+
+## Chronik Test61
+
+22.12.2026 · Erste Umsetzung auf dem eingefrorenen [Test60-Stand](https://github.com/Griggelor/Qwen4-Rulith/commit/c7bf17bae754fc4c7a408a36653a8f6609c93eb9). 13 geänderte oder ergänzte Engine-Dateien mit 149 Einträgen im Inventar. Lokale C++-Syntaxprüfung der geänderten Host-Einheiten, Schema- und Nano-Prüfungen sowie synthetischer JSON-RPC-Speichertest bestanden. GPU- und Studio-Abnahme offen. Die früheren Nachweise folgen unverändert.
+
 # Test60 · Erste Feldserie und Test61-Planung · 22.12.2026
 
 **[Test60 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894)** · [Start](START_HERE.md) · [Anleitung und Schalter](BUILD60.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Reproduktion](../verification/analysis60/README.md)
