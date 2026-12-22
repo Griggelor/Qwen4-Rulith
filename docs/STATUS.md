@@ -7,8 +7,9 @@
 | Status | Gegenstand |
 | --- | --- |
 | PASS | [G63b für unverändertes Studio](PORTABLE.md#gufo-für-unverändertes-studio) mit Gufo-Direktstart und Adapter im benutzerdefinierten llama.cpp-Ordner. Windows-CLI, Paketprüfung und isolierte Ordnerauswahl bestanden. |
-| NOT_RUN | [G63b](G63.md) mit echtem Studio, GPU und Modell auf der Radeon 8060S. |
-| BLOCKED | GitHub-Plattform-Fork. [Geprüfter Git-Zweig mit vollständiger Historie](G63.md) als Bundle verfügbar. |
+| FAIL | G63 verweigert im Feld `--spec-default` mit Exitcode 2 vor dem Start von Gufo. |
+| PASS | [OwnGufo, Branch studio](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio). G63c akzeptiert den Schalter im lokalen Prozesstest. |
+| NOT_RUN | G63c auf der Radeon 8060S mit echtem Studio und Modell. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
 | PASS | [Erste Studio-Feldserie](FIELD62.md) mit realen Gewichten auf der 8060S. Drei Varianten, 22 regulär beendete Antworten, PP-Dispatch und adaptive MTP-Vorschläge in den jeweiligen Varianten bestätigt. |
@@ -19,7 +20,9 @@
 
 ## Chronik Test62
 
-22.12.2026 · Die Fork-Seite war über den Browser mit HTTP 403 gesperrt. Der geprüfte Git-Export und die beiden Windows-Pakete bleiben verfügbar. Keine Einreichung bei Gufo. Der Wechsel zu einem neuen Repository steht aus.
+22.12.2026 · [G63c-Quellstand](https://github.com/Griggelor/OwnGufo/commit/d529a9391060cc3b6d5700e3ab38b713c5d344f2) und [Windows-Prüflauf](../.github/workflows/gufo63c.yml) vorbereitet. G63-Abbruch reproduziert. Das automatische `--spec-default` bleibt im Adapter, die nativen Drafter-Profile bleiben erhalten. Denkmodus-Vorgaben für Zählung und Chat geprüft. 19 lokale Tests bestanden, eine Windows-Prüfung ausstehend. Lokale Archivprüfung und isolierte Ordnererkennung bestanden. Der Nutzer hat den GitHub-Fork angelegt. `main` bleibt frei für Upstream.
+
+22.12.2026 · Die Fork-Seite war über den Browser mit HTTP 403 gesperrt. Der geprüfte Git-Export und die beiden Windows-Pakete bleiben verfügbar. Keine Einreichung bei Gufo. Dieser frühere Blocker ist mit OwnGufo behoben.
 
 22.12.2026 · [G63b](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51066154916) **PASS**. Vollständiges Windows-Paket mit dem offiziellen Hauptzweig nach #2331. Die native CLI und beide Eingangsarchive wurden geprüft. 393 Dateien, 143.474.135 Bytes im inneren ZIP. Die Benutzervorgabe, Studio unverändert zu lassen, ersetzt die frühere Empfehlung zur Registrierung einer eigenen ServerEngine. [Vorgehen und Grenzen](G63.md).
 
