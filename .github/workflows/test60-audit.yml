@@ -1,0 +1,78 @@
+name: Test60 independent Studio artifact audit
+on:
+  push:
+    branches: [test60-strix]
+    paths: ['.github/workflows/test60-audit.yml', 'verification/analysis60/archive.py', 'verification/analysis60/artifacts.json', 'verification/analysis60/native.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test60/sdk.py
+      - name: Verify native Test44 backend and Test43 Studio inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test45/inputs.py
+
+      - name: Audit the Test60 package and its same-run build record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          repo='repos/Griggelor/Qwen4-Rulith'
+          pins,=json.loads(Path('verification/analysis60/artifacts.json').read_bytes())
+          assert pins['version']==60
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          run=api(f"{repo}/actions/runs/{pins['run']}")
+          assert run['conclusion']=='success' and run['head_branch']=='test60-strix'
+          assert run['head_sha']==pins['commit'] and run['path']=='.github/workflows/test60.yml'
+          for key,name in (('record','Test60-build-record'),('package','Test60-Studio-gfx1151')):
+              pin=pins[key]
+              path=Path(f"60-{key}.zip")
+              item=api(f"{repo}/actions/artifacts/{pin['id']}")
+              assert item['name']==name and not item['expired']
+              assert item['workflow_run']['id']==pins['run'] and item['workflow_run']['head_sha']==pins['commit']
+              with path.open('xb') as f:
+                  subprocess.run(['gh','api',f"{repo}/actions/artifacts/{item['id']}/zip"],stdout=f,check=True)
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              assert path.stat().st_size==item['size_in_bytes']==pin['bytes']
+              assert item['digest']=='sha256:'+digest and digest==pin['sha256']
+          with zipfile.ZipFile('60-record.zip') as z:
+              assert z.namelist()==['native60.json']
+              assert json.loads(z.read('native60.json'))==json.loads(Path('verification/analysis60/native.json').read_bytes())
+              Path('native60.json').write_bytes(z.read('native60.json'))
+          print('BEGIN_AUDIT',60,flush=True)
+          subprocess.run(['python','verification/analysis60/archive.py','60-package.zip',
+              pins['package']['sha256'],pins['commit'],'work/rulith/src/llama.cpp',
+              'work/test43.zip','native60.json'],check=True)
+          print('END_AUDIT',60,flush=True)

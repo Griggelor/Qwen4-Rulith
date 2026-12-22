@@ -1,8 +1,24 @@
-# Test60 · Integration · 22.12.2026
+# Test60 · Windows-Bau abgeschlossen · 22.12.2026
 
-**In Prüfung.** Auf `test60-strix` sind 17 Dateien gegenüber dem verifizierten Test59-Stand geändert oder neu. Die 142 Dateien des resultierenden Inventars sind im [Bauverzeichnis](../research/test60/expected.json) erfasst. Vier C++-Übersetzungseinheiten bestanden die lokale Syntaxprüfung. Die neun separaten C++-Tests mit UBSan bestanden ebenfalls. Windows-Bau, Paketabnahme und Zielgeräteversuche stehen aus. Test59 bleibt bis zur Abnahme der geprüfte Download.
+Der [native Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) zum [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) hat das Studio-ZIP und die DLL-Nachweise erzeugt. Die gesonderte Archivprüfung und die Prüfung der zwölf Versionen folgen. Bis zur Abnahme bleibt [Test59](BUILD59.md) die Referenz.
 
-## Chronik
+| Kontrolle | Ergebnis |
+| --- | --- |
+| [Quellstand und Linux-Regression](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652450) | **PASS** für alle 142 Einträge, Regler, Overlay und historische CPU-Kontrollen. |
+| [CPU-Referenz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069459) und [Schleifenschutz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069438) | **PASS** für synthetische Modellpfade, Wiederholungsfälle, Streaming, Wiederverwendung und Abschaltung. |
+| [Paar und Bildwechsel](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069582) | **PASS** bei Temperatur 0 und 0,6. Fünf Greedy-Bildverläufe mit 80 gleichen Ausgabe-IDs, Wechsel zurück zu Text sowie Tokenizer-Stress. |
+| [Nano mit echtem Bildencoder](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069483) | **PASS** für die synthetischen langen Eingaben, beide PNGs, Wiederverwendung und kurze Folgeanfrage nach reinem 130k-Prefill. |
+| [Nano mit isolierter Zulassung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50931385879) | **PASS** für automatisches Lernen bei Sampling, vorgegebene Breite zwei und Abschaltung. Greedy-Text und PNG-Ausgaben stimmen mit der direkten Referenz überein. |
+| [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652628) | **PASS** für drei HTTP-Konfigurationen. Ursprung der neun früheren Ablehnungen mangels vollständiger originaler Rollenfolge weiterhin **offen**. |
+| 8060S, echte Gewichte, Unsloth Studio, GPU-Dispatch und -Parität, Durchsatz, Leistungsaufnahme und NPU | **NOT_RUN** für Test60. Die beiden neuen HIP-Versuche und die Werkzeugkorrektur bleiben standardmäßig aus. |
+
+## Chronik Test60
+
+22.12.2026 · [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) **PASS**. Acht native DLLs, [tatsächliche Artefakt-IDs und Prüfsummen](../verification/analysis60/artifacts.json) für Bauprotokoll und ZIP erfasst. Unabhängige Auslieferungsprüfung gestartet.
+
+22.12.2026 · [Nano-Nachtest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50931385879) bestanden. Bei offener Stichprobe und geladenem Projektor durchlief der Server 18 Entscheidungsblöcke mit voller Kapazität. Die letzten internen Stichprobenzähler waren 24, 24 und 7. Mit fest eingestellter Breite zwei kamen 19 volle Blöcke ausschließlich mit dieser Breite zustande. Das belegt den Regelweg im isolierten CPU-Test, keine optimale Breite auf gfx1151.
+
+22.12.2026 · [Langtest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069483) bestand mit 130.008 neuen Positionen einschließlich Bild, danach sechs neuen und 130.008 wiederverwendeten sowie sieben neuen und 130.014 wiederverwendeten Positionen beim zweiten Bild. Der separate Textlauf verarbeitete 130.000 und anschließend 141 neue Positionen. Die kurze Bildkontrolle verglich 36 Ausgabe-IDs.
 
 22.12.2026 · [Isolierte Nano-Probe, erster Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50930444342) **FAIL** im Auswerter. Der Server meldete bereits gemessene Breiten eins, zwei und drei. Am Antwortende verringerte die verbleibende Kapazität das Limit auf zwei. Die Probe wertete nur dieses letzte Segment aus. Der Nachtest beginnt beim ersten Reset mit Sampling und prüft weiter sämtliche Blöcke mit voller Kapazität sowie die Greedy-Gleichheit. Die [Test58-Wiederholungskontrolle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069438) bestand.
 
