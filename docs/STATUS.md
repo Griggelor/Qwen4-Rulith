@@ -14,6 +14,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [Lokaler Gufo-Vergleich in Lemonade](FIELD62.md#gufo-unter-windows-in-lemonade) auf Windows/gfx1151. **PASS** für zwei reguläre Kurzantworten mit aktiver Spekulation und stimmigen Rundensummen. **NOT_RUN** für den gepaarten Vergleich mit Rulith bei gleichem Modell, identischer Eingabe und gleichem Sampling sowie für einen langen Bildchat und die Wirkung von Werkzeugaufrufen unter Gufo. Nur Auswertung und [Messplan](ROADMAP.md) ergänzt.
+
 22.12.2026 · [Nano-Sampling](FIELD62.md#nano-sampling-im-studio-vergleich) mit Mistrals Modellkarte und dem Eingabefeld von Studio abgeglichen. In allen drei Feldläufen Präsenzstrafe 1,5 über 64 Tokens. Qualitätsvergleich mit neutralen Strafen und Mistral-Profil **NOT_RUN**. Keine Änderung der Pakete oder Nutzereinstellungen.
 
 22.12.2026 · [Feldvergleich](FIELD62.md) und [Prioritäten für Test63](ROADMAP.md). Nano-PP spart 73,17 s im kalten Aufbau. Adaptive Breite und ausgelassene Sampler-Kopien verkürzen zusammen die Runden bei geringerer Ausbeute, +4,13 % TG beobachtet. 34 kleine Zielgraphen zeigen kompakte K/V-Auswahl ohne Fusion. [Analyse](../verification/analysis62/README.md) lokal **PASS** für Reihenfolge, acht Negativkontrollen und fünf bestehende Tests. Nur aggregierte Zähler. Build, Standardwerte und Pakete bleiben unverändert.

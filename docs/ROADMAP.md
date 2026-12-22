@@ -20,6 +20,8 @@
 
 **Getrennter Qualitätsvergleich für Nano.** [Mistral-Sampling und Studio-Schrittweite](FIELD62.md#nano-sampling-im-studio-vergleich) bei unverändertem Nano-PP prüfen. Die bisherige Serie bleibt die Vergleichsbasis für Änderungen an der Engine. Die Präsenzstrafe einzeln abstellen, dann das vollständige Referenzprofil testen. Min-p 0,01 bei Rundung getrennt von 0,005 ausweisen.
 
+**Zusätzliche Windows-Gegenprobe.** [Gufo in Lemonade](FIELD62.md#gufo-unter-windows-in-lemonade) erreicht 2.219,1 PP und 50,5 TG in derselben kurzen, ungecachten Textanfrage. Folgelauf mit RAM-Cache 60,2 TG. Vor dem 130k-Vergleich einen identischen 4k-Textprompt mit mindestens 512 Ausgabetokens kalt wiederholen. Danach 131.072 frische Textpositionen, dann den Bildchat separat. Effektive Sampler, genaue Version, Gewichte, Leistungsprofil und MTP-Konfiguration festhalten. Pro Quelle angenommene und vorgeschlagene Tokens sowie Zeit je Runde und je korrektem Ausgabetoken messen. Für eine isolierte Engine-Aussage zuerst identische Modell- und MTP-Dateien auf Kompatibilität prüfen. Die beobachteten rund 36–38 ms pro Runde sind eine Kurzkontext-Referenz.
+
 ## Test62 · Ausgangslage vor dem ersten Gerätetest
 
 2.000 Tokens/s für den vollständigen kalten Aufbau von 131.072 Positionen und mindestens 50, möglichst 70 Tokens/s Generierung im selben Lauf. Richtige Antwort und verlässliche Werkzeugwirkung sind Pflicht. Das frühere [Feldprofil](FIELD61.md) erreichte 657,62 PP bei 124.271 frischen und 2.048 vorhandenen Positionen sowie 33,57 TG über drei Antworten nahe 130k. Der [Agentenverlauf](FIELD61B.md) erreichte 37,92 TG bei bis zu 102.805 Positionen. Die Werte stammen aus verschiedenen Lastfällen.

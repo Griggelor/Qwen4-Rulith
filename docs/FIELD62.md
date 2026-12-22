@@ -72,6 +72,33 @@ In der untersuchten Studio-Revision setzt der [Min-p-Regler](https://github.com/
 
 **NOT_RUN** für das neue Profil. Zuerst bei konstantem Nano-PP nur die Präsenzstrafe entfernen, anschließend das vollständige Vergleichsprofil separat messen. Identische Eingaben, mehrere Wiederholungen, vollständige Argumente, isoliertes Schreiben und Rücklesen, Schleifen, MTP-Ausbeute und Zeit bis zum korrekten Ergebnis zählen. Keine neue Geschwindigkeitszusage und keine automatische Umstellung.
 
+## Gufo unter Windows in Lemonade
+
+22.12.2026 · **Lokale Gegenprobe des Nutzers** mit Nano UD-Q4_K_XL. Ein Textmodell auf gfx1151, eine Sitzung, MTP geladen und Vorschläge angenommen. Beide Streaming-Anfragen endeten mit HTTP 200 und regulärem Stopp. 262.144 ist die Kapazität der Sitzung. Die zwei Anfragen reichen einschließlich Ausgabe bis 4.070 und 5.037 Tokens. Keine 130k-, Bild- oder Werkzeugqualifikation.
+
+| Messgröße | Erste Anfrage | Zweite Anfrage |
+| --- | ---: | ---: |
+| Prompt gesamt / aus Cache / frisch | 3.701 / 0 / 3.701 | 3.766 / 3.701 / 65 |
+| Prefill frisch | 2.219,1 t/s | 489,0 t/s |
+| Zeit bis zum ersten Token laut Gufo | 1.703,7 ms | 143,2 ms |
+| Ausgabetokens / Decode laut Gufo | 369 / 50,5 t/s | 1.271 / 60,2 t/s |
+| HTTP-Dauer | 8.992,0 ms | 21.290,4 ms |
+| Angenommen / vorgeschlagen / Runden | 166 / 356 / 203 | 712 / 1.247 / 559 |
+| Annahmequote | 46,6 % | 57,1 % |
+| Vorschläge je Runde | 1,754 | 2,231 |
+| Folgetokens je Runde | 1,813 | 2,272 |
+| Geschätzte ms je Runde | 35,90 | 37,83 |
+
+Die Cacheübernahme der zweiten Anfrage dauerte 5,7 ms. Der gleiche Präfix von 3.701 Tokens entspricht dem gesamten ersten Prompt. Ob die erste Antwort Teil des weiteren Verlaufs war, ist damit nicht belegt. Der neue Prefill umfasste nur 65 Tokens in rund 133 ms. Diese Rate eignet sich nicht für einen Vergleich mit einem langen kalten Prompt.
+
+**Nachrechnung.** Beide Male gilt Ausgabe = Runden + angenommene Vorschläge. Für den Vergleich mit Rulith zählt die Ausgabe ab dem zweiten Token. Die Schätzung pro Runde verwendet (HTTP-Dauer − Zeit bis zum ersten Token) / Runden. Sie enthält Nebenkosten und kann von der internen Decode-Zeit abweichen. Als Gegenprobe ergeben die so gemessenen Folgetokens 50,49 und 60,06 t/s. Über beide Antworten wurden 878 von 1.603 Vorschlägen in 762 Runden angenommen. Der zweite Lauf gewinnt bei der Ausgabe vor allem durch mehr Folgetokens je Runde.
+
+**Nächstliegende eigene Kurzläufe.** [Test60](FIELD60.md) verarbeitete zweimal 7.547 frische Positionen ohne Bildphasen mit MXFP4_MOE, geladenem Projektor und fest drei Vorschlägen. Bei Batch und Microbatch 1.024 waren es 998,60 PP, 32,58 TG und 51.232,409 ms / 838 Prüfungen. Bei 2.048 waren es 1.240,04 PP, 32,52 TG und 41.088,268 ms / 672 Prüfungen. Das ergibt je rund 61,14 ms und 1,99 Folgetokens je Runde. Gufo war im ersten Kurzlauf trotz geringerer Ausbeute schneller. Kurzläufe von Test62 mit gleichem Prompt fehlen. Die historischen Unterschiede bei Modellformat, Template, Eingabe, Sampling, Draft-Länge, Messgrenzen und Softwarestand verhindern eine Zurechnung an einen einzelnen Kernel.
+
+**Speicher und Sampling.** Laden laut Gufo in 17,644 s. Gemeldete GPU-Belegung unmittelbar danach 74.468 von 110.505 MiB (72,72 von 107,92 GiB) für das Gerät. Das ist keine Prozessspitze oder Angabe zum festen BIOS-Speicher. Cachebudget im RAM rund 9,48 GiB, anfangs für die Host-Seiten rund 2,10 GiB zugesagt. Disk-Cache aus. Die beim Laden gemeldeten Vorgaben entsprechen dem [Nano-Vergleichsprofil](#nano-sampling-im-studio-vergleich). Effektive Parameter je Anfrage und installierter Gufo-Commit fehlen. Keine Evidenz für einen kausalen Sampling-Gewinn.
+
+**Warum sieben kein Zielwert für die Draft-Länge ist.** Im untersuchten [Gufo-Quellstand](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/models/nemochonk_nano/nemochonk_engine.hpp#L268-L277) erlaubt eine Prüfung acht Zeilen. Der reguläre MTP-Kopf hat Tiefe drei. Für Treffer aus dem Kontext sind bis zu sieben Vorschläge vorgesehen. Der [Vorschlagspfad](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/models/nemochonk_nano/nemochonk_speculative.cpp#L599-L652) unterscheidet diese Quellen. Ein [gesampelter Pfad](https://github.com/gufo-org/gufo/blob/0c2b9356f51c1a3fa84124d604e5b51604bdd6fa/src/models/nemochonk_nano/nemochonk_speculative.cpp#L675-L712) nutzt eine Wahrscheinlichkeitsschwelle für weitere Vorschläge. Das Nutzerlog belegt weder die exakte Version noch den Quellenmix. Für Test63 daher Breite, Zeit und Ertrag nach Quelle trennen. Aus dem protokollierten Limit allein folgt keine Änderung des Rulith-Profils.
+
 ## Gufo auf derselben GPU
 
 [Öffentliche Tabelle](https://gufo.blog/benchmarks/nemochonk-nano) und [Versuchsaufbau](https://github.com/gufo-org/gufo/blob/ae1cae70b14c1ca371672586a46d194c8a4a609c/docs/internal/models/nemochonk-nano/BENCHMARKS.md), Messstand 20.12.2026 bei `c9d91a33`. Radeon 8060S, Linux, ROCm 10.1, UD-Q4_K_XL mit separatem Q8_0-MTP, Greedy, Seed 1, eine aufgewärmte Probe pro Punkt. 131.072 Positionen liegen bereits im Cache. Hinzu kommen 2.048 neue Texttokens und 128 Ausgabetokens.
