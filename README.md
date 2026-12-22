@@ -1,14 +1,18 @@
 # Qwen4-Rulith
 
-**[Active development on test59-vram](https://github.com/Griggelor/Qwen4-Rulith/tree/test59-vram)**
+**[Active development on test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test60-strix)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/AGENTS.md)
+
+[Test60 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/docs/BUILD60.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696)
+
+Test60 is the experimental Windows x64 build for gfx1151. Extract both archives, select `hip` in Unsloth Studio and keep `.kpack` beside it. The [verification matrix](https://github.com/Griggelor/Qwen4-Rulith/blob/test60-strix/verification/analysis60/README.md) covers synthetic CPU tests and twelve original distributions. Performance and parity with real models on the Radeon 8060S remain open. The main engine baseline is unchanged.
+
+## Previous builds
 
 [Test59 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991/artifacts/17473211172) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/BUILD59.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50874264991) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881135493) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50881448888)
 
 Test59 is the experimental Windows x64 build for gfx1151. It checks the [Flash Next draft pair against GPU memory](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/VRAM59.md), retains a separate host reserve and verifies the placement of both MTP and DFlash2 after loading. The [verification matrix](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/verification/analysis59/README.md) covers Windows CPU fixtures and eleven original distributions. The [first Studio measurements](https://github.com/Griggelor/Qwen4-Rulith/blob/test59-vram/docs/FIELD59.md) confirm both draft heads proposing on the 8060S during pure text requests and MTP handling image history. Controlled speed comparisons, general qualification and NPU execution remain open. The main engine baseline remains unchanged.
-
-## Previous builds
 
 [Test58 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745/artifacts/17461365759) · [Test58 setup](https://github.com/Griggelor/Qwen4-Rulith/blob/test58-nano-guard/docs/BUILD58.md) · [Test58 build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50849218745) · [Test58 verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test58-nano-guard/verification/analysis58/README.md)
 
