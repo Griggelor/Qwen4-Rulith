@@ -17,6 +17,8 @@
 
 ## Chronik Test62
 
+22.12.2026 · [G63 mit vier GGUF-Profilen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51065394016) **PASS**. 22 Windows-Tests, sieben Wiederholungen mit gepackten Startern und simuliertem Inferenzprozess, fünf separate MCP-Szenarien. Die echte Gufo-CLI bestätigt alle benötigten Modelloptionen. [Quellzweig](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51065394016/artifacts/17549437264) mit Gufo-Historie verifiziert. G63b prüft die passende Windows-Ausgabe aus dem [offiziellen Hauptzweig](https://github.com/gufo-org/gufo/actions/runs/51052066626) mit #2331 in einem getrennten Archiv.
+
 22.12.2026 · [G63 erster Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51064647784) **PASS**. 20 Windows-Tests, sechs weitere Prüfungen mit den kompilierten Startern, fünf isolierte MCP-Szenarien. Der Export mit vollständiger Git-Historie ließ sich erneut klonen. Flash Next und Qwen4 anschließend als gesonderte GGUF-Profile mit Tests ergänzt. Der erste Lauf war auf Nano begrenzt.
 
 22.12.2026 · G63 verbindet den Direktvergleich und die Auswahl des Engine-Ordners. **PASS** für den lokalen HTTP-Test mit simuliertem Kindprozess, Werkzeugfragmenten, Zählung, Authentifizierung und Ablehnung von Kontextüberlauf. Windows-Paket und eigenständiger Git-Export mit Gufo-Historie zur Prüfung eingereicht. **NOT_RUN** für echtes Studio und GPU. Der Binärvergleich nutzt Gufo v0.44.0, der separate Quellzweig enthält zusätzlich den Stand nach #2331.
