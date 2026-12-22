@@ -6,8 +6,9 @@
 | --- | --- |
 | PASS | [Nativer HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) am [Quellstand fc32449](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9), Start des exportierten Pakets mit CPU-Tests, [unabhängiger Archivabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) und [13 heruntergeladene Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279). |
 | PASS | [Abschlussprüfung, HTTP, MCP-Testdienst, CPU-Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50951516536), [native Aufrufe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50950261330), [Quellabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50950261342), [langer Kontext mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392313). [Messdaten](../verification/test61/results.json) |
-| BEKANNT | Ein künstlicher Token mit vollständiger Aktion und Stoppsuffix kann im Grammatikschritt vor der Ausgabeprüfung scheitern. Die unterstützte Schemateilmenge ist begrenzt. Die automatische Nano-Breitenwahl war in [zwei Test60-Starts](FIELD60.md) inaktiv. Die damalige Ursache bleibt offen. |
-| NOT_RUN | Test61 mit echten Modellgewichten, Ausführung und Parität auf der 8060S, vollständige Studio- und Home-Assistant-Kette, reproduzierbarer Geschwindigkeitsgewinn. |
+| BEOBACHTET | [Drei Test61-Feldläufe](FIELD61.md) mit Modellgewichten auf der 8060S. 17 reguläre Antworten. Nano 33,27 t/s, Flash Next mit Bildern 29,46 t/s, Muse im Kurzchat 15,79 t/s. Ein abgebrochener Nano-Prefill und eine gesonderte HTTP-400-Ablehnung. [Externe Vergleichswerte](STRIX62.md) und [Plan für Test62](ROADMAP.md). |
+| BEKANNT | Ein künstlicher Token mit vollständiger Aktion und Stoppsuffix kann im Grammatikschritt vor der Ausgabeprüfung scheitern. Die unterstützte Schemateilmenge ist begrenzt. Die automatische Nano-Breitenwahl war in [zwei Test60-Starts](FIELD60.md) inaktiv. Die damalige Ursache bleibt offen. In Test61 sperrten beide vorhandenen Slot-Tabellen den Regler. |
+| NOT_RUN | Kontrollierte numerische Parität auf der 8060S, ursprünglicher Schreibfehler im isolierten Nachbau, vollständige Studio- und Home-Assistant-Kette, reproduzierbarer Geschwindigkeitsgewinn. |
 
 ## Test62-Vorstudie · Mehrzeilige Sensortemplates
 
@@ -22,6 +23,8 @@ Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeic
 **[Subtraktion in Vorlagen](../verification/test62/README.md)** · [116 kontrollierte Anfragen bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018390721), einschließlich der bisherigen 84. Bei zwei synthetischen Teiländerungen mit sechs äußeren Feldern und nur `config.state` blieben alle acht vollständigen Aufrufe unverändert. 24 Abbrüche wurden gesperrt.
 
 ## Chronik Test61
+
+22.12.2026 · [Feldanalyse](FIELD61.md) und [Strix-Recherche](STRIX62.md) für die [Test62-Planung](ROADMAP.md) ergänzt. [Lokale Auswertung](../verification/analysis62/field.py) mit drei vollständigen Logs, unabhängigem Summenabgleich und sechs negativen Kontrollen bestanden. Nano gab in der Simulation zwei Gruppen mit insgesamt vier Aufrufen frei. Eine weitere Anfrage scheiterte an zwei abschließenden Assistant-Nachrichten. Kein Nachweis der früheren Fehlerursache. Für den Langkontext jetzt Zeitanteile getrennt messen. Laufzeit, Standardwerte und Artefakte unverändert.
 
 22.12.2026 · [Vergleich abgeschlossen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51020390697). Im reduzierten Katalog nach öffentlicher Helper-Signatur konnte die künstlich vorgegebene Reihenfolge aus der Textsimulation mit frühem `action` nicht abgeschlossen werden. Die Kontrollreihenfolge erreichte die Freigabe. Neun lokale Fälle zur simulierten Bestätigungsprüfung und zehn C++-Schemafälle bestanden. Test61 und die produktive Konfiguration sind unverändert.
 

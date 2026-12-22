@@ -9,4 +9,4 @@
 
 [Schalter und Grenzen](BUILD61.md) · [Prüfsummen](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Messverfahren](BENCHMARK_PROTOCOL.md) · [Prüfprogramme](../verification/test61/README.md)
 
-Aktive Entwicklung auf [test61-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test61-strix). Der [Test60-Feldlauf](FIELD60.md) und die [Vorstudie](TOOLS61.md) erklären die Änderungen. Die ausgewertete Parserlücke ist reproduzierbar. Die Ursache des konkreten Speicherfehlers bleibt offen. Originalgewichte, private Nachrichten und Rohlogs bleiben außerhalb des Repositorys.
+Aktive Entwicklung auf [test61-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test61-strix). Die [Test61-Feldwerte](FIELD61.md) zeigen die Sperre durch vorhandene Slot-Tabellen bei Nano und die getrennte HTTP-400-Ablehnung. Der [Strix-Vergleich](STRIX62.md) und die [Vorstudie](TOOLS61.md) begründen die nächsten Messungen. Die ausgewertete Parserlücke ist reproduzierbar. Die Ursache des konkreten Speicherfehlers bleibt offen. Originalgewichte, private Nachrichten und Rohlogs bleiben außerhalb des Repositorys.

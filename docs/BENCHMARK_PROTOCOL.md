@@ -1,5 +1,11 @@
 # Consolidated development protocol
 
+## 2026-12-22 · Test62 comparison design
+
+[Field evidence](FIELD61.md) · [External measurements](STRIX62.md) · [Decisions](ROADMAP.md)
+
+Measure three separate workloads. First, cold ingestion with no cached tokens. Second, 2,048 new positions and 128 generated tokens at fixed prior depths of 0, 32K and 128K, with a deeper point for Nano where practical. Third, the full multi-turn task with its native output length, history and media. Record actual cached, fresh and image positions, restored checkpoints, first token, output length, verification cost, reply time and time to verified completion. Report cancellations and rejected requests separately. Compare the same quantization, KV types, batch geometry, sampler, seeds, power profile and software build except for the factor under test. Report per-task paired deltas, median and spread for at least three alternating pairs. A timed run must not include diagnostic fences. Keep throughput, quality and effective tool delivery separate. Compare aggregate decode as the sum of generated tokens minus one per reply divided by total generation seconds.
+
 ## 2026-12-22 · Test61 verification and first field run
 
 [Package controls](BUILD61.md) · [CI evidence](../verification/test61/README.md) · [Paired inputs and logits](../verification/test61/matrix.md) · [Route measurements](../verification/test61/routes61.md)
