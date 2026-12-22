@@ -2,9 +2,11 @@
 
 [Roadmap](ROADMAP.md) · [Test60-Feldbefunde](FIELD60.md) · [Ausgangsfehler](TOOLS61.md) · [Test61-Quellen](../research/test61) · [Prüfprogramme](../verification/test61)
 
-Aktuell im Bau. Das letzte abgenommene Paket ist [Test60](BUILD60.md). Test61 ergänzt die Validierung und gemeinsame Freigabe von Mistral-Aufrufen, Diagnose der Nano-Zulassung und Lernpause bei Wiederholungen, Messpunkte für Flash, Muse und Hyperconnections. Native Windows- und Integrationstests ausstehend. Gerätemessungen und echte Studio-/MCP-Kopplung **NOT_RUN**.
+Aktuell im Bau. Das letzte abgenommene Paket ist [Test60](BUILD60.md). Test61 ergänzt die Validierung und gemeinsame Freigabe von Mistral-Aufrufen, Diagnose der Nano-Zulassung und Lernpause bei Wiederholungen, Messpunkte für Flash, Muse und Hyperconnections. Erste Windows-CPU- und Linux-Regressionen bestanden. HIP-Bau und weitere Tests laufen. Gerätemessungen und echte Studio-/MCP-Kopplung **NOT_RUN**.
 
 ## Chronik Test61
+
+22.12.2026 · [Linux-Wiederholung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947916131), [CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392380), [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392363) und [Paarwechsel](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392459) bestanden. [Weitere Kontrolle](../verification/test61/native_calls.py) mit künstlichen Tokenstücken, zehn vorherigen Werkzeugrunden und Logit-Bias am unveränderten Server ergänzt. Der Test untersucht die Verarbeitung vorgegebener Inhalte, keine Modellqualität.
 
 22.12.2026 · [Kandidat fc32449](https://github.com/Griggelor/Qwen4-Rulith/commit/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) in der Windows-Pipeline. Die erste Linux-Prüfung stoppte nach dem HC-Vergleich wegen eines lokalen Include-Pfads im Schematest. Auf das Include-Verzeichnis des verifizierten Baums umgestellt. [Zusatzprüfung](../.github/workflows/test61-final.yml) für Parser, Endformate, HTTP, synthetische Persistenz und CPU-Logits ergänzt. Die temporäre Ersetzung der Modellantwort erfolgt erst nach dem unveränderten Parserlauf und ausschließlich im separaten Testszenario.
 
