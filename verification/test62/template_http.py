@@ -9,7 +9,7 @@ import tempfile
 import time
 from urllib.request import urlopen
 
-from templates import EVAL, SAVE, CASES, FULL, arguments, effect
+from templates import EVAL, SAVE, CASES, FULL, PATCHED, EXPANDED, arguments, effect
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent / 'test61'))
@@ -45,8 +45,26 @@ FULL_TOOLS = [TOOLS[0], {'type': 'function', 'function': {
 # catalog a shorter name is also valid. A dropped prefix must fail the test.
 QUALIFIED = [('mcp__0123456789abcdef__' + SAVE,), ('mcp__home-', 'assistant__' + SAVE)]
 
+# Six outer fields as in FULL, but only the template is changed. Leave
+# metadata optional in this catalog. Never assume a live server merges it.
+STATE_ONLY = {'patch_balance': PATCHED['balance'], 'patch_threshold': EXPANDED}
+PATCH_CONFIG = dict(FULL_SCHEMA['properties']['config'], required=['state'])
+PATCH_SCHEMA = dict(FULL_SCHEMA, properties=dict(FULL_SCHEMA['properties'], config=PATCH_CONFIG))
+PATCH_TOOLS = [TOOLS[0], dict(type='function', function=dict(FULL_TOOLS[1]['function'],
+                                                          parameters=PATCH_SCHEMA))]
+
+
+def payload(name, kind):
+    if kind not in STATE_ONLY:
+        return arguments(name, kind)
+    base = arguments(name, FULL)
+    return dict(base, helper_id='ref_' + kind, config={'state': STATE_ONLY[kind]})
+
 
 def catalog(name, kind, parts):
+    if kind in STATE_ONLY:
+        assert name == SAVE and not parts
+        return PATCH_TOOLS
     if not parts:
         return FULL_TOOLS if kind == FULL else TOOLS
     assert (name, kind) == (SAVE, FULL)
@@ -88,7 +106,7 @@ def exercise(url, name, kind, depth, parts):
             body = dict(model='synthetic', tools=tools, stream=streaming, parallel_tool_calls=False,
                         messages=[dict(role='user', content='Run the synthetic tool check.')],
                         temperature=0.6, top_p=0.95, min_p=0, seed=7, top_k=20,
-                        max_tokens=limit, logit_bias=bias if kind == FULL else fixture.BIAS)
+                        max_tokens=limit, logit_bias=bias if kind == FULL or kind in STATE_ONLY else fixture.BIAS)
             status, data = fixture.post(url, '/v1/chat/completions', body)
             if limit <= count:
                 # After the header or even with closed JSON, a length stop is not a commit.
@@ -98,7 +116,11 @@ def exercise(url, name, kind, depth, parts):
             assert status == 200, (name, kind, depth, status)
             tool, args = extract(data, streaming)
             assert tool == expected, (expected, tool, streaming, depth)
-            assert args == arguments(name, kind)
+            assert args == payload(name, kind)
+            if kind in STATE_ONLY:
+                # Check the typed Boolean separately (False compares equal to 0).
+                assert args['MandatoryBPS'] is False
+                continue  # Transport only. Do not invent a form or a readback.
             # Only the exact match maps to the synthetic local action.
             assert effect(name, kind, args) == ('evaluated' if name == EVAL else 'persisted')
     if depth:
@@ -108,10 +130,22 @@ def exercise(url, name, kind, depth, parts):
 
 
 def run(exe, template, name, kind, depth, parts=()):
-    args = json.dumps(arguments(name, kind), separators=(',', ':'))
+    args = json.dumps(payload(name, kind), separators=(',', ':'))
     split = args.index(':"{%') + 1
     fixture.PIECES = ['[TOOL_CALLS]', *(parts or (name,)), '[ARGS]', args[:split], args[split:]]
-    if kind == FULL:
+    if kind in STATE_ONLY:
+        # Stop exactly before the first subtraction or just after the last.
+        state = STATE_ONLY[kind]
+        assert state.count(' - ') == (4 if kind == 'patch_balance' else 3)
+        end = args.index('"MandatoryBPS":')
+        if kind == 'patch_balance':
+            cut = args.index(' - ', split, end) + 1
+            assert args[cut] == '-'
+        else:
+            cut = args.rindex(' - ', split, end) + 2
+            assert args[cut - 1] == '-'
+        fixture.PIECES[-1:] = [args[split:cut], args[cut:]]
+    elif kind == FULL:
         # Interrupt at three points, including after state and device metadata
         # but before the Boolean and the rotating confirmation stand-in.
         cut = args.index('"MandatoryBPS":') + len('"MandatoryBPS":')
@@ -157,7 +191,7 @@ def run(exe, template, name, kind, depth, parts=()):
                 decisions = [r for r in out.read().decode(errors='replace').splitlines() if 'Q4R_TOOL61' in r]
                 for line in decisions:
                     print(line[line.index('Q4R_TOOL61'):])
-            blocked = 6 if kind == FULL else 4
+            blocked = 6 if kind == FULL or kind in STATE_ONLY else 4
             assert len(decisions) == blocked + 2
             assert sum('released=1 result=validated' in r for r in decisions) == 2
             assert sum('released=0 result=interrupted' in r for r in decisions) == blocked
@@ -170,4 +204,8 @@ if __name__ == '__main__':
     for parts in QUALIFIED:
         for mtp in (0, 3):
             run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, FULL, mtp, parts)
-    print('PASS 84 controlled calls: 4 previews, 20 persisted in isolated stores, 60 interrupted')
+    for kind in STATE_ONLY:
+        for mtp in (0, 3):
+            run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, kind, mtp)
+    print('PASS 116 controlled calls: 4 previews, 20 persisted in isolated stores, '
+          '8 exact state-only updates (transport only), 84 interrupted')
