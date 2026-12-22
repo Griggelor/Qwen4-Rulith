@@ -1,10 +1,29 @@
 # Test61 · Verlässliche Werkzeugaufrufe und Strix-Messungen
 
-**Stand 22.12.2026 · Planung, kein neuer Engine-Bau.** [Test60 bleibt die Referenz](BUILD60.md) · [Vier Feldläufe](FIELD60.md) · [Nano und Referenzprojekte](TOOLS61.md) · [Prüfstatus](STATUS.md) · [Prüfverfahren](BENCHMARK_PROTOCOL.md)
+**Stand 22.12.2026** · [Test61 anwenden](BUILD61.md) · [Prüfergebnisse](../verification/test61/README.md) · [Status](STATUS.md) · [Messverfahren](BENCHMARK_PROTOCOL.md) · [Test60-Feldwerte](FIELD60.md) · [Vorstudie](TOOLS61.md)
 
-Der nächste Meilenstein ist eine im Testsystem dauerhaft gespeicherte und korrekt zurückgelesene Sensorformel. Ein zweiter Messwert ist die Zeit bis zu diesem Ergebnis einschließlich Wiederholungen und Werkzeuglaufzeit. Der aktuelle Fehler lässt sich noch keiner konkreten Anfrage zuordnen. Eine synthetisch reproduzierte Lücke bei der Finalisierung verdient unabhängig davon eine Korrektur.
+## Was Test61 abdeckt
 
-## Reihenfolge und Abnahme
+| Teil | Umgesetzt und überprüfbar | Noch offen |
+| --- | --- | --- |
+| 61a · Argumente | Abschließender Abgleich mit Werkzeugliste, JSON und unterstützten Schemaregeln. Die früheren Gegenbeispiele und zusätzliche UTF-8-Fälle sind verbindliche Regressionstests. | Umfangreiche produktive Schemas, insbesondere bisher abgewiesene Regeln, mit bereinigten Beispielen prüfen. |
+| 61b · Streaming | Die Serverausgabe hält Werkzeugdaten bis zum Abschluss der Gruppe zurück. HTTP und SSE für Chat Completions und Responses sind separat geprüft. | Wie Studio Fehler, Verbindungsabbrüche und aus Text rekonstruierte Aktionen verarbeitet. |
+| 61c · Diagnose | `Q4R_TOOL61` trennt Rohprüfung, Parser und Freigabe. Lokale Auswertung ohne Argumente. Der Testclient zählt erneute Schreibversuche und prüft das Ergebnis. | Clientempfang, tatsächliche Grammatikwirkung, Werkzeugannahme und Rücklesen im gemeldeten Einsatz. |
+| 61d · Speichern | Lokaler MCP-Testdienst, SQLite, neue Sitzung, Neustart, unveränderte Nachbarfelder, zwei Eingabewerte und absichtliche Fehler vor und nach Commit. | Die echte Studio- und Home-Assistant-Kombination. Keine Wiederholungslogik des Testclients in den Inferenzserver eingebaut. |
+| 61e · Nano | Zulassungsbedingungen und tatsächliche Vorschläge protokolliert. Schleifensignal vom Breitenlernen getrennt. Frühe Pause der Kopiersuche optional. | Mit neuem Start herausfinden, welche Bedingung im Feld die Automatik sperrt. Die alten beiden Starts bleiben ungeklärt. |
+| 61f · Inferenz | Testprogramm für gematchte Vorlagen, Tokenfolgen und Sampler. Kontrollierte Eingaben zum Abgrenzen der Ausgabeprüfung. | Freie Generierung mit echten Gewichten, produktivem Template, mehreren Seeds und gemessener Drafter- und Kopiernutzung. |
+| 61g · Hyperconnections | Host-Abgleich mit FP64, CPU-Logit-Prüfung bei mehreren Formen und Diagnose vor HIP-Kernelstarts. | Tatsächlicher Dispatch, Synchronisation, Tensoren, volle Modellausgaben und Geschwindigkeit auf gfx1151. |
+| 61h · Flash und Muse | Zusätzliche Routenstatistik, Auswertung alternierender Paare und bestehende Regressionskontrollen. | Vergleichbare Messungen am Gerät. Keine neue Geschwindigkeitszusage. |
+
+## Nächste Entscheidungen für Test62
+
+1. **Schreibfehler lokalisieren.** Mit Test61 im isolierten Testsystem zuerst Nano und Flash Next aus demselben rückgesetzten Zustand vergleichen. Bei `invalid_tool_call` Fehlerkategorie und anonymisierte Schemaform sichern. Bei `validated` und ausbleibender Änderung zuerst Clientempfang, gewähltes Werkzeug, Dienstfehler und Speicherort prüfen. Ohne Zähler die verwendete Vorlage und vorherige Fehler prüfen. Bei unklarer Bestätigung lesen, bevor ein weiterer Versuch zugelassen wird. Bei falscher oder doppelter Wirkung den Versuch stoppen.
+2. **Nur die nachgewiesene Grenze ändern.** Ein legitimes, abgewiesenes Schema bekommt einen kleinen Positiv- und Negativtest vor einer Erweiterung. Eine falsche, aber formal gültige Berechnung braucht den Vergleich von Vorlage, Sampler und Modell. Eine falsche Anzeige trotz korrekter Daten braucht einen getrennten Clientnachweis. Ein kombinierter künstlicher Token mit zusätzlichem Stoppsuffix löste im Versuch bereits vor dem Parser einen Grammatikfehler aus. Vor einer Änderung an der Grammatik echte Tokenisierung und Triggerfolge nachweisen.
+3. **Nano im langen Chat.** Erst `admission` und `switches` prüfen. Danach Breiten 1, 2 und 3 bei tatsächlich aktiver Steuerung sowie Direktpfad und Kopiersuche getrennt vergleichen. Die frühere 409-Token-Periode im Thinking und legitime Wiederholungen in Tabellen, Code und Werkzeugantworten getrennt bewerten. Vollständigkeit und Zeit bis zur korrekten Änderung entscheiden.
+4. **Strix-Messungen priorisieren.** Bei reproduzierbaren Qualitätsabweichungen zuerst Form, HC-Pfad und Logits abgleichen. #35314 erst bei passendem Matrixpfad isoliert testen. Bei stabiler Korrektheit Flash Next um 126–130k mit Bildhistorie und einen bestätigten langen Muse-Lauf priorisieren. Mindestens drei wechselnde Paare je Variante. Keine Übernahme eines Geschwindigkeitsgewinns innerhalb der Messstreuung.
+5. **Geschützt bleiben** der direkte Lader, VRAM-Prüfung, Flash-Paar und Medienwechsel, vorhandene Nano- und Muse-Pfade, frühere Pakete und explizite Einstellungen. Die Gufo-Vorschläge #2273, #2274 und #2277, größere Muse-Prüfbreiten sowie neue automatische HIP-Experimente bleiben zurückgestellt.
+
+## Ursprüngliche Ziele und Abnahme von Test61
 
 | Priorität | Arbeit | Kriterium für die Übernahme |
 | --- | --- | --- |

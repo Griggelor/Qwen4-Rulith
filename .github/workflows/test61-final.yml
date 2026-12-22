@@ -21,6 +21,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify HTTP rejection accounting and comparator controls
+        run: python verification/test61/matrix.py self-test
       - name: Verify the pinned sources
         run: ./verification/test44/prepare.ps1
       - run: python research/test45/stage.py work

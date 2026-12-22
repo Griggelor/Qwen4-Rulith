@@ -2,6 +2,8 @@
 
 [Ausgangspaket](../../docs/BUILD60.md) · [Feldbericht](../../docs/FIELD60.md) · [Parseranalyse](../../docs/TOOLS61.md) · [Prüfkriterien](../../docs/ROADMAP.md)
 
+Die folgenden Messungen untersuchen das frühere Test60-Verhalten. [Test61-Prüfungen und Ergebnisse](../test61/README.md) und [Auswertung für neue Protokolle](../test61/report.py) sind separat abgelegt. Das frühere Parserprogramm bleibt unverändert reproduzierbar.
+
 ## Protokolle lokal auswerten
 
 `python verification/analysis61/field.py <Datei> [weitere Dateien]` liest die Dateien in der übergebenen Reihenfolge. Die erste Messreihe hat einen Test60-Start je Datei, einen Slot und die vier beschriebenen Verläufe. Das Programm prüft diesen konkreten Messaufbau einschließlich der Nano-Rundenbreite und ist kein allgemeiner Parser für neue Versionen. Bei Abweichungen prüfen, welche Voraussetzung nicht mehr zutrifft. Die Namen der Dateien, Anfragetexte und Systempfade gehören nicht in Git.

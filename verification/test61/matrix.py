@@ -105,7 +105,7 @@ def post(origin, path, body):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     req=urllib.request.Request(local_url(origin)+path, data=json.dumps(body).encode(), headers={'Content-Type':'application/json'})
     with opener.open(req, timeout=600) as response:
-        return json.load(response)
+        return json.load(response, object_pairs_hook=no_duplicates)
 
 
 TOOLS=[{'type':'function','function':{'name':'set_formula','description':'Update the synthetic sensor',
@@ -115,7 +115,7 @@ MESSAGES=[{'role':'system','content':'This is a synthetic test. Use the offered 
 
 
 def sample(args):
-    seeds=[int(s) for s in args.seeds.split(',')]
+    seeds=[None if s.strip()=='open' else int(s) for s in args.seeds.split(',')]
     if not seeds: raise ValueError('at least one seed required')
     origins=[local_url(args.reference),local_url(args.candidate)]
     request={'messages':MESSAGES,'tools':TOOLS,'tool_choice':'auto'}
@@ -127,20 +127,32 @@ def sample(args):
     for seed in seeds:
         results=[]
         for origin in origins:
-            body=dict(request, seed=seed, temperature=args.temperature, top_p=args.top_p, min_p=args.min_p,
+            body=dict(request, temperature=args.temperature, top_p=args.top_p, min_p=args.min_p,
                       top_k=args.top_k, presence_penalty=args.presence_penalty,
                       frequency_penalty=args.frequency_penalty, repeat_penalty=args.repeat_penalty, repeat_last_n=args.repeat_last_n, max_tokens=args.max_tokens, stream=False)
-            response=post(origin,'/v1/chat/completions',body)
+            if seed is not None: body['seed']=seed
+            try:
+                response=post(origin,'/v1/chat/completions',body)
+            except urllib.error.HTTPError as error:
+                if error.code!=422: raise
+                details=json.load(error, object_pairs_hook=no_duplicates)
+                if details.get('error',{}).get('code')!='invalid_tool_call' or details.get('choices'): raise
+                results.append({'valid_expected_call':False, 'call_count':0,
+                                'semantic_digest':None, 'finish_reason':'invalid_tool_call'})
+                continue
+            if len(response['choices'])!=1: raise ValueError('ambiguous choice')
             choice=response['choices'][0]; msg=choice['message']; calls=msg.get('tool_calls') or []
             ok=False; semantic=[]; parsed=True
             try:
                 for call in calls:
                     fn=call['function']; obj=json.loads(fn['arguments'], object_pairs_hook=no_duplicates)
                     semantic.append([fn['name'],obj])
-                ok=(semantic==[['set_formula',{'formula':'2 * x + 3'}]])
+                ok=(semantic==[['set_formula',{'formula':'2 * x + 3'}]] and choice.get('finish_reason')=='tool_calls'
+                    and calls[0].get('type')=='function' and isinstance(calls[0].get('id'),str) and bool(calls[0]['id']))
             except (ValueError,TypeError,KeyError): parsed=False
             results.append({'valid_expected_call':ok, 'call_count':len(calls),
-                            'semantic_digest':digest(semantic) if parsed else None, 'finish_reason':choice.get('finish_reason')})
+                            'semantic_digest':digest(semantic) if parsed and semantic and choice.get('finish_reason')=='tool_calls' else None,
+                            'finish_reason':choice.get('finish_reason') if choice.get('finish_reason') in ('stop','length','tool_calls','content_filter') else 'other'})
         outcomes.append({'seed':seed,'reference':results[0], 'candidate':results[1],
                          'semantic_equal': (results[0]['semantic_digest']==results[1]['semantic_digest'] if all(r['semantic_digest'] is not None for r in results) else None)})
     print(json.dumps({'rendered_equal':rendered[0]==rendered[1], 'rendered_digests':[digest(x) for x in rendered],
@@ -149,6 +161,8 @@ def sample(args):
                       'aggregate':{'trials':len(outcomes),
                         'reference_expected_call':sum(t['reference']['valid_expected_call'] for t in outcomes),
                         'candidate_expected_call':sum(t['candidate']['valid_expected_call'] for t in outcomes),
+                        'rejected':{arm:sum(t[arm]['finish_reason']=='invalid_tool_call' for t in outcomes)
+                                    for arm in ('reference','candidate')},
                         'semantic_equal':sum(t['semantic_equal'] is True for t in outcomes),
                         'semantic_unavailable':sum(t['semantic_equal'] is None for t in outcomes)},
                       'sampler':{'temperature':args.temperature,'top_p':args.top_p,'min_p':args.min_p,
@@ -185,7 +199,7 @@ def self_test(_):
         if path == '/apply-template': return {'prompt':'synthetic'}
         if path == '/tokenize': return {'tokens':[1,2,3]}
         if path == '/v1/chat/completions':
-            return {'choices':[{'finish_reason':'tool_calls','message':{'tool_calls':[{'function':{'name':'set_formula','arguments':'{\"formula\":\"2 * x + 3\"}'}}]}}]}
+            return {'choices':[{'finish_reason':'tool_calls','message':{'tool_calls':[{'type':'function','id':'fixture01','function':{'name':'set_formula','arguments':'{\"formula\":\"2 * x + 3\"}'}}]}}]}
         raise ValueError('unexpected endpoint')
     opts=SimpleNamespace(reference='http://127.0.0.1:8080',candidate='http://127.0.0.1:8081',seeds='1,2',
         temperature=1.,top_p=1.,min_p=.005,top_k=20,presence_penalty=1.5,frequency_penalty=0.,
@@ -199,6 +213,25 @@ def self_test(_):
     assert report['rendered_equal'] and report['token_sequences_equal']
     assert report['aggregate']['reference_expected_call']==2 and report['aggregate']['semantic_equal']==2
     assert 'synthetic' not in output.getvalue() and '2 * x + 3' not in output.getvalue()
+    def blocked(origin, path, body):
+        if path=='/v1/chat/completions' and origin==opts.candidate:
+            if 'seed' not in body: return {'choices':[{'finish_reason':'stop','message':{}}]}
+            if body['seed']==1:
+                error=io.BytesIO(b'{"error":{"code":"invalid_tool_call"}}')
+                raise urllib.error.HTTPError(origin,422,'fixture',{},error)
+            response=fake_post(origin,path,body)
+            response['choices'][0]['finish_reason']='length'
+            return response
+        return fake_post(origin,path,body)
+    output=io.StringIO()
+    try:
+        opts.seeds='1,2,open'
+        post=blocked
+        with contextlib.redirect_stdout(output): assert sample(opts)==0
+    finally: post=original
+    agg=json.loads(output.getvalue())['aggregate']
+    assert agg['candidate_expected_call']==0 and agg['semantic_unavailable']==3 and agg['reference_expected_call']==3
+    assert agg['rejected']=={'reference':0,'candidate':1}
     print(json.dumps({'synthetic_comparator':'PASS','synthetic_paired_adapter':'PASS','server_and_model':'NOT_RUN'}))
     return 0
 

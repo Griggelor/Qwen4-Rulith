@@ -1,5 +1,17 @@
 # Consolidated development protocol
 
+## 2026-12-22 · Test61 verification and first field run
+
+[Package controls](BUILD61.md) · [CI evidence](../verification/test61/README.md) · [Paired inputs and logits](../verification/test61/matrix.md) · [Route measurements](../verification/test61/routes61.md)
+
+Use the original Test60 package as a historical control. Test61 with `Q4R_TEST61=0` is a narrower control inside the current binary. Use isolated synthetic state for any write test. Keep content, credentials, actual local paths and raw logs private. Start with one slot and an unmodified Studio launch. Verify the last process, effective model, prefill geometry, template, settings and drafter placement. Collect controlled traces separately from timing.
+
+Score first attempt, number of attempts, rejected groups, wrong changes, duplicate commits, retained neighboring state, durable readback and elapsed time to confirmed success. Count a missing client observation as unknown. Report any false or duplicate effect before considering performance. Never execute a fragment or retry an uncertain write without an independent read. A test-client policy is not proof of Studio behavior.
+
+Compare short text, a ten-round synthetic history, long text and then a long history with images. Separate forced token tests from natural sampling. Run deterministic comparisons and at least five fixed seeds per sampled arm. Repeat anomalies with twenty seeds before assigning cause. At batch 2048 vary microbatch across 32, 64, 65, 128, 256, 512, 1024 and 2048, then hold microbatch 64 and vary batch. Compare logits only at identical prefix lengths. Confirm effective shapes and actual GPU execution independently. CPU tolerances do not qualify a GPU.
+
+Alternate at least three matched pairs per workload. For Flash split text and image residence, for Muse verify the model family and include real editing and prose. Record total wall time, fresh and reused tokens, TTFT, decode time, memory, full-result correctness and all failures. Aborted loops do not count as speedups.
+
 ## 2026-12-22 · Test61 acceptance plan
 
 [Baseline on device](FIELD60.md) · [Server finalization](TOOLS61.md) · [Reproduction](../verification/analysis61/README.md) · [Test matrix](ROADMAP.md)

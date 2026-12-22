@@ -1,0 +1,586 @@
+{
+  "date": "2026-12-22",
+  "build_commit": "fc32449e89b571897d2ba8a929ae02c1f3b5efa9",
+  "verification_commit": "9b1c0eeefc0a96a03f6fb7671e2e005c587d53c2",
+  "scope": "synthetic only",
+  "ci": {
+    "source_and_host": 50950261342,
+    "windows_core_http_and_numerics": 50950261356,
+    "windows_native_calls": 50950261330,
+    "windows_long_context": 50947392313
+  },
+  "guarded_finalization": {
+    "valid_groups": 568,
+    "invalid_variants": 810,
+    "stop_limit_variants": 1378,
+    "early_releases": 0,
+    "wrong_verdicts": 0
+  },
+  "fixture_http": {
+    "endpoints": [
+      "chat",
+      "responses"
+    ],
+    "stream": [
+      false,
+      true
+    ],
+    "persisted": 4,
+    "rejected": 12,
+    "unexpected_results": 0
+  },
+  "mcp_stdio": {
+    "protocol_subset": "2025-06-18",
+    "scenarios": 5,
+    "intentional_disconnects": 2,
+    "unexpected_duplicate_commits": 0,
+    "storage": "temporary SQLite"
+  },
+  "native_http": {
+    "synthetic": true,
+    "forced_by": "logit_bias",
+    "depth_configured": [
+      0,
+      3
+    ],
+    "previous_tool_rounds": 10,
+    "cases": 48,
+    "validated_and_read_back": 8,
+    "interrupted": 40
+  },
+  "long_cpu": {
+    "initial_fresh": 130008,
+    "following_fresh": [
+      6,
+      7
+    ],
+    "png_decodes": 2,
+    "separate_text_prefill": 130000
+  },
+  "emulated_hc": {
+    "source_math": {
+      "comparisons": 12244752,
+      "max_abs": 0.00000119508894
+    },
+    "source_mix_and_scale_host_reduction": {
+      "comparisons": 25374720,
+      "max_abs": 5.21696558e-7
+    }
+  },
+  "cpu_synthetic_logits": [
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 64,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 32
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0.00020772200000002128,
+      "max_relative": 0.034593967620942204,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 32,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 65
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0.00020772200000002128,
+      "max_relative": 0.034593967620942204,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 65,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 128
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 128,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 256
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 256,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 512
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 512,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 1024
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 1024,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 2048
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 2048,
+        "candidate_ubatch": 2048,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 64,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 64,
+        "candidate_ubatch": 64,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 128,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 128,
+        "candidate_ubatch": 64,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 256,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 256,
+        "candidate_ubatch": 64,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 512,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 512,
+        "candidate_ubatch": 64,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    },
+    {
+      "boundaries": 1,
+      "candidate_effective": {
+        "batch": 1024,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "compared_prefix_lengths": [
+        2048
+      ],
+      "dispatch": "NOT_MEASURED",
+      "effective_kernel_shapes": "NOT_MEASURED",
+      "first_top1_difference_boundary": null,
+      "max_abs": 0,
+      "max_relative": 0,
+      "nonfinite_values": 0,
+      "outside_tolerance": 0,
+      "reference_effective": {
+        "batch": 2048,
+        "context": 2304,
+        "ubatch": 64
+      },
+      "reference_min_top1_margin": 0.23984145699999992,
+      "requested": {
+        "batch": 1024,
+        "candidate_ubatch": 64,
+        "reference_ubatch": 64,
+        "seed": 1,
+        "tokens": 2048
+      },
+      "requested_reference_batch": 2048,
+      "tolerances": {
+        "absolute": 0.001,
+        "relative": 0.001
+      },
+      "top1_equal": 1,
+      "top5_set_equal": 1,
+      "values": 272
+    }
+  ],
+  "not_run": [
+    "real Nano weights",
+    "Studio adapter",
+    "Home Assistant",
+    "gfx1151 execution and parity",
+    "measured speed or power gains"
+  ]
+}
