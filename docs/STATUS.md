@@ -1,10 +1,18 @@
-# Test61 · Entwicklung auf test61-strix · 22.12.2026
+# Test61 · Studio-Testpaket auf test61-strix · 22.12.2026
 
-[Roadmap](ROADMAP.md) · [Test60-Feldbefunde](FIELD60.md) · [Ausgangsfehler](TOOLS61.md) · [Test61-Quellen](../research/test61) · [Prüfprogramme](../verification/test61)
+**[Test61 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145)** · [Einstieg](START_HERE.md) · [Schalter und Grenzen](BUILD61.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Prüfprogramme](../verification/test61/README.md)
 
-Der [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) ist bestanden. Unabhängige Archivprüfung und Versionsvergleich laufen. Test61 ergänzt die Validierung und gemeinsame Freigabe von Mistral-Aufrufen, Diagnose der Nano-Zulassung und Lernpause bei Wiederholungen, Messpunkte für Flash, Muse und Hyperconnections. Parser-, HTTP-, Persistenz- und CPU-Logit-Prüfungen mit synthetischen Daten bestanden. Die getrennte Windows-Prüfung am unveränderten CPU-Server mit zehn Werkzeugrunden ist ebenfalls bestanden. Die vollständige Paketabnahme steht noch aus. Gerätemessungen und echte Studio-/MCP-Kopplung **NOT_RUN**.
+| Status | Gegenstand |
+| --- | --- |
+| PASS | [Nativer HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) am [Quellstand fc32449](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9), Start des exportierten Pakets mit CPU-Tests, [unabhängiger Archivabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) und [13 heruntergeladene Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279). |
+| PASS | [Abschlussprüfung, HTTP, MCP-Testdienst, CPU-Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50951516536), [native Aufrufe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50950261330), [Quellabgleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50950261342), [langer Kontext mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392313). [Messdaten](../verification/test61/results.json) |
+| BEKANNT | Ein künstlicher Token mit vollständiger Aktion und Stoppsuffix kann im Grammatikschritt vor der Ausgabeprüfung scheitern. Die unterstützte Schemateilmenge ist begrenzt. Die automatische Nano-Breitenwahl war in [zwei Test60-Starts](FIELD60.md) inaktiv. Die damalige Ursache bleibt offen. |
+| NOT_RUN | Test61 mit echten Modellgewichten, Ausführung und Parität auf der 8060S, vollständige Studio- und Home-Assistant-Kette, reproduzierbarer Geschwindigkeitsgewinn. |
 
 ## Chronik Test61
+
+22.12.2026 · [Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) und [Versionsvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279) bestanden. Die neu heruntergeladene Distribution wurde nochmals direkt mit der synthetischen Werkzeughistorie geprüft. Kein Release-Tag. Die aktiven Hinweise verweisen auf den geprüften Export. Der abschließende [CPU-Nachtest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50951516536) ergab dieselben numerischen Messdaten wie die vorherige Serie.
+
 
 22.12.2026 · [Windows-Export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) abgeschlossen. GitHub-Archiv und unabhängige DLL-Liste heruntergeladen, Hashes, innere Datei, Manifest, acht native Bilder, importierte Bibliotheken und Versionsmerkmale lokal geprüft. [Paketbericht](../verification/analysis61/package.json). Zwei unabhängige Windows-Prüfungen zum Abgleich mit den Quellen und zwölf früheren Auslieferungen hinzugefügt.
 

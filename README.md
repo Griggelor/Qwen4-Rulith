@@ -1,5 +1,19 @@
 # Qwen4-Rulith
 
+**[Test61 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Schalter](docs/BUILD61.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Studio `hip` wählen und `.kpack` daneben belassen. Die automatische Auswahl braucht keine zusätzlichen Skripte oder Variablen. Modelle, Projektoren und Drafter bleiben separat.
+
+Test61 hält Werkzeugaufrufe der unterstützten Mistral-Vorlage bis zur Abschlussprüfung zurück. Eine unvollständige oder ungültige Gruppe wird verworfen. `Q4R_TOOL61` meldet die Freigabe am Server. Bei Schreibzugriffen danach immer den gespeicherten Zustand prüfen. Bekannte, bisher nicht unterstützte Schemaregeln können gültige Aufrufe sperren. [Abdeckung und Grenzen](docs/BUILD61.md)
+
+Nano protokolliert die Voraussetzungen für die Breitenwahl und trennt periodische Thinking-Folgen vom Lernen. Für Flash Next, Muse und Hyperconnections gibt es zusätzliche Diagnosemöglichkeiten. [Test60-Feldwerte](docs/FIELD60.md) · [Parserbefund](docs/TOOLS61.md) · [Test61-Messungen](verification/test61/README.md)
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [13 Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279)
+
+Der HIP-Export, die unabhängige Archivprüfung und die synthetischen CPU-Regressionen sind bestanden. Die eigentliche Ursache des gemeldeten Speicherfehlers, der Studio-Adapter, GPU-Parität und ein reproduzierbarer Zeitgewinn mit echten Modellen sind weiter offen.
+
+## Vorgänger Test60
+
 **[Test60 für Unsloth Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894)** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Bedienung](docs/BUILD60.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
 Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Unsloth Studio `hip` wählen und `.kpack` direkt daneben belassen. Die automatische Auswahl benötigt keine zusätzlichen Skripte oder Variablen. Modelle, Projektoren und Drafter bleiben separat.
@@ -7,8 +21,6 @@ Beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Unsloth Studio `hip` wä
 Test60 startet die automatische Flash-Next-Kombination mit MTP, misst die Kosten der einzelnen Quellen und lässt DFlash2 gezielt mitprüfen. Bei Nano arbeitete MTP in beiden Feldstarts mit Breite drei. Die neue automatische Breitenwahl war inaktiv. Muse bewertet exakte Kopien nach Zeit und Annahme. Der [Test59-Speicherschutz](docs/VRAM59.md), die Wiederholungssicherung und die Medienpfade bleiben erhalten.
 
 Die beiden neuen GPU-Versuche und die Fortsetzung nach einem leeren Assistenten erfordern eine explizite Aktivierung. [Versuchsaufbau und bekannte Grenzen](verification/analysis60/README.md) · [Strix-Recherche](docs/STRIX60.md). Die [erste Feldserie](docs/FIELD60.md) zeigt reale Zeiten auf der 8060S. Kontrollierte Parität und ein reproduzierbarer Geschwindigkeitsgewinn sind offen.
-
-**Test61 ist in Planung.** Der [Nano-Parser-Test](docs/TOOLS61.md) zeigt, dass unvollständige Argumente als Werkzeugaufruf enden können. Vor einer erneuten Schreibaktion den gespeicherten Zustand prüfen. [Roadmap](docs/ROADMAP.md) · [Prüfprogramm](verification/analysis61/README.md)
 
 [Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Zwölf Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696)
 

@@ -1,5 +1,20 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test61 · Windows x64 für Unsloth Studio
+
+[Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/fc32449e89b571897d2ba8a929ae02c1f3b5efa9) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [13 Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279) · [Anwendung](BUILD61.md)
+
+GitHub nennt als Ablaufdatum 21.01.2027 um 03:19 Uhr MEZ. Angemeldet herunterladen, beide ZIP-Ebenen in ein neues Verzeichnis entpacken. In Studio `hip` auswählen und den Ordner `.kpack` direkt daneben lassen. Alle Laufzeitdateien gehören zusammen. Modelle und Drafter bleiben separat. Die bestehende Installation kann für Rückvergleiche unverändert bleiben.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| GitHub-Archiv | 150128830 | `2323d25a1f27f058839ba80177c9920f3261e4042ca0bf5a2f1c8e5b0c718548` |
+| `Qwen4-Rulith_Portable_gfx1151_Test61-Studio.zip` | 150128622 | `808fb6a21f42dfb0f8f0427c02010579de8324d944ecd373ae4a32d25ba85cbe` |
+
+[Artefakt-IDs](../verification/analysis61/artifacts.json) · [Acht native DLLs](../verification/analysis61/native.json) · [Datei- und Importprüfung](../verification/analysis61/package.json) · [Prüfstatus](STATUS.md)
+
+Das innere Archiv enthält 335 Dateien einschließlich Manifest, Laufzeit, Kernelpaketen, Lizenztexten und Herkunftsnachweisen. Das Manifest entsteht vor dem nachgelagerten Windows-Starttest. Maßgeblich für dessen Ergebnis sind die verlinkten Windows-Läufe. GPU-Parität, reale Modelle und die Anbindung an Studio bleiben separat zu prüfen.
+
 ## Test60 · Windows x64 für Unsloth Studio
 
 [Studio-Archiv](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462/artifacts/17495895894) · [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929069462) · [Quellstand](https://github.com/Griggelor/Qwen4-Rulith/tree/50b2b7cdaf1ca51e83328af2f5f8dbbb7cb31d1e) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722719) · [Zwölf Versionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50935722696) · [Anwendung](BUILD60.md)

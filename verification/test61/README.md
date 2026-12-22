@@ -58,3 +58,9 @@ python verification/test61/routes61_test.py
 - [Kaltstart und Bildhistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392313) mit 130.008 frischen Positionen und zwei PNG-Dekodierungen. Danach sechs und sieben weitere Positionen bei Cache-Wiederverwendung. Separat 130.000 frische Textpositionen, dann eine kurze Anfrage.
 - [Nano-Zulassung mit Projektor](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392514) und [Wiederholungsschutz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392409) unter isolierten Testbedingungen. Die künstliche Familien- bzw. Platzierungsfreigabe dieser Prüfungen ist kein Nachweis zur realen GPU-Automatik.
 - [CPU-Regressionen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392380), [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392363) und [Paarwechsel](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392459).
+
+## Paketprüfung
+
+[HIP-Export](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Archivprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [13 Originalpakete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279) · [Dateibericht](../analysis61/package.json)
+
+Die unabhängige Prüfung verifiziert Build-Zuordnung, äußere und innere Hashes, den erneut erzeugten Quellstand, die acht nativen DLLs, Laufzeit und Lizenzdateien, PE-Importe und die Abwesenheit des Testeingriffs. Der Vergleich prüft die Originale 45, 48, 49 und 52 bis 61. Die Greedy-Tokenfolgen von Muse und Nano werden auf CPU verglichen, Nano direkt und mit MTP sowie F16- und Q8-Cache. Der asymmetrische F32-Fall ab Test54 wird je Attention-Modus separat abgeglichen. Der endgültige Server durchläuft zusätzlich die kontrollierten Werkzeugaufrufe. Diese Prüfungen sagen nichts über die realen GPU-Zeiten aus.
