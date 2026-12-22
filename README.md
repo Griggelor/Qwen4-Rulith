@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-[Studie zur direkten Gufo-Anbindung in Studio](docs/GUFO_STUDIO.md) · Quellvergleich und isolierter Schnittstellentest. Die Test62-Pakete bleiben unverändert.
+**[Gufo für unverändertes Studio · G63](docs/PORTABLE.md#gufo-für-unverändertes-studio)** · [Ordnerauswahl und Direktstart](gufo63/README.md) · [Prüfprotokoll](docs/G63.md) · [Roadmap](docs/ROADMAP.md). Die Test62-Pakete bleiben unverändert.
 
 **Test62 für Unsloth Studio** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Schalter](docs/BUILD62.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 

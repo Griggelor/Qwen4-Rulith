@@ -6,7 +6,8 @@
 
 | Status | Gegenstand |
 | --- | --- |
-| IN TEST | [G63 für unverändertes Studio](../gufo63/README.md) mit Gufo-Direktstart und Adapter im benutzerdefinierten llama.cpp-Ordner. Der frühere Studio-Patch entfällt. |
+| PASS | [G63b für unverändertes Studio](PORTABLE.md#gufo-für-unverändertes-studio) mit Gufo-Direktstart und Adapter im benutzerdefinierten llama.cpp-Ordner. Windows-CLI, Paketprüfung und isolierte Ordnerauswahl bestanden. |
+| NOT_RUN | [G63b](G63.md) mit echtem Studio, GPU und Modell auf der Radeon 8060S. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
 | PASS | [Erste Studio-Feldserie](FIELD62.md) mit realen Gewichten auf der 8060S. Drei Varianten, 22 regulär beendete Antworten, PP-Dispatch und adaptive MTP-Vorschläge in den jeweiligen Varianten bestätigt. |
@@ -16,6 +17,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+22.12.2026 · [G63b](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51066154916) **PASS**. Vollständiges Windows-Paket mit dem offiziellen Hauptzweig nach #2331. Die native CLI und beide Eingangsarchive wurden geprüft. 393 Dateien, 143.474.135 Bytes im inneren ZIP. Die Benutzervorgabe, Studio unverändert zu lassen, ersetzt die frühere Empfehlung zur Registrierung einer eigenen ServerEngine. [Vorgehen und Grenzen](G63.md).
 
 22.12.2026 · [G63 mit vier GGUF-Profilen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51065394016) **PASS**. 22 Windows-Tests, sieben Wiederholungen mit gepackten Startern und simuliertem Inferenzprozess, fünf separate MCP-Szenarien. Die echte Gufo-CLI bestätigt alle benötigten Modelloptionen. [Quellzweig](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51065394016/artifacts/17549437264) mit Gufo-Historie verifiziert. G63b prüft die passende Windows-Ausgabe aus dem [offiziellen Hauptzweig](https://github.com/gufo-org/gufo/actions/runs/51052066626) mit #2331 in einem getrennten Archiv.
 
