@@ -41,6 +41,21 @@ FULL_SCHEMA = obj({'helper_type': STRING, 'helper_id': STRING, 'action': STRING,
 FULL_TOOLS = [TOOLS[0], {'type': 'function', 'function': {
     'name': SAVE, 'description': 'Synthetic update only', 'parameters': FULL_SCHEMA}}]
 
+# Synthetic Studio-style name and a stress case for oMLX #6647. In each
+# catalog a shorter name is also valid. A dropped prefix must fail the test.
+QUALIFIED = [('mcp__0123456789abcdef__' + SAVE,), ('mcp__home-', 'assistant__' + SAVE)]
+
+
+def catalog(name, kind, parts):
+    if not parts:
+        return FULL_TOOLS if kind == FULL else TOOLS
+    assert (name, kind) == (SAVE, FULL)
+    full = ''.join(parts)
+    shorter = full.rsplit('-', 1)[-1] if '-' in full else name
+    assert full != shorter and full.endswith(shorter)
+    return [dict(type='function', function=dict(FULL_TOOLS[1]['function'], name=key))
+            for key in (shorter, full)]
+
 
 def extract(data, streaming):
     if streaming:
@@ -59,7 +74,9 @@ def extract(data, streaming):
     return fn['name'], strict_json(fn['arguments'])
 
 
-def exercise(url, name, kind, depth):
+def exercise(url, name, kind, depth, parts):
+    tools = catalog(name, kind, parts)
+    expected = ''.join(parts) if parts else name
     for i, piece in enumerate(fixture.PIECES, 259):
         status, body = fixture.post(url, '/detokenize', dict(tokens=[i]))
         assert status == 200 and strict_json(body)['content'] == piece
@@ -67,8 +84,8 @@ def exercise(url, name, kind, depth):
     bias = {str(259+i):100.0 - 12*i for i in range(count)}
     bias['2'] = 20.0
     for streaming in (False, True):
-        for limit in [*range(4, count+1), count+3]:
-            body = dict(model='synthetic', tools=FULL_TOOLS if kind == FULL else TOOLS, stream=streaming, parallel_tool_calls=False,
+        for limit in [*range(3 + len(parts or (name,)), count+1), count+3]:
+            body = dict(model='synthetic', tools=tools, stream=streaming, parallel_tool_calls=False,
                         messages=[dict(role='user', content='Run the synthetic tool check.')],
                         temperature=0.6, top_p=0.95, min_p=0, seed=7, top_k=20,
                         max_tokens=limit, logit_bias=bias if kind == FULL else fixture.BIAS)
@@ -80,23 +97,25 @@ def exercise(url, name, kind, depth):
                 continue
             assert status == 200, (name, kind, depth, status)
             tool, args = extract(data, streaming)
-            assert tool == name and args == arguments(name, kind)
-            assert effect(tool, kind, args) == ('evaluated' if name == EVAL else 'persisted')
+            assert tool == expected, (expected, tool, streaming, depth)
+            assert args == arguments(name, kind)
+            # Only the exact match maps to the synthetic local action.
+            assert effect(name, kind, args) == ('evaluated' if name == EVAL else 'persisted')
     if depth:
         status, data = fixture.post(url, '/completion', dict(prompt='control', n_predict=32,
                                                             temperature=0, ignore_eos=True))
         assert status == 200 and strict_json(data)['timings'].get('draft_n', 0) > 0
 
 
-def run(exe, template, name, kind, depth):
+def run(exe, template, name, kind, depth, parts=()):
     args = json.dumps(arguments(name, kind), separators=(',', ':'))
     split = args.index(':"{%') + 1
-    fixture.PIECES = ['[TOOL_CALLS]', name, '[ARGS]', args[:split], args[split:]]
+    fixture.PIECES = ['[TOOL_CALLS]', *(parts or (name,)), '[ARGS]', args[:split], args[split:]]
     if kind == FULL:
         # Interrupt at three points, including after state and device metadata
         # but before the Boolean and the rotating confirmation stand-in.
         cut = args.index('"MandatoryBPS":') + len('"MandatoryBPS":')
-        fixture.PIECES[4:] = [args[split:cut], args[cut:]]
+        fixture.PIECES[-1:] = [args[split:cut], args[cut:]]
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         fixture.generate(root / 'nano.gguf')
@@ -114,7 +133,7 @@ def run(exe, template, name, kind, depth):
                '--jinja', '--chat-template-file', str(template)]
         if depth:
             cmd.extend(['--spec-draft-n-max', str(depth), '--spec-draft-n-min', '0'])
-        print('START', name, kind, depth, flush=True)
+        print('START', ''.join(parts) or name, kind, depth, flush=True)
         with (root / 'server.log').open('w+b') as out:
             server = subprocess.Popen(cmd, cwd=root, env=env, stdout=out, stderr=subprocess.STDOUT)
             try:
@@ -130,7 +149,7 @@ def run(exe, template, name, kind, depth):
                     time.sleep(.25)
                 else:
                     raise RuntimeError('server health timeout')
-                exercise(url, name, kind, depth)
+                exercise(url, name, kind, depth, parts)
             finally:
                 server.terminate()
                 server.wait(timeout=45)
@@ -138,7 +157,7 @@ def run(exe, template, name, kind, depth):
                 decisions = [r for r in out.read().decode(errors='replace').splitlines() if 'Q4R_TOOL61' in r]
                 for line in decisions:
                     print(line[line.index('Q4R_TOOL61'):])
-            blocked = 2 * (len(fixture.PIECES) - 3)
+            blocked = 6 if kind == FULL else 4
             assert len(decisions) == blocked + 2
             assert sum('released=1 result=validated' in r for r in decisions) == 2
             assert sum('released=0 result=interrupted' in r for r in decisions) == blocked
@@ -148,4 +167,7 @@ if __name__ == '__main__':
     for action, target in CASES:
         for mtp in (0, 3):
             run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), action, target, mtp)
-    print('PASS 52 controlled calls: 4 previews, 12 persisted in isolated stores, 36 interrupted')
+    for parts in QUALIFIED:
+        for mtp in (0, 3):
+            run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), SAVE, FULL, mtp, parts)
+    print('PASS 84 controlled calls: 4 previews, 20 persisted in isolated stores, 60 interrupted')

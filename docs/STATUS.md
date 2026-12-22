@@ -13,7 +13,11 @@
 
 Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen übereinstimmende Rechenergebnisse und bestehen elf separate Ausfallprüfungen. [52 kontrollierte HTTP-Fälle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51012805778) und sechs lokale C++-Schemafälle bestanden. Für den Schwellenwert-Helfer ist der Flash-Aufruf zur Aktualisierung mit positiver Bestätigung belegt. Ein unabhängiger Abruf der gespeicherten Konfiguration ist im Ausschnitt nicht enthalten. Die früheren Nano-Aufrufe sind nach dem Zurückspulen nicht mehr verfügbar. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
 
+**Namensprüfung zu [oMLX #6647](https://github.com/jundot/omlx/issues/6647)** · Ein Präfix nach Studio-Vorbild und ein künstliches Präfix mit Bindestrich ergänzen den [HTTP-Test](../verification/test62/template_http.py). Die 32 neuen Fälle sind noch offen. Der tatsächlich an Nano übergebene Katalog ist unbekannt.
+
 ## Chronik Test61
+
+22.12.2026 · Zusatzprüfung für qualifizierte MCP-Namen angelegt. Der künstliche Name wird unmittelbar hinter dem Bindestrich auf zwei Token verteilt. Die alternative Kurzform ist im Katalog vorhanden, damit ein falscher Werkzeugname auch bei erfolgreicher JSON-Validierung auffällt. Kein Eingriff in Engine oder Studio.
 
 22.12.2026 · [Erweiterter Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51012805778) bestanden. Im zusätzlichen Update-Fall vier vollständige Aufrufe mit allen Feldern einschließlich des booleschen Werts und der Testbestätigung, zwölf gesperrte Grenzfälle. [Separater lokaler Validatorvergleich](../verification/test62/schema_probe.py) bestätigt die Abhängigkeit von der angebotenen Schemaversion. Kein Eingriff in die produktive Konfiguration oder das Test61-Paket.
 
