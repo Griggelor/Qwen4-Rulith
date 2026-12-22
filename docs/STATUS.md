@@ -16,8 +16,11 @@ Arbeitszweig [test60-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test6
 | [Nano mit isolierter Zulassung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50931385879) | **PASS** für automatisches Lernen bei Sampling, vorgegebene Breite zwei und Abschaltung. Greedy-Text und PNG-Ausgaben stimmen mit der direkten Referenz überein. |
 | [Werkzeughistorie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50929652628) | **PASS** für drei HTTP-Konfigurationen. Ursprung der neun früheren Ablehnungen mangels vollständiger originaler Rollenfolge weiterhin **offen**. |
 | Radeon 8060S im Feld | Vier Test60-Starts, darunter eine begrenzte Nano-Wiederholung. MTP aktiv, Nano-Breitenregler bei beiden Starts inaktiv. MCP-Persistenz offen. Kontrollierte GPU-Parität, Energie und NPU **NOT_RUN**. |
+| Nano-Parser auf Windows-CPU | 475 gültige Varianten rekonstruiert. Abgeschnittenes JSON kann als Aufruf im Serverzustand bleiben. Auswirkungen auf den konkreten Schreibversuch offen. |
 
 ## Chronik Test60
+
+22.12.2026 · [Erster Parserlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50943063308) mit Test60-Quellen. 60 von 60 künstlich abgeschnittenen Aufrufen verbleiben als Aufruf ohne vollständiges JSON-Objekt. Bei einem falschen Escape hängt der Endzustand von der Stückelung ab. Der Nachtest prüft zusätzlich die JSON-Endausgabe für Chat Completions und Responses bei zwei Stoppgründen. Die [lokale Feldrechnung](../verification/analysis61/field.py) gleicht Endzähler und Zeiten ab.
 
 22.12.2026 · Erste Feldserie mit vier Starts ausgewertet. Für die Test61-Planung prüft eine [isolierte CPU-Messung](../verification/analysis61/parser.cpp) mit [eigenem Lauf](../.github/workflows/test61-parser.yml) die Verarbeitung synthetischer Nano-Werkzeugaufrufe und die Ausgabe der Chat-Completions-Deltas. Der Test sendet keine Schreibbefehle und verändert weder Paket noch Bauanleitung.
 
