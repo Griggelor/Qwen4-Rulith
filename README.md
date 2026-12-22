@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**[Gufo für unverändertes Studio · G63c](docs/PORTABLE.md#gufo-für-unverändertes-studio)** · [Ordnerauswahl und Direktstart](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio) · [Prüfprotokoll](docs/G63.md) · [Roadmap](docs/ROADMAP.md). Die Test62-Pakete bleiben unverändert.
+Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md). Rulith Test62 bleibt als Vergleich verfügbar.
 
 **Test62 für Unsloth Studio** · Windows x64, HIP, gfx1151 · [Einstieg](docs/START_HERE.md) · [Schalter](docs/BUILD62.md) · [Prüfsummen](docs/PORTABLE.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 

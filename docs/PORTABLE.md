@@ -2,21 +2,7 @@
 
 ## Gufo für unverändertes Studio
 
-**[G63c · Startfix für unverändertes Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51070844816/artifacts/17551822411)** · [Windows-Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51070844816) · [Anleitung und Quellcode](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio). Nano-MTP mit dem korrigierten Gufo-Stand `0c2b935` aus G63b. Bei `--spec-default` den neuen Ordner wählen. Studio auf Auto lassen. Für die Abnahme auf dem Zielgerät zuerst einen kurzen Chat starten. Im Log auf `G63c ready` und `draft=mtp` achten. Mit G63 und G63b kann Studio bereits vor dem Modellstart abbrechen.
-
-[G63b · bisheriger Vergleich mit korrigiertem Nano-Langkontext](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51066154916/artifacts/17550881801) · [Nachweis](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51066154916) · Gufo-Windows-Prüfbau `0c2b935` vom 22.12.2026. Über denselben Ordnerwähler wie G63 starten. Keine Dateien der Pakete mischen.
-
-[G63 mit Gufo v0.44.0](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51065394016/artifacts/17549701900) · [Anleitung](../gufo63/README.md) · [Prüfprotokoll](G63.md) · [Git-Export mit vollständiger Historie](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51065394016/artifacts/17549437264)
-
-Beide ZIP-Ebenen in ein eigenes Verzeichnis entpacken. In Studio den bestehenden benutzerdefinierten llama.cpp-Ordner auf `hip` stellen. `hip/gufo` und `hip/runtime` müssen darunter bleiben. Für den optionalen Direktvergleich gibt es `hip/Gufo-Direct.exe`. Vor dem Wechsel das geladene Modell entladen.
-
-| Datei im Actions-Archiv | Bytes | SHA-256 |
-|---|---:|---|
-| `Gufo-Studio-G63c-Windows-x64.zip` | 143476058 | `b84572f1c2e1eb2809fd7fe26c434170213a4520a2f7b1e4c5c2c35663064efa` |
-| `Gufo-Studio-G63b-Windows-x64.zip` | 143474135 | `6972e1961acd08c09729e33215aba4db3030b1541ef2912dcfcfc0c36cd41dff` |
-| `Gufo-Studio-G63-Windows-x64.zip` | 390958214 | `36b5933cdfe6b887cea52553864753644832e6f441c23af9e37c7632b2a6a525` |
-
-Der Vergleichsstand v0.44.0 enthält [#2331](https://github.com/gufo-org/gufo/pull/2331) noch nicht. Für die Abnahme langer Nano-MTP-Verläufe den separaten korrigierten Stand verwenden.
+Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md).
 
 ## Test62 · Windows x64 für Unsloth Studio
 
