@@ -4,7 +4,11 @@
 
 **Stand 22.12.2026** · [Drei vollständige Pakete](PORTABLE.md) und [erste Feldmessung mit neun Bildern](FIELD62.md). Nano-PP erreicht 991,39 statt 643,31 PP, die separate adaptive Variante 33,54 statt 32,21 TG. Ein Lauf pro Variante. Keine Zusammenlegung der Bestwerte. Das Ziel bleibt 2.000 PP und 50–70 TG im selben 130k-Lauf mit korrektem Ergebnis.
 
-## Test63 · Vorschlag nach dem Gerätetest
+## G63 · Gufo mit unverändertem Studio
+
+**Aktuelle Entscheidung vom 22.12.2026.** [Direktvergleich und Ordnerintegration](../gufo63/README.md) gehören zusammen. Studio bleibt unverändert. Im GUI den vorhandenen benutzerdefinierten llama.cpp-Ordner nutzen. Der Adapter gehört auf die Gufo-Seite. Zunächst Nano prüfen, die Modellfamilien einzeln qualifizieren. Rulith bleibt Vergleichsstand. Optimierungen und externe PRs folgen erst nach einem belegten Vorteil.
+
+## Test63 · Frühere Varianten zur Einordnung
 
 **Vorgeschaltete Entscheidung zur Engine.** [Gufo direkt in Studio](GUFO_STUDIO.md) zunächst mit denselben Dateien wie unter Lemonade als lokalen OpenAI-Dienst vergleichen. Dann einen registrierten Studio-Adapter für Windows/GGUF mit eigener Bereitschaftsprüfung, automatischer Zuordnung von MTP und Projektor sowie exakter Zählung einschließlich Tools und Bildern erproben. Ziel ist eine Auswahl im Modellwähler. Ein zusätzlicher Dienst zwischen Studio und Gufo ist im Entwurf nicht vorgesehen. Die bestehende Installation bleibt bis zur Abnahme der Rückweg.
 

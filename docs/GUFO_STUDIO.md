@@ -1,5 +1,7 @@
 # Gufo in Unsloth Studio auf Windows
 
+**Entscheidung nach der Studie.** Studio bleibt unverändert. [G63](../gufo63/README.md) verwendet den bereits vorhandenen Engine-Ordner und enthält einen Direktstarter. Die unten beschriebene registrierte ServerEngine ist eine verworfene Alternative.
+
 22.12.2026 · [Feldversuche](FIELD62.md) · [Roadmap](ROADMAP.md) · [Isolierte Probe](../verification/analysis62/gufo_studio_probe.py) · [Nachweise](STATUS.md)
 
 **Empfehlung zur Diskussion.** Gufo als eigenen Eintrag im Studio-Modellwähler integrieren. Studio startet einen lokalen Gufo-Prozess und behält die Kontrolle über Modelle, Agent, MCP, Freigaben und Abbruch. Gufo behält Template, Tokenizer, Vision, MTP und Cache. Für diese Trennung reicht eine Anpassung in Studio. Einen eigenen Gufo-Zweig erst für einen nachgewiesenen Bedarf in der Engine pflegen. Die laufende Lemonade-Verbindung bleibt die Vergleichsbasis, Test62 bleibt separat auswählbar.

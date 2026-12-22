@@ -6,6 +6,7 @@
 
 | Status | Gegenstand |
 | --- | --- |
+| IN TEST | [G63 für unverändertes Studio](../gufo63/README.md) mit Gufo-Direktstart und Adapter im benutzerdefinierten llama.cpp-Ordner. Der frühere Studio-Patch entfällt. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
 | PASS | [Erste Studio-Feldserie](FIELD62.md) mit realen Gewichten auf der 8060S. Drei Varianten, 22 regulär beendete Antworten, PP-Dispatch und adaptive MTP-Vorschläge in den jeweiligen Varianten bestätigt. |
@@ -15,6 +16,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+22.12.2026 · G63 verbindet den Direktvergleich und die Auswahl des Engine-Ordners. **PASS** für den lokalen HTTP-Test mit simuliertem Kindprozess, Werkzeugfragmenten, Zählung, Authentifizierung und Ablehnung von Kontextüberlauf. Windows-Paket und eigenständiger Git-Export mit Gufo-Historie zur Prüfung eingereicht. **NOT_RUN** für echtes Studio und GPU. Der Binärvergleich nutzt Gufo v0.44.0, der separate Quellzweig enthält zusätzlich den Stand nach #2331.
 
 22.12.2026 · [Direkte Gufo-Anbindung](GUFO_STUDIO.md) untersucht. **PASS** für den [isolierten Studio-Test](../verification/analysis62/gufo_studio_probe.py) mit simulierten Antworten, Registrierung, Argumentübertragung, aufgeteiltem SSE und Abbruch vor dem Senden. Bei Bildern schätzt der untersuchte Studio-Pfad trotz verfügbarem Zähler. Fünf isolierte MCP-Szenarien erneut **PASS**. **NOT_RUN** für die native Windows-Anbindung, Vision, GPU und vollständige Agentenschleife über den neuen Pfad. [Roadmap](ROADMAP.md) um Entscheidungskriterien ergänzt. Keine Forks angelegt, keine Pakete geändert.
 
