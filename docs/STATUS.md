@@ -11,6 +11,8 @@
 
 ## Test62-Vorstudie · Mehrzeilige Sensortemplates
 
+**[Feldreihenfolge und Best Practices](../verification/test62/README.md)** · [148 kontrollierte Anfragen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51020390697) bestanden. Je acht vollständige Teiländerungen mit explizitem `false` und ausgelassenem Antwortfeld kamen unverändert an. In vier weiteren Proben mit erzwungener Tokenfolge führten zwei Reihenfolgen zu HTTP 422 mit `interrupted`. Der C++-Validator akzeptierte alle vier vollständigen Objekte. Freie Generierung und ursprüngliche Ursache offen.
+
 **Feldbefund korrigiert** · Die manuelle Kontrolle nach dem ursprünglichen Nano-Versuch hat bestätigt, dass die beabsichtigte Änderung nicht gespeichert war. Eine bloß fehlende Rückmeldung erklärt den Befund nicht. Die Best Practices wurden laut Rückmeldung auch im ursprünglichen Lauf gelesen. Die überarbeiteten Beispiele sind Textsimulationen. Ob der damalige Schreibaufruf den Dienst erreichte und welche Argumente dort ankamen, bleibt offen.
 
 Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen übereinstimmende Rechenergebnisse und bestehen elf separate Ausfallprüfungen. [52 kontrollierte HTTP-Fälle](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51012805778) und sechs lokale C++-Schemafälle bestanden. Für den Schwellenwert-Helfer ist der Flash-Aufruf zur Aktualisierung mit positiver Bestätigung belegt. Ein unabhängiger Abruf der gespeicherten Konfiguration ist im Ausschnitt nicht enthalten. Die früheren Nano-Aufrufe sind nach dem Zurückspulen nicht mehr verfügbar. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
@@ -20,6 +22,8 @@ Der [Vorlagentest](../verification/test62/README.md) trennt Vorschau und gespeic
 **[Subtraktion in Vorlagen](../verification/test62/README.md)** · [116 kontrollierte Anfragen bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51018390721), einschließlich der bisherigen 84. Bei zwei synthetischen Teiländerungen mit sechs äußeren Feldern und nur `config.state` blieben alle acht vollständigen Aufrufe unverändert. 24 Abbrüche wurden gesperrt.
 
 ## Chronik Test61
+
+22.12.2026 · [Vergleich abgeschlossen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51020390697). Im reduzierten Katalog nach öffentlicher Helper-Signatur konnte die künstlich vorgegebene Reihenfolge aus der Textsimulation mit frühem `action` nicht abgeschlossen werden. Die Kontrollreihenfolge erreichte die Freigabe. Neun lokale Fälle zur simulierten Bestätigungsprüfung und zehn C++-Schemafälle bestanden. Test61 und die produktive Konfiguration sind unverändert.
 
 22.12.2026 · [Erster Feldvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51019930955) FAIL. Bereits der Fall mit explizitem `false` endete vor dem Vergleich mit der ausgelassenen Option mit HTTP 422 und `interrupted`. Der künstliche Katalog setzte die Lesebestätigung als Pflichtfeld hinter ein optionales Feld. Beide Optionen im Vergleichsschema nun syntaktisch optional. Vier zusätzliche Prüfungen zur Reihenfolge der Felder vorbereitet. Kein Rückschluss auf die damalige Modellantwort.
 

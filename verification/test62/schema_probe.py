@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 
 from templates import FULL, SAVE, arguments
+from template_http import order_case
 
 if not __debug__:
     raise RuntimeError('Assertions required')
@@ -42,6 +43,12 @@ def main():
              ('omitted_optional', current, no_ack, 'accepted'),
              ('expired_string', current, dict(payload, BestPracticeKey='SYNTHETIC-EXPIRED'), 'accepted'),
              ('string_instead_of_bool', current, dict(payload, MandatoryBPS='false'), mismatch)]
+    # Compare exactly the payloads and schemas used in the Windows grammar
+    # probes. The final JSON validator sees a complete object, in either order.
+    for label in ('key_before', 'key_after', 'declared_order', 'action_early'):
+        values, tools = order_case(label)
+        schema = tools[1]['function']['parameters']
+        cases.append((label, schema, values, 'accepted'))
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / 'toolcheck61.h').write_bytes(header())
