@@ -9,7 +9,13 @@
 | BEKANNT | Ein künstlicher Token mit vollständiger Aktion und Stoppsuffix kann im Grammatikschritt vor der Ausgabeprüfung scheitern. Die unterstützte Schemateilmenge ist begrenzt. Die automatische Nano-Breitenwahl war in [zwei Test60-Starts](FIELD60.md) inaktiv. Die damalige Ursache bleibt offen. |
 | NOT_RUN | Test61 mit echten Modellgewichten, Ausführung und Parität auf der 8060S, vollständige Studio- und Home-Assistant-Kette, reproduzierbarer Geschwindigkeitsgewinn. |
 
+## Test62-Vorstudie · Mehrzeilige Sensortemplates
+
+Der [neue lokale Test](../verification/test62/templates.py) trennt Vorschau und gespeicherte Konfiguration. Die synthetischen Jinja-Varianten liefern in 3.125 Kombinationen denselben Schwellenwert und bestehen elf separate Ausfallprüfungen. Für den realen Vorgang fehlt der belegte Schreibaufruf. [Test61](BUILD61.md) bleibt unverändert das aktive Studio-Paket.
+
 ## Chronik Test61
+
+22.12.2026 · Vorstudie mit neuen synthetischen Namen und Testwerten auf dem Stand a8fdd18. Zwei getrennte Vorlagen, fünf und sechs explizite Rückfallwerte, Auswerten ohne Schreiben, gezielte Änderungen und Rücklesen aus separaten lokalen Testdatenbanken geprüft. Die zusätzliche [Windows-Prüfung](../.github/workflows/test62-templates.yml) verwendet den exportierten Test61-Server auf CPU. Die tatsächliche Home-Assistant-Installation bleibt unberührt.
 
 22.12.2026 · [Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) und [Versionsvergleich](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279) bestanden. Die neu heruntergeladene Distribution wurde nochmals direkt mit der synthetischen Werkzeughistorie geprüft. Kein Release-Tag. Die aktiven Hinweise verweisen auf den geprüften Export. Der abschließende [CPU-Nachtest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50951516536) ergab dieselben numerischen Messdaten wie die vorherige Serie.
 

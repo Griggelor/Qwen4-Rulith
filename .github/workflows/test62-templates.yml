@@ -1,0 +1,42 @@
+name: Test62 synthetic template evaluation and persistence
+on:
+  push:
+    branches: [test61-strix, 'test62-*']
+    paths: ['verification/test62/templates.py', 'verification/test62/template_http.py', '.github/workflows/test62-templates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  templates:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned template test dependencies
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check --no-deps Jinja2==3.1.6 MarkupSafe==3.0.3
+      - name: Check both formulas and separate preview from persistence
+        run: python -u verification/test62/templates.py
+      - name: Verify the original Test61 archive and launcher against repository pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path('verification/test50').resolve()))
+          import compare
+          pin,=json.loads(Path('verification/analysis61/artifacts.json').read_bytes())
+          assert pin['version']==61
+          compare.validate(compare.archived(61,pin['package']['id']),61)
+      - name: Replay preview and nested updates on CPU with the pinned Mistral template
+        run: |
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/rulith-dev/llama.cpp/e71cd5c6621f51f473b5ebb1e2b0bc5daf2a7944/models/templates/mistralai-NemoChonk.jinja' -OutFile 'fixture.jinja'
+          if ((Get-FileHash fixture.jinja).Hash.ToLowerInvariant() -ne '4cd6d842cba2a13e460a2049cc8ced4a0dfcae4daf37648e20240170dc368986') {throw 'template drift'}
+          python -u verification/test38/fixture.py verification/test62/template_http.py "$pwd/version61/hip/llama-server.exe" "$pwd/fixture.jinja"
