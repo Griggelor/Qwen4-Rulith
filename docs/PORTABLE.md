@@ -13,7 +13,7 @@ GitHub nennt als Ablaufdatum 21.01.2027 um 03:19 Uhr MEZ. Angemeldet herunterlad
 
 [Artefakt-IDs](../verification/analysis61/artifacts.json) · [Acht native DLLs](../verification/analysis61/native.json) · [Datei- und Importprüfung](../verification/analysis61/package.json) · [Prüfstatus](STATUS.md)
 
-Das innere Archiv enthält 335 Dateien einschließlich Manifest, Laufzeit, Kernelpaketen, Lizenztexten und Herkunftsnachweisen. Das Manifest entsteht vor dem nachgelagerten Windows-Starttest. Maßgeblich für dessen Ergebnis sind die verlinkten Windows-Läufe. Die [Test61-Feldläufe](FIELD61.md) belegen den Einsatz mit drei realen Modellen auf der 8060S. GPU-Parität, vollständige Werkzeugkette und gepaarte Leistungsversuche bleiben offen.
+Das innere Archiv enthält 335 Dateien einschließlich Manifest, Laufzeit, Kernelpaketen, Lizenztexten und Herkunftsnachweisen. Das Manifest entsteht vor dem nachgelagerten Windows-Starttest. Maßgeblich für dessen Ergebnis sind die verlinkten Windows-Läufe. Die [Test61-Feldläufe](FIELD61.md) belegen den Einsatz mit drei realen Modellen auf der 8060S. Die [Originalkontrollen](FIELD61B.md) und die [Test62-Planung](PLAN62.md) ändern kein Paket. GPU-Parität, vollständige Werkzeugkette und gepaarte Leistungsversuche bleiben offen.
 
 ## Test60 · Windows x64 für Unsloth Studio
 

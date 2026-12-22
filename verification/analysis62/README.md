@@ -1,0 +1,41 @@
+# Test62 · Lokale Prüfungen für die Planung
+
+[Erste Feldserie](../../docs/FIELD61.md) · [Agent und Originale](../../docs/FIELD61B.md) · [Plan und Auswirkungsanalyse](../../docs/PLAN62.md)
+
+Nur Analyse und isolierte CPU-Experimente. Die Programme greifen weder auf Studio noch auf einen Dienst oder eine GPU zu. Die Engine enthält diese Programme nicht. Echte Logs, Studio-Verläufe und Modelle bleiben lokal. Die folgenden Namen sind Beispiele.
+
+## Auswertung
+
+Aus dem Repository-Stamm mit Python 3 auf vollständigen lokalen Serverlogs ausführen.
+
+```sh
+python -B verification/analysis62/field.py nano-simulation.log flash61.log muse61.log
+python -B verification/analysis62/field.py nano-agent.log
+python -B verification/analysis62/followup.py nano-agent.log flash-original.log muse-original.log flash61.log nano-simulation.log
+python -B verification/analysis62/test_followup.py nano-agent.log flash-original.log muse-original.log flash61.log nano-simulation.log
+```
+
+`field.py` prüft die Test61-Zähler. `followup.py` ist auf diese zweite Serie und die zwei passenden Test61-Vergleiche zugeschnitten. Es prüft die Anzahlen der abgeschlossenen Aufträge, Schlusszähler, Sampler, Originalpfade, Übernahme der Kontexte und die Bildgeometrie bei Flash. Die Filter für das MTP-Zeitfenster setzen die konkrete Reihenfolge der ersten Nano-Serie voraus. Der Vergleich zu Studio #24800 modelliert ausschließlich die Zahl ausstehender Nachrichten bei normaler Gruppengröße. Er spielt keine Studio-Version oder Netzwerkinteraktion ab.
+
+**PASS lokal.** 22 reguläre Nano-Antworten, 54 Freigaben, 18 Ablehnungen. Die vier früheren Nano-Antworten enthalten eine Ablehnung. Acht absichtliche Änderungen verworfen. Die erste Kontrollrunde deckte auf, dass die Tabellenpräsenz beim früheren Nano-Lauf unzureichend geprüft wurde. Die Prüfung umfasst jetzt beide Starts. Zu den weiteren Kontrollen gehören veränderte Fehlerkategorie, Freigabe, Bildposition, Bildlänge, Originalstrategie, fehlender Abbruch und fremder Build.
+
+## Prototypen gegen die unveränderten Test61-Header
+
+`ENGINE61` bezeichnet den angewandten, anhand des [Test61-Inventars](../../research/test61/expected.json) geprüften llama.cpp-Quellbaum. Benötigt werden `src/nano34.h`, `src/prefill54.h`, `src/prefill60.h` und `tools/server/nano60.h`. Ohne gesetzte feste `Q4R_NANO60_WIDTH` starten. Ein C++17-Compiler genügt.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O2 \
+  -I"$ENGINE61/src" -I"$ENGINE61/tools/server" \
+  verification/analysis62/host_plan.cpp -o host-plan
+./host-plan
+```
+
+Lokal zusätzlich mit `-O1 -fsanitize=undefined -fno-sanitize-recover=all` anstelle von `-O2` geprüft. Beide Varianten lieferten dieselben Summen.
+
+| Prüfung | Resultat | Aussagegrenze |
+| --- | --- | --- |
+| Vorgeschlagene Freigabe und unveränderte Breitenwahl | 17.920 Kombinationen bestanden | Herkunft und sonstige Zulassungsbedingungen als Eingaben simuliert. Null im Prototyp delegiert an die alte Regel. |
+| Originale Streifenplanung für neun Kontextgrößen | Bei 131.072 Zellen 4 bisherige bzw. 43 experimentelle Abschnitte. Vier ungültige Randformen abgewiesen. | Kein Nachweis für GPU-Unterstützung, Zeit oder Gesamt-VRAM. |
+| Auswahl über eine untere Schranke | 30-mal dieselben geordneten IDs wie die vollständige CPU-Auswahl, 50-mal erwarteter Rückfall ohne Teilergebnis | 80 absichtlich auch ungünstige Fälle. Die Verteilung entspricht keiner Schätzung für reale Daten. Eigene CPU-Regel bei Gleichständen. |
+
+**NOT_RUN** für Modellgewichte in den Prototypen, HIP-Kernel, Graph-Capture, Windows-Build, Studio-Einbindung, echte Aufrufweiterleitung und gepaarte Leistungsmessungen einer Test62-Engine. Test61 und die frühere CI-Historie bleiben unverändert.

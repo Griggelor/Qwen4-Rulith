@@ -1,10 +1,18 @@
 # Consolidated development protocol
 
+## 2026-12-22 · Nano qualification for Test62
+
+[Impact and test plan](PLAN62.md) · [Agent and original controls](FIELD61B.md) · [Local checks](../verification/analysis62/README.md)
+
+Use a loaded model, one slot with capacity 262,144 and exactly 131,072 fresh input positions for the primary cold-context case. Verify zero cache reuse, no slot resume and no restored checkpoint. At 2,000 positions/s the PP budget is 65.536 s. Measure TG in that same run, aiming at 50 t/s or better with 70 as the stretch goal. Use at least 512 generated tokens for the sustained standalone comparison. Report shorter natural completions separately. Keep media and tool histories as distinct workloads. Count correctly completed actions and time to verified completion, including retries. A result-budget template rejection must be distinguished from a failed generation or a failed write.
+
+Use pinned seeds for numerical controls and fixed-width tests where the requested route is effective. The time-based controller intentionally rejects explicitly seeded sampled requests. For adaptive trials leave its seed at the eligible default, alternate identical tasks, report dispersion and check observed choices. Do not mix the calibration pass with throughput runs. Retain the prior reproducible configuration and single-factor rollback for each candidate.
+
 ## 2026-12-22 · Test62 comparison design
 
 [Field evidence](FIELD61.md) · [External measurements](STRIX62.md) · [Decisions](ROADMAP.md)
 
-Measure three separate workloads. First, cold ingestion with no cached tokens. Second, 2,048 new positions and 128 generated tokens at fixed prior depths of 0, 32K and 128K, with a deeper point for Nano where practical. Third, the full multi-turn task with its native output length, history and media. Record actual cached, fresh and image positions, restored checkpoints, first token, output length, verification cost, reply time and time to verified completion. Report cancellations and rejected requests separately. Compare the same quantization, KV types, batch geometry, sampler, seeds, power profile and software build except for the factor under test. Report per-task paired deltas, median and spread for at least three alternating pairs. A timed run must not include diagnostic fences. Keep throughput, quality and effective tool delivery separate. Compare aggregate decode as the sum of generated tokens minus one per reply divided by total generation seconds.
+Measure three separate workloads. First, cold ingestion with no cached tokens. Second, 2,048 new positions and 128 generated tokens at fixed prior depths of 0, 32K and 128K, with a deeper point for Nano where practical. Third, the full multi-turn task with its native output length, history and media. Record actual cached, fresh and image positions, restored checkpoints, first token, output length, verification cost, reply time and time to verified completion. Report cancellations and rejected requests separately. Compare the same quantization, KV types, batch geometry, sampler, seeds, power profile and software build except for the factor under test and the adaptive-seed exception above. Report per-task paired deltas, median and spread for at least three alternating pairs. A timed run must not include diagnostic fences. Keep throughput, quality and effective tool delivery separate. Compare aggregate decode as the sum of generated tokens minus one per reply divided by total generation seconds.
 
 ## 2026-12-22 · Test61 verification and first field run
 
