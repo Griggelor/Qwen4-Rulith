@@ -1,4 +1,4 @@
-# Test62 vorbereiten · Nano bei 130k
+# Test62 in Prüfung · Nano bei 130k
 
 **Stand 22.12.2026** · [Test61 anwenden](BUILD61.md) · [Prüfergebnisse](../verification/test61/README.md) · [Status](STATUS.md) · [Messverfahren](BENCHMARK_PROTOCOL.md) · [Test61-Feldwerte](FIELD61.md) · [Strix-Vergleich](STRIX62.md) · [Test60-Feldwerte](FIELD60.md) · [Vorstudie](TOOLS61.md)
 

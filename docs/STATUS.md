@@ -1,3 +1,11 @@
+# Test62 · Nano auf test62-strix · 22.12.2026
+
+**IN PRÜFUNG** · [Plan und Auswirkung](PLAN62.md) · [Roadmap](ROADMAP.md) · [Vorherige Referenz](BUILD61.md)
+
+## Chronik Test62
+
+22.12.2026 · Overlay für Windows HIP aus dem geprüften Test61-Stand abgeleitet. Lokaler Abgleich der 152 Quelldateien bestanden. Native Erstellung und CPU-Prüfungen folgen. **NOT_RUN** für GPU-Parität, reale Werkzeuge und Durchsatz. Die Referenz bleibt bis zur Prüfung verfügbar.
+
 # Test61 · Studio-Testpaket auf test61-strix · 22.12.2026
 
 **[Test61 für Windows x64 und gfx1151](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145)** · [Einstieg](START_HERE.md) · [Schalter und Grenzen](BUILD61.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Prüfprogramme](../verification/test61/README.md)

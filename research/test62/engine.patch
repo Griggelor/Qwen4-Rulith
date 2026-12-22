@@ -1,0 +1,780 @@
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index f73652a..9e54a80 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2125,6 +2125,15 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+         // strixllama DEV: STRIX_MTP_PROC_TIMING=1, where a prompt batch's catch-up spends its time
+         static const bool proc_timing = getenv("STRIX_MTP_PROC_TIMING") && atoi(getenv("STRIX_MTP_PROC_TIMING")) != 0;
+         int64_t pt[6] = { ggml_time_us(), 0, 0, 0, 0, 0 };
++        static const bool rows62 = nano34::flag("Q4R_TEST62") && nano34::flag("Q4R_NANO_ROWS62");
++        static const bool fence62 = nano34::flag("Q4R_TEST62") && nano34::flag("Q4R_NANO_FENCE62",false);
++        const bool time62 = nano34_head && fence62 && n_tokens>=512;
++        const float * dense62 = nullptr;
++        int64_t wait_target62 = 0, wait_draft62 = 0;
++        if (time62) {
++            llama_synchronize(ctx_tgt);
++            wait_target62=ggml_time_us()-pt[0];
++        }
+ 
+         // if kv is shared with target (e.g Gemma4), then we can skip this catch-up decode
+         if (!is_mem_shared) {
+@@ -2138,6 +2147,12 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+             //                                                       ^--- this is a problem
+             // TODO:this is generally true, but would be nice to assert it
+             const float * h_tgt = llama_get_embeddings_nextn(ctx_tgt);
++            // Nano uses one distinct draft context and unmasked, densely
++            // packed target rows. This getter has already fenced the target.
++            if (rows62 && nano34_head && ctx_tgt!=ctx_dft && h_tgt &&
++                    n_tokens>=2 && n_tokens<=64 && i_batch_beg[0]==0 && i_batch_end[0]==n_tokens-1) {
++                dense62 = h_tgt;
++            }
+ 
+             // strixllama: a batch of one sequence (a prompt chunk, one conversation's verify) pairs its tokens with the
+             // target's own rows shifted by one, the carried row put in the spare row output_reserve keeps in front of
+@@ -2165,7 +2180,7 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+                     ? batch.add(t.id, t.pos[0], seq_id, false)
+                     : batch.add_embd(t.embd, t.pos.data(), seq_id, false);
+ 
+-                const float * h_row = h_tgt + (size_t) (k - 1) * n_embd;
++                const float * h_row = k > 0 ? h_tgt + (size_t) (k - 1) * n_embd : nullptr;
+                 if (k == i_batch_beg[seq_id]) {
+                     // strixllama: the pending row only when it is the previous position's: a sequence that was cleared,
+                     // trimmed or moved since has none, and its first row is zeros
+@@ -2215,6 +2230,10 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+             }
+         }
+         pt[4] = ggml_time_us();
++        if (time62) {
++            llama_synchronize(ctx_dft);
++            wait_draft62=ggml_time_us()-pt[4];
++        }
+ 
+         for (llama_seq_id seq_id = 0; seq_id < (llama_seq_id) n_seq; ++seq_id) {
+             if (i_batch_end[seq_id] < 0) {
+@@ -2231,9 +2250,19 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+             verify_h_rows[seq_id] = n_rows;
+             verify_h[seq_id].resize((size_t) n_rows * n_embd);
+ 
+-            for (int32_t i = 0; i < n_rows; ++i) {
+-                const float * h = llama_get_embeddings_nextn_ith(ctx_tgt, i_batch_beg[seq_id] + i_first + i);
+-                std::memcpy(verify_h[seq_id].data() + (size_t) i * n_embd, h, row_bytes);
++            // Confirm the last raw row still resolves to the same dense
++            // storage. No target decode or mutation is allowed in between.
++            if (dense62 && n_rows == n_tokens &&
++                llama_get_embeddings_nextn_ith(ctx_tgt,n_tokens-1) == dense62 + (size_t)(n_tokens-1)*n_embd) {
++                std::memcpy(verify_h[seq_id].data(), dense62, (size_t)n_rows * row_bytes);
++                static std::atomic<bool> reported62{false};
++                if (!reported62.load(std::memory_order_relaxed) && !reported62.exchange(true))
++                    fprintf(stderr,"Q4R_MTP62 dense=1 verify_rows=%d last_row_checked=1\n",n_rows);
++            } else {
++                for (int32_t i = 0; i < n_rows; ++i) {
++                    const float * h = llama_get_embeddings_nextn_ith(ctx_tgt, i_batch_beg[seq_id] + i_first + i);
++                    std::memcpy(verify_h[seq_id].data() + (size_t) i * n_embd, h, row_bytes);
++                }
+             }
+ 
+             std::memcpy(pending_h[seq_id].data(),
+@@ -2242,6 +2271,11 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+             verify_pos0[seq_id] = batch_in.tokens[i_batch_beg[seq_id] + i_first].pos[0];
+         }
+         pt[5] = ggml_time_us();
++        if (time62) {
++            fprintf(stderr,"Q4R_MTP62 fenced=1 rows=%d target_wait_us=%lld get_us=%lld draft_submit_us=%lld draft_wait_us=%lld copy_us=%lld\n",
++                    n_tokens,(long long)wait_target62,(long long)(pt[2]-pt[1]),(long long)(pt[4]-pt[3]),
++                    (long long)wait_draft62,(long long)(pt[5]-pt[4]-wait_draft62));
++        }
+         if ((proc_timing || (nano34_head && nano34::flag("Q4R_NANO_TRACE34"))) && n_tokens >= 512) {
+             fprintf(stderr, "MTP_PROC n=%d batch_add=%.1f get_h=%.1f shift=%.1f dft_decode=%.1f verify_copy=%.1f ms\n", n_tokens,
+                     (pt[1] - pt[0]) / 1e3, (pt[2] - pt[1]) / 1e3, (pt[3] - pt[2]) / 1e3, (pt[4] - pt[3]) / 1e3, (pt[5] - pt[4]) / 1e3);
+diff --git a/ggml/src/ggml-cuda/bound62.h b/ggml/src/ggml-cuda/bound62.h
+new file mode 100644
+index 0000000..cafe316
+--- /dev/null
++++ b/ggml/src/ggml-cuda/bound62.h
+@@ -0,0 +1,20 @@
++#pragma once
++#include <cstdint>
++#if defined(__HIPCC__) || defined(__CUDACC__)
++#define Q4R62_HD __host__ __device__ __forceinline__
++#else
++#define Q4R62_HD inline
++#endif
++namespace q4r_bound62 {
++// Work in the same integer order as the radix selector, including equal
++// values. A missing item is zero and can only weaken the lower bound.
++Q4R62_HD void pair(uint32_t x, uint32_t & first, uint32_t & second) {
++    const uint32_t lesser = x < first ? x : first;
++    first = x > first ? x : first;
++    second = lesser > second ? lesser : second;
++}
++inline bool shape(int block, int wave, int cols, int rows, int k) {
++    return block==1024 && wave==32 && k==2048 && cols>=65536 && cols<=131072 && rows>0;
++}
++}
++#undef Q4R62_HD
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 8de8222..6e8288b 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -840,6 +840,12 @@ static void ggml_cuda_flash_attn_ext_gather(ggml_backend_cuda_context & ctx, ggm
+         fprintf(stderr,"Q4R_NANO_PREFILL54 dispatch rows=%lld k=%lld cache=%s\n",(long long)n_seq,(long long)n_sel,ggml_type_name(Kc->type));
+     if (!std::strcmp(dst->name,"nano.gather60") && getenv("Q4R_NANO60_TRACE") && !std::strcmp(getenv("Q4R_NANO60_TRACE"),"1"))
+         fprintf(stderr,"Q4R_NANO_PREFILL60 dispatch rows=%lld cells=%lld k=%lld cache=%s\n",(long long)n_seq,(long long)Kc->ne[2],(long long)n_sel,ggml_type_name(Kc->type));
++    if (!std::strcmp(dst->name,"nano.gather62")) {
++        static std::atomic<bool> seen62{false};
++        if (!seen62.exchange(true,std::memory_order_relaxed))
++            fprintf(stderr,"Q4R_NANO_PREFILL62 dispatch=1 rows=%lld cells=%lld k=%lld cache=%s\n",
++                    (long long)n_seq,(long long)Kc->ne[2],(long long)n_sel,ggml_type_name(Kc->type));
++    }
+     const int64_t n_head_kv = Kc->ne[1];
+ 
+     ggml_tensor K = *Kc;
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 8931538..e2ba99e 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -3248,8 +3248,19 @@ static int strix_repeat_times(const ggml_cgraph * cgraph, int i, int skip) {
+ // is read back. A dispatch's time is its timestamp less the one before, less the timestamp kernel's own cost (the two
+ // at the start: ~0.7 us); a fused chain counts as its first node's class. Every 8 readings print a table: per class the
+ // dispatches a graph and the us a graph, and the graph's span (first to last timestamp) and the sum.
++// Reuse the pinned backend's timestamp stream. Only explicit diagnostic
++// runs use it, and an operator's original timeline settings always win.
++static int q4r_timeline62() {
++    static const int mode=[] {
++        const char * on=getenv("Q4R_GPU62"), * master=getenv("Q4R_TEST62");
++        if (!on || (master && strcmp(master,"1")) || getenv("STRIX_GPU_TIMELINE")) return 0;
++        return !strcmp(on,"1") ? 1 : !strcmp(on,"2") ? 2 : 0;
++    }();
++    return mode;
++}
+ static int strix_tl_every() {
+-    static const int n = getenv("STRIX_GPU_TIMELINE") ? atoi(getenv("STRIX_GPU_TIMELINE")) : 0;
++    static const int n = getenv("STRIX_GPU_TIMELINE") ? atoi(getenv("STRIX_GPU_TIMELINE")) :
++            q4r_timeline62()==1 ? 1 : q4r_timeline62()==2 ? 64 : 0;
+     return n;
+ }
+ 
+@@ -3327,6 +3338,7 @@ static void strix_tl_start(ggml_backend_cuda_context * ctx, const ggml_cgraph *
+     strix_tl_capture & c = g_strix_tl[graph_key];
+     c.keys.clear();
+     c.rows = cgraph->n_nodes ? ggml_nrows(cgraph->nodes[0]) : 0;
++    if ((q4r_timeline62()==1 && c.rows<512) || (q4r_timeline62()==2 && c.rows>=64)) return;
+     g_strix_tl_cur = &c;
+     strix_tl_ts<<<1, 1, 0, ctx->stream()>>>(g_strix_tl_buf + 0);
+     strix_tl_ts<<<1, 1, 0, ctx->stream()>>>(g_strix_tl_buf + 1);
+@@ -3348,7 +3360,7 @@ static void strix_tl_after(ggml_backend_cuda_context * ctx, const void * graph_k
+     }
+     auto it = g_strix_tl.find(graph_key);
+     static const int64_t tl_rows = getenv("STRIX_GPU_TIMELINE_ROWS") ? atoll(getenv("STRIX_GPU_TIMELINE_ROWS")) : 64;   // DEV: prompt graphs too
+-    if (it == g_strix_tl.end() || it->second.rows >= tl_rows || it->second.keys.empty()) {
++    if (it == g_strix_tl.end() || (q4r_timeline62()==0 && it->second.rows >= tl_rows) || it->second.keys.empty()) {
+         return;
+     }
+     static int computes = 0;
+@@ -3364,6 +3376,30 @@ static void strix_tl_after(ggml_backend_cuda_context * ctx, const void * graph_k
+     CUDA_CHECK(cudaMemcpy(ts.data(), g_strix_tl_buf, ts.size() * sizeof(uint64_t), cudaMemcpyDeviceToHost));
+     const double us = 0.01;   // 100 MHz
+     const double overhead = (ts[1] - ts[0]) * us;
++    if (q4r_timeline62()) {
++        // These are elapsed intervals on the current GPU stream. Keep raw
++        // values and marker overhead separate. Fusions use their first op.
++        double sums[7]={};
++        size_t invalid=0;
++        for (size_t j=0;j<c.keys.size();++j) {
++            if (ts[j+2]<ts[j+1]) { ++invalid; continue; }
++            const auto & name=c.keys[j];
++            const int bin=name.find("LIGHTNING_INDEXER@")==0 ? 0 :
++                          name.find("TOP_K@")==0 ? 1 :
++                          name.find("TOP_K_MASK@")==0 ? 2 :
++                          name.find("FLASH_ATTN_EXT@")==0 ? 3 :
++                          name.find("MUL_MAT_ID@")==0 ? 4 :
++                          name.find("GATED_DELTA_NET@")==0 ? 5 : 6;
++            sums[bin]+=double(ts[j+2]-ts[j+1])*us;
++        }
++        static std::atomic<unsigned> samples62{0};
++        const unsigned sample=samples62.fetch_add(1,std::memory_order_relaxed);
++        if (sample<512 || sample%64==0)
++            fprintf(stderr,"Q4R_GPU62 first_rows=%lld nodes=%zu sample=%u invalid=%zu limited=%d marker_us=%.2f index_us=%.2f topk_us=%.2f mask_us=%.2f fa_us=%.2f moe_us=%.2f gdn_us=%.2f other_us=%.2f\n",
++                    (long long)c.rows,c.keys.size(),sample,invalid,int(c.keys.size()+3>=STRIX_TL_MAX),overhead,
++                    sums[0],sums[1],sums[2],sums[3],sums[4],sums[5],sums[6]);
++        return;
++    }
+     strix_tl_acc & a = g_strix_tl_accs[std::make_pair(c.keys.size(), c.rows + (g_strix_ab ? 1000000000LL : 0))];
+     a.overhead_us += overhead;
+     a.span_us += (ts.back() - ts[0]) * us;
+diff --git a/ggml/src/ggml-cuda/top-k.cu b/ggml/src/ggml-cuda/top-k.cu
+index 0ca69cb..5d37455 100644
+--- a/ggml/src/ggml-cuda/top-k.cu
++++ b/ggml/src/ggml-cuda/top-k.cu
+@@ -1,5 +1,6 @@
+ #include "argsort.cuh"
+ #include "top-k.cuh"
++#include "bound62.h"
+ #include <atomic>
+ #include <cstdlib>
+ #include <cstring>
+@@ -1039,7 +1040,7 @@ static bool q4r_topk_tie_shape(int cc,int warp,int bs,int ncols,int nrows,int k,
+     return enabled && GGML_CUDA_CC_IS_RDNA3_5(cc) && warp==32 && bs==1024 &&
+            ncols>=8192 && ncols<=65536 && nrows>=1 && nrows<=8 && k==512;
+ }
+-template <int BLOCK, int ITEMS, bool FAST_TIES = false>
++template <int BLOCK, int ITEMS, bool FAST_TIES = false, bool BOUND62 = false>
+ static __global__ void __launch_bounds__(BLOCK) top_k_rows_cuda(
+         const float * __restrict__ src, int * __restrict__ dst, const int ncols, const int nrows, const int k, const int items, int * tie_counts = nullptr) {
+     constexpr int NWAVES = BLOCK / 32;
+@@ -1068,6 +1069,27 @@ static __global__ void __launch_bounds__(BLOCK) top_k_rows_cuda(
+             key[j] = j < items && c < ncols ? max(top_k_float_to_ordered(row_src[c]), 1u) : 0u;
+         }
+ 
++        if constexpr (BOUND62) {
++            static_assert(BLOCK == 1024, "Nano Top-2048 requires exactly two winners per lane");
++            // Per lane, find the second largest resident key. Taking the
++            // minimum across the block guarantees 2*1024 original positions
++            // at or above the bound. Suppress only STRICTLY lower keys. Row
++            // order, equality selection, gaps, signed zero and sentinel
++            // handling are identical to the original radix kernel.
++            uint32_t hi=0, lo=0;
++#pragma unroll
++            for (int j=0; j<ITEMS; ++j) q4r_bound62::pair(key[j],hi,lo);
++#pragma unroll
++            for (int offset=16;offset;offset>>=1) lo=min(lo,__shfl_xor(lo,offset,32));
++            if (!lane) wave_eq[wave]=lo;
++            __syncthreads();
++            lo=wave_eq[lane];
++#pragma unroll
++            for (int offset=16;offset;offset>>=1) lo=min(lo,__shfl_xor(lo,offset,32));
++#pragma unroll
++            for (int j=0; j<ITEMS; ++j) key[j]=key[j]<lo ? 0u : key[j];
++        }
++
+         // the k-th largest key, one 8-bit digit a pass from the top; desired ends as the number of elements equal to
+         // it that belong to the selection, eq_total as the number there are
+         uint32_t prefix = 0, pmask = 0, desired = (uint32_t) k, eq_total = 0;
+@@ -1292,7 +1314,7 @@ static void q4r_topk_tie_launch(const float * src,int * dst,int ncols,int nrows,
+ #undef Q4R_TIE_LAUNCH
+     CUDA_CHECK(cudaGetLastError());
+ }
+-static bool top_k_rows_cuda(const float * src, int * dst, int ncols, int nrows, int k, cudaStream_t stream,ggml_cuda_pool & pool) {
++static bool top_k_rows_cuda(const float * src, int * dst, int ncols, int nrows, int k, cudaStream_t stream,ggml_cuda_pool & pool, bool nano62) {
+     static const bool on = !getenv("STRIX_TOP_K_ROWS") || atoi(getenv("STRIX_TOP_K_ROWS")) != 0;
+     static const int  bs = getenv("STRIX_TOP_K_ROWS_BLOCK") ? atoi(getenv("STRIX_TOP_K_ROWS_BLOCK")) : 1024;
+     // strixllama: from one row up (it took 32 and more): the QSA decode's TOP_K has a row a query - eight conversations
+@@ -1305,6 +1327,54 @@ static bool top_k_rows_cuda(const float * src, int * dst, int ncols, int nrows,
+     }
+     static const bool tie_on=[] { const char * e=getenv("Q4R_TOPK_TIE_SCAN");return e && e[0]=='1' && e[1]=='\0'; }();
+     const auto & dev=ggml_cuda_info().devices[ggml_cuda_get_device()];
++    if (nano62 && GGML_CUDA_CC_IS_RDNA3_5(dev.cc) && q4r_bound62::shape(bs,dev.warp_size,ncols,nrows,k)) {
++        static const int mode=[] {
++            const char * m=getenv("Q4R_TEST62"), * e=getenv("Q4R_NANO_TOPK62");
++            if ((m && strcmp(m,"1")) || !e) return 0;
++            return !strcmp(e,"1") ? 1 : !strcmp(e,"2") ? 2 : 0;
++        }();
++        static std::atomic<bool> mismatch62{false};
++        bool use=mode!=0 && !mismatch62.load(std::memory_order_relaxed);
++        if (mode==2) {
++            const char * off=getenv("GGML_CUDA_DISABLE_GRAPHS");
++            hipStreamCaptureStatus status=hipStreamCaptureStatusNone;
++            CUDA_CHECK(hipStreamIsCapturing(stream,&status));
++            use=use && off && !strcmp(off,"1") && status==hipStreamCaptureStatusNone;
++            if (!use) {
++                static std::atomic<bool> once{false};
++                if (!once.exchange(true)) fprintf(stderr,"Q4R_TOPK62 fallback=check_requires_graphs_off\n");
++            }
++        }
++        if (use) {
++            const int items=(ncols+1023)/1024;
++            if (items<=64) {
++                top_k_rows_cuda<1024,64,false,true><<<nrows,1024,0,stream>>>(src,dst,ncols,nrows,k,items);
++            } else {
++                top_k_rows_cuda<1024,128,false,true><<<nrows,1024,0,stream>>>(src,dst,ncols,nrows,k,items);
++            }
++            CUDA_CHECK(cudaGetLastError());
++            if (mode==2) {
++                const size_t count=(size_t)nrows*k;
++                ggml_cuda_pool_alloc<int> ref(pool,count);
++                top_k_rows_launch<1024>(src,ref.get(),ncols,nrows,k,stream);
++                CUDA_CHECK(cudaGetLastError());
++                std::vector<int> a(count),b(count);
++                CUDA_CHECK(cudaMemcpyAsync(a.data(),dst,count*sizeof(int),cudaMemcpyDeviceToHost,stream));
++                CUDA_CHECK(cudaMemcpyAsync(b.data(),ref.get(),count*sizeof(int),cudaMemcpyDeviceToHost,stream));
++                CUDA_CHECK(cudaStreamSynchronize(stream));
++                if (a!=b) {
++                    mismatch62.store(true,std::memory_order_relaxed);
++                    CUDA_CHECK(cudaMemcpyAsync(dst,ref.get(),count*sizeof(int),cudaMemcpyDeviceToDevice,stream));
++                    fprintf(stderr,"Q4R_TOPK62 mismatch=1 restore=reference disabled=1\n");
++                    return true;
++                }
++            }
++            static std::atomic<bool> seen[2]{};
++            if (!seen[nrows>6].exchange(true,std::memory_order_relaxed))
++                fprintf(stderr,"Q4R_TOPK62 dispatch=1 rows=%d cols=%d k=%d checked=%d\n",nrows,ncols,k,int(mode==2));
++            return true;
++        }
++    }
+     if(q4r_topk_tie_shape(dev.cc,dev.warp_size,bs,ncols,nrows,k,tie_on)) {
+         static const bool check=[] { const char * e=getenv("Q4R_TOPK_TIE_SCAN_CHECK");return e && e[0]=='1' && e[1]=='\0'; }();
+         if(check) {
+@@ -1402,7 +1472,8 @@ void ggml_cuda_op_top_k(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+     ggml_cuda_pool & pool = ctx.pool();
+     if (top_k_use_small_kernel(ncols, nrows, k)) {
+         top_k_small_cuda(pool, src0_d, dst_d, ncols, nrows, k, stream);
+-    } else if (top_k_rows_cuda(src0_d, dst_d, (int) ncols, (int) nrows, (int) k, stream,pool)) {
++    } else if (top_k_rows_cuda(src0_d, dst_d, (int) ncols, (int) nrows, (int) k, stream,pool,
++                src0->op==GGML_OP_LIGHTNING_INDEXER && !strcmp(dst->name,"nano.top62"))) {
+         // done
+     } else if (ncols > 1024) {
+         top_k_parallel_radix_cuda(pool, src0_d, dst_d, ncols, nrows, k, stream);
+diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
+index f592e9a..c68f443 100644
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -4,6 +4,7 @@
+ #include "nano34.h"
+ #include "prefill54.h"
+ #include "prefill60.h"
++#include "prefill62.h"
+ #include "llama-memory-hybrid-idx.h"
+ #include "llama-memory-recurrent.h"
+ 
+@@ -585,6 +586,12 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+             nano34::flag("STRIX_FA_GATHER") && cparams.flash_attn && !hparams.attn_soft_cap &&
+             hparams.f_max_alibi_bias==0.0f && n_embd_head_k==256 && n_embd_head_v==256 &&
+             q->type==GGML_TYPE_F32;
++    const bool request62 = prefill62::enabled();
++    const bool geometry62 = request62 && allow54 && nano34::flag("Q4R_NANO_STRIP34") &&
++            nano34::flag("STRIX_FA_GATHER") && cparams.flash_attn && !hparams.attn_soft_cap &&
++            hparams.f_max_alibi_bias==0.0f && n_embd_head_k==256 && n_embd_head_v==256 &&
++            q->type==GGML_TYPE_F32;
++    const auto plan62 = geometry62 ? prefill62::plan(n_tokens,cells,width,n_head) : prefill62::result{};
+     const auto plan60 = geometry60 ? prefill60::plan(n_tokens,cells,width,n_head) : prefill60::result{};
+     const int64_t plan54 = allow54 && nano34::flag("Q4R_NANO_PREFILL54",false) &&
+             nano34::flag("Q4R_NANO_STRIP34") && nano34::flag("STRIX_FA_GATHER") &&
+@@ -595,10 +602,14 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+     if (nano34::flag("Q4R_NANO_PREFILL60",false) && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 plan layer=%d rows=%lld cells=%lld k=%lld group=%lld band=%lld reason=%s\n",
+             il, (long long)n_tokens, (long long)cells, (long long)width, (long long)plan60.group,
+             (long long)plan60.band, plan60.band ? "candidate" : !request60 ? "veto" : geometry60 ? "unbounded_or_shape" : "guard");
++    if (nano34::flag("Q4R_NANO_PREFILL62",false) && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL62 candidate layer=%d group=%lld band=%lld bytes=%lld reason=%s\n",
++            il, (long long)plan62.group, (long long)plan62.band, (long long)plan62.bytes,
++            plan62.band ? "candidate" : !request62 ? "veto" : "guard_or_budget");
++    bool direct62 = false;
+     bool direct60 = false;
+     bool direct54 = false;
+     bool q849 = false;
+-    if (!store && (gather || q849_requested || plan54 || plan60.band || band<n_tokens || nano34::flag("Q4R_NANO_SPARSE44",false))) {
++    if (!store && (gather || q849_requested || plan54 || plan60.band || plan62.band || band<n_tokens || nano34::flag("Q4R_NANO_SPARSE44",false))) {
+         kc=mem->get_k(ctx0,il);
+         vc=mem->get_v(ctx0,il);
+         // Bound both F32 selected banks and scores to 64 MiB per strip.
+@@ -606,7 +617,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+         if (kc->type==vc->type &&
+                 ((plan54 && kc->type==GGML_TYPE_Q8_0 && nano34::flag("Q4R_NANO_Q849")) ||
+                  (kc->type==GGML_TYPE_F16 &&
+-                  ((plan54 && nano34::flag("Q4R_NANO_PREFILL_GATHER44")) || plan60.band)))) {
++                  ((plan54 && nano34::flag("Q4R_NANO_PREFILL_GATHER44")) || plan60.band || plan62.band)))) {
+             const size_t align = kc->type==GGML_TYPE_F16 ? 16 : 4;
+             const auto valid=[&](ggml_tensor * t) {
+                 return t->ne[0]==256 && t->ne[1]==1 && t->ne[2]==cells && t->ne[3]==1 &&
+@@ -614,10 +625,12 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+                     (!t->data || uintptr_t(t->data)%align==0);
+             };
+             direct54 = valid(kc) && valid(vc);
+-            direct60 = direct54 && plan60.band && kc->type==GGML_TYPE_F16;
+-            if (direct54) band=direct60 ? plan60.band : plan54;
++            direct62 = direct54 && plan62.band && kc->type==GGML_TYPE_F16;
++            direct60 = direct54 && !direct62 && plan60.band && kc->type==GGML_TYPE_F16;
++            if (direct54) band=direct62 ? plan62.band : direct60 ? plan60.band : plan54;
+         }
+-        if (trace60 && plan60.band && !direct60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 fallback layer=%d reason=cache_shape_or_type\n", il);
++        if (trace60 && plan62.band && !direct62) LLAMA_LOG_INFO("Q4R_NANO_PREFILL62 fallback layer=%d reason=cache_shape_or_type\n", il);
++        if (trace60 && plan60.band && !direct60 && !direct62) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 fallback layer=%d reason=cache_shape_or_type\n", il);
+         if (!direct54 && q849_requested && kc->type == GGML_TYPE_Q8_0 && vc->type == GGML_TYPE_Q8_0 &&
+             kc->ne[3] == 1 && vc->ne[3] == 1 && kc->ne[1] == 1 && vc->ne[1] == 1 &&
+             kc->nb[1] <= kc->nb[2] && vc->nb[1] <= vc->nb[2] &&
+@@ -664,18 +677,45 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+     auto * weights=ggml_scale(ctx0,build_lora_mm(l.indexer_proj,x),1.0f/sqrtf(float(dim*heads)));
+     weights=ggml_reshape_4d(ctx0,weights,heads,tokens,1,streams);
+     std::vector<ggml_tensor *> parts;
++    const char * top62_flag = std::getenv("Q4R_NANO_TOPK62");
++    const char * test62_master = std::getenv("Q4R_TEST62");
++    const bool top62 = top62_flag && (!std::strcmp(top62_flag,"1") || !std::strcmp(top62_flag,"2")) &&
++            (!test62_master || !std::strcmp(test62_master,"1"));
++    ggml_tensor * outer_ids = nullptr;
++    int64_t outer_start = 0, outer_end = 0;
+     for (int64_t start=0; start<tokens;) {
+-        const int64_t group_left = direct60 ? plan60.group - start % plan60.group : tokens-start;
++        if (direct62 && start == outer_end) {
++            outer_start = start;
++            const int64_t count = std::min(plan62.group, tokens-start);
++            outer_end = start + count;
++            auto * om = ggml_view_2d(ctx0,mask,cells,count,mask->nb[1],start*mask->nb[1]);
++            auto * ow = ggml_view_2d(ctx0,weights,heads,count,weights->nb[1],start*weights->nb[1]);
++            auto * oq = ggml_view_3d(ctx0,qi,dim,heads,count,qi->nb[1],qi->nb[2],start*qi->nb[2]);
++            auto * scores = ggml_lightning_indexer(ctx0,oq,keys,ow,
++                    om->type==GGML_TYPE_F16 ? om : ggml_cast(ctx0,om,GGML_TYPE_F16));
++            cb(scores,"indexer_score",il);
++            if (prune54) ggml_set_name(scores,"nano.index54");
++            outer_ids = ggml_top_k(ctx0,scores,width);
++            cb(outer_ids,"indexer_top_k",il);
++            if (top62) ggml_set_name(outer_ids,"nano.top62");
++        }
++        const int64_t group_left = direct62 ? outer_end-start : direct60 ? plan60.group-start%plan60.group : tokens-start;
+         const int64_t len=std::min({band,tokens-start,group_left});
+         auto * mi=sliced ? ggml_view_2d(ctx0,mask,cells,len,mask->nb[1],start*mask->nb[1]) : mask;
+-        auto * wi=sliced ? ggml_view_2d(ctx0,weights,heads,len,weights->nb[1],start*weights->nb[1]) : weights;
+-        auto * query=sliced ? ggml_view_3d(ctx0,qi,dim,heads,len,qi->nb[1],qi->nb[2],start*qi->nb[2]) : qi;
+-        auto * scores=ggml_lightning_indexer(ctx0,query,keys,wi,
+-                mi->type==GGML_TYPE_F16 ? mi : ggml_cast(ctx0,mi,GGML_TYPE_F16));
+-        cb(scores,"indexer_score",il);
+-        if (prune54) ggml_set_name(scores,"nano.index54");
+-        auto * ids=ggml_top_k(ctx0,scores,width);
+-        cb(ids,"indexer_top_k",il);
++        ggml_tensor * ids = nullptr;
++        if (direct62) {
++            ids=ggml_view_2d(ctx0,outer_ids,width,len,outer_ids->nb[1],(start-outer_start)*outer_ids->nb[1]);
++        } else {
++            auto * wi=sliced ? ggml_view_2d(ctx0,weights,heads,len,weights->nb[1],start*weights->nb[1]) : weights;
++            auto * query=sliced ? ggml_view_3d(ctx0,qi,dim,heads,len,qi->nb[1],qi->nb[2],start*qi->nb[2]) : qi;
++            auto * scores=ggml_lightning_indexer(ctx0,query,keys,wi,
++                    mi->type==GGML_TYPE_F16 ? mi : ggml_cast(ctx0,mi,GGML_TYPE_F16));
++            cb(scores,"indexer_score",il);
++            if (prune54) ggml_set_name(scores,"nano.index54");
++            ids=ggml_top_k(ctx0,scores,width);
++            cb(ids,"indexer_top_k",il);
++            if (top62) ggml_set_name(ids,"nano.top62");
++        }
+         ggml_tensor * out=nullptr;
+         if (gather) {
+             // Top-k can include masked cells. Read the actual visibility for
+@@ -692,7 +732,8 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+                             q->nb[1],q->nb[2],q->nb[2],start*q->nb[2]),0,2,1,3);
+                 auto * fa=ggml_flash_attn_ext_gather(ctx0,q4,kc,vc,vis,rows,scale);
+                 if (ggml_backend_dev_supports_op(dev,fa)) {
+-                    if (direct54) ggml_set_name(fa,direct60 ? "nano.gather60" : "nano.gather54");
++                    if (direct54) ggml_set_name(fa,direct62 ? "nano.gather62" : direct60 ? "nano.gather60" : "nano.gather54");
++                    if (direct62 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL62 graph layer=%d start=%lld rows=%lld backend=supported\n", il, (long long)start, (long long)len);
+                     if (direct60 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 graph layer=%d start=%lld rows=%lld cells=%lld k=%lld backend=supported\n",
+                             il,(long long)start,(long long)len,(long long)cells,(long long)width);
+                     res->add_fused_node({LLM_FUSED_OP_FLASH_ATTN,fa,il});
+@@ -700,6 +741,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+                     ggml_build_forward_expand(gf,out);
+                 }
+             }
++            if (!out && direct62 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL62 fallback layer=%d start=%lld reason=backend_unsupported\n", il, (long long)start);
+             if (!out && direct60 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 fallback layer=%d start=%lld rows=%lld reason=backend_unsupported\n",
+                     il,(long long)start,(long long)len);
+             if (!out && direct54) {
+diff --git a/src/prefill62.h b/src/prefill62.h
+new file mode 100644
+index 0000000..64cbb44
+--- /dev/null
++++ b/src/prefill62.h
+@@ -0,0 +1,38 @@
++#pragma once
++#include <algorithm>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++#include <initializer_list>
++
++namespace prefill62 {
++inline bool enabled() {
++    const char * on = std::getenv("Q4R_NANO_PREFILL62");
++    const char * master = std::getenv("Q4R_TEST62");
++    if (!on || std::strcmp(on, "1") || (master && std::strcmp(master, "1"))) return false;
++    for (const char * name : {"Q4R_NANO34", "Q4R_TEST54", "Q4R_PROFILE", "Q4R_NANO_PREFILL54",
++                              "Q4R_NANO_PREFILL_GATHER44", "Q4R_NANO_STRIP34", "STRIX_FA_GATHER", "Q4R_NANO_PREFILL60"}) {
++        const char * v = std::getenv(name);
++        if (v && std::strcmp(v, "1")) return false;
++    }
++    const char * compat = std::getenv("Q4R_COMPAT45");
++    return !compat || std::strcmp(compat, "1");
++}
++struct result { int64_t group = 0, band = 0, bytes = 0; };
++inline result plan(int64_t rows, int64_t cells, int64_t k, int64_t heads) {
++    constexpr int64_t limit = 192LL << 20;
++    if (rows < 7 || rows > 8192 || cells < rows || cells > limit/8 ||
++        k < 256 || k % 256 || k > cells/2 || heads < 1 || heads > 256) return {};
++    // Account simultaneously for outer score/mask and IDs and one inner
++    // visibility, query/result and temporary mask. Backend workspace is extra.
++    const int64_t outer = 6*cells + 8*k;
++    const int64_t inner = 8*cells + 16*k + 8*256*heads;
++    for (int64_t band = std::min<int64_t>(64, rows/2); band >= 1; --band) {
++        if (inner > limit/band) continue;
++        const int64_t available = std::min<int64_t>({rows, 192, (limit-inner*band)/outer});
++        const int64_t group = available / band * band;
++        if (group >= 2*band) return {group, band, group*outer + band*inner};
++    }
++    return {};
++}
++}
+diff --git a/tools/server/nano62.h b/tools/server/nano62.h
+new file mode 100644
+index 0000000..763dde6
+--- /dev/null
++++ b/tools/server/nano62.h
+@@ -0,0 +1,26 @@
++#pragma once
++#include <algorithm>
++#include <cstdlib>
++#include <cstring>
++
++namespace q4r_nano62 {
++// An unset master enables only the bounded, separately gated experiment.
++inline bool enabled() {
++    const char * v = std::getenv("Q4R_TEST62");
++    return !v || std::strcmp(v, "1") == 0;
++}
++inline bool table_opt_in() {
++    const char * v = std::getenv("Q4R_NANO_TABLE62");
++    return enabled() && v && std::strcmp(v, "1") == 0;
++}
++inline bool admission_overrides(bool qscale, bool table, bool sampled_table) {
++    return !qscale && (!(table || sampled_table) || table_opt_in());
++}
++inline int ceiling(int requested, int initialized, int runtime, int table, int remaining) {
++    return std::max(0, std::min({3, requested, initialized, runtime, table, remaining}));
++}
++inline bool clone_opt_in(bool active, bool explicit_clone_setting) {
++    const char * v = std::getenv("Q4R_NANO_CLONE62");
++    return enabled() && active && !explicit_clone_setting && (!v || std::strcmp(v, "1") == 0);
++}
++}
+diff --git a/tools/server/server-common.cpp b/tools/server/server-common.cpp
+index c5089bc..af13c10 100644
+--- a/tools/server/server-common.cpp
++++ b/tools/server/server-common.cpp
+@@ -1522,7 +1522,8 @@ json oaicompat_chat_params_parse(
+     json & body, /* openai api json semantics */
+     const server_chat_params & opt,
+     std::vector<raw_buffer> & out_files,
+-    common_chat_session & out_session)
++    common_chat_session & out_session,
++    const char * route62)
+ {
+     json llama_params;
+ 
+@@ -1741,6 +1742,11 @@ json oaicompat_chat_params_parse(
+             if (q4r60_on) {
+                 SRV_WRN("%s", "Q4R_TEST60 action=reject reason=consecutive_assistant\n");
+             }
++            const char * master62 = std::getenv("Q4R_TEST62");
++            if (!master62 || !std::strcmp(master62,"1")) {
++                SRV_WRN("Q4R_HTTP62 route=%s reason=consecutive_assistant action=reject messages=%zu\n",
++                        route62, inputs.messages.size());
++            }
+             throw std::invalid_argument("Cannot have 2 or more assistant messages at the end of the list.");
+         }
+         inputs.continue_final_message = COMMON_CHAT_CONTINUATION_AUTO;
+diff --git a/tools/server/server-common.h b/tools/server/server-common.h
+index 81bf0ce..5f96f30 100644
+--- a/tools/server/server-common.h
++++ b/tools/server/server-common.h
+@@ -418,7 +418,8 @@ json oaicompat_chat_params_parse(
+     json & body, /* openai api json semantics */
+     const server_chat_params & opt,
+     std::vector<raw_buffer> & out_files,
+-    common_chat_session & out_session);
++    common_chat_session & out_session,
++    const char * route62 = "other");
+ 
+ // used by /embeddings endpoint, content has the same format as a chat message content array
+ server_tokens tokenize_oai_content_array(
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 6ce1a6d..3b93b0e 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,4 +1,5 @@
+ #include "nano60.h"
++#include "nano62.h"
+ #include "nano61.h"
+ #include "nano34.h"
+ #include "muse38.h"
+@@ -2211,10 +2212,12 @@ static int process_mtmd_chunk(const server_slot & slot, mtmd::batch_ptr & mbatch
+                 struct cb_data_t {
+                     common_speculative * spec;
+                     llama_context * ctx;
++                    int64_t spec_us = 0;
++                    size_t rows = 0;
+                 } cb_data = { slot.spec, slot.ctx_tgt };
+ 
+                 static auto cb = [](const mtmd_helper_embd_batch * b, void * user_data) {
+-                    const auto * data = static_cast<cb_data_t *>(user_data);
++                    auto * data = static_cast<cb_data_t *>(user_data);
+ 
+                     common_batch batch(data->ctx);
+                     for (int32_t i = 0; i < b->n_tokens; ++i) {
+@@ -2225,7 +2228,11 @@ static int process_mtmd_chunk(const server_slot & slot, mtmd::batch_ptr & mbatch
+                         batch.add_embd({ b->embd + (size_t) i * b->n_embd, 1, (size_t) b->n_embd }, pos, b->seq_id, false);
+                     }
+ 
+-                    return common_speculative_process(data->spec, batch) ? 0 : 1;
++                    const int64_t t = ggml_time_us();
++                    const bool ok = common_speculative_process(data->spec, batch);
++                    data->spec_us += ggml_time_us()-t;
++                    data->rows += b->n_tokens;
++                    return ok ? 0 : 1;
+                 };
+ 
+                 llama_pos new_n_past; // unused for now
+@@ -2246,6 +2253,9 @@ static int process_mtmd_chunk(const server_slot & slot, mtmd::batch_ptr & mbatch
+                     SLT_INF(slot, "Q4R_IMAGE57 phase=decode rows=%zu pos_start=%d pos_end=%d us=%lld status=%d\n",
+                             size_t(mtmd_input_chunk_get_n_tokens(chunk.get())), int(slot.prompt.tokens.pos_next()),
+                             res ? -1 : int(new_n_past), (long long)(ggml_time_us()-decode57), int(res));
++                if (q4r_nano62::enabled() && mtmd_input_chunk_get_type(chunk.get()) == MTMD_INPUT_CHUNK_TYPE_IMAGE)
++                    SLT_INF(slot,"Q4R_IMAGE62 rows=%zu spec_us=%lld included_in_decode=1 fenced=0 status=%d\n",
++                            cb_data.rows,(long long)cb_data.spec_us,int(res));
+                 if (res != 0) {
+                     SLT_ERR(slot, "failed to decode mtmd chunk, idx = %zu, res = %d\n", idx, res);
+                     return -1;
+@@ -2755,12 +2765,21 @@ private:
+         const bool nano61_profile=q4r_feature_on(true,master,q4r_env_state("Q4R_SINGLE_ADAPT"));
+         const bool nano61_controls=q4r_env_state("Q4R_ADAPT30")!=0 && q4r_env_state("Q4R_NANO_LEARN36")!=0 &&
+                 q4r_env_state("Q4R_EXPERIMENTAL_AUTO26")!=0 && spec_adapt_on();
+-        const bool nano61_overrides=!std::getenv("STRIX_SPEC_QSCALE") && !std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS") &&
+-                !std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED");
++        const bool nano61_qscale=std::getenv("STRIX_SPEC_QSCALE") != nullptr;
++        const bool nano61_table=std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS") != nullptr;
++        const bool nano61_sampled_table=std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED") != nullptr;
++        // Values alone do not prove a launcher's defaults. Explicit opt-in permits
++        // exploration below the table; it never replaces or raises that ceiling.
++        const bool nano61_overrides=q4r_nano62::enabled() ?
++            q4r_nano62::admission_overrides(nano61_qscale,nano61_table,nano61_sampled_table) :
++            !nano61_qscale && !nano61_table && !nano61_sampled_table;
+         q4r_nano60_active=q4r_nano60::enabled() && nano33 && nano61_embedded && pure28 && owner35 && !q4r_dual &&
+                 !params_base.speculative.has_synth() && params_base.n_parallel==1 && params_base.n_gpu_layers!=0 &&
+                 (nano61_on ? nano61_bounds : draft28.n_min<=1) && nano61_profile && nano61_controls && nano61_overrides;
+         if (nano33) SRV_INF("Q4R_NANO60 active=%d projector=%d fixed=%d\n",int(q4r_nano60_active),int(has_mmproj),q4r_nano60::fixed());
++        if (nano33 && q4r_nano62::enabled()) SRV_INF("Q4R_NANO62 admission=%s table=%d sampled_table=%d qscale=%d table_opt_in=%d active=%d\n",
++                nano61_qscale ? "qscale" : (nano61_table || nano61_sampled_table) && !q4r_nano62::table_opt_in() ? "unknown_table_shadow" : q4r_nano60_active ? "bounded" : "other_guard",
++                int(nano61_table),int(nano61_sampled_table),int(nano61_qscale),int(q4r_nano62::table_opt_in()),int(q4r_nano60_active));
+         if (nano33) {
+             if (nano61_on) SRV_INF("Q4R_NANO61 admission active=%d test60=%d embedded=%d pure=%d owner=%d dual=%d synthetic=%d slots=%d gpu=%d bounds=%d configured=%d initialized=%d min=%d profile=%d controls=%d overrides=%d methods=%zu leading_none=%d projector=%d\n",
+                     int(q4r_nano60_active),int(q4r_nano60::enabled()),int(nano61_embedded),int(pure28),int(owner35),int(bool(q4r_dual)),int(params_base.speculative.has_synth()),params_base.n_parallel,
+@@ -2980,7 +2999,8 @@ private:
+         const int d_min = ng == 1 ? 1 : 0;
+         d_max = std::min(d_max, ng == 1 ? (dflash ? 7 : wide34 ? 5 : 4) : 3);
+         GGML_ASSERT(d_max >= d_min);
+-        const bool nano60=ng==1 && q4r_nano60_active && !wide34 && slots[0].task &&
++        const bool nano60=ng==1 && q4r_nano60_active && !wide34 &&
++                (!q4r_nano62::enabled() || !g_muse39_runtime_updated.load(std::memory_order_acquire)) && slots[0].task &&
+                 slots[0].task->params.sampling.seed==LLAMA_DEFAULT_SEED;
+         if (nano60) {
+             d_max=std::min(3,d_max);
+@@ -8274,6 +8294,8 @@ private:
+                     slots.front().spec_draft.empty() && slots.front().can_speculate()) {
+                 auto & slot=slots.front();
+                 auto & rt=slot.rt45;
++                // A live limit change ends this request's timing experiment.
++                if (q4r_nano62::enabled() && changed39) rt.nano_width60=false;
+                 const int table45=slot.spec_sampling?n_draft_cap_sampled:n_draft_cap;
+                 const int family_cap45=common_speculative_q4r_flash45(spec.get())?3:7;
+                 const int cap45=std::max(0,std::min({family_cap45,req39,init39,table45,slot.get_n_draft_max(),
+@@ -8400,7 +8422,7 @@ private:
+             } else if (n_gen >= 2 && spec_adapt_on()) {
+                 const int d_max = std::min(common_speculative_n_max(spec.get()), user_cap);
+                 n_draft_cap = n_draft_cap_sampled = spec_adapt_choose(n_gen, d_max, std::min(n_draft_cap, d_max));
+-            } else if (n_gen == 1 && slots.size() == 1 && spec_adapt_on() && (wide34 || q4r_auto_active26 || q4r_profile_adapt || q4r_dflash_adapt || q4r_vision_adapt || (q4r_nano60_active && slots.front().task &&
++            } else if (n_gen == 1 && slots.size() == 1 && spec_adapt_on() && (wide34 || q4r_auto_active26 || q4r_profile_adapt || q4r_dflash_adapt || q4r_vision_adapt || (q4r_nano60_active && (!q4r_nano62::enabled() || !changed39) && slots.front().task &&
+                     slots.front().task->type==SERVER_TASK_TYPE_COMPLETION && !slots.front().task->is_parent() &&
+                     !slots.front().task->is_child() && slots.front().task->params.n_cmpl==1 && !slots.front().audio_stream &&
+                     !slots.front().task->params.sampling.backend_sampling &&
+@@ -8425,7 +8447,8 @@ private:
+                         (q4r_dflash_adapt ? slot.task->params.sampling.temp == 0.0f :
+                             q4r_timed_adapt_allowed(slot.task->params.sampling.temp, slot.task->params.sampling.seed))) {
+                     const int d_max = q4r_nano60_active && !wide34 && !q4r_auto_active26 ?
+-                            std::min({3, int(params_base.speculative.draft.n_max), common_speculative_n_max(spec.get()), user_cap, table_cap, slot.get_n_draft_max()}) : wide34 ?
++                            (q4r_nano62::enabled() ? q4r_nano62::ceiling(int(params_base.speculative.draft.n_max), common_speculative_n_max(spec.get()), user_cap, table_cap, slot.get_n_draft_max()) :
++                             std::min({3, int(params_base.speculative.draft.n_max), common_speculative_n_max(spec.get()), user_cap, table_cap, slot.get_n_draft_max()})) : wide34 ?
+                             nano34::ceiling(common_speculative_n_max(spec.get()),user_cap,table_cap,slot.get_n_draft_max()) :
+                             q4r_auto_active26 ?
+                             q4r_auto35::ceiling(params_base.speculative.draft.n_max,common_speculative_n_max(spec.get()),user_cap,table_cap,slot.get_n_draft_max()) :
+@@ -8597,6 +8620,13 @@ private:
+                             std::min(table_cap, cap), remaining, llama_n_batch(ctx_tgt),
+                             params_base.speculative.draft.n_min)
+                     : std::min(remaining, cap);
++                if (q4r_nano62::enabled() && q4r_nano36_active && slots.size()==1) {
++                    static int decision_logs62=0;
++                    if (decision_logs62++ < 32) SLT_INF(slot,
++                        "Q4R_NANO62 decision table=%d runtime=%d requested=%d initialized=%d remaining=%d proposal_limit=%d routed=%d changed=%d reason=%s\n",
++                        table_cap,runtime_cap,int(params_base.speculative.draft.n_max),common_speculative_n_max(spec.get()),
++                        remaining,n_draft_max,int(routed45),int(changed39),n_draft_max<=0 ? "zero_cap" : changed39 ? "runtime_changed" : q4r_nano60_active ? "bounded" : "controller_denied");
++                }
+                 const int before42=n_draft_max;
+                 // Keep greedy fixture paths unchanged. Train only on ordinary sampled Muse
+                 // verification, never replay, multimodal, synthetic or chat proposals.
+@@ -8862,6 +8892,14 @@ private:
+                 common_speculative_draft(spec.get());
+             });
+             if (st) { g_spec_timing.draft += ggml_time_us() - t0; }
++            if (q4r_nano62::enabled() && q4r_nano36_active && slots.size()==1) {
++                const auto * s62=drafting.front();
++                static int execution_logs62=0;
++                if (execution_logs62++ < 32) SLT_INF(*s62,
++                    "Q4R_NANO62 execution requested=%d proposed=%zu source=%s replay=%d\n",
++                    common_speculative_get_draft_params(spec.get(),s62->id).n_max,s62->spec_draft.size(),
++                    routed45 && s62->rt45.copy() ? "copy" : s62->spec_sample.width32 ? "lookup" : "mtp",int(s62->spec_is_replay));
++            }
+             if (!routed45 && (q4r_auto_active26 || (q4r_nano61::enabled() && q4r_nano60_active)) && q4r_single && !drafting.empty()) {
+                 const auto * s35 = drafting.front();
+                 static int logged_exec35=0;
+@@ -10477,7 +10515,8 @@ private:
+             // verify and try to accept the draft
+             {
+                 static const bool q4r_skip_clone=[] { const char * e=getenv("Q4R_SKIP_SAMPLER_CLONE"); return e && strcmp(e,"1")==0; }();
+-                const bool need_clone=q4r_need_sampler_clone(q4r_skip_clone || q4r_clone26,slot.spec_is_replay,ctx_tgt_seq_rm_type,n_draft,
++                const bool nano_clone62=q4r_nano62::clone_opt_in(q4r_nano60_active, std::getenv("Q4R_SKIP_SAMPLER_CLONE") != nullptr);
++                const bool need_clone=q4r_need_sampler_clone(q4r_skip_clone || q4r_clone26 || nano_clone62,slot.spec_is_replay,ctx_tgt_seq_rm_type,n_draft,
+                         ctx_tgt_seq_rm_type==COMMON_CONTEXT_SEQ_RM_TYPE_RS ? llama_n_rs_seq(ctx_tgt) : 0);
+                 common_sampler_ptr smpl_save(need_clone ? common_sampler_clone(slot.smpl.get()) : nullptr);
+                 if (need_clone) ++slot.q4r_clone_kept;
+@@ -10727,7 +10766,9 @@ private:
+                 SLT_INF(slot,"Q4R_NANO61 execution source=%d requested=%d offered=%zu accepted=%zu emitted=%zu replay=%d learning=%d\n",
+                         int(slot.rt45.source),slot.rt45.requested,n_draft,n_accepted,ids.size(),int(replay40),int(!slot.repeat61_tainted));
+             }
+-            if(slot.rt45.start) slot.rt45.finish(int(n_draft),int(n_accepted),int(ids.size()),ggml_time_us(), !q4r_nano61::enabled() || !slot.repeat61_tainted);
++            if(slot.rt45.start) slot.rt45.finish(int(n_draft),int(n_accepted),int(ids.size()),ggml_time_us(),
++                    (!q4r_nano61::enabled() || !slot.repeat61_tainted) &&
++                    (!q4r_nano62::enabled() || (!replay40 && !g_muse39_runtime_updated.load(std::memory_order_acquire))));
+             if (glim_trace) {
+                 fprintf(stderr, "GD keep %d %zu %d %d\n", (int) slot.stats.n_gen, ids.size(),
+                         (int) slot.prompt.tokens.pos_next(), (int) llama_memory_seq_pos_max(llama_get_memory(ctx_tgt), slot.id));
+@@ -11799,7 +11840,7 @@ void server_routes::init_routes() {
+             body,
+             meta->chat_params,
+             files,
+-            session);
++            session, "chat");
+         return handle_completions_impl(
+             req,
+             SERVER_TASK_TYPE_COMPLETION,
+@@ -11865,7 +11906,7 @@ void server_routes::init_routes() {
+             body,
+             meta->chat_params,
+             files,
+-            session);
++            session, "responses");
+         auto res_impl = handle_completions_impl(
+             req,
+             SERVER_TASK_TYPE_COMPLETION,
+@@ -12147,7 +12188,7 @@ void server_routes::init_routes() {
+             body,
+             meta->chat_params,
+             files,
+-            session);
++            session, "template");
+         res->ok({{ "prompt", std::move(data.at("prompt")) }});
+         return res;
+     };
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 03165d7..2a52aa8 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -691,6 +691,8 @@ int llama_server(int argc, char ** argv) {
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST62 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
++            int(!std::getenv("Q4R_TEST62") || !std::strcmp(std::getenv("Q4R_TEST62"),"1")));
+     SRV_INF("Q4R_TEST61 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
+             int(!std::getenv("Q4R_TEST61") || std::strcmp(std::getenv("Q4R_TEST61"),"0")!=0));
+     SRV_INF("Q4R_TEST60 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
