@@ -32,6 +32,8 @@
 
 ## Gufo #2366 · eigener Versuch für die Ausgabe
 
+**Nachtrag 23.12.2026.** Der [offene Entwurf](https://github.com/gufo-org/gufo/pull/2366) steht jetzt bei [d8c50494](https://github.com/gufo-org/gufo/commit/d8c5049402e822c41f576389fc8f7337ddf5ccdb). Der Autor meldet für Flash-Next Q4 bei gleichem Text ohne Drafter 31,92 → 34,47 TG, mit MTP 71,93 → 76,51 TG. Separat im Standardsampling über zehn Aufgabenarten 65,81 → 73,28 TG mit MTP. Die Einzelclient-Messungen wurden nicht alternierend durchgeführt. Die Auswahl auf identischen Texten und die Stichproben im Standardsampling haben unterschiedliche Nenner. Weiterhin kein Nachweis für +50 % PP mit EXL3. Die [Nano-Analyse](NANO_TRACE63.md) greift den Gedanken der bedingten Fortsetzungswahrscheinlichkeit auf. Der folgende Stand bleibt historisch.
+
 **23.12.2026.** [PR #2366](https://github.com/gufo-org/gufo/pull/2366) ist ein offener Entwurf, geprüft bei `51034bbf`. Er betrifft Qwen3.8 Flash-Next und Qwen4 35B-A3B auf gfx1151. Der [Nano-PR #2350](https://github.com/gufo-org/gufo/pull/2350) verändert andere Kernel. Dessen übertragbare Messideen sind Lastverteilung, skalare Adressen und Wiederverwendung im Router. Die Kachelgrößen und MXFP4-Datenlayouts sind nicht für den EXL3-Pfad belegt.
 
 | Gufo Flash-Next Q4, Messungen des Autors | Vorher | Entwurf | Bewertung |

@@ -8,6 +8,15 @@ Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integ
 
 ## Nächste Untersuchung · Nano auf gfx1151
 
+**Verbindliche Reihenfolge für die nächste Runde** im [Backlog mit 34 Arbeitspaketen](NANO_BACKLOG63.md). [Tiefenanalyse](NANO_TRACE63.md) und [ausgeführte Rechenprüfungen](NANO_PROOFS63.md). Der Quellvergleich wurde nach dem dritten Commit von Gufo #2350 erneuert. Für 50 TG müssen bei unveränderter Ausbeute von Nano-PP 26,12 ms der 68,90 ms pro Runde entfallen. Selbst kostenloses Vorschlagen ergäbe rechnerisch nur 41,56 TG.
+
+1. **A0–A3, D0 und I0.** Reproduzierbaren Vergleich, Speicherreserve, Verifikation und Zellgrenzen belegen. Test62-Nano-PP als Basis erhalten.
+2. **D1–D3 und E0/E1 bzw. G1.** Vollständige Logits beim Vorschlagen vermeiden. Parallel die teuerste gemessene Stelle der vierzeiligen Zielprüfung angehen. I1 für vier Suchköpfe in einer Kachel und I2 für mehr als 131.072 Zellen isolieren.
+3. **P0–P5.** Für 2.000 PP im Bildchat müssen bei unveränderten Bildkosten 127.056 weitere Positionen in 48,96 s verarbeitet werden. Dichte Produkte und Expertendurchsätze vor pauschaler Batch-Erhöhung. I3 für die späte Suche gesondert bewerten.
+4. **L1–L4 und Z1–Z3.** Sichere Texttreffer nach Bildern, Kostenregel für die Breite und persistente Tool-Ergebnisse im Mock. Nach Einzelversuchen die tatsächlich freizugebende Kombination mit dem vollständigen Chat und separat gegen Gufo prüfen.
+
+Die folgende Übersicht ordnet die früheren Studien ein. Bei abweichender Reihenfolge hat der Backlog Vorrang.
+
 **Priorität ab 23.12.2026 ist NemoChonk Nano.** [Analyse bis zu den HIP-Kerneln](NANO_HW63.md) mit Nachrechnung der Feldwerte, Gufo, Loom, Strata und Referenzpfaden. [Muse](MUSE_HW63.md) bleibt für später dokumentiert. [Flash Next](FLASH_PP63.md) bleibt Nebenpfad. Diese Runde umfasst Analyse und Dokumentation. Test62 bleibt unverändert.
 
 Der aussagekräftigste Vergleich bei etwa 90k zeigt 65,70 gegen 41,04 ms pro Runde bei fast gleichem Ertrag. Das ergibt 35,13 gegen 55,74 TG. Der beobachtete Abstand von rund 50 Tok/s bei anderen Lasten ist kein pauschaler 130k-Wert. Bei 134.073 frischen Positionen mit neun Bildern fehlen Nano-PP noch 68,20 s bis 2.000 PP. [Gufo #2350](https://github.com/gufo-org/gufo/pull/2350) liefert konkrete Prefill-Ideen. [#2366](https://github.com/gufo-org/gufo/pull/2366) verbessert primär die Ausgabe der Qwen-Familie. Beide sind offene Entwürfe.

@@ -6,6 +6,7 @@
 
 | Status | Gegenstand |
 | --- | --- |
+| PASS | [Test62-Quellvergleich](NANO_TRACE63.md) mit 152/152 Sollwerten und [CPU-Modellen](NANO_PROOFS63.md) für Vorschlag, WMMA-Belegung und Auswahl. [34 Arbeitspakete](NANO_BACKLOG63.md) vorbereitet. |
 | NOT_RUN | [Nano-Analyse](NANO_HW63.md) mit Gufo #2350 und [Flash Next mit #2366](FLASH_PP63.md) dokumentiert. Neue GPU-Zeiten, Parität und Test63 stehen aus. |
 | PASS | [Gufo-Integration in OwnGufo](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md) übergeben. Die Rulith-Bauprogramme und Test62-Pakete bleiben unverändert. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
@@ -15,6 +16,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+23.12.2026 · **Vertiefung Nano.** [Quellbefunde](NANO_TRACE63.md) und [Backlog](NANO_BACKLOG63.md). Test44 mit 96/96 und Test62 mit 152/152 übereinstimmenden Sollwerten rekonstruiert. [CPU-Prüfungen](NANO_PROOFS63.md) mit 27.225 Verteilungspaaren, 19.920 Zuordnungen und 35 Auswahlfällen bestanden. Gufo #2350 bei `a24cc279` und [#2366](FLASH_PP63.md) bei `d8c50494` nachgeprüft. Vorrang für Vorschlagskopf und gemeinsame Zielprüfung. Schwelle bei 131.072 KV-Zellen isolieren. Keine Änderung an Engine, Profilen, CI oder Paketen. Native und GPU-Prüfung der Entwürfe NOT_RUN.
 
 23.12.2026 · **Priorität auf Nano korrigiert.** [Nachrechnung, Kernelpfade und Messplan](NANO_HW63.md) sowie [Roadmap](ROADMAP.md). Bei etwa 90k unterscheiden sich zwei lange Antworten um 24,66 ms je Runde bei fast gleicher Ausbeute. Test62-Nano-PP braucht bei 134.073 Positionen noch 68,20 s weniger bis zum Ziel. GDP- und Attention-Wechsel bei kleinen Zielgraphen sowie die MMQ-Grenze 3.276/3.277 prüfen. Gufo #2350 für Nano-PP und #2366 für Flash-Decode separat bewertet. Keine Änderung der Software oder Profile.
 
