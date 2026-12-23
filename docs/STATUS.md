@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R5 · aktuell.** [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) läuft. Zwei künstliche Bilder mit jeweils einer gezielt aktivierten Patchgruppe und endlichen Gewichten als [Reproduktion](../verification/test63/r5/overflow_http.py) für den ursprünglichen R4-Server vorbereitet. Die beiden Positionen sind im Versuch vorgegeben.
+**R5 · aktuell.** Im [unveränderten R4](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) mit ausschließlich endlichen Eingaben exakt die vorgegebenen Zeilen 3 und 449 als jeweils vollständig ungültig reproduziert. F32-Gegenproben erfolgreich. [R5-MTMD](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) gebaut, Quellen und Imports geprüft. Integrierter A/B-Paketlauf gestartet.
 
 **R4 · Gerätetest.** [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
 
@@ -37,6 +37,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Im [unveränderten R4](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) mit ausschließlich endlichen Eingaben exakt die vorgegebenen Zeilen 3 und 449 als jeweils vollständig ungültig reproduziert. F32-Gegenproben erfolgreich. [R5-MTMD](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) gebaut, Quellen und Imports geprüft. Integrierter A/B-Paketlauf gestartet.
 
 23.12.2026 · [Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) läuft. Zwei künstliche Bilder mit jeweils einer gezielt aktivierten Patchgruppe und endlichen Gewichten als [Reproduktion](../verification/test63/r5/overflow_http.py) für den ursprünglichen R4-Server vorbereitet. Die beiden Positionen sind im Versuch vorgegeben.
 

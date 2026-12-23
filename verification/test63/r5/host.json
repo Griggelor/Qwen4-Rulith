@@ -1,0 +1,23 @@
+{
+  "commit": "6c8ff3600b8389c7246f74cad74fcf0a7412a6e7",
+  "run": 51389879153,
+  "id": 17687751651,
+  "digest": "b21c922dd4fd98e1308bfa765898f015b8837202a61fec798112ecaf9ef64c17",
+  "label": "internal-r5-link-inputs",
+  "images": {
+    "mtmd.dll": {
+      "bytes": 2169856,
+      "sha256": "58756690787c96b29d3cab3b45427602e70947348cfe47dbb0d2a6d0e0da3448"
+    }
+  },
+  "inputs": {
+    "clip.cpp": "6e76cdb6c515dcce6ffbf61ffd4959a0206e654c6dff7ca45c0f63807d580e02",
+    "models/models.h": "ec2ff81e6e306dbded3db4fb7fc41fa037c5784343c25e400b909fc382ffa5df",
+    "models/pixtral.cpp": "cae02d2f2edf0a625afac954ff1aabcba3ad66488a0728c90dced8584a3666eb"
+  },
+  "output": {
+    "clip.cpp": "1f202dbb2c3d76553333afe344388a94a1d6ab9016de1ec6718486b04a5166a2",
+    "models/models.h": "8c2dbbf54ec98267ac31bed51b116ee0d58b56ab17990d0e0daf132f92fd3253",
+    "models/pixtral.cpp": "031e02d2c4f2c60ade23b72cd4be9663117dc97a162aa905141464a05955a714"
+  }
+}
