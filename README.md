@@ -1,12 +1,20 @@
 # Qwen4-Rulith
 
+**Test66 Nano Complete** · [Test66-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260/artifacts/17716839893) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
+
+Verifizierte Wörterbuchvorschläge und adaptive MTP-Breite für Nano mit separatem Q8_0-Kopf. Bildverarbeitung mit BF16 und FP32-Akkumulation wie in Test65. Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Eine reale Leistungsmessung steht aus.
+
+[Änderungen und Tests](docs/TEST66.md) · [Feldbefund Test65](docs/FIELD65.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+## Vergleichsstand
+
 **Test65 Nano Complete** · [Test65-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
 Nano auf Strix Halo mit BF16-Matrixprodukten und FP32-Akkumulation für Bilder. Test64-Server, Q4_K_XL, Q8_0-MTP und der Textpfad bleiben erhalten. Windows-CPU-Tests und beide Scanner bestanden. Die Prüfung unter Studio mit der Radeon 8060S steht aus.
 
 [Änderungen](docs/TEST65.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-## Vorherige Version
+## Weitere Vorgänger
 
 **Test64 Nano Complete** · [Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Einrichtung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
@@ -84,7 +92,7 @@ Der [lange Nano-Agentenlauf](docs/AGENT59.md) und die [Strix-Recherche](docs/STR
 
 [Test57 für Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50826604971/artifacts/17450841573) · [Änderungen](docs/BUILD57.md) · [Feldbericht](docs/FIELD57.md) · [Reproduktion](verification/analysis57/README.md)
 
-## Vorherige Versionen
+## Weitere Vorgängeren
 
 [Test56 und Paarsteuerung](docs/BUILD56.md) · [Test55 im Feld](docs/FIELD55.md) · [Test55-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50805586325/artifacts/17441606312) · [Frühere Pakete](docs/PORTABLE.md)
 

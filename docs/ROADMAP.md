@@ -1,3 +1,17 @@
+# Test66 · Geräteprüfung mit aktivem Wörterbuch
+
+[Start](START_HERE.md) · [Test66](TEST66.md) · [Feldmessung Test65](FIELD65.md) · [Alle Arbeitspakete](NANO_BACKLOG63.md)
+
+| Priorität | Stand | Nächster Nachweis |
+|---|---|---|
+| L1–L2, R0–R1, D0 | Textindex über Prompt, Werkzeuge, Denken und Ausgabe. Exakte Verifikation getrennt von MTP. | Kurzer Chat, langer Verlauf und Medien einzeln. Angebot, Annahme, Ablehnungspositionen und Zeit je Folgetoken gegen Test65 und Schattenlauf. |
+| D1–D5, H0–H1 | Adaptive Modellbreiten 1–3, Kopien bis 5. Zeitstichproben des Kopfes sind dem Entwurf oder Ziel zugeordnet. | Feste Breiten bei gleicher Eingabe abwechseln. Neue Q8_0-Kernel erst nach Ausführungsnachweis und Paritätsvergleich. |
+| A0–A3, P0–P6, Z1 | Getrennte Messung der NextN-Wartezeit und Ausgabeprüfung. BF16-Bildpfad bleibt erhalten. | Im selben Lauf 131.072 frische Textpositionen, 512 oder mehr Folgetokens und separater Bildfall mit neun plus eins. |
+| I0–I4, E0–E2, G1–G3 | INDEX und GATHER bleiben im bisherigen Profil. | Geräteparität, Expertengruppen und GDP separat nach Zeitanteil prüfen. |
+| L3–L4, R2–R5, F0–F3, M0–M1, Z2–Z3 | Gemischte Ketten, Baumvorschläge und DFlash2 bleiben Forschungsaufgaben. | Echte Gewichte, Rückrollnachweis, Speicherbedarf und fehlerfreie Werkzeugwirkungen vor Freigabe. |
+
+Ziele bleiben 2.000 Promptpositionen/s und 50, später 70 Ausgabetokens/s im selben Lauf. Mindestens drei abwechselnde Paare mit identischen Eingaben für Kausalaussagen. Frühere Abschnitte dokumentieren den jeweiligen Stand.
+
 # Test65 · Erste Geräteprüfung
 
 [Start](START_HERE.md) · [BF16-Prüfprotokoll](TEST65.md) · [Backlog](NANO_BACKLOG63.md)

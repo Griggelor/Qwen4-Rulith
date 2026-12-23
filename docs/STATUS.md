@@ -2,9 +2,15 @@
 
 [Aktiver Zweig test66-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test66-strix) · [Testplan](TEST66.md)
 
-In Entwicklung. Test65 bleibt der portable Vergleichsstand. PASS für lokale Index-, Breiten- und Grenzwerttests auf der CPU. Windows-Server gebaut. Vollständiges Paket, Scanner und Geräteversuch stehen aus.
+**[Test66-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260/artifacts/17716839893)** · [Einrichtung](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md)
+
+PASS für Windows-Bau, synthetische CPU-Tests, Archivabgleich und beide Scanner. NOT_RUN für Studio mit echtem Modell auf der Radeon 8060S. [Test65](FIELD65.md) bleibt der Gerätevergleich. Test63 R2 bleibt gesperrt.
 
 ## Verlauf
+
+[Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260) abgeschlossen. Alle 335 Dateien sind einzeln abgeglichen. Der Zusatzversuch mit kleinem CPU-Modell ist vom auslieferbaren Paket getrennt.
+
+[Isolierter Windows-HTTP-Test](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51463663711) PASS. Bei absichtlich unpassender Fortsetzung blieben 37 von 40 angebotenen Tokens erhalten. Beim exakten Wiederholungsfall waren es 47 von 47 in 16 Kopierrunden. Beide Ergebnisse wiederholten sich mit abgeschalteter Adaption. Im Schattenbetrieb gab es keine Kopierrunde und pro Testanfrage je acht MTP-Runden der Breiten 1, 2 und 3. Der explizite Seed sperrte die automatische Suche. Alle neun Antworten enthielten die erwarteten 64 Tokens. Die Testform verwendet synthetische F32-Gewichte, erzwungene Ausgabe und maximal drei Entwurfstokens. Die Messung belegt die Funktionsweise, keine reale Trefferquote.
 
 [Serverbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51462874506) und Sanitizer bestanden. Nur zwei Serverquelldateien unterscheiden sich von den Test64-Pins. Beide entsprechen den lokal erzeugten Hashes. Die lokale Montage aus zwei geprüften Archiven erhält alle 1.001 benannten Exporte. Die unveränderten Test65-Bildmodule und der ursprüngliche Test64-Vergleich bleiben getrennt. Sechs Auswertetests einschließlich Zeitabgleich bestanden.
 

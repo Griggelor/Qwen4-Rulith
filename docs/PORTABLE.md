@@ -1,5 +1,13 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test66 · Nano Complete
+
+[Test66-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260/artifacts/17716839893) · 153.611.389 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260) · [Nachweis](../verification/test66/complete.json)
+
+SHA-256 `73f0ed52e58a26f29c6da57c96815565ba082d453c69be3c672fc3dbe49fb5cb`
+
+335 Dateien. Gegenüber Test65 unterscheiden sich nur Server-DLL, Manifest und Starttext. Der Launcher, die beiden Kpacks, HIP, MTMD sowie alle Lizenzhinweise bleiben unverändert. Windows-CPU-Tests, unabhängiger Dateivergleich, Defender und ClamAV bestanden. GPU und Bildqualität auf der 8060S noch offen. GitHub meldet als Ablaufzeit 2027-01-22T23:36:29Z. [Studio-Einrichtung](START_HERE.md).
+
 ## Test65 · Nano Complete
 
 [Test65-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213) · 153.603.335 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385) · [Nachweis](../verification/test65/complete.json)
