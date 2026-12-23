@@ -69,6 +69,7 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -I research/test63/mix -fsanitize=undefined -fno-sanitize-recover=all verification/test63/mix/test_mix.cpp -o /tmp/mix63
           /tmp/mix63
           python3 verification/test63/mix/test_apply.py
+          python3 verification/test63/sampling/test_sampling.py engine
           python3 verification/test63/mix/test_oracle.py
           python3 verification/test63/experts/test_expert63.py
           python3 verification/test63/index/test_index63.py

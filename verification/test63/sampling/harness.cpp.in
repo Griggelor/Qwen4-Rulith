@@ -1,0 +1,133 @@
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
+#include <random>
+#include <vector>
+using llama_token = int32_t;
+struct llama_token_data { llama_token id; float logit; float p; };
+struct llama_token_data_array { llama_token_data * data; size_t size; int64_t selected; bool sorted; };
+#define GGML_ASSERT(x) assert(x)
+/* EXTRACTED_SOURCE */
+
+static bool near(double a, double b, double error = 1e-6) { return std::abs(a-b) < error; }
+static llama_token_data_array arr(std::vector<llama_token_data> & v) { return {v.data(), v.size(), -1, true}; }
+static llama_token pick(std::vector<llama_token_data> & p, const std::vector<llama_token_data> * q,
+                        llama_token x, std::mt19937 & rng, bool & stop) {
+    auto a = arr(p); std::vector<double> scratch;
+    return p[spec_select(a, q, x, rng, scratch, &stop)].id;
+}
+
+static void tests_select() {
+    std::mt19937 rng(567);
+    bool stop = false;
+    // Proposed token has zero target mass: the correction must use remaining p,
+    // including the target token which was absent from q.
+    std::vector<llama_token_data> p{{0,0,0},{1,0,1}};
+    std::vector<llama_token_data> q{{0,0,1}};
+    assert(pick(p,&q,0,rng,stop)==1 && stop);
+    // Delta with p(x)=1 cannot reject.
+    p={{0,0,1},{1,0,0}};
+    for(int i=0;i<1000;++i) assert(pick(p,&q,0,rng,stop)==0 && !stop);
+    // Missing proposal distribution always draws p and ends the round.
+    p={{0,0,0},{1,0,1}};
+    assert(pick(p,nullptr,0,rng,stop)==1 && stop);
+    // q present but q(x) absent: source uses target draw and reports a match.
+    p={{0,0,1},{1,0,0}};
+    q={{1,0,1}};
+    assert(pick(p,&q,0,rng,stop)==0 && !stop);
+    p={{0,0,0},{1,0,1}};
+    assert(pick(p,&q,0,rng,stop)==1 && stop);
+    // q contains x and x is absent from target: forced rejection.
+    p={{1,0,1}}; q={{0,0,1}};
+    assert(pick(p,&q,0,rng,stop)==1 && stop);
+    // Invalid q with zero residual exercises fallback to p; not a legal q.
+    p={{0,0,1}}; q={{0,0,1},{1,0,1}};
+    assert(pick(p,&q,1,rng,stop)==0 && stop);
+    // Duplicate IDs are NOT summed by spec_q_of: caller must supply unique IDs.
+    q={{9,0,0.2f},{9,0,0.8f}};
+    assert(near(spec_q_of(q,9),0.2) && !near(spec_q_of(q,9),1.0));
+    // Across positions the same token uses that position's different q.
+    std::vector<llama_token_data> a{{2,0,.2f},{3,0,.8f}}, b{{2,0,.8f},{3,0,.2f}};
+    assert(near(spec_q_of(a,2),.2) && near(spec_q_of(b,2),.8));
+    p={{2,0,.5f},{3,0,.5f}};
+    int accepted_a=0, accepted_b=0;
+    for(int i=0;i<100000;++i) {
+        bool s1=false, s2=false;
+        (void) pick(p,&a,2,rng,s1); (void) pick(p,&b,2,rng,s2);
+        accepted_a += !s1; accepted_b += !s2;
+    }
+    assert(accepted_a==100000 && near(double(accepted_b)/100000,.625,.007));
+}
+
+static void tests_filters() {
+    std::vector<llama_token_data> candidates{{10,float(std::log(4.0)),0},{11,float(std::log(2.0)),0},
+                                             {12,0,0},{13,float(std::log(.5)),0},{14,-INFINITY,0}};
+    auto a=arr(candidates); std::vector<llama_token_data> q; std::mt19937 rng(123);
+    auto draw = [&](float temp,int k,float top_p,float min_p,float scale) {
+        llama_token id=common_sampler_spec_draw_q(&a,temp,k,top_p,min_p,scale,rng,q);
+        assert(std::any_of(q.begin(),q.end(),[&](const llama_token_data & v) { return v.id==id && v.p>0; }));
+    };
+    draw(.5f,2,1,0,1); assert(q.size()==2 && near(q[0].p,.8) && near(q[1].p,.2));
+    draw(.5f,0,.6f,0,2); assert(q.size()==2 && near(q[0].p,2.0/3) && near(q[1].p,1.0/3));
+    draw(1,0,1,.3f,1); assert(q.size()==2 && q[0].id==10 && q[1].id==11);
+    draw(1,0,1,0,1); assert(q.size()==4 && near(q[0].p,4.0/7.5) && near(q[3].p,.5/7.5));
+    // A non-finite logit terminates the candidate prefix; later finite entries are ignored.
+    candidates[2].logit=-INFINITY; a=arr(candidates);
+    draw(1,0,1,0,1); assert(q.size()==2);
+}
+
+static void tests_distribution() {
+    constexpr int n=200000;
+    std::vector<llama_token_data> p{{0,0,.2f},{1,0,.3f},{99,0,.5f}};
+    std::vector<llama_token_data> logits{{0,float(std::log(.6)),0},{1,float(std::log(.3)),0},
+                                         {99,float(std::log(.1)),0}};
+    auto c=arr(logits); std::vector<llama_token_data> q;
+    std::mt19937 proposal_rng(8801), target_rng(9912);
+    int counts[3]={}, accepted=0;
+    for (int i=0;i<n;++i) {
+        llama_token x=common_sampler_spec_draw_q(&c,1,0,1,0,1,proposal_rng,q);
+        bool stop=false;
+        auto y=pick(p,&q,x,target_rng,stop);
+        ++counts[y==0?0:y==1?1:2];
+        if (!stop) ++accepted;
+    }
+    assert(near(double(counts[0])/n,.2,.006));
+    assert(near(double(counts[1])/n,.3,.006));
+    assert(near(double(counts[2])/n,.5,.006));
+    assert(near(double(accepted)/n,.6,.006));
+    // Delta and small target mass: the resulting output still follows target p.
+    p={{0,0,.01f},{99,0,.99f}}; q={{0,0,1}};
+    int rare=0; target_rng.seed(9912);
+    for(int i=0;i<n;++i) { bool stop=false; rare+=pick(p,&q,0,target_rng,stop)==0; }
+    assert(near(double(rare)/n,.01,.002));
+}
+
+static void tests_seeds() {
+    std::vector<llama_token_data> logits{{1,0,0},{2,0,0}};
+    std::vector<llama_token_data> p{{1,0,.5f},{2,0,.5f}};
+    std::mt19937 a(42),b(42),va(88),vb(88),other(43);
+    bool differs=false;
+    for (int i=0;i<256;++i) {
+        auto ar=arr(logits); std::vector<llama_token_data> qa,qb,qc;
+        const auto x=common_sampler_spec_draw_q(&ar,1,0,1,0,1,a,qa);
+        const auto y=common_sampler_spec_draw_q(&ar,1,0,1,0,1,b,qb);
+        const auto z=common_sampler_spec_draw_q(&ar,1,0,1,0,1,other,qc);
+        assert(x==y && qa.size()==qb.size());
+        for(size_t j=0;j<qa.size();++j) assert(qa[j].id==qb[j].id && qa[j].p==qb[j].p);
+        bool sa=false,sb=false;
+        assert(pick(p,&qa,x,va,sa)==pick(p,&qb,y,vb,sb) && sa==sb);
+        differs |= x!=z;
+    }
+    assert(differs);
+}
+
+int main() {
+    tests_select();
+    tests_filters();
+    tests_distribution();
+    tests_seeds();
+    std::cout << "PASS: extracted select, q lookup/draw, filters, residual, seeds and empirical distribution\n";
+}

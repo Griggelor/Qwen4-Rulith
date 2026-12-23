@@ -5,6 +5,8 @@
 
 **Nächste Entscheidung.** Der [Kandidatentest](../verification/test63/head/README.md) sperrt eine Ersetzung des Zielkopfs. Volle Vorschlagsgitter mit echten Eingaben prüfen, bevor Speicher für einen Geräteindex reserviert wird. Die [synthetischen R2/R4/R5-Prüfungen](../verification/test63/replay/README.md) und [F0](../verification/test63/f0/README.md) bleiben eigenständig. Das Gerät muss zuerst die Verteilung der Kosten und die Gültigkeit der neuen Pfade zeigen.
 
+**D0/I1.** Eindeutige IDs pro Position und die tatsächlich benutzte Filterreihenfolge verlangen. Das skalare FP32-Modell stimmt bei F16/F32-Schlüsseln überein. Vor einer Übernahme des Indexers fehlen WMMA-Vergleich, Reihenfolge, Attention und Durchsatz. Die [Paarprüfung](../verification/test63/metrics/README.md) lässt nur denselben Lauf für PP und TG gelten.
+
 ## Ausgangsplan bis Test62
 
 # Roadmap · Nano und Flash Next auf der Radeon 8060S

@@ -31,3 +31,16 @@ Test63 kann zusätzlich zum alten `TEST62`-Marker einen `TEST63`-Marker desselbe
 `rates` bleibt zum Vergleich mit FIELD62 auf Verifikationen bezogen. `all_rounds63` berücksichtigt zusätzlich protokollierte direkte Schritte und erscheint nur bei ausgeglichener Gesamtrechnung. Replay wird getrennt gezählt. Abbruch innerhalb einer bereits geprüften Kette kann eine Differenz verursachen. Die Quelle 0 bei positiven Vorschlägen bleibt ohne Replay unbekannt. Die Nummern von Slotauftrag und Runde werden verworfen. Ein bestätigter Graphpfad allein setzt keinen Dispatch-Marker.
 
 Die Diagnose gruppiert E0 nach Zeilenzahl und prüft U, Häufigkeiten und 10 Routen pro Zeile. Defekte Proben werden gezählt und verworfen. W1 und W2 liegen innerhalb von MoE. Der GPU-Zeitbereich, überlappende Kategorien und inklusive Bildzeiten dürfen nicht addiert werden. Die Zahl der Bildabschnitte ist keine Bildanzahl. Auch bei 7.017 Zeilen muss die Zuordnung zu neun Bildern extern belegt werden. Diagnoseprofile einschließlich der Speicher- und Rundenausgabe bleiben vom Durchsatzvergleich getrennt.
+
+## Enger A/B-Test für den kalten 130k-Textfall
+
+Entwickler können ab Python 3.11 mit `python verification/test63/metrics/campaign.py <private.json>` eine private Liste aus mindestens drei abwechselnden PP/Kandidat-Paaren prüfen. Für jeden Lauf einen neu gestarteten, bereits geladenen Ein-Slot-Server mit genau einer Anfrage verwenden. Nur derselbe Test63-Bau, gleiche 2.048er Batchgrößen, beide historischen Tabellen, 262.144 Kapazität, null Wiederverwendung und 131.072 frische Textpositionen mit mindestens 512 Ausgabetokens. Je Serie nur Duo, Index oder Gather. Duo braucht Standard-Seed, echte adaptive Wahl und MTP-Vorschläge. Alle Varianten brauchen einen belegten gruppierten PP-Aufruf. Der erste Dispatch kann bereits bei der Graphaufnahme erfolgen. Deswegen bleibt die Gerätebestätigung extern.
+
+Jedes Element der Liste enthält folgende Felder.
+
+- `log` ist der Pfad zur privaten UTF-8-Prozessdatei. Identische Logdateien werden nur einmal zugelassen.
+- `private` enthält alle in `campaign.py` unter `KEYS` genannten Angaben. Identitäten lokal anhand der tatsächlichen Shards, des Projektors, des Templates und des Eingabestands ermitteln. Die Angaben müssen in der gesamten Serie identisch sein. `seed_status` ist bei Duo `adaptive_default`, `media_count_and_geometry` ist 0.
+- `checks` enthält einzeln bestätigte boolesche Werte für `loaded`, `fresh_slot`, `no_resume`, `no_truncation`, `no_retry`, `no_spill`, `no_loop`, `parity_checked`, `task_correct` und `unchanged_except_profile`. Bei fehlender Bestätigung bricht die Paarprüfung ab. Fehlläufe separat mit dem Einzellogwerkzeug dokumentieren.
+- `measurements` enthält `ttft_ms` vom Absenden bis zum ersten empfangenen Inhalt und `peak_bytes` aus einer einheitlichen externen Speichermessung. Keine Ableitung der TTFT aus dem Prompt-Timer.
+
+Der Bericht vergleicht die vier Zielpaare ausschließlich innerhalb jedes einzelnen Kandidatenlaufs. Keine Kombination getrennter Maxima. Metadaten und Häkchen stammen vom Bediener. Das Programm bestätigt weder Quellenidentität noch Geräteparität unabhängig. Deshalb bleibt der Bericht auch bei erfüllten Schwellen UNQUALIFIED. Private Daten und Messprotokolle nicht in Git einchecken.

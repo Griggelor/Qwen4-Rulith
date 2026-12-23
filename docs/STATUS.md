@@ -17,6 +17,8 @@
 
 23.12.2026 · [Zustands- und Werkzeugreferenz](../verification/test63/replay/README.md), [PP-Planer](../verification/test63/prefill/README.md), [Runden- und Expertenbilanz](../verification/test63/metrics/README.md). Die erste HIP-Kompilierung läuft separat. Keine Messung am Benutzergerät.
 
+23.12.2026 · [43 CPU-Tests in CI](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51320640348) bestanden. Lokal sechs zusätzliche Fälle für die [Paarbildung](../verification/test63/metrics/README.md) und den [Vierkopfvergleich](../verification/test63/tiles/README.md). [Vier unveränderte Quellfunktionen](../verification/test63/sampling/README.md) separat kompiliert und mit synthetischen Ziehungen geprüft. Doppelte IDs innerhalb einer Vorschlagsverteilung liefern nur den ersten Eintrag und sind für einen neuen Pfad ausgeschlossen.
+
 ## Archiv bis Test62
 
 # Stand Test62 · test62-strix · 23.12.2026

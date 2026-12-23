@@ -13,7 +13,7 @@ FIELD = re.compile(r'(\w+)=([^\s]+)')
 TAG = re.compile(r'\bQ4R_(\w+)\s+([^\r\n]*)')
 INTEGER = re.compile(r'[0-9]{1,18}\Z')
 NUMBER = re.compile(r'[0-9]{1,18}(?:\.[0-9]{1,9})?\Z')
-SOURCES = {'mtp', 'copy', 'lookup'}
+SOURCES = {'mtp', 'copy', 'lookup', 'target', 'dflash2', 'replay', 'restore', 'lexicon', 'phrase'}
 
 
 def number(d, key, integer=False):
@@ -86,6 +86,15 @@ def summarize(lines, build):
             observed.update({k: n(k) for k in ('batch', 'ubatch')})
         elif tag == 'NANO62' and 'admission' in d:
             observed.update({k: n(k) for k in ('table', 'sampled_table', 'table_opt_in', 'qscale', 'active')})
+        elif tag == 'NANO62' and 'proposed' in d:
+            src = d['source']
+            if src not in ('mtp','copy','lookup'): raise ValueError('proposal source')
+            if n('replay'): src='replay'
+            counts[src+'_execution_samples'] += 1
+            counts[src+'_sample_proposals'] += n('proposed')
+        elif tag == 'NANO60_CHOICE':
+            if not 1 <= n('width') <= n('cap') <= 3: raise ValueError('width')
+            counts['adaptive_width_'+str(n('width'))] += 1
         elif tag == 'NANO_PREFILL62' and d.get('dispatch') == '1':
             observed['gather_dispatch_seen'] = 1
         elif tag == 'MTP62' and 'dense' in d:
@@ -111,8 +120,14 @@ def summarize(lines, build):
                     gpu_us[k] += number(d, k)
                 for k in ('head_us','dense_us','gather_us','copy_us','conv_us','norm_us','w1_us','w2_us','span_us'):
                     if k in d: gpu_us[k] += number(d, k)
-        elif (tag == 'MTP62' and 'fenced' in d) or (tag == 'TOPK62' and d.get('checked') == '1'):
+        elif tag == 'MTP62' and 'fenced' in d:
             counts['diagnostic'] += 1
+            for key in ('target_wait_us','get_us','draft_submit_us','draft_wait_us','copy_us'):
+                counts['fenced_'+key] += n(key)
+        elif tag == 'TOPK62':
+            if 'dispatch' in d: observed['topk_dispatch_seen']=n('dispatch')
+            if d.get('checked') == '1': counts['diagnostic'] += 1
+            if 'mismatch' in d and n('mismatch'): counts['issues'] += 1
         elif tag in ('REPEAT58', 'HTTP62'):
             counts['issues'] += 1
         elif tag == 'IMAGE62':
@@ -167,7 +182,7 @@ def summarize(lines, build):
             source = d.get('source')
             if source not in SOURCES: continue
             width, rounds, offered, kept, us = (n(k) for k in ('width', 'rounds', 'offered', 'kept', 'through_us'))
-            if not width or offered != width * rounds or kept > offered: raise ValueError('round accounting')
+            if (not width and source != 'target') or offered != width * rounds or kept > offered: raise ValueError('round accounting')
             sources[source].update(rounds=rounds, offered=offered, accepted=kept, through_us=us)
         elif tag == 'REQUEST':
             if current is not None: raise ValueError('overlap')
@@ -190,7 +205,10 @@ def summarize(lines, build):
                 raise ValueError('inconsistent end')
             current['clean_end'] = n('stream_through') == n('gen') and n('stop') == 1 and not (n('restores') or n('replay'))
             if not current['clean_end']: counts['issues'] += 1
-            current['pp_tps'] = ratio(1000 * current['pp'], current['pp_ms'])
+            current['pp_tps'] = ratio(1000 * current['pp'], current['pp_ms']) if current['pp'] else None
+            current['tg_tps'] = ratio(1000 * (current['gen']-1), current['gen_ms']) if current['gen']>1 else None
+            current['route_seen_by_end'] = {k:bool(observed.get(k)) for k in ('gather_dispatch_seen','index63_dispatch_seen','gather63_dispatch_seen')}
+            current['route_seen_by_end']['mtp'] = counts['mtp_sample_proposals'] > 0
             # Mathematical budgets only, not a qualification decision.
             current['p6_budget_ms'] = {str(t): 1000 * current['pp'] / t for t in (2500, 3000)}
             current['p6_case'] = ('cold_text' if current['cached']==0 and current['pp']==131072 and current['image_chunks']==0 else
@@ -200,8 +218,10 @@ def summarize(lines, build):
     if not starts or engines != 1 or not model or not rows or current is not None:
         raise ValueError('incomplete log')
     if image_chunks: counts['issues'] += 1
+    if starts['TEST63'] and starts['TEST62'] and observed['test63_enabled'] > observed['test62_enabled']:
+        raise ValueError('inconsistent master')
     source_totals = {k: dict(v) for k, v in sorted(sources.items())}
-    sums = {k: sum(v[k] for v in sources.values()) for k in ('rounds', 'offered', 'accepted')}
+    sums = {k: sum(v[k] for src,v in sources.items() if src not in ('target','restore')) for k in ('rounds', 'offered', 'accepted')}
     expected = {'rounds': sum(r['verifies'] for r in rows), 'offered': sum(r['drafted'] for r in rows), 'accepted': sum(r['accepted'] for r in rows)}
     accounting = 'MATCH' if sources and sums == expected else ('INCOMPLETE_OR_MISMATCH' if sources else 'NOT_OBSERVED')
     r63_totals = {k: sum(v[k] for v in rounds63.values()) for k in ('rounds','offered','accepted','following')}
