@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R3 · aktuell.** [Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361182148) fand einen reproduzierbaren Folgefehler. NaN ab Zeile 32 abgefangen, null Ausgabetokens, Speicherung abgewiesen. Trotz entfernter Sequenz zeigte der gesunde Folgeprompt ab Zeile 0 wieder NaN. Nach Abbruch im Einzelbetrieb auch die zugrunde liegenden Speicher von Ziel und Draft synchronisieren und löschen. Neubau für denselben Gegenversuch.
+**R3 · aktuell.** Gesunden Referenzwert vor der Fehlerprovokation ergänzen, nach jedem Abbruch identische Antwort und leeren Cache prüfen. Gegenprobe mit bisherigem Host parallel zum Neubau. Ohne bestätigte Pufferlöschung keine Auslieferung.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -26,6 +26,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Gesunden Referenzwert vor der Fehlerprovokation ergänzen, nach jedem Abbruch identische Antwort und leeren Cache prüfen. Gegenprobe mit bisherigem Host parallel zum Neubau. Ohne bestätigte Pufferlöschung keine Auslieferung.
 
 23.12.2026 · [Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361182148) fand einen reproduzierbaren Folgefehler. NaN ab Zeile 32 abgefangen, null Ausgabetokens, Speicherung abgewiesen. Trotz entfernter Sequenz zeigte der gesunde Folgeprompt ab Zeile 0 wieder NaN. Nach Abbruch im Einzelbetrieb auch die zugrunde liegenden Speicher von Ziel und Draft synchronisieren und löschen. Neubau für denselben Gegenversuch.
 
