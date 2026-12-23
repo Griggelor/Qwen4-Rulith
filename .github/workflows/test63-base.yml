@@ -1,0 +1,55 @@
+name: Test63 verify baseline sources
+on:
+  push:
+    branches: [test63-strix]
+    paths: ['.github/workflows/test63-base.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - name: Save pinned development inputs and notices for independent source checks
+        shell: python
+        run: |
+          import json, shutil, pathlib
+          root = pathlib.Path('work/rulith/src/llama.cpp')
+          for name in list(json.loads(pathlib.Path('research/test62/expected.json').read_bytes())) + ['LICENSE']:
+              target = pathlib.Path('work/verified') / name
+              target.parent.mkdir(exist_ok=True,parents=True)
+              shutil.copyfile(root/name,target)
+          shutil.copytree(root/'licenses','work/verified/licenses')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-source-check
+          path: work/verified/
+          retention-days: 1
+          if-no-files-found: error
