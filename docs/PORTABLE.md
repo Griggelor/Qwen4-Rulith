@@ -1,5 +1,13 @@
 # Portable Windows-Bauten für gfx1151
 
+## R3 · ein Diagnosepaket für Windows x64
+
+[Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) · Artefakt 17674024881 · 153.584.890 Byte · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) · [Artefaktdaten](../verification/analysis63/complete-r3.json)
+
+SHA-256 `5064501bcf0841da385d211a741ddbd6b484ae3826fb31563f2372b63b25e5d9`
+
+[Einrichtung](START_HERE.md) · [Änderungen](TEST63R3.md). GitHub meldet als Ablaufzeitpunkt 2027-01-22T15:07:16Z. Das Archiv enthält 335 Dateien einschließlich beider Kpacks. Keine weiteren Downloads erforderlich. Defender und ClamAV meldeten beim geprüften Archiv und den entpackten Dateien keinen Fund. Browserwarnungen beachten und bei Warnung abbrechen. Geräteprüfung offen.
+
 ## R2 · Archivnachweis
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Untersuchung und offene Freigabe](FIREFOX63R2.md).

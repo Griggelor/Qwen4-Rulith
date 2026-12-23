@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R3 · aktuell.** [Erste Wiederanlaufprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363589898) mit und ohne MTP nach Pufferlöschung erfolgreich. Nach dem zweiten Abbruch wurden 141 gesunde Einträge aus dem vorigen Erfolg wiederverwendet. Für diese Gegenprobe Cache deaktivieren und 141 neu verarbeitete Zeilen verlangen. Tests gegen ungültige rohe Logits bestanden.
+**R3 · aktuell.** Ein Paket [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) für den [R3-Bildtest](START_HERE.md). [Windows, CPU und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) bestanden. [Zielschutz, Folgezustand, Prefill-Vorwahl und Kontextdiagnose](TEST63R3.md) umgesetzt. Erste ungültige Rechenoperation auf gfx1151, Geräteparität und Durchsatz bleiben offen.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -12,9 +12,12 @@
 
 | Status | Nachweis |
 | --- | --- |
+| PASS | [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914969) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) einschließlich der beiden Scans des ausgelieferten SHA-256. |
+| PASS | R3 · [Artefaktdaten](../verification/analysis63/complete-r3.json) und [Prüfprotokoll](../verification/test63/README.md). Ungültige Zielwerte abgefangen und Folgeanfragen auf synthetischem Nano geprüft. |
+| NOT_RUN | R3 · Nano UD-Q4_K_XL mit separatem Q8_0-Kopf, neun Bildern und realem Langkontext. Firefox-Prüfung beim Nutzer offen. |
 | FAIL | R2-Bildantwort bei 115.132 Positionen. Separater Folgeversuch überschritt 262.144 Plätze. |
-| PASS | R2 pausierte den fehlerhaften Draft ohne erneuten Sampler-Assert. Der Schutz erfasst die Zielausgabe noch nicht. |
-| BLOCKED | Weitere Verteilung wegen ungeklärter Firefox-Warnung. |
+| PASS | R2 pausierte den fehlerhaften Draft ohne erneuten Sampler-Assert. In R2 fehlte noch die Prüfung der Zielausgabe. |
+| BLOCKED | Weitere Verteilung von R2 wegen ungeklärter Firefox-Warnung. |
 | PASS | R2, [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) mit defektem synthetischem Draft-Kopf, drei Antworten mit identischen Zieltokens, anschließend gesunder Server. Werkzeug-, Vorlagen- und Rollback-Prüfungen sowie erneute Archivkontrolle bestanden. |
 | FAIL | R1, erster MTP-Vorschlag nach 115.132 frischen Positionen inklusive neun Bildern. Drei kürzere Antworten ohne und mit MTP erfolgreich. |
 | FAIL | Erste Complete-Ausgabe im Feld, drei Abbrüche vor der ersten Anfrage. Keine Leistungsmessung. |
@@ -26,6 +29,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Ein Paket [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) für den [R3-Bildtest](START_HERE.md). [Windows, CPU und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) bestanden. [Zielschutz, Folgezustand, Prefill-Vorwahl und Kontextdiagnose](TEST63R3.md) umgesetzt. Erste ungültige Rechenoperation auf gfx1151, Geräteparität und Durchsatz bleiben offen.
 
 23.12.2026 · [Erste Wiederanlaufprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363589898) mit und ohne MTP nach Pufferlöschung erfolgreich. Nach dem zweiten Abbruch wurden 141 gesunde Einträge aus dem vorigen Erfolg wiederverwendet. Für diese Gegenprobe Cache deaktivieren und 141 neu verarbeitete Zeilen verlangen. Tests gegen ungültige rohe Logits bestanden.
 

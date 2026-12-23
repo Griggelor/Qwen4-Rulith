@@ -1,11 +1,11 @@
-# Test63 · Feldtest pausiert
+# Test63 · Nano Complete R3 auf Strix Halo
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Beide Scanner](FIREFOX63R2.md) meldeten keinen Fund. Die Ursache ist offen. Der [vorliegende R2-Lauf](FIELD63R2.md) zeigt ungültige Werte im Bildchat und eine separate Kontextablehnung. Kein weiterer Test mit diesem Stand empfohlen.
+[Ein Komplettpaket für Windows herunterladen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) · [SHA-256 und Größe](PORTABLE.md) · [Diagnose und Grenzen](TEST63R3.md)
 
-[Prüfstand](STATUS.md) · [Paketnachweis](PORTABLE.md)
+1. Das GitHub-Artefakt `Test63-Nano-Complete-R3.zip` in einen neuen Ordner entpacken. Bei Sicherheitswarnung abbrechen. R2 bleibt gesperrt.
+2. In Unsloth Studio die bisherige Instanz entladen und den neuen Ordner `hip` wählen. `.kpack` daneben lassen. Nano mit demselben separaten Q8_0-Kopf und Projektor laden. Keine alten Slots übernehmen.
+3. Einmal den bisherigen langen Bildchat direkt im frischen Prozess öffnen, mit unverändertem Sampling. Die Diagnose ist eingeschaltet. Keine produktiven Schreibtests. Bei einer Schleife abbrechen und wieder den bisherigen Engine-Ordner wählen.
 
-Der Starter meldet `Q4R_VARIANT63 profile=Complete`. Die Vorwahl kombiniert gruppierten Prefill, adaptive MTP-Breite, gepackten Indexer und direkten Gather. Mit dem separaten Q8_0-Kopf bleibt die adaptive Breite gesperrt. MTP kann trotzdem laufen. Ausführliche Diagnose ist voreingestellt und kann den Durchsatz senken.
+Im Serverlog stehen `Q4R_ROUTE63R3`, `Q4R_CTX63R3` und bei aktivem MTP die Prüfungen `Q4R_HIDDEN63R3` und `Q4R_CARRY63R3`. Bei einem Abbruch sind der erste Fehler mit vorherigem Block und `Q4R_END55` wichtig. Private Rohlogs lokal behalten. Kein weiterer Paketvergleich nötig.
 
-Bei wiederholten Schleifen, unplausiblen Antworten, fehlerhaften Werkzeugaufrufen oder neuer Speicherauslagerung abbrechen und wieder den bisherigen Engine-Ordner wählen. Schreibtests nur mit isolierten Daten durchführen.
-
-[Funktionsumfang und Grenzen](BUILD63.md) · [Prüfnachweise](../verification/test63/README.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Offene Arbeiten](NANO_BACKLOG63.md)
+[Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Prüfprotokoll](../verification/test63/README.md) · [Backlog](NANO_BACKLOG63.md)

@@ -1,6 +1,6 @@
 # Nano · Arbeitsvorrat für Test63
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. [Status](STATUS.md). Die vier verfügbaren Beschleunigungspfade sind gemeinsam angefordert. R2 behält die Vorlagenreparatur und schützt vor [ungültigen Draft-Zeilen](FIELD63R1.md). Vor D1/H0 den [R2-Bildfehler](FIELD63R2.md) und die Kontextablehnung über A0/A1 und P0 eingrenzen. E0 benötigt mehrzeilige Stichproben. Bei gleicher Ausbeute müssen die gemessenen kurzen MTP-Runden von 61,47 auf unter 48,88 ms sinken, um die direkte Ausgabe zu übertreffen. Offen bleibt die getrennte Qualifikation des separaten MTP-Kopfes, bei dem die adaptive Breite im Startprotokoll inaktiv war. Kein weiterer Algorithmus wird dadurch automatisch abgenommen. Die ursprüngliche Reihenfolge und getrennte Referenzläufe unten beschreiben die Entwicklungsarbeit.
+**R3 · [Feldpaket](START_HERE.md).** [Zielprüfung und Wiederanlauf](TEST63R3.md) sowie Kontextzähler für A0/A1 und P0 implementiert und synthetisch geprüft. Der separate Kopf bleibt mit Referenz-Prefill im Fokus. Der [R2-Bildfehler](FIELD63R2.md) braucht einen Gerätelauf mit der neuen Diagnose. Kein Abschluss der Leistungs- oder Qualitätsnachweise. E0 benötigt mehrzeilige Stichproben. Bei gleicher Ausbeute müssen die gemessenen kurzen MTP-Runden von 61,47 auf unter 48,88 ms sinken, um die direkte Ausgabe zu übertreffen. Offen bleibt die getrennte Qualifikation des separaten MTP-Kopfes, bei dem die adaptive Breite im Startprotokoll inaktiv war. Kein weiterer Algorithmus wird dadurch automatisch abgenommen. Die ursprüngliche Reihenfolge und getrennte Referenzläufe unten beschreiben die Entwicklungsarbeit.
 
 **[OmegaLoop-Auswertung](OMEGALOOP63.md).** A1/R0 erfassen Kosten pro gestarteter Runde und je tatsächlich erreichter Position. L2/R2/R5 vergleichen frühe Zielprüfung mit bedingter Verlängerung. Der R2-Versuch im Backlog ist von der Paketrevision R2 zu unterscheiden.
 
@@ -8,13 +8,13 @@
 
 | Bereich | Was jetzt vorliegt | Noch erforderlich |
 | --- | --- | --- |
-| A0–A3, R0 | Matrix, Zeit- und Rundenbilanz nach Quelle, Breite und Kontext, Phasenproben und Paarauswertung | Private Identitäten, echte Runden-/GPU-Korrelation, separate Reserven, Client-TTFT |
+| A0–A3, R0 | R3-Zielschutz, Slotprüfung und Kontextzähler, Matrix, Zeit- und Rundenbilanz nach Quelle, Breite und Kontext, Phasenproben und Paarauswertung | Private Identitäten, echte Runden-/GPU-Korrelation, separate Reserven, Client-TTFT |
 | D0, D1, H0 | Vier echte Samplerfunktionen geprüft, CPU-Kandidatentest in voller Dimension einschließlich Fehlschlag | Echte Logits, Präsenz, Grammatik, RNG, Speicher und Zeit für den Vorschlag |
 | D2–D5, H1 | Zielprüfung unverändert | Erst nach gemessener Vorschlagsqualität, exakter Korrektur und Kostenbeleg |
 | E0–E2 | Diagnose für Expertenmultiplikität und W1/W2-Zeitfenster | Gerätehistogramme, Q8_1-Gruppen, Nutzen pro Ausführungsbreite |
 | G1–G3 | GDP-Rekurrenz und Faltung im Zeitbericht getrennt | Tatsächliche Mehrfacharbeit und Zustandskosten vor weiteren Fusionen |
 | I0–I4 | CPU-Orakel, I1 und I4 im Feldpaket gemeinsam angefordert und weiterhin einzeln schaltbar, I2-Mengenvergleich, optionaler Gerätetest | Reale WMMA-Scores, geordnete IDs, K/V-Sichtbarkeit, Attention, Fallback und Zeit. I3 erst mit validierter Auswahl |
-| P0–P6 | Proben, Budgetrechnung, P3-Kostenplaner und synthetischer Bildtest | Fünf Präfixtiefen, Projektion, Routen, Projektor, vollständiger Kaltlauf mit denselben Bildern |
+| P0–P6 | R3-Zeilenprüfung und Vorwahl für den separaten Kopf, Proben, Budgetrechnung, P3-Kostenplaner und synthetischer Bildtest | Fünf Präfixtiefen, Projektion, Routen, Projektor, vollständiger Kaltlauf mit denselben Bildern |
 | L1–L4 | Bestätigter Text im Schatten, synthetische Zustands- und Werkzeugprüfungen | Sichere Segmentgrenzen, Wiederholung, gültige MTP-Zeilen und Zeit bis zum bestätigten Ergebnis |
 | R1–R5 | R2-Schatten und CPU-Referenz, drei Bäume und Kostenwahl separat geprüft | Reale Quellen, Cache-Epochen, serielle Gegenprobe, Zustand je Elternknoten. Kein aktiver Baum |
 | F0–F3 | Originalheader und Konfiguration gegen Sollschema geprüft | Vollständige lokale Datei, Lizenz, Tokenizer, Abgriffe und Zustandsparität. Keine Gewichte im Paket |

@@ -2,9 +2,19 @@
 
 [Start](START_HERE.md) · [Pakete mit Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Engine-Diff](../research/test63/engine.patch)
 
+## R3 · ein Diagnosepaket
+
+Der [Hostbau](../.github/workflows/test63-host-r3.yml) prüft die festgelegte Test63-Quelle und das SDK, spielt Jinja- und MTP-Reparatur erneut aus dem Quellcode ein und erzeugt die neuen Module `llama-common.dll` und `llama-server-impl.dll`. Die beim Linken verwendeten CPU-Abhängigkeiten werden verworfen. Der [Paketbau](../.github/workflows/test63-r3.yml) prüft Lauf, Zweig, Commit, Artefaktname und SHA-256 der [ursprünglichen Complete-Ausgabe](../verification/analysis63/complete.json) und der [Hostmodule](../verification/test63/r3/host.json). Interne Actions-Eingaben laufen ab. Für einen späteren Neubau sind erneuter Export und erneuter Abgleich erforderlich.
+
+Der Starter wird aus der bisherigen Complete-Quelle mit `Q4R_AUTO_PP63R3=1` anstelle des direkten PP62-Standards gebaut. Bei gleichem Dateibestand ändern sich gegenüber Complete nur der Starter, die beiden Host-DLLs, der Einstiegstext und das Manifest. Alle HIP-Kernel, Modelllader, Laufzeitbibliotheken, Lizenzen und beide Kpacks bleiben erhalten. Im Manifest benennt `build_id` den neuen Hoststand. `sources.r3` enthält den Basisstand, Quell- und Modulprüfsummen sowie die Paketrevision. R2-Binärdateien sind kein Bau-Input.
+
+[Prüfprotokoll](../verification/test63/README.md) · [Routing, Sampling, Cache und Protokollierung](TEST63R3.md) · [Paket](PORTABLE.md)
+
+## Archiv · R2
+
 **Test63-Nano-Complete-R2 ist wegen einer Firefox-Malwarewarnung gesperrt.** [Aktueller Stand](START_HERE.md) · [Paketbau](../verification/test63/recovery/package.py) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973).
 
-## Was im Feldpaket aktiv ist
+## Was im Feldpaket R2 aktiv war
 
 Sieben der acht nativen DLLs stammen aus dem geprüften Test63-Bau. Die Hostbibliothek enthält die [Jinja-Korrektur](FIELD63.md) und den [R2-Schutz für die Draft-Ausgabe](FIELD63R1.md). Der alte Server-Buildmarker bleibt gleich. `Q4R_MTP63R2 guard=1` kennzeichnet die aktive Prüfung. Der Schutz greift für Nano mit einem Slot und einem MTP-Kopf unabhängig vom Leistungsprofil. Das Manifest enthält beide Quellnachweise unter `sources.jinja63` einschließlich des MTP-Diffs unter `mtp`. Der unveränderte Starter fordert die vier vorhandenen Beschleunigungspfade gemeinsam an und setzt den Diagnosemodus. Zulassung und Rückfall bleiben Aufgabe der Engine. Die Optionen gelten nur für den gestarteten Prozess. Geerbte Einstellungen haben Vorrang. `Q4R_TEST63=0` oder `Q4R_TEST62=0` unterbindet die zusätzlichen Vorgaben. Die bisherigen Versionen und das installierte Modell bleiben unverändert.
 

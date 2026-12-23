@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. [Prüfstand](docs/STATUS.md) · [Archivnachweis](docs/PORTABLE.md)
+**Test63 Nano Complete R3** · [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) · [Änderungen und Grenzen](docs/TEST63R3.md)
 
-Complete kombiniert gruppierten Prefill, adaptive MTP-Breite, gepackten Indexer und direkten K/V-Gather. Die Engine aktiviert die jeweiligen Pfade nur bei passenden Bedingungen. Die ausführliche Protokollierung kostet Zeit. Geräteparität und reale Leistung sind offen.
+Ein Diagnosepaket mit Zielprüfung vor der Ausgabe und detailliertem Logging. Das separate 40-Block-Ziel startet mit Referenz-Prefill. Auf dem Strix-Halo-Gerät stehen Bildlauf, Qualität und Leistung noch aus. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
 
 [Kurzanleitung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Prüfprotokoll](verification/test63/README.md) · [Funktionsumfang](docs/BUILD63.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/NANO_BACKLOG63.md)
 

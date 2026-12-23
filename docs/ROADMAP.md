@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R3 in Arbeit.** [Host-Prüfungen](../verification/test63/r3/protect.py), [Zustandsprüfung](../verification/test63/r3/health63r3.h) und [Kontextzähler](../verification/test63/r3/context.py) vor Auslieferung mit defekten und gesunden Eingaben prüfen. Separates Nano-Ziel mit 40 Blöcken zunächst auf Referenz-Prefill. Keine Änderung der Modellgewichte.
+**R3 · aktueller Stand.** [Ein Feldpaket](START_HERE.md) und [fünf Änderungen](TEST63R3.md) für A0/A1 und P0. Synthetische Fehler und Folgeaufträge geprüft. Als Nächstes einen frischen Bildlauf mit dem separaten Kopf auswerten. Bei erster ungültiger Zeile das Intervall im Zielgraphen bis zur ersten fehlerhaften Schicht eingrenzen. Bei gesunden Zielwerten und fehlerhafter Kopie den Übergabepfad untersuchen. Bei Überlauf die Größe vor und nach der Chatvorlage abgleichen. Erst nach gültiger Ausgabe die exakt gleiche Eingabe mit PP62 vergleichen und die Kosten der Diagnose separat ausweisen. D1/H0 und weitere Beschleunigung bleiben nachgeordnet.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Die bereits vorliegenden [R2-Messungen](FIELD63R2.md) zeigen zwei unabhängige Arbeitsaufträge.
 

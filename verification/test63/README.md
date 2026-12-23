@@ -2,6 +2,22 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
+## R3 · Zielzustand, Kontext und erneute Nutzung
+
+[Diagnose](../../docs/TEST63R3.md) · [Hostlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361524900) · [Paketlauf und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) · [Paketnachweis](../analysis63/complete-r3.json)
+
+| Ergebnis | Prüfung |
+| --- | --- |
+| FAIL vor Korrektur | [NaN an Position 32, danach Position 0 des gesunden Prompts](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361182148). [Gegenprobe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361659925) mit und ohne Drafter. Kein Feldartefakt aus diesen Läufen. |
+| PASS | [Freigabeprüfung für Zahlen und Positionen](r3/test_rows.py) mit simulierten NextN-Ausgaben, 857 und 509 Bildzeilen sowie 521 Textzeilen zu je 3.072 Werten, NaN, ±Inf, falsches Layout, falsche Position und veränderte Kopie. Optimierte Builds mit GCC und MSVC. |
+| PASS | [HTTP-Fehlertests](r3/test_target.py) auf dem Windows-Server mit künstlicher Einbettung oder defekter Ausgabeprojektion, mit und ohne MTP, jeweils mit und ohne Streaming. Null Ausgabetokens bei Fehler, Speicherung abgewiesen. Beim Streaming kann der Fehler als Ereignis im HTTP-200-Stream mit internem Code 500 erscheinen. Nach defekter Einbettung dieselbe gesunde Antwort wie zuvor und kein Cachetreffer. Alte und gekürzte Snapshots abgewiesen, gesunde Slots wiederhergestellt. 521 Eingabetokens bei 512 Plätzen mit HTTP 400 abgewiesen. |
+| PASS | [Getrenntes Ziel und separater Kopf](r3/split.py), synthetisch auf CPU. Letzte Zeile 520 von 521 absichtlich ungültig. Anschließend 16 Ausgabetokens mit je 39 Draft-Vorschlägen, Temperatur und Top-p jeweils 1/1 sowie 0,7/0,95 bei Top-k 0 und Min-p 0,01. Fester Seed und Ausschluss der künstlich beschädigten Eingabe-ID in der Ausgabe. Kein Vergleich mit realen Gewichten. |
+| PASS | [Defekter Draft bei gesundem Ziel](recovery/fault.py), identische Ausgaben wie ohne Draft. [Startparameter, sechs Headerfälle und Tokenvergleich](r3/controls.py) bei Tiefe 0 und 3, kalt, Präfixnutzung und Neuberechnung. Headerfälle prüfen die Vorwahl vor erwartetem Ladefehler ohne Tensoren. |
+| PASS | [Originale Chatvorlage](template/regression.py), 148 kontrollierte Werkzeugfälle mit isolierten Daten, Rauchtest und Rücknahme. |
+| PASS | 335 Dateien und 334 Manifest-Prüfsummen, beide Kpacks, 23 x64-PE-Dateien und 4.321 lokale Importsymbole geprüft. Alle Dateien nach dem Download mit der erwarteten Zusammensetzung abgeglichen. Die statische Prüfung deckt dynamisches Nachladen nur teilweise ab. |
+| PASS | [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/job/158692902209) 1.1.26110.10 mit Signaturen 1.467.136.0 ohne Fund bei ZIP, entpacktem Verzeichnis und drei neuen Windows-Modulen. [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/job/158692902131) 1.5.5, Datenbank 28220, 336 Dateien, null Funde. Beide Läufe bestätigten denselben ZIP-Digest wie der erneute Download. Keine Garantie für die Einstufung durch andere Dienste. |
+| NOT_RUN | Reale Bilder, große UD-Q4_K_XL- und Q8_0-Gewichte, gfx1151, Geräteparität, Qualitätsbeurteilung, echter 130k-Kaltlauf, Leistung und erneute Browserprüfung am Zielsystem. |
+
 ## R2 · Feldfehler und offene Firefox-Warnung
 
 [Gerätebefund](../../docs/FIELD63R2.md) · [Prüfer für zwei private R2-Logs](../analysis63/field63r2.py) · [Messwerte](../analysis63/field63r2.json)
