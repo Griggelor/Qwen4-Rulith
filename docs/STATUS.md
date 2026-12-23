@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R3 · aktuell.** R3 prüft Nano-Zielzeilen und Logits vor der Ausgabe und trennt den gruppierten Prefill nach Modellvariante. [Windows-Bau der Hostbibliotheken](../.github/workflows/test63-host-r3.yml) angefordert. Lokale Quellprüfung bestanden. Laufzeitergebnis offen.
+**R3 · aktuell.** [Erster R3-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359005745) im JSON-Zähler fehlgeschlagen. Auf die vorhandene Text-API korrigiert, Slotformat mit Versions- und Längenprüfung, Vergleich der übertragenen MTP-Zeile und Prüfung der Projektorwerte ergänzt. [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359005499) bestanden. Neuer Hostlauf angefordert.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -26,6 +26,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Erster R3-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359005745) im JSON-Zähler fehlgeschlagen. Auf die vorhandene Text-API korrigiert, Slotformat mit Versions- und Längenprüfung, Vergleich der übertragenen MTP-Zeile und Prüfung der Projektorwerte ergänzt. [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359005499) bestanden. Neuer Hostlauf angefordert.
 
 23.12.2026 · R3 prüft Nano-Zielzeilen und Logits vor der Ausgabe und trennt den gruppierten Prefill nach Modellvariante. [Windows-Bau der Hostbibliotheken](../.github/workflows/test63-host-r3.yml) angefordert. Lokale Quellprüfung bestanden. Laufzeitergebnis offen.
 

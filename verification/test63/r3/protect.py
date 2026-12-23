@@ -41,16 +41,25 @@ static bool q4r_guard63_finite(const float * p, int n) {
                     bool nano;
                     int64_t spec_us = 0;''')
     replace('''                } cb_data = { slot.spec, slot.ctx_tgt };''', '''                } cb_data = { slot.spec, slot.ctx_tgt, q4r_guard63_nano(llama_get_model(slot.ctx_tgt)) };''')
-    replace('''                    const bool ok = common_speculative_process(data->spec, batch);''', '''                    const bool healthy = !data->nano || !data->spec || !common_speculative_q4r_pure_mtp(data->spec) ||
+    replace('''                    const bool ok = common_speculative_process(data->spec, batch);''', '''                    if (data->nano && b->n_tokens>0) {
+                        for (int i=0;i<b->n_tokens;++i) {
+                            if (!q4r_values63r3(b->embd+size_t(i)*b->n_embd,b->n_embd)) {
+                                SRV_ERR("Q4R_TARGET63R3 invalid projector row=%d pos=%d\\n", i, int(b->pos[i]));
+                                return 1;
+                            }
+                        }
+                    }
+                    const bool healthy = !data->nano || !data->spec || !common_speculative_q4r_pure_mtp(data->spec) ||
                         q4r_hidden63r3(data->ctx, batch, "image");
                     if (!healthy) SRV_ERR("%s", "Q4R_TARGET63R3 invalid image hidden state\\n");
-                    const bool ok = healthy && common_speculative_process(data->spec, batch);''')
+                    const bool ok = healthy && common_speculative_process(data->spec, batch) &&
+                        (!data->nano || q4r_carry63r3(data->ctx,data->spec,batch,"image"));''')
     replace('''                            send_error(slot, "failed to process mtmd chunk", ERROR_TYPE_SERVER);
                             slot.release();
                             return; // the slot is done, skip it entirely''', '''                            send_error(slot, "failed to process mtmd chunk", ERROR_TYPE_SERVER);
                             // A failed image decode may have partially modified the recurrent state.
                             const bool nano_guard = q4r_guard63_nano(model_tgt);
-                            if (nano_guard) slot.prompt_clear();
+                            if (nano_guard) { slot.prompt_clear(); common_speculative_set_state(spec.get(),slot.id,{}); }
                             slot.release();
                             if (nano_guard) {
                                 batch.drop_slot(slot.id);
@@ -70,17 +79,65 @@ static bool q4r_guard63_finite(const float * p, int n) {
         disk52_tried = true;
         if (q4r_guard63_nano(model_tgt)) return;''')
     replace('''        return disk52 && disk52->healthy() && slot.task && slot.task->type == SERVER_TASK_TYPE_COMPLETION &&''', '''        return !q4r_guard63_nano(model_tgt) && disk52 && disk52->healthy() && slot.task && slot.task->type == SERVER_TASK_TYPE_COMPLETION &&''')
-    replace('''            case SERVER_TASK_TYPE_SLOT_RESTORE:
-                {
-                    const int id_slot = task.slot_action.id_slot;''', '''            case SERVER_TASK_TYPE_SLOT_RESTORE:
-                {
-                    // Slot files are unversioned for this guard, and can contain R2 state.
+    # Keep the existing serialized payload intact. Only Nano adds a version
+    # marker and a byte count after the checkpoint and draft records.
+    replace('''                    const double t_save_ms = (t_end - t_start) / 1000.0;''',r'''                    const double t_save_ms = (t_end - t_start) / 1000.0;
+                    size_t stamp63=0;
                     if (q4r_guard63_nano(model_tgt)) {
-                        SRV_WRN("%s", "Q4R_CACHE63R3 restore=blocked reason=unverified_format\\n");
-                        send_error(task, "Nano slot restore is unavailable for unverified saved state", ERROR_TYPE_INVALID_REQUEST);
+                        const uint64_t footer[2]={0x5134523633523301ULL,uint64_t(nwrite+nwrite_ckpt+nwrite_dft)};
+                        std::ofstream out(std::filesystem::u8path(filepath), std::ios::binary | std::ios::app);
+                        out.write(reinterpret_cast<const char *>(footer),sizeof(footer));
+                        out.close();
+                        if (!out) {
+                            send_error(task,"Incomplete Nano slot footer",ERROR_TYPE_SERVER);
+                            break;
+                        }
+                        stamp63=sizeof(footer);
+                        SRV_INF("%s","Q4R_CACHE63R3 saved=1 format=1\n");
+                    }''')
+    replace('res->n_bytes  = nwrite + nwrite_ckpt + nwrite_dft;', 'res->n_bytes  = nwrite + nwrite_ckpt + nwrite_dft + stamp63;')
+    replace('''                    size_t nread = 0;
+                    try {
+                        size_t n_packed = 0;''', r'''                    size_t stamp63=0;
+                    uint64_t body63=0;
+                    if (q4r_guard63_nano(model_tgt)) {
+                        uint64_t footer[2]={};
+                        std::ifstream in(std::filesystem::u8path(filepath), std::ios::binary | std::ios::ate);
+                        const std::streamoff length=in.tellg();
+                        if (length>std::streamoff(sizeof(footer))) {
+                            in.seekg(-std::streamoff(sizeof(footer)),std::ios::end);
+                            in.read(reinterpret_cast<char *>(footer),sizeof(footer));
+                        }
+                        if (!in || footer[0]!=0x5134523633523301ULL ||
+                                footer[1]!=uint64_t(std::streamoff(length))-sizeof(footer)) {
+                            SRV_WRN("%s", "Q4R_CACHE63R3 restore=blocked reason=unverified_format\n");
+                            send_error(task,"Nano slot requires a complete R3 snapshot",ERROR_TYPE_INVALID_REQUEST);
+                            break;
+                        }
+                        stamp63=sizeof(footer);
+                        body63=footer[1];
+                    }
+                    size_t nread = 0;
+                    try {
+                        size_t n_packed = 0;''')
+    replace('''                    const double t_restore_ms = (t_end - t_start) / 1000.0;''',r'''                    const double t_restore_ms = (t_end - t_start) / 1000.0;
+                    if (stamp63 && nread+nread_ckpt+nread_dft!=body63) {
+                        slot->prompt_clear();
+                        common_speculative_set_state(spec.get(),slot->id,{});
+                        send_error(task,"Incomplete Nano snapshot payload",ERROR_TYPE_INVALID_REQUEST);
                         break;
                     }
-                    const int id_slot = task.slot_action.id_slot;''')
+                    if (stamp63) SRV_INF("%s","Q4R_CACHE63R3 restored=1 format=1\n");''')
+    replace('res->n_bytes  = nread + nread_ckpt + nread_dft;', 'res->n_bytes  = nread + nread_ckpt + nread_dft + stamp63;')
+    replace('''                    std::vector<char> packed;
+                    try {
+                        packed = slot->prompt.tokens.serialize();''','''                    if (q4r_guard63_nano(model_tgt) && slot->prompt.n_tokens()==0) {
+                        send_error(task,"No healthy Nano state to save",ERROR_TYPE_INVALID_REQUEST);
+                        break;
+                    }
+                    std::vector<char> packed;
+                    try {
+                        packed = slot->prompt.tokens.serialize();''')
     replace('''    void sample_regenerated(server_slot & slot, const std::vector<float> & logits) {
         slot.stats.n_gen = 0;''', '''    void sample_regenerated(server_slot & slot, const std::vector<float> & logits) {
         if (q4r_guard63_nano(model_tgt) && ((int) logits.size() != llama_vocab_n_tokens(llama_model_get_vocab(model_tgt)) ||
@@ -118,6 +175,10 @@ static bool q4r_guard63_finite(const float * p, int n) {
         }
 
         // TODO: avoid restoring the draft context and re-evaluating the drafted tokens when not needed [TAG_SPEC_AVOID_DRAFT_REEVAL]''')
+    replace('''                ok = common_speculative_process(spec.get(), batch.view);''','''                ok = common_speculative_process(spec.get(), batch.view);
+                if (ok && batch.view.size()>4 && slots.size()==1 && q4r_guard63_nano(model_tgt)) {
+                    ok = q4r_carry63r3(ctx_tgt,spec.get(),batch.view,"text");
+                }''')
     # Clear before release, so callbacks and subsequent request handling cannot
     # retain or serialize any state reached by a failed batch.
     replace('''                send_error(slot, reason, ERROR_TYPE_SERVER);
@@ -126,13 +187,14 @@ static bool q4r_guard63_finite(const float * p, int n) {
                 const bool guarded = q4r_guard63_nano(model_tgt);
                 if (guarded) {
                     slot.prompt_clear();
+                    common_speculative_set_state(spec.get(),slot.id,{});
                     SRV_ERR("Q4R_CACHE63R3 slot=%d discarded=1 before_release=1\\n",slot.id);
                 }
                 slot.release();
                 if (!guarded) slot.prompt_clear();''')
     replace('''        send_error(slot, std::string("got exception: ") + what, ERROR_TYPE_SERVER);
         slot.release();''', '''        send_error(slot, std::string("got exception: ") + what, ERROR_TYPE_SERVER);
-        if (q4r_guard63_nano(model_tgt)) slot.prompt_clear();
+        if (q4r_guard63_nano(model_tgt)) { slot.prompt_clear(); common_speculative_set_state(spec.get(),slot.id,{}); }
         slot.release();''')
     if text == before:
         raise ValueError('server overlay did not change source')

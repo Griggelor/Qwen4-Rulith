@@ -16,11 +16,12 @@ def apply(src: Path) -> None:
     c = common.read_text(encoding='utf-8')
     s = context.read_text(encoding='utf-8')
     c = _replace_once(c, '#ifdef _WIN32\n// windows.h defines min and max as macros', r'''// Sum only string values: this is an input-size estimate, not serialized JSON or tokens.
-static size_t q4r_ctx63r3_string_bytes(const json & value) {
-    if (value.is_string()) return value.get_ref<const std::string &>().size();
+static size_t q4r_ctx63r3_string_bytes(const json & value, unsigned depth=0) {
+    if (depth>=48) return 0;
+    if (value.is_string()) return value.get<std::string>().size();
     size_t result = 0;
     if (value.is_array() || value.is_object()) {
-        for (const auto & child : value) result += q4r_ctx63r3_string_bytes(child);
+        for (const auto & child : value) result += q4r_ctx63r3_string_bytes(child,depth+1);
     }
     return result;
 }
@@ -42,7 +43,7 @@ static size_t q4r_ctx63r3_string_bytes(const json & value) {
             if (!msg.is_object() || !msg.contains("content") || !msg["content"].is_array()) continue;
             for (const auto & part : msg["content"]) {
                 if (!part.is_object() || !part.contains("type") || !part["type"].is_string()) continue;
-                const auto & type = part["type"].get_ref<const std::string &>();
+                const auto & type = part["type"].get<std::string>();
                 if (type == "image_url" || type == "input_image" || type == "input_audio" || type == "audio") ++q4r_ctx_media_parts;
             }
         }
@@ -56,7 +57,7 @@ static size_t q4r_ctx63r3_string_bytes(const json & value) {
     if (q4r_ctx_trace) {
         SRV_INF("Q4R_CTX63R3 messages=%zu tools=%zu media_parts=%zu media_files=%zu message_string_bytes_est=%zu tool_string_bytes_est=%zu rendered_bytes=%zu rendered_messages=%zu rendered_tools=%zu\n",
                 q4r_ctx_messages, q4r_ctx_tools, q4r_ctx_media_parts, out_files.size() - q4r_ctx_files_before,
-                q4r_ctx_message_bytes, q4r_ctx_tool_bytes, llama_params["prompt"].get_ref<const std::string &>().size(),
+                q4r_ctx_message_bytes, q4r_ctx_tool_bytes, llama_params["prompt"].get<std::string>().size(),
                 inputs.messages.size(), inputs.tools.size());
     }
 
