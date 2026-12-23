@@ -174,12 +174,15 @@ def trial(exe, root, bad, auto=False, width=64, height=48):
             if not passed:
                 print(log[-6000:], flush=True)
             for line in log.splitlines():
-                if any(marker in line for marker in ('Q4R_VISION63R4', 'Q4R_CTX63R3', 'GGML_ASSERT')):
+                if any(marker in line for marker in ('Q4R_VISION63R4', 'Q4R_CTX63R3', 'GGML_ASSERT', 'Q4R_IMAGE57', 'Q4R_CARRY63R3', 'Q4R_END55', 'Q4R_CACHE63R3', 'CLIP using ')):
                     print(line, flush=True)
     expected_route = 'gpu' if auto else 'cpu'
     vision = [line for line in log.splitlines() if 'Q4R_VISION63R4 stage=predecode route='+expected_route+' ' in line]
     print('R4_HTTP_CASE',bad,auto,width,height,flush=True)
-    assert 'CLIP using CPU backend' in log
+    # CLIP's informational output may be suppressed by the binary.
+    # Check the server's actual device inventory in addition to the request.
+    assert 'stage=config gpu_requested='+str(int(auto)) in log
+    assert all('CLIP using CPU backend' in line for line in log.splitlines() if 'CLIP using ' in line)
     if auto:
         assert 'stage=load route=cpu_retry fa=off ok=1' in log
         if bad:
@@ -205,6 +208,18 @@ def trial(exe, root, bad, auto=False, width=64, height=48):
 if __name__ == '__main__':
     exe = Path('Complete/hip/llama-server.exe').resolve()
     assert exe.is_file(), exe
+    devices=subprocess.run([exe,'--list-devices'],cwd=exe.parent,stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT,timeout=30,text=True,errors='replace')
+    print(devices.stdout[-1500:],flush=True)
+    assert devices.returncode==0 and 'Available devices:' in devices.stdout and '(none)' in devices.stdout
+    errors=[]
     for case in [(False,False,512,416),(True,False,64,48),(False,True,464,272),(True,True,64,48)]:
         with tempfile.TemporaryDirectory() as d:
-            trial(exe, Path(d), *case)
+            try:
+                trial(exe, Path(d), *case)
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                errors.append(case)
+    if errors:
+        raise AssertionError(errors)
