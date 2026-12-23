@@ -8,7 +8,7 @@
 
 **R2 field test on hold. Firefox blocked the download with a malware warning. Do not unblock or run the package.** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
 
-R5 corrects a reproduced FP16 overflow in Pixtral. The synthetic Windows CPU replay reached all nine images and 7,017 image positions. R4 stopped at the third image. Testing with real Nano weights and images on gfx1151 remains open. The main engine baseline is unchanged.
+[The first R5 field run on gfx1151](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/FIELD63R5.md) completed seven answers and all ten image submissions. The CPU recovered a failed GPU projection on image three. The additional image ran on the GPU and the user confirmed correct recognition. The main engine baseline is unchanged.
 
 ## Previous builds
 
