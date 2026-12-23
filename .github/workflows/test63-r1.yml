@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
   actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
 jobs:
   template:
     runs-on: windows-2022

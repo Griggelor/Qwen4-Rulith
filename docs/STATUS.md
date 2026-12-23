@@ -14,6 +14,8 @@
 
 ## Chronik Test63
 
+23.12.2026 · [Erster R1-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342147653). Eingebettete Vorlage mit drei Betriebsarten und 148 Werkzeugfällen bestanden. Anschließend scheiterte die Ausgabe des Referenzlogs der alten Version in Python mit CP1252. Kein Export. UTF-8 wie im bisherigen Windows-Ablauf gesetzt, vollständige Wiederholung mit unveränderten Binärdateien.
+
 23.12.2026 · [Kontrolllauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51340905590) reproduzierte den Fehler mit dem unveränderten ersten ZIP. Eine Klammerung des Vorzeichens nur im Kontrollmodell genügte für eine erfolgreiche Generierung. R1 ändert den Parser in der Hostbibliothek. Erneute Paketprüfung läuft.
 
 **23.12.2026 · [Startkontrolle](../verification/test63/template/regression.py) ergänzt.** Das alte Paket erhält ein kleines synthetisches GGUF mit der unveränderten öffentlichen Vorlage. Kontrollfall mit geklammertem Vorzeichen ausschließlich im Test. Sollwerte sind Start, gerenderte Chats einschließlich Werkzeugdefinition und eine kurze HTTP-Generierung. Ergebnis ausstehend.
