@@ -1,4 +1,22 @@
-# Roadmap · Test63 auf Strix Halo
+# Roadmap · Test64 auf Strix Halo
+
+[Start](START_HERE.md) · [Prüfstand](STATUS.md) · [Test64 im Detail](TEST64.md) · [Abnahmekriterien der 49 Arbeitspakete](NANO_BACKLOG63.md) · [Ausgangsstand](COVERAGE63R6.md)
+
+**Ein kombinierter Studio-Lauf hat Vorrang.** Die Testnummer ist 64. Frühere Revisionskennungen in Logs, der Name des gemeinsamen Launchers und die Bezeichnungen der Forschungsaufgaben bleiben zur Vergleichbarkeit erhalten.
+
+| Reihenfolge | In Test64 integriert | Entscheidung nach dem Gerätelauf |
+|---|---|---|
+| 1 · P5, Z1 | F32-Schutz, CPU-Rettung und einmalige Rückkehr auf die GPU | Zehn gültige Übergaben und korrekte Bildantwort überprüfen. Bei Wiederholung den Zeitverlust pro Bild ausweisen. Reale SGEMM-Parität mit den Grenzwerten 65.520 und 66.650 getrennt prüfen. |
+| 2 · A0 bis A3, P0, P6 | Anfrage vom gerenderten Prompt bis zur Kontextprüfung zuordnen. Zeit und Position je Textblock, Übernahme und Diagnostik trennen. | Beim 751.174-Fall Größen vor und nach der Slotverarbeitung vergleichen. Danach kalte 2.048er-Blöcke bei fünf Tiefen, 131.072 Textpositionen und den 134.073er-Bildfall getrennt messen. |
+| 3 · D0, R0, L2, Z1 | Begrenzte Kopieroptimierung beim separaten Q8_0-Kopf. Beobachtete Breiten und Überschneidungen erfassen. | Feste Breiten 0 bis 3 mit demselben realen Kopf, Slot und Verlauf gegen serielle Ausgabe testen. Jeder Ablehnungspunkt, Warmstart und Bildwechsel zählen. Erst mit paarweisen Daten die adaptive Wahl erweitern. |
+| 4 · E0, I4, P1 bis P3 | Zuordnung der Produktformen, Expertenhistogramme, Gather-Entscheidungen und Kosten der Restblöcke | Nach gemessener Zeit priorisieren. Ein Hotspot benötigt eine separate Gerätekontrolle mit identischen Eingaben. Reste nur innerhalb sicherer Textgrenzen umverteilen. |
+| 5 · L1, R1 bis R3 | Bestätigte Ausgabe in einem anfragegebundenen Index und kurze Zyklen zählen | Treffer nach Quelltyp, Kosten und Grenztreue prüfen. Aktive Mischketten benötigen die tatsächliche Vorschlagsverteilung je Position, Wiederherstellung und Prüfung durch das Ziel. |
+
+**Weiter offen.** Geräteparität für INDEX63 und GATHER63, tatsächliche Engpässe im Q8_0-Kopf, Expertengruppen und GDP, verifizierte DFlash2-Gewichte, zusätzlicher Speicherbedarf und fehlerfreie Werkzeugwirkungen. Die [vollständige Liste](COVERAGE63R6.md) bleibt erhalten. Der kombinierte Lauf dient zum Erkennen von Problemen. Eine Zuordnung der Zeitgewinne setzt mindestens drei abwechselnde Paare mit identischen Eingaben und getrennten Schaltern voraus. Ziele im selben Lauf bleiben 2.000 PP und 50, später 70 TG. Flash Next und Direct Read als Kontrollen beibehalten.
+
+## Chronologie bis Test63
+
+### Test63 auf Strix Halo
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 

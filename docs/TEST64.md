@@ -43,3 +43,21 @@ Für die alte Bildfolge prüft `vision.gpu_sequence` die Reihenfolge der zehn Ü
 2. Kosten von Textblöcken derselben Länge nach Starttiefe vergleichen. Ein kalter Textlauf braucht exakt 131.072 frische Positionen ohne Wiederherstellung und mindestens 512 generierte Tokens. Bild- und Warmfälle separat halten.
 3. Breiten 0 bis 3 gegen serielles Decoding, Rewind und Bildübergänge mit echtem Kopf vergleichen. Bei gleicher Ausbeute wie im langen R5-Verlauf müsste Breite zwei unter 64,04 ms pro Runde bleiben. Das ist eine Prüfschwelle.
 4. Erst mit Gerätebelegen eine neue Aufteilung der letzten Prefill-Blöcke, reduzierte Kopfberechnungen, Expertenkernel oder gemischte Vorschlagsketten aktivieren. DFlash2 benötigt zusätzlich die vollständigen Gewichte und einen geprüften Zustandsvertrag. Flash Next und Direct Read bleiben Regressionstests.
+
+## Prüfergebnisse vom 23.12.2026
+
+[CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424014226) · [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121146) · [Gesamtpaket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304) · [Maschinenlesbarer Nachweis](../verification/test64/complete.json)
+
+| Prüfung | Ergebnis | Aussage |
+|---|---|---|
+| CPU-Referenzen | PASS | 121 Tests in neun Gruppen sowie C++-Prüfungen. Der Index wurde mit 50.000 Schritten gegen eine Referenz und mit 100.000 weiteren Zufallseingaben geprüft. |
+| Getrennter Kopf | PASS, simulierte Metadaten | Der [Zulassungstest](../verification/test64/test_gates.py) kompiliert die tatsächlichen Ausdrücke für Kopf, Textkopie und Sampler. [Lokale Gegenprüfung](../verification/test64/rollback.py) am rekonstruierten Servertext für 7.920 Kombinationen. Keine der 552 ausgelassenen Kopien fiel in einen Fall mit erforderlicher Zielwiederherstellung. |
+| GPU-Rückkehr | PASS, simuliertes Backend | Sechs Fälle mit der produktiven Verzweigung, darunter zweiter GPU-Fehler, fehlgeschlagene CPU-Rettung, Fehlercode und Veto. |
+| Windows-CPU | PASS | Zweimal 6.815.744 exakt darstellbare F32-Ausgaben, Ausreißer an den Positionen 3, 413 und 449. Zehn künstliche Bilder über HTTP mit 7.108 Positionen und gesunder Folgeanfrage. |
+| Kontext und Rücknahme | PASS | 521 Eingabetokens bei 512 Plätzen ergeben mit dem ersten Ausgabetoken zehn fehlende Plätze. Kontrollierte Ablehnung sowie Tests mit fehlerhaften Hidden-Zeilen, Logits, Draft und separatem Kopf. |
+| Generation | PASS, kleines künstliches Modell | Gleiche Tokenfolgen wie der Vorgänger bei maximalen MTP-Tiefen 0, 1, 2 und 3 sowie wie die serielle Kontrolle. Kaltstart, Präfixnutzung und Neuberechnung. Das Modell ist absichtlich vom echten Q8_0-Profil ausgeschlossen. |
+| Werkzeuge | PASS, isoliert | 148 kontrollierte Aufrufe einschließlich 108 Unterbrechungen. Reale Modellentscheidungen und externe Schreibwirkungen bleiben offen. |
+| Archiv | PASS | [Unabhängiger Rückvergleich](../verification/test64/audit.py) aller 335 Dateien. Gegenüber Test63 R6 ändern sich nur Server-DLL, Manifest und Starttext. 23 x64-Module, 4.324 interne Imports aufgelöst, 1.001 Exportnamen des Servers erhalten. Dynamisches Laden nur teilweise geprüft. Lizenzdateien unverändert. |
+| Gerät | NOT_RUN | Kein Leistungs- oder Qualitätsnachweis auf der Radeon. Bildverständnis, reale MTP-Zulassung, GPU-Parität, gepaarte Leistung, Flash Next und Direct Read bleiben offen. |
+
+Defender prüfte das ZIP, den entpackten Ordner und fünf Einzelmodule ohne Fund. ClamAV prüfte das Archiv und alle 335 Dateien ohne Fund. Eine spätere Browserwarnung bleibt möglich. Bei Warnung abbrechen.

@@ -1,5 +1,13 @@
 # Qwen4-Rulith
 
+**Test64 Nano Complete** · [Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Einrichtung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
+
+Ein Studio-Paket für Windows x64 und gfx1151. Der Server kann nach einem geretteten Bild bei der nächsten Projektion einmal zur GPU zurückkehren. Hinzu kommen bedingtes Einsparen von Kopien beim separaten Q8_0-Kopf, ein beobachtender Textindex und Messungen für Textblöcke, MTP und Kontextgrenzen. Windows-Prüfungen mit synthetischen Eingaben und Archivprüfung bestanden. Reale Radeon-Messung offen.
+
+[Änderungen und Prüfergebnisse](docs/TEST64.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/NANO_BACKLOG63.md) · [Rückfallstand](docs/FIELD63R5.md)
+
+## Vorgänger Test63
+
 **Test63 Nano Complete R6** · [Test63-Nano-Complete-R6.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · [Änderungen und Prüfergebnisse](docs/TEST63R6.md) · [Stand der 49 Aufgaben](docs/COVERAGE63R6.md)
 
 R6 schützt die letzte Pixtral-Projektion auf der Radeon und trennt Prefill, MTP und GPU-Zeiten. Windows-Tests mit synthetischen Eingaben bestanden. Reale Radeon-Prüfung offen. [R5](docs/FIELD63R5.md) bleibt der Rückfallstand. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.

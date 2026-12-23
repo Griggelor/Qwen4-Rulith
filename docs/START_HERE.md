@@ -1,13 +1,15 @@
-# Test63 · Nano Complete R6 auf Strix Halo
+# Test64 · Nano Complete für Strix Halo
 
-[Test63-Nano-Complete-R6.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · [SHA-256 und Größe](PORTABLE.md) · [Diagnose und Grenzen](TEST63R6.md)
+[Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Prüfsumme](PORTABLE.md) · [Prüfprotokoll](TEST64.md)
 
-**Ziel des einen Feldtests.** Den [erfolgreichen R5-Bildchat](FIELD63R5.md) mit denselben Einstellungen wiederholen. Bild 3 und die folgenden Bilder sollen diesmal auf der Radeon bleiben. R5 brauchte 134,58 s für den CPU-Projektor.
+## Ein Test in Unsloth Studio
 
-1. Das Windows-Archiv in einen frischen Ordner entpacken. Bei Sicherheitswarnung abbrechen. R2 bleibt gesperrt.
-2. In Studio die bisherige Instanz entladen und den neuen Ordner `hip` wählen. `.kpack` daneben lassen. Nano mit demselben separaten Q8_0-Kopf und Bildprojektor laden. Keine alten Slots übernehmen.
-3. Den bisherigen langen Chat mit neun Bildern im frischen Prozess laden. Danach das gleiche Zusatzbild zur Inhaltskontrolle verwenden. Sampling und Kontext beibehalten. Keine produktiven Schreibtests. Bei einer Schleife abbrechen.
+1. ZIP frisch entpacken. Die bisherige Instanz beenden und in Studio den neuen Ordner `hip` auswählen. `.kpack` bleibt direkt daneben. Bei einer Sicherheitswarnung abbrechen.
+2. Nano wie bisher mit dem separaten Q8_0-MTP-Kopf und Bildprojektor laden. Sampling, Kontext und Batch-Einstellungen beibehalten. Keine alten Slots importieren.
+3. Im frischen Prozess denselben langen Verlauf mit neun Bildern laden. Danach das bisherige Zusatzbild senden und den beschriebenen Inhalt prüfen. Bei einer Schleife abbrechen. Produktive Schreibtests auslassen.
 
-Logging ist bereits aktiv. Serverkennung `f9f11fd5`, GPU-Marker `Q4R_HIP63R6 route=sgemm_f32`. Die [lokale Auswertung](../verification/test63/metrics/README.md) prüft unter anderem die zehn Übergaben und meldet, ob Bild 3 den kritischen Wertebereich erreicht. Rohlogs können private Daten enthalten. Für die Rückkehr den bisherigen R5-Ordner wählen.
+Die Diagnose läuft automatisch. Der Server trägt die Build-Kennung `789f6c7d`. Der gemeinsame Launcher meldet weiterhin `Q4R_VARIANT63 profile=Complete`. Für Test64 sind `Q4R_TEST64`, `Q4R_LIMIT64` und bei Bildern `Q4R_IMAGE64` relevant. Im alten Feldlauf dauerte allein die CPU-Projektion von Bild 4 bis 9 gut 110 Sekunden. Das Ziel sind zehn vollständige GPU-Übergaben mit korrekter Bildantwort. Eine erfolgreiche CPU-Rettung separat erfassen.
 
-[Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Prüfprotokoll](../verification/test63/README.md) · [Offene Punkte](COVERAGE63R6.md)
+Bei Problemen die Instanz beenden und den bisherigen Engine-Ordner wieder auswählen. [Test63 R5](FIELD63R5.md) bleibt der letzte bestätigte Feldstand. Die frühere Test63-Revision R2 bleibt gesperrt. Private Logs vor Weitergabe prüfen.
+
+[Änderungen und Grenzen](TEST64.md) · [Paketprüfung](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md)

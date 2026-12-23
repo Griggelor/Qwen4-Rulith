@@ -1,24 +1,20 @@
 # Test64 · Nano auf gfx1151 · 23.12.2026
 
-[Aktiver Zweig test64-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test64-strix) · [Roadmap](ROADMAP.md)
+[Aktiver Zweig test64-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test64-strix) · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md)
 
-**Test64 Nano Complete.** [Änderungen](TEST64.md) · [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121146) PASS · [121 CPU-Tests und C++](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424014226) PASS. Lokaler Probeaufbau mit 1.001 erhaltenen Server-Exporten und 4.324 aufgelösten internen Imports. Windows-Paketprüfung ausstehend. GPU und Studio NOT_RUN.
+**Test64 für den Feldlauf.** [Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Prüfprotokoll](TEST64.md) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304). PASS für 121 CPU-Tests, zusätzliche C++-Prüfungen, Windows-Bau, zehn synthetische Bildübergaben, 148 kontrollierte Werkzeugaufrufe und Vergleich der maximalen MTP-Tiefen 0 bis 3. Das erneut heruntergeladene Archiv stimmt in allen 335 Dateien mit dem lokalen Zusammenbau überein. Defender und ClamAV ohne Fund. NOT_RUN für den echten separaten Q8_0-Kopf, gfx1151-Parität, reale Bildantworten und Geschwindigkeit. Die frühere Test63-Revision R2 bleibt gesperrt.
 
-### Entwicklungsprotokoll
+## Entwicklungsverlauf Test64
 
-**Test64 in Entwicklung.** R6 ist die fixierte Ausgangsversion. [Server](../verification/test64/stage64.py) mit einmaliger GPU-Rückkehr nach erfolgreicher CPU-Rettung, Kopierschutz für den separaten Q8_0-Kopf, Kontextbilanz, Textblockzeiten und lokaler Trefferzählung. Lokale Rekonstruktion der beiden R6-Quelldateien PASS. Windows-Bau, Paket, Radeon und Studio NOT_RUN. Keine Änderung an Sampling oder Kontextgrenzen.
+1. R6-Quellstand lokal rekonstruiert und anhand der fixierten Hashes abgeglichen. Der [erste Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51422393041) scheiterte am nicht unterstützten JSON-Zugriff. Korrektur mit dem vorhandenen Stringzugriff. [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121146) PASS.
+2. [Erster CPU-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121321) FAIL bei der noch leeren Python-Suite nach bestandenen C++-Prüfungen. Mit Auswerter [117 Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423436475) PASS, nach Erweiterung der Prüfungen [121 Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424014226) PASS.
+3. [Paketdaten](../verification/test64/complete.json) und Prüfungen gegen den vorherigen Server abgeschlossen. Nur Server-DLL, Manifest und Starttext unterscheiden sich vom vollständigen R6-Paket. Die HIP- und MTMD-Bibliotheken bleiben exakt erhalten.
 
-**Bauprotokoll.** [Erster Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51422393041) FAIL wegen nicht unterstützter JSON-Methode. Auf den vorhandenen Stringzugriff korrigiert, MTMD verwendet den bereits erzeugten String. Lokal PASS für sechs simulierte Folgen mit dem tatsächlichen Rückkehrcode, 16 Kombinationen der Zustandssteuerung, Indexdifferenz und Kollisionskontrolle. Reales Gerät NOT_RUN.
-
-**Messauswertung.** Im ersten Linux-Lauf bestanden die C++-Prüfungen. Die noch leere Python-Suite führte zu [Exit 5](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121321). Jetzt acht lokale Python-Tests PASS für Kontextgrenze, GPU-Rückkehr, Rundenzuordnung, verworfene Fenster und Datenschutz. [Auswerter](../verification/test64/field.py).
-
-**Test64 CPU.** [117 Python-Tests und C++](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423436475) PASS. Erweiterung mit kompilierten Bedingungen für den Q8_0-Kopf, Gather-Gründen, unvollständigen Runden und Speicherbilanz. Eine unbekannte oder unvollständige Sitzung darf keine vollständige Auswertung erhalten.
-
-## Verlauf ab Test63
+## Archiv Test63
 
 # Test63 · Nano auf gfx1151 · 23.12.2026
 
-[Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
+[Vorgänger test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
 **R6 · Vorgänger.** [Nano Complete R6](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · [Einrichtung](START_HERE.md) · [Prüfprotokoll](TEST63R6.md) · [49 Aufgaben](COVERAGE63R6.md). Ein Windows-Paket mit gezieltem F32-SGEMM im letzten Pixtral-FFN, integrierter Diagnose und erhaltenem Rückfall. [109 CPU-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885784) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721) bestanden. Zehn synthetische Bilder, 7.108 Positionen und gesunder Folgeaufruf. ZIP zurückgeladen, 335 Dateien identisch, Defender und ClamAV ohne Fund. Firefox, echte R6-GPU-Ausführung, Qualität und Leistung bleiben offen.
 

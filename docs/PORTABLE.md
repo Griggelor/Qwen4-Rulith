@@ -1,5 +1,15 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test64 · Nano Complete
+
+[Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · 153.602.001 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304) · [Prüfprotokoll](TEST64.md) · [Nachweis](../verification/test64/complete.json)
+
+SHA-256 `c63cee65fb3a920749f8bdf4d4ad61393feb57856226b451e0c5ac74857e50a9`
+
+[Studio-Einrichtung](START_HERE.md). 335 Dateien einschließlich beider Kpacks. GitHub meldet als Ablaufzeit 2027-01-22T19:57:35Z. Windows-CPU, Archivvergleich, Defender und ClamAV bestanden. Bei Sicherheitswarnung abbrechen. GPU, Firefox und reale Studio-Aufgaben offen.
+
+## Archiv Test63
+
 ## R6 · ein Diagnosepaket für Windows x64
 
 [Test63-Nano-Complete-R6.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · Artefakt 17695656875 · 153.596.015 Byte · [Windows-Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721) · [Artefaktdaten](../verification/analysis63/complete-r6.json)
