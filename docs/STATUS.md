@@ -6,6 +6,8 @@
 
 **Bauprotokoll.** [Erster Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51422393041) FAIL wegen nicht unterstützter JSON-Methode. Auf den vorhandenen Stringzugriff korrigiert, MTMD verwendet den bereits erzeugten String. Lokal PASS für sechs simulierte Folgen mit dem tatsächlichen Rückkehrcode, 16 Kombinationen der Zustandssteuerung, Indexdifferenz und Kollisionskontrolle. Reales Gerät NOT_RUN.
 
+**Messauswertung.** Im ersten Linux-Lauf bestanden die C++-Prüfungen. Die noch leere Python-Suite führte zu [Exit 5](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121321). Jetzt acht lokale Python-Tests PASS für Kontextgrenze, GPU-Rückkehr, Rundenzuordnung, verworfene Fenster und Datenschutz. [Auswerter](../verification/test64/field.py).
+
 ## Verlauf ab Test63
 
 # Test63 · Nano auf gfx1151 · 23.12.2026
