@@ -2,7 +2,9 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R4 · ein [Feldkandidat](START_HERE.md).** [Bildprüfung und CPU-Wiederholung](TEST63R4.md) integriert. PP62 ist für das separate Ziel wieder angefordert. Zuerst den unveränderten langen Bildchat mit aktivem MTP testen. Danach die Optimierung auf Grundlage des tatsächlichen Dispatch und der getrennten Zeiten fortsetzen.
+**R5 · in Arbeit.** R4 · Die GPU lieferte 3.072 NaN in Bild 1, Zeile 3. Die CPU mit deaktivierter Vision-FA rettete Bild 1 und verarbeitete Bild 2. Beim dritten Bild enthielt Zeile 449 auf der CPU ebenfalls 3.072 NaN. PP62-Dispatch bestätigt. R5 prüft den F16-Wertebereich in Pixtral und den Bildtrenner. Die exakte erste defekte Operation im Feld ist offen. [Pixtral-Änderung](../verification/test63/r5/stage_r5.py) gegen R4 mit endlichen, großen Aktivierungen prüfen. Bezug zu [llama.cpp #34436](https://github.com/ggml-org/llama.cpp/pull/34436).
+
+**R4 · Ausgangspunkt.** [Bildprüfung und CPU-Wiederholung](TEST63R4.md) integriert. PP62 ist für das separate Ziel wieder angefordert. Zuerst den unveränderten langen Bildchat mit aktivem MTP testen. Danach die Optimierung auf Grundlage des tatsächlichen Dispatch und der getrennten Zeiten fortsetzen.
 
 **R3 · Feldbefund.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP.
 

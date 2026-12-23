@@ -2,7 +2,9 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R4 · aktuell.** [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Gerätetest mit Bildern ausstehend.
+**R5 · aktuell.** R4 · Die GPU lieferte 3.072 NaN in Bild 1, Zeile 3. Die CPU mit deaktivierter Vision-FA rettete Bild 1 und verarbeitete Bild 2. Beim dritten Bild enthielt Zeile 449 auf der CPU ebenfalls 3.072 NaN. PP62-Dispatch bestätigt. R5 prüft den F16-Wertebereich in Pixtral und den Bildtrenner. Die exakte erste defekte Operation im Feld ist offen.
+
+**R4 · Gerätetest.** [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
 
 **R3 · Gerätetest.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. [Paketnachweis](PORTABLE.md).
 
@@ -35,6 +37,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · R4 · Die GPU lieferte 3.072 NaN in Bild 1, Zeile 3. Die CPU mit deaktivierter Vision-FA rettete Bild 1 und verarbeitete Bild 2. Beim dritten Bild enthielt Zeile 449 auf der CPU ebenfalls 3.072 NaN. PP62-Dispatch bestätigt. R5 prüft den F16-Wertebereich in Pixtral und den Bildtrenner. Die exakte erste defekte Operation im Feld ist offen.
 
 23.12.2026 · [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Gerätetest mit Bildern ausstehend.
 
