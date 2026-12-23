@@ -38,8 +38,8 @@ def trial(exe, model, mtp, kind):
     if mtp: cmd+=['--spec-draft-n-max','3','--spec-draft-n-min','0']
     env={k:v for k,v in os.environ.items() if not k.startswith(('LLAMA_','GGML_','Q4R_','STRIX_','HIP_','NEMO_','GH_TOKEN','GITHUB_TOKEN'))}
     env.update(PATH=str(exe.parent)+os.pathsep+env.get('PATH',''),Q4R_TEST34_SMALL='1')
-    def send(prompt,stream=False):
-        body=dict(prompt=prompt,n_predict=1,ignore_eos=True,temperature=0,stream=stream,cache_prompt=True,return_tokens=True)
+    def send(prompt,stream=False,cache=True):
+        body=dict(prompt=prompt,n_predict=1,ignore_eos=True,temperature=0,stream=stream,cache_prompt=cache,return_tokens=True)
         return post('/completion',body)
     def slot(action,name,expected):
         code,raw=post('/slots/0?action='+action,dict(filename=name))
@@ -91,10 +91,12 @@ def trial(exe, model, mtp, kind):
                 slot('save','rejected.bin',400)
                 assert not (model.parent/'rejected.bin').exists()
                 if kind=='hidden':
-                    code,raw=send(good)
+                    # The prior healthy completion can be cached independently.
+                    # Require a full recomputation after the second failure too.
+                    code,raw=send(good,cache=not streaming)
                     assert code==200,raw[:300]
                     result=json.loads(raw)
-                    assert len(result['tokens'])==1 and result['tokens']==expected and result['timings']['cache_n']==0,result['timings']
+                    assert len(result['tokens'])==1 and result['tokens']==expected and result['timings']['cache_n']==0 and result['timings']['prompt_n']==len(good),result['timings']
                     print('R3_RECOVERY_PASS',mtp,streaming,flush=True)
             if kind=='hidden':
                 snapshot()
