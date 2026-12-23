@@ -1,0 +1,35 @@
+{
+  "commit": "789f6c7de74d16e78c2b337d23dfcf657bd107f4",
+  "run": 51423121146,
+  "id": 17702270727,
+  "label": "internal-test64-server-inputs",
+  "digest": "c3dacffd657ef04c5a2c29e48a433e8b50dd655ab6047554b3bf00c99afc9d04",
+  "images": {
+    "llama-server-impl.dll": {
+      "bytes": 5488640,
+      "sha256": "ea1df0ecb8abe786326335693902f1257712876b882a5528812386449bdacc09"
+    }
+  },
+  "server": {
+    "tools/server/health63r3.h": {
+      "bytes": 3547,
+      "sha256": "b1c77f8c72893bee745e7b05b33351df8df01b48186033ee295e15e2e67baa1e"
+    },
+    "tools/server/server-common.cpp": {
+      "bytes": 100705,
+      "sha256": "9107aa381c508820fda9c6ccf974c9f3c2521bc905b4d97cf5b828de9282760e"
+    },
+    "tools/server/server-context.cpp": {
+      "bytes": 715527,
+      "sha256": "743e493c101b6943adcc85f657d1689c9e6159fbff5a7c4972757c895776d4cb"
+    },
+    "tools/server/server.cpp": {
+      "bytes": 66254,
+      "sha256": "96ceea7d509404cdaa070f6d6f597d74b2dad5bc89fdd855470f3fd13e9824b8"
+    },
+    "tools/server/vision63r4.h": {
+      "bytes": 7541,
+      "sha256": "2bb0cfa20cae17a99758473e01c8faf7b3a248f8fb2c8f0f0ef14ceadaea0954"
+    }
+  }
+}
