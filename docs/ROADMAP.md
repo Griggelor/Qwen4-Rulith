@@ -2,7 +2,9 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R3 · aktueller Stand.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. Als Nächstes Projektorausgang vor dem Zielgraphen messen und CPU gegen ROCm am selben Bild vergleichen.
+**R4 · in Arbeit.** [Projektorprüfung](../verification/test63/r4/vision63r4.h) vor der Übergabe an das Ziel mit separatem CPU-Kontext im Fehlerfall. Referenzvergleich, Vision-Flash-Attention und Operationsdiagnose getrennt schaltbar. Den gruppierten Prefill für das separate Ziel im Kandidaten wieder anfordern. Nach dem integrierten Test P0/A1 und R0 mit Zeitprofilen von Prefill und Generation fortsetzen.
+
+**R3 · Feldbefund.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. Als Nächstes Projektorausgang vor dem Zielgraphen messen und CPU gegen ROCm am selben Bild vergleichen.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Die bereits vorliegenden [R2-Messungen](FIELD63R2.md) zeigen zwei unabhängige Arbeitsaufträge.
 
