@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R6 · aktuell.** HIP- und Serverbau getrennt gestartet. Gemeinsame Zeitbasis für GPU-Proben sowie Draft, Ziel, Nachführung und Sampler. Begrenzte adaptive Breite für den separaten Q8_0-Kopf nur mit ausdrücklicher Vorwahl im Labor. R5 bleibt der Vergleichsstand. Geräteprüfung offen.
+**R6 · aktuell.** Der erste Serverbau stoppte vor dem Kompilieren wegen eines fehlenden Python-Imports. Import korrigiert und Einstieg lokal geprüft. HIP-Bau läuft unabhängig weiter. R5 bleibt der Vergleichsstand.
 
 **R5 · [Erster erfolgreicher Bildchat auf gfx1151](FIELD63R5.md).** Sieben Antworten und zehn Bildübergaben vollständig. Der Nutzer bestätigt die richtige Erkennung des Zusatzbilds. Bei Bild 3 fing R5 eine ungültige GPU-Projektion ab. Der CPU-Pfad für Bild 3 bis 9 benötigte 134,58 der 243,70 s. 465,01 neue Positionen/s im langen Prefill und 31,09 Tokens/s über sechs lange Antworten. [Unverändertes Paket](PORTABLE.md) · [Bereichsschutz](TEST63R5.md) · [Nächster Versuch](ROADMAP.md)
 
@@ -44,6 +44,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Der erste Serverbau stoppte vor dem Kompilieren wegen eines fehlenden Python-Imports. Import korrigiert und Einstieg lokal geprüft. HIP-Bau läuft unabhängig weiter. R5 bleibt der Vergleichsstand.
 
 23.12.2026 · HIP- und Serverbau getrennt gestartet. Gemeinsame Zeitbasis für GPU-Proben sowie Draft, Ziel, Nachführung und Sampler. Begrenzte adaptive Breite für den separaten Q8_0-Kopf nur mit ausdrücklicher Vorwahl im Labor. R5 bleibt der Vergleichsstand. Geräteprüfung offen.
 

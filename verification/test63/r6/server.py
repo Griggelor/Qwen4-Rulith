@@ -1,6 +1,6 @@
 """Replay R4, then build only the server implementation with timing windows."""
 from pathlib import Path
-import importlib.util, json, os, subprocess
+import importlib.util, json, os, subprocess, sys
 import stage_server
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'r4'))
 import stage_r4 as overlay
