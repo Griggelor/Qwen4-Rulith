@@ -34,6 +34,18 @@ class Field(unittest.TestCase):
         self.assertNotIn('PRIVATE',json.dumps(data))
         self.assertNotIn('123456',json.dumps(data))
 
+    def test_optional_timing(self):
+        logs=RUN+"""Q4R_ROUND36 source=mtp width=2 rounds=1 offered=2 kept=1 through_us=9000
+Q4R_ROUND36 source=lookup width=5 rounds=1 offered=5 kept=4 through_us=20000
+Q4R_ROUND36 source=target width=0 rounds=1 offered=0 kept=0 through_us=6000
+"""
+        data=summarize(logs.splitlines())['through_verification']
+        self.assertEqual([x['ms_per_following'] for x in data],[6.,4.5,4.])
+        for old,new in [('kept=1 through','kept=2 through'),('source=lookup','source=mtp'),
+                        ('Q4R_ROUND36 source=target','missing')]:
+            with self.assertRaises(ValueError):
+                summarize(logs.replace(old,new).splitlines())
+
     def test_inconsistent(self):
         for old,new in [('mtp=0,1,0','mtp=0,0,1'),('kept=4','kept=3'),('verified=1','verified=0'),
                         ('other_us=1','other_us=0'),('guard_us=108','guard_us=107'),('rounds=3','rounds=2'),

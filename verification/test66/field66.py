@@ -5,7 +5,7 @@ import sys
 from bisect import bisect_right
 from collections import Counter, defaultdict
 
-TAG = re.compile(r'(?<![=\w])Q4R_(ADMIT66|DICT66|WIDTH66|PERF66|ROUND63|END64|END55|IMAGE64|SPAN63R6|GRAPH63R6|GPU62)\s+(.*)')
+TAG = re.compile(r'(?<![=\w])Q4R_(ADMIT66|DICT66|WIDTH66|PERF66|ROUND36|ROUND63|END64|END55|IMAGE64|SPAN63R6|GRAPH63R6|GPU62)\s+(.*)')
 PERF = 'batches rows outputs guard_us nextn_us hidden_us logits_us other_us dense saved_getters no_output'
 DICT = 'rows prompt text cuts probes matches short long collisions skipped verified offered kept repairs seed_us search_us'
 
@@ -66,6 +66,7 @@ def summarize(lines, baseline65=False):
     rounds, ends, totals = defaultdict(dict), {}, {}
     admitted, widths, dictionaries, perf, images = {}, {}, {}, defaultdict(dict), defaultdict(Counter)
     graphs, gpu, spans = {}, {}, []
+    timed = defaultdict(Counter)
     startup = pending = None
     for line in lines:
         match = TAG.search(line)
@@ -79,7 +80,16 @@ def summarize(lines, baseline65=False):
         def n(k):
             return uint(d[k])
 
-        if tag == 'GRAPH63R6':
+        if tag == 'ROUND36':
+            # Aggregated from pre_decode to verifier decision. Never add nested
+            # GPU windows or divide by offered tokens to estimate wall TG.
+            src = {'target':0,'mtp':1,'lookup':2}.get(d['source'])
+            check(src is not None)
+            w = n('width')
+            check(w <= (0,3,5)[src] and n('rounds')>0 and n('offered')==w*n('rounds')
+                  and n('kept')<=n('offered'))
+            timed[src,w].update(numbers(d,'rounds offered kept through_us'))
+        elif tag == 'GRAPH63R6':
             unique(graphs, n('sample'), (n('tick_us'), n('first_rows')))
         elif tag == 'GPU62':
             def duration(k):
@@ -180,7 +190,18 @@ def summarize(lines, baseline65=False):
             check(x['mtp']==tuple(mtp[w] for w in range(1,4)) and sum(x['mtp'])==sum(mtp.values()))
             c.update({'dict_'+k:x[k] for k in DICT.split()})
             c.update(dict_shadow=x['shadow'])
-    return dict(status='CONSISTENT_COUNTS', totals=dict(summary), startup=startup,
+    cost = []
+    if timed:
+        truth = defaultdict(Counter)
+        for (_,src,w),row in by_width.items():
+            truth[src,w].update(rounds=row['rounds'],offered=row['offered'],kept=row['accepted'])
+        check(timed.keys()==truth.keys())
+        for (src,w),r in sorted(timed.items()):
+            check(all(r[k]==truth[src,w][k] for k in ('rounds','offered','kept')))
+            cost.append(dict(source=src,width=w,**r,
+                yield_per_round=round(1+r['kept']/r['rounds'],4),
+                ms_per_following=round(r['through_us']/(1000*(r['rounds']+r['kept'])),4)))
+    return dict(status='CONSISTENT_COUNTS',through_verification=cost, totals=dict(summary), startup=startup,
                 media={k:dict(v) for k,v in by_media.items()}, guard={k:dict(v) for k,v in by_perf.items()},
                 widths=[dict(media=m,source=s,width=w,**c) for (m,s,w),c in sorted(by_width.items())],
                 gpu_readbacks=gpu_groups(spans,graphs,gpu,rounds))

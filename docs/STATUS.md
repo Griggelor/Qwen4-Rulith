@@ -2,9 +2,11 @@
 
 [Aktiver Zweig test66-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test66-strix) · [Testplan](TEST66.md)
 
-In Entwicklung. Test65 bleibt der portable Vergleichsstand. PASS für lokale Index-, Breiten- und Grenzwerttests auf der CPU. Windows-Bau, vollständiges Paket, Scanner und Geräteversuch stehen aus.
+In Entwicklung. Test65 bleibt der portable Vergleichsstand. PASS für lokale Index-, Breiten- und Grenzwerttests auf der CPU. Windows-Server gebaut. Vollständiges Paket, Scanner und Geräteversuch stehen aus.
 
 ## Verlauf
+
+[Serverbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51462874506) und Sanitizer bestanden. Nur zwei Serverquelldateien unterscheiden sich von den Test64-Pins. Beide entsprechen den lokal erzeugten Hashes. Die lokale Montage aus zwei geprüften Archiven erhält alle 1.001 benannten Exporte. Die unveränderten Test65-Bildmodule und der ursprüngliche Test64-Vergleich bleiben getrennt. Sechs Auswertetests einschließlich Zeitabgleich bestanden.
 
 [Linux-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51462874506) bestanden. Lokal stimmten 8.192 Ziehungsfolgen mit dem festgeschriebenen Ziel-Sampler einschließlich RNG-Zustand überein. Fünf Auswertertests und der Test65-Abgleich bestehen. Für einen getrennten Windows-HTTP-Versuch ersetzt ausschließlich der Testbau die Modell- und Geräteerkennung durch die kleine CPU-Form. Keine Ausgabe dieses Versuchs gelangt ins Paket.
 
