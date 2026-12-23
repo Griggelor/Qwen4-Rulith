@@ -17,6 +17,8 @@ jobs:
       - name: Run independent numerical and state references
         run: |
           set -eu
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all verification/test63/r6/route.cpp -o /tmp/route63r6
+          /tmp/route63r6
           python3 -m venv .checks
           .checks/bin/python -m pip install --only-binary=:all: --no-deps numpy==2.2.6
           for m in head experts index metrics prefill replay f0 tiles; do

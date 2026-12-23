@@ -1,0 +1,9 @@
+# R6 · Expertenbelegung und GDP-Projektionen
+
+[Referenz](../verification/test63/experts/layout_r6.py) · [Tests](../verification/test63/experts/test_layout_r6.py)
+
+E0 und P2 rechnen mit den vorgegebenen tatsächlichen Routenzahlen je Experte. Für eine Kachelbreite J liefert die Referenz volle Kacheln, Resthistogramm, ungenutzte Plätze und Mehrfachbelegung. Der Mittelwert reicht dafür nicht. E2 vergleicht belegte Q8_1-Gruppen von 2, 16 und 32 Bytes sowie die Paare j und j+16. Die Vereinigung pro Experte behandelt geteilte Eingaben einmal. Die Vierwort-Nullprüfung berücksichtigt das Skalenbitmuster und den Gewichtsexponenten. Aus dieser Prüfung allein folgt keine Gleichheit der gesamten Akkumulation. Im R5-Feldprotokoll waren alle 90 Expertenproben einzeilig. R6 berücksichtigt den Zeilenschritt einer Top-k-Sicht und reserviert 48 statt 32 Einträge für beobachtete Schichten. Die tatsächliche Abdeckung ist am Gerät zu prüfen.
+
+Für G1 entstehen in `src/models/nemochonk.cpp` drei Projektionen aus derselben Eingabe. Bei Q/K/V mit 3.072, 9.216 und 4.608 F32-Werten lauten die logischen Byteoffsets im zusammenhängenden Puffer 0, 12.288 und 49.152 bei 67.584 Byte pro Token. `ggml/src/ggml-cuda/ggml-cuda.cu` enthält bereits einen gemeinsamen Weg für geeignete Q8_0-Projektionen bei T von 128 bis 32.768. Der Pfad in `mmq.cu` packt einmal. Für T von 1 bis 4 ist dieser Weg ausgeschlossen. Der alternative MMVQ-Weg kann separat quantisieren. Die Zahl der Aufrufe ist noch zu messen.
+
+Bei 3.072 Werten, vier Zeilen und 36 Bytes pro Q8_1-Block wären das 13.824 Byte pro Darstellung und 41.472 Byte bei drei Darstellungen. Vor einer Zusammenfassung müssen reales Padding, Strides, Quantisierungsaufrufe und Ausgabesichten stimmen. Anschließend Q/K/V, Faltung, drei Zustandsupdates, Snapshot und Folgetoken gegen die serielle Kontrolle prüfen. T gleich 5 bleibt Kontrolle. Kein neuer Laufzeitpfad für G2/G3 ohne Zeit-, Alias- und Restore-Beleg.

@@ -52,6 +52,11 @@ def summary(lines):
                     if not (v['elements'] and v['overflow_f16']<=v['above_f16']<=v['elements']-v['nonfinite']
                             and (index==-1)==(v['overflow_f16']==0) and index<v['elements']):
                         raise ValueError()
+                    if 'first_nonfinite_patch' in data:
+                        patch = -1 if data['first_nonfinite_patch']=='-1' else n('first_nonfinite_patch')
+                        if (patch==-1)!=(v['nonfinite']==0) or patch>=v['elements']:
+                            raise ValueError()
+                        v['first_nonfinite_patch']=patch
                     pixtral.append(dict(stage=stage,max_abs=float(peak),first_patch=index,**v))
                 else:
                     raise ValueError()
