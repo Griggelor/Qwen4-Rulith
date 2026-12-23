@@ -2,6 +2,24 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
+## R4 · Feldkandidat
+
+[Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605) · [Archivnachweis](../analysis63/complete-r4.json) · [Erläuterung](../../docs/TEST63R4.md)
+
+| Ergebnis | Prüfung |
+|---|---|
+| PASS | 56 Tests in acht CPU-Gruppen, darunter 19 Auswertetests. Die [Bildauswertung](metrics/vision_r4.py) liest auch Teilprotokolle. |
+| PASS | [Zehn isolierte Fälle](r4/test_retry.py) unter GCC und MSVC mit schnellen Gleitkommaoptionen. Fehler in Zeile 3, zwei Blöcke in Reihenfolge, kontrollierter Wechsel, kein erneuter Wechsel nach CPU-Fehler, Vergleich, Veto und F16/F32-Proben. |
+| PASS | [HTTP über die ausgelieferte EXE](r4/vision_http.py) mit synthetischem Nano, kleinem Pixtral, Patch-Merger, Bildumbruch und PNG. 512 × 416 und 464 × 272 ergeben 857 und 509 Projektorzeilen. Kontrollierter CPU-Lauf und angeforderter Offload ohne verfügbares GPU-Gerät. Bei ungültiger Projektormatrix HTTP 500 vor dem ersten Bild-Decode, null Ausgabetokens, bereinigter Slot und gesunde Textanfrage. Bei angefordertem Offload lädt der Test einen zweiten CPU-Projektor. |
+| PASS | [Acht Vorwahltests](r4/controls.py) für getrennten und integrierten Kopf, unbekannten Aufbau und explizite Einstellungen. Vergleich alter und neuer Tokenfolgen bei Kaltstart, Präfixnutzung und Neuberechnung. Ziel-, Draft-, Kontext-, Slot-, Sampling-, Template- und Rücknahmetests sowie 148 kontrollierte Werkzeugfälle. |
+| PASS | ZIP-SHA-256, 335 Dateien, 334 Einzelprüfsummen, 23 x64-Module und 4.324 lokale Importsymbole geprüft. Vom ursprünglichen Complete weichen Starter, zwei Host-DLLs, Einstiegstext und Manifest ab. Die übrigen 330 Dateien einschließlich HIP, MTMD, Kpacks und Lizenzhinweisen sind bytegleich. Die Prüfung deckt dynamische Ladevorgänge nur teilweise ab. |
+| PASS | Microsoft Defender 1.467.136.0 ohne Fund in fünf Prüfungen. ClamAV 1.5.5 mit Datenbank 28220 ohne Fund in 336 Dateien einschließlich Archiv. Die Benachrichtigung eines lokalen clamd-Dienstes scheiterte beim Datenbankupdate. Der eigenständige clamscan hat die aktualisierte Datenbank geladen und den Scan beendet. Keine Garantie für Browserreputation oder Sicherheit. |
+| NOT_RUN | Firefox, Unsloth Studio, echte Gewichte und Bilder, separater gemischter Batchpfad im Feld, echter HIP-Fehler mit CPU-Erholung, GPU-Parität und Durchsatz. |
+
+Beim 509-Zeilen-Vergleich meldeten die beiden CPU-Kontexte für 65.152 Werte maximal 3,0524 × 10⁻⁷ absolute Abweichung und 4,4862 × 10⁻⁸ RMS. Der Vergleich prüft den Messpfad. Die beiden gültigen Bildblöcke meldeten jeweils `equal=1` für die Übergabe an MTP. Bei den Negativfällen waren 128 von 128 Werten der ersten Zeile NaN.
+
+Der erste [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384461911) stoppte nach dem gültigen ersten Bild an einer fehlenden optionalen CLIP-Logzeile. Der neue Test liest die Server-Geräteliste und prüft Offload-Konfiguration und vorhandene CLIP-Meldungen. Die Hostdateien blieben gleich.
+
 ## R3 · Gerätetest nach Auslieferung
 
 [Befund und Einordnung](../../docs/FIELD63R3.md) · [Prüfer](../analysis63/field63r3.py) · [Aggregierte Zähler](../analysis63/field63r3.json)

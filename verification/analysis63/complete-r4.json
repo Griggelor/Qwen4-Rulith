@@ -1,0 +1,45 @@
+{
+  "label": "Test63-Nano-Complete-R4",
+  "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551/artifacts/17685700104",
+  "run": 51384851551,
+  "id": 17685700104,
+  "expires": "2027-01-22T16:44:21Z",
+  "digest": "eff4b5d3bc3501f2e1cf8b0c4008fdbf7429574bded3b21d7e33f8ce788d2ec0",
+  "size": 153590155,
+  "filename": "Test63-Nano-Complete-R4.zip",
+  "single_level": true,
+  "source": "7aa9a4714bc542465063f10a08bf1b72e1895245",
+  "manifest": "f1839b649303c5d017af14d75289459eeeae5bd8e06c703a885e8a7dd524e69a",
+  "launcher": "294945b3dc5124ae1bf82b7a6230bd39ae8fcd44959fa8cd6997824ba2d3c867",
+  "engine": "c3d33f9418e625fb537e0fd6c2991222dc70a63d",
+  "base_engine": "4dc131e19586fc3042a1c654e1b21e2bc4d1812a",
+  "entries": 335,
+  "pe_files": 23,
+  "imports": 4324,
+  "profile": "Complete",
+  "revision": "R4",
+  "host_run": 51382343391,
+  "host_artifact": 17682959546,
+  "host_digest": "43409a7517890e77f771ce1bcab38432c3c1414f5973d6e2f9c6254efc55b63f",
+  "archive_audit": "PASS",
+  "cpu_synthetic": "PASS",
+  "scans": {
+    "defender": {
+      "job": 158765650492,
+      "engine": "1.1.26110.10",
+      "signatures": "1.467.136.0",
+      "checks": 5,
+      "result": "NO_DETECTIONS"
+    },
+    "clamav": {
+      "job": 158765650526,
+      "engine": "1.5.5",
+      "database": 28220,
+      "files": 336,
+      "infected": 0
+    }
+  },
+  "firefox": "NOT_RUN",
+  "gpu_parity": "NOT_RUN",
+  "performance": "NOT_RUN"
+}

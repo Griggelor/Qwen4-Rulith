@@ -1,6 +1,14 @@
 # Portable Windows-Bauten für gfx1151
 
-## R3 · ein Diagnosepaket für Windows x64
+## R4 · ein Diagnosepaket für Windows x64
+
+[Test63-Nano-Complete-R4.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551/artifacts/17685700104) · Artefakt 17685700104 · 153.590.155 Byte · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [Artefaktdaten](../verification/analysis63/complete-r4.json)
+
+SHA-256 `eff4b5d3bc3501f2e1cf8b0c4008fdbf7429574bded3b21d7e33f8ce788d2ec0`
+
+[Einrichtung](START_HERE.md) · [Änderungen](TEST63R4.md). GitHub meldet als Ablaufzeitpunkt 2027-01-22T16:44:21Z. Enthält 335 Dateien einschließlich beider Kpacks. Defender und ClamAV ohne Fund. Firefox und gfx1151 stehen aus. Bei einer Warnung abbrechen.
+
+## R3 · archiviertes Diagnosepaket für Windows x64
 
 [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) · Artefakt 17674024881 · 153.584.890 Byte · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) · [Artefaktdaten](../verification/analysis63/complete-r3.json)
 

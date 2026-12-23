@@ -2,7 +2,11 @@
 
 [Start](START_HERE.md) · [Pakete mit Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Engine-Diff](../research/test63/engine.patch)
 
-## R3 · ein Diagnosepaket
+## R4 · ein Windows-Paket
+
+[Hostbau](../.github/workflows/test63-host-r4.yml) und [Paketbau](../.github/workflows/test63-r4.yml) verwenden getrennte Eingänge. Der Host prüft die R3-Quellen vor Anwendung des [R4-Overlays](../verification/test63/r4/stage_r4.py). Der Paketbau bezieht Original-Complete und den [geprüften Host](../verification/test63/r4/host.json) anhand von Lauf, Zweig, Commit, Artefakt und Digest. Er verwirft die reinen Link-Abhängigkeiten und prüft das vollständige HIP-Paket vor und nach den Tests. Die Quellen stehen in `sources.r4`. Der Starter behält `Q4R_AUTO_PP63R3=1`. Der neue Server wendet die Vorwahl auch auf das erkannte separate 40-Block-Ziel an. [Logsignale und Schalter](TEST63R4.md) · [Prüfprotokoll](../verification/test63/README.md) · [Paket](PORTABLE.md)
+
+## R3 · archivierter Aufbau
 
 Der [Hostbau](../.github/workflows/test63-host-r3.yml) prüft die festgelegte Test63-Quelle und das SDK, spielt Jinja- und MTP-Reparatur erneut aus dem Quellcode ein und erzeugt die neuen Module `llama-common.dll` und `llama-server-impl.dll`. Die beim Linken verwendeten CPU-Abhängigkeiten werden verworfen. Der [Paketbau](../.github/workflows/test63-r3.yml) prüft Lauf, Zweig, Commit, Artefaktname und SHA-256 der [ursprünglichen Complete-Ausgabe](../verification/analysis63/complete.json) und der [Hostmodule](../verification/test63/r3/host.json). Interne Actions-Eingaben laufen ab. Für einen späteren Neubau sind erneuter Export und erneuter Abgleich erforderlich.
 

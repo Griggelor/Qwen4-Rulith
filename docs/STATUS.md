@@ -2,9 +2,9 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R4 · aktuell.** [Erster R4-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384461911) erreichte HTTP 200 mit 857 Bildzeilen. Die erwartete optionale CLIP-Infozeile fehlte. Das Prüfskript kontrolliert nun die Geräteliste des Servers, den Konfigurationsmarker und vorhandene CLIP-Meldungen. Alle vier Fälle liefern eigene Diagnosen. Keine Änderung der Laufzeitdateien.
+**R4 · aktuell.** [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Gerätetest mit Bildern ausstehend.
 
-**R3 · Gerätetest.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. Als Nächstes Projektorausgang vor dem Zielgraphen messen und CPU gegen ROCm am selben Bild vergleichen. [Paketnachweis](PORTABLE.md).
+**R3 · Gerätetest.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. [Paketnachweis](PORTABLE.md).
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -14,7 +14,9 @@
 
 | Status | Nachweis |
 | --- | --- |
-| PASS | [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914969) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) einschließlich der beiden Scans des ausgelieferten SHA-256. |
+| PASS | R4 · [Artefaktdaten](../verification/analysis63/complete-r4.json), Archivabgleich, 56 CPU-Tests, vier HTTP-Bildfälle, zehn isolierte Wiederholungsfälle, acht Startprofile, bisherige Regressionen und beide Scans. |
+| NOT_RUN | R4 · gfx1151-Projektion, echter GPU-zu-CPU-Wechsel, Bildqualität mit Nutzergewichten, Durchsatz, Studio und Firefox. |
+| PASS | R3 · [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914969) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) einschließlich der beiden Scans des ausgelieferten SHA-256. |
 | PASS | R3 · [Artefaktdaten](../verification/analysis63/complete-r3.json) und [Prüfprotokoll](../verification/test63/README.md). Ungültige Zielwerte abgefangen und Folgeanfragen auf synthetischem Nano geprüft. |
 | FAIL | R3 · Erste Bildübergabe abgebrochen, keine gültige Bildantwort. |
 | PASS | R3 · Schutz vor Ausgabe, Slotbereinigung und Speicherverweigerung im Fehlerfall. Fünf Textanfragen mit MTP und gesunder Slot gespeichert. |
@@ -33,6 +35,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Gerätetest mit Bildern ausstehend.
 
 23.12.2026 · [Erster R4-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384461911) erreichte HTTP 200 mit 857 Bildzeilen. Die erwartete optionale CLIP-Infozeile fehlte. Das Prüfskript kontrolliert nun die Geräteliste des Servers, den Konfigurationsmarker und vorhandene CLIP-Meldungen. Alle vier Fälle liefern eigene Diagnosen. Keine Änderung der Laufzeitdateien.
 
