@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-**[Test63-Nano-Complete herunterladen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541)** · Windows x64, HIP, gfx1151
+**[Test63-Nano-Complete-R1 herunterladen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504)** · Windows x64, HIP, gfx1151
 
-Für den aktuellen Nano-Feldtest genügt dieses eine Paket. Das ZIP einmal vollständig in einen neuen Ordner entpacken. In Unsloth Studio `hip` wählen und `.kpack` daneben belassen. Einen bekannten langen Chat mit den bisherigen Einstellungen ausführen. Die Diagnose läuft automatisch im Serverlog.
+R1 behebt den [Jinja-Startfehler](docs/FIELD63.md) bei Nano UD-Q4_K_XL. Nur dieses Paket verwenden. Das ZIP einmal vollständig in einen neuen Ordner entpacken. In Unsloth Studio `hip` wählen und `.kpack` daneben belassen. Zuerst eine kurze Antwort prüfen. Danach den bisherigen Langchat ausführen. Die Diagnose läuft automatisch im Serverlog.
 
 Complete kombiniert gruppierten Prefill, adaptive MTP-Breite, gepackten Indexer und direkten K/V-Gather. Die Engine aktiviert die jeweiligen Pfade nur bei passenden Bedingungen. Die ausführliche Protokollierung kostet Zeit. Geräteparität und reale Leistung sind offen.
 

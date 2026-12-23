@@ -4,6 +4,12 @@
 
 ## Aktueller Kandidat für einen Feldlauf
 
+[Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724) · [Paketnachweis](../analysis63/complete-r1.json) · [Feldfehler](../../docs/FIELD63.md)
+
+R1 prüft die [eingebettete Vorlage](template/regression.py) gegen Originalfehler und geklammerten Kontrollfall. Drei Betriebsarten mit je drei identischen Promptvergleichen und einer HTTP-Generierung, arithmetische Fälle und ungültiger Operator bestanden. Weitere 148 Werkzeugfälle mit expliziter öffentlicher Vorlage, [Vorwahl und Tokenfolgen](template/controls.py), CPU-Smoke und Nano-Rollback bestanden. Nach erneutem Download alle 335 Dateien geprüft. Nur Startanleitung, Manifest und llama-common.dll geändert. Keine Gerätequalifikation.
+
+## Erste Ausgabe vor der Reparatur
+
 [Test63-Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) · [Paketnachweis](../analysis63/complete.json) · [Starter](complete/main.cpp)
 
 | Status | Complete | Ergebnis |

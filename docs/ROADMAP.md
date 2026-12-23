@@ -1,10 +1,10 @@
 # Roadmap · Test63 auf Strix Halo
 
-**23.12.2026 · Vorrang hat der Startfehler bei Nano UD-Q4_K_XL.** [Abbruch reproduziert](FIELD63.md). Windows-Paket mit unveränderter eingebetteter Vorlage, Werkzeugformat und synthetischen Gewichten gegenprüfen. Separaten MTP-Kopf unabhängig vom eingebetteten Pfad bewerten. Messungen bis zum erfolgreichen Start ausgesetzt.
-
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**23.12.2026 · Ein Feldlauf mit [Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541).** Für die erste Rückmeldung genügt ein bekannter langer Nano-Chat mit derselben Konfiguration. Die früheren Einzelprofile bleiben interne Entwicklungsreferenzen. Für den Anwender entfällt der Wechsel zwischen Testpaketen.
+**23.12.2026 · Ein Feldlauf mit [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Startabbruch](FIELD63.md) im alten ZIP reproduziert und mit R1 unter Windows auf CPU behoben. Die unveränderte öffentliche Vorlage wurde direkt aus einem Test-GGUF gelesen. Zuerst Start und kurze Antwort mit realen Gewichten prüfen, dann den bisherigen Langchat.
+
+**Separater MTP-Kopf.** Im Feldstart war die adaptive Breite inaktiv. MTP-Verifikation, abgelehnte Vorschläge, Wiederherstellung und Bildverläufe gegen die serielle Referenz mit genau diesem Kopf prüfen, bevor die Zulassung erweitert wird. IM2COL im Projektor separat messen.
 
 ## Reihenfolge nach dem Feldlauf
 

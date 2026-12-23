@@ -1,0 +1,28 @@
+{
+  "label": "Test63-Nano-Complete-R1",
+  "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504",
+  "run": 51342436724,
+  "id": 17667695504,
+  "expires": "2027-01-22T13:22:39Z",
+  "digest": "5675cfab3220a2a95478318211f9c66f2622ff6f8a9319f1e179fa50a65207cb",
+  "size": 153576714,
+  "filename": "Test63-Nano-Complete-R1.zip",
+  "single_level": true,
+  "source": "e1ab242e0b11fcec524d521a1f6080dd17200d72",
+  "manifest": "4f4a85cf5251d83988d0febec69407bfb0eaa889bc82485afba6b542e279ad4a",
+  "launcher": "313601f1ac8e06ab397d36aab1d4f36234863861b200af50678d371a7930f291",
+  "engine": "4dc131e19586fc3042a1c654e1b21e2bc4d1812a",
+  "common": {
+    "commit": "df22146d3b22b2b051418f926513096998c93a9b",
+    "run": 51340680687,
+    "id": 17667105102,
+    "digest": "c2891aaab005e5e42981e9377d226c2c940475b8b6971bf1b70fa23719961e73",
+    "dll": "349f164e07c71ba262fccad61892eea90f7d96d8918900af862d20ddcc4d02b2",
+    "parser": "20c133c23a094cbdaac0ff0d04ca4242d405f53de64a6c08b41fe21ffe7902e1"
+  },
+  "entries": 335,
+  "profile": "Complete",
+  "template_sha256": "efbd88e232fd71fa7cdf80842031aa757bc98fe8c97a01c94dd592ee6b57df76",
+  "gpu_parity": "NOT_RUN",
+  "performance": "NOT_RUN"
+}

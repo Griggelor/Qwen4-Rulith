@@ -26,6 +26,10 @@ Der [Lexer](https://github.com/rulith-dev/llama.cpp/blob/e71cd5c6621f51f473b5ebb
 
 Die [Windows-Bibliothek](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51340680687) entsteht aus dem geprüften Test63-Quellbaum mit der fixierten TheRock-Version. Beim separaten Host-Bau sind HIP-Abhängigkeiten für die temporären Linkbibliotheken abgeschaltet. Ausschließlich `llama-common.dll` kommt aus diesem Bau ins Paket. Der alte Buildmarker bezeichnet weiterhin den Server. Das Manifest enthält unter `sources.jinja63` den gesonderten Nachweis der Parserrevision. Die Version R1 erkennt man am Paketnamen, an der Startdatei und am Manifest.
 
+## Ergebnis der Revision R1
+
+[Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724) bestanden. Unveränderte eingebettete Vorlage ohne Spekulation, mit ngram-mod und mit synthetischem eingebettetem MTP. Die drei Chatfälle je Modus stimmen bytegenau mit der geklammerten Kontrolle überein. Kurze Generierung pro Modus erfolgreich. Vorzeichen, Subtraktion und ungültige Verkettung separat getestet. Für die 148 kontrollierten Werkzeugfälle wurde dieselbe öffentliche Vorlage explizit übergeben. Weder der reale separate Q8_0-Kopf noch das Bildmodell oder das reale Langkontextverhalten sind dadurch geprüft.
+
 ## Getrennte Folgeaufgabe
 
 In der MTP-Konfiguration wurden die 40 Zielblöcke und der separate Draft geladen. `owner=mtp` und ein ausgeführter Draft-Graph sind belegt. `embedded=0` und `Q4R_NANO62 ... active=0` zeigen, dass die adaptive Breitenwahl für den eingebetteten Kopf hier nicht zugelassen wurde. Diese Schranke bleibt bestehen. Für eine Erweiterung sind eigene Prüfungen der Verifikation, verworfener Tokens, Wiederherstellung und Bildfolgen mit getrenntem Draft nötig. Die Starts liefern keine Messung von PP, TG oder Annahmeraten. Eine angeforderte Option oder ein geplanter Graph allein belegt keinen Nutzaufruf auf der GPU.

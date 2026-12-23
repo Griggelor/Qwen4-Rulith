@@ -1,6 +1,6 @@
 # Nano · Arbeitsvorrat für Test63
 
-**Aktueller Feldtest mit [Test63-Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541).** [Einmal entpacken und starten](START_HERE.md). Die vier verfügbaren Beschleunigungspfade sind gemeinsam angefordert. Der neue Starter führt die vorhandenen Schalter zusammen. Kein weiterer Algorithmus wird dadurch automatisch abgenommen. Die ursprüngliche Reihenfolge und getrennte Referenzläufe unten beschreiben die Entwicklungsarbeit.
+**Aktueller Feldtest mit [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Einmal entpacken und starten](START_HERE.md). Die vier verfügbaren Beschleunigungspfade sind gemeinsam angefordert. R1 behebt den [Vorlagenfehler](FIELD63.md). Offen bleibt die getrennte Qualifikation des separaten MTP-Kopfes, bei dem die adaptive Breite im Startprotokoll inaktiv war. Kein weiterer Algorithmus wird dadurch automatisch abgenommen. Die ursprüngliche Reihenfolge und getrennte Referenzläufe unten beschreiben die Entwicklungsarbeit.
 
 **Umsetzung am 23.12.2026 auf [test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix).** [Erster Bau und Grenzen](BUILD63.md) · [Prüfprotokoll](../verification/test63/README.md) · [Nächste Entscheidungen](ROADMAP.md). Die Kästchen unten stehen für die vollständige Abnahme des jeweiligen Versuchs. Ein CPU-Test oder ein neuer Schalter reicht dafür allein nicht. Der ursprüngliche Plan bleibt mit seinen Abhängigkeiten lesbar.
 

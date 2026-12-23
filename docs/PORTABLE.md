@@ -2,6 +2,16 @@
 
 ## Ein Feldpaket für Nano
 
+**[Test63-Nano-Complete-R1.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504)** · 153.576.714 Byte · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724) · [Anleitung](START_HERE.md) · [Paketnachweis](../verification/analysis63/complete-r1.json)
+
+SHA-256 `5675cfab3220a2a95478318211f9c66f2622ff6f8a9319f1e179fa50a65207cb`
+
+R1 korrigiert den [Startfehler mit der eingebetteten Vorlage](FIELD63.md). Einmal vollständig in einen leeren Ordner entpacken, hip in Studio auswählen und .kpack daneben belassen. Keine Umgebungsvariablen oder Modelländerungen nötig. GitHub-Ablauf in UTC `2027-01-22T13:22:39Z`.
+
+Nach Download erneut alle 335 Dateien, 23 PE-Dateien, 4.318 lokale Importverweise und beide Kernelpakete geprüft. Gegenüber Complete wurden nur llama-common.dll, START_HIER.txt und portable-manifest.json ersetzt.
+
+## Archiv · Erste Complete-Ausgabe mit Startfehler bei UD-Q4_K_XL
+
 **[Test63-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541)** · 153.576.042 Byte · [Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) · [Kurzanleitung](START_HERE.md) · [Funktionsumfang](BUILD63.md)
 
 SHA-256 `0e6eeaceafbdaffe7e939aacbefd2b2ecca51355c8dfff91d2c7d0591407e1ba`

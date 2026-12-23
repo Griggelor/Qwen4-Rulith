@@ -2,17 +2,21 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**Der erste Complete-Start mit Nano UD-Q4_K_XL ist fehlgeschlagen.** [Ursache und Reproduktion](FIELD63.md). Das alte Feldpaket ist für diese Vorlage gesperrt. R1 befindet sich in der Windows-Prüfung.
+**Einziges Feldpaket ist [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Anleitung](START_HERE.md) · [Fehler und Reparatur](FIELD63.md). Das erste Complete scheitert mit der eingebetteten UD-Q4_K_XL-Vorlage. R1 besteht die Windows-Startprüfung. Die reale Geräteprüfung bleibt offen.
 
 | Status | Nachweis |
 | --- | --- |
-| PASS | [Complete auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) mit Übersteuerung und Rücknahme, identischen synthetischen Tokenfolgen gegenüber Studio, Präfixnutzung und 148 kontrollierten Werkzeugaufrufen. GitHub-ZIP nach Download vollständig geprüft. |
+| FAIL | Erste Complete-Ausgabe im Feld, drei Abbrüche vor der ersten Anfrage. Keine Leistungsmessung. |
+| PASS | R1, [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724) mit öffentlicher GGUF-Vorlage auf synthetischem Modell, unveränderten Promptbytes gegenüber Kontrollfall, 148 Werkzeugfällen, Rücknahme sowie Archivprüfung nach Download. |
+| PASS | [Erster Complete-Bau auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) mit Übersteuerung und Rücknahme, identischen synthetischen Tokenfolgen gegenüber Studio, Präfixnutzung und 148 kontrollierten Werkzeugaufrufen. GitHub-ZIP nach Download vollständig geprüft. |
 | PASS | [53 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51334054622) einschließlich 16 Auswertetests. [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682), synthetischer 130k-Texttest, PNG und getrennte Zulassungsprüfung aus der Basis. |
 | FAIL | [D1 mit 1.536 Vorzeichenspalten](../verification/test63/head/README.md) verlor im synthetischen Einzelversuch den besten Kandidaten. Der volle Zielkopf bleibt aktiv. |
-| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, reale Gewichte, Nutzer-Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und Gufo-Vergleich. |
+| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, R1 mit realen Gewichten in Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und Gufo-Vergleich. |
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504) nach vollständigem Wiederholungslauf exportiert und unabhängig geprüft. Nur die Hostbibliothek, Startdatei und das Manifest ändern sich. [Prüfsumme](PORTABLE.md). Die adaptive Breite bleibt beim separaten Draft deaktiviert.
 
 23.12.2026 · [Erster R1-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342147653). Eingebettete Vorlage mit drei Betriebsarten und 148 Werkzeugfällen bestanden. Anschließend scheiterte die Ausgabe des Referenzlogs der alten Version in Python mit CP1252. Kein Export. UTF-8 wie im bisherigen Windows-Ablauf gesetzt, vollständige Wiederholung mit unveränderten Binärdateien.
 
