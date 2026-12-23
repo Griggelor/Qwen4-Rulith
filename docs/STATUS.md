@@ -2,19 +2,23 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**Einziges Feldpaket ist [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Anleitung](START_HERE.md) · [Fehler und Reparatur](FIELD63.md). Das erste Complete scheitert mit der eingebetteten UD-Q4_K_XL-Vorlage. R1 besteht die Windows-Startprüfung. **R1 im Feld mit neun Bildern abgebrochen.** 115.132 Positionen aufgebaut, dann ungültige MTP-Verteilung beim ersten Vorschlag. R2 in Arbeit.
+**Einziges Feldpaket ist [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112).** [Anleitung](START_HERE.md) · [R1-Gerätebefund](FIELD63R1.md). Der Windows-Test des Schutzes war erfolgreich. Ursprung der ungültigen Draft-Werte und R2-Geräteprüfung offen.
 
 | Status | Nachweis |
 | --- | --- |
+| PASS | R2, [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) mit defektem synthetischem Draft-Kopf, drei Antworten mit identischen Zieltokens, anschließend gesunder Server. Werkzeug-, Vorlagen- und Rollback-Prüfungen sowie erneute Archivkontrolle bestanden. |
+| FAIL | R1, erster MTP-Vorschlag nach 115.132 frischen Positionen inklusive neun Bildern. Drei kürzere Antworten ohne und mit MTP erfolgreich. |
 | FAIL | Erste Complete-Ausgabe im Feld, drei Abbrüche vor der ersten Anfrage. Keine Leistungsmessung. |
 | PASS | R1, [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724) mit öffentlicher GGUF-Vorlage auf synthetischem Modell, unveränderten Promptbytes gegenüber Kontrollfall, 148 Werkzeugfällen, Rücknahme sowie Archivprüfung nach Download. |
 | PASS | [Erster Complete-Bau auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) mit Übersteuerung und Rücknahme, identischen synthetischen Tokenfolgen gegenüber Studio, Präfixnutzung und 148 kontrollierten Werkzeugaufrufen. GitHub-ZIP nach Download vollständig geprüft. |
 | PASS | [53 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51334054622) einschließlich 16 Auswertetests. [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682), synthetischer 130k-Texttest, PNG und getrennte Zulassungsprüfung aus der Basis. |
 | FAIL | [D1 mit 1.536 Vorzeichenspalten](../verification/test63/head/README.md) verlor im synthetischen Einzelversuch den besten Kandidaten. Der volle Zielkopf bleibt aktiv. |
-| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, R1 mit realen Gewichten in Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und gepaarter Gufo-Vergleich. |
+| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, R2 mit realen Gewichten in Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und gepaarter Gufo-Vergleich. |
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112) als ein ZIP hochgeladen, heruntergeladen und erneut geprüft. Bei ungültiger Zeile pausieren weitere Vorschläge bis zum nächsten Antwortbeginn. Keine automatische Breitenänderung bei gültigen Verteilungen. [Prüfsumme](PORTABLE.md).
 
 23.12.2026 · [R1-Gerätebefund](FIELD63R1.md) und [R2-Hostbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51345895978). Lokale Prüfung des Schutzes mit leeren, maskierten und nicht endlichen Werten sowie neun Präfixfällen bestanden. Windows-Prüfung mit künstlich defektem MTP-Kopf vorbereitet.
 

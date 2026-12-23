@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**23.12.2026 · Ein Feldlauf mit [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Startabbruch](FIELD63.md) im alten ZIP reproduziert und mit R1 unter Windows auf CPU behoben. Die unveränderte öffentliche Vorlage wurde direkt aus einem Test-GGUF gelesen. Zuerst Start und kurze Antwort mit realen Gewichten prüfen, dann den bisherigen Langchat.
+**23.12.2026 · Ein Feldlauf mit [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112).** [R1](FIELD63R1.md) kam über den Start und alle neun Bilder. Die erste Vorschlagsverteilung war unbrauchbar. R2 hat die Windows-Prüfung mit künstlich defektem Draft-Kopf bestanden. Den Langchat mit demselben separaten Kopf prüfen. Bei `pause=1` Stufe, Fehlerklasse und Abschluss der Zielantwort auswerten. Kein zweites Paket erforderlich.
 
 **Separater MTP-Kopf.** Im Feldstart war die adaptive Breite inaktiv. MTP-Verifikation, abgelehnte Vorschläge, Wiederherstellung und Bildverläufe gegen die serielle Referenz mit genau diesem Kopf prüfen, bevor die Zulassung erweitert wird. IM2COL im Projektor separat messen.
 

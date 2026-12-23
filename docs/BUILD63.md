@@ -2,11 +2,11 @@
 
 [Start](START_HERE.md) · [Pakete mit Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Engine-Diff](../research/test63/engine.patch)
 
-**Feldkandidat [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** Ein Download und ein Serverprozess genügen. [Kurzanleitung](START_HERE.md) · [Paketbau](../verification/test63/template/package.py) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724).
+**Feldkandidat [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112).** Ein Download und ein Serverprozess genügen. [Kurzanleitung](START_HERE.md) · [Paketbau](../verification/test63/recovery/package.py) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973).
 
 ## Was im Feldpaket aktiv ist
 
-Sieben der acht nativen DLLs stammen aus dem geprüften Test63-Bau. R1 ersetzt ausschließlich die Hostbibliothek für die [Jinja-Korrektur](FIELD63.md). Der unveränderte Starter fordert die vier vorhandenen Beschleunigungspfade gemeinsam an und setzt den Diagnosemodus. Zulassung und Rückfall bleiben Aufgabe der Engine. Die Optionen gelten nur für den gestarteten Prozess. Geerbte Einstellungen haben Vorrang. `Q4R_TEST63=0` oder `Q4R_TEST62=0` unterbindet die zusätzlichen Vorgaben. Die bisherigen Versionen und das installierte Modell bleiben unverändert.
+Sieben der acht nativen DLLs stammen aus dem geprüften Test63-Bau. Die Hostbibliothek enthält die [Jinja-Korrektur](FIELD63.md) und den [R2-Schutz für die Draft-Ausgabe](FIELD63R1.md). Der alte Server-Buildmarker bleibt gleich. `Q4R_MTP63R2 guard=1` kennzeichnet die aktive Prüfung. Der Schutz greift für Nano mit einem Slot und einem MTP-Kopf unabhängig vom Leistungsprofil. Das Manifest enthält beide Quellnachweise unter `sources.jinja63` einschließlich des MTP-Diffs unter `mtp`. Der unveränderte Starter fordert die vier vorhandenen Beschleunigungspfade gemeinsam an und setzt den Diagnosemodus. Zulassung und Rückfall bleiben Aufgabe der Engine. Die Optionen gelten nur für den gestarteten Prozess. Geerbte Einstellungen haben Vorrang. `Q4R_TEST63=0` oder `Q4R_TEST62=0` unterbindet die zusätzlichen Vorgaben. Die bisherigen Versionen und das installierte Modell bleiben unverändert.
 
 | Funktion | Vorwahl | Nachweis oder Grenze |
 | --- | --- | --- |

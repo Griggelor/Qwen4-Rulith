@@ -4,6 +4,12 @@
 
 ## Aktueller Kandidat für einen Feldlauf
 
+[Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Paketnachweis](../analysis63/complete-r2.json) · [R1 im Feld](../../docs/FIELD63R1.md)
+
+R2 besteht [neun Präfixfälle und ungültige Zahlenwerte](recovery/unit.py) sowie den [HTTP-Test mit defektem MTP-Kopf](recovery/fault.py). Drei vollständige Antworten mit je 24 Tokens wie die Zielreferenz. Die bisherigen Vorlagen-, Werkzeug-, Einstellungs-, Präfix- und Rollbackprüfungen liefen erneut durch. Gegenüber R1 unterscheiden sich nach dem Download nur die Startdatei, die Hostbibliothek und das Manifest. Keine Gerätequalifikation.
+
+## R1 vor dem Fehler beim ersten MTP-Vorschlag
+
 [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724) · [Paketnachweis](../analysis63/complete-r1.json) · [Feldfehler](../../docs/FIELD63.md)
 
 R1 prüft die [eingebettete Vorlage](template/regression.py) gegen Originalfehler und geklammerten Kontrollfall. Drei Betriebsarten mit je drei identischen Promptvergleichen und einer HTTP-Generierung, arithmetische Fälle und ungültiger Operator bestanden. Weitere 148 Werkzeugfälle mit expliziter öffentlicher Vorlage, [Vorwahl und Tokenfolgen](template/controls.py), CPU-Smoke und Nano-Rollback bestanden. Nach erneutem Download alle 335 Dateien geprüft. Nur Startanleitung, Manifest und llama-common.dll geändert. Keine Gerätequalifikation.
