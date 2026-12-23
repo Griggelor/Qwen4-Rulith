@@ -2,7 +2,7 @@ name: Test63 Nano Complete R3 integrity and diagnostic package
 on:
   push:
     branches: [test63-strix]
-    paths: ['verification/test63/r3/host.json','verification/test63/r3/package.py','verification/test63/r3/test_target.py','verification/test63/r3/controls.py','verification/test63/r3/test_rows.py','.github/workflows/test63-r3.yml']
+    paths: ['verification/test63/r3/host.json','verification/test63/r3/package.py','verification/test63/r3/test_target.py','verification/test63/r3/split.py','verification/test63/r3/controls.py','verification/test63/r3/test_rows.py','.github/workflows/test63-r3.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,10 @@ jobs:
           python -u verification/test63/r3/package.py build
       - name: Verify the original payload, switch controls and token sequences
         run: python verification/test63/r3/package.py verify
+      - name: Stop bad targets, isolate caches, verify overflow and subsequent healthy requests
+        run: python -u verification/test38/fixture.py verification/test63/r3/test_target.py
+      - name: Separate Nano trunk and MTP head with a failing final row under both sampling profiles
+        run: python -u verification/test38/fixture.py verification/test63/r3/split.py
       - name: Faulty draft norm, target equality, subsequent requests
         run: python -u verification/test38/fixture.py verification/test63/recovery/fault.py
       - name: Old failure, control and original public template on R3
@@ -57,8 +61,6 @@ jobs:
           python -u verification/test44/smoke.py --hip Complete/hip --out smoke-R3
           if ($LASTEXITCODE) {throw 'smoke R3'}
           python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Complete/hip/llama-server.exe"
-      - name: Stop bad targets, isolate caches, verify overflow and subsequent healthy requests
-        run: python -u verification/test38/fixture.py verification/test63/r3/test_target.py
       - name: Verify the final files after testing
         run: python verification/test63/r3/package.py verify
       - id: export

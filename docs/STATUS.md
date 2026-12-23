@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R3 · aktuell.** Gesunden Referenzwert vor der Fehlerprovokation ergänzen, nach jedem Abbruch identische Antwort und leeren Cache prüfen. Gegenprobe mit bisherigem Host parallel zum Neubau. Ohne bestätigte Pufferlöschung keine Auslieferung.
+**R3 · aktuell.** [Gegenprobe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361659925) reproduziert den Folgefehler sowohl mit als auch ohne MTP. Sechs Startprofile, Slots vor Fehler und 148 Werkzeugfälle bestanden. [Neuer Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361524900) mit vollständiger Pufferlöschung gebaut und Quellstand abgeglichen. Zusätzlicher Test mit getrennter Modell- und Kopfdatei, Endzeile 520 von 521 und beiden Samplingprofilen gestartet.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -26,6 +26,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Gegenprobe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361659925) reproduziert den Folgefehler sowohl mit als auch ohne MTP. Sechs Startprofile, Slots vor Fehler und 148 Werkzeugfälle bestanden. [Neuer Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361524900) mit vollständiger Pufferlöschung gebaut und Quellstand abgeglichen. Zusätzlicher Test mit getrennter Modell- und Kopfdatei, Endzeile 520 von 521 und beiden Samplingprofilen gestartet.
 
 23.12.2026 · Gesunden Referenzwert vor der Fehlerprovokation ergänzen, nach jedem Abbruch identische Antwort und leeren Cache prüfen. Gegenprobe mit bisherigem Host parallel zum Neubau. Ohne bestätigte Pufferlöschung keine Auslieferung.
 
