@@ -48,5 +48,12 @@ class Vision65(unittest.TestCase):
         changed=[s.replace('native_bf16=212 converted_f16=0','native_bf16=0 converted_f16=212') for s in lines()]
         self.assertEqual(audit(changed)['input_matrices']['converted_f16'],212)
 
+    def test_server_match(self):
+        from field65 import report
+        images=[f'Q4R_IMAGE64 req={1+i//9} event=batch idx={i} chunks=1 gpu=1 rescued=0 pending=0 ok=1 total_us=3' for i in range(10)]
+        self.assertEqual(report(list(lines())+images)['vision']['gpu_sequence'],'PASS')
+        for bad in (images[1:],images+images[:1],[images[0].replace('gpu=1','gpu=0')]+images[1:]):
+            self.assertEqual(report(list(lines())+bad)['vision']['gpu_sequence'],'NOT_CONFIRMED')
+
 if __name__=='__main__':
     unittest.main()

@@ -6,6 +6,8 @@
 
 [Zweiter Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448276512) beim Kompilieren wegen einer Kollision mit dem Windows-Makro `small` gestoppt. Bezeichner umbenannt. Die lokale C++-Prüfung mit simulierter BLAS-Übergabe und die drei Auswertertests bestehen.
 
+[Neubau der Bildmodule](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448845395) gestartet. Vier Tests des Feldprotokolls bestehen lokal, einschließlich Abgleich mit den Serverzählern.
+
 # Test64 · Nano auf gfx1151 · 23.12.2026
 
 [Aktiver Zweig test64-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test64-strix) · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md)
