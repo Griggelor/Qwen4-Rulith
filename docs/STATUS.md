@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R5 · aktuell.** [Gerätetest R4](FIELD63R4.md) ausgewertet. Die CPU-Projektionen dauerten zusammen 66,229 s. [R5-Auswertung](../verification/test63/metrics/vision_r4.py) trennt Beträge über 65.504, Überlauf bei Rundung ab 65.520 und tatsächliche nicht endliche Werte. 22 lokale Auswertetests erfolgreich. [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) gestartet.
+**R5 · aktuell.** [Erster R5-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) bestätigt je 109.696 korrekte Werte in beiden Überlauffällen und beim kleinen Kontrollsignal, maximale Differenz 0. Der historische Vorlagentest erwartete fälschlich das alte Parserproblem vom bereits reparierten R4. Jetzt dient wieder das ursprüngliche Complete als Negativkontrolle. Zusätzlich neun Bilder mit 7.017 Medienplätzen in einer Anfrage prüfen.
 
 **R4 · Gerätetest.** [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
 
@@ -37,6 +37,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Erster R5-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) bestätigt je 109.696 korrekte Werte in beiden Überlauffällen und beim kleinen Kontrollsignal, maximale Differenz 0. Der historische Vorlagentest erwartete fälschlich das alte Parserproblem vom bereits reparierten R4. Jetzt dient wieder das ursprüngliche Complete als Negativkontrolle. Zusätzlich neun Bilder mit 7.017 Medienplätzen in einer Anfrage prüfen.
 
 23.12.2026 · [Gerätetest R4](FIELD63R4.md) ausgewertet. Die CPU-Projektionen dauerten zusammen 66,229 s. [R5-Auswertung](../verification/test63/metrics/vision_r4.py) trennt Beträge über 65.504, Überlauf bei Rundung ab 65.520 und tatsächliche nicht endliche Werte. 22 lokale Auswertetests erfolgreich. [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) gestartet.
 
