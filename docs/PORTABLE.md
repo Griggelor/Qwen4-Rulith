@@ -1,5 +1,7 @@
 # Portable Windows-Bauten für gfx1151
 
+Die [Muse-Untersuchung](MUSE_HW63.md) und der [Flash-Next-Plan](FLASH_PP63.md) vom 23.12.2026 ändern keine Pakete. Test62 bleibt der aktuelle Rulith-Bau.
+
 ## Gufo für unverändertes Studio
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md).

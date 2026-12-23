@@ -1,4 +1,4 @@
-# Test62 · Nano auf test62-strix · 23.12.2026
+# Stand Test62 · test62-strix · 23.12.2026
 
 [Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
 
@@ -6,6 +6,7 @@
 
 | Status | Gegenstand |
 | --- | --- |
+| NOT_RUN | [Muse-Analyse](MUSE_HW63.md) und [Flash Next mit +50 % PP als Ziel](FLASH_PP63.md) dokumentiert. Neue GPU-Zeitmessungen und Implementierung stehen aus. Test62 bleibt der letzte Paketstand. |
 | PASS | [Gufo-Integration in OwnGufo](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md) übergeben. Die Rulith-Bauprogramme und Test62-Pakete bleiben unverändert. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
@@ -14,6 +15,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+23.12.2026 · [Muse hat für die nächste Untersuchung Vorrang](ROADMAP.md). Die breite Rulith-Route ist bereits Bestandteil der Test44-Basis. Ihr Anteil in Test61 bleibt offen. Verifikation und Gewichtslayout getrennt vom Ertrag der Vorschläge bewerten. Der zusätzliche Flash-Plan führt Text und den kalten Bildverlauf separat. Ausschließlich Quellenprüfung, Nachrechnung und Dokumentation.
 
 23.12.2026 · [Prüfung der Nano-Verfahren für Test63](ROADMAP.md#nano-in-rulith-beschleunigen). Bei ähnlicher Ausbeute pro Verifikationsrunde liegt im beobachteten Agentenvergleich die Zeit je Runde auseinander. Priorität haben der direkte Zugriff auf K/V bei kleinen Zielgraphen, die Messung der Experten- und GDP-Kosten und die getrennte Prüfung des Samplers. Die [neue Flash-Messung](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#lemonade-mit-mtp) ergibt keinen belastbaren Vorteil im Text-Decode gegenüber Test60. Flash Next mit EXL3 bleibt geschützt. **NOT_RUN** für neue Geräteversuche. Keine Änderung an Engine oder Test62-Paketen.
 

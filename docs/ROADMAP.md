@@ -1,4 +1,4 @@
-# Test62 · Nano auf der Radeon 8060S
+# Roadmap · Muse und Flash Next auf der Radeon 8060S
 
 [Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)
 
@@ -6,11 +6,25 @@
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md).
 
-## Test63 · Frühere Rulith-Varianten als Vergleich
+## Nächste Untersuchung · Muse auf gfx1151
+
+**Priorität ab 23.12.2026** hat [Muse Glimmer 1.5 bis zu den HIP-Kerneln](MUSE_HW63.md). Der [Flash-Next-Plan](FLASH_PP63.md) kommt als eigener Nebenpfad hinzu. Die früheren Nano-Versuche bleiben erhalten. Diese Runde umfasst Analyse und Dokumentation. Es gibt keinen neuen Build oder Wechsel der Standardwerte.
+
+| Reihenfolge | Nächster Schritt | Entscheidung |
+| --- | --- | --- |
+| M0 · zuerst | Gleiches INT4-Q4_K-Paar unter Windows, Target allein und mit DFlash2. Tatsächlichen Pfad für volle 2.048 Zeilen und den Rest der 8.872 messen. GPU-Zeit für FFN, Konvertierungen, Attention, Drafter und Kopien getrennt bestimmen. Verifikationszeit für 1–16 Zielzeilen erfassen. | Bei fehlendem Treffer zuerst die Auswahl korrigieren. Bei bereits flacher Zeitkurve Ertrag und Breitenlimits priorisieren. |
+| M1/M2 · Ausgabe | Die Zeit pro bestätigtem Token senken. Gruppiertes Gewichtslayout und schmale Matrixprodukte getrennt gegen vorhandene Wege prüfen. Erst danach breitere Vorschläge und Kopien bei Textänderungen testen. | Rundenzeit und Ausbeute je Aufgabe. Keine Anhebung von Slot-Limits, solange Speicher, Ablehnung, Rücknahme und Zielverteilung ungeprüft sind. |
+| M3/M4 · Prefill | Bei dominantem FFN den Sieger aus BLAS und bestehender quantisierter Route mit gekacheltem Gewichtslesen vergleichen. Erst danach die Ausgabe von Gate/Up mit SwiGLU und Down-Eingang kombinieren. | 550–600 PP bei gleicher kurzer Eingabe als erste Marke ab ca. 476. Rund 714 PP als weiterführende Vergleichsgröße. Keine F16-Vollkopie. |
+| Lange Muse-Kontexte | Lokale und globale Schichten, Masken, K/V-Kacheln und den Übergang zum Drafter separat messen. | Nur nach nachgewiesener Redundanz ändern. Cachegrenzen, Fernkopie, Restore, Agentenfolge und Ausgabequalität prüfen. |
+| Flash Next · +50 % PP | EXL3, 8.920 Textpositionen und 126.247 frische Positionen mit neun Bildern getrennt. Bestehende Expertenpipeline, dichte Produkte, GDN, Attention und Bildzeiten messen. | Gegen Test60 rund 1.676 bzw. 1.473 PP, entsprechend 5,323 bzw. 85,684 s. Gleiche Arbeit, keine Verschiebung der Messgrenze. [Speichersperre aus G64](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#7-flash-next-systemstillstand) beachten. |
+
+Als Nächstes M0 auswerten und **einen** belegten Engpass auswählen. Kerneländerung und adaptive Auswahl im ersten Vergleich trennen. Die [Abnahmekriterien](MUSE_HW63.md#abnahmekriterien-für-die-folgerunde) gelten vor jeder Standardübernahme.
+
+## Test63 · Vorliegender Nano-Plan
 
 ### Nano in Rulith beschleunigen
 
-**Machbarkeit am 23.12.2026.** Gemeinsame Rechenverfahren lassen sich übernehmen. Ein direkter Austausch des Backends würde die gemessenen Rulith-Pfade für Cache, Bilder, Werkzeuge, Rollback und Sampling umgehen. Geplant sind einzelne, abschaltbare Änderungen an Rulith. Test62 bleibt die Referenz. [Gufo-Integration und Feldmessung](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#lemonade-mit-mtp) bleiben in OwnGufo. Flash Next mit EXL3 und Direct-Read unverändert halten. Muse bleibt zurückgestellt.
+**Machbarkeit am 23.12.2026.** Gemeinsame Rechenverfahren lassen sich übernehmen. Ein direkter Austausch des Backends würde die gemessenen Rulith-Pfade für Cache, Bilder, Werkzeuge, Rollback und Sampling umgehen. Geplant sind einzelne, abschaltbare Änderungen an Rulith. Test62 bleibt die Referenz. [Gufo-Integration und Feldmessung](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#lemonade-mit-mtp) bleiben in OwnGufo. Bei Änderungen im Nano-Pfad Flash Next mit EXL3, Direct-Read und die eigenständigen Muse-Versuche schützen.
 
 **Messbare Lücke.** Bei [zwei Agentenantworten mit rund 90k Promptpositionen](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD62.md#vergleich-zweier-langer-antworten-bei-rund-90k) lagen die Ausbeuten bei 2,308 Folgetokens pro Runde für Rulith Test61 und 2,288 für Gufo. Die Zeit pro Runde lag bei 65,70 bzw. 41,04 ms, die Ausgabe bei 35,13 bzw. 55,74 Tokens/s. Gufo brauchte in diesen Beobachtungen 37,5 % weniger Zeit pro Runde. Rulith misst Generierungszeit, Gufo näherungsweise HTTP-Dauer abzüglich TTFT. Aufgaben, Modellartefakte, MTP-Kopf, Sampling und Kontext sind nicht exakt angeglichen. Der Befund priorisiert die Kosten der Runde. Er identifiziert keinen einzelnen verantwortlichen Kernel.
 
@@ -30,7 +44,7 @@ Abnahme gemäß [Messprotokoll](BENCHMARK_PROTOCOL.md). Den kalten 131.072-Test,
 
 **Kriterien für die Auswahl.** Exakt gezählte Eingabelänge, keine verdeckte Kürzung im Vergleichslauf, korrekte Werkzeugwirkung nach Rücklesen und gleiche oder bessere Zeit bis zum bestätigten Ergebnis. Beim Chat-Wörterbuch zwei Varianten einzeln gegen Gufos vorhandene Suche messen. Die erste ergänzt kürzere Treffer, die zweite durchsucht auch den Verlauf vor den jüngsten 16.384 Tokens. Einen eigenen Gufo-Bau nur für belegte Lücken in der Engine prüfen. Die folgenden Test63-Arbeiten bleiben der getrennt bewertbare Rulith-Pfad.
 
-**Nano zuerst.** Den Gewinn beim langen Aufbau sichern und die Zeit im Zielmodell senken. Für die beobachteten 134.073 Positionen fehlen noch 68,20 s bis 2.000 PP. Bei der beobachteten Ausbeute der adaptiven Variante muss die Runde für 50 TG von 57,49 auf 38,57 ms fallen. Eine breitere Suche nach Draft-Längen ist derzeit nachrangig. Kein neues Paket oder Wechsel des Standards beschlossen.
+**Bisheriger Nano-Schwerpunkt.** Den Gewinn beim langen Aufbau sichern und die Zeit im Zielmodell senken. Für die beobachteten 134.073 Positionen fehlen noch 68,20 s bis 2.000 PP. Bei der beobachteten Ausbeute der adaptiven Variante muss die Runde für 50 TG von 57,49 auf 38,57 ms fallen. Eine breitere Suche nach Draft-Längen ist derzeit nachrangig. Kein neues Paket oder Wechsel des Standards beschlossen.
 
 | Priorität | Versuch und Einfluss | Entscheidung |
 | --- | --- | --- |
@@ -38,7 +52,7 @@ Abnahme gemäß [Messprotokoll](BENCHMARK_PROTOCOL.md). Den kalten 131.072-Test,
 | 63B · Kleine Prüfungen | Bei gleichem PP und fester Breite den bestehenden direkten Zugriff auf ausgewählte K/V-Zeilen gegen die F32-Zwischentensoren stellen. Zielgraph und Draft explizit trennen. Feste Breite 3, dann 2, Kopierverhalten konstant halten. | Nur bei tatsächlichem Dispatch, unveränderten sichtbaren IDs, korrekter Maskierung und Logits sowie besserer Gesamtzeit übernehmen. Rückweg bei fehlender Unterstützung. Anschließend Kopien und adaptive Breite einzeln testen. |
 | 63C · Grundkosten | Bei hoher MoE- oder GDP-Zeit zuerst Eingaben und Gewichte über mehrere Zeilen wiederverwenden, danach passende Matrixkacheln und fusionierte Rekurrenz prüfen. [Gufos Datenlayout und parallele Arbeit](FIELD62.md) als Referenz. | Keine zweite vollständige Gewichtskopie. Direct-Read, Projektor, Budget für VRAM und Host, F16-KV, Modell und Sampling erhalten. Mehrere Streams nur bei messbarem Gewinn und nach Synchronisationsprüfung. |
 | 63D · Lange Auswahl | Bei hoher Indexerzeit Score und Selektion zusammenführen. Exakte konservative Schwelle, geordnete IDs, alle gültigen Zellen, Restblöcke und reproduzierbarer Rückfall. | Kontrollfälle direkt um 65.536, bei 131.072, für mehr als 4.096 gleiche Werte an der Grenze, leere Treffer, Überlauf und kausale Lücken. Keine ungeprüften Indizes an Attention. |
-| 63E · Abnahme | Erst qualifizierte Änderungen verbinden. Mindestens drei wechselnde Paare, Streuung, Geräteparität, lange Antworten, Bildverständnis, Schleifen und isolierte MCP-Schreibaufgabe mit unabhängigem Rücklesen. | Keine Standardübernahme bei Verlust von Qualität oder innerhalb der Streuung. Flash Next nur bei günstigem nachgewiesenem Nebeneffekt, Muse bleibt zurückgestellt. |
+| 63E · Abnahme | Erst qualifizierte Änderungen verbinden. Mindestens drei wechselnde Paare, Streuung, Geräteparität, lange Antworten, Bildverständnis, Schleifen und isolierte MCP-Schreibaufgabe mit unabhängigem Rücklesen. | Keine Standardübernahme bei Verlust von Qualität oder innerhalb der Streuung. Die heutigen Prioritäten für Muse und Flash Next stehen im ersten Abschnitt. |
 
 [Messprotokoll](BENCHMARK_PROTOCOL.md) · [Test62-Daten](../verification/analysis62/field62.json) · [Auswirkungen und Rückfallpfade](PLAN62.md)
 
