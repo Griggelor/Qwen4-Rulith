@@ -12,9 +12,9 @@ static inline bool q4r_pix65(const clip_model & model) {
     const char * on = std::getenv("Q4R_PIXTRAL65");
     if (model.proj_type != PROJECTOR_TYPE_PIXTRAL || !model.mm_patch_merger_w ||
         h.n_merge != 2 || !model.mm_2_w || (on && !std::strcmp(on,"0"))) return false;
-    const char * small = std::getenv("Q4R_TEST34_SMALL");
+    const char * test_shape65 = std::getenv("Q4R_TEST34_SMALL");
     return (h.n_embd==2048 && model.mm_2_w->ne[1]==3072 && h.n_layer==30) ||
-           (h.n_embd==32 && model.mm_2_w->ne[1]==128 && h.n_layer==1 && small && !std::strcmp(small,"1"));
+           (h.n_embd==32 && model.mm_2_w->ne[1]==128 && h.n_layer==1 && test_shape65 && !std::strcmp(test_shape65,"1"));
 }
 '''
 loader = r'''
