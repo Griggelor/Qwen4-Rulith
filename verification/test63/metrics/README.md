@@ -54,3 +54,7 @@ Jedes Element der Liste enthält folgende Felder.
 - `measurements` enthält `ttft_ms` vom Absenden bis zum ersten empfangenen Inhalt und `peak_bytes` aus einer einheitlichen externen Speichermessung. Keine Ableitung der TTFT aus dem Prompt-Timer.
 
 Der Bericht vergleicht die vier Zielpaare ausschließlich innerhalb jedes einzelnen Kandidatenlaufs. Keine Kombination getrennter Maxima. Metadaten und Häkchen stammen vom Bediener. Das Programm bestätigt weder Quellenidentität noch Geräteparität unabhängig. Deshalb bleibt der Bericht auch bei erfüllten Schwellen UNQUALIFIED. Private Daten und Messprotokolle nicht in Git einchecken.
+
+## R4 · Bildpfad
+
+`python verification/test63/metrics/vision_r4.py SERVERLOG` zählt lokal auch Ausschnitte und abgebrochene Anfragen. Ein Prozess pro Auswertung. `gpu_checked` zählt Zeilen des angeforderten Offload-Pfads. `backends` zählt separate CLIP-Initialisierungen. `cpu_compare_checked` ist eine Kontrollrechnung. Mehrfach geprüfte Blöcke können mehrfach erscheinen. Nur `target_status_ok` zählt Bildzeilen mit erfolgreichem normalem Decode-Marker. `retry_events` enthält die Dauer des ersten Ersatzversuchs in Mikrosekunden einschließlich Laden, ohne spätere CPU-Blöcke. `grouped_requested` und tatsächliche Dispatch-Marker getrennt prüfen. Der Bericht weist auch fehlerhafte Felder aus und berechnet keine Geschwindigkeit oder Freigabe aus Ausschnitten.

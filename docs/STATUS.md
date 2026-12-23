@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R4 · aktuell.** [R4-Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) auf Windows gebaut. Quellstände und Importsymbole abgeglichen. Der lokale Test der Wiederholung bestand zehn Szenarien einschließlich zweier Bilder, ungültiger CPU-Ausgabe und ausgeschalteter Wiederholung. Paketlauf mit synthetischen Pixtral-Gewichten und PNG sowie vollständigen R3-Gegenproben angefordert.
+**R4 · aktuell.** Windows-Server gebaut. [Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384461911) gestartet. [Auswertung für Bildblöcke](../verification/test63/metrics/vision_r4.py) trennt Vorwahl, geprüfte Zeilen, Decode, Wiederholung und Abbruch vor Ausgabe. Alle 19 lokalen Auswertetests bestanden.
 
 **R3 · Gerätetest.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. Als Nächstes Projektorausgang vor dem Zielgraphen messen und CPU gegen ROCm am selben Bild vergleichen. [Paketnachweis](PORTABLE.md).
 
@@ -33,6 +33,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Windows-Server gebaut. [Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384461911) gestartet. [Auswertung für Bildblöcke](../verification/test63/metrics/vision_r4.py) trennt Vorwahl, geprüfte Zeilen, Decode, Wiederholung und Abbruch vor Ausgabe. Alle 19 lokalen Auswertetests bestanden.
 
 23.12.2026 · [R4-Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) auf Windows gebaut. Quellstände und Importsymbole abgeglichen. Der lokale Test der Wiederholung bestand zehn Szenarien einschließlich zweier Bilder, ungültiger CPU-Ausgabe und ausgeschalteter Wiederholung. Paketlauf mit synthetischen Pixtral-Gewichten und PNG sowie vollständigen R3-Gegenproben angefordert.
 
