@@ -4,4 +4,4 @@ CPU **PASS**: `g++ -std=c++11 -Wall -Wextra -Werror -I research/test63/mix verif
 
 **PASS**: installer was run twice against copies of the reconstructed Test62 `speculative.cpp` and `.h` with unique anchors and identical outputs; synthetic fixture tests reject bad anchors without writes and check trailing field and LF bytes.
 
-**NOT_RUN**: full engine compilation and Windows HIP runtime; actual Nano dispatch; complete sampler-chain oracle, exact RNG/seed and floating-point parity; boundary lifecycle and server integration; real-model accuracy/performance. The tests do not demonstrate any active mixed proposal or throughput gain.
+**PASS** for [Windows compilation and isolated CPU admission](../README.md). **NOT_RUN** for actual Nano HIP dispatch, complete sampler-chain oracle, exact RNG/seed and floating-point parity; boundary lifecycle and server integration; real-model accuracy/performance. The tests do not demonstrate any active mixed proposal or throughput gain.

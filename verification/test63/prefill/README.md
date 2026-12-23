@@ -4,4 +4,4 @@
 
 Die Kosten müssen als gemessene, vergleichbare Zeit je exakter Stückbreite übergeben werden. Unbekannte Breiten sind keine Kandidaten; es gibt keine Extrapolation. Dieselbe Kostentabelle gilt für alle übergebenen Segmente. Unterschiedliche Positionen, Geräte, Eingaben oder Cachezustände nur gemeinsam planen, wenn die Kalibrierung dafür nachgewiesen ist; sonst getrennt aufrufen. Testdaten sind synthetisch und keine Gerätemessung.
 
-`python t63/verification/test63/prefill/test_planner63.py` prüft die angeforderten Längen, Abdeckung, feste Bildgrenze, gesperrte Checkpoints und Kürzungen, fehlende Kosten und ungültige Pläne. **PASS:** 5 CPU-Tests. **NOT_RUN:** Integration, reale Kalibrierung, Ausgaben und Folgezustände auf GPU. Der Planer wird nicht automatisch angewendet.
+`python verification/test63/prefill/test_planner63.py` prüft die angeforderten Längen, Abdeckung, feste Bildgrenze, gesperrte Checkpoints und Kürzungen, fehlende Kosten und ungültige Pläne. **PASS:** 5 CPU-Tests. **NOT_RUN:** Integration, reale Kalibrierung, Ausgaben und Folgezustände auf GPU. Der Planer wird nicht automatisch angewendet.
