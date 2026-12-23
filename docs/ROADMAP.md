@@ -6,6 +6,8 @@
 
 **Separater MTP-Kopf.** Im Feldstart war die adaptive Breite inaktiv. MTP-Verifikation, abgelehnte Vorschläge, Wiederherstellung und Bildverläufe gegen die serielle Referenz mit genau diesem Kopf prüfen, bevor die Zulassung erweitert wird. IM2COL im Projektor separat messen.
 
+**[Gufo 0.44 als Vergleich für warme Fortsetzungen](GUFO63.md).** 49,1 Tokens/s bei 1.665 Ausgabetokens und 115.480 Promptpositionen, nur 31 frisch. Neben der Annahmequote vor allem Zeit und bestätigte Tokens je Prüfung auswerten. Bei der Test62-MTP-Ausbeute wären für diese Rate etwa 39,27 ms pro Runde nötig. Sechs Kontextablehnungen gesondert untersuchen. Kaltstart und Bildvollständigkeit bleiben eigene Prüfpunkte.
+
 ## Reihenfolge nach dem Feldlauf
 
 1. **Funktion und Diagnose.** Die Optionsmeldungen, tatsächliche Backend-Aufrufe, Vorschlagsbreiten, Annahmen, Speicherphasen, PP, TG und Auffälligkeiten aus demselben Prozess abgleichen. Schleifen, Auslagerung und fehlerhafte Werkzeugwirkung haben Vorrang. Ein einzelner kombinierter Lauf erlaubt keine Zuordnung eines Zeitgewinns zu einem bestimmten Schalter.
