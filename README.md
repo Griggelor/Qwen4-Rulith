@@ -4,11 +4,11 @@
 
 [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/AGENTS.md)
 
-**[Test63 Nano Complete R4](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R4.md)
+**[Test63 Nano Complete R5](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R5.md)
 
 **R2 field test on hold. Firefox blocked the download with a malware warning. Do not unblock or run the package.** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
 
-R4 checks image projections before target decode and retries invalid batches with the same projector on the CPU. It requests grouped prefill again for supported Nano models with separate MTP heads. Windows and synthetic CPU checks passed. The full image chat, GPU parity and throughput on gfx1151 remain open. The main engine baseline is unchanged.
+R5 corrects a reproduced FP16 overflow in Pixtral. The synthetic Windows CPU replay reached all nine images and 7,017 image positions. R4 stopped at the third image. Testing with real Nano weights and images on gfx1151 remains open. The main engine baseline is unchanged.
 
 ## Previous builds
 
