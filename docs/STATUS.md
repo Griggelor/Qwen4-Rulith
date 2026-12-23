@@ -4,6 +4,8 @@
 
 **Test64 in Entwicklung.** R6 ist die fixierte Ausgangsversion. [Server](../verification/test64/stage64.py) mit einmaliger GPU-Rückkehr nach erfolgreicher CPU-Rettung, Kopierschutz für den separaten Q8_0-Kopf, Kontextbilanz, Textblockzeiten und lokaler Trefferzählung. Lokale Rekonstruktion der beiden R6-Quelldateien PASS. Windows-Bau, Paket, Radeon und Studio NOT_RUN. Keine Änderung an Sampling oder Kontextgrenzen.
 
+**Bauprotokoll.** [Erster Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51422393041) FAIL wegen nicht unterstützter JSON-Methode. Auf den vorhandenen Stringzugriff korrigiert, MTMD verwendet den bereits erzeugten String. Lokal PASS für sechs simulierte Folgen mit dem tatsächlichen Rückkehrcode, 16 Kombinationen der Zustandssteuerung, Indexdifferenz und Kollisionskontrolle. Reales Gerät NOT_RUN.
+
 ## Verlauf ab Test63
 
 # Test63 · Nano auf gfx1151 · 23.12.2026

@@ -128,8 +128,13 @@ def install(src):
 '''+a)
     # Link the HTTP body to the rendered prompt and the post-splice task by ID.
     edit('        // process prompt\n        std::vector<server_tokens> inputs;', '''        const auto tokenize64=q4r64::enabled() && q4r63::trace() ? ggml_time_us() : -1;
+        size_t rendered64=0;
         // process prompt
         std::vector<server_tokens> inputs;''')
+    edit('inputs.push_back(process_mtmd_prompt(ctx_server.mctx, prompt.get<std::string>(), files, ctx_server.init_opt));',
+         '''const auto rendered=prompt.get<std::string>();
+            rendered64=rendered.size();
+            inputs.push_back(process_mtmd_prompt(ctx_server.mctx, rendered, files, ctx_server.init_opt));''')
     a='            task.tokens = std::move(inputs[i]);\n            task.params = server_schema::eval_llama_cmpl_schema('
     edit(a,r'''            if (tokenize64>=0 && inputs.size()==1) {
                 const auto tokenized64=ggml_time_us();
@@ -138,14 +143,14 @@ def install(src):
                     for (const auto & msg:body60->at("messages")) {
                         ++messages64;
                         if (!msg.is_object() || !msg.contains("content") || !msg.at("content").is_string()) continue;
-                        const size_t bytes=msg.at("content").get_ref<const std::string &>().size();
+                        const size_t bytes=msg.at("content").get<std::string>().size();
                         largest64=std::max(largest64,bytes);
                         if (msg.contains("role") && msg.at("role")=="tool") { ++returns64; tool64+=bytes; }
                     }
                 }
                 SRV_INF("Q4R_INPUT64 req=%d body_bytes=%zu messages=%zu max_string=%zu tool_results=%zu tool_bytes=%zu rendered_bytes=%zu files=%zu entries=%zu tokenize_us=%lld\n",
                     int(task.id),req.body.size(),messages64,largest64,returns64,tool64,
-                    prompt.is_string()?prompt.get_ref<const std::string &>().size():size_t(0),files.size(),inputs[i].size(),(long long)(tokenized64-tokenize64));
+                    rendered64 ? rendered64 : (prompt.is_string()?prompt.get<std::string>().size():size_t(0)),files.size(),inputs[i].size(),(long long)(tokenized64-tokenize64));
             }
 '''+a)
     a='                            SRV_INF("Q4R_CTX63R3 prompt_entries='
@@ -161,9 +166,5 @@ def install(src):
     a='                            slot.cancelled55=true;'
     edit(a,a+r'''
                             if (q4r64::enabled() && q4r63::trace()) SRV_INF("Q4R_CANCEL64 req=%d active=1\n",int(task.id_target));''')
-    for prefix in ['value','llama_params["prompt"]']:
-        a=prefix+'.get<std::string>().size()'
-        if c.count(a)!=1: raise ValueError('diagnostic anchor')
-        c=c.replace(a,prefix+'.get_ref<const std::string &>().size()')
     for path,text in [(ctx,s),(common,c)]:
         path.write_bytes(text.replace('\n','\r\n').encode())

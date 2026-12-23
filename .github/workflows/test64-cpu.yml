@@ -1,0 +1,36 @@
+name: Test64 CPU oracles and numeric accounting
+on:
+  push:
+    branches: [test64-strix]
+    paths: ['.github/workflows/test64-cpu.yml', 'verification/test64/*.cpp','verification/test64/*.h','verification/test64/retry.py','verification/test64/test_*.py','verification/test64/field.py', 'research/test63/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run independent numerical and state references
+        run: |
+          set -eu
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all verification/test64/test64.cpp -o /tmp/test64
+          /tmp/test64
+          python3 verification/test64/retry.py
+          python3 -m unittest discover -s verification/test64 -v
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all verification/test63/r6/route.cpp -o /tmp/route63r6
+          /tmp/route63r6
+          python3 -m venv .checks
+          .checks/bin/python -m pip install --only-binary=:all: --no-deps numpy==2.2.6
+          for m in head experts index metrics prefill replay f0 tiles; do
+            .checks/bin/python -m unittest discover -s verification/test63/$m -v
+          done
+          .checks/bin/python verification/test63/f0/check.py
+          .checks/bin/python verification/test63/metrics/analyze.py field62 verification/analysis62/field62.json
+          .checks/bin/python verification/test63/mix/test_apply.py
+          .checks/bin/python verification/test63/mix/test_oracle.py
+          g++ -std=c++17 -Wall -Wextra -Werror -Iresearch/test63/mix -fsanitize=undefined -fno-sanitize-recover=all verification/test63/mix/test_mix.cpp -o /tmp/mix63
+          /tmp/mix63

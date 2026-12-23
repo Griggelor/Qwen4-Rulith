@@ -21,7 +21,7 @@ stage_server.apply(src/key)
 data=(src/key).read_bytes()
 require(digest(data)=='f5cebf4e57c4ba18a9e5add4ec931d34c6a9f2002a403fc857d4763573cf7fc7','R6 pin')
 stage64.install(src)
-for file,pin in {'tools/server/server-context.cpp': '8f977b615885332398fe17c82597ab12633f53cb47aa8e540cdd5e44b027855b', 'tools/server/server-common.cpp': '1a71d883d35c0839fae536707870a7fd22bd33acb2c0de9c06f84fba0ab677d2'}.items():
+for file,pin in {'tools/server/server-context.cpp': '743e493c101b6943adcc85f657d1689c9e6159fbff5a7c4972757c895776d4cb', 'tools/server/server-common.cpp': '9107aa381c508820fda9c6ccf974c9f3c2521bc905b4d97cf5b828de9282760e'}.items():
     data=(src/file).read_bytes()
     require(digest(data)==pin,'Test64 drift '+file)
     proof['server'][file]=records[file]=dict(bytes=len(data),sha256=digest(data))
