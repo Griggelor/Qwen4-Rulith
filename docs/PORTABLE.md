@@ -1,3 +1,7 @@
+# Test65 · Nano Vision auf Strix Halo
+
+**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+
 # Portable Windows-Bauten für gfx1151
 
 ## Test64 · Nano Complete

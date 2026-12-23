@@ -1,3 +1,7 @@
+# Test65 · Nano Vision auf Strix Halo
+
+**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+
 # Roadmap · Test64 auf Strix Halo
 
 [Start](START_HERE.md) · [Prüfstand](STATUS.md) · [Test64 im Detail](TEST64.md) · [Abnahmekriterien der 49 Arbeitspakete](NANO_BACKLOG63.md) · [Ausgangsstand](COVERAGE63R6.md)

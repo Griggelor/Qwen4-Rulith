@@ -1,3 +1,7 @@
+# Test65 · Nano Vision auf Strix Halo
+
+**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+
 # Test64 · Nano Complete für Strix Halo
 
 [Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Prüfsumme](PORTABLE.md) · [Prüfprotokoll](TEST64.md)

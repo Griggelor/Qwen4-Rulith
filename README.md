@@ -1,5 +1,9 @@
 # Qwen4-Rulith
 
+**Test65 in Arbeit.** [BF16 und FP32](docs/TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+
+# Qwen4-Rulith
+
 **Test64 Nano Complete** · [Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Einrichtung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
 Ein Studio-Paket für Windows x64 und gfx1151. Der Server kann nach einem geretteten Bild bei der nächsten Projektion einmal zur GPU zurückkehren. Hinzu kommen bedingtes Einsparen von Kopien beim separaten Q8_0-Kopf, ein beobachtender Textindex und Messungen für Textblöcke, MTP und Kontextgrenzen. Windows-Prüfungen mit synthetischen Eingaben und Archivprüfung bestanden. Reale Radeon-Messung offen.
