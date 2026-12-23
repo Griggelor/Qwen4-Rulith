@@ -65,9 +65,15 @@ jobs:
         shell: pwsh
         run: |
           $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
-          foreach ($item in 'original.zip', 'payload') {
-            & $mp -Scan -ScanType 3 -File (Resolve-Path $item).Path
-            if ($LASTEXITCODE -ne 0) { throw "Defender exit $LASTEXITCODE on $item" }
+          # For this read-only custom scan include archives and ignore file exclusions.
+          # No changes to Defender settings or real-time protection on the runner.
+          foreach ($item in 'original.zip', 'payload', 'payload/hip/llama-common.dll', 'payload/hip/llama-server.exe') {
+            $result = & $mp -Scan -ScanType 3 -File (Resolve-Path $item).Path -DisableRemediation
+            $code = $LASTEXITCODE
+            $result | Write-Output
+            if ($code -ne 0 -or $result -match 'skipped' -or !($result -match 'found no threats')) {
+              throw "No explicit clean scan for $item (exit $code)"
+            }
           }
           $hits = @(Get-MpThreatDetection | Where-Object { "$($_.Resources)" -match 'original\.zip|payload[\\/]' })
           if ($hits.Count) { $hits | Format-List ThreatID, Resources; throw 'Detection recorded' }

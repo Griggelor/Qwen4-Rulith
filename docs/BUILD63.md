@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Pakete mit Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Engine-Diff](../research/test63/engine.patch)
 
-**Feldkandidat [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112).** Ein Download und ein Serverprozess genügen. [Kurzanleitung](START_HERE.md) · [Paketbau](../verification/test63/recovery/package.py) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973).
+**Test63-Nano-Complete-R2 ist wegen einer Firefox-Malwarewarnung gesperrt.** [Aktueller Stand](START_HERE.md) · [Paketbau](../verification/test63/recovery/package.py) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973).
 
 ## Was im Feldpaket aktiv ist
 

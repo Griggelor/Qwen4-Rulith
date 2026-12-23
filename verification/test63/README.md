@@ -2,9 +2,9 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
-## Aktueller Kandidat für einen Feldlauf
+## R2 · Feldlauf wegen Firefox-Warnung pausiert
 
-[Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Paketnachweis](../analysis63/complete-r2.json) · [R1 im Feld](../../docs/FIELD63R1.md)
+[Stand der Untersuchung](../../docs/STATUS.md) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Paketnachweis](../analysis63/complete-r2.json) · [R1 im Feld](../../docs/FIELD63R1.md)
 
 R2 besteht [neun Präfixfälle und ungültige Zahlenwerte](recovery/unit.py) sowie den [HTTP-Test mit defektem MTP-Kopf](recovery/fault.py). Drei vollständige Antworten mit je 24 Tokens wie die Zielreferenz. Die bisherigen Vorlagen-, Werkzeug-, Einstellungs-, Präfix- und Rollbackprüfungen liefen erneut durch. Gegenüber R1 unterscheiden sich nach dem Download nur die Startdatei, die Hostbibliothek und das Manifest. Keine Gerätequalifikation.
 

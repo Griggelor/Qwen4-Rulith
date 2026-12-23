@@ -4,6 +4,8 @@
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). Die Windows-Funktionstests decken die Warnung nicht ab. [R1-Gerätebefund](FIELD63R1.md).
 
+[OmegaLoop](OMEGALOOP63.md) konkretisiert die Versuche L2/R2/R5 zur Entscheidung über den nächsten Vorschlag. Stand ist eine Rechnung mit R1-Daten, die Geräteprüfung steht aus.
+
 | Status | Nachweis |
 | --- | --- |
 | BLOCKED | R2-Download in Firefox, keine daraus abgeleitete Geräteprüfung. |
@@ -18,6 +20,10 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Erster Scan](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51350290219) meldete bei Defender trotz übersprungenem ZIP einen erfolgreichen Job. Die neue Prüfung fordert einen ausdrücklichen Befund für ZIP, Verzeichnis, Hostbibliothek und Starter. Firefox-Sperre bleibt bestehen.
+
+23.12.2026 · [OmegaLoop](OMEGALOOP63.md) anhand von 503 R1-Runden bewertet und im [Arbeitsvorrat](NANO_BACKLOG63.md) eingeordnet. Keine Änderung der Engine oder der 49 Abnahmestände.
 
 23.12.2026 · Firefox blockierte den R2-Download. Feldlauf pausiert, aktive Downloadempfehlung entfernt. [Zusätzliche Scanprüfung](../.github/workflows/test63-r2-scan.yml) des unveränderten Archivs und der entpackten Dateien ohne Start der enthaltenen Programme eingerichtet. Bewertung offen.
 
