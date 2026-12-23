@@ -1,12 +1,8 @@
-# Test63 · Ein Paket für den nächsten Nano-Lauf
+# Test63 · Feldtest pausiert
 
-**[Test63-Nano-Complete-R2 herunterladen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112)** · Windows x64, HIP, gfx1151 · [Prüfsumme](PORTABLE.md)
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. Kein Ersatzpaket vorgesehen, solange die Prüfung läuft. R1 scheiterte am langen Bildchat.
 
-R2 enthält die [Vorlagenreparatur](FIELD63.md) und einen [Schutz gegen ungültige MTP-Vorschläge](FIELD63R1.md).
-
-1. Das GitHub-ZIP einmal vollständig in einen neuen Ordner entpacken. `hip` und `.kpack` müssen nebeneinander liegen.
-2. Den bisherigen Server beenden und in Unsloth Studio den neuen Ordner `hip` auswählen. Das bisherige Nano-Modell mit denselben Einstellungen laden.
-3. Einmal den bisherigen langen Bildchat mit MTP ausführen. Im Log bestätigt `Q4R_MTP63R2 guard=1` den Schutz. Bei `pause=1` setzt der Server weitere MTP-Vorschläge für diese Antwort aus. Für die spätere Auswertung das vollständige Serverlog dieses Prozesses ab Start privat aufbewahren. Keine Skripte oder weiteren Downloads erforderlich.
+[Prüfstand](STATUS.md) · [Paketnachweis](PORTABLE.md)
 
 Der Starter meldet `Q4R_VARIANT63 profile=Complete`. Die Vorwahl kombiniert gruppierten Prefill, adaptive MTP-Breite, gepackten Indexer und direkten Gather. Mit dem separaten Q8_0-Kopf bleibt die adaptive Breite gesperrt. MTP kann trotzdem laufen. Ausführliche Diagnose ist voreingestellt und kann den Durchsatz senken.
 

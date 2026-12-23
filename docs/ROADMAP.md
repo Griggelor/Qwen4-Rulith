@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**23.12.2026 · Ein Feldlauf mit [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112).** [R1](FIELD63R1.md) kam über den Start und alle neun Bilder. Die erste Vorschlagsverteilung war unbrauchbar. R2 hat die Windows-Prüfung mit künstlich defektem Draft-Kopf bestanden. Den Langchat mit demselben separaten Kopf prüfen. Bei `pause=1` Stufe, Fehlerklasse und Abschluss der Zielantwort auswerten. Kein zweites Paket erforderlich.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. [Prüfstand](STATUS.md). Erst die Downloadwarnung klären. Anschließend den [R1-Abbruch](FIELD63R1.md) mit neun Bildern und separatem Kopf nachstellen und bei `pause=1` Stufe, Fehlerklasse und Abschluss der Zielantwort auswerten.
 
 **Separater MTP-Kopf.** Im Feldstart war die adaptive Breite inaktiv. MTP-Verifikation, abgelehnte Vorschläge, Wiederherstellung und Bildverläufe gegen die serielle Referenz mit genau diesem Kopf prüfen, bevor die Zulassung erweitert wird. IM2COL im Projektor separat messen.
 

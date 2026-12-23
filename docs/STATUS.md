@@ -2,10 +2,11 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**Einziges Feldpaket ist [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112).** [Anleitung](START_HERE.md) · [R1-Gerätebefund](FIELD63R1.md). Der Windows-Test des Schutzes war erfolgreich. Ursprung der ungültigen Draft-Werte und R2-Geräteprüfung offen.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). Die Windows-Funktionstests decken die Warnung nicht ab. [R1-Gerätebefund](FIELD63R1.md).
 
 | Status | Nachweis |
 | --- | --- |
+| BLOCKED | R2-Download in Firefox, keine daraus abgeleitete Geräteprüfung. |
 | PASS | R2, [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) mit defektem synthetischem Draft-Kopf, drei Antworten mit identischen Zieltokens, anschließend gesunder Server. Werkzeug-, Vorlagen- und Rollback-Prüfungen sowie erneute Archivkontrolle bestanden. |
 | FAIL | R1, erster MTP-Vorschlag nach 115.132 frischen Positionen inklusive neun Bildern. Drei kürzere Antworten ohne und mit MTP erfolgreich. |
 | FAIL | Erste Complete-Ausgabe im Feld, drei Abbrüche vor der ersten Anfrage. Keine Leistungsmessung. |
@@ -17,6 +18,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Firefox blockierte den R2-Download. Feldlauf pausiert, aktive Downloadempfehlung entfernt. [Zusätzliche Scanprüfung](../.github/workflows/test63-r2-scan.yml) des unveränderten Archivs und der entpackten Dateien ohne Start der enthaltenen Programme eingerichtet. Bewertung offen.
 
 23.12.2026 · [Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112) als ein ZIP hochgeladen, heruntergeladen und erneut geprüft. Bei ungültiger Zeile pausieren weitere Vorschläge bis zum nächsten Antwortbeginn. Keine automatische Breitenänderung bei gültigen Verteilungen. [Prüfsumme](PORTABLE.md).
 

@@ -1,12 +1,14 @@
 # Portable Windows-Bauten für gfx1151
 
-## Ein Feldpaket für Nano
+## R2 · Archivnachweis
 
-**[Test63-Nano-Complete-R2.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112)** · 153.578.684 Byte · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Anleitung](START_HERE.md) · [Paketnachweis](../verification/analysis63/complete-r2.json)
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen.
+
+`Test63-Nano-Complete-R2.zip` · Artefakt 17667713112 · 153.578.684 Byte · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Anleitung](START_HERE.md) · [Paketnachweis](../verification/analysis63/complete-r2.json)
 
 SHA-256 `93d41cb88a8fccc25806d55cae3aa50a7eba359dd35480583d51046a396aaf3b`
 
-R2 enthält den [Schutz gegen ungültige MTP-Vorschläge](FIELD63R1.md) und die Vorlagenkorrektur. Einmal entpacken, `hip` in Studio wählen und `.kpack` daneben lassen. GitHub-Ablauf in UTC `2027-01-22T13:44:54Z`.
+R2 enthält den [Schutz gegen ungültige MTP-Vorschläge](FIELD63R1.md) und die Vorlagenkorrektur. GitHub-Ablauf in UTC `2027-01-22T13:44:54Z`.
 
 Nach Download alle 335 Dateien, 23 PE-Dateien, 4.318 lokale Importverweise und beide Kernelpakete geprüft. Gegenüber R1 nur llama-common.dll, START_HIER.txt und portable-manifest.json geändert.
 

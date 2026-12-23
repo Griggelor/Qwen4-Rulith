@@ -1,0 +1,79 @@
+name: Investigate Firefox warning on exact Test63 R2 archive
+on:
+  push:
+    branches: [test63-strix]
+    paths: ['.github/workflows/test63-r2-scan.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Check Windows scanner availability and intelligence
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $s = Get-MpComputerStatus
+          $s | Format-List AMServiceEnabled, AntivirusEnabled, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          if (!$s.AntivirusEnabled) { throw 'BLOCKED Defender unavailable' }
+          if ($s.AntivirusSignatureAge -gt 1) { Update-MpSignature }
+          $s = Get-MpComputerStatus
+          $s | Format-List AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          if ($s.AntivirusSignatureAge -gt 1) { throw 'BLOCKED old signatures' }
+      - name: Install distribution scanner and update signed databases
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout
+          clamscan --version
+      - name: Verify the original artifact and unpack for data-only analysis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib, json, subprocess, zipfile
+          from pathlib import Path
+          path = Path('original.zip')
+          with path.open('xb') as f:
+              subprocess.run(['gh','api','repos/Griggelor/Qwen4-Rulith/actions/artifacts/17667713112/zip'],stdout=f,check=True)
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          print('SHA256', digest, flush=True)
+          if digest != '93d41cb88a8fccc25806d55cae3aa50a7eba359dd35480583d51046a396aaf3b':
+              raise ValueError('artifact mismatch')
+          with zipfile.ZipFile(path) as z:
+              if len(z.infolist()) != 335 or sum(i.file_size for i in z.infolist()) != 421646343:
+                  raise ValueError('inventory mismatch')
+              z.extractall('payload')
+              files = json.loads(z.read('portable-manifest.json'))['files']
+              if len(files) != 334 or set(files) | {'portable-manifest.json'} != set(z.namelist()):
+                  raise ValueError('manifest mismatch')
+              for k,v in files.items():
+                  if hashlib.sha256((Path('payload')/k).read_bytes()).hexdigest()!=v['sha256']:
+                      raise ValueError(k)
+          print('335 files, 334 manifest digests verified')
+      - name: Scan archive and extracted directory with Defender
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          foreach ($item in 'original.zip', 'payload') {
+            & $mp -Scan -ScanType 3 -File (Resolve-Path $item).Path
+            if ($LASTEXITCODE -ne 0) { throw "Defender exit $LASTEXITCODE on $item" }
+          }
+          $hits = @(Get-MpThreatDetection | Where-Object { "$($_.Resources)" -match 'original\.zip|payload[\\/]' })
+          if ($hits.Count) { $hits | Format-List ThreatID, Resources; throw 'Detection recorded' }
+          if ((Get-ChildItem payload -Recurse -File -Force).Count -ne 335) { throw 'Files missing' }
+      - name: Scan archive and extracted files with ClamAV
+        if: runner.os == 'Linux'
+        run: |
+          clamscan --fail-if-cvd-older-than=2 --max-filesize=512M --max-scansize=1536M --recursive --infected original.zip payload
+          test "$(find payload -type f | wc -l)" -eq 335

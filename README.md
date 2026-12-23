@@ -1,8 +1,6 @@
 # Qwen4-Rulith
 
-**[Test63-Nano-Complete-R2 herunterladen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112)** · Windows x64, HIP, gfx1151
-
-R2 behält die [Jinja-Reparatur](docs/FIELD63.md) und fängt [ungültige Nano-Vorschläge](docs/FIELD63R1.md) ab. Nur dieses Paket verwenden. Das ZIP einmal vollständig in einen neuen Ordner entpacken. In Unsloth Studio `hip` wählen und `.kpack` daneben belassen. Den bisherigen Bildchat einmal mit MTP prüfen. Die Diagnose läuft automatisch im Serverlog.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. [Prüfstand](docs/STATUS.md) · [Archivnachweis](docs/PORTABLE.md)
 
 Complete kombiniert gruppierten Prefill, adaptive MTP-Breite, gepackten Indexer und direkten K/V-Gather. Die Engine aktiviert die jeweiligen Pfade nur bei passenden Bedingungen. Die ausführliche Protokollierung kostet Zeit. Geräteparität und reale Leistung sind offen.
 
