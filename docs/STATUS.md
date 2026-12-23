@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R3 · aktuell.** [Windows-Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359926124) und [CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359926110) bestanden. Lokaler Abgleich aller vier Serverquellen, 23 Windows-Binärdateien und 4.321 lokaler Importe bestanden. Synthetische Prüfung der 857-, 509- und 521-Zeilen-Blöcke bestanden. Pakettest mit gezielten Fehlern, gesunden Folgeanfragen und Scans gestartet. Noch kein Feldpaket freigegeben.
+**R3 · aktuell.** [Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361182148) fand einen reproduzierbaren Folgefehler. NaN ab Zeile 32 abgefangen, null Ausgabetokens, Speicherung abgewiesen. Trotz entfernter Sequenz zeigte der gesunde Folgeprompt ab Zeile 0 wieder NaN. Nach Abbruch im Einzelbetrieb auch die zugrunde liegenden Speicher von Ziel und Draft synchronisieren und löschen. Neubau für denselben Gegenversuch.
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -26,6 +26,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Pakettest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361182148) fand einen reproduzierbaren Folgefehler. NaN ab Zeile 32 abgefangen, null Ausgabetokens, Speicherung abgewiesen. Trotz entfernter Sequenz zeigte der gesunde Folgeprompt ab Zeile 0 wieder NaN. Nach Abbruch im Einzelbetrieb auch die zugrunde liegenden Speicher von Ziel und Draft synchronisieren und löschen. Neubau für denselben Gegenversuch.
 
 23.12.2026 · [Windows-Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359926124) und [CPU-Kontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51359926110) bestanden. Lokaler Abgleich aller vier Serverquellen, 23 Windows-Binärdateien und 4.321 lokaler Importe bestanden. Synthetische Prüfung der 857-, 509- und 521-Zeilen-Blöcke bestanden. Pakettest mit gezielten Fehlern, gesunden Folgeanfragen und Scans gestartet. Noch kein Feldpaket freigegeben.
 

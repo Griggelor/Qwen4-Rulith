@@ -59,7 +59,7 @@ static bool q4r_guard63_finite(const float * p, int n) {
                             return; // the slot is done, skip it entirely''', '''                            send_error(slot, "failed to process mtmd chunk", ERROR_TYPE_SERVER);
                             // A failed image decode may have partially modified the recurrent state.
                             const bool nano_guard = q4r_guard63_nano(model_tgt);
-                            if (nano_guard) { slot.prompt_clear(); common_speculative_set_state(spec.get(),slot.id,{}); }
+                            if (nano_guard) { discard63r3(slot); }
                             slot.release();
                             if (nano_guard) {
                                 batch.drop_slot(slot.id);
@@ -186,16 +186,31 @@ static bool q4r_guard63_finite(const float * p, int n) {
                 slot.prompt_clear();''', '''                send_error(slot, reason, ERROR_TYPE_SERVER);
                 const bool guarded = q4r_guard63_nano(model_tgt);
                 if (guarded) {
-                    slot.prompt_clear();
-                    common_speculative_set_state(spec.get(),slot.id,{});
-                    SRV_ERR("Q4R_CACHE63R3 slot=%d discarded=1 before_release=1\\n",slot.id);
+                    discard63r3(slot);
                 }
                 slot.release();
                 if (!guarded) slot.prompt_clear();''')
     replace('''        send_error(slot, std::string("got exception: ") + what, ERROR_TYPE_SERVER);
         slot.release();''', '''        send_error(slot, std::string("got exception: ") + what, ERROR_TYPE_SERVER);
-        if (q4r_guard63_nano(model_tgt)) { slot.prompt_clear(); common_speculative_set_state(spec.get(),slot.id,{}); }
+        if (q4r_guard63_nano(model_tgt)) { discard63r3(slot); }
         slot.release();''')
+    replace('''    void abort_all_slots(const std::string & reason) {''', r'''    void discard63r3(server_slot & slot) {
+        // Removing the sequence only releases ownership. Stale NaNs can
+        // survive zero-weight reads from unowned KV or recurrent cells.
+        slot.prompt_clear();
+        common_speculative_set_state(spec.get(),slot.id,{});
+        const bool scrub = slots.size()==1;
+        if (scrub) {
+            for (auto * ctx : {slot.ctx_tgt,slot.ctx_dft}) {
+                if (!ctx) continue;
+                llama_synchronize(ctx);
+                if (auto mem = llama_get_memory(ctx)) llama_memory_clear(mem,true);
+            }
+        }
+        SRV_ERR("Q4R_CACHE63R3 slot=%d discarded=1 before_release=1 buffers_cleared=%d\n",slot.id,int(scrub));
+    }
+
+    void abort_all_slots(const std::string & reason) {''')
     if text == before:
         raise ValueError('server overlay did not change source')
     path.write_bytes(text.replace('\n', newline.decode()).encode('utf-8'))
