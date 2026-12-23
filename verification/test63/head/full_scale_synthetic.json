@@ -1,0 +1,36 @@
+{
+  "state": "CPU_PROPOSAL_ORACLE",
+  "gpu": "NOT_RUN",
+  "sampler_contract": "NOT_VERIFIED",
+  "shape": [
+    262144,
+    3072
+  ],
+  "block_rows": 256,
+  "mode": "sign_selected",
+  "selected_columns": 1536,
+  "local": 8,
+  "group": 2048,
+  "cap": 2048,
+  "candidates": 1024,
+  "filters": {
+    "order": "temperature_top_k_top_p_min_p",
+    "temperature": 1.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "min_p": 0.0,
+    "presence_penalty": 0.0
+  },
+  "full_argmax_recalled": false,
+  "rescored_argmax_matches": false,
+  "reference_mass_covered_before_shortlist_filters": 6.70759748504748e-05,
+  "reference_mass_covered_after_shortlist_filters": 6.70759748504748e-05,
+  "sum_min_filtered_reference_vs_shortlist": 6.707597485047482e-05,
+  "rescore_matches_full": true,
+  "cpu_ms": {
+    "energy_pass": 3516.6229580008803,
+    "full_and_proxy_pass": 7737.0363469999575,
+    "selection": 18.20157600013772,
+    "rescore_pass": 1901.1309529996652
+  }
+}

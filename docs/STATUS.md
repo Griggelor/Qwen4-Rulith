@@ -5,11 +5,19 @@
 | Status | Prüfung |
 | --- | --- |
 | PASS | [Test62 neu aufgebauter Quellbaum](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51317366202) mit 152/152 Sollwerten. Test63 lokal aus demselben Bestand reproduziert, 153/153 Dateien. |
-| NOT_RUN | Windows-HIP-Bau der neuen Auflage, Parität mit realen Gewichten, Leistungsnachweis und Studio. |
+| PASS | [Windows-Quellkette und Linux-Hostkontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51319050056), 153/153. Lokal 43 Python-Tests und separater C++/Python-Vergleich für den Textpfad. [F0-Metadaten](../verification/test63/f0/README.md) mit 81 Tensoren. |
+| FAIL | D1 mit 1.536 Vorzeichenspalten verfehlt das Maximum im [synthetischen Großversuch](../verification/test63/head/README.md). |
+| NOT_RUN | Windows-HIP-Paketabnahme, Parität mit realen Gewichten, Leistungsnachweis und Studio. |
+| BLOCKED | Aktiver TensorFold-Pfad und Verteilung zusätzlicher Gewichte. |
 
 ## Chronik Test63
 
 23.12.2026 · Erste Auflage auf [550d20d](https://github.com/Griggelor/Qwen4-Rulith/commit/550d20da5e8209a9d74e073925e1342800d3148a). [Engine-Diff](../research/test63/engine.patch), [Messwerkzeuge](../verification/test63/metrics/README.md), [Samplerprüfung](../research/test63/mix/README.md), [Indexer](../research/test63/index/README.md). Diagnose, gemischter Schattenvergleich, gepackter Indexer und kurzer K/V-Gather separat schaltbar. Der Standard verändert die Vorschläge und das Sampling nicht. Keine Freigabe über CPU-Ergebnisse.
+
+
+23.12.2026 · [Zustands- und Werkzeugreferenz](../verification/test63/replay/README.md), [PP-Planer](../verification/test63/prefill/README.md), [Runden- und Expertenbilanz](../verification/test63/metrics/README.md). Die erste HIP-Kompilierung läuft separat. Keine Messung am Benutzergerät.
+
+## Archiv bis Test62
 
 # Stand Test62 · test62-strix · 23.12.2026
 

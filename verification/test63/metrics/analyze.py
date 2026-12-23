@@ -49,7 +49,9 @@ def summarize(lines, build):
     observed = {}
     counts = Counter()
     sources = defaultdict(Counter)
-    image_chunks = 0
+    image_chunks = image_rows = 0
+    direct = 0
+    experts = defaultdict(Counter)
     rounds63 = defaultdict(Counter)
     round_ids = set()
     memory = []
@@ -70,12 +72,14 @@ def summarize(lines, build):
             starts[tag] += 1
             if starts[tag] > 1 or d.get('build') != build: raise ValueError('wrong or duplicate build')
             enabled = n('enabled')
-            if 'enabled' in observed and observed['enabled'] != enabled: raise ValueError('mixed enabled')
-            observed['enabled'] = enabled
+            if enabled > 1: raise ValueError('invalid enabled')
+            observed[tag.lower()+'_enabled'] = enabled
+            observed['enabled'] = observed.get('test63_enabled', enabled)
         elif tag in ('VARIANT62', 'VARIANT63'):
-            if d.get('profile') not in ('PP', 'MTP') or variant != 'base_or_external': raise ValueError('variant')
+            if d.get('profile') not in ('PP', 'MTP', 'Duo', 'Index', 'Gather', 'Trace', 'TracePP') or variant != 'base_or_external': raise ValueError('variant')
             variant = d['profile']
             observed['launcher_requested'] = n('requested')
+            if variant in ('Trace','TracePP'): counts['diagnostic'] += 1
         elif tag == 'ENGINE55':
             engines += 1
             if n('slots') != 1: raise ValueError('slots')
@@ -86,6 +90,17 @@ def summarize(lines, build):
             observed['gather_dispatch_seen'] = 1
         elif tag == 'MTP62' and 'dense' in d:
             observed['dense_seen'] = n('dense')
+        elif tag in ('INDEX63','GATHER63') and d.get('dispatch') == '1':
+            observed[tag.lower()+'_dispatch_seen'] = 1
+        elif tag == 'EXPERT63':
+            counts['diagnostic'] += 1
+            r, u, ok = n('rows'), n('u'), n('valid')
+            hist = [n('m'+str(i)) for i in range(1,9)]
+            if ok != 1 or not 1 <= r <= 8 or sum(hist) != u or sum(i*v for i,v in enumerate(hist,1)) != 10*r or any(hist[r:]):
+                counts['expert_discarded'] += 1
+            else:
+                experts[r].update(samples=1, unique_total=u, routes=10*r)
+                experts[r].update({'m'+str(i):v for i,v in enumerate(hist,1)})
         elif tag == 'GPU62':
             counts['diagnostic'] += 1
             if n('invalid') or n('limited'):
@@ -102,6 +117,7 @@ def summarize(lines, build):
             counts['issues'] += 1
         elif tag == 'IMAGE62':
             image_chunks += 1
+            image_rows += n('rows')
             counts['image_callback_us_inclusive'] += n('spec_us')
             if n('status'): counts['issues'] += 1
         elif tag == 'TOOL61':
@@ -119,6 +135,7 @@ def summarize(lines, build):
             mix63[depth] = vals
             counts['diagnostic'] += 1
         elif tag == 'ROUND63':
+            counts['diagnostic'] += 1
             req, rnd = n('req'), n('round')
             if (req, rnd) in round_ids: raise ValueError('duplicate round')
             round_ids.add((req, rnd))
@@ -126,7 +143,14 @@ def summarize(lines, build):
             if src not in (0, 1, 2): raise ValueError('source')
             offered, accepted, following = (n(k) for k in ('offered', 'accepted', 'following'))
             if accepted > offered: raise ValueError('accepted')
-            v = rounds63[{0:'unknown', 1:'model', 2:'copy'}[src]]
+            replay=n('replay') if 'replay' in d else 0
+            if replay > 1: raise ValueError('replay')
+            kind = 'replay' if replay else {0:'unknown', 1:'model', 2:'copy'}[src]
+            if not offered and not replay:
+                if src or following != 1 or n('rows') != 1: raise ValueError('direct round')
+                direct += 1
+                kind='direct'
+            v = rounds63[kind]
             v.update(rounds=1, offered=offered, accepted=accepted, following=following,
                      target_rows=n('rows'))
             # ctx and identifiers are validated but never exported.
@@ -135,7 +159,10 @@ def summarize(lines, build):
             def mem(k):
                 if d[k] == '-1': return None
                 return n(k)
-            memory.append({'host_free_mib': mem('host_free_mib'), 'commit_free_mib': mem('commit_free_mib')})
+            counts['diagnostic'] += 1
+            sample={k:mem(k) for k in ('host_free_mib','commit_free_mib','hip_free_mib','local_budget_mib','local_used_mib')}
+            if n('phase') > 6: raise ValueError('memory phase')
+            memory.append(dict(sample,phase=n('phase'),rows=n('rows')))
         elif tag == 'ROUND36':
             source = d.get('source')
             if source not in SOURCES: continue
@@ -151,13 +178,13 @@ def summarize(lines, build):
                 r['accepted'] > r['drafted'] or r['clone_kept'] + r['clone_skipped'] != r['verifies'] or
                 (r['pp'] and not r['pp_ms']) or (r['gen'] > 1 and not r['gen_ms'])):
                 raise ValueError('inconsistent request')
-            r['new_images'] = image_chunks
-            image_chunks = 0
+            r['image_chunks'], r['image_rows'] = image_chunks, image_rows
+            image_chunks = image_rows = 0
         elif tag == 'END55':
             if n('cancelled'):
                 counts['issues'] += 1
                 current = None
-                image_chunks = 0
+                image_chunks = image_rows = 0
                 continue
             if current is None or any(n(k) != current[k] for k in 'gen drafted accepted verifies restores'.split()):
                 raise ValueError('inconsistent end')
@@ -166,8 +193,8 @@ def summarize(lines, build):
             current['pp_tps'] = ratio(1000 * current['pp'], current['pp_ms'])
             # Mathematical budgets only, not a qualification decision.
             current['p6_budget_ms'] = {str(t): 1000 * current['pp'] / t for t in (2500, 3000)}
-            current['p6_case'] = ('cold_text' if current['cached']==0 and current['pp']==131072 and current['new_images']==0 else
-                                  'cold_images' if current['cached']==0 and current['pp']==134073 and current['new_images']==9 else 'other')
+            current['p6_case'] = ('cold_text' if current['cached']==0 and current['pp']==131072 and current['image_chunks']==0 else
+                                  'image_rows_match_only' if current['cached']==0 and current['pp']==134073 and current['image_chunks']>0 and current['image_rows']==7017 else 'other')
             rows.append(current)
             current = None
     if not starts or engines != 1 or not model or not rows or current is not None:
@@ -179,6 +206,7 @@ def summarize(lines, build):
     accounting = 'MATCH' if sources and sums == expected else ('INCOMPLETE_OR_MISMATCH' if sources else 'NOT_OBSERVED')
     r63_totals = {k: sum(v[k] for v in rounds63.values()) for k in ('rounds','offered','accepted','following')}
     r63_expected = dict(expected, following=sum(r['gen']-1 for r in rows))
+    r63_expected['rounds'] += direct
     r63_accounting = 'MATCH' if rounds63 and r63_totals == r63_expected else ('INCOMPLETE_OR_MISMATCH' if rounds63 else 'NOT_OBSERVED')
     # Individual logs cannot prove matched inputs, repeated pairs, device parity or tool effect.
     return {'schema': 1, 'build': build, 'model': model, 'variant': variant,
@@ -189,6 +217,10 @@ def summarize(lines, build):
             'rates': rates(rows), 'requests': rows, 'sources': source_totals,
             'source_accounting': accounting, 'round63_sources': {k:dict(v) for k,v in sorted(rounds63.items())},
             'round63_accounting': r63_accounting, 'memory_samples_mib': memory, 'mix63_cumulative_by_depth': mix63,
+            'expert63_by_rows': {str(k):dict(v) for k,v in sorted(experts.items())},
+            'all_rounds63': dict(rounds=r63_totals['rounds'],
+                Y=ratio(r63_totals['following'],r63_totals['rounds']),
+                C_ms=ratio(sum(r['gen_ms'] for r in rows),r63_totals['rounds'])) if r63_accounting == 'MATCH' else None,
             'p0_gpu_diagnostic': {'valid_samples': counts['gpu_valid'], 'discarded_samples': counts['gpu_discarded'],
                 'raw_sample_us': dict(gpu_us), 'interpretation': 'exclusive_categories_may_overlap_in_time_w1_w2_are_within_moe_span_is_separate'},
             'p6': {'admission': 'NOT_VERIFIED', 'image_phase_accounting': 'NOT_VERIFIED',

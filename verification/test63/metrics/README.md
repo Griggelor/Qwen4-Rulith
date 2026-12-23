@@ -25,3 +25,9 @@ Die Berechnung gibt Median, Spannen und absolute Änderungen B minus A aus; sie 
 Jede Ausgabe bleibt `UNQUALIFIED`: Reproduzierbarkeit, Geräteparität, Toolwirkung und tatsächliche Erfüllung der Aufgabe lassen sich aus einem Log oder einer rein numerischen Paardatei nicht belegen. Test62-Felddaten sind einzelne Beobachtungen, keine neue Messung.
 
 Test63 kann zusätzlich zum alten `TEST62`-Marker einen `TEST63`-Marker desselben Builds ausgeben; beide werden zusammen als ein Serverprozess geprüft. `GPU62`-Zusatzbereiche `head`, `dense`, `gather`, `copy`, `conv`, `norm` sind Kategorien; `w1` und `w2` liegen innerhalb von `moe`, `span` ist ein eigenes Zeitfenster. Sie sind nicht blind aufzusummieren. `MIX63` enthält kumulative Diagnosezähler pro Tiefe; ausgegeben wird jeweils der letzte gültige Stand, nicht die Summe der Zwischenstände.
+
+## Auslegung für Test63
+
+`rates` bleibt zum Vergleich mit FIELD62 auf Verifikationen bezogen. `all_rounds63` berücksichtigt zusätzlich protokollierte direkte Schritte und erscheint nur bei ausgeglichener Gesamtrechnung. Replay wird getrennt gezählt. Abbruch innerhalb einer bereits geprüften Kette kann eine Differenz verursachen. Die Quelle 0 bei positiven Vorschlägen bleibt ohne Replay unbekannt. Die Nummern von Slotauftrag und Runde werden verworfen. Ein bestätigter Graphpfad allein setzt keinen Dispatch-Marker.
+
+Die Diagnose gruppiert E0 nach Zeilenzahl und prüft U, Häufigkeiten und 10 Routen pro Zeile. Defekte Proben werden gezählt und verworfen. W1 und W2 liegen innerhalb von MoE. Der GPU-Zeitbereich, überlappende Kategorien und inklusive Bildzeiten dürfen nicht addiert werden. Die Zahl der Bildabschnitte ist keine Bildanzahl. Auch bei 7.017 Zeilen muss die Zuordnung zu neun Bildern extern belegt werden. Diagnoseprofile einschließlich der Speicher- und Rundenausgabe bleiben vom Durchsatzvergleich getrennt.

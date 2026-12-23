@@ -30,7 +30,7 @@ class AnalysisTests(unittest.TestCase):
         rows = list(log())
         rows.insert(3, 'Q4R_ROUND63 req=827 round=1 source=1 offered=1 accepted=1 following=2 rows=2 ctx=55\n')
         rows.insert(4, 'Q4R_ROUND63 req=827 round=2 source=2 offered=1 accepted=0 following=1 rows=2 ctx=55\n')
-        rows.insert(5, 'Q4R_MEMORY63 phase=hello host_free_mib=-1 commit_free_mib=42\n')
+        rows.insert(5, 'Q4R_MEMORY63 phase=3 rows=2048 host_free_mib=-1 commit_free_mib=42 hip_free_mib=-1 local_budget_mib=81000 local_used_mib=76000 note=hello\n')
         result = a.summarize(rows, BUILD)
         self.assertEqual(result['round63_accounting'], 'MATCH')
         self.assertEqual(result['memory_samples_mib'][0]['host_free_mib'], None)
@@ -53,6 +53,35 @@ class AnalysisTests(unittest.TestCase):
         rows.insert(3, 'Q4R_ROUND63 req=1 round=1 source=1 offered=1 accepted=2 following=1 rows=2 ctx=0\n')
         with self.assertRaises(ValueError): a.summarize(rows, BUILD)
         with self.assertRaises(ValueError): a.summarize(list(log())[:-1], BUILD)
+    def test_diagnostics(self):
+        rows=list(log())
+        rows[3:3]=['Q4R_VARIANT63 profile=Trace set=5 requested=1 matched=5',
+            'Q4R_EXPERT63 graph=123 ordinal=0 rows=2 u=13 valid=1 m1=6 m2=7 m3=0 m4=0 m5=0 m6=0 m7=0 m8=0',
+            'Q4R_EXPERT63 graph=124 ordinal=0 rows=1 u=13 valid=1 m1=6 m2=7 m3=0 m4=0 m5=0 m6=0 m7=0 m8=0',
+            'Q4R_INDEX63 dispatch=1 rows=4 cells=131072','Q4R_GATHER63 supported=1 requested=1',
+            'Q4R_IMAGE62 rows=7017 status=0 spec_us=500']
+        r=a.summarize(rows,BUILD)
+        self.assertEqual(r['expert63_by_rows']['2']['unique_total'],13)
+        self.assertEqual(r['counts']['expert_discarded'],1)
+        self.assertEqual(r['requests'][0]['image_rows'],7017)
+        self.assertIn('index63_dispatch_seen',r['observed'])
+        self.assertNotIn('gather63_dispatch_seen',r['observed'])
+        self.assertTrue(r['diagnostic'])
+    def test_zero_and_direct(self):
+        rows=list(log(gen=5))
+        rows[1]=rows[1].replace('enabled=1','enabled=0')
+        rows.insert(2,f'Q4R_TEST62 build={BUILD} enabled=1')
+        self.assertEqual(a.summarize(rows,BUILD)['observed']['enabled'],0)
+        rows=list(log(gen=5))
+        rows[3:3]=['Q4R_ROUND63 req=91 round=1 source=1 offered=1 accepted=1 following=2 rows=2 ctx=55 replay=0',
+                   'Q4R_ROUND63 req=91 round=2 source=2 offered=1 accepted=0 following=1 rows=2 ctx=57 replay=0',
+                   'Q4R_ROUND63 req=91 round=3 source=0 offered=0 accepted=0 following=1 rows=1 ctx=58 replay=0']
+        r=a.summarize(rows,BUILD)
+        self.assertEqual(r['all_rounds63']['Y'],4/3)
+        self.assertEqual(r['round63_sources']['direct']['rounds'],1)
+        self.assertEqual(r['rates']['rounds'],2)
+        del rows[4]
+        self.assertIsNone(a.summarize(rows,BUILD)['all_rounds63'])
     def test_pairs_range(self):
         result = a.pairs([{'a':{'pp_tps':x},'b':{'pp_tps':x+2}} for x in (1,2,3)])
         self.assertEqual(result['metrics']['pp_tps']['delta_b_minus_a'], [2,2,2])
