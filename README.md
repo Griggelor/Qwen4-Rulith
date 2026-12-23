@@ -1,10 +1,10 @@
 # Qwen4-Rulith
 
-**[Active development on test64-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test64-strix)**
+**[Active development on test65-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test65-strix)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/AGENTS.md)
 
-**[Test64 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/START_HERE.md)** is the current Windows diagnostic build for Unsloth Studio on gfx1151. [Download the complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/TEST64.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/PORTABLE.md)
+**[Test65 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/START_HERE.md)** is the current Windows diagnostic build for Unsloth Studio on gfx1151. [Download the complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/TEST65.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test65-strix/docs/PORTABLE.md)
 
 Windows CPU tests, the independent archive comparison and both scanners passed. Real Nano performance and image quality on the Radeon remain unverified. Stop if a security warning appears. Test63 R2 remains on hold. The main engine baseline is unchanged.
 
