@@ -2,7 +2,9 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
-## R2 · Feldlauf wegen Firefox-Warnung pausiert
+## R2 · Feldfehler und offene Firefox-Warnung
+
+[Gerätebefund](../../docs/FIELD63R2.md) · [Prüfer für zwei private R2-Logs](../analysis63/field63r2.py) · [Messwerte](../analysis63/field63r2.json)
 
 [Stand der Untersuchung](../../docs/STATUS.md) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Paketnachweis](../analysis63/complete-r2.json) · [R1 im Feld](../../docs/FIELD63R1.md)
 

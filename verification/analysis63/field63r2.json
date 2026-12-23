@@ -1,0 +1,77 @@
+{
+  "overflow": {
+    "accepted": 0,
+    "cancelled": 0,
+    "capacity": 262144,
+    "drafted": 0,
+    "excess": 489030,
+    "gen": 0,
+    "previous": 115412,
+    "prompt": 751174,
+    "rounds": 0,
+    "sampler": {
+      "min_p": 0.01,
+      "temp": 1.0,
+      "top_k": 0.0,
+      "top_p": 1.0
+    },
+    "shared": 7941,
+    "stop": 0
+  },
+  "short": {
+    "accepted": 674,
+    "cached": 0,
+    "cancelled": 0,
+    "capacity": 262144,
+    "drafted": 2148,
+    "fresh": 5763,
+    "gen": 1391,
+    "gen_ms": 43930.804,
+    "hits": [
+      312,
+      202,
+      134,
+      68
+    ],
+    "pp_ms": 4510.377,
+    "prompt": 5763,
+    "rounds": 716,
+    "sampler": {
+      "min_p": 0.01,
+      "temp": 1.0,
+      "top_k": 0.0,
+      "top_p": 1.0
+    },
+    "stop": 1
+  },
+  "vision": {
+    "accepted": 0,
+    "backend_count": 10,
+    "backend_nan": true,
+    "cached": 2048,
+    "cancelled": 1,
+    "capacity": 262144,
+    "drafted": 0,
+    "fresh": 113084,
+    "gen": 281,
+    "image_rows": 7017,
+    "images": 9,
+    "last_rows": 521,
+    "min_rows": 266,
+    "pending_bad": 3072,
+    "pending_match": true,
+    "prompt": 115132,
+    "round_intervals": 279,
+    "round_span_us": 13673522,
+    "rounds": 280,
+    "sampler": {
+      "min_p": 0.01,
+      "temp": 0.7,
+      "top_k": 0.0,
+      "top_p": 0.95
+    },
+    "stop": 0,
+    "target_graphs": 67,
+    "to_checkpoint_us": 107961177
+  }
+}

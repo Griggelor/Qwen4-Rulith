@@ -2,7 +2,11 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Anschließend den [R1-Abbruch](FIELD63R1.md) mit neun Bildern und separatem Kopf nachstellen und bei `pause=1` Stufe, Fehlerklasse und Abschluss der Zielantwort auswerten.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Die bereits vorliegenden [R2-Messungen](FIELD63R2.md) zeigen zwei unabhängige Arbeitsaufträge.
+
+**Priorität 1 · Integrität vor Ausgabe.** Nach 115.132 Positionen erkennt R2 den defekten ersten Vorschlag. Alle 3.072 Komponenten der übergebenen Zielzeile sind laut Diagnose ungültig. A0/A1 und P0 messen die erste Abweichung im Prefill, bei der Zustandsübergabe und vor der Auswahl des ersten Zieltokens. Bei Zieldefekt Ausgabe und Wiederverwendung des betroffenen Zustands verhindern. Gruppierten Prefill und separaten Kopf einzeln gegen Referenz prüfen. Erst danach Durchsatz bewerten.
+
+**Priorität 2 · Eingabegröße.** Die Folgeanfrage mit 751.174 Einträgen und nur 7.941 gemeinsamen Präfixpositionen wurde vor der Generierung abgewiesen. Zählung vor und nach Template, Medien und Werkzeugen abgleichen. Kontextfehler von numerischem Fehler und Nutzerabbruch getrennt protokollieren. Keine automatische Kürzung im Enginepfad einführen.
 
 **[OmegaLoop und bedingtes Nachdraften](OMEGALOOP63.md).** In 503 kurzen R1-Runden erreichten nur 17 das Ende der Dreierkette mit drei Annahmen. Selbst ein perfekter vierter Vorschlag ohne Mehrkosten ergäbe bei festgehaltenen Präfixen lediglich 24,58 Tokens/s. Nach der Breitenmessung in L2/R2/R5 die Kosten einer Fortsetzung gegen eine frühe gemeinsame Zielprüfung abwägen. Die volle Zielprüfung bleibt verbindlich. Kein Hochrechnen des Greedy-Faktors auf Nano oder den 130k-Prefill.
 
@@ -10,7 +14,7 @@
 
 **[Gufo 0.44 als Vergleich für warme Fortsetzungen](GUFO63.md).** 49,1 Tokens/s bei 1.665 Ausgabetokens und 115.480 Promptpositionen, nur 31 frisch. Neben der Annahmequote vor allem Zeit und bestätigte Tokens je Prüfung auswerten. Bei der Test62-MTP-Ausbeute wären für diese Rate etwa 39,27 ms pro Runde nötig. Sechs Kontextablehnungen gesondert untersuchen. Kaltstart und Bildvollständigkeit bleiben eigene Prüfpunkte.
 
-**[R1-Feldbefund vom 23.12.2026](FIELD63R1.md).** Zuerst ungültige Nano-Vorschläge vor dem Ziehen abfangen und für den Rest der Antwort sicher ohne neue Vorschläge weiterarbeiten. Rohwerte und sortierte Kandidaten unterscheiden. Den ersten Indexer-Aufruf bei 115.200 Zellen, die fortgeschriebenen Zustände und das separate Modell getrennt untersuchen. Für kurze Antworten Kosten der festen Dreierbreite bei 240/1.509 angenommenen Vorschlägen gegen reine Zielausgabe messen. Draft-Kopf mit 3,77–3,82 ms von rund 4,65 ms und vierzeilige Expertenprojektionen mit 12,52 ms in GPU-Stichproben priorisieren. Die Breiten 0/1/2/3 paarweise prüfen, ehe die Steuerung für den separaten Kopf erweitert wird.
+**[R1-Feldbefund vom 23.12.2026](FIELD63R1.md).** Der R2-Schutz fängt ungültige Nano-Vorschläge vor dem Ziehen ab. Die Fortsetzung setzt ein gesundes Ziel voraus. Rohwerte und sortierte Kandidaten unterscheiden. Den ersten Indexer-Aufruf bei 115.200 Zellen, die fortgeschriebenen Zustände und das separate Modell getrennt untersuchen. Für kurze Antworten Kosten der festen Dreierbreite bei 240/1.509 angenommenen Vorschlägen gegen reine Zielausgabe messen. Draft-Kopf mit 3,77–3,82 ms von rund 4,65 ms und vierzeilige Expertenprojektionen mit 12,52 ms in GPU-Stichproben priorisieren. Die Breiten 0/1/2/3 paarweise prüfen, ehe die Steuerung für den separaten Kopf erweitert wird.
 
 ## Reihenfolge nach dem Feldlauf
 

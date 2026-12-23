@@ -4,11 +4,15 @@
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
+**[R2 auf dem Gerät](FIELD63R2.md).** Kurzchat mit MTP 31,64 Tokens/s. Nach neun Bildern waren 3.072 von 3.072 Werten im Übergabezustand ungültig. Der Schutz pausierte MTP, die Antwort musste abgebrochen werden. Ein weiterer Prompt mit 751.174 Einträgen wurde vor der Generierung abgelehnt. Numerische Integrität und Eingabegröße zuerst klären.
+
 [OmegaLoop](OMEGALOOP63.md) konkretisiert die Versuche L2/R2/R5 zur Entscheidung über den nächsten Vorschlag. Stand ist eine Rechnung mit R1-Daten, die Geräteprüfung steht aus.
 
 | Status | Nachweis |
 | --- | --- |
-| BLOCKED | R2-Download in Firefox, keine daraus abgeleitete Geräteprüfung. |
+| FAIL | R2-Bildantwort bei 115.132 Positionen. Separater Folgeversuch überschritt 262.144 Plätze. |
+| PASS | R2 pausierte den fehlerhaften Draft ohne erneuten Sampler-Assert. Der Schutz erfasst die Zielausgabe noch nicht. |
+| BLOCKED | Weitere Verteilung wegen ungeklärter Firefox-Warnung. |
 | PASS | R2, [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) mit defektem synthetischem Draft-Kopf, drei Antworten mit identischen Zieltokens, anschließend gesunder Server. Werkzeug-, Vorlagen- und Rollback-Prüfungen sowie erneute Archivkontrolle bestanden. |
 | FAIL | R1, erster MTP-Vorschlag nach 115.132 frischen Positionen inklusive neun Bildern. Drei kürzere Antworten ohne und mit MTP erfolgreich. |
 | FAIL | Erste Complete-Ausgabe im Feld, drei Abbrüche vor der ersten Anfrage. Keine Leistungsmessung. |
@@ -16,10 +20,12 @@
 | PASS | [Erster Complete-Bau auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) mit Übersteuerung und Rücknahme, identischen synthetischen Tokenfolgen gegenüber Studio, Präfixnutzung und 148 kontrollierten Werkzeugaufrufen. GitHub-ZIP nach Download vollständig geprüft. |
 | PASS | [53 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51334054622) einschließlich 16 Auswertetests. [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682), synthetischer 130k-Texttest, PNG und getrennte Zulassungsprüfung aus der Basis. |
 | FAIL | [D1 mit 1.536 Vorzeichenspalten](../verification/test63/head/README.md) verlor im synthetischen Einzelversuch den besten Kandidaten. Der volle Zielkopf bleibt aktiv. |
-| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, R2 mit realen Gewichten in Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und gepaarter Gufo-Vergleich. |
+| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, TTFT und Durchsatz bei 131.072 frischen Textpositionen, bestätigte reale Aufgabe und gepaarter Gufo-Vergleich. |
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Zwei R2-Prozesse](FIELD63R2.md) mit drei Anfragen ausgewertet. Das zusätzliche R1-Duplikat wurde ausgeschlossen. [Messwerte](../verification/analysis63/field63r2.json) und [lokale Prüfung](../verification/analysis63/field63r2.py) ergänzt. Ursache der ungültigen Zielübergabe und Größe des Folgeprompts getrennt untersuchen.
 
 23.12.2026 · [R2-Analyse](FIREFOX63R2.md) mit Prüfung der SHA-256-Werte und des DLL-Unterschieds. [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51350290219/job/158643902687) meldet 0 von 336 Dateien infiziert. [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51351126861/job/158646752425) meldet ausdrücklich keinen Fund an allen vier Prüfstellen. Feldlauf bleibt pausiert.
 
