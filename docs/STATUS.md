@@ -6,6 +6,8 @@ In Entwicklung. Test65 bleibt der portable Vergleichsstand. PASS für lokale Ind
 
 ## Verlauf
 
+[Linux-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51462874506) bestanden. Lokal stimmten 8.192 Ziehungsfolgen mit dem festgeschriebenen Ziel-Sampler einschließlich RNG-Zustand überein. Fünf Auswertertests und der Test65-Abgleich bestehen. Für einen getrennten Windows-HTTP-Versuch ersetzt ausschließlich der Testbau die Modell- und Geräteerkennung durch die kleine CPU-Form. Keine Ausgabe dieses Versuchs gelangt ins Paket.
+
 Test65 hat im Feld neun Bilder ohne CPU-Rettung verarbeitet. Bei 1.663 MTP-Runden gab es keine aktive Wörterbuchrunde. Test66 trennt die Vorschläge und die Breitenwahl im geteilten Nano-Pfad. Bisherige Server- und Gerätebibliotheken bleiben als Vergleich erhalten.
 
 # Test65 · Nano auf gfx1151 · 23.12.2026

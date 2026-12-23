@@ -1,0 +1,75 @@
+"""CI-only CPU server under the Test34 shape substitution, never a package input."""
+import hashlib,json,os,re,shutil,socket,subprocess,sys,tempfile,time,zipfile
+from pathlib import Path
+from urllib.request import Request,urlopen
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here.parent/'test63/r3'))
+import split
+
+def install():
+    pin=json.loads((here.parent/'test65/complete.json').read_bytes())
+    path=Path('base65.zip')
+    with path.open('xb') as f:
+        subprocess.run(['gh','api','repos/Griggelor/Qwen4-Rulith/actions/artifacts/'+str(pin['id'])+'/zip'],stdout=f,check=True)
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==pin['digest']
+    with zipfile.ZipFile(path) as z: z.extractall('Probe')
+    shutil.copyfile('work/server66-objects/llama-server-impl.dll','Probe/hip/llama-server-impl.dll')
+
+def probe(root,adapt,shadow):
+    exe=Path('Probe/hip/llama-server.exe').resolve()
+    env={k:v for k,v in os.environ.items() if not k.startswith(('LLAMA_','GGML_','Q4R_','STRIX_','HIP_','NEMO_','GH_TOKEN','GITHUB_TOKEN'))}
+    env.update(PATH=str(exe.parent)+os.pathsep+env.get('PATH',''),Q4R_TEST34_SMALL='1',
+        STRIX_SPEC_ADAPT=str(adapt),Q4R_SHADOW32=str(shadow),Q4R_NANO_TABLE62='1',Q4R_TRACE63='1')
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0))
+        port=sock.getsockname()[1]
+    cmd=[str(exe),'-m',str(root/'target.gguf'),'-md',str(root/'head.gguf'),'--port',str(port),'--host','127.0.0.1',
+         '--device','none','-ngl','0','-c','2048','-np','1','-b','1024','-ub','1024','--no-warmup','--fit','off',
+         '--flash-attn','on','--threads','2','--load-mode','none','--spec-type','draft-mtp','--spec-draft-n-max','3','--spec-draft-n-min','0']
+    url='http://127.0.0.1:'+str(port)
+    with (root/'trial.log').open('w+b') as out:
+        p=subprocess.Popen(cmd,cwd=root,env=env,stdout=out,stderr=subprocess.STDOUT)
+        try:
+            for _ in range(160):
+                assert p.poll() is None
+                try:
+                    with urlopen(url+'/health',timeout=2) as res:
+                        if res.status==200: break
+                except OSError: pass
+                time.sleep(.25)
+            else: raise RuntimeError('health timeout')
+            for i in range(3):
+                # First offer has a deliberately wrong continuation. The next
+                # requests test prefix reuse, long exact spans and fixed seed.
+                tokens=[1]+[259]*4+[260]*8+[259]*3 if not i else [1]+[259]*96
+                body=dict(prompt=tokens,n_predict=64,ignore_eos=True,temperature=.7,top_k=1,
+                          cache_prompt=True,return_tokens=True,logit_bias=[[259,1000],[271,False]])
+                if i==2: body['seed']=77
+                req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
+                with urlopen(req,timeout=60) as res: result=json.loads(res.read())
+                assert result['tokens']==[259]*64, result['tokens'][:10]
+        finally:
+            if p.poll() is None: p.terminate()
+            p.wait(timeout=30)
+            out.seek(0)
+            log=out.read().decode(errors='replace')
+            for line in log.splitlines():
+                if any(k in line for k in ('Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
+    def records(tag):
+        return [dict(re.findall(r'(\w+)=(\d+)',line)) for line in log.splitlines() if tag+' ' in line]
+    assert [a['dict'] for a in records('Q4R_ADMIT66')]==['1','1','0']
+    r=records('Q4R_DICT66')
+    assert len(r)==2 and all(int(x['matches'])>0 and int(x['shadow'])==shadow for x in r)
+    if shadow: assert all(int(x['verified'])==0 for x in r)
+    else:
+        assert int(r[0]['kept'])<int(r[0]['offered'])
+        assert all(int(x['kept'])>0 for x in r)
+    assert 'GGML_ASSERT' not in log
+    print('PASS66 CPU split HTTP',adapt,shadow)
+if __name__=='__main__':
+    install()
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d)
+        split.poison=lambda *args:None
+        split.split(root)
+        for a,b in [(1,0),(0,0),(1,1)]: probe(root,a,b)
