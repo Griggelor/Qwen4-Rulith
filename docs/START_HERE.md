@@ -1,6 +1,6 @@
 # Einstieg · Test62
 
-**Nächste Arbeit ab 23.12.2026** auf Basis von Test62-Nano-PP. Mit [A0–A2, D0 und I0 im Nano-Backlog](NANO_BACKLOG63.md) beginnen. [Quellvergleich und Zeitbudget](NANO_TRACE63.md) · [CPU-Prüfungen](NANO_PROOFS63.md) · [Flash Next](FLASH_PP63.md) · [Roadmap](ROADMAP.md). Kein Test63-Paket. Die Anleitung unten beschreibt die vorhandenen Nano-Varianten.
+**Nächste Arbeit ab 23.12.2026** auf Basis von Test62-Nano-PP. Mit [A0–A2 einschließlich R0, D0 und I0](NANO_BACKLOG63.md) beginnen. Als ersten Versuch MTP mit einem passenden Textrest ergänzen (R2). [Basalt, TensorFold und gemeinsame Verifikation](NANO_MULTISTEP63.md) · [CPU-Gegenproben](NANO_LAB63.md). [Quellvergleich und Zeitbudget](NANO_TRACE63.md) · [CPU-Prüfungen](NANO_PROOFS63.md) · [Flash Next](FLASH_PP63.md) · [Roadmap](ROADMAP.md). Kein Test63-Paket. Die Anleitung unten beschreibt die vorhandenen Nano-Varianten.
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md). Rulith Test62 bleibt als Vergleich verfügbar. [Vorliegender Nano-Plan](ROADMAP.md#nano-in-rulith-beschleunigen).
 

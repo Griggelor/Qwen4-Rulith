@@ -2,18 +2,27 @@
 
 [Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)
 
-**Stand 23.12.2026** · [Drei vollständige Pakete](PORTABLE.md) und [erste Feldmessung mit neun Bildern](FIELD62.md). Nano-PP erreicht 991,39 statt 643,31 PP, die separate adaptive Variante 33,54 statt 32,21 TG. Ein Lauf pro Variante. Keine Zusammenlegung der Bestwerte. Das Ziel bleibt 2.000 PP und 50–70 TG im selben 130k-Lauf mit korrektem Ergebnis.
+**Stand 23.12.2026** · [Drei vollständige Pakete](PORTABLE.md) und [erste Feldmessung mit neun Bildern](FIELD62.md). Nano-PP erreicht 991,39 statt 643,31 PP, die separate adaptive Variante 33,54 statt 32,21 TG. Ein Lauf pro Variante. Keine Zusammenlegung der Bestwerte. Zwischenziel sind 2.000 PP und 50–70 TG im selben 130k-Lauf mit korrektem Ergebnis. Forschungsziel sind 2.500–3.000 PP und 100–130 TG.
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md).
 
 ## Nächste Untersuchung · Nano auf gfx1151
 
-**Verbindliche Reihenfolge für die nächste Runde** im [Backlog mit 34 Arbeitspaketen](NANO_BACKLOG63.md). [Tiefenanalyse](NANO_TRACE63.md) und [ausgeführte Rechenprüfungen](NANO_PROOFS63.md). Der Quellvergleich wurde nach dem dritten Commit von Gufo #2350 erneuert. Für 50 TG müssen bei unveränderter Ausbeute von Nano-PP 26,12 ms der 68,90 ms pro Runde entfallen. Selbst kostenloses Vorschlagen ergäbe rechnerisch nur 41,56 TG.
+**Verbindliche Reihenfolge für die nächste Runde** im [Backlog mit 49 Arbeitspaketen](NANO_BACKLOG63.md). [Tiefenanalyse](NANO_TRACE63.md) und [ausgeführte Rechenprüfungen](NANO_PROOFS63.md). Der Quellvergleich wurde nach dem dritten Commit von Gufo #2350 erneuert. Für 50 TG müssen bei unveränderter Ausbeute von Nano-PP 26,12 ms der 68,90 ms pro Runde entfallen. Selbst kostenloses Vorschlagen ergäbe rechnerisch nur 41,56 TG.
 
-1. **A0–A3, D0 und I0.** Reproduzierbaren Vergleich, Speicherreserve, Verifikation und Zellgrenzen belegen. Test62-Nano-PP als Basis erhalten.
+1. **A0–A3 mit R0, D0 und I0.** Reproduzierbaren Vergleich, Speicherreserve, Verifikation und Zellgrenzen belegen. Test62-Nano-PP als Basis erhalten.
 2. **D1–D3 und E0/E1 bzw. G1.** Vollständige Logits beim Vorschlagen vermeiden. Parallel die teuerste gemessene Stelle der vierzeiligen Zielprüfung angehen. I1 für vier Suchköpfe in einer Kachel und I2 für mehr als 131.072 Zellen isolieren.
-3. **P0–P5.** Für 2.000 PP im Bildchat müssen bei unveränderten Bildkosten 127.056 weitere Positionen in 48,96 s verarbeitet werden. Dichte Produkte und Expertendurchsätze vor pauschaler Batch-Erhöhung. I3 für die späte Suche gesondert bewerten.
-4. **L1–L4 und Z1–Z3.** Sichere Texttreffer nach Bildern, Kostenregel für die Breite und persistente Tool-Ergebnisse im Mock. Nach Einzelversuchen die tatsächlich freizugebende Kombination mit dem vollständigen Chat und separat gegen Gufo prüfen.
+3. **P0–P6.** Für 2.000 PP im Bildchat müssen bei unveränderten Bildkosten 127.056 weitere Positionen in 48,96 s verarbeitet werden. Dichte Produkte und Expertendurchsätze vor pauschaler Batch-Erhöhung. I3 für die späte Suche gesondert bewerten.
+4. **L1–L4, R2 und Z1–Z3.** Sichere Texttreffer nach Bildern, Kostenregel für die Breite und persistente Tool-Ergebnisse im Mock. Nach Einzelversuchen die tatsächlich freizugebende Kombination mit dem vollständigen Chat und separat gegen Gufo prüfen.
+
+### Neue Prioritäten für Nano · 23.12.2026
+
+[Basalt, TensorFold, Gufo und vier Forschungsarbeiten](NANO_MULTISTEP63.md) · [CPU-Gegenproben](NANO_LAB63.md) · [15 zusätzliche Pakete](NANO_BACKLOG63.md#7-mehrere-quellen-und-gemeinsame-verifikation)
+
+- **Direkt einplanen.** R0 in die Messung. R2 nutzt nach einem oder zwei MTP-Tokens einen passenden Textrest bei unveränderter Viererprüfung. R1 nimmt später verworfene Kandidaten als Vorschläge hinzu. Neuer 1-/2-Bit-Kopf H0 nur für den Draft im Vergleich zu D1. Zielprüfung, Experten und lange Suche bleiben parallel wichtig.
+- **An den Gewinn koppeln.** R3 für wiederkehrende Struktur und R4 für eine alternative Prüfzeile. R5 wählt aus den nachgewiesenen Formen nach Ertrag pro Millisekunde. M0 prüft zuerst kostengünstige CPU-Vorbereitung. Fenster bis 32 Zeilen erst nach Prüfung der Rücknahme und Reserve.
+- **Eigener Versuch.** F0–F3 für TensorFold-Nano. Fünf normalisierte Ausgaben, vollständiger 16er-Draftblock und begrenzte Historie bei unverändertem Zielkontext. Vor einer Kombination mit MTP die gesamte Nachführung und den zusätzlichen Prefill berechnen. H1 erst bei sicherem Ausschluss. M1 nur bei nachgewiesener Nichtresidenz und freien physischen Seiten.
+- **Zielbeleg.** Vier Zeilen in 42,5 ms begrenzen auf 94,1 TG. Bei acht in angenommenen 60 ms erfordern 100 TG bereits sechs bestätigte Tokens im Mittel. Im kalten Bildchat müssen 134.073 Positionen einschließlich aller Bild- und Draftkosten in 53,63 bzw. 44,69 s durchlaufen. Sprache, Tools, Kopien und warme Treffer einzeln ausweisen.
 
 Die folgende Übersicht ordnet die früheren Studien ein. Bei abweichender Reihenfolge hat der Backlog Vorrang.
 

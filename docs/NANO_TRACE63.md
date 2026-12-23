@@ -1,6 +1,6 @@
 # Nano auf gfx1151 · Wo sich Arbeit einsparen lässt
 
-23.12.2026 · [Arbeitspakete und Abnahme](NANO_BACKLOG63.md) · [Hardware und frühere Vergleiche](NANO_HW63.md) · [Rechenprüfungen](NANO_PROOFS63.md) · [Roadmap](ROADMAP.md)
+23.12.2026 · [Arbeitspakete und Abnahme](NANO_BACKLOG63.md) · [Hardware und frühere Vergleiche](NANO_HW63.md) · [Rechenprüfungen](NANO_PROOFS63.md) · [Roadmap](ROADMAP.md) · [Erweiterung mit Basalt, TensorFold, Mehrschrittverfahren und Zielbudgets](NANO_MULTISTEP63.md)
 
 **Entscheidung.** Test62-Nano-PP bleibt die Basis. Für die Ausgabe zuerst die drei vollständigen Vokabularprojektionen beim Vorschlagen ersetzen und die vier gleichzeitig geprüften Zeilen bei GDP und Experten gemeinsam verarbeiten. Für den langen Kontext den Übergang über 131.072 Zellen isolieren. Für den Prompt die tatsächliche Matrixarbeit pro Kachel reduzieren. Ein schnellerer Vorschlagskopf allein kann das Mindestziel bei bisheriger Ausbeute rechnerisch nicht erreichen.
 

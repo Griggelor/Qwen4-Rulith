@@ -6,7 +6,9 @@
 
 | Status | Gegenstand |
 | --- | --- |
-| PASS | [Test62-Quellvergleich](NANO_TRACE63.md) mit 152/152 Sollwerten und [CPU-Modellen](NANO_PROOFS63.md) für Vorschlag, WMMA-Belegung und Auswahl. [34 Arbeitspakete](NANO_BACKLOG63.md) vorbereitet. |
+| PASS | [Mehrschrittanalyse](NANO_MULTISTEP63.md) und [synthetische CPU-Gegenproben](NANO_LAB63.md). Vier Eingaben am synthetischen Ausgabekopf, 4.374 Fälle im kleinen Baummodell. [49 Arbeitspakete](NANO_BACKLOG63.md) einschließlich 15 neuer Versuche. |
+| NOT_RUN | Echte Kandidatenauswahl, TensorFold-Gewichte, Verteilungsparität im Server und neue Leistungsmessungen auf gfx1151. Pakete unverändert. |
+| PASS | [Test62-Quellvergleich](NANO_TRACE63.md) mit 152/152 Sollwerten und [CPU-Modellen](NANO_PROOFS63.md) für Vorschlag, WMMA-Belegung und Auswahl. [34 ursprüngliche Arbeitspakete](NANO_BACKLOG63.md) vorbereitet. |
 | NOT_RUN | [Nano-Analyse](NANO_HW63.md) mit Gufo #2350 und [Flash Next mit #2366](FLASH_PP63.md) dokumentiert. Neue GPU-Zeiten, Parität und Test63 stehen aus. |
 | PASS | [Gufo-Integration in OwnGufo](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md) übergeben. Die Rulith-Bauprogramme und Test62-Pakete bleiben unverändert. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
@@ -16,6 +18,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+23.12.2026 · **Nano und gemeinsame Verifikation.** [Auswertung](NANO_MULTISTEP63.md) von Basalt #4079/#3741, Gufo #1810, TensorFold und vier Forschungsarbeiten. [CPU-Prüfung](NANO_LAB63.md) mit reproduziertem Ergebnis. Die untersuchte sichere 1/2-Bit-Schranke schloss im synthetischen Test keine IDs aus. Der kleine Baum reproduzierte die serielle Verteilung, ein bewusst fehlerhaftes Auswahlverfahren lieferte 75 statt 50 %. 15 [Arbeitspakete](NANO_BACKLOG63.md) ergänzt. Als Erstes Messung und kurze MTP-Kette mit Textfortsetzung. Die Ziele 100–130 TG und 2.500–3.000 PP gelten für getrennt ausgewiesene Lastklassen. Keine Änderungen an Engine, Profilen, Paketen oder Studio.
 
 23.12.2026 · **Vertiefung Nano.** [Quellbefunde](NANO_TRACE63.md) und [Backlog](NANO_BACKLOG63.md). Test44 mit 96/96 und Test62 mit 152/152 übereinstimmenden Sollwerten rekonstruiert. [CPU-Prüfungen](NANO_PROOFS63.md) mit 27.225 Verteilungspaaren, 19.920 Zuordnungen und 35 Auswahlfällen bestanden. Gufo #2350 bei `a24cc279` und [#2366](FLASH_PP63.md) bei `d8c50494` nachgeprüft. Vorrang für Vorschlagskopf und gemeinsame Zielprüfung. Schwelle bei 131.072 KV-Zellen isolieren. Keine Änderung an Engine, Profilen, CI oder Paketen. Native und GPU-Prüfung der Entwürfe NOT_RUN.
 
