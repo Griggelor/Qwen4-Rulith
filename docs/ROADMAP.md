@@ -9,6 +9,8 @@
 
 **Paketprüfung.** Studio als Referenz erneut herunterladen, native Bilder und Quellen prüfen, PP, Duo, Index, Gather, Trace und TracePP getrennt erstellen. Vor einem Geräteversuch alle sieben Starter und die Kalt-/Warmkontrolle auf CPU vergleichen.
 
+**I1.** F16 separat beurteilen. [AMD-Metadaten und Code](../verification/analysis63/INDEX_ISA.md) zeigen 177 statt 134 VGPR, F32 dagegen 166 statt 207. Der lokale Speicherbedarf sinkt in beiden Fällen. Modellfreien Vergleich vor dem Langchat durchführen. [Ablauf](BUILD63.md).
+
 ## Ausgangsplan bis Test62
 
 # Roadmap · Nano und Flash Next auf der Radeon 8060S

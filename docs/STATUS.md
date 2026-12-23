@@ -23,6 +23,8 @@
 
 23.12.2026 · [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682) bestanden. Acht DLLs und beide GitHub-Archive für die [unabhängige Kontrolle](../verification/analysis63/artifacts.json) festgeschrieben. [Zulassung und Rundenbilanz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321733372) sowie [Werkzeuge, langer Text und PNG](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321733201) bestanden. 148 kontrollierte Aufrufe mit 20 isolierten Speicherungen und 108 gezielten Unterbrechungen. 130.000 frische synthetische Textpositionen auf CPU.
 
+23.12.2026 · [IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294) gebaut, zwei CPU-Kontrollen aus dem fertigen Archiv bestanden. [Statische Auswertung](../verification/analysis63/INDEX_ISA.md) der hashgeprüften HIP-DLL bestätigt kleinere LDS-Belegung und höhere F16-Registerzahl. Keine GPU-Messung.
+
 ## Archiv bis Test62
 
 # Stand Test62 · test62-strix · 23.12.2026
