@@ -78,8 +78,8 @@ def run(folder,src,tag,mode='none',reject=False,arithmetic=False):
                 if reject:
                     assert proc.wait(timeout=45)!=0
                     out.seek(0)
-                    assert failure in out.read()
-                    print('REPRO63 old binary rejected embedded template with type 21',flush=True)
+                    assert (failure if reject is True else reject) in out.read()
+                    print('REPRO63 rejected',tag,repr(reject),flush=True)
                     ok=True
                     return
                 for _ in range(160):
@@ -109,8 +109,10 @@ if __name__=='__main__':
     control=text.replace('else -1','else (-1)')
     expected=run('Old',control,'parenthesized')
     if sys.argv[1:]!=['baseline']:
+        Path('nano63.jinja').write_bytes(raw)
         for spec in ('none','ngram-mod','draft-mtp'):
             assert run('Complete',text,'original',spec)==expected
         arithmetic="""{{ messages[0].content }} signed={{ 9 if false else -1 }},{{ 0 if false else +2 }},{{ -3 }},{{ 7-1 }},{{ 7+-1 }},{{ 7 - 2 }},{% if -1 %}yes{% endif %}"""
         run('Complete',arithmetic,'signs',arithmetic=True)
+        run('Complete',"{{ 9 if false else ~1 }}",'invalid-concatenation',reject=b'Unexpected token: ~')
         print('PASS63 embedded template, exact controls, generation and arithmetic')

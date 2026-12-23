@@ -1,6 +1,6 @@
 # Roadmap · Test63 auf Strix Halo
 
-**23.12.2026 · Vorrang hat der Startfehler bei Nano UD-Q4_K_XL.** Originalvorlage im Windows-Server reproduzieren, Jinja und Werkzeugformat erhalten, mit synthetischen Gewichten gegenprüfen. Separaten MTP-Kopf unabhängig vom eingebetteten Pfad bewerten. Messungen bis zum erfolgreichen Start ausgesetzt.
+**23.12.2026 · Vorrang hat der Startfehler bei Nano UD-Q4_K_XL.** [Abbruch reproduziert](FIELD63.md). Windows-Paket mit unveränderter eingebetteter Vorlage, Werkzeugformat und synthetischen Gewichten gegenprüfen. Separaten MTP-Kopf unabhängig vom eingebetteten Pfad bewerten. Messungen bis zum erfolgreichen Start ausgesetzt.
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
