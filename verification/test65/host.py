@@ -2,7 +2,7 @@
 from pathlib import Path
 import importlib.util, json, os, subprocess
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'research/test63'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'research/test63'))
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test63/r6'))
 import stage_hip as overlay
 import vision
