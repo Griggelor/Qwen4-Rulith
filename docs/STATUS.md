@@ -8,6 +8,8 @@
 
 **Messauswertung.** Im ersten Linux-Lauf bestanden die C++-Prüfungen. Die noch leere Python-Suite führte zu [Exit 5](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423121321). Jetzt acht lokale Python-Tests PASS für Kontextgrenze, GPU-Rückkehr, Rundenzuordnung, verworfene Fenster und Datenschutz. [Auswerter](../verification/test64/field.py).
 
+**Test64 CPU.** [117 Python-Tests und C++](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51423436475) PASS. Erweiterung mit kompilierten Bedingungen für den Q8_0-Kopf, Gather-Gründen, unvollständigen Runden und Speicherbilanz. Eine unbekannte oder unvollständige Sitzung darf keine vollständige Auswertung erhalten.
+
 ## Verlauf ab Test63
 
 # Test63 · Nano auf gfx1151 · 23.12.2026

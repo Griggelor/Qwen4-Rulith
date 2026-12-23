@@ -3,14 +3,45 @@ import json,re,sys
 from pathlib import Path
 from collections import Counter,defaultdict
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test63/metrics'))
-import r6_trace, vision_r6, vision_r4
+import analyze, r6_trace, vision_r6, vision_r4
 from analyze import number
 
 def check(ok):
     if not ok: raise ValueError('inconsistent numeric telemetry')
 
 def report(lines):
-    logs=[s for s in lines if 'Q4R_' in s]
+    logs=[s for s in lines if 'Q4R_' in s or 'general.architecture' in s]
+    # Only the checked-in native pin can identify this build. A mixed process
+    # or missing final response may still supply a partial failure diagnosis.
+    build_file=Path(__file__).with_name('server.json')
+    audit={'status':'INCOMPLETE'}
+    if build_file.exists():
+        expected=json.loads(build_file.read_bytes())['commit']
+        try:
+            a=analyze.summarize(logs,expected)
+            check(a['model']=='Nano' and a['variant']=='Complete' and a['observed'].get('test63_enabled')==1)
+            audit={k:a[k] for k in ('rates','round63_accounting','all_rounds63','issues_seen','observed','status')}
+            audit['workloads']=[]
+            for item in a['requests']:
+                audit['workloads'].append({k:item[k] for k in ('pp','cached','pp_ms','gen','gen_ms','pp_tps','tg_tps','image_rows','clean_end','p6_case')})
+            samples=a['memory_samples_mib']
+            audit['low_water_mib']={k:min((e[k] for e in samples if e[k] is not None),default=None) for k in
+                ('host_free_mib','commit_free_mib','hip_free_mib')}
+            audit['low_water_mib']['local']=min((e['local_budget_mib']-e['local_used_mib'] for e in samples
+                if e['local_budget_mib'] is not None and e['local_used_mib'] is not None),default=None)
+        except (ValueError,TypeError,KeyError,OverflowError,IndexError):
+            audit={'status':'INCOMPLETE'}
+    plans=Counter()
+    for line in logs:
+        m=re.search(r'\bQ4R_GATHER63\s+(.*)',line)
+        if not m: continue
+        d=dict(re.findall(r'\b(\w+)=([^\s]+)',m[1]))
+        if 'materialized' not in d: continue
+        asked,eligible,supported,materialized=(number(d,k,True) for k in ('requested','eligible','supported','materialized'))
+        check(max(asked,eligible,supported,materialized)<=1 and supported+materialized==1)
+        reason='direct' if supported else 'off_or_veto' if not asked else 'geometry' if not eligible else 'backend'
+        check(d['reason']==reason)
+        plans[reason]+=1
     inputs,limits,bank,totals,errors={},{},{},{},{}
     cancel=set()
     spans=defaultdict(list)
@@ -61,7 +92,7 @@ def report(lines):
             check(d['event']=='batch' and num('chunks')>0)
             gpu,ok,rescued,waiting=map(num,('gpu','ok','rescued','pending'))
             check(max(gpu,ok,rescued,waiting)<=1 and waiting<=rescued<=min(ok,gpu))
-            check(req not in pending)
+            check(req not in pending and num('idx')>=0)
             if waiting:
                 check(req not in seen)
                 pending.add(req)
@@ -105,10 +136,11 @@ def report(lines):
             entry['excess']=max(0,x['task_tokens']+x['split']-x['capacity'])
             if req in inputs: entry['entry_delta']=x['entries']-inputs[req]['entries']
         requests.append(entry)
+    incomplete={req for req,e in totals.items() if e['rounds']!=sum(1 for k in rounds if k[0]==req)}
     for (req,idx),r in rounds.items():
         w=r['offered']
         seq=spans.pop((req,idx),[])
-        if (req in errors or req in cancel or req not in totals or totals[req]['truncated'] or idx>totals[req]['rounds']
+        if (req in incomplete or req in errors or req in cancel or req not in totals or totals[req]['truncated'] or idx>totals[req]['rounds']
             or r['source']!=1 or r['replay'] or not 1<=w<=3 or r['rows']!=w+1 or r['following']!=r['accepted']+1
             or [e[0] for e in seq]!=['draft','target','carry','verify']
             or any(t[4] or t[3]!=w+(t[0]!='draft') for t in seq)
@@ -134,7 +166,7 @@ def report(lines):
             hist[e['phase'],e['rows']].update({k:v for k,v in e.items() if k not in ('ordinal','phase','rows')})
         gpu['experts']=[dict(phase=p,rows=n,**d) for (p,n),d in sorted(hist.items())]
     except (ValueError,TypeError,KeyError,OverflowError,IndexError): gpu={'status':'BLOCKED'}
-    return dict(status='OBSERVATIONS_ONLY',requests=requests,vision=vision,dispatch=vision_r4.summary(logs)['dispatch'],
+    return dict(status='OBSERVATIONS_ONLY',server=audit,gather_plans=plans,requests=requests,vision=vision,dispatch=vision_r4.summary(logs)['dispatch'],
                 blocks=[dict(start_band=b*32768,rows=n,**d) for (b,n),d in sorted(blocks.items())],
                 mtp=[dict(width=w,**d) for w,d in sorted(routes.items())],discarded=discarded,gpu=gpu)
 

@@ -41,3 +41,13 @@ class TestField(unittest.TestCase):
         x=report([I])
         self.assertEqual(x['vision']['gpu_sequence'],'NOT_CONFIRMED')
         self.assertEqual(x['requests'][0]['outcome'],'unknown')
+    def test_incomplete_rounds(self):
+        self.assertFalse(report(S+[R,E.replace('rounds=1','rounds=2')])['mtp'])
+    def test_gather(self):
+        g='Q4R_GATHER63 requested=1 eligible=1 supported=0 materialized=1 reason=backend'
+        self.assertEqual(report([I,g])['gather_plans'],{'backend':1})
+        with self.assertRaises(ValueError):report([I,g.replace('backend','geometry')])
+    def test_bands(self):
+        y=report(P+[T,E])
+        self.assertEqual(y['blocks'][0]['start_band'],32768)
+        self.assertEqual(y['server']['status'],'INCOMPLETE')
