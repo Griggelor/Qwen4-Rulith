@@ -1,6 +1,6 @@
 # Nano · Arbeitsvorrat für Test63
 
-**R6 · [Nachweis und offene Bedingung für jede der 49 Aufgaben](COVERAGE63R6.md).** Die Liste unten enthält die vollständigen Abnahmekriterien. Der neue Stand trennt CPU-Referenzen, enthaltene Laufzeitpfade und ausstehende Radeon-Versuche. Für R5 wurden [Textzeiten](PREFILL63R6.md) und [MTP-Runden](DECODE63R6.md) neu ausgewertet.
+**R6 · [Paket und Prüfergebnisse](TEST63R6.md) · [Nachweis und offene Bedingung für jede der 49 Aufgaben](COVERAGE63R6.md).** Die Liste unten enthält die vollständigen Abnahmekriterien. Der neue Stand trennt CPU-Referenzen, enthaltene Laufzeitpfade und ausstehende Radeon-Versuche. Für R5 wurden [Textzeiten](PREFILL63R6.md) und [MTP-Runden](DECODE63R6.md) neu ausgewertet.
 
 **R5 · [P0/A0/A1 im Feld](FIELD63R5.md).** Zehn Bildübergaben und sieben Antworten vollständig. GPU-Fehler bei Bild 3 durch CPU-Wiederholung aufgefangen. Für den [nächsten Versuch](ROADMAP.md) den realen HIP-Rechenweg der letzten FFN-Abwärtsprojektion identifizieren, Ausreißer gegen F32 prüfen und die CPU-Sicherung erhalten. Danach Text-Prefill, Ziel, Draft und Diagnoseaufwand separat messen. Die adaptive Breite für den separaten Kopf bleibt ungeprüft. Keine Freigabe weiterer Experimente allein aufgrund dieses Einzeltests.
 

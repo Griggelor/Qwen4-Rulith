@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-**Test63 Nano Complete R5** · [Test63-Nano-Complete-R5.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180/artifacts/17686838405) · [Bildkorrektur und Belege](docs/TEST63R5.md)
+**Test63 Nano Complete R6** · [Test63-Nano-Complete-R6.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · [Änderungen und Prüfergebnisse](docs/TEST63R6.md) · [Stand der 49 Aufgaben](docs/COVERAGE63R6.md)
 
-[Erster erfolgreicher Bildchat auf gfx1151](docs/FIELD63R5.md) mit zehn Bildern und sieben Antworten. Bei Bild 3 musste der CPU-Projektor übernehmen. R5 bleibt der Rückfallstand für die nächste GPU-Korrektur. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
+R6 schützt die letzte Pixtral-Projektion auf der Radeon und trennt Prefill, MTP und GPU-Zeiten. Windows-Tests mit synthetischen Eingaben bestanden. Reale Radeon-Prüfung offen. [R5](docs/FIELD63R5.md) bleibt der Rückfallstand. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
 
 [Kurzanleitung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Prüfprotokoll](verification/test63/README.md) · [Funktionsumfang](docs/BUILD63.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/NANO_BACKLOG63.md)
 

@@ -1,0 +1,62 @@
+{
+  "label": "Test63-Nano-Complete-R6",
+  "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875",
+  "run": 51410885721,
+  "id": 17695656875,
+  "expires": "2027-01-22T18:50:28Z",
+  "digest": "a66a46d84a3f5f38eea3831ddb5780078c3147a2e959b60163054dbdcae17e6e",
+  "size": 153596015,
+  "filename": "Test63-Nano-Complete-R6.zip",
+  "single_level": true,
+  "source": "726b56f9dfe19594a437b5d201255f2357dc3cbc",
+  "manifest": "39318f892fa088b7ee0a716de45ff62f98f9ddd58baf64f3b6665a76758d6a19",
+  "launcher": "294945b3dc5124ae1bf82b7a6230bd39ae8fcd44959fa8cd6997824ba2d3c867",
+  "engine": "f9f11fd5fae680b18f2d525e16301278064cb4b8",
+  "base_engine": "4dc131e19586fc3042a1c654e1b21e2bc4d1812a",
+  "entries": 335,
+  "expanded_bytes": 421690558,
+  "pe_files": 23,
+  "imports": 4324,
+  "mtmd_sha256": "483038b16579fb21bffe6cd56d6db9daa3e220e7be3d0a1767a2bc3cd2068b57",
+  "hip_sha256": "5f6fc435e3466fd2383cb08234d0870e73b0afed78cffdf8d06da204d23a0820",
+  "server_sha256": "b94d6a8c3f5b631d899f114f18227e5619e1bed3a30cc6a52478c8e51b800c48",
+  "profile": "Complete",
+  "revision": "R6",
+  "base_zip": "a446b9202cdfae751549f231766c261c206c43ae0a07d81d203ee6e61b347e1d",
+  "native_hip_mtmd": {
+    "commit": "20b220f5cd9a1ad8cfb87c8b1ca2770f2536a21b",
+    "run": 51405086081,
+    "artifact": 17695551469,
+    "digest": "1e80444bd0c3183cbebe481dc6ce171cf458fd9a20d4f327efb0c28563070f0c"
+  },
+  "native_server": {
+    "commit": "f9f11fd5fae680b18f2d525e16301278064cb4b8",
+    "run": 51406496135,
+    "artifact": 17695070811,
+    "digest": "7edff20dd1a4ea1b64f63462b8c9c6475a20c1af20893e59f29f391c58d9e5a1"
+  },
+  "archive_audit": "PASS",
+  "cpu_synthetic": "PASS",
+  "cpu_run": 51410885784,
+  "scans": {
+    "defender": {
+      "job": 158856345900,
+      "engine": "1.1.26110.10",
+      "signatures": "1.467.141.0",
+      "checks": 7,
+      "result": "NO_DETECTIONS"
+    },
+    "clamav": {
+      "job": 158856345915,
+      "engine": "1.5.5",
+      "database": 28220,
+      "files": 336,
+      "infected": 0
+    }
+  },
+  "firefox": "NOT_RUN",
+  "gpu_parity": "NOT_RUN",
+  "studio": "NOT_RUN",
+  "real_images": "NOT_RUN",
+  "performance": "NOT_RUN"
+}

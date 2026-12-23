@@ -2,6 +2,18 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
+## R6 · F32-Projektion und Zeitfenster
+
+[HIP und MTMD](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51405086081) · [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51406496135) · [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885784) · [Windows-Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721) · [Ergebnisse](../../docs/TEST63R6.md) · [Paketdaten](../analysis63/complete-r6.json)
+
+Die [Bauprüfung](r6/package.py) bindet das ursprüngliche R5-Archiv und die beiden nativen Eingaben an ihre Workflow-Läufe und Hashes. [Projektion](r6/projection.py) prüft die volle Matrix auf Windows-CPU. [HTTP-Test](r6/chain.py) prüft Struktur und Status der Bildfolge sowie den anschließenden Textbetrieb. Die Bildinhalte beurteilt der Feldtest. Die Radeon-Prüfung ist eine getrennte Entwicklerkontrolle auf einer geeigneten Maschine mit entpacktem Archiv. Für Studio reicht der [normale Start](../../docs/START_HERE.md).
+
+```powershell
+py -3 verification/test63/r6/projection.py Complete/hip hip
+```
+
+Der Befehl erzeugt ausschließlich synthetische Werte und vergleicht zwei geschützte Durchläufe je MMB-Einstellung mit F32. Ein dritter Kindprozess erfasst den ungeschützten Kontrollpfad. Die Änderung der Umgebung gilt nur für die Kindprozesse. [Lokale Messwerkzeuge](metrics/README.md) trennen Form, Zeilen, Expertenposition, Zeitfenster und Medien.
+
 ## R5 · Pixtral auf Windows
 
 [Gerätelauf R4](../../docs/FIELD63R4.md) · [Bereichsschutz und Grenzen](../../docs/TEST63R5.md) · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180) · [Artefaktdaten](../analysis63/complete-r5.json)

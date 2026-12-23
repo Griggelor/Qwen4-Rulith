@@ -2,7 +2,7 @@
 
 [Abnahmekriterien je Aufgabe](NANO_BACKLOG63.md) · [Roadmap](ROADMAP.md) · [Prüfprogramme](../verification/test63/README.md)
 
-Stand 23.12.2026. Jede Zeile nennt den belegten Teil und die nächste fehlende Bedingung. Die letzte Spalte gilt für die vollständige Abnahme des jeweiligen Arbeitspakets. NOT_RUN bezeichnet einen ausstehenden Versuch. BLOCKED bedeutet, dass zuerst ein Vorversuch, ein Artefakt oder ein Kostenbeleg fehlt. Ein CPU-Test prüft ausschließlich seinen angegebenen Vertrag. R5 ist die letzte Feldmessung. Die experimentellen Pfade ändern weder den Ziel-Sampler noch die Kontextgrenzen.
+Stand 23.12.2026 nach dem [erfolgreichen Windows-Bau und den CPU-Tests](TEST63R6.md). Jede Zeile nennt den belegten Teil und die nächste fehlende Bedingung. Die letzte Spalte gilt für die vollständige Abnahme des jeweiligen Arbeitspakets. NOT_RUN bezeichnet einen ausstehenden Versuch. BLOCKED bedeutet, dass zuerst ein Vorversuch, ein Artefakt oder ein Kostenbeleg fehlt. Ein CPU-Test prüft ausschließlich seinen angegebenen Vertrag. R5 ist die letzte Feldmessung. Die experimentellen Pfade ändern weder den Ziel-Sampler noch die Kontextgrenzen.
 
 | ID | Vorliegender Stand | Für die Abnahme fehlt | Abnahme |
 | --- | --- | --- | --- |

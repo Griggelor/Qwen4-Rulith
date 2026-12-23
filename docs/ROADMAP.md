@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R6 · [Arbeitsstand aller 49 Aufgaben](COVERAGE63R6.md).** HIP-Änderung für genau eine Matrix, [Textintervalle](PREFILL63R6.md), [MTP-Kosten](DECODE63R6.md) und zusätzliche Referenzen für I3, Kopf, Experten, GDP, Kandidaten und DFlash2. Der lokale Überlauftest trifft das Muster von 4.096 ungültigen Werten. Die reale R6-GPU-Abnahme steht aus.
+**R6 · [Windows-Paket geprüft](TEST63R6.md) · [Arbeitsstand aller 49 Aufgaben](COVERAGE63R6.md).** HIP-Änderung für genau eine Matrix, [Textintervalle](PREFILL63R6.md), [MTP-Kosten](DECODE63R6.md) und zusätzliche Referenzen für I3, Kopf, Experten, GDP, Kandidaten und DFlash2. Der lokale Überlauftest trifft das Muster von 4.096 ungültigen Werten. Die reale R6-GPU-Abnahme steht aus.
 
 **R5 · [Bildchat auf gfx1151 erfolgreich](FIELD63R5.md).** Neun Bilder im Verlauf und das Zusatzbild korrekt übergeben, Inhalt des Zusatzbilds laut Nutzer richtig erkannt. Die CPU übernahm Bild 3 bis 9. 113.322 neue Positionen in 243,70 s, davon 134,58 s CPU-Projektion. 31,09 Tokens/s für sechs lange Antworten. R5 bleibt der Rückfallstand.
 
@@ -14,9 +14,9 @@
 
 **Priorität 1 · R6 auf der Radeon prüfen (P0/A0/A1).**
 
-1. Bei der letzten Pixtral-FFN-Abwärtsprojektion tatsächlichen Dispatch, Operanden, effektive Rechengenauigkeit und aktive Overrides protokollieren. Beim ersten ungültigen Ausgang den Patch separat erfassen. Das R5-Protokoll zeigt den ersten endlichen F16-Überlaufkandidaten.
-2. In der Testumgebung K = 6.144, M = 2.048 und 3.328 Patches mit Ausreißern an Patch 1.634 und 1.769 nachstellen. Grenzwerte um 65.520 und 66.650 gegen eine echte F32-Referenz prüfen. MMB-Split und BLAS-Rechentyp als Hypothesen trennen. Nur die betroffene Operation ändern. Keine globale Abschaltung oder Sättigung von Bildwerten.
-3. Erfolg erfordert endliche Ausgaben, F32-Abgleich, neun Bilder und Zusatzbild ohne Wiederholung, korrekte MTP-Übergaben und Bildantworten. Den absichtlich ausgelösten CPU-Zweitversuch und den kontrollierten Abbruch bei zwei ungültigen Projektionen separat testen. R5 als Referenz, ein Komplettpaket. CPU-Schutz und Zahlenprüfungen behalten.
+1. Im [einzelnen Feldlauf](START_HERE.md) den neuen SGEMM-Marker, Operanden, MMB-Eignung und BLAS-Override auswerten. Den ersten ungültigen Patch getrennt vom ersten großen endlichen Wert prüfen.
+2. Auf der Radeon die in der Windows-CPU-Prüfung bestandene Form mit K = 6.144, M = 2.048 und 3.328 Patches nachstellen. Grenzwerte um 65.520 und 66.650 gegen eine echte F32-Referenz prüfen. MMB-Split und BLAS-Rechentyp als Hypothesen trennen. Nur die betroffene Operation ändern. Keine globale Abschaltung oder Sättigung von Bildwerten.
+3. Erfolg erfordert endliche Ausgaben, F32-Abgleich, neun Bilder und Zusatzbild ohne Wiederholung, korrekte MTP-Übergaben und Bildantworten. Der simulierte CPU-Zweitversuch und der kontrollierte Abbruch bei zwei ungültigen Projektionen sind geprüft. R5 als Referenz, ein Komplettpaket. CPU-Schutz und Zahlenprüfungen behalten.
 
 **Anschließender Optimierungslauf.** P0 misst kalten Text-Prefill, Bildzeiten, Diagnosekosten und warme Fortsetzungen getrennt. PP62, INDEX63 und GATHER63 sind im R5-Prozess belegt. Pro Anfrage die tatsächlich abgedeckten Blöcke ermitteln. Von den verbleibenden 94,72 s entfallen 94,663 s auf 106.305 Textpositionen. Die mittlere Textgeschwindigkeit beträgt 1.123 Positionen/s. A1/R0 starten bei 69,15 ms und 2,15 Folgetokens je MTP-Runde. Zuerst dichte Matrizen und Experten im Vierzeilengraphen sowie den Kopf im Einzeilengraphen nach Runde und Rolle zuordnen. Dann Breite und Ausführung gegen die serielle Referenz prüfen. Identische Eingaben paaren, Diagnosekosten ausweisen und die unten definierten Kalt- und Warmfälle trennen.
 
