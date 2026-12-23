@@ -8,6 +8,8 @@
 
 **[Gufo 0.44 als Vergleich für warme Fortsetzungen](GUFO63.md).** 49,1 Tokens/s bei 1.665 Ausgabetokens und 115.480 Promptpositionen, nur 31 frisch. Neben der Annahmequote vor allem Zeit und bestätigte Tokens je Prüfung auswerten. Bei der Test62-MTP-Ausbeute wären für diese Rate etwa 39,27 ms pro Runde nötig. Sechs Kontextablehnungen gesondert untersuchen. Kaltstart und Bildvollständigkeit bleiben eigene Prüfpunkte.
 
+**R1-Feldbefund vom 23.12.2026.** Zuerst ungültige Nano-Vorschläge vor dem Ziehen abfangen und für den Rest der Antwort sicher ohne neue Vorschläge weiterarbeiten. Rohwerte und sortierte Kandidaten unterscheiden. Den ersten Indexer-Aufruf bei 115.200 Zellen, die fortgeschriebenen Zustände und das separate Modell getrennt untersuchen. Für kurze Antworten Kosten der festen Dreierbreite bei 240/1.509 angenommenen Vorschlägen gegen reine Zielausgabe messen.
+
 ## Reihenfolge nach dem Feldlauf
 
 1. **Funktion und Diagnose.** Die Optionsmeldungen, tatsächliche Backend-Aufrufe, Vorschlagsbreiten, Annahmen, Speicherphasen, PP, TG und Auffälligkeiten aus demselben Prozess abgleichen. Schleifen, Auslagerung und fehlerhafte Werkzeugwirkung haben Vorrang. Ein einzelner kombinierter Lauf erlaubt keine Zuordnung eines Zeitgewinns zu einem bestimmten Schalter.

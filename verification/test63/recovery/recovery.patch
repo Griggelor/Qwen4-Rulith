@@ -1,0 +1,132 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1932,6 +1932,51 @@
+     bool    is_mem_shared = false;   // gemma4
+     bool    chain_heads   = false;   // derived in the ctor: n_mtp_layers > 1 && !is_mem_shared
+     bool nano34_head = false;
++    // Single-slot Nano only. A bad proposal is not an output token.
++    bool guard63r2 = false;
++    bool paused63r2 = false;
++
++    // Check bit patterns even when the host compiler assumes finite operands.
++    template<class Read>
++    static const char * invalid63r2(size_t n, Read read, bool sorted) {
++        if (!n) return "empty";
++        bool finite = false;
++        for (size_t j = 0; j < n; ++j) {
++            const float x = read(j);
++            uint32_t bits;
++            static_assert(sizeof(bits) == sizeof(x), "expected binary32");
++            std::memcpy(&bits, &x, sizeof(bits));
++            if ((bits & 0x7f800000u) != 0x7f800000u) {
++                finite = true;
++            } else if (bits & 0x007fffffu) {
++                return "nan";
++            } else if (!(bits & 0x80000000u)) {
++                return "positive_inf";
++            } else if (sorted && !j) {
++                return "leading_negative_inf";
++            }
++        }
++        // -inf is valid for masked tokens if at least one choice survives.
++        return finite ? nullptr : "all_masked";
++    }
++
++    void pause63r2(common_speculative_draft_params & dp, const char * reason,
++                   const char * stage, size_t count) {
++        paused63r2 = true;
++        // An already drawn valid prefix goes through normal verification with
++        // exactly its recorded distributions. Never append a dummy candidate.
++        if (dp.result->empty()) {
++            if (dp.sample) dp.sample->q->clear();
++            if (dp.result_q) dp.result_q->clear();
++            dp.drafting = false;
++        }
++        const auto & h = pending_h[0];
++        size_t bad = 0;
++        for (const float x : h) if (!std::isfinite(x)) ++bad;
++        std::fprintf(stderr, "Q4R_MTP63R2 pause=1 stage=%s reason=%s count=%zu pos=%d prefix=%zu pending_bad=%zu pending_match=%d scope=response\n",
++                     stage, reason, count, int(dp.pos0), dp.result->size(), bad, int(pending_pos[0] == dp.pos0-1));
++    }
++
+     bool q4r_defer_hrow = false, q4r_margin_cap = false, q4r_margin_logged = false;
+ 
+     // Per-sequence cross-batch carryover: pair (h_p, x_{p+1}) at MTP pos p+1.
+@@ -2013,6 +2058,11 @@
+         llama_model_meta_val_str(llama_get_model(ctx_dft), "general.architecture", arch, sizeof(arch));
+         is_mem_shared = llama_get_ctx_other(ctx_dft) == ctx_tgt && std::strcmp(arch, "gemma4-assistant") == 0;
+         chain_heads   = n_mtp_layers > 1 && !is_mem_shared;
++        guard63r2 = n_seq == 1 && !is_mem_shared && n_mtp_layers == 1 && !std::strcmp(arch, "nemochonk");
++        if (guard63r2) {
++            std::fprintf(stderr, "Q4R_MTP63R2 guard=1 embedded=%d backend=%d\n",
++                         int(llama_get_model(ctx_dft)==llama_get_model(ctx_tgt)), int(this->params.backend_sampling));
++        }
+         nano34_head=nano34::enabled() && n_seq==1 && !is_mem_shared && n_mtp_layers==1 &&
+             !std::strcmp(arch,"nemochonk") && llama_get_model(ctx_dft)==llama_get_model(ctx_tgt);
+         // Exact embedded single-head Q8 geometry, one slot. Independent opt-in
+@@ -2072,6 +2122,7 @@
+     }
+ 
+     void begin(llama_seq_id seq_id, const llama_tokens & prompt) override {
++        paused63r2 = false;
+         // reset here rather than per round, or two identical requests differ
+         common_sampler_reset(smpls[seq_id].get());
+ 
+@@ -2288,6 +2339,14 @@
+     void draft(common_speculative_draft_params_vec & dparams) override {
+         auto & ctx_dft = params.ctx_dft;
+ 
++        if (paused63r2 && dparams.size()==1 && dparams[0].drafting) {
++            auto & dp = dparams[0];
++            if (dp.sample) dp.sample->q->clear();
++            if (dp.result_q) dp.result_q->clear();
++            dp.drafting = false;
++            return;
++        }
++
+         if (n_seq == 1 && dparams.size() == 1 && dparams[0].muse_chat39) {
+             auto & dp = dparams[0];
+             const llama_token * offer = dp.muse_chat39;
+@@ -2421,6 +2480,19 @@
+ 
+                 auto * smpl = smpls[seq_id].get();
+ 
++                if (guard63r2) {
++                    const int row = i_last[seq_id];
++                    const float * logits = llama_get_sampled_logits_ith(ctx_dft, row);
++                    const bool backend = logits != nullptr;
++                    const size_t count = backend ? llama_get_sampled_logits_count_ith(ctx_dft, row)
++                            : llama_vocab_n_tokens(llama_model_get_vocab(llama_get_model(ctx_dft)));
++                    if (!backend) logits = llama_get_logits_ith(ctx_dft, row);
++                    const char * problem = logits ? invalid63r2(count, [logits](size_t k) { return logits[k]; }, false) : "missing";
++                    if (problem) {
++                        pause63r2(dparams[seq_id], problem, backend ? "backend" : "raw", count);
++                        break; // single slot, batch already cleared; restore share below
++                    }
++                }
+                 const llama_token id_sampled = common_sampler_sample(smpl, ctx_dft, i_last[seq_id], true);
+                 // Native sampled MTP only. A finished draft has no consumer for
+                 // its last nextn row. Fetch continuing rows at the original lazy site.
+@@ -2441,6 +2513,13 @@
+                         llama_get_embeddings_nextn_ith(ctx_dft, i_last[seq_id]);
+ 
+                 const auto * cur_p = common_sampler_get_candidates(smpl, true);
++                if (guard63r2) {
++                    const size_t count = cur_p && cur_p->data ? cur_p->size : 0;
++                    if (const char * problem = invalid63r2(count, [cur_p](size_t k) { return cur_p->data[k].logit; }, true)) {
++                        pause63r2(dparams[seq_id], problem, "candidates", count);
++                        break;
++                    }
++                }
+ 
+                 for (int k = 0; k < std::min(3, (int) cur_p->size); ++k) {
+                     SPC_DBG(" - seq_id %d, draft candidate %3d, pos %3d: %6d (%8.3f) '%s'\n",
+@@ -2635,7 +2714,7 @@
+ 
+             // strixllama: with drawn drafts and p_min, a short draft's length depends on the tokens it drew (the steps
+             // after them were unconfident): dropping it for that would bias the tokens kept, so it is kept
+-            if (dp.result->size() < (size_t) params.n_min && !(dp.sample && params.p_min > 0.0f)) {
++            if (!paused63r2 && dp.result->size() < (size_t) params.n_min && !(dp.sample && params.p_min > 0.0f)) {
+                 dp.result->clear();
+                 if (dp.sample) {
+                     dp.sample->q->clear();

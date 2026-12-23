@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**Einziges Feldpaket ist [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Anleitung](START_HERE.md) · [Fehler und Reparatur](FIELD63.md). Das erste Complete scheitert mit der eingebetteten UD-Q4_K_XL-Vorlage. R1 besteht die Windows-Startprüfung. Die reale Geräteprüfung bleibt offen.
+**Einziges Feldpaket ist [Test63-Nano-Complete-R1](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51342436724/artifacts/17667695504).** [Anleitung](START_HERE.md) · [Fehler und Reparatur](FIELD63.md). Das erste Complete scheitert mit der eingebetteten UD-Q4_K_XL-Vorlage. R1 besteht die Windows-Startprüfung. **R1 im Feld mit neun Bildern abgebrochen.** 115.132 Positionen aufgebaut, dann ungültige MTP-Verteilung beim ersten Vorschlag. R2 in Arbeit.
 
 | Status | Nachweis |
 | --- | --- |
@@ -15,6 +15,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Jinja-Start gelungen. Erster langer Bildlauf endet im Draft-Sampler bei fehlendem endlichem Anfang der Kandidatenliste. Zwei kurze MTP-Antworten mit 24,02 und 24,04 Tokens/s, eine separate Zielantwort mit 30,22. R2 schützt den Einzelslot von Nano und lässt bereits gültige Vorschläge verifizieren. Ursache der ungültigen Zeile und Gerätekontrolle offen.
 
 23.12.2026 · [Lemonade und Gufo 0.44](GUFO63.md) als externe warme Vergleichsmessung dokumentiert. Lange Antwort mit 49,1 Tokens/s bei 1.665 Ausgabetokens und 826 Runden. Sechs Kontextablehnungen im Ausschnitt. Kein Messwert für kalten 130k-Prefill. Keine Änderung an R1.
 
