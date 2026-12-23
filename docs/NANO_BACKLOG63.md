@@ -1,6 +1,6 @@
 # Nano · Arbeitsvorrat für Test63
 
-**R5 · [P0/A0/A1](TEST63R5.md).** Wertebereich und Trennzeichen korrigiert, Überlauf unter R4 mit endlichen Eingaben reproduziert. Neun synthetische Bilder im selben HTTP-Aufruf erfolgreich. Am Gerät alle neun Bildblöcke, Backend, Zahlenbereich, Bildinhalt, Zeit bis zur Ausgabe und MTP-Übernahme prüfen. Erst danach Geschwindigkeit und Kosten der neuen Prüfungen vergleichen. Keine Änderung der Zulassung weiterer Versuche.
+**R5 · [P0/A0/A1 im Feld](FIELD63R5.md).** Zehn Bildübergaben und sieben Antworten vollständig. GPU-Fehler bei Bild 3 durch CPU-Wiederholung aufgefangen. Für den [nächsten Versuch](ROADMAP.md) den realen HIP-Rechenweg der letzten FFN-Abwärtsprojektion identifizieren, Ausreißer gegen F32 prüfen und die CPU-Sicherung erhalten. Danach Text-Prefill, Ziel, Draft und Diagnoseaufwand separat messen. Die adaptive Breite für den separaten Kopf bleibt ungeprüft. Keine Freigabe weiterer Experimente allein aufgrund dieses Einzeltests.
 
 **R4 · [P0/A0/A1](TEST63R4.md).** Vorprüfung, CPU-Wiederholung und synthetischer Pixtral-HTTP-Test enthalten. Der separate Kopf bekommt wieder die automatische PP62-Vorwahl. [Gerätelauf](FIELD63R4.md) bestätigt PP62 und zwei übernommene Bilder. Beim dritten Bild bricht auch der CPU-Pfad ab. Danach [Optimierungslauf](ROADMAP.md) mit getrennter Bildzeit, PP62 und MTP-Kosten. Die Qualifikation der 49 Arbeitspakete bleibt einzeln nachzuweisen.
 

@@ -2,7 +2,9 @@
 
 [Test63-Nano-Complete-R5.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180/artifacts/17686838405) · [SHA-256 und Größe](PORTABLE.md) · [Diagnose und Grenzen](TEST63R5.md)
 
-## Ein Test mit Bildern
+[Der Bildtest ist gelungen](FIELD63R5.md). Bei Bild 3 übernimmt die CPU bis zum Ende dieser Anfrage. Das Zusatzbild läuft wieder auf der Radeon. [Nächste Arbeiten](ROADMAP.md) · Für diesen Befund ist kein erneuter Test nötig.
+
+## Ablauf für eine Wiederholung
 
 1. Das eine Windows-Archiv in einen frischen Ordner entpacken. Bei Sicherheitswarnung abbrechen. R2 bleibt gesperrt.
 2. In Unsloth Studio die bisherige Instanz entladen und den neuen Ordner `hip` wählen. `.kpack` daneben lassen. Nano mit demselben separaten Q8_0-Kopf und Bildprojektor laden. Keine alten Slots übernehmen.

@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R5 · aktuell.** [Nano Complete R5](START_HERE.md) gebaut und [verifiziert](TEST63R5.md). Künstliche F16-Ausreißer in R4 reproduziert, in R5 exakte Übereinstimmung mit der F32-Kontrolle. Alle neun Bilder und 7.017 Bildzeilen im synthetischen HTTP-Lauf erfolgreich. [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) · [R4-Reproduktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) · [Windows und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180). Der erste Gerätelauf ist abgeschlossen. Alle zehn Bildübergaben und sieben Antworten gelangen. Bei Bild 3 musste der CPU-Zweitversuch übernehmen.
+**R5 · [Erster erfolgreicher Bildchat auf gfx1151](FIELD63R5.md).** Sieben Antworten und zehn Bildübergaben vollständig. Der Nutzer bestätigt die richtige Erkennung des Zusatzbilds. Bei Bild 3 fing R5 eine ungültige GPU-Projektion ab. Der CPU-Pfad für Bild 3 bis 9 benötigte 134,58 der 243,70 s. 465,01 neue Positionen/s im langen Prefill und 31,09 Tokens/s über sechs lange Antworten. [Unverändertes Paket](PORTABLE.md) · [Bereichsschutz](TEST63R5.md) · [Nächster Versuch](ROADMAP.md)
 
 **R4 · Gerätetest.** [Nano Complete R4](FIELD63R4.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
 
@@ -42,6 +42,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [R5-Feldmessung](FIELD63R5.md) mit 7.108 Bildpositionen und bis zu 129.441 belegten Positionen. [Reproduzierbare Auswertung](../verification/analysis63/field63r5.py) und [Zahlen](../verification/analysis63/field63r5.json). [61 Tests in acht Gruppen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51397227405) bestanden. Die CPU-Wiederholung funktioniert. Die letzte FFN-Abwärtsprojektion auf der GPU liefert bei Bild 3 trotz endlichem Eingang 4.096 ungültige Werte. Den ausgeführten Kernel ermitteln und gegen F32 prüfen.
 
 23.12.2026 · Der [Auswerter](../verification/test63/metrics/analyze.py) akzeptiert die automatische PP-Vorwahl ab R3 und das frühere feste Profil getrennt. 24 lokale Metriktests bestanden. R5-Gerätelog mit zehn Startoptionen und 1.948 Runden abgeglichen. Der Messlauf bleibt diagnostisch.
 

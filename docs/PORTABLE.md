@@ -6,7 +6,7 @@
 
 SHA-256 `a446b9202cdfae751549f231766c261c206c43ae0a07d81d203ee6e61b347e1d`
 
-[Einrichtung](START_HERE.md) · [Bildkorrektur und Grenzen](TEST63R5.md). Das GitHub-Artefakt läuft am 2027-01-22T17:17:33Z ab. 335 Dateien einschließlich beider Kpacks. Defender und ClamAV ohne Fund. Firefox und echter gfx1151-Lauf ungeprüft. Bei Warnung abbrechen.
+[Einrichtung](START_HERE.md) · [Bildkorrektur und Grenzen](TEST63R5.md). Das GitHub-Artefakt läuft am 2027-01-22T17:17:33Z ab. 335 Dateien einschließlich beider Kpacks. Defender und ClamAV ohne Fund. [Bildchat auf gfx1151](FIELD63R5.md) mit CPU-Wiederholung erfolgreich. Firefox ungeprüft. Bei Warnung abbrechen.
 
 ## R4 · archiviertes Diagnosepaket für Windows x64
 

@@ -16,7 +16,10 @@
 | PASS | R4-Prüfungen für reguläre und absichtlich ungültige Projektionen, Wiederholungen, defektes Ziel und Draft, Kontext, Vorlagen, 148 Werkzeugfälle, acht Startprofile, Übersteuerung und Rücknahme. |
 | PASS | ZIP nach erneutem Download gegen GitHub-Digest und Neuaufbau geprüft. 335 Dateien und 334 Einzelprüfsummen. Nur mtmd.dll, START_HIER.txt und portable-manifest.json unterscheiden sich von R4. 23 x64-Module und 4.324 lokale Importsymbole geprüft. Alle 1.119 exportierten Namen bleiben erhalten, vier weitere Namen sind explizit geprüft. Kein mitgelieferter Verbraucher bindet MTMD über Ordinalzahlen. Dynamisches Laden ist nur teilweise geprüft. |
 | PASS | Defender (Signaturen 1.467.136.0) prüfte Archiv, Verzeichnis, drei Hostmodule und MTMD. ClamAV 1.5.5 (Datenbank 28220) prüfte 336 Dateien einschließlich ZIP. Beide ohne Fund. Die Datenbankaktualisierung konnte keinen lokalen clamd-Dienst benachrichtigen. Der eigenständige clamscan lud die Datenbank und prüfte alle 336 Dateien. |
-| NOT_RUN | Firefox, Unsloth Studio, Originalgewichte und Originalbilder, HIP-Parität der neuen Rechenwege, echte 130k-Leistung und Bildverständnis. |
+| PASS | [Studio-Feldlauf](../../docs/FIELD63R5.md) mit echten Gewichten auf gfx1151. Zehn Bildübergaben, sieben reguläre Antworten und vom Nutzer bestätigtes Verständnis des Zusatzbilds. [Auswertung](../analysis63/field63r5.py) · [Messwerte](../analysis63/field63r5.json). |
+| FAIL | Drittes Bild auf der GPU mit 4.096 ungültigen Werten nach der letzten FFN-Abwärtsprojektion. Die CPU übernimmt erfolgreich bis einschließlich Bild 9. |
+| PASS | [61 Tests nach dem Feldlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51397227405), davon 24 Metriktests. Die Startprofile mit fester und automatischer PP-Auswahl bleiben getrennt. |
+| NOT_RUN | Firefox, HIP-Parität, umfassende Bildqualität, kalte 131.072 Positionen und gepaarte Leistung. |
 
 Der [erste Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) bestand den numerischen Vergleich und stoppte beim historischen Vorlagentest. Dieser erwartete den ursprünglichen Syntaxfehler auch von R4. R4 enthält die Parserkorrektur bereits. Der wiederholte Lauf verwendet das festgelegte ursprüngliche Complete für diese Negativkontrolle und R4 für Bilder, Tokenfolgen und Präfixvergleich. Kein Laufzeitmodul wurde dafür geändert.
 

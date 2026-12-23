@@ -1,0 +1,68 @@
+{
+  "status": "OBSERVATIONS_ONLY",
+  "clean_answers": 7,
+  "image_carries": 10,
+  "history": {
+    "cached": 2048,
+    "fresh": 113322,
+    "pp_us": 243699305,
+    "pp_tps": 465.01,
+    "hip_encode_us": 5969683,
+    "retry_inclusive_us": 24440740,
+    "cpu_following_us": 110143170,
+    "cpu_share_pct": 55.23,
+    "decode_us": 8422967,
+    "remaining_us": 94722745
+  },
+  "long_answers": {
+    "accepted_per_round_0_to_3": [
+      537,
+      450,
+      283,
+      240
+    ],
+    "generated": 3252,
+    "accepted": 1736,
+    "drafted": 4530,
+    "answers": 6,
+    "following_tokens": 3246,
+    "rounds": 1510,
+    "generation_ms": 104414.562,
+    "Y": 2.1496688741721854,
+    "C_ms": 69.14871655629139,
+    "TG_tps": 31.087617836293752,
+    "ttft_ms": null
+  },
+  "last": {
+    "encode_us": 326783,
+    "decode_us": 240469,
+    "cached": 127820,
+    "pp": 860,
+    "gen": 762,
+    "verifies": 340,
+    "accepted": 421,
+    "drafted": 1020,
+    "ctx": 129441,
+    "tg_tps": 33.00610734427526
+  },
+  "sample_means": {
+    "4x1481": {
+      "count": 24,
+      "span_us": 44837.81,
+      "dense_us": 19111.32,
+      "moe_us": 13457.38,
+      "head_us": 3848.55,
+      "index_us": 2261.32,
+      "fa_us": 382.77
+    },
+    "1x55": {
+      "count": 69,
+      "span_us": 5206.75,
+      "dense_us": 459.05,
+      "moe_us": 173.7,
+      "head_us": 3800.34,
+      "index_us": 274.93,
+      "fa_us": 21.64
+    }
+  }
+}

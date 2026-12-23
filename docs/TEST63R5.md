@@ -2,6 +2,8 @@
 
 [Einrichtung](START_HERE.md) · [R4-Gerätelog in Zahlen](FIELD63R4.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
+[Feldlauf mit R5](FIELD63R5.md) erfolgreich. Der CPU-Zweitversuch rettete das dritte Bild. Für genau diese Projektion bleibt der GPU-Fehler offen.
+
 ## Warum R4 abbrach
 
 Bild 1 enthielt auf ROCm eine vollständig ungültige Zeile. Die CPU verarbeitete den identischen Eingang korrekt, dann auch das zweite Bild. Bei Bild 3 meldete sie 3.072 NaN in Zeile 449. Das war vor dem ersten generierten Token. Der Server erkannte die Störung und verwarf den Slot. Die für die Wiederholung verwendete CPU-Implementierung behielt eine numerische Schwachstelle des F16-Pfads.

@@ -2,7 +2,7 @@
 
 **Test63 Nano Complete R5** · [Test63-Nano-Complete-R5.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180/artifacts/17686838405) · [Bildkorrektur und Belege](docs/TEST63R5.md)
 
-R5 schützt die Pixtral-Berechnung vor F16-Überlauf. Beim synthetischen Neun-Bilder-Test bricht R4 bei Bild 3 ab, R5 verarbeitet alle 7.017 Bildzeilen. [Gerätetest mit R4](docs/FIELD63R4.md) · Der reale gfx1151-Test von R5 steht aus. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
+[Erster erfolgreicher Bildchat auf gfx1151](docs/FIELD63R5.md) mit zehn Bildern und sieben Antworten. Bei Bild 3 musste der CPU-Projektor übernehmen. R5 bleibt der Rückfallstand für die nächste GPU-Korrektur. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
 
 [Kurzanleitung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Prüfprotokoll](verification/test63/README.md) · [Funktionsumfang](docs/BUILD63.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/NANO_BACKLOG63.md)
 

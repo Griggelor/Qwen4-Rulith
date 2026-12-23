@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R5 · [Feldkandidat](START_HERE.md).** [Pixtral-Bereichsschutz](TEST63R5.md) mit reproduziertem F16-Fehler und exaktem F32-Abgleich in zwei künstlichen Fällen. Alle neun Bilder einer synthetischen Anfrage bestanden. Nächster Schritt ist der echte unveränderte Chat auf gfx1151.
+**R5 · [Bildchat auf gfx1151 erfolgreich](FIELD63R5.md).** Neun Bilder im Verlauf und das Zusatzbild korrekt übergeben, Inhalt des Zusatzbilds laut Nutzer richtig erkannt. Die CPU übernahm Bild 3 bis 9. 113.322 neue Positionen in 243,70 s, davon 134,58 s CPU-Projektion. 31,09 Tokens/s für sechs lange Antworten. R5 bleibt der Rückfallstand.
 
 **R4 · [Feldbefund](FIELD63R4.md).** PP62 ausgeführt. Bild 1 auf ROCm fehlerhaft, auf CPU erfolgreich. Bild 2 erfolgreich. Die CPU liefert bei Bild 3 eine volle NaN-Zeile. Die drei CPU-Berechnungen kosten zusammen 66,229 s. Keine TG-Messung.
 
@@ -10,9 +10,13 @@
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Die bereits vorliegenden [R2-Messungen](FIELD63R2.md) zeigen zwei unabhängige Arbeitsaufträge.
 
-**Priorität 1 · Bildlauf (P0/A0/A1).** Auf der Radeon Ausführung von R5, `down_in`, `down_out`, Überlaufkandidaten, tatsächlich ungültige Werte, jeden Bild-Decode und die MTP-Übergabe prüfen. Bei ungültigem Eingang frühere Vision-Blöcke isolieren. Bei intaktem Block und gestörter Projektion Zusammenfassung und letzte Projektion trennen. Vollständige Bildantwort und sinnvollen Inhalt bestätigen. Bei Erfolg F32-Erweiterung auf erforderliche Ebenen eingrenzen und die Kosten der Rücklesemessung getrennt prüfen. Kein Geschwindigkeitsgewinn auf Kosten gültiger Bilddaten.
+**Priorität 1 · R6 vorbereiten, GPU-Pfad für Bild 3 reparieren (P0/A0/A1).**
 
-**Anschließender Optimierungslauf.** P0 prüft PP62-, Index- und Gather-Dispatch, Restblöcke, Zeit bis zum ersten Token, reinen Text-Prefill und Bildanteil. A1/R0 messen Folgetokens und Zeit je Verifikationsrunde, Kosten des MTP-Kopfes und der Experten. Bezugspunkt aus dem separaten R3-Textlauf sind 67,95 ms pro Dreier-MTP-Runde bei 43,05 % Annahme. Der R4-Bildlauf ist ein Funktionstest. Für Leistungsentscheidungen identische Eingaben paaren und die unten definierten Kalt- und Warmfälle trennen.
+1. Bei der letzten Pixtral-FFN-Abwärtsprojektion tatsächlichen Dispatch, Operanden, effektive Rechengenauigkeit und aktive Overrides protokollieren. Beim ersten ungültigen Ausgang den Patch separat erfassen. Das R5-Protokoll zeigt den ersten endlichen F16-Überlaufkandidaten.
+2. In der Testumgebung K = 6.144, M = 2.048 und 3.328 Patches mit Ausreißern an Patch 1.634 und 1.769 nachstellen. Grenzwerte um 65.520 und 66.650 gegen eine echte F32-Referenz prüfen. MMB-Split und BLAS-Rechentyp als Hypothesen trennen. Nur die betroffene Operation ändern. Keine globale Abschaltung oder Sättigung von Bildwerten.
+3. Erfolg erfordert endliche Ausgaben, F32-Abgleich, neun Bilder und Zusatzbild ohne Wiederholung, korrekte MTP-Übergaben und Bildantworten. Den absichtlich ausgelösten CPU-Zweitversuch und den kontrollierten Abbruch bei zwei ungültigen Projektionen separat testen. R5 als Referenz, ein Komplettpaket. CPU-Schutz und Zahlenprüfungen behalten.
+
+**Anschließender Optimierungslauf.** P0 misst kalten Text-Prefill, Bildzeiten, Diagnosekosten und warme Fortsetzungen getrennt. PP62, INDEX63 und GATHER63 sind im R5-Prozess belegt. Pro Anfrage die tatsächlich abgedeckten Blöcke ermitteln. Die verbleibenden 94,72 s für Text und sonstige Arbeit erfordern eigene Optimierung. A1/R0 starten bei 69,15 ms und 2,15 Folgetokens je MTP-Runde. Zuerst dichte Matrizen und Experten im Vierzeilengraphen sowie den Kopf im Einzeilengraphen nach Runde und Rolle zuordnen. Dann Breite und Ausführung gegen die serielle Referenz prüfen. Identische Eingaben paaren, Diagnosekosten ausweisen und die unten definierten Kalt- und Warmfälle trennen.
 
 **Priorität 2 · Eingabegröße.** Die Folgeanfrage mit 751.174 Einträgen und nur 7.941 gemeinsamen Präfixpositionen wurde vor der Generierung abgewiesen. Zählung vor und nach Template, Medien und Werkzeugen abgleichen. Kontextfehler von numerischem Fehler und Nutzerabbruch getrennt protokollieren. Keine automatische Kürzung im Enginepfad einführen.
 
