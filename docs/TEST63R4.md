@@ -2,6 +2,8 @@
 
 [Ein Test in Studio](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Testdetails](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
+**[Nachtrag zum Gerätetest](FIELD63R4.md).** Zwei Bilder erfolgreich, beim dritten Abbruch auf der CPU. [Korrektur in R5](TEST63R5.md).
+
 ## Fehler und Eingriff
 
 Im [R3-Feldlauf](FIELD63R3.md) liegen am ersten Bildblock ungültige Werte vor. Position 41.548 entspricht der vierten Projektorzeile (Index 3) von 857. Das Ziel hatte bereits 39.497 neue Textpositionen neben 2.048 übernommenen verarbeitet. Der fertige Prompt mit 115.370 Einträgen passt in 262.144 Plätze. Für diese Anfrage fehlt ein Hinweis auf einen Kontextüberlauf oder Sampling als Auslöser. Die erste betroffene HIP-Operation ist unbekannt. Die spätere Prüfung im R3-Callback bleibt als unabhängige zweite Schranke bestehen.

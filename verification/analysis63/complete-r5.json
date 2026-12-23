@@ -1,0 +1,48 @@
+{
+  "label": "Test63-Nano-Complete-R5",
+  "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180/artifacts/17686838405",
+  "run": 51391739180,
+  "id": 17686838405,
+  "expires": "2027-01-22T17:17:33Z",
+  "digest": "a446b9202cdfae751549f231766c261c206c43ae0a07d81d203ee6e61b347e1d",
+  "size": 153592545,
+  "filename": "Test63-Nano-Complete-R5.zip",
+  "single_level": true,
+  "source": "350317ffd9804ca85eccc4b5e416c74ebbaa7fbf",
+  "manifest": "56e41c1dca38525778bde60ed2dac54efa066c7ad87f908cbb470550406b1e43",
+  "launcher": "294945b3dc5124ae1bf82b7a6230bd39ae8fcd44959fa8cd6997824ba2d3c867",
+  "engine": "c3d33f9418e625fb537e0fd6c2991222dc70a63d",
+  "base_engine": "4dc131e19586fc3042a1c654e1b21e2bc4d1812a",
+  "entries": 335,
+  "pe_files": 23,
+  "imports": 4324,
+  "mtmd_sha256": "58756690787c96b29d3cab3b45427602e70947348cfe47dbb0d2a6d0e0da3448",
+  "profile": "Complete",
+  "revision": "R5",
+  "base_zip": "eff4b5d3bc3501f2e1cf8b0c4008fdbf7429574bded3b21d7e33f8ce788d2ec0",
+  "mtmd_commit": "6c8ff3600b8389c7246f74cad74fcf0a7412a6e7",
+  "mtmd_run": 51389879153,
+  "mtmd_artifact": 17687751651,
+  "mtmd_digest": "b21c922dd4fd98e1308bfa765898f015b8837202a61fec798112ecaf9ef64c17",
+  "archive_audit": "PASS",
+  "cpu_synthetic": "PASS",
+  "scans": {
+    "defender": {
+      "job": 158790008102,
+      "engine": "1.1.26110.10",
+      "signatures": "1.467.136.0",
+      "checks": 6,
+      "result": "NO_DETECTIONS"
+    },
+    "clamav": {
+      "job": 158790008014,
+      "engine": "1.5.5",
+      "database": 28220,
+      "files": 336,
+      "infected": 0
+    }
+  },
+  "firefox": "NOT_RUN",
+  "gpu_parity": "NOT_RUN",
+  "performance": "NOT_RUN"
+}

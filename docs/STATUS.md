@@ -2,9 +2,9 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R5 · aktuell.** [Erster R5-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) bestätigt je 109.696 korrekte Werte in beiden Überlauffällen und beim kleinen Kontrollsignal, maximale Differenz 0. Der historische Vorlagentest erwartete fälschlich das alte Parserproblem vom bereits reparierten R4. Jetzt dient wieder das ursprüngliche Complete als Negativkontrolle. Zusätzlich neun Bilder mit 7.017 Medienplätzen in einer Anfrage prüfen.
+**R5 · aktuell.** [Nano Complete R5](START_HERE.md) gebaut und [verifiziert](TEST63R5.md). Künstliche F16-Ausreißer in R4 reproduziert, in R5 exakte Übereinstimmung mit der F32-Kontrolle. Alle neun Bilder und 7.017 Bildzeilen im synthetischen HTTP-Lauf erfolgreich. [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) · [R4-Reproduktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) · [Windows und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180). Der reale GPU-Lauf steht aus.
 
-**R4 · Gerätetest.** [Nano Complete R4](START_HERE.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
+**R4 · Gerätetest.** [Nano Complete R4](FIELD63R4.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
 
 **R3 · Gerätetest.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. [Paketnachweis](PORTABLE.md).
 
@@ -16,8 +16,11 @@
 
 | Status | Nachweis |
 | --- | --- |
+| PASS | R5 · [Archiv und Prüfsumme](../verification/analysis63/complete-r5.json), 59 CPU-Tests, isolierte Überlauf- und Trennertests, neun Bilder, vorhandene Regressionen und beide Scans. |
+| NOT_RUN | R5 · Reale Bilder und Gewichte, Studio, gfx1151-Parität, Durchsatz und Firefox. |
 | PASS | R4 · [Artefaktdaten](../verification/analysis63/complete-r4.json), Archivabgleich, 56 CPU-Tests, vier HTTP-Bildfälle, zehn isolierte Wiederholungsfälle, acht Startprofile, bisherige Regressionen und beide Scans. |
-| NOT_RUN | R4 · gfx1151-Projektion, echter GPU-zu-CPU-Wechsel, Bildqualität mit Nutzergewichten, Durchsatz, Studio und Firefox. |
+| PASS | R4 · PP62-Dispatch und erster ROCm-zu-CPU-Wechsel. Zwei vollständig verarbeitete Bilder. |
+| FAIL | R4 · Zeile 449 im dritten Bild auf CPU vollständig NaN. Keine Antwort. |
 | PASS | R3 · [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914969) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) einschließlich der beiden Scans des ausgelieferten SHA-256. |
 | PASS | R3 · [Artefaktdaten](../verification/analysis63/complete-r3.json) und [Prüfprotokoll](../verification/test63/README.md). Ungültige Zielwerte abgefangen und Folgeanfragen auf synthetischem Nano geprüft. |
 | FAIL | R3 · Erste Bildübergabe abgebrochen, keine gültige Bildantwort. |
@@ -37,6 +40,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Nano Complete R5](START_HERE.md) gebaut und [verifiziert](TEST63R5.md). Künstliche F16-Ausreißer in R4 reproduziert, in R5 exakte Übereinstimmung mit der F32-Kontrolle. Alle neun Bilder und 7.017 Bildzeilen im synthetischen HTTP-Lauf erfolgreich. [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) · [R4-Reproduktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) · [Windows und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180). Der reale GPU-Lauf steht aus.
 
 23.12.2026 · [Erster R5-Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) bestätigt je 109.696 korrekte Werte in beiden Überlauffällen und beim kleinen Kontrollsignal, maximale Differenz 0. Der historische Vorlagentest erwartete fälschlich das alte Parserproblem vom bereits reparierten R4. Jetzt dient wieder das ursprüngliche Complete als Negativkontrolle. Zusätzlich neun Bilder mit 7.017 Medienplätzen in einer Anfrage prüfen.
 

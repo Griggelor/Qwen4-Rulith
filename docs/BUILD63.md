@@ -2,7 +2,11 @@
 
 [Start](START_HERE.md) · [Pakete mit Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Engine-Diff](../research/test63/engine.patch)
 
-## R4 · ein Windows-Paket
+## R5 · ein Windows-Paket
+
+Der [Modulbau](../.github/workflows/test63-host-r5.yml) prüft den vollständigen festgelegten Test63-Stand und drei zusätzliche Pixtral-Quellen vor dem [Overlay](../verification/test63/r5/stage_r5.py). Nur `mtmd.dll` wird als Laufzeitdatei übernommen. Der [Paketbau](../.github/workflows/test63-r5.yml) verifiziert die R4- und Moduleingänge, die exportierten Namen sowie alle lokalen statischen Importe. [Modul-Pin](../verification/test63/r5/host.json) · [Archiv-Pin](../verification/analysis63/complete-r5.json). `build_id` bleibt die Identität des unveränderten R4-Servers. Das Manifest trägt `variant.revision=R5` und `sources.r5`. Der Starter und sämtliche Optionen entsprechen R4. [Funktion und Diagnose](TEST63R5.md).
+
+## R4 · archivierter Aufbau
 
 [Hostbau](../.github/workflows/test63-host-r4.yml) und [Paketbau](../.github/workflows/test63-r4.yml) verwenden getrennte Eingänge. Der Host prüft die R3-Quellen vor Anwendung des [R4-Overlays](../verification/test63/r4/stage_r4.py). Der Paketbau bezieht Original-Complete und den [geprüften Host](../verification/test63/r4/host.json) anhand von Lauf, Zweig, Commit, Artefakt und Digest. Er verwirft die reinen Link-Abhängigkeiten und prüft das vollständige HIP-Paket vor und nach den Tests. Die Quellen stehen in `sources.r4`. Der Starter behält `Q4R_AUTO_PP63R3=1`. Der neue Server wendet die Vorwahl auch auf das erkannte separate 40-Block-Ziel an. [Logsignale und Schalter](TEST63R4.md) · [Prüfprotokoll](../verification/test63/README.md) · [Paket](PORTABLE.md)
 

@@ -2,7 +2,25 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
-## R4 · Feldkandidat
+## R5 · Pixtral auf Windows
+
+[Gerätelauf R4](../../docs/FIELD63R4.md) · [Bereichsschutz und Grenzen](../../docs/TEST63R5.md) · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180) · [Artefaktdaten](../analysis63/complete-r5.json)
+
+| Ergebnis | Nachweis |
+|---|---|
+| PASS | [59 Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) in acht Gruppen einschließlich 22 Auswertetests. |
+| PASS | [Unverändertes R4](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) mit endlichen Eingangsdaten. Die [Testbilder](r5/overflow_http.py) platzieren einen Ausreißer an Index 3 oder 449. Jeweils genau diese Zeile hat 128 NaN. Mit denselben als F32 gespeicherten Werten sind alle Zeilen endlich. |
+| PASS | R5 meldet in beiden Fällen jeweils 256 Überlaufkandidaten bei einem Spitzenbetrag von 147.455,609 vor und null nach der letzten FFN-Abwärtsmatrix. Je 109.696 Bildwerte ohne absolute Abweichung zur F32-Kontrolle. Dasselbe Ergebnis beim Vergleich des kleinen Kontrollsignals mit R4. |
+| PASS | [Neun Bilder](r5/chain.py) in einer Anfrage. R4 bricht nach zwei erfolgreichen Bildern an Index 449 des dritten Bildes ab. R5 verarbeitet 7 × 857 und 2 × 509 Zeilen einschließlich der MTP-Übergaben. Gesunde Folgetextanfragen in beiden Prozessen. |
+| PASS | [Bildtrenner](r5/test_break.py) mit absichtlich NaN-haltigem Arbeitsbereich im ursprünglichen Ausdruck. Direkte Wiederholung liefert alle 25 Trennzeilen exakt und verändert keine der 832 Bildzeilen. |
+| PASS | R4-Prüfungen für reguläre und absichtlich ungültige Projektionen, Wiederholungen, defektes Ziel und Draft, Kontext, Vorlagen, 148 Werkzeugfälle, acht Startprofile, Übersteuerung und Rücknahme. |
+| PASS | ZIP nach erneutem Download gegen GitHub-Digest und Neuaufbau geprüft. 335 Dateien und 334 Einzelprüfsummen. Nur mtmd.dll, START_HIER.txt und portable-manifest.json unterscheiden sich von R4. 23 x64-Module und 4.324 lokale Importsymbole geprüft. Alle 1.119 exportierten Namen bleiben erhalten, vier weitere Namen sind explizit geprüft. Kein mitgelieferter Verbraucher bindet MTMD über Ordinalzahlen. Dynamisches Laden ist nur teilweise geprüft. |
+| PASS | Defender (Signaturen 1.467.136.0) prüfte Archiv, Verzeichnis, drei Hostmodule und MTMD. ClamAV 1.5.5 (Datenbank 28220) prüfte 336 Dateien einschließlich ZIP. Beide ohne Fund. Die Datenbankaktualisierung konnte keinen lokalen clamd-Dienst benachrichtigen. Der eigenständige clamscan lud die Datenbank und prüfte alle 336 Dateien. |
+| NOT_RUN | Firefox, Unsloth Studio, Originalgewichte und Originalbilder, HIP-Parität der neuen Rechenwege, echte 130k-Leistung und Bildverständnis. |
+
+Der [erste Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391201826) bestand den numerischen Vergleich und stoppte beim historischen Vorlagentest. Dieser erwartete den ursprünglichen Syntaxfehler auch von R4. R4 enthält die Parserkorrektur bereits. Der wiederholte Lauf verwendet das festgelegte ursprüngliche Complete für diese Negativkontrolle und R4 für Bilder, Tokenfolgen und Präfixvergleich. Kein Laufzeitmodul wurde dafür geändert.
+
+## R4 · Archiv
 
 [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605) · [Archivnachweis](../analysis63/complete-r4.json) · [Erläuterung](../../docs/TEST63R4.md)
 

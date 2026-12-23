@@ -1,8 +1,8 @@
 # Qwen4-Rulith
 
-**Test63 Nano Complete R4** · [Test63-Nano-Complete-R4.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551/artifacts/17685700104) · [Änderungen und Grenzen](docs/TEST63R4.md)
+**Test63 Nano Complete R5** · [Test63-Nano-Complete-R5.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180/artifacts/17686838405) · [Bildkorrektur und Belege](docs/TEST63R5.md)
 
-Ein Diagnosepaket für den [langen Bildchat](docs/FIELD63R3.md). Der Server prüft Bilder vor dem Zielmodell, wiederholt eine fehlerhafte Projektion auf der CPU und fordert PP62 auch mit separatem Kopf wieder an. Der Gerätetest auf gfx1151 steht aus. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
+R5 schützt die Pixtral-Berechnung vor F16-Überlauf. Beim synthetischen Neun-Bilder-Test bricht R4 bei Bild 3 ab, R5 verarbeitet alle 7.017 Bildzeilen. [Gerätetest mit R4](docs/FIELD63R4.md) · Der reale gfx1151-Test von R5 steht aus. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
 
 [Kurzanleitung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Prüfprotokoll](verification/test63/README.md) · [Funktionsumfang](docs/BUILD63.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/NANO_BACKLOG63.md)
 
