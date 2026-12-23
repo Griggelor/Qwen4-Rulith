@@ -1,8 +1,16 @@
+# Test64 · Nano auf gfx1151 · 23.12.2026
+
+[Aktiver Zweig test64-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test64-strix) · [Roadmap](ROADMAP.md)
+
+**Test64 in Entwicklung.** R6 ist die fixierte Ausgangsversion. [Server](../verification/test64/stage64.py) mit einmaliger GPU-Rückkehr nach erfolgreicher CPU-Rettung, Kopierschutz für den separaten Q8_0-Kopf, Kontextbilanz, Textblockzeiten und lokaler Trefferzählung. Lokale Rekonstruktion der beiden R6-Quelldateien PASS. Windows-Bau, Paket, Radeon und Studio NOT_RUN. Keine Änderung an Sampling oder Kontextgrenzen.
+
+## Verlauf ab Test63
+
 # Test63 · Nano auf gfx1151 · 23.12.2026
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R6 · aktuell.** [Nano Complete R6](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · [Einrichtung](START_HERE.md) · [Prüfprotokoll](TEST63R6.md) · [49 Aufgaben](COVERAGE63R6.md). Ein Windows-Paket mit gezieltem F32-SGEMM im letzten Pixtral-FFN, integrierter Diagnose und erhaltenem Rückfall. [109 CPU-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885784) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721) bestanden. Zehn synthetische Bilder, 7.108 Positionen und gesunder Folgeaufruf. ZIP zurückgeladen, 335 Dateien identisch, Defender und ClamAV ohne Fund. Firefox, echte R6-GPU-Ausführung, Qualität und Leistung bleiben offen.
+**R6 · Vorgänger.** [Nano Complete R6](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721/artifacts/17695656875) · [Einrichtung](START_HERE.md) · [Prüfprotokoll](TEST63R6.md) · [49 Aufgaben](COVERAGE63R6.md). Ein Windows-Paket mit gezieltem F32-SGEMM im letzten Pixtral-FFN, integrierter Diagnose und erhaltenem Rückfall. [109 CPU-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885784) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51410885721) bestanden. Zehn synthetische Bilder, 7.108 Positionen und gesunder Folgeaufruf. ZIP zurückgeladen, 335 Dateien identisch, Defender und ClamAV ohne Fund. Firefox, echte R6-GPU-Ausführung, Qualität und Leistung bleiben offen.
 
 **R5 · [Erster erfolgreicher Bildchat auf gfx1151](FIELD63R5.md).** Sieben Antworten und zehn Bildübergaben vollständig. Der Nutzer bestätigt die richtige Erkennung des Zusatzbilds. Bei Bild 3 fing R5 eine ungültige GPU-Projektion ab. Der CPU-Pfad für Bild 3 bis 9 benötigte 134,58 der 243,70 s. 465,01 neue Positionen/s im langen Prefill und 31,09 Tokens/s über sechs lange Antworten. [Unverändertes Paket](PORTABLE.md) · [Bereichsschutz](TEST63R5.md) · [Nächster Versuch](ROADMAP.md)
 
