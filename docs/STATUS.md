@@ -2,6 +2,8 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
+**R6 · aktuell.** Nativer Windows-Bau für den letzten Pixtral-FFN-Schritt vorbereitet. Direkter F32-SGEMM-Pfad für die markierte Matrix, erste ungültige Patchposition, getrennte GPU-Stichproben nach Zeilenzahl und Produktform. R5 bleibt der geprüfte Rückfallstand. GPU-Abgleich offen.
+
 **R5 · [Erster erfolgreicher Bildchat auf gfx1151](FIELD63R5.md).** Sieben Antworten und zehn Bildübergaben vollständig. Der Nutzer bestätigt die richtige Erkennung des Zusatzbilds. Bei Bild 3 fing R5 eine ungültige GPU-Projektion ab. Der CPU-Pfad für Bild 3 bis 9 benötigte 134,58 der 243,70 s. 465,01 neue Positionen/s im langen Prefill und 31,09 Tokens/s über sechs lange Antworten. [Unverändertes Paket](PORTABLE.md) · [Bereichsschutz](TEST63R5.md) · [Nächster Versuch](ROADMAP.md)
 
 **R4 · Gerätetest.** [Nano Complete R4](FIELD63R4.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
@@ -42,6 +44,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Nativer Windows-Bau für den letzten Pixtral-FFN-Schritt vorbereitet. Direkter F32-SGEMM-Pfad für die markierte Matrix, erste ungültige Patchposition, getrennte GPU-Stichproben nach Zeilenzahl und Produktform. R5 bleibt der geprüfte Rückfallstand. GPU-Abgleich offen.
 
 23.12.2026 · [R5-Feldmessung](FIELD63R5.md) mit 7.108 Bildpositionen und bis zu 129.441 belegten Positionen. [Reproduzierbare Auswertung](../verification/analysis63/field63r5.py) und [Zahlen](../verification/analysis63/field63r5.json). [61 Tests in acht Gruppen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51397227405) bestanden. Die CPU-Wiederholung funktioniert. Die letzte FFN-Abwärtsprojektion auf der GPU liefert bei Bild 3 trotz endlichem Eingang 4.096 ungültige Werte. Den ausgeführten Kernel ermitteln und gegen F32 prüfen.
 
