@@ -1,12 +1,14 @@
-"""Summarize R4 projection and submission markers, including interrupted runs."""
+"""Summarize R4/R5 projection and submission markers, including interrupted runs."""
 from collections import Counter
 import json
+import math
 import re
 import sys
 
 def summary(lines):
     counts, rows, backends, dispatch = Counter(), Counter(), Counter(), Counter()
     failures, retries, grouped = [], [], []
+    pixtral = []
     for line in lines:
         backend = re.search(r'\bCLIP using ([^ ]+) backend\b', line)
         if backend:
@@ -31,6 +33,28 @@ def summary(lines):
                 rows['target_status_ok' if data.get('status')=='0' else 'target_other'] += n('rows')
             elif tag == 'END55':
                 counts['end_with_output' if n('gen') else 'end_no_output'] += 1
+            elif tag == 'PIXTRAL63R5':
+                stage=data.get('stage')
+                if stage=='graph':
+                    backend=data.get('backend','')
+                    pixtral.append(dict(stage=stage,
+                        backend='cpu' if backend=='CPU' else 'hip' if re.fullmatch(r'(?:ROCm|HIP)\d*',backend) else 'other',
+                        **{k:n(k) for k in ('grid_x','grid_y','layers','weight','lhs','rhs')}))
+                elif stage in ('down_in','down_out'):
+                    if n('checked',1)==0:
+                        counts[stage+'_unchecked']+=1
+                        continue
+                    v={k:n(k) for k in ('elements','above_f16','overflow_f16','nonfinite')}
+                    peak=data.get('max_abs','')
+                    if not re.fullmatch(r'\d{1,10}(?:\.\d{1,10})?(?:e[+-]?\d{1,3})?',peak) or not math.isfinite(float(peak)):
+                        raise ValueError()
+                    index=-1 if data.get('first_patch')=='-1' else n('first_patch')
+                    if not (v['elements'] and v['overflow_f16']<=v['above_f16']<=v['elements']-v['nonfinite']
+                            and (index==-1)==(v['overflow_f16']==0) and index<v['elements']):
+                        raise ValueError()
+                    pixtral.append(dict(stage=stage,max_abs=float(peak),first_patch=index,**v))
+                else:
+                    raise ValueError()
             elif tag == 'VISION63R4':
                 stage = data.get('stage')
                 if stage == 'predecode':
@@ -63,7 +87,7 @@ def summary(lines):
         except ValueError:
             counts['malformed'] += 1
     return dict(status='OBSERVATIONS_ONLY',backends=backends,rows=rows,failures=failures,
-                retry_events=retries,grouped_requested=grouped,dispatch=dispatch,counts=counts)
+                pixtral=pixtral,retry_events=retries,grouped_requested=grouped,dispatch=dispatch,counts=counts)
 
 if __name__ == '__main__':
     if len(sys.argv)!=2:
