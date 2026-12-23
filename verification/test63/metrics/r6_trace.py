@@ -6,7 +6,7 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 from analyze import number
 
-TAG = re.compile(r'(?<![=\w])Q4R_(GRAPH63R6|PRODUCT63R6|GPU62|SPAN63R6|ROUND63|HIP63R6|WIDTH63R6)\s+(.*)')
+TAG = re.compile(r'(?<![=\w])Q4R_(GRAPH63R6|EXPERT63|PRODUCT63R6|GPU62|SPAN63R6|ROUND63|HIP63R6|WIDTH63R6)\s+(.*)')
 SHAPE = re.compile(r'MUL_MAT(?:_ID)?@\d{1,8}/\d{1,8}\Z')
 
 
@@ -17,6 +17,7 @@ def require(ok):
 
 def summarize(lines):
     times, graphs, gpu, rounds, shapes, dispatch = [], {}, {}, {}, defaultdict(dict), Counter()
+    routes, expected = defaultdict(dict), {}
     width = None
     for line in lines:
         match = TAG.search(line)
@@ -39,7 +40,16 @@ def summarize(lines):
         elif tag=='GRAPH63R6':
             sample=n('sample')
             require(sample not in graphs and n('experts')<=48)
+            require(n('graph') not in expected)
+            expected[n('graph')]=n('experts')
             graphs[sample]=(n('tick_us'),n('first_rows'),n('graph'))
+        elif tag=='EXPERT63':
+            graph,ordinal,rows,u=n('graph'),n('ordinal'),n('rows'),n('u')
+            require(ordinal<48 and ordinal not in routes[graph])
+            hist=tuple(n('m'+str(i)) for i in range(1,9))
+            valid=(n('valid')==1 and 1<=rows<=8 and sum(hist)==u and not any(hist[rows:])
+                   and sum(i*v for i,v in enumerate(hist,1))==rows*10)
+            routes[graph][ordinal]=(valid,rows,hist,u)
         elif tag=='PRODUCT63R6':
             sample,shape=n('sample'),d['shape']
             require(SHAPE.fullmatch(shape) and sample in graphs and n('graph')==graphs[sample][2]
@@ -66,6 +76,7 @@ def summarize(lines):
     starts=[t[0] for t in times]
     groups=defaultdict(Counter)
     products=defaultdict(Counter)
+    experts=defaultdict(Counter)
     discarded=Counter()
     def classify(t):
         a,b,phase,key,rows,status=t
@@ -102,9 +113,20 @@ def summarize(lines):
             continue
         role=classify(times[pos])
         groups[role].update(samples=1,raw_graph_us=span)
+        entries=routes.get(graph,{})
+        if set(entries)!=set(range(expected[graph])) or any(not v[0] for v in entries.values()):
+            discarded['incomplete_experts']+=1
+        else:
+            for ordinal,(_,r,hist,u) in entries.items():
+                group=experts[(role,r,ordinal)]
+                group.update(samples=1,routes=10*r,unique_sum=u,repeat_routes=10*r-u)
+                group.update({'m'+str(i):v for i,v in enumerate(hist,1)})
         for shape,(count,us) in shapes[sample].items():
             products[(role,shape)].update(samples=1,dispatches=count,raw_us=us)
+    if routes.keys()-expected.keys():
+        discarded['unpaired_expert_graphs']=len(routes.keys()-expected.keys())
     return dict(status='OBSERVATIONS_ONLY', width=width, vision_dispatch=dict(dispatch),
+                experts=[dict(phase=k[0],rows=k[1],ordinal=k[2],**v) for k,v in sorted(experts.items())],
                 discarded=dict(discarded), phases=dict(groups),
                 products=[dict(phase=k[0],shape=k[1],**v) for k,v in sorted(products.items())])
 

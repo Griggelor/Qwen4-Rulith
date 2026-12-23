@@ -42,3 +42,17 @@ class Trace(unittest.TestCase):
     def test_flag_is_not_sample(self):
         r=summarize(['Q4R_OPTION63 key=Q4R_GPU62 inherited=0 matched=1'])
         self.assertEqual(r['discarded'],{})
+
+    def test_expert_ordinal(self):
+        exp='Q4R_EXPERT63 graph=8 ordinal=0 rows=4 u=16 valid=1 m1=4 m2=4 m3=4 m4=4 m5=0 m6=0 m7=0 m8=0'
+        target=SPAN.replace('draft','target').replace('rows=3','rows=4')
+        args=[GRAPH.replace('rows=1','rows=4'),GPU.replace('rows=1','rows=4'),target,ROUND]
+        e,=summarize([exp,*args])['experts']
+        self.assertEqual((e['phase'],e['ordinal'],e['repeat_routes']),('target_source1_width3',0,24))
+        for bad in ['',exp.replace('u=16','u=17'),exp.replace('ordinal=0','ordinal=1'),exp.replace('valid=1','valid=0')]:
+            r=summarize([bad,*args])
+            self.assertFalse(r['experts'])
+            self.assertEqual(r['discarded']['incomplete_experts'],1)
+        with self.assertRaises(ValueError):
+            summarize([exp,exp,*args])
+        self.assertEqual(summarize([exp])['discarded']['unpaired_expert_graphs'],1)
