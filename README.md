@@ -1,14 +1,18 @@
 # Qwen4-Rulith
 
-**[Active development on test62-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test62-strix)**
+**[Active development on test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/AGENTS.md)
+
+[Test63 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) · [Nano PP reference](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) · [Nano Duo trial](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) · [All profiles and checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md)
+
+Test63 targets Windows x64 HIP on gfx1151. Extract both ZIP layers into a fresh directory, select `hip` in Unsloth Studio and keep `.kpack` next to it. Compare Nano PP and Duo on the same long task. The [model-free index check](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/device/README.md) is optional. The Windows builds and CPU controls passed. GPU parity and performance with real weights remain open. The main engine baseline is unchanged.
+
+## Previous builds
 
 [Test62 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Nano PP trial](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Nano MTP trial](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/docs/BUILD62.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955)
 
 Test62 targets Windows x64 HIP on gfx1151. Start with the standard package. Compare the optional Nano prefill and adaptive draft settings separately. Extract both archives, select `hip` in Unsloth Studio and keep `.kpack` beside it. The [verification matrix](https://github.com/Griggelor/Qwen4-Rulith/blob/test62-strix/verification/test62/engine/README.md) covers synthetic CPU tests and package checks. Performance and agent reliability with real weights on the target device remain unverified. The main engine baseline is unchanged.
-
-## Previous builds
 
 [Test61 for Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427/artifacts/17502908145) · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test61-strix/docs/BUILD61.md) · [Native HIP build](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50947392427) · [Independent package audit](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210281) · [Cross-version comparison](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/50953210279)
 
