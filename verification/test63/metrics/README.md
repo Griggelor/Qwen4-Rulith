@@ -26,6 +26,12 @@ Jede Ausgabe bleibt `UNQUALIFIED`: Reproduzierbarkeit, Geräteparität, Toolwirk
 
 Test63 kann zusätzlich zum alten `TEST62`-Marker einen `TEST63`-Marker desselben Builds ausgeben; beide werden zusammen als ein Serverprozess geprüft. `GPU62`-Zusatzbereiche `head`, `dense`, `gather`, `copy`, `conv`, `norm` sind Kategorien; `w1` und `w2` liegen innerhalb von `moe`, `span` ist ein eigenes Zeitfenster. Sie sind nicht blind aufzusummieren. `MIX63` enthält kumulative Diagnosezähler pro Tiefe; ausgegeben wird jeweils der letzte gültige Stand, nicht die Summe der Zwischenstände.
 
+## Complete und gruppierte Runden
+
+`Complete` ist unabhängig von gesetzten Optionen oder tatsächlich gesehenen Markern immer ein Diagnoseprofil und bleibt `UNQUALIFIED`. `launcher_set`, `launcher_requested` und `launcher_matched` geben nur den Launcher-Marker wieder; sie belegen weder Dispatch noch Geräteparität. Das portable Paket benötigt für den Betrieb keine Installation oder manuelle Auswertung; dieses Python-Werkzeug dient ausschließlich der optionalen Entwicklerdiagnose.
+
+`round63_groups` fasst ausschließlich tatsächlich protokollierte `Q4R_ROUND63` nach Quelle, angebotener Breite (`offered`) und Kontextband zusammen: 0–4095, 4096–32767, 32768–131071 und ab 131072 Positionen. Je Gruppe stehen Runden, angebotene und akzeptierte Tokens, Folgetokens und Zielzeilen als Summen. Replay und direkte Schritte bleiben eigene Quellen; unbekannte Quellen werden nicht geraten. Es werden weder einzelne Runden noch Request-IDs oder genaue Kontextwerte ausgegeben. Die Gruppen bleiben auch bei unvollständiger Erfassung sichtbar und sind dann keine vollständige Bilanz; `round63_accounting` zeigt den Vergleich mit den Serversummen. Daraus folgen keine Zeitzuordnung, Leistungs- oder Qualifikationsnachweise.
+
 ## Auslegung für Test63
 
 `rates` bleibt zum Vergleich mit FIELD62 auf Verifikationen bezogen. `all_rounds63` berücksichtigt zusätzlich protokollierte direkte Schritte und erscheint nur bei ausgeglichener Gesamtrechnung. Replay wird getrennt gezählt. Abbruch innerhalb einer bereits geprüften Kette kann eine Differenz verursachen. Die Quelle 0 bei positiven Vorschlägen bleibt ohne Replay unbekannt. Die Nummern von Slotauftrag und Runde werden verworfen. Ein bestätigter Graphpfad allein setzt keinen Dispatch-Marker.

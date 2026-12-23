@@ -53,6 +53,7 @@ def summarize(lines, build):
     direct = 0
     experts = defaultdict(Counter)
     rounds63 = defaultdict(Counter)
+    round_groups = defaultdict(Counter)
     round_ids = set()
     memory = []
     mix63 = {}
@@ -76,10 +77,15 @@ def summarize(lines, build):
             observed[tag.lower()+'_enabled'] = enabled
             observed['enabled'] = observed.get('test63_enabled', enabled)
         elif tag in ('VARIANT62', 'VARIANT63'):
-            if d.get('profile') not in ('PP', 'MTP', 'Duo', 'Index', 'Gather', 'Trace', 'TracePP') or variant != 'base_or_external': raise ValueError('variant')
+            if d.get('profile') not in ('PP', 'MTP', 'Duo', 'Index', 'Gather', 'Trace', 'TracePP', 'Complete') or variant != 'base_or_external': raise ValueError('variant')
             variant = d['profile']
             observed['launcher_requested'] = n('requested')
-            if variant in ('Trace','TracePP'): counts['diagnostic'] += 1
+            if variant == 'Complete':
+                observed['launcher_set'] = n('set')
+                observed['launcher_matched'] = n('matched')
+                if observed['launcher_requested'] > 1:
+                    raise ValueError('variant requested')
+            if variant in ('Trace','TracePP','Complete'): counts['diagnostic'] += 1
         elif tag == 'ENGINE55':
             engines += 1
             if n('slots') != 1: raise ValueError('slots')
@@ -168,8 +174,13 @@ def summarize(lines, build):
             v = rounds63[kind]
             v.update(rounds=1, offered=offered, accepted=accepted, following=following,
                      target_rows=n('rows'))
-            # ctx and identifiers are validated but never exported.
-            n('ctx')
+            # Fixed context bands avoid exposing individual contexts or identifiers.
+            ctx = n('ctx')
+            band = ('0-4095' if ctx < 4096 else '4096-32767' if ctx < 32768 else
+                    '32768-131071' if ctx < 131072 else '131072+')
+            group = round_groups[(kind, offered, band)]
+            group.update(rounds=1, offered=offered, accepted=accepted,
+                         following=following, target_rows=n('rows'))
         elif tag == 'MEMORY63':
             def mem(k):
                 if d[k] == '-1': return None
@@ -236,7 +247,10 @@ def summarize(lines, build):
             'issues_seen': bool(counts['issues']), 'counts': dict(counts),
             'rates': rates(rows), 'requests': rows, 'sources': source_totals,
             'source_accounting': accounting, 'round63_sources': {k:dict(v) for k,v in sorted(rounds63.items())},
-            'round63_accounting': r63_accounting, 'memory_samples_mib': memory, 'mix63_cumulative_by_depth': mix63,
+            'round63_accounting': r63_accounting,
+            'round63_groups': [dict(source=src, width=width, context_band=band, **dict(v))
+                               for (src, width, band), v in sorted(round_groups.items())],
+            'memory_samples_mib': memory, 'mix63_cumulative_by_depth': mix63,
             'expert63_by_rows': {str(k):dict(v) for k,v in sorted(experts.items())},
             'all_rounds63': dict(rounds=r63_totals['rounds'],
                 Y=ratio(r63_totals['following'],r63_totals['rounds']),

@@ -1,5 +1,7 @@
 # Roadmap · Test63 auf Strix Halo
 
+23.12.2026 · Für den Feldversuch wird genau **ein** [Komplettkandidat](../verification/test63/complete/build.py) gebaut. PP, Tabellenregler, Index und Gather werden gemeinsam angefordert. Für PP gibt es Plan-, Fallback-, Dispatch- und Requestdaten, für kurze Graphen zusätzlich GPU-Stichproben. Kein Durchsatznachweis aus diesem Diagnoseprofil. Einzelpakete nur noch als interne Kontrollen.
+
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Downloads](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Fortschritt aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
 **23.12.2026 · NemoChonk Nano zuerst.** [Statischer Indexer-Vergleich](../verification/analysis63/INDEX_ISA.md) und [Gerätetest ohne Modell](../verification/test63/device/README.md) liegen vor. F16 braucht trotz kleinerer LDS-Belegung 43 Vektorregister mehr. Die nächste Entscheidung ist, ob Nano-Duo beim selben langen Chat gegenüber Nano-PP die Zeit bis zur korrekten Antwort verkürzt. Für die spätere Auswahl der HIP-Optimierungen sind zuerst zwei Fragen zu klären. Wie teuer sind Wahl und Nachführung der Vorschläge im Verhältnis zur Zielprüfung? Wie viel des Prefills entfällt bei 130k auf Suche, Experten und dichte Produkte?

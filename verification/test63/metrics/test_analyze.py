@@ -82,6 +82,36 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(r['rates']['rounds'],2)
         del rows[4]
         self.assertIsNone(a.summarize(rows,BUILD)['all_rounds63'])
+    def test_complete_and_grouped_rounds(self):
+        rows = list(log(gen=5))
+        rows[3:3] = ['Q4R_VARIANT63 profile=Complete set=8 requested=1 matched=8',
+            'Q4R_ROUND63 req=987654 round=1 source=1 offered=1 accepted=1 following=2 rows=2 ctx=55 replay=0',
+            'Q4R_ROUND63 req=987654 round=2 source=2 offered=1 accepted=0 following=1 rows=2 ctx=131072 replay=0',
+            'Q4R_ROUND63 req=987654 round=3 source=0 offered=0 accepted=0 following=1 rows=1 ctx=58 replay=0']
+        r = a.summarize(rows, BUILD)
+        self.assertEqual(r['variant'], 'Complete')
+        self.assertTrue(r['diagnostic'])
+        self.assertEqual(r['status'], 'UNQUALIFIED')
+        self.assertEqual(r['observed']['launcher_matched'], 8)
+        self.assertEqual(r['round63_accounting'], 'MATCH')
+        groups = {(g['source'], g['width'], g['context_band']): g for g in r['round63_groups']}
+        self.assertEqual(groups[('model', 1, '0-4095')]['accepted'], 1)
+        self.assertEqual(groups[('copy', 1, '131072+')]['following'], 1)
+        self.assertEqual(groups[('direct', 0, '0-4095')]['rounds'], 1)
+        self.assertNotIn('987654', str(r))
+        del rows[4]
+        self.assertEqual(a.summarize(rows, BUILD)['round63_accounting'], 'INCOMPLETE_OR_MISMATCH')
+        self.assertEqual(a.summarize(rows, BUILD)['status'], 'UNQUALIFIED')
+
+    def test_complete_is_diagnostic_without_samples(self):
+        rows = list(log())
+        rows.insert(3, 'Q4R_VARIANT63 profile=Complete set=0 requested=0 matched=2')
+        r = a.summarize(rows, BUILD)
+        self.assertTrue(r['diagnostic'])
+        self.assertEqual(r['round63_groups'], [])
+        self.assertEqual(r['round63_accounting'], 'NOT_OBSERVED')
+        self.assertEqual(r['status'], 'UNQUALIFIED')
+
     def test_pairs_range(self):
         result = a.pairs([{'a':{'pp_tps':x},'b':{'pp_tps':x+2}} for x in (1,2,3)])
         self.assertEqual(result['metrics']['pp_tps']['delta_b_minus_a'], [2,2,2])
