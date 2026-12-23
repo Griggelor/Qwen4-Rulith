@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R6 · aktuell.** Getrennte Auswertung für [Prefill](PREFILL63R6.md) und [MTP](DECODE63R6.md). CPU-Prüfungen für den HIP-Guard, F16-Grenzen, [Kopfauswahl](FILTER63R6.md), [Routen](LAYOUT63R6.md), [Kandidaten](CANDIDATES63R6.md) und DFlash2-Positionsgrenzen. Zwei synthetische Ausreißer erzeugen im Split-Modell 4.096 ungültige Ausgänge. Die F32-Kontrolle bleibt endlich. Noch kein Gerätebeleg.
+**R6 · aktuell.** [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51406496135) und [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51407491254) bestanden. 1.001 bisherige Serverexporte erhalten. [Alle 49 Aufgaben](COVERAGE63R6.md) einzeln eingeordnet. Neue Prüfungen für I3, C++-Zulassung und zehn Bildübergaben lokal bestanden. HIP-Gerätetest ausstehend.
 
 **R5 · [Erster erfolgreicher Bildchat auf gfx1151](FIELD63R5.md).** Sieben Antworten und zehn Bildübergaben vollständig. Der Nutzer bestätigt die richtige Erkennung des Zusatzbilds. Bei Bild 3 fing R5 eine ungültige GPU-Projektion ab. Der CPU-Pfad für Bild 3 bis 9 benötigte 134,58 der 243,70 s. 465,01 neue Positionen/s im langen Prefill und 31,09 Tokens/s über sechs lange Antworten. [Unverändertes Paket](PORTABLE.md) · [Bereichsschutz](TEST63R5.md) · [Nächster Versuch](ROADMAP.md)
 
@@ -44,6 +44,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51406496135) und [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51407491254) bestanden. 1.001 bisherige Serverexporte erhalten. [Alle 49 Aufgaben](COVERAGE63R6.md) einzeln eingeordnet. Neue Prüfungen für I3, C++-Zulassung und zehn Bildübergaben lokal bestanden. HIP-Gerätetest ausstehend.
 
 23.12.2026 · Getrennte Auswertung für [Prefill](PREFILL63R6.md) und [MTP](DECODE63R6.md). CPU-Prüfungen für den HIP-Guard, F16-Grenzen, [Kopfauswahl](FILTER63R6.md), [Routen](LAYOUT63R6.md), [Kandidaten](CANDIDATES63R6.md) und DFlash2-Positionsgrenzen. Zwei synthetische Ausreißer erzeugen im Split-Modell 4.096 ungültige Ausgänge. Die F32-Kontrolle bleibt endlich. Noch kein Gerätebeleg.
 

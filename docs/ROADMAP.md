@@ -2,6 +2,8 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
+**R6 · [Arbeitsstand aller 49 Aufgaben](COVERAGE63R6.md).** HIP-Änderung für genau eine Matrix, [Textintervalle](PREFILL63R6.md), [MTP-Kosten](DECODE63R6.md) und zusätzliche Referenzen für I3, Kopf, Experten, GDP, Kandidaten und DFlash2. Der lokale Überlauftest trifft das Muster von 4.096 ungültigen Werten. Die reale R6-GPU-Abnahme steht aus.
+
 **R5 · [Bildchat auf gfx1151 erfolgreich](FIELD63R5.md).** Neun Bilder im Verlauf und das Zusatzbild korrekt übergeben, Inhalt des Zusatzbilds laut Nutzer richtig erkannt. Die CPU übernahm Bild 3 bis 9. 113.322 neue Positionen in 243,70 s, davon 134,58 s CPU-Projektion. 31,09 Tokens/s für sechs lange Antworten. R5 bleibt der Rückfallstand.
 
 **R4 · [Feldbefund](FIELD63R4.md).** PP62 ausgeführt. Bild 1 auf ROCm fehlerhaft, auf CPU erfolgreich. Bild 2 erfolgreich. Die CPU liefert bei Bild 3 eine volle NaN-Zeile. Die drei CPU-Berechnungen kosten zusammen 66,229 s. Keine TG-Messung.
@@ -10,19 +12,19 @@
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Die bereits vorliegenden [R2-Messungen](FIELD63R2.md) zeigen zwei unabhängige Arbeitsaufträge.
 
-**Priorität 1 · R6 vorbereiten, GPU-Pfad für Bild 3 reparieren (P0/A0/A1).**
+**Priorität 1 · R6 auf der Radeon prüfen (P0/A0/A1).**
 
 1. Bei der letzten Pixtral-FFN-Abwärtsprojektion tatsächlichen Dispatch, Operanden, effektive Rechengenauigkeit und aktive Overrides protokollieren. Beim ersten ungültigen Ausgang den Patch separat erfassen. Das R5-Protokoll zeigt den ersten endlichen F16-Überlaufkandidaten.
 2. In der Testumgebung K = 6.144, M = 2.048 und 3.328 Patches mit Ausreißern an Patch 1.634 und 1.769 nachstellen. Grenzwerte um 65.520 und 66.650 gegen eine echte F32-Referenz prüfen. MMB-Split und BLAS-Rechentyp als Hypothesen trennen. Nur die betroffene Operation ändern. Keine globale Abschaltung oder Sättigung von Bildwerten.
 3. Erfolg erfordert endliche Ausgaben, F32-Abgleich, neun Bilder und Zusatzbild ohne Wiederholung, korrekte MTP-Übergaben und Bildantworten. Den absichtlich ausgelösten CPU-Zweitversuch und den kontrollierten Abbruch bei zwei ungültigen Projektionen separat testen. R5 als Referenz, ein Komplettpaket. CPU-Schutz und Zahlenprüfungen behalten.
 
-**Anschließender Optimierungslauf.** P0 misst kalten Text-Prefill, Bildzeiten, Diagnosekosten und warme Fortsetzungen getrennt. PP62, INDEX63 und GATHER63 sind im R5-Prozess belegt. Pro Anfrage die tatsächlich abgedeckten Blöcke ermitteln. Die verbleibenden 94,72 s für Text und sonstige Arbeit erfordern eigene Optimierung. A1/R0 starten bei 69,15 ms und 2,15 Folgetokens je MTP-Runde. Zuerst dichte Matrizen und Experten im Vierzeilengraphen sowie den Kopf im Einzeilengraphen nach Runde und Rolle zuordnen. Dann Breite und Ausführung gegen die serielle Referenz prüfen. Identische Eingaben paaren, Diagnosekosten ausweisen und die unten definierten Kalt- und Warmfälle trennen.
+**Anschließender Optimierungslauf.** P0 misst kalten Text-Prefill, Bildzeiten, Diagnosekosten und warme Fortsetzungen getrennt. PP62, INDEX63 und GATHER63 sind im R5-Prozess belegt. Pro Anfrage die tatsächlich abgedeckten Blöcke ermitteln. Von den verbleibenden 94,72 s entfallen 94,663 s auf 106.305 Textpositionen. Die mittlere Textgeschwindigkeit beträgt 1.123 Positionen/s. A1/R0 starten bei 69,15 ms und 2,15 Folgetokens je MTP-Runde. Zuerst dichte Matrizen und Experten im Vierzeilengraphen sowie den Kopf im Einzeilengraphen nach Runde und Rolle zuordnen. Dann Breite und Ausführung gegen die serielle Referenz prüfen. Identische Eingaben paaren, Diagnosekosten ausweisen und die unten definierten Kalt- und Warmfälle trennen.
 
 **Priorität 2 · Eingabegröße.** Die Folgeanfrage mit 751.174 Einträgen und nur 7.941 gemeinsamen Präfixpositionen wurde vor der Generierung abgewiesen. Zählung vor und nach Template, Medien und Werkzeugen abgleichen. Kontextfehler von numerischem Fehler und Nutzerabbruch getrennt protokollieren. Keine automatische Kürzung im Enginepfad einführen.
 
 **[OmegaLoop und bedingtes Nachdraften](OMEGALOOP63.md).** In 503 kurzen R1-Runden erreichten nur 17 das Ende der Dreierkette mit drei Annahmen. Selbst ein perfekter vierter Vorschlag ohne Mehrkosten ergäbe bei festgehaltenen Präfixen lediglich 24,58 Tokens/s. Nach der Breitenmessung in L2/R2/R5 die Kosten einer Fortsetzung gegen eine frühe gemeinsame Zielprüfung abwägen. Die volle Zielprüfung bleibt verbindlich. Kein Hochrechnen des Greedy-Faktors auf Nano oder den 130k-Prefill.
 
-**Separater MTP-Kopf.** Im Feldstart war die adaptive Breite inaktiv. MTP-Verifikation, abgelehnte Vorschläge, Wiederherstellung und Bildverläufe gegen die serielle Referenz mit genau diesem Kopf prüfen, bevor die Zulassung erweitert wird. IM2COL im Projektor separat messen.
+**Separater MTP-Kopf.** Im R5-Feldstart war die adaptive Breite inaktiv. R6 enthält einen separat gesperrten Q8_0-Versuch. Bei unveränderten R5-Präfixen muss die Zweierkette im langen Verlauf unter 64,04 ms pro Runde kommen, um die Dreierkette zu schlagen. MTP-Verifikation, abgelehnte Vorschläge, Wiederherstellung und Bildverläufe gegen die serielle Referenz mit genau diesem Kopf prüfen, bevor die Zulassung erweitert wird. IM2COL im Projektor separat messen.
 
 **[Gufo 0.44 als Vergleich für warme Fortsetzungen](GUFO63.md).** 49,1 Tokens/s bei 1.665 Ausgabetokens und 115.480 Promptpositionen, nur 31 frisch. Neben der Annahmequote vor allem Zeit und bestätigte Tokens je Prüfung auswerten. Bei der Test62-MTP-Ausbeute wären für diese Rate etwa 39,27 ms pro Runde nötig. Sechs Kontextablehnungen gesondert untersuchen. Kaltstart und Bildvollständigkeit bleiben eigene Prüfpunkte.
 

@@ -1,12 +1,17 @@
 # Test63: lokale Auswertung
 
-Die Dateien sind ein optionales Entwicklerwerkzeug. Python 3 auf Windows vorausgesetzt; keine Pakete nötig. Das private Serverlog lokal belassen. Im Repository-Hauptverzeichnis PowerShell öffnen:
+Die Dateien sind ein optionales Entwicklerwerkzeug. Die Logauswertung benötigt nur Python 3. Für die automatisierten Entwicklertests in der Linux-CI kommen NumPy 2.2.6 und g++ mit C++17 hinzu. Das private Serverlog lokal belassen. Im Repository-Hauptverzeichnis PowerShell öffnen:
 
 ```powershell
 py -3 verification/test63/metrics/analyze.py log --build <40-stelliger-Commit> 'C:\private\server.log'
 py -3 verification/test63/metrics/analyze.py field62 verification/analysis62/field62.json
-py -3 -m unittest discover -s verification/test63/metrics -v
+py -3 verification/test63/metrics/vision_r6.py PRIVATE_SERVERLOG
+py -3 verification/test63/metrics/r6_trace.py PRIVATE_SERVERLOG
+py -3 verification/test63/metrics/r6_prefill.py PRIVATE_SERVERLOG
+py -3 verification/test63/metrics/r6_decode.py PRIVATE_SERVERLOG
 ```
+
+R6 prüft mit `vision_r6.py` die exakte R5-Folge aus neun Bildern und einem Zusatzbild. Ein fehlender Abschluss, eine CPU-Wiederholung oder ein falscher Übergabestand verhindern PASS. `third_input_overflow` sagt gesondert, ob Bild 3 die kritische Grenze wieder erreicht hat. Das Protokoll belegt keine Bildqualität oder Kernelidentität bei Graphwiederholung. `r6_trace.py` ordnet Rücklesungen zu, `r6_prefill.py` prüft Textintervalle und `r6_decode.py` erwartet feste reine MTP-Breite. Jeweils nur einen Prozess auswerten.
 
 Für `<40-stelliger-Commit>` den tatsächlich erwarteten Build-Commit einsetzen. Ausgabe ist JSON auf stdout; auf Wunsch in eine **neue private Datei** umleiten. Vor Weitergabe kontrollieren: Build und numerische Messwerte können eine Sitzung indirekt identifizieren. Das Werkzeug gibt keine Logzeilen, Pfade, Prompts, Argumente oder Request-IDs aus und verändert weder Log noch alte Auswertungen. Ein fehlerhaftes oder unvollständiges Einzelserver-Log wird ohne Wiedergabe seiner Inhalte abgewiesen. Ein Log mit Abbruch oder Warnungen bleibt eine Beobachtung und erhält keine Qualifikation.
 
