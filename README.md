@@ -4,7 +4,7 @@
 
 [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/AGENTS.md)
 
-**[Test63 Nano Complete R5](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R5.md)
+**[Test63 Nano Complete R6](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R6.md)
 
 **R2 field test on hold. Firefox blocked the download with a malware warning. Do not unblock or run the package.** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
 
