@@ -4,11 +4,11 @@
 
 [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/AGENTS.md)
 
-**[Test63 Nano Complete R3](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R3.md)
+**[Test63 Nano Complete R4](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R4.md)
 
 **R2 field test on hold. Firefox blocked the download with a malware warning. Do not unblock or run the package.** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
 
-R3 checks Nano target values before sampling, clears failed single-slot state and traces context usage. It selects the reference prefill path for a separate Nano target and MTP head by default. Windows and synthetic CPU checks passed. Real image chat, GPU parity and throughput on gfx1151 remain open. The main engine baseline is unchanged.
+R4 checks image projections before target decode and retries invalid batches with the same projector on the CPU. It requests grouped prefill again for supported Nano models with separate MTP heads. Windows and synthetic CPU checks passed. The full image chat, GPU parity and throughput on gfx1151 remain open. The main engine baseline is unchanged.
 
 ## Previous builds
 
