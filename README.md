@@ -1,10 +1,16 @@
 # Qwen4-Rulith
 
-**[Active development on test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix)**
+**[Active development on test64-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test64-strix)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/AGENTS.md)
 
-**[Test63 Nano Complete R6](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is the single Windows diagnostic package. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R6.md)
+**[Test64 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/START_HERE.md)** is the current Windows diagnostic build for Unsloth Studio on gfx1151. [Download the complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/TEST64.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test64-strix/docs/PORTABLE.md)
+
+Windows CPU tests, the independent archive comparison and both scanners passed. Real Nano performance and image quality on the Radeon remain unverified. Stop if a security warning appears. Test63 R2 remains on hold. The main engine baseline is unchanged.
+
+## Previous Test63 builds
+
+**[Test63 Nano Complete R6](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md)** is archived. [Changes and limits](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/TEST63R6.md)
 
 **R2 field test on hold. Firefox blocked the download with a malware warning. Do not unblock or run the package.** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
 
