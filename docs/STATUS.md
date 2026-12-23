@@ -1,4 +1,4 @@
-# Test62 · Nano auf test62-strix · 22.12.2026
+# Test62 · Nano auf test62-strix · 23.12.2026
 
 [Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
 
@@ -14,6 +14,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+23.12.2026 · [Prüfung der Nano-Verfahren für Test63](ROADMAP.md#nano-in-rulith-beschleunigen). Bei ähnlicher Ausbeute pro Verifikationsrunde liegt im beobachteten Agentenvergleich die Zeit je Runde auseinander. Priorität haben der direkte Zugriff auf K/V bei kleinen Zielgraphen, die Messung der Experten- und GDP-Kosten und die getrennte Prüfung des Samplers. Die [neue Flash-Messung](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#lemonade-mit-mtp) ergibt keinen belastbaren Vorteil im Text-Decode gegenüber Test60. Flash Next mit EXL3 bleibt geschützt. **NOT_RUN** für neue Geräteversuche. Keine Änderung an Engine oder Test62-Paketen.
 
 22.12.2026 · Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md). [Eigenständige Windows-Pipeline](https://github.com/Griggelor/OwnGufo/actions/runs/51073481578) geprüft. Die [früheren Gufo-Rezepte](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/history/g63) bleiben im Archiv verfügbar. [Chronik bis G63c](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/G63.md) und [Lemonade-Messungen](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/FIELD62.md) werden im Fork weitergeführt. Die historischen Test62-Daten bleiben hier erhalten.
 
