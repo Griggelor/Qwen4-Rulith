@@ -6,7 +6,7 @@
 
 | Status | Gegenstand |
 | --- | --- |
-| NOT_RUN | [Muse-Analyse](MUSE_HW63.md) und [Flash Next mit +50 % PP als Ziel](FLASH_PP63.md) dokumentiert. Neue GPU-Zeitmessungen und Implementierung stehen aus. Test62 bleibt der letzte Paketstand. |
+| NOT_RUN | [Nano-Analyse](NANO_HW63.md) mit Gufo #2350 und [Flash Next mit #2366](FLASH_PP63.md) dokumentiert. Neue GPU-Zeiten, Parität und Test63 stehen aus. |
 | PASS | [Gufo-Integration in OwnGufo](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md) übergeben. Die Rulith-Bauprogramme und Test62-Pakete bleiben unverändert. |
 | PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134) von [d66da40](https://github.com/Griggelor/Qwen4-Rulith/tree/d66da40f357372ab1dc7035424cfee2b59e15047), Startkontrollen des entpackten Servers und [unabhängiger Abgleich mit den beiden Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955). |
 | PASS | [Gruppen und Masken](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51035731149), [Breiten unter Tabellenlimits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51034946477), [Werkzeuge und Logits](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890191) und [130k mit Bildern](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033890361) auf synthetischen CPU-Daten. |
@@ -16,7 +16,9 @@
 
 ## Chronik Test62
 
-23.12.2026 · [Muse hat für die nächste Untersuchung Vorrang](ROADMAP.md). Die breite Rulith-Route ist bereits Bestandteil der Test44-Basis. Ihr Anteil in Test61 bleibt offen. Verifikation und Gewichtslayout getrennt vom Ertrag der Vorschläge bewerten. Der zusätzliche Flash-Plan führt Text und den kalten Bildverlauf separat. Ausschließlich Quellenprüfung, Nachrechnung und Dokumentation.
+23.12.2026 · **Priorität auf Nano korrigiert.** [Nachrechnung, Kernelpfade und Messplan](NANO_HW63.md) sowie [Roadmap](ROADMAP.md). Bei etwa 90k unterscheiden sich zwei lange Antworten um 24,66 ms je Runde bei fast gleicher Ausbeute. Test62-Nano-PP braucht bei 134.073 Positionen noch 68,20 s weniger bis zum Ziel. GDP- und Attention-Wechsel bei kleinen Zielgraphen sowie die MMQ-Grenze 3.276/3.277 prüfen. Gufo #2350 für Nano-PP und #2366 für Flash-Decode separat bewertet. Keine Änderung der Software oder Profile.
+
+23.12.2026 · [Frühere Muse-Analyse, Priorisierung korrigiert](MUSE_HW63.md). Die breite Rulith-Route ist bereits Bestandteil der Test44-Basis. Ihr Anteil in Test61 bleibt offen. Verifikation und Gewichtslayout getrennt vom Ertrag der Vorschläge bewerten. Der zusätzliche Flash-Plan führt Text und den kalten Bildverlauf separat. Ausschließlich Quellenprüfung, Nachrechnung und Dokumentation.
 
 23.12.2026 · [Prüfung der Nano-Verfahren für Test63](ROADMAP.md#nano-in-rulith-beschleunigen). Bei ähnlicher Ausbeute pro Verifikationsrunde liegt im beobachteten Agentenvergleich die Zeit je Runde auseinander. Priorität haben der direkte Zugriff auf K/V bei kleinen Zielgraphen, die Messung der Experten- und GDP-Kosten und die getrennte Prüfung des Samplers. Die [neue Flash-Messung](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#lemonade-mit-mtp) ergibt keinen belastbaren Vorteil im Text-Decode gegenüber Test60. Flash Next mit EXL3 bleibt geschützt. **NOT_RUN** für neue Geräteversuche. Keine Änderung an Engine oder Test62-Paketen.
 

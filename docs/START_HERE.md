@@ -1,6 +1,6 @@
 # Einstieg · Test62
 
-**Nächste Arbeit ab 23.12.2026** ist die Messung der [Muse-Kernel](MUSE_HW63.md) aus Abschnitt 8. [Flash Next mit +50 % Prefill als Ziel](FLASH_PP63.md) bleibt ein eigener Vergleich. [Reihenfolge und Freigabe](ROADMAP.md). Kein Test63-Paket. Die Anleitung unten beschreibt die vorhandenen Nano-Varianten.
+**Nächste Arbeit ab 23.12.2026** ist die Messung der [Nano-Kernel und Verifikationsrunden](NANO_HW63.md) aus Abschnitt 7. [Flash Next mit +50 % Prefill als Ziel](FLASH_PP63.md) bleibt ein eigener Vergleich. [Reihenfolge und Freigabe](ROADMAP.md). Kein Test63-Paket. Die Anleitung unten beschreibt die vorhandenen Nano-Varianten.
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md). Rulith Test62 bleibt als Vergleich verfügbar. [Vorliegender Nano-Plan](ROADMAP.md#nano-in-rulith-beschleunigen).
 

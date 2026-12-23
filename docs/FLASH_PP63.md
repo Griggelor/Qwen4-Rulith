@@ -1,6 +1,6 @@
 # Flash Next · Ziel von 50 % mehr Prefill-Durchsatz
 
-23.12.2026 · Nebenpfad zur [Muse-Analyse](MUSE_HW63.md) · [Roadmap](ROADMAP.md) · Nur Planung, neue Gerätemessung **NOT_RUN**
+23.12.2026 · Nebenpfad zur [Nano-Analyse](NANO_HW63.md) · [Roadmap](ROADMAP.md) · Nur Planung, neue Gerätemessung **NOT_RUN**
 
 **Ziel in Rulith mit EXL3 4,05 Bit.** Bei identischer Eingabe, gleicher Frischmenge und vollständig erhaltener Bildhistorie soll die Rate um rund 50 % steigen. Das verlangt ein Drittel weniger Zeit. Referenz ist [Test60](FIELD60.md) mit einem kurzen Textlauf und einem langen Bildlauf aus derselben Serie. Vor einer Umsetzung beide im unveränderten Test62-Build erneut messen. Den offiziellen Zielvergleich zusätzlich gegen diese aktuelle Basis führen.
 
@@ -29,3 +29,25 @@
 **Auswahlregel.** Bei 2× schnellerem Einzelbereich müsste dieser mindestens zwei Drittel der gesamten PP-Zeit beanspruchen. Falls die Zeit auf mehrere Abschnitte verteilt ist, erst Einsparungen auf dem kritischen Pfad nachweisen und dann kombinieren. Mindestens drei alternierende Paare, gleiche Bilder, Kontextpositionen, Cachelage, Slot, Sampling, EXL3 und Draft-Modus. Antwortinhalt, Bildbezug, TG, Präfixübernahme, TTFT und Spitzenspeicher mitprüfen. Kein Gewinn durch Auslassen, kleinere Kapazität oder Verlagerung der Zeit vor den Messbeginn.
 
 **Sperre bleibt bestehen.** Die [G64-Untersuchung](https://github.com/Griggelor/OwnGufo/blob/3534ca684dbe9b28393442b54c65ea1919638699/integrations/stock-studio/FIELD64.md#7-flash-next-systemstillstand) und die Schutzmaßnahmen in OwnGufo haben Vorrang. Keine erneute Belastung auf dem betroffenen Rechner vor geklärter Speicherfreigabe. Der Leistungsplan ist keine Aufforderung, den Stillstand zu reproduzieren. Diese Analyse ändert weder Ausführung noch Speicherfreigabe.
+
+## Gufo #2366 · eigener Versuch für die Ausgabe
+
+**23.12.2026.** [PR #2366](https://github.com/gufo-org/gufo/pull/2366) ist ein offener Entwurf, geprüft bei `51034bbf`. Er betrifft Qwen3.8 Flash-Next und Qwen4 35B-A3B auf gfx1151. Der [Nano-PR #2350](https://github.com/gufo-org/gufo/pull/2350) verändert andere Kernel. Dessen übertragbare Messideen sind Lastverteilung, skalare Adressen und Wiederverwendung im Router. Die Kachelgrößen und MXFP4-Datenlayouts sind nicht für den EXL3-Pfad belegt.
+
+| Gufo Flash-Next Q4, Messungen des Autors | Vorher | Entwurf | Bewertung |
+| --- | ---: | ---: | --- |
+| 2.048 PP ohne Draft, Tiefe 0 | 1.958 | 1.955 | kein PP-Gewinn |
+| 2.048 PP ohne Draft, Tiefe 32.768 | 1.785 | 1.773 | kein PP-Gewinn |
+| TG ohne Draft, Tiefe 32.768 | 31,31 | 33,34 | +6,5 % |
+| TG mit MTP, greedy | 74,47 | 76,44 | +2,6 % |
+| TG mit MTP, Standardsampling | 65,39 | 71,51 | +9,6 % laut Mittel über Aufgabenarten |
+| TG mit DFlash2, Standardsampling | 69,06 | 73,23 | +5,7 % laut Mittel über Aufgabenarten |
+
+Die gesampelten MTP-Zahlen stammen laut Autor von einer früheren Zwischenrevision. Greedy und Standardsampling verwenden unterschiedliche Aufgabensätze. Der Autor berichtet 29 HTTP-Prüfungen je Modell und Modus. Bei gesampeltem Draft können sich Texte ändern. Die [Devlab-Prüfung](https://github.com/gufo-org/gufo/pull/2366#issuecomment-7970781425) meldet bestandene Korrektheit und für Flash keine eindeutige Zeitentscheidung. Kein messbarer Beitrag zum Ziel von +50 % PP ist belegt.
+
+### Technische Übertragung auf Rulith
+
+1. **Ausgabekopf.** [Auswahl des Vektorpfads](https://github.com/gufo-org/gufo/blob/51034bbf9511037a827adf6595806182658b2a0c/src/families/qwen/qwen4exp_engine/rocm/executor_screen.cpp#L167-L195), [HIP-Kernel](https://github.com/gufo-org/gufo/blob/51034bbf9511037a827adf6595806182658b2a0c/src/families/qwen/qwen4exp_mmq/head_screen.hip.cpp#L1-L35). Bei Q8_0 und Q6_K werden die oberen vier Bits der Codes getrennt innerhalb desselben Gewichtsspeichers angeordnet. Erst konservative Schranken über alle Vokabeln, dann exakte Produkte für verbleibende Kandidaten. Das spart eine zusätzliche volle Gewichtskopie. Eingabekopien, Kandidatenlisten und Scratch separat erfassen. Bei Matrixpfad oder ungeeigneter Breite greift diese Auswahl nicht. Vor einem Port den Typ von `output.weight`, Bindung, Direct-Read und Repacking im geladenen EXL3-Modell prüfen. Das Quant des Rumpfs oder des [Drafters](FLASH45.md) ist kein Nachweis für das Format des Kopfes.
+2. **Exakte Auswahl.** [Hostprüfung](https://github.com/gufo-org/gufo/blob/51034bbf9511037a827adf6595806182658b2a0c/src/families/qwen/qwen4exp_engine/screened_row.cpp#L149-L180) berechnet die Verteilung mit fehlender Masse null und mit allen fehlenden Einträgen an der konservativen Schwelle. Nur bei gleicher resultierender Auswahl und Wahrscheinlichkeiten darf die Kurzliste genügen. Sonst vollständige Zeile. Logprobs, Strafen, Mindestzahl, gebundene Tokens, JSON-Grammatik, Gleichstände und Filterreihenfolge testen. Grammatikarbeit darf nur mit unveränderter und zum Schritt passender Maske überlappen.
+3. **Vorschläge.** [MTP](https://github.com/gufo-org/gufo/blob/51034bbf9511037a827adf6595806182658b2a0c/src/families/qwen/qwen4exp_engine/mtp_policy.hpp#L215-L245) bewertet den erwarteten Ertrag der Kette gegen deren Kosten. [DFlash2](https://github.com/gufo-org/gufo/blob/51034bbf9511037a827adf6595806182658b2a0c/src/families/qwen/qwen4exp_engine/dflash2_policy.hpp#L1-L17) nutzt insbesondere das Signal vor top-p. Nach dem Abschneiden kann ein schwacher Kandidat scheinbar sicher sein. In Rulith erst beide Konfidenzen aufzeichnen und den Verlauf gegen tatsächliche Treffer kalibrieren. Tabellen für Qwen nicht auf Nano übertragen. Breitenentscheidungen nur aus vor der Ziehung verfügbaren Informationen ableiten.
+4. **Priorität.** Für PP bleiben die fünf Prüfungen oben maßgeblich. Für TG nach der Speicherabsicherung erst Ziel allein, MTP und DFlash2 trennen. Ausgabekopf, D2H-Kopien, Kandidatenzahl, Anteil vollständiger Rückfälle, Zeit je Verifikation und akzeptierte Tokens messen. Nur den belegten Engpass zuerst ändern. Keine stillen Änderungen von Sampling, EXL3 oder Kontext. Das ist keine G64-Testfreigabe.

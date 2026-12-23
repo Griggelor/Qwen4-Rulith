@@ -1,6 +1,6 @@
 # Qwen4-Rulith
 
-**Analyse vom 23.12.2026** · [Muse-Kernel und Hardwaregrenzen](docs/MUSE_HW63.md) · [Flash Next und das Prefill-Ziel von +50 %](docs/FLASH_PP63.md) · [Nächste Messungen](docs/ROADMAP.md). Test62 bleibt der Paketstand.
+**Analyse vom 23.12.2026** · [Nano hat Vorrang. HIP-Kernel, Gufo und Messplan](docs/NANO_HW63.md) · [Flash Next mit +50 % Prefill als Ziel](docs/FLASH_PP63.md) · [Roadmap](docs/ROADMAP.md). Test62 bleibt der Paketstand.
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md). Rulith Test62 bleibt als Vergleich verfügbar.
 
