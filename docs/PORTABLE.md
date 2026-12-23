@@ -1,8 +1,12 @@
-# Test65 · Nano Vision auf Strix Halo
-
-**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
-
 # Portable Windows-Bauten für gfx1151
+
+## Test65 · Nano Complete
+
+[Test65-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213) · 153.603.335 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385) · [Nachweis](../verification/test65/complete.json)
+
+SHA-256 `ed7f4f4bf3f5e9e26eec41e54052baa4c5002d6d1c7b2c6a69662ed7d2f8255a`
+
+335 Dateien. Die beiden Kpacks und der Server sind unverändert. Neu sind HIP, MTMD, Manifest und Starttext. Windows-CPU, Archivvergleich, Defender und ClamAV bestanden. GPU und Bildqualität offen. GitHub meldet als Ablaufzeit 2027-01-22T22:42:51Z. [Studio-Einrichtung](START_HERE.md).
 
 ## Test64 · Nano Complete
 

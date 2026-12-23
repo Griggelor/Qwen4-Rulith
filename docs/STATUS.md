@@ -1,14 +1,18 @@
-# Test65 · Nano Vision auf Strix Halo
+# Test65 · Nano auf gfx1151 · 23.12.2026
 
-**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Paket- und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+[Aktiver Zweig test65-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test65-strix) · [Einrichtung](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md)
 
-[Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448845395) PASS. Alle vier generierten Quelldateien stimmen nach Berücksichtigung des abschließenden Zeilenumbruchs im eingebetteten Header mit den CI-Prüfsummen überein. Alle bisherigen benannten Exporte beider Bibliotheken bleiben erhalten. [Fixierte Module](../verification/test65/host.json). Paketprüfung läuft.
+**[Test65-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213)** · [Paketprüfung und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385) · [Numerik und Grenzen](TEST65.md)
+
+PASS für Windows-Bau, synthetische Bildtests auf der CPU, MTP-Vergleich, unabhängigen Dateiabgleich und beide Scanner. NOT_RUN für die 8060S, echte Bildantworten und Geschwindigkeit. Die frühere Test63-Revision R2 bleibt gesperrt.
+
+## Entwicklungsverlauf
 
 [Erster Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51447735939) vor der Kompilierung abgebrochen. Der Importpfad zum bestehenden Bauwerkzeug ist an die neue Verzeichnistiefe angepasst.
 
 [Zweiter Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448276512) beim Kompilieren wegen einer Kollision mit dem Windows-Makro `small` gestoppt. Bezeichner umbenannt. Die lokale C++-Prüfung mit simulierter BLAS-Übergabe und die drei Auswertertests bestehen.
 
-[Neubau der Bildmodule](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448845395) gestartet. Vier Tests des Feldprotokolls bestehen lokal, einschließlich Abgleich mit den Serverzählern.
+[Neubau der Bildmodule](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448845395) bestanden. Vier Tests des Feldprotokolls bestehen lokal, einschließlich Abgleich mit den Serverzählern.
 
 # Test64 · Nano auf gfx1151 · 23.12.2026
 

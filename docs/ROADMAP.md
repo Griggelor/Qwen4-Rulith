@@ -1,6 +1,10 @@
-# Test65 · Nano Vision auf Strix Halo
+# Test65 · Erste Geräteprüfung
 
-**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+[Start](START_HERE.md) · [BF16-Prüfprotokoll](TEST65.md) · [Backlog](NANO_BACKLOG63.md)
+
+1. P5 und Z1 mit dem bisherigen 9+1-Verlauf prüfen. BF16-Übergabe, Gültigkeit vor dem Ziel, CPU-Wiederholungen, Bildantwort und freie Speichermenge getrennt auswerten.
+2. Bei Erfolg Test64 und Test65 unter gleichen Bedingungen vergleichen. Die separate Attention auf temporären Speicherbedarf und Laufzeit prüfen. Bei Abweichungen die erste betroffene Operation mit einer FP32-Kontrolle vergleichen.
+3. Die übrigen Arbeitspakete für Text-Prefill, Decode und MTP bleiben in der folgenden Reihenfolge erhalten.
 
 # Roadmap · Test64 auf Strix Halo
 

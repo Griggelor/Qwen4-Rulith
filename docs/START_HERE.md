@@ -1,19 +1,13 @@
-# Test65 · Nano Vision auf Strix Halo
+# Test65 · Nano Complete für Strix Halo
 
-**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+[Test65-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213) · [SHA-256](PORTABLE.md) · [Prüfprotokoll](TEST65.md)
 
-# Test64 · Nano Complete für Strix Halo
+1. Das ZIP in einen neuen Ordner entpacken. Den alten Server beenden und in Unsloth Studio den neuen Ordner `hip` wählen. `.kpack` bleibt daneben. Bei einer Sicherheitswarnung abbrechen.
+2. NemoChonk Nano UD-Q4_K_XL mit dem bisherigen separaten Q8_0-MTP-Kopf und passendem Bildprojektor laden. Für den direkten Vergleich denselben Projektor wie bei Test64 verwenden. F16-Matrizen werden beim Laden in BF16 umgerechnet. Ein nativer BF16-Projektor ist direkt nutzbar. Es ist kein zusätzlicher Schalter erforderlich.
+3. Im frischen Prozess mit unverändertem Sampling, Kontext und Batch den bisherigen Verlauf mit neun Bildern testen, dann das Zusatzbild senden. Keine alten Slots importieren. Bei einer Schleife abbrechen und auf produktive Schreibtests verzichten.
 
-[Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Prüfsumme](PORTABLE.md) · [Prüfprotokoll](TEST64.md)
+`Q4R_PROJECTOR65` meldet die Herkunft der Gewichte, `Q4R_GRAPH65` die markierten Produkte. `Q4R_HIP65 route=bf16 acc=f32` meldet eine Übergabe oder Graphaufzeichnung. Im Log darf der alte Serverbezeichner `789f6c7d` erscheinen. Für den Gesamterfolg zählen zehn fehlerfreie Bildübergaben ohne CPU-Rettung und eine inhaltlich korrekte Antwort. Private Logs vor Weitergabe prüfen.
 
-## Ein Test in Unsloth Studio
+Bei Problemen den Server beenden und den bisherigen [Test64-Ordner](PORTABLE.md) wieder auswählen. Test63 R2 bleibt gesperrt.
 
-1. ZIP frisch entpacken. Die bisherige Instanz beenden und in Studio den neuen Ordner `hip` auswählen. `.kpack` bleibt direkt daneben. Bei einer Sicherheitswarnung abbrechen.
-2. Nano wie bisher mit dem separaten Q8_0-MTP-Kopf und Bildprojektor laden. Sampling, Kontext und Batch-Einstellungen beibehalten. Keine alten Slots importieren.
-3. Im frischen Prozess denselben langen Verlauf mit neun Bildern laden. Danach das bisherige Zusatzbild senden und den beschriebenen Inhalt prüfen. Bei einer Schleife abbrechen. Produktive Schreibtests auslassen.
-
-Die Diagnose läuft automatisch. Der Server trägt die Build-Kennung `789f6c7d`. Der gemeinsame Launcher meldet weiterhin `Q4R_VARIANT63 profile=Complete`. Für Test64 sind `Q4R_TEST64`, `Q4R_LIMIT64` und bei Bildern `Q4R_IMAGE64` relevant. Im alten Feldlauf dauerte allein die CPU-Projektion von Bild 4 bis 9 gut 110 Sekunden. Das Ziel sind zehn vollständige GPU-Übergaben mit korrekter Bildantwort. Eine erfolgreiche CPU-Rettung separat erfassen.
-
-Bei Problemen die Instanz beenden und den bisherigen Engine-Ordner wieder auswählen. [Test63 R5](FIELD63R5.md) bleibt der letzte bestätigte Feldstand. Die frühere Test63-Revision R2 bleibt gesperrt. Private Logs vor Weitergabe prüfen.
-
-[Änderungen und Grenzen](TEST64.md) · [Paketprüfung](PORTABLE.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md)
+[Status](STATUS.md) · [Roadmap](ROADMAP.md)

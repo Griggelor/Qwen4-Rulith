@@ -1,8 +1,12 @@
 # Qwen4-Rulith
 
-**Test65 in Arbeit.** [BF16 und FP32](docs/TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+**Test65 Nano Complete** · [Test65-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51455446385/artifacts/17713264213) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
-# Qwen4-Rulith
+Nano auf Strix Halo mit BF16-Matrixprodukten und FP32-Akkumulation für Bilder. Test64-Server, Q4_K_XL, Q8_0-MTP und der Textpfad bleiben erhalten. Windows-CPU-Tests und beide Scanner bestanden. Die Prüfung unter Studio mit der Radeon 8060S steht aus.
+
+[Änderungen](docs/TEST65.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+## Vorherige Version
 
 **Test64 Nano Complete** · [Test64-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51424375304/artifacts/17702200519) · [Einrichtung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
