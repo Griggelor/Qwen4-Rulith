@@ -2,6 +2,8 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
+**R3 · aktuell.** R3 prüft Nano-Zielzeilen und Logits vor der Ausgabe und trennt den gruppierten Prefill nach Modellvariante. [Windows-Bau der Hostbibliotheken](../.github/workflows/test63-host-r3.yml) angefordert. Lokale Quellprüfung bestanden. Laufzeitergebnis offen.
+
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
 **[R2 auf dem Gerät](FIELD63R2.md).** Kurzchat mit MTP 31,64 Tokens/s. Nach neun Bildern waren 3.072 von 3.072 Werten im Übergabezustand ungültig. Der Schutz pausierte MTP, die Antwort musste abgebrochen werden. Ein weiterer Prompt mit 751.174 Einträgen wurde vor der Generierung abgelehnt. Numerische Integrität und Eingabegröße zuerst klären.
@@ -24,6 +26,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · R3 prüft Nano-Zielzeilen und Logits vor der Ausgabe und trennt den gruppierten Prefill nach Modellvariante. [Windows-Bau der Hostbibliotheken](../.github/workflows/test63-host-r3.yml) angefordert. Lokale Quellprüfung bestanden. Laufzeitergebnis offen.
 
 23.12.2026 · [Zwei R2-Prozesse](FIELD63R2.md) mit drei Anfragen ausgewertet. Das zusätzliche R1-Duplikat wurde ausgeschlossen. [Messwerte](../verification/analysis63/field63r2.json) und [lokale Prüfung](../verification/analysis63/field63r2.py) ergänzt. Ursache der ungültigen Zielübergabe und Größe des Folgeprompts getrennt untersuchen.
 

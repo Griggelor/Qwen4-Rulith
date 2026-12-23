@@ -2,6 +2,8 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
+**R3 in Arbeit.** [Host-Prüfungen](../verification/test63/r3/protect.py), [Zustandsprüfung](../verification/test63/r3/health63r3.h) und [Kontextzähler](../verification/test63/r3/context.py) vor Auslieferung mit defekten und gesunden Eingaben prüfen. Separates Nano-Ziel mit 40 Blöcken zunächst auf Referenz-Prefill. Keine Änderung der Modellgewichte.
+
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Die bereits vorliegenden [R2-Messungen](FIELD63R2.md) zeigen zwei unabhängige Arbeitsaufträge.
 
 **Priorität 1 · Integrität vor Ausgabe.** Nach 115.132 Positionen erkennt R2 den defekten ersten Vorschlag. Alle 3.072 Komponenten der übergebenen Zielzeile sind laut Diagnose ungültig. A0/A1 und P0 messen die erste Abweichung im Prefill, bei der Zustandsübergabe und vor der Auswahl des ersten Zieltokens. Bei Zieldefekt Ausgabe und Wiederverwendung des betroffenen Zustands verhindern. Gruppierten Prefill und separaten Kopf einzeln gegen Referenz prüfen. Erst danach Durchsatz bewerten.
