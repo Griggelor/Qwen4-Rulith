@@ -4,9 +4,9 @@
 
 [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/AGENTS.md)
 
-**[Download Test63-Nano-Complete-R2](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973/artifacts/17667713112)** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
+**R2 field test on hold. Firefox blocked the download with a malware warning. Do not unblock or run the package.** · [Setup and controls](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/BUILD63.md) · [Checksums](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/docs/PORTABLE.md) · [Verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test63-strix/verification/test63/README.md)
 
-R2 retains the Jinja fix and suspends invalid Nano MTP proposals for the remainder of the response. Use only this package for the next field run. Extract once, select `hip` in Unsloth Studio and keep `.kpack` beside it. The launcher requests grouped prefill, adaptive MTP, the packed indexer and direct gather with automatic logging. Windows and synthetic CPU controls passed. GPU parity and throughput on gfx1151 remain open. The main engine baseline is unchanged.
+R2 retains the Jinja fix and suspends invalid Nano MTP proposals for the remainder of the response. The launcher requests grouped prefill, adaptive MTP, the packed indexer and direct gather with automatic logging. Windows and synthetic CPU controls passed. GPU parity and throughput on gfx1151 remain open. The main engine baseline is unchanged.
 
 ## Previous builds
 
