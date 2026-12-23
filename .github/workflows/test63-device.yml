@@ -1,0 +1,97 @@
+name: Test63 model-free index differential
+on:
+  push:
+    branches: [test63-strix]
+    paths: ['verification/test63/device/**','.github/workflows/test63-device.yml', 'verification/analysis63/archive.py', 'verification/analysis63/artifacts.json', 'verification/analysis63/native.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - run: python research/test63/stage.py work
+      - run: python research/test63/sdk.py
+      - name: Verify native Test44 backend and Test43 Studio inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test45/inputs.py
+
+      - name: Audit the Test63 package and its same-run build record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          repo='repos/Griggelor/Qwen4-Rulith'
+          pins,=json.loads(Path('verification/analysis63/artifacts.json').read_bytes())
+          assert pins['version']==63
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          run=api(f"{repo}/actions/runs/{pins['run']}")
+          assert run['conclusion']=='success' and run['head_branch']=='test63-strix'
+          assert run['head_sha']==pins['commit'] and run['path']=='.github/workflows/test63.yml'
+          for key,name in (('record','Test63-build-record'),('package','Test63-Studio-gfx1151')):
+              pin=pins[key]
+              path=Path(f"63-{key}.zip")
+              item=api(f"{repo}/actions/artifacts/{pin['id']}")
+              assert item['name']==name and not item['expired']
+              assert item['workflow_run']['id']==pins['run'] and item['workflow_run']['head_sha']==pins['commit']
+              with path.open('xb') as f:
+                  subprocess.run(['gh','api',f"{repo}/actions/artifacts/{item['id']}/zip"],stdout=f,check=True)
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              assert path.stat().st_size==item['size_in_bytes']==pin['bytes']
+              assert item['digest']=='sha256:'+digest and digest==pin['sha256']
+          with zipfile.ZipFile('63-record.zip') as z:
+              assert z.namelist()==['native63.json']
+              assert json.loads(z.read('native63.json'))==json.loads(Path('verification/analysis63/native.json').read_bytes())
+              Path('native63.json').write_bytes(z.read('native63.json'))
+          print('BEGIN_AUDIT',63,flush=True)
+          subprocess.run(['python','verification/analysis63/archive.py','63-package.zip',
+              pins['package']['sha256'],pins['commit'],'work/rulith/src/llama.cpp',
+              'work/test43.zip','native63.json'],check=True)
+          print('END_AUDIT',63,flush=True)
+
+      - name: Build the standalone diagnostic against the audited headers
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          cl.exe /nologo /std:c++17 /O2 /MT /EHsc /utf-8 /Iwork/rulith/src/llama.cpp/ggml/include verification/test63/device/index.cpp /Fe:probe.exe /link /Brepro /INCREMENTAL:NO
+          if errorlevel 1 exit /b 1
+          python -u verification/test63/device/pack.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-IndexCheck
+          path: Qwen4-Rulith_gfx1151_Test63-IndexCheck.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

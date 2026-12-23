@@ -1,0 +1,173 @@
+name: Test63 independent Studio artifact audit
+on:
+  push:
+    branches: [test63-strix]
+    paths: ['verification/test63/variants/**','.github/workflows/test63-audit.yml', 'verification/analysis63/archive.py', 'verification/analysis63/artifacts.json', 'verification/analysis63/native.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - run: python research/test63/stage.py work
+      - run: python research/test63/sdk.py
+      - name: Verify native Test44 backend and Test43 Studio inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test45/inputs.py
+
+      - name: Audit the Test63 package and its same-run build record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          repo='repos/Griggelor/Qwen4-Rulith'
+          pins,=json.loads(Path('verification/analysis63/artifacts.json').read_bytes())
+          assert pins['version']==63
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          run=api(f"{repo}/actions/runs/{pins['run']}")
+          assert run['conclusion']=='success' and run['head_branch']=='test63-strix'
+          assert run['head_sha']==pins['commit'] and run['path']=='.github/workflows/test63.yml'
+          for key,name in (('record','Test63-build-record'),('package','Test63-Studio-gfx1151')):
+              pin=pins[key]
+              path=Path(f"63-{key}.zip")
+              item=api(f"{repo}/actions/artifacts/{pin['id']}")
+              assert item['name']==name and not item['expired']
+              assert item['workflow_run']['id']==pins['run'] and item['workflow_run']['head_sha']==pins['commit']
+              with path.open('xb') as f:
+                  subprocess.run(['gh','api',f"{repo}/actions/artifacts/{item['id']}/zip"],stdout=f,check=True)
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              assert path.stat().st_size==item['size_in_bytes']==pin['bytes']
+              assert item['digest']=='sha256:'+digest and digest==pin['sha256']
+          with zipfile.ZipFile('63-record.zip') as z:
+              assert z.namelist()==['native63.json']
+              assert json.loads(z.read('native63.json'))==json.loads(Path('verification/analysis63/native.json').read_bytes())
+              Path('native63.json').write_bytes(z.read('native63.json'))
+          print('BEGIN_AUDIT',63,flush=True)
+          subprocess.run(['python','verification/analysis63/archive.py','63-package.zip',
+              pins['package']['sha256'],pins['commit'],'work/rulith/src/llama.cpp',
+              'work/test43.zip','native63.json'],check=True)
+          print('END_AUDIT',63,flush=True)
+
+      - name: Build opt-in launchers and compare all files against the audited original
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          python -u verification/test63/variants/pack.py
+      - name: Test PP from the extracted portable ZIP
+        run: |
+          python -u verification/test44/smoke.py --hip PP/hip --out work/smoke-PP
+          if ($LASTEXITCODE) {throw 'smoke PP'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/PP/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'nano PP'}
+      - name: Test Duo from the extracted portable ZIP
+        run: |
+          python -u verification/test44/smoke.py --hip Duo/hip --out work/smoke-Duo
+          if ($LASTEXITCODE) {throw 'smoke Duo'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Duo/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'nano Duo'}
+      - name: Test Index from the extracted portable ZIP
+        run: |
+          python -u verification/test44/smoke.py --hip Index/hip --out work/smoke-Index
+          if ($LASTEXITCODE) {throw 'smoke Index'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Index/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'nano Index'}
+      - name: Test Gather from the extracted portable ZIP
+        run: |
+          python -u verification/test44/smoke.py --hip Gather/hip --out work/smoke-Gather
+          if ($LASTEXITCODE) {throw 'smoke Gather'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Gather/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'nano Gather'}
+      - name: Test Trace from the extracted portable ZIP
+        run: |
+          python -u verification/test44/smoke.py --hip Trace/hip --out work/smoke-Trace
+          if ($LASTEXITCODE) {throw 'smoke Trace'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Trace/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'nano Trace'}
+      - name: Test TracePP from the extracted portable ZIP
+        run: |
+          python -u verification/test44/smoke.py --hip TracePP/hip --out work/smoke-TracePP
+          if ($LASTEXITCODE) {throw 'smoke TracePP'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/TracePP/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'nano TracePP'}
+      - name: Verify the same greedy tokens, prefix reuse and trace controls in all seven packages
+        run: python -u verification/test38/fixture.py verification/test63/variants/parity.py
+      - name: Check HTTP transport, interruption and durable mock writes through the packaged Duo launcher
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check --no-deps Jinja2==3.1.6 MarkupSafe==3.0.3
+          if ($LASTEXITCODE) {throw 'fixture dependencies'}
+          python -u verification/test38/fixture.py verification/test62/template_http.py "$pwd/Duo/hip/llama-server.exe" "$pwd/work/rulith/src/llama.cpp/models/templates/mistralai-NemoChonk.jinja"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-PP
+          path: Qwen4-Rulith_Portable_gfx1151_Test63-Nano-PP.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-Duo
+          path: Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Duo.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-Index
+          path: Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Index.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-Gather
+          path: Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Gather.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-Trace
+          path: Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Trace.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-TracePP
+          path: Qwen4-Rulith_Portable_gfx1151_Test63-Nano-TracePP.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

@@ -7,6 +7,8 @@
 
 **D0/I1.** Eindeutige IDs pro Position und die tatsächlich benutzte Filterreihenfolge verlangen. Das skalare FP32-Modell stimmt bei F16/F32-Schlüsseln überein. Vor einer Übernahme des Indexers fehlen WMMA-Vergleich, Reihenfolge, Attention und Durchsatz. Die [Paarprüfung](../verification/test63/metrics/README.md) lässt nur denselben Lauf für PP und TG gelten.
 
+**Paketprüfung.** Studio als Referenz erneut herunterladen, native Bilder und Quellen prüfen, PP, Duo, Index, Gather, Trace und TracePP getrennt erstellen. Vor einem Geräteversuch alle sieben Starter und die Kalt-/Warmkontrolle auf CPU vergleichen.
+
 ## Ausgangsplan bis Test62
 
 # Roadmap · Nano und Flash Next auf der Radeon 8060S

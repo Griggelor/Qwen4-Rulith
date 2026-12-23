@@ -1,0 +1,9 @@
+# Test63-IndexCheck · Vergleich ohne Modell
+
+Das optionale Prüfarchiv enthält die vollständige geprüfte Test63-Laufzeit und einen eigenen Vergleich in `hip/q4r-index-check.exe`. Die sieben Studio-Archive bleiben davon getrennt. Keine Installation oder Modellgewichte nötig. Studio und andere GPU-Lasten vorher schließen. Beide ZIP-Ebenen entpacken. Das Prüfprogramm per Doppelklick starten und die letzte Zeile beachten. Die Eingabetaste schließt das Fenster.
+
+Bei fehlender oder mehrdeutiger Radeon 8060S, weniger als 4 GiB gemeldeter freier Reserve oder inkompatibler Laufzeit wird die Prüfung abgelehnt. Die Reserve ist eine vorsichtige Vorgabe des isolierten Prüfprogramms. Sie trifft keine Aussage über den Speicherbedarf von Nano. Es gibt keinen Netzwerkzugriff, kein Modell, keinen Server und keine Änderung der Studio-Konfiguration.
+
+Pro Fall drei unveränderte Referenzläufe, dann der markierte Pfad. Die Abfragen nutzen vier Köpfe à 128, K mit F16 oder F32, Gewichte, sichtbare und verdeckte Zellen und gleiche Eingaben für alle vier Durchgänge. Geprüft werden jedes Float-Bit im Score und die Reihenfolge aller 2.048 IDs. Bei abweichender Referenz wird kein Vergleich akzeptiert. Der Geräteversuch schaltet HIP-Graphen nur im Kindprozess ab und verlangt mindestens einen echten `Q4R_INDEX63 dispatch=1`-Marker. Bei einer Abweichung die Index-Variante zurückstellen.
+
+92 Gerätefälle umfassen T=1–4 an zehn Zellgrenzen bis 262.144 sowie T=1–4, 5 und 16 mit zwei logischen Streams und teilweise geteilter Maske. T=5/16 sind Rückfallkontrollen. Der einmalige Prozessmarker belegt den speziellen Dispatch nicht für jede einzelne Form. `--cpu` ist die separate CI-Kontrolle mit 4.096 Zellen und zwei Schlüsseltypen. Auch ein Erfolg auf der Radeon prüft weder Graph-Replay, Attention, Gather, echte Modellzustände noch Geschwindigkeit. Keine automatische Aktivierung daraus ableiten.

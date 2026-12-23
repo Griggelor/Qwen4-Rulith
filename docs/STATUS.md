@@ -7,7 +7,7 @@
 | PASS | [Test62 neu aufgebauter Quellbaum](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51317366202) mit 152/152 Sollwerten. Test63 lokal aus demselben Bestand reproduziert, 153/153 Dateien. |
 | PASS | [Windows-Quellkette und Linux-Hostkontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51319050056), 153/153. Lokal 43 Python-Tests und separater C++/Python-Vergleich für den Textpfad. [F0-Metadaten](../verification/test63/f0/README.md) mit 81 Tensoren. |
 | FAIL | D1 mit 1.536 Vorzeichenspalten verfehlt das Maximum im [synthetischen Großversuch](../verification/test63/head/README.md). |
-| NOT_RUN | Windows-HIP-Paketabnahme, Parität mit realen Gewichten, Leistungsnachweis und Studio. |
+| NOT_RUN | Unabhängige Paketabnahme, Parität mit realen Gewichten, Leistungsnachweis und Studio. |
 | BLOCKED | Aktiver TensorFold-Pfad und Verteilung zusätzlicher Gewichte. |
 
 ## Chronik Test63
@@ -20,6 +20,8 @@
 23.12.2026 · [43 CPU-Tests in CI](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51320640348) bestanden. Lokal sechs zusätzliche Fälle für die [Paarbildung](../verification/test63/metrics/README.md) und den [Vierkopfvergleich](../verification/test63/tiles/README.md). [Vier unveränderte Quellfunktionen](../verification/test63/sampling/README.md) separat kompiliert und mit synthetischen Ziehungen geprüft. Doppelte IDs innerhalb einer Vorschlagsverteilung liefern nur den ersten Eintrag und sind für einen neuen Pfad ausgeschlossen.
 
 23.12.2026 · [49 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321260237) auf dem erweiterten Stand bestanden. Windows-CPU-Tests für Werkzeugrouten, unabhängiges Rücklesen, 130k-Text und PNG sowie ein eigener [Einlass- und Rundentest](../verification/test63/windows/trace.py) vorbereitet. Der kleine Zulassungsversuch benutzt eine getrennte Testkopie.
+
+23.12.2026 · [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682) bestanden. Acht DLLs und beide GitHub-Archive für die [unabhängige Kontrolle](../verification/analysis63/artifacts.json) festgeschrieben. [Zulassung und Rundenbilanz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321733372) sowie [Werkzeuge, langer Text und PNG](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321733201) bestanden. 148 kontrollierte Aufrufe mit 20 isolierten Speicherungen und 108 gezielten Unterbrechungen. 130.000 frische synthetische Textpositionen auf CPU.
 
 ## Archiv bis Test62
 
