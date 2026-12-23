@@ -1,0 +1,132 @@
+{
+  "long": {
+    "cached": 0,
+    "completed": false,
+    "images": 9,
+    "prompt": 115132,
+    "rows": 7017
+  },
+  "mtp": {
+    "accepted": 240,
+    "cached": [
+      2048,
+      5763
+    ],
+    "following": 743,
+    "generated": [
+      406,
+      339
+    ],
+    "gpu": [
+      {
+        "count": 8,
+        "median_us": {
+          "dense": 119.46,
+          "fa": 0.0,
+          "gdn": 0.0,
+          "head": 0.0,
+          "index": 0.0,
+          "moe": 0.0,
+          "span": 173.22,
+          "topk": 0.0
+        },
+        "nodes": 18,
+        "width": 1
+      },
+      {
+        "count": 6,
+        "median_us": {
+          "dense": 440.22,
+          "fa": 34.2,
+          "gdn": 0.0,
+          "head": 3815.14,
+          "index": 13.34,
+          "moe": 167.78,
+          "span": 4659.12,
+          "topk": 60.76
+        },
+        "nodes": 50,
+        "width": 1
+      },
+      {
+        "count": 17,
+        "median_us": {
+          "dense": 446.6,
+          "fa": 22.16,
+          "gdn": 0.0,
+          "head": 3773.64,
+          "index": 14.64,
+          "moe": 172.84,
+          "span": 4652.76,
+          "topk": 58.96
+        },
+        "nodes": 55,
+        "width": 1
+      },
+      {
+        "count": 8,
+        "median_us": {
+          "dense": 18661.94,
+          "fa": 796.44,
+          "gdn": 915.22,
+          "head": 3791.58,
+          "index": 204.64,
+          "moe": 12523.02,
+          "span": 41107.72,
+          "topk": 83.04
+        },
+        "nodes": 1473,
+        "width": 4
+      }
+    ],
+    "hits": [
+      329,
+      125,
+      32,
+      17
+    ],
+    "milliseconds": 30920.603,
+    "ms_per_round": 61.472,
+    "offered": 1509,
+    "rounds": 503,
+    "tps": 24.029
+  },
+  "target": {
+    "accepted": 0,
+    "cached": [
+      0
+    ],
+    "following": 290,
+    "generated": [
+      291
+    ],
+    "gpu": [
+      {
+        "count": 4,
+        "median_us": {
+          "dense": 18225.04,
+          "fa": 174.98,
+          "gdn": 434.18,
+          "head": 3701.72,
+          "index": 150.18,
+          "moe": 4762.74,
+          "span": 31241.04,
+          "topk": 262.9
+        },
+        "nodes": 1485,
+        "width": 1
+      }
+    ],
+    "hits": [
+      290,
+      0,
+      0,
+      0
+    ],
+    "milliseconds": 9597.365,
+    "ms_per_round": 33.094,
+    "offered": 0,
+    "rounds": 290,
+    "tps": 30.217
+  }
+}

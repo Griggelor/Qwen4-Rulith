@@ -1,0 +1,83 @@
+name: Test63 Nano Complete R2 with Nano draft recovery
+on:
+  push:
+    branches: [test63-strix]
+    paths: ['verification/test63/recovery/host.json', 'verification/test63/recovery/package.py', 'verification/test63/recovery/fault.py', 'verification/test63/recovery/unit.py', '.github/workflows/test63-r2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  template:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check special values, masks and valid prefix retention
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          python verification/test63/recovery/unit.py
+      - name: Fetch and authenticate the previous single package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib,json,subprocess,zipfile
+          from pathlib import Path
+          pin=json.loads(Path('verification/analysis63/complete.json').read_bytes())
+          assert pin['id']==17663690541
+          with open('old.zip','xb') as f:
+              subprocess.run(['gh','api',f"repos/Griggelor/Qwen4-Rulith/actions/artifacts/{pin['id']}/zip"],stdout=f,check=True)
+          assert hashlib.sha256(Path('old.zip').read_bytes()).hexdigest()==pin['digest']=='0e6eeaceafbdaffe7e939aacbefd2b2ecca51355c8dfff91d2c7d0591407e1ba'
+          with zipfile.ZipFile('old.zip') as z:
+              assert len(z.namelist())==335
+              z.extractall('Old')
+      - name: Verify the internal host build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json,subprocess
+          from pathlib import Path
+          pin=json.loads(Path('verification/test63/recovery/host.json').read_bytes())
+          repo='repos/Griggelor/Qwen4-Rulith'
+          run=json.loads(subprocess.check_output(['gh','api',f"{repo}/actions/runs/{pin['run']}"]))
+          assert run['conclusion']=='success' and run['head_branch']=='test63-strix'
+          assert run['head_sha']==pin['commit'] and run['path']=='.github/workflows/test63-host-r2.yml'
+          with open('common.zip','xb') as f:
+              subprocess.run(['gh','api',f"{repo}/actions/artifacts/{pin['id']}/zip"],stdout=f,check=True)
+      - name: Check manifest, PE imports, and exact three-file change
+        run: python verification/test63/recovery/package.py
+      - name: Faulty draft norm, target equality, subsequent requests
+        run: python -u verification/test38/fixture.py verification/test63/recovery/fault.py
+      - name: Old failure, control and original public template on R2
+        run: python -u verification/test38/fixture.py verification/test63/template/regression.py
+      - name: Check tool generation and interruption with the public Nano template
+        run: |
+          python -m pip install --only-binary=:all: --disable-pip-version-check --no-deps Jinja2==3.1.6 MarkupSafe==3.0.3
+          if ($LASTEXITCODE) {throw 'fixture dependencies'}
+          python -u verification/test38/fixture.py verification/test62/template_http.py "$pwd/Complete/hip/llama-server.exe" "$pwd/nano63.jinja"
+      - name: Compare with the previous package and test inherited settings
+        run: python -u verification/test38/fixture.py verification/test63/template/controls.py
+      - name: Native smoke and rollback with synthetic tensors
+        run: |
+          python -u verification/test44/smoke.py --hip Complete/hip --out smoke-R2
+          if ($LASTEXITCODE) {throw 'smoke R2'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Complete/hip/llama-server.exe"
+      - name: Verify the final files after testing
+        run: python verification/test63/recovery/package.py verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Nano-Complete-R2
+          path: Complete/
+          include-hidden-files: true
+          compression-level: 5
+          if-no-files-found: error
+          retention-days: 30

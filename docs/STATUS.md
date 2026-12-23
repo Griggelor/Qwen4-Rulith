@@ -16,6 +16,8 @@
 
 ## Chronik Test63
 
+23.12.2026 · [R1-Gerätebefund](FIELD63R1.md) und [R2-Hostbau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51345895978). Lokale Prüfung des Schutzes mit leeren, maskierten und nicht endlichen Werten sowie neun Präfixfällen bestanden. Windows-Prüfung mit künstlich defektem MTP-Kopf vorbereitet.
+
 23.12.2026 · Jinja-Start gelungen. Erster langer Bildlauf endet im Draft-Sampler bei fehlendem endlichem Anfang der Kandidatenliste. Zwei kurze MTP-Antworten mit 24,02 und 24,04 Tokens/s, eine separate Zielantwort mit 30,22. R2 schützt den Einzelslot von Nano und lässt bereits gültige Vorschläge verifizieren. Ursache der ungültigen Zeile und Gerätekontrolle offen.
 
 23.12.2026 · [Lemonade und Gufo 0.44](GUFO63.md) als externe warme Vergleichsmessung dokumentiert. Lange Antwort mit 49,1 Tokens/s bei 1.665 Ausgabetokens und 826 Runden. Sechs Kontextablehnungen im Ausschnitt. Kein Messwert für kalten 130k-Prefill. Keine Änderung an R1.
