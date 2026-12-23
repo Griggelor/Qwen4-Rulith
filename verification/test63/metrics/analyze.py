@@ -16,6 +16,10 @@ NUMBER = re.compile(r'[0-9]{1,18}(?:\.[0-9]{1,9})?\Z')
 SOURCES = {'mtp', 'copy', 'lookup', 'target', 'dflash2', 'replay', 'restore', 'lexicon', 'phrase'}
 
 
+OPTIONS63 = frozenset(("Q4R_NANO_PREFILL62 Q4R_NANO_TABLE62 Q4R_NANO_INDEX63 Q4R_NANO_GATHER63 "
+                       "Q4R_RUNTIME_LOG Q4R_TRACE63 Q4R_NANO60_TRACE Q4R_GPU62 Q4R_NANO_EXPERT63 Q4R_NANO_MIX63").split())
+
+
 def number(d, key, integer=False):
     value = d[key]
     if not (INTEGER if integer else NUMBER).fullmatch(value):
@@ -47,6 +51,8 @@ def summarize(lines, build):
     model = None
     variant = 'base_or_external'
     observed = {}
+    options = {}
+    planner = Counter()
     counts = Counter()
     sources = defaultdict(Counter)
     image_chunks = image_rows = 0
@@ -86,6 +92,17 @@ def summarize(lines, build):
                 if observed['launcher_requested'] > 1:
                     raise ValueError('variant requested')
             if variant in ('Trace','TracePP','Complete'): counts['diagnostic'] += 1
+        elif tag == 'OPTION63':
+            counts['diagnostic'] += 1
+            key = d['key']
+            if key not in OPTIONS63 or key in options or n('matched')>1 or n('inherited')>1:
+                raise ValueError('option')
+            options[key] = dict(matched=n('matched'), inherited=n('inherited'))
+        elif tag == 'COMPLETE63':
+            counts['diagnostic'] += 1
+            if 'permitted' in observed or n('diagnostic')!=1 or n('permitted')>1 or n('timeline_override')>1:
+                raise ValueError('complete marker')
+            observed.update(permitted=n('permitted'), timeline_override=n('timeline_override'))
         elif tag == 'ENGINE55':
             engines += 1
             if n('slots') != 1: raise ValueError('slots')
@@ -103,6 +120,18 @@ def summarize(lines, build):
             counts['adaptive_width_'+str(n('width'))] += 1
         elif tag == 'NANO_PREFILL62' and d.get('dispatch') == '1':
             observed['gather_dispatch_seen'] = 1
+        elif tag == 'NANO_PREFILL62' and ('reason' in d or 'backend' in d):
+            counts['diagnostic'] += 1
+            if d.get('backend') == 'supported':
+                planner['pp_supported'] += 1
+            elif d.get('reason') in ('candidate','guard_or_budget','veto','backend_unsupported','cache_shape_or_type'):
+                planner['pp_'+d['reason']] += 1
+        elif tag == 'GATHER63' and 'materialized' in d:
+            counts['diagnostic'] += 1
+            for key in ('requested','eligible','supported','materialized'):
+                if n(key)>1: raise ValueError('graph flag')
+                planner['gather_'+key] += n(key)
+            planner['gather_reports'] += 1
         elif tag == 'MTP62' and 'dense' in d:
             observed['dense_seen'] = n('dense')
         elif tag in ('INDEX63','GATHER63') and d.get('dispatch') == '1':
@@ -231,6 +260,13 @@ def summarize(lines, build):
     if image_chunks: counts['issues'] += 1
     if starts['TEST63'] and starts['TEST62'] and observed['test63_enabled'] > observed['test62_enabled']:
         raise ValueError('inconsistent master')
+    if variant=='Complete':
+        observed['option_summary_consistent'] = bool(
+            'permitted' in observed and
+            set(options) == (OPTIONS63 if observed['permitted'] else set()) and
+            sum(1-item['inherited'] for item in options.values())==observed['launcher_set'] and
+            sum(item['matched'] for item in options.values())==observed['launcher_matched'] and
+            observed['launcher_requested']==int(observed['launcher_matched']==len(OPTIONS63)))
     source_totals = {k: dict(v) for k, v in sorted(sources.items())}
     sums = {k: sum(v[k] for src,v in sources.items() if src not in ('target','restore')) for k in ('rounds', 'offered', 'accepted')}
     expected = {'rounds': sum(r['verifies'] for r in rows), 'offered': sum(r['drafted'] for r in rows), 'accepted': sum(r['accepted'] for r in rows)}
@@ -243,6 +279,7 @@ def summarize(lines, build):
     return {'schema': 1, 'build': build, 'model': model, 'variant': variant,
             'status': 'UNQUALIFIED', 'qualification_reason': 'single_log_no_pair_or_correctness_evidence',
             'external_effect': 'NOT_VERIFIED', 'hardware_parity': 'NOT_VERIFIED',
+            'options63': options, 'graph_reports63': dict(planner),
             'observed': observed, 'diagnostic': bool(counts['diagnostic']),
             'issues_seen': bool(counts['issues']), 'counts': dict(counts),
             'rates': rates(rows), 'requests': rows, 'sources': source_totals,

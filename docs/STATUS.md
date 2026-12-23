@@ -16,6 +16,8 @@
 
 23.12.2026 · Für den Feldversuch wird genau **ein** [Komplettkandidat](../verification/test63/complete/build.py) gebaut. PP, Tabellenregler, Index und Gather werden gemeinsam angefordert. Für PP gibt es Plan-, Fallback-, Dispatch- und Requestdaten, für kurze Graphen zusätzlich GPU-Stichproben. Kein Durchsatznachweis aus diesem Diagnoseprofil. Einzelpakete nur noch als interne Kontrollen.
 
+23.12.2026 · Der [Auswerter](../verification/test63/metrics/README.md) prüft die zehn Vorwahlen und trennt Planmeldung, Backend-Aufruf und tatsächliche Runden. 16 lokale Auswertetests bestanden. In den Optionsmeldungen stehen keine geerbten Werte, Pfade oder Inhalte.
+
 
 23.12.2026 · Erste Auflage auf [550d20d](https://github.com/Griggelor/Qwen4-Rulith/commit/550d20da5e8209a9d74e073925e1342800d3148a). [Engine-Diff](../research/test63/engine.patch), [Messwerkzeuge](../verification/test63/metrics/README.md), [Samplerprüfung](../research/test63/mix/README.md), [Indexer](../research/test63/index/README.md). Diagnose, gemischter Schattenvergleich, gepackter Indexer und kurzer K/V-Gather separat schaltbar. Der Standard verändert die Vorschläge und das Sampling nicht. Keine Freigabe über CPU-Ergebnisse.
 

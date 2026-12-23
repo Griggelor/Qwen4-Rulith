@@ -112,6 +112,31 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(r['round63_accounting'], 'NOT_OBSERVED')
         self.assertEqual(r['status'], 'UNQUALIFIED')
 
+    def test_complete_real_markers(self):
+        rows=list(log())
+        opts=[f'Q4R_OPTION63 key={key} inherited=0 matched=1' for key in sorted(a.OPTIONS63)]
+        rows[0:0]=opts+['Q4R_VARIANT63 profile=Complete set=10 requested=1 matched=10',
+            'Q4R_COMPLETE63 permitted=1 timeline_override=0 diagnostic=1',
+            'Q4R_NANO_PREFILL62 candidate layer=9 group=0 band=0 bytes=0 reason=guard_or_budget',
+            'Q4R_NANO_PREFILL62 graph layer=9 start=0 rows=32 backend=supported',
+            'Q4R_GATHER63 layer=9 rows=4 cells=4096 requested=1 eligible=1 supported=1 materialized=0 reason=direct']
+        r=a.summarize(rows,BUILD)
+        self.assertTrue(r['observed']['option_summary_consistent'])
+        self.assertEqual(r['graph_reports63']['pp_guard_or_budget'],1)
+        self.assertEqual(r['graph_reports63']['gather_supported'],1)
+        self.assertNotIn('gather63_dispatch_seen',r['observed'])
+        self.assertNotIn('gather_dispatch_seen',r['observed'])
+        self.assertFalse(a.summarize(rows[1:],BUILD)['observed']['option_summary_consistent'])
+        with self.assertRaises(ValueError):
+            a.summarize(['Q4R_OPTION63 key=PRIVATE inherited=1 matched=0']+rows,BUILD)
+    def test_complete_veto(self):
+        rows=['Q4R_VARIANT63 profile=Complete set=0 requested=0 matched=0',
+              'Q4R_COMPLETE63 permitted=0 timeline_override=1 diagnostic=1']+list(log())
+        r=a.summarize(rows,BUILD)
+        self.assertTrue(r['observed']['option_summary_consistent'])
+        self.assertEqual(r['observed']['timeline_override'],1)
+        self.assertTrue(r['diagnostic'])
+        self.assertEqual(r['options63'],{})
     def test_pairs_range(self):
         result = a.pairs([{'a':{'pp_tps':x},'b':{'pp_tps':x+2}} for x in (1,2,3)])
         self.assertEqual(result['metrics']['pp_tps']['delta_b_minus_a'], [2,2,2])

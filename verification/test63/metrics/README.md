@@ -38,7 +38,11 @@ Test63 kann zusätzlich zum alten `TEST62`-Marker einen `TEST63`-Marker desselbe
 
 Die Diagnose gruppiert E0 nach Zeilenzahl und prüft U, Häufigkeiten und 10 Routen pro Zeile. Defekte Proben werden gezählt und verworfen. W1 und W2 liegen innerhalb von MoE. Der GPU-Zeitbereich, überlappende Kategorien und inklusive Bildzeiten dürfen nicht addiert werden. Die Zahl der Bildabschnitte ist keine Bildanzahl. Auch bei 7.017 Zeilen muss die Zuordnung zu neun Bildern extern belegt werden. Diagnoseprofile einschließlich der Speicher- und Rundenausgabe bleiben vom Durchsatzvergleich getrennt.
 
-## Enger A/B-Test für den kalten 130k-Textfall
+## Einzellauf mit Nano-Complete
+
+Die Studio-Nutzung benötigt weder Python noch einen manuellen Profilwechsel. Für die spätere Entwicklerauswertung liefert `options63` nur die zehn erlaubten Schalternamen und die beiden Bits für Übernahme und Übereinstimmung. `option_summary_consistent` prüft die Bilanz des Starters. Eine fehlende Meldung oder eine Abweichung bleibt erkennbar. Ein geerbtes `STRIX_GPU_TIMELINE` wird nur als gesetztes Bit gemeldet. `graph_reports63` erfasst die vom Planer gemeldeten Gründe und die Gather-Entscheidungen. Die Gründe können auch kurze Graphen oder die Initialisierung betreffen. Nur ein expliziter Dispatch setzt den zugehörigen Backend-Marker. Die Häufigkeit von Graphmeldungen zählt keine tatsächlichen GPU-Wiederholungen. Complete wird in jedem Fall als Diagnose geführt.
+
+## Interner A/B-Test für den kalten 130k-Textfall
 
 Entwickler können ab Python 3.11 mit `python verification/test63/metrics/campaign.py <private.json>` eine private Liste aus mindestens drei abwechselnden PP/Kandidat-Paaren prüfen. Für jeden Lauf einen neu gestarteten, bereits geladenen Ein-Slot-Server mit genau einer Anfrage verwenden. Nur derselbe Test63-Bau, gleiche 2.048er Batchgrößen, beide historischen Tabellen, 262.144 Kapazität, null Wiederverwendung und 131.072 frische Textpositionen mit mindestens 512 Ausgabetokens. Je Serie nur Duo, Index oder Gather. Duo braucht Standard-Seed, echte adaptive Wahl und MTP-Vorschläge. Alle Varianten brauchen einen belegten gruppierten PP-Aufruf. Der erste Dispatch kann bereits bei der Graphaufnahme erfolgen. Deswegen bleibt die Gerätebestätigung extern.
 
