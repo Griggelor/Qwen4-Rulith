@@ -1,6 +1,8 @@
 # Test65 · Nano Vision auf Strix Halo
 
-**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Windows-Bau und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+**Test65 in Arbeit.** [BF16 und FP32](TEST65.md) · Q4_K_XL und Q8_0-MTP bleiben erhalten. Paket- und Gerätetest offen. Bis zur Paketprüfung gilt der folgende Stand.
+
+[Windows-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51448845395) PASS. Alle vier generierten Quelldateien stimmen nach Berücksichtigung des abschließenden Zeilenumbruchs im eingebetteten Header mit den CI-Prüfsummen überein. Alle bisherigen benannten Exporte beider Bibliotheken bleiben erhalten. [Fixierte Module](../verification/test65/host.json). Paketprüfung läuft.
 
 [Erster Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51447735939) vor der Kompilierung abgebrochen. Der Importpfad zum bestehenden Bauwerkzeug ist an die neue Verzeichnistiefe angepasst.
 

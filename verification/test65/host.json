@@ -1,0 +1,29 @@
+{
+  "commit": "3fdd5cd92babaaddddf6e08a1ab2e96e9482a75a",
+  "run": 51448845395,
+  "id": 17715005133,
+  "label": "internal-65-link-inputs",
+  "digest": "49a33c18269837a1ad09746fd5538d918325ddceb3266f16b4c0cae6da88ae56",
+  "images": {
+    "ggml-hip.dll": {
+      "bytes": 135567360,
+      "sha256": "2b37ab65aedbb49ddce7ad1bdda086d2b3efe734bfed38a8c99d9d0a7decebcb"
+    },
+    "mtmd.dll": {
+      "bytes": 2174464,
+      "sha256": "2da95e317910c56357b02b15870688f74c1cb998a837825ef0d90994d493acb7"
+    }
+  },
+  "inputs": {
+    "clip.cpp": "6e76cdb6c515dcce6ffbf61ffd4959a0206e654c6dff7ca45c0f63807d580e02",
+    "ggml/src/ggml-cuda/ggml-cuda.cu": "a588f3141a091e9509d1df1dec83f19ea2d3ae9f28e661642dd003c8a8757d1e",
+    "models/models.h": "ec2ff81e6e306dbded3db4fb7fc41fa037c5784343c25e400b909fc382ffa5df",
+    "models/pixtral.cpp": "cae02d2f2edf0a625afac954ff1aabcba3ad66488a0728c90dced8584a3666eb"
+  },
+  "output": {
+    "clip.cpp": "4c55740a8b6bca5f0a3da111306c7a91e2543d32f937326880592843875ab093",
+    "ggml/src/ggml-cuda/ggml-cuda.cu": "1fe147742012ccb78cbf4d0583889471cbde215dfd58fc86493e137461be5891",
+    "models/models.h": "d5f7ce10614455264d5c19879517dde113e8a195093184753bf29068bdf7f75e",
+    "models/pixtral.cpp": "722aebb74dc9b0ec78623a7ae1c385ffaa5d91ca28e9998006f586bc3a3aa868"
+  }
+}
