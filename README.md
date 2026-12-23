@@ -1,6 +1,14 @@
 # Qwen4-Rulith
 
-**23.12.2026 · Nano zuerst** · [Arbeitsplan für Test63](docs/NANO_BACKLOG63.md) · [Basalt, DFlash2 und Nachdraften](docs/NANO_MULTISTEP63.md) · [Rulith und Gufo bis zum HIP-Kernel](docs/NANO_TRACE63.md) · [Flash Next mit +50 % Prefill als Ziel](docs/FLASH_PP63.md) · [Roadmap](docs/ROADMAP.md). Test62 bleibt der Paketstand.
+**Test63 für Unsloth Studio auf Windows x64, HIP, gfx1151.** Für Nano zuerst die PP-Referenz und anschließend Duo mit demselben Langchat prüfen. Duo kombiniert die gruppierte Suche während des Promptaufbaus mit der adaptiven MTP-Breite. Die Geschwindigkeit und Qualität auf der Radeon 8060S sind noch offen.
+
+[Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) · [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) · [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) · [Nano-Index](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659882975) · [Nano-Gather](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660106376) · [Nano-Trace](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659528958) · [Nano-TracePP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17658614402)
+
+[Einstieg](docs/START_HERE.md) · [Prüfsummen](docs/PORTABLE.md) · [Schalter und Grenzen](docs/BUILD63.md) · [Prüfnachweise](verification/test63/README.md) · [Stand](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Nano-Backlog](docs/NANO_BACKLOG63.md)
+
+Jedes Paket in einen neuen Ordner entpacken, einschließlich der zweiten ZIP-Ebene. In Studio `hip` wählen. `.kpack` bleibt daneben. Die Diagnoseprofile dienen ausschließlich der Messung. [Separater IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956) für einen Vergleich ohne Modellgewichte. [Anleitung](verification/test63/device/README.md).
+
+## Vorgänger Test62
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md). Rulith Test62 bleibt als Vergleich verfügbar.
 

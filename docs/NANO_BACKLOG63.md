@@ -1,8 +1,27 @@
 # Nano · Arbeitsvorrat für Test63
 
+**Umsetzung am 23.12.2026 auf [test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix).** [Erster Bau und Grenzen](BUILD63.md) · [Prüfprotokoll](../verification/test63/README.md) · [Nächste Entscheidungen](ROADMAP.md). Die Kästchen unten stehen für die vollständige Abnahme des jeweiligen Versuchs. Ein CPU-Test oder ein neuer Schalter reicht dafür allein nicht. Der ursprüngliche Plan bleibt mit seinen Abhängigkeiten lesbar.
+
+| Bereich | Was jetzt vorliegt | Noch erforderlich |
+| --- | --- | --- |
+| A0–A3, R0 | Matrix, Zähler, lokale Auswertung, Phasenproben, eng begrenzte Paarauswertung | Private Identitäten, echte Runden-/GPU-Korrelation, separate Reserven, Client-TTFT |
+| D0, D1, H0 | Vier echte Samplerfunktionen geprüft, CPU-Kandidatentest in voller Dimension einschließlich Fehlschlag | Echte Logits, Präsenz, Grammatik, RNG, Speicher und Zeit für den Vorschlag |
+| D2–D5, H1 | Zielprüfung unverändert | Erst nach gemessener Vorschlagsqualität, exakter Korrektur und Kostenbeleg |
+| E0–E2 | Diagnose für Expertenmultiplikität und W1/W2-Zeitfenster | Gerätehistogramme, Q8_1-Gruppen, Nutzen pro Ausführungsbreite |
+| G1–G3 | GDP-Rekurrenz und Faltung im Zeitbericht getrennt | Tatsächliche Mehrfacharbeit und Zustandskosten vor weiteren Fusionen |
+| I0–I4 | CPU-Orakel, I1 und I4 separat schaltbar, I2-Mengenvergleich, optionaler Gerätetest | Reale WMMA-Scores, geordnete IDs, K/V-Sichtbarkeit, Attention, Fallback und Zeit. I3 erst mit validierter Auswahl |
+| P0–P6 | Proben, Budgetrechnung, P3-Kostenplaner und synthetischer Bildtest | Fünf Präfixtiefen, Projektion, Routen, Projektor, vollständiger Kaltlauf mit denselben Bildern |
+| L1–L4 | Bestätigter Text im Schatten, synthetische Zustands- und Werkzeugprüfungen | Sichere Segmentgrenzen, Wiederholung, gültige MTP-Zeilen und Zeit bis zum bestätigten Ergebnis |
+| R1–R5 | R2-Schatten und CPU-Referenz, drei Bäume und Kostenwahl separat geprüft | Reale Quellen, Cache-Epochen, serielle Gegenprobe, Zustand je Elternknoten. Kein aktiver Baum |
+| F0–F3 | Originalheader und Konfiguration gegen Sollschema geprüft | Vollständige lokale Datei, Lizenz, Tokenizer, Abgriffe und Zustandsparität. Keine Gewichte im Paket |
+| M0–M1 | Kein zusätzlicher spekulativer Gerätezustand | Ressourcennachweis und sichere Rücknahme vor Vorarbeit oder KV-Wiederverwendung |
+| Z1–Z3 | CI-Kontrollen und isolierte Testpakete | Parität, drei alternierende Paare, echte Aufgabe und Gegenversuche auf gfx1151. Keine automatische Übernahme |
+
+## Ursprüngliche Untersuchung
+
 23.12.2026 · [Quellbefunde, Rechnungen und Zeilenangaben](NANO_TRACE63.md) · [CPU-Prüfblock](NANO_PROOFS63.md) · [Mehrschrittanalyse](NANO_MULTISTEP63.md) · [15 neue Pakete](#7-mehrere-quellen-und-gemeinsame-verifikation) · [Test62-Basis](BUILD62.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md) · [Roadmap](ROADMAP.md)
 
-**Zwischenziel** sind 2.000 PP und 50, später 70 Tok/s bei rund 130k, einschließlich einer korrekten Agentenaufgabe. Forschungsziel sind 2.500–3.000 PP und 100–130 TG. 34 bisherige und 15 zusätzliche Pakete ergeben 49 prüfbare Arbeitsschritte. Gegen Gufo zusätzlich Zeit bis zum bestätigten Ergebnis bei identischem Auftrag vergleichen. Referenz ist Test62-Nano-PP, ein Slot, Windows HIP gfx1151. Alle folgenden Änderungen sind Vorschläge. **Noch kein Test63-Bau.** Keine neue Anforderung an Studio, keine neue Installation, kein Eingriff in Flash oder Muse. Alle neuen Kriterien für lokale Zeitgewinne unten sind vorgeschlagene Entscheidungshilfen. Die durchgängige Qualifikation bleibt maßgeblich.
+**Zwischenziel** sind 2.000 PP und 50, später 70 Tok/s bei rund 130k, einschließlich einer korrekten Agentenaufgabe. Forschungsziel sind 2.500–3.000 PP und 100–130 TG. 34 bisherige und 15 zusätzliche Pakete ergeben 49 prüfbare Arbeitsschritte. Gegen Gufo zusätzlich Zeit bis zum bestätigten Ergebnis bei identischem Auftrag vergleichen. Referenz ist Test62-Nano-PP, ein Slot, Windows HIP gfx1151. Die folgenden Kriterien beschreiben die Planung vor dem ersten Test63-Bau. Keine neue Anforderung an Studio, keine neue Installation, kein Eingriff in Flash oder Muse. Alle neuen Kriterien für lokale Zeitgewinne unten sind vorgeschlagene Entscheidungshilfen. Die durchgängige Qualifikation bleibt maßgeblich.
 
 ## Reihenfolge
 

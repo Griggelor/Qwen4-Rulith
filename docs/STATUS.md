@@ -1,33 +1,38 @@
 # Test63 · Nano auf gfx1151 · 23.12.2026
 
-**Entwicklung auf `test63-strix`.** [Roadmap](ROADMAP.md) · [Arbeitspakete](NANO_BACKLOG63.md). Der letzte bestätigte Paketstand bleibt bis zum Abschluss der Prüfungen Test62.
+[Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-| Status | Prüfung |
+**Letzter gebauter Stand ist Test63.** [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) als Referenz, [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) als erster kombinierter Versuch. [Standardpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) ohne neue Vorwahl. [Test62](BUILD62.md) bleibt erhalten. Letzter dokumentierter Gerätevergleich ist [FIELD62](FIELD62.md). Keine Test63-Tok/s-Messung am Zielgerät.
+
+| Status | Nachweis |
 | --- | --- |
-| PASS | [Test62 neu aufgebauter Quellbaum](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51317366202) mit 152/152 Sollwerten. Test63 lokal aus demselben Bestand reproduziert, 153/153 Dateien. |
-| PASS | [Windows-Quellkette und Linux-Hostkontrollen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51319050056), 153/153. Lokal 43 Python-Tests und separater C++/Python-Vergleich für den Textpfad. [F0-Metadaten](../verification/test63/f0/README.md) mit 81 Tensoren. |
-| FAIL | D1 mit 1.536 Vorzeichenspalten verfehlt das Maximum im [synthetischen Großversuch](../verification/test63/head/README.md). |
-| NOT_RUN | Unabhängige Paketabnahme, Parität mit realen Gewichten, Leistungsnachweis und Studio. |
-| BLOCKED | Aktiver TensorFold-Pfad und Verteilung zusätzlicher Gewichte. |
+| PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682), [sechs isolierte Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134), unveränderte acht DLLs in allen sieben Paketen. 335 Archiveinträge, 23 PE-Dateien, 4.318 lokale Importverweise und 153 bestätigte Quelldateien. |
+| PASS | [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321260310), 49 Python-Tests, isolierte Windows-Einlasskontrolle, 130.000 synthetische Textpositionen, PNG, Werkzeugtransport und unabhängiges Rücklesen. [IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956) mit eigener CPU-Kontrolle. |
+| FAIL | [D1 mit 1.536 Vorzeichenspalten](../verification/test63/head/README.md) verlor im synthetischen Einzelversuch den besten Kandidaten. Der volle Zielkopf bleibt aktiv. |
+| NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, reale Gewichte, Nutzer-Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und Gufo-Vergleich. |
+| BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
 
 23.12.2026 · Erste Auflage auf [550d20d](https://github.com/Griggelor/Qwen4-Rulith/commit/550d20da5e8209a9d74e073925e1342800d3148a). [Engine-Diff](../research/test63/engine.patch), [Messwerkzeuge](../verification/test63/metrics/README.md), [Samplerprüfung](../research/test63/mix/README.md), [Indexer](../research/test63/index/README.md). Diagnose, gemischter Schattenvergleich, gepackter Indexer und kurzer K/V-Gather separat schaltbar. Der Standard verändert die Vorschläge und das Sampling nicht. Keine Freigabe über CPU-Ergebnisse.
 
 
-23.12.2026 · [Zustands- und Werkzeugreferenz](../verification/test63/replay/README.md), [PP-Planer](../verification/test63/prefill/README.md), [Runden- und Expertenbilanz](../verification/test63/metrics/README.md). Die erste HIP-Kompilierung läuft separat. Keine Messung am Benutzergerät.
+23.12.2026 · [Zustands- und Werkzeugreferenz](../verification/test63/replay/README.md), [PP-Planer](../verification/test63/prefill/README.md), [Runden- und Expertenbilanz](../verification/test63/metrics/README.md). Die erste HIP-Kompilierung wurde separat gestartet. Keine Messung am Benutzergerät.
 
 23.12.2026 · [43 CPU-Tests in CI](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51320640348) bestanden. Lokal sechs zusätzliche Fälle für die [Paarbildung](../verification/test63/metrics/README.md) und den [Vierkopfvergleich](../verification/test63/tiles/README.md). [Vier unveränderte Quellfunktionen](../verification/test63/sampling/README.md) separat kompiliert und mit synthetischen Ziehungen geprüft. Doppelte IDs innerhalb einer Vorschlagsverteilung liefern nur den ersten Eintrag und sind für einen neuen Pfad ausgeschlossen.
 
-23.12.2026 · [49 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321260237) auf dem erweiterten Stand bestanden. Windows-CPU-Tests für Werkzeugrouten, unabhängiges Rücklesen, 130k-Text und PNG sowie ein eigener [Einlass- und Rundentest](../verification/test63/windows/trace.py) vorbereitet. Der kleine Zulassungsversuch benutzt eine getrennte Testkopie.
+23.12.2026 · [49 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321260237) auf dem erweiterten Stand bestanden. Windows-CPU-Tests für Werkzeugrouten, unabhängiges Rücklesen, 130k-Text und PNG sowie ein eigener [Einlass- und Rundentest](../verification/test63/windows/trace.py) vorbereitet. Der kleine Zulassungsversuch verwendet eine getrennte Testkopie.
 
 23.12.2026 · [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682) bestanden. Acht DLLs und beide GitHub-Archive für die [unabhängige Kontrolle](../verification/analysis63/artifacts.json) festgeschrieben. [Zulassung und Rundenbilanz](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321733372) sowie [Werkzeuge, langer Text und PNG](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321733201) bestanden. 148 kontrollierte Aufrufe mit 20 isolierten Speicherungen und 108 gezielten Unterbrechungen. 130.000 frische synthetische Textpositionen auf CPU.
 
 23.12.2026 · [IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294) gebaut, zwei CPU-Kontrollen aus dem fertigen Archiv bestanden. [Statische Auswertung](../verification/analysis63/INDEX_ISA.md) der hashgeprüften HIP-DLL bestätigt kleinere LDS-Belegung und höhere F16-Registerzahl. Keine GPU-Messung.
 
+23.12.2026 · [Paketprüfung und Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134) bestanden. Vollständige Windows-Pakete und [Prüfsummen](PORTABLE.md) dokumentiert. [Anwendung, Rückweg und Einschränkungen](BUILD63.md). Nano-Duo nach dem Upload separat heruntergeladen, alle Dateihashes, drei Unterschiede zur Basis und beide Vorwahlen erneut bestätigt. Der erste kombinierte Gerätevergleich ist PP gegen Duo. Index und Gather danach jeweils einzeln gegen PP.
+
 ## Archiv bis Test62
 
-# Stand Test62 · test62-strix · 23.12.2026
+### Stand Test62 · test62-strix · 23.12.2026
 
 [Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)
 

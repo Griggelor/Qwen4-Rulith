@@ -1,0 +1,103 @@
+{
+  "engine": "4dc131e19586fc3042a1c654e1b21e2bc4d1812a",
+  "variants": "aaac95cad123f5bcc6264e45e611a441da972781",
+  "device": "aaac95cad123f5bcc6264e45e611a441da972781",
+  "artifacts": [
+    {
+      "label": "Studio",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616",
+      "run": 51318714682,
+      "id": 17658408616,
+      "expires": "2027-01-22T11:52:35Z",
+      "digest": "cbadda7b4a97b6aea01db149c90fa5ce08f76e3b7edc889d5e952ee1728fcc9b",
+      "size": 150176087,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip",
+      "bytes": 150175879,
+      "sha256": "dc77d2c36ac9b9a36191fcd8b872829aaeb1f8b89a96d16ffcc4294989bdf960"
+    },
+    {
+      "label": "Nano-PP",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606",
+      "run": 51325737134,
+      "id": 17659078606,
+      "expires": "2027-01-22T12:00:06Z",
+      "digest": "ed0117eae40147477e069a49a789c78b218158998333998d6f8db0214885207a",
+      "size": 151440476,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Nano-PP.zip",
+      "bytes": 151440266,
+      "sha256": "4f8370f90ec42593baa45d52aa61074bf8055d9d38e0ec5d9ed5dd8d3e8f8485"
+    },
+    {
+      "label": "Nano-Duo",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309",
+      "run": 51325737134,
+      "id": 17660585309,
+      "expires": "2027-01-22T12:00:09Z",
+      "digest": "6a1301644fc1a1f1d6a038cfddcd99664e03411634b7507a8b6ad535c25d1647",
+      "size": 151440504,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Duo.zip",
+      "bytes": 151440292,
+      "sha256": "bcd1225710b95b5269e5d05d6756e06cdb5e10084692a9f9fa987c27e4e9583e"
+    },
+    {
+      "label": "Nano-Index",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659882975",
+      "run": 51325737134,
+      "id": 17659882975,
+      "expires": "2027-01-22T12:00:12Z",
+      "digest": "812bb9fe01ad5343e25716e422491ee023ea9f97b93ba60f666ae1601257899b",
+      "size": 151440523,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Index.zip",
+      "bytes": 151440307,
+      "sha256": "fac1ae432ebf3008347f925ed2f3f00ebf0d9f521fb59a12daca1cd8a421c686"
+    },
+    {
+      "label": "Nano-Gather",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660106376",
+      "run": 51325737134,
+      "id": 17660106376,
+      "expires": "2027-01-22T12:00:16Z",
+      "digest": "ff9a8533849eb5b4a9f4556553576c8fdf96848e9985b90c5ff436abe0d373d5",
+      "size": 151440525,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Gather.zip",
+      "bytes": 151440307,
+      "sha256": "1a5a980a6717f3c72cb8e16654d395011aa90a25f98df6f9a50cb86d05b711ff"
+    },
+    {
+      "label": "Nano-Trace",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659528958",
+      "run": 51325737134,
+      "id": 17659528958,
+      "expires": "2027-01-22T12:00:19Z",
+      "digest": "fef2c47f47e4dcc589faa2513be13bd5187fd7f861f68b13fad5a2c109b5d18e",
+      "size": 151440630,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Trace.zip",
+      "bytes": 151440414,
+      "sha256": "763113cf5046aab067dc3f1a6ea84df80b2352825db85512708b7c79eabd7377"
+    },
+    {
+      "label": "Nano-TracePP",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17658614402",
+      "run": 51325737134,
+      "id": 17658614402,
+      "expires": "2027-01-22T12:00:22Z",
+      "digest": "159ec48aecf7d5840175307afeac1b68b73f9804b1568a54e0682a0692a4f97b",
+      "size": 151440537,
+      "filename": "Qwen4-Rulith_Portable_gfx1151_Test63-Nano-TracePP.zip",
+      "bytes": 151440317,
+      "sha256": "a3936b0118b2fcc31aefa865fec9d7463e57dc7fb045c7e46a8b6a075bca6295"
+    },
+    {
+      "label": "IndexCheck",
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956",
+      "run": 51325737294,
+      "id": 17659512956,
+      "expires": "2027-01-22T11:55:20Z",
+      "digest": "dda72c6bb13e3cc966c4e538b81b0e38602e2aa42027ebccf30a14a2608ba369",
+      "size": 151554569,
+      "filename": "Qwen4-Rulith_gfx1151_Test63-IndexCheck.zip",
+      "bytes": 151554371,
+      "sha256": "012b790daf0f506b3d93728b05b6a0b9e968ef88a9467d43612e4f83c2de1f39"
+    }
+  ]
+}

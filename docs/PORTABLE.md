@@ -1,6 +1,35 @@
 # Portable Windows-Bauten für gfx1151
 
-Die [Nano-Tiefenanalyse](NANO_TRACE63.md), die [Mehrschrittanalyse](NANO_MULTISTEP63.md), der [Arbeitsplan](NANO_BACKLOG63.md) und der [Flash-Next-Plan](FLASH_PP63.md) vom 23.12.2026 ändern keine Pakete. Test62 bleibt der aktuelle Rulith-Bau.
+## Test63 · 23.12.2026
+
+[Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) · [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) · [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) · [Nano-Index](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659882975) · [Nano-Gather](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660106376) · [Nano-Trace](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659528958) · [Nano-TracePP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17658614402)
+
+[Modellfreier IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956) · [Hinweise zum Vergleich](../verification/test63/device/README.md)
+
+[Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682) · [Engine-Commit](https://github.com/Griggelor/Qwen4-Rulith/tree/4dc131e19586fc3042a1c654e1b21e2bc4d1812a) · [Archivprüfung und Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134) · [Modellfreier Prüfer](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294) · [Anwendung und Grenzen](BUILD63.md) · [Prüfprotokoll](../verification/test63/README.md)
+
+Sieben vollständige Studio-Pakete und ein gesondertes Prüfarchiv. GitHub-Anmeldung erforderlich. Frühester gemeldeter Ablauf am 22.01.2027 um 12:52 Uhr MEZ. [Maschinenlesbarer Nachweis](../verification/analysis63/packages.json). Die erste Zeile je Paket nennt das äußere GitHub-Artefakt, die zweite das innere ZIP. Beide Ebenen jeweils in einen neuen Ordner entpacken. Für Studio `hip` wählen und `.kpack` daneben belassen. IndexCheck ist ein eigenständiges Diagnoseprogramm. Keine Modellgewichte enthalten.
+
+| Archiv | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) | 150176087 | `cbadda7b4a97b6aea01db149c90fa5ce08f76e3b7edc889d5e952ee1728fcc9b` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip` | 150175879 | `dc77d2c36ac9b9a36191fcd8b872829aaeb1f8b89a96d16ffcc4294989bdf960` |
+| [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) | 151440476 | `ed0117eae40147477e069a49a789c78b218158998333998d6f8db0214885207a` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Nano-PP.zip` | 151440266 | `4f8370f90ec42593baa45d52aa61074bf8055d9d38e0ec5d9ed5dd8d3e8f8485` |
+| [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) | 151440504 | `6a1301644fc1a1f1d6a038cfddcd99664e03411634b7507a8b6ad535c25d1647` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Duo.zip` | 151440292 | `bcd1225710b95b5269e5d05d6756e06cdb5e10084692a9f9fa987c27e4e9583e` |
+| [Nano-Index](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659882975) | 151440523 | `812bb9fe01ad5343e25716e422491ee023ea9f97b93ba60f666ae1601257899b` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Index.zip` | 151440307 | `fac1ae432ebf3008347f925ed2f3f00ebf0d9f521fb59a12daca1cd8a421c686` |
+| [Nano-Gather](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660106376) | 151440525 | `ff9a8533849eb5b4a9f4556553576c8fdf96848e9985b90c5ff436abe0d373d5` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Gather.zip` | 151440307 | `1a5a980a6717f3c72cb8e16654d395011aa90a25f98df6f9a50cb86d05b711ff` |
+| [Nano-Trace](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659528958) | 151440630 | `fef2c47f47e4dcc589faa2513be13bd5187fd7f861f68b13fad5a2c109b5d18e` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Nano-Trace.zip` | 151440414 | `763113cf5046aab067dc3f1a6ea84df80b2352825db85512708b7c79eabd7377` |
+| [Nano-TracePP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17658614402) | 151440537 | `159ec48aecf7d5840175307afeac1b68b73f9804b1568a54e0682a0692a4f97b` |
+| `Qwen4-Rulith_Portable_gfx1151_Test63-Nano-TracePP.zip` | 151440317 | `a3936b0118b2fcc31aefa865fec9d7463e57dc7fb045c7e46a8b6a075bca6295` |
+| [IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956) | 151554569 | `dda72c6bb13e3cc966c4e538b81b0e38602e2aa42027ebccf30a14a2608ba369` |
+| `Qwen4-Rulith_gfx1151_Test63-IndexCheck.zip` | 151554371 | `012b790daf0f506b3d93728b05b6a0b9e968ef88a9467d43612e4f83c2de1f39` |
+
+Der unabhängige Abgleich des Standardpakets umfasste 335 Einträge, 153 Quellprüfsummen, 23 Windows-Binärdateien und 4.318 lokale Importverweise. Dynamische Ladewege sind damit nur teilweise abgedeckt. Die sechs Studio-Varianten ändern ausschließlich `hip/llama-server.exe`, `START_HIER.txt` und `portable-manifest.json`. DLLs, Laufzeit, Kernelpakete und Lizenzdateien bleiben bytegleich. Das Studio-Manifest entsteht vor den Laufprüfungen. IndexCheck enthält zusätzlich das Prüfprogramm, eigene Startinformationen und einen eigenen Herkunftsnachweis.
 
 ## Gufo für unverändertes Studio
 

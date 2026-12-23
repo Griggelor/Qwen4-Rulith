@@ -1,27 +1,33 @@
-# Test63 · Erste Umsetzung für Nano
+# Roadmap · Test63 auf Strix Halo
 
-**23.12.2026** · [Status](STATUS.md) · [Backlog](NANO_BACKLOG63.md). Erste Stufe mit Messmatrix, Auswertung, Speicherproben, Aufteilung der GPU-Zeit, Expertenzählung, Samplerprüfung, Textvergleich ohne Eingriff in die Ziehung, kurzem Gather und gepacktem Indexer. Zuerst gegen Nano-PP prüfen. Die Reihenfolge für weitere Eingriffe bestimmen die gemessenen Kosten und die Geräteparität. 49 Arbeitspakete umfassen auch bedingte Folgeversuche.
+[Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Downloads](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Fortschritt aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
+**23.12.2026 · NemoChonk Nano zuerst.** [Statischer Indexer-Vergleich](../verification/analysis63/INDEX_ISA.md) und [Gerätetest ohne Modell](../verification/test63/device/README.md) liegen vor. F16 braucht trotz kleinerer LDS-Belegung 43 Vektorregister mehr. Die nächste Entscheidung ist, ob Nano-Duo beim selben langen Chat gegenüber Nano-PP die Zeit bis zur korrekten Antwort verkürzt. Für die spätere Auswahl der HIP-Optimierungen sind zuerst zwei Fragen zu klären. Wie teuer sind Wahl und Nachführung der Vorschläge im Verhältnis zur Zielprüfung? Wie viel des Prefills entfällt bei 130k auf Suche, Experten und dichte Produkte?
 
-**Nächste Entscheidung.** Der [Kandidatentest](../verification/test63/head/README.md) sperrt eine Ersetzung des Zielkopfs. Volle Vorschlagsgitter mit echten Eingaben prüfen, bevor Speicher für einen Geräteindex reserviert wird. Die [synthetischen R2/R4/R5-Prüfungen](../verification/test63/replay/README.md) und [F0](../verification/test63/f0/README.md) bleiben eigenständig. Das Gerät muss zuerst die Verteilung der Kosten und die Gültigkeit der neuen Pfade zeigen.
+| Reihenfolge | Vergleich | Weiter, wenn … |
+| --- | --- | --- |
+| 1 | Test62-Nano-PP gegen Test63-Nano-PP, davor zweimal dieselbe Referenz | Keine neue Auslagerung, Regression, Schleife oder Abweichung im kontrollierten Fall |
+| 2 | PP gegen Duo mit denselben beiden Tabellen, Vergleich je Samplingprofil | Regler tatsächlich aktiv, korrekte Aufgabe und geringere Zeit bis zum bestätigten Ergebnis. Warmstart und Rewind getrennt prüfen |
+| 3 | Modellfreier IndexCheck, anschließend PP gegen Index und separat PP gegen Gather | Identische Scores, Reihenfolge, K/V-Sichtbarkeit, Attention und nächste Logits bei belegtem Dispatch. Laufzeitgewinn außerhalb der Messstreuung |
+| 4 | Trace und TracePP gegen PP ohne Instrumentierung | Messkosten bekannt, E0 plausibel, Speicherreserve belegt, zwei größte Zeitanteile für TG und PP bestimmt |
+| 5 | Je nach Befund D1/H0 oder E1/G1 für TG, I2/P1/P2 für PP | Eigenständige Mikrotests mit Rechnung inklusive Aufbau und Synchronisation. Kombination nur nach isoliertem Erfolg |
+| 6 | R2 mit echten Vorschlagsverteilungen, nachgewiesenem Restore und echter Zielprüfung, anschließend Z1–Z3 | Zustände und Verteilung stimmen. Drei alternierende Paare, gleicher Lauf, bestätigte Werkzeugwirkung, Flash Next und Direct Read geprüft |
 
-**D0/I1.** Eindeutige IDs pro Position und die tatsächlich benutzte Filterreihenfolge verlangen. Das skalare FP32-Modell stimmt bei F16/F32-Schlüsseln überein. Vor einer Übernahme des Indexers fehlen WMMA-Vergleich, Reihenfolge, Attention und Durchsatz. Die [Paarprüfung](../verification/test63/metrics/README.md) lässt nur denselben Lauf für PP und TG gelten.
+**Bisherige Evidenz.** [Test62](FIELD62.md) erreichte mit neun Bildern im PP-Versuch 991,39 PP und 31,05 TG. Der getrennte MTP-Versuch erreichte 618,89 PP und 33,54 TG. Ein Einzellauf je Variante begründet den Vergleich. Für Test63 gibt es noch keinen qualifizierten Gerätewert. Die [synthetische Vorauswahl](../verification/test63/head/README.md) mit 1.536 Spalten verfehlte das Maximum. Sie ersetzt keine Zielprüfung. [TensorFold](../verification/test63/f0/README.md) bleibt separat.
 
-**Paketprüfung.** Studio als Referenz erneut herunterladen, native Bilder und Quellen prüfen, PP, Duo, Index, Gather, Trace und TracePP getrennt erstellen. Vor einem Geräteversuch alle sieben Starter und die Kalt-/Warmkontrolle auf CPU vergleichen.
+**Abnahme.** 131.072 frische Textpositionen, 512 oder mehr generierte Tokens, keine Wiederverwendung. 134.073 Positionen einschließlich neun Bildern separat. Zielstufen im selben Lauf 2.000 PP und 50, später 70 TG. Forschung 2.500–3.000 PP und 100–130 TG. Bei 2,139 Folgetokens pro Runde erfordern 100 bzw. 130 TG rund 21,39 bzw. 16,45 ms statt 68,90 ms. Höherer Ertrag kann das Zeitbudget pro Runde vergrößern. Beide Größen messen. Gegen [Gufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio) nur unter gleichen Bedingungen vergleichen.
 
-**I1.** F16 separat beurteilen. [AMD-Metadaten und Code](../verification/analysis63/INDEX_ISA.md) zeigen 177 statt 134 VGPR, F32 dagegen 166 statt 207. Der lokale Speicherbedarf sinkt in beiden Fällen. Modellfreien Vergleich vor dem Langchat durchführen. [Ablauf](BUILD63.md).
+Flash Next und die bisherige EXL3-Ladestrecke bleiben Kontrollfälle. [Separater Flash-Plan](FLASH_PP63.md). Muse ist zurückgestellt.
 
-## Ausgangsplan bis Test62
-
-# Roadmap · Nano und Flash Next auf der Radeon 8060S
+## Archiv der Planung bis Test62
 
 [Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)
 
-**Stand 23.12.2026** · [Drei vollständige Pakete](PORTABLE.md) und [erste Feldmessung mit neun Bildern](FIELD62.md). Nano-PP erreicht 991,39 statt 643,31 PP, die separate adaptive Variante 33,54 statt 32,21 TG. Ein Lauf pro Variante. Keine Zusammenlegung der Bestwerte. Zwischenziel sind 2.000 PP und 50–70 TG im selben 130k-Lauf mit korrektem Ergebnis. Forschungsziel sind 2.500–3.000 PP und 100–130 TG.
+**Test62 am 23.12.2026** · [Drei vollständige Pakete](PORTABLE.md) und [erste Feldmessung mit neun Bildern](FIELD62.md). Nano-PP erreicht 991,39 statt 643,31 PP, die separate adaptive Variante 33,54 statt 32,21 TG. Ein Lauf pro Variante. Keine Zusammenlegung der Bestwerte. Zwischenziel sind 2.000 PP und 50–70 TG im selben 130k-Lauf mit korrektem Ergebnis. Forschungsziel sind 2.500–3.000 PP und 100–130 TG.
 
 Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integrations/stock-studio)** umgezogen. [Windows-Pakete](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/PORTABLE.md) · [Roadmap](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/ROADMAP.md) · [Prüfstand](https://github.com/Griggelor/OwnGufo/blob/studio/integrations/stock-studio/STATUS.md).
 
-## Nächste Untersuchung · Nano auf gfx1151
+## Ursprünglicher Untersuchungsplan · Nano auf gfx1151
 
 **Verbindliche Reihenfolge für die nächste Runde** im [Backlog mit 49 Arbeitspaketen](NANO_BACKLOG63.md). [Tiefenanalyse](NANO_TRACE63.md) und [ausgeführte Rechenprüfungen](NANO_PROOFS63.md). Der Quellvergleich wurde nach dem dritten Commit von Gufo #2350 erneuert. Für 50 TG müssen bei unveränderter Ausbeute von Nano-PP 26,12 ms der 68,90 ms pro Runde entfallen. Selbst kostenloses Vorschlagen ergäbe rechnerisch nur 41,56 TG.
 
