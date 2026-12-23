@@ -1,3 +1,13 @@
+# Test66 · Nano auf gfx1151 · 24.12.2026
+
+[Aktiver Zweig test66-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test66-strix) · [Testplan](TEST66.md)
+
+In Entwicklung. Test65 bleibt der portable Vergleichsstand. PASS für lokale Index-, Breiten- und Grenzwerttests auf der CPU. Windows-Bau, vollständiges Paket, Scanner und Geräteversuch stehen aus.
+
+## Verlauf
+
+Test65 hat im Feld neun Bilder ohne CPU-Rettung verarbeitet. Bei 1.663 MTP-Runden gab es keine aktive Wörterbuchrunde. Test66 trennt die Vorschläge und die Breitenwahl im geteilten Nano-Pfad. Bisherige Server- und Gerätebibliotheken bleiben als Vergleich erhalten.
+
 # Test65 · Nano auf gfx1151 · 23.12.2026
 
 [Aktiver Zweig test65-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test65-strix) · [Einrichtung](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md)
