@@ -2,7 +2,19 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
-## Ausgeführte Kontrollen
+## Aktueller Kandidat für einen Feldlauf
+
+[Test63-Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541) · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) · [Paketnachweis](../analysis63/complete.json) · [Starter](complete/main.cpp)
+
+| Status | Complete | Ergebnis |
+| --- | --- | --- |
+| PASS | Vergleich gegen das archivierte Studio | Kaltstart, Präfixnutzung und kalte Neuberechnung mit gleichen synthetischen Tokenfolgen. Zehn Vorwahlen, geerbte Werte, Einzelvetos und beide Hauptschalter getestet |
+| PASS | Werkzeugkontrollen am Complete-Starter | Vier Vorschauen, 20 isolierte Speicherungen, 16 Übertragungsprüfungen und 108 gezielte Unterbrechungen. Die synthetische HTTP-Prüfung deaktiviert die Profilautomatik |
+| PASS | [CPU und Auswertung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51334054622) | 53 Python-Tests, davon 16 zum Auswerter und zur Paarprüfung. Complete bleibt immer ein Diagnoselauf |
+| PASS | Heruntergeladenes ZIP | Eine Ebene, 335 Dateien einschließlich beider Kernelpakete. Alle acht DLLs bytegleich. Identität des Manifests und des Starters gegen den Baunachweis abgeglichen |
+| NOT_RUN | Geräteprüfung | Reale gemeinsame Aktivierung, Qualität, GPU-Zeiten, Auslagerung und Gufo-Vergleich bleiben offen |
+
+## Ausgeführte Kontrollen der ursprünglichen Test63-Basis
 
 | Status | Prüfung | Ergebnis und Grenze |
 | --- | --- | --- |

@@ -2,21 +2,19 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**Letzter gebauter Stand ist Test63.** [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) als Referenz, [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) als erster kombinierter Versuch. [Standardpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) ohne neue Vorwahl. [Test62](BUILD62.md) bleibt erhalten. Letzter dokumentierter Gerätevergleich ist [FIELD62](FIELD62.md). Keine Test63-Tok/s-Messung am Zielgerät.
+**Einziger Feldkandidat ist [Test63-Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541).** [Einmal entpacken und starten](START_HERE.md). Gemeinsame Vorwahl der vier Beschleunigungspfade mit integrierter Diagnose. Das Paket nutzt die vorhandenen Test63-DLLs. Die [Messung von Test62](FIELD62.md) bleibt die letzte dokumentierte Gerätebasis.
 
 | Status | Nachweis |
 | --- | --- |
-| PASS | [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682), [sechs isolierte Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134), unveränderte acht DLLs in allen sieben Paketen. 335 Archiveinträge, 23 PE-Dateien, 4.318 lokale Importverweise und 153 bestätigte Quelldateien. |
-| PASS | [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321260310), 49 Python-Tests, isolierte Windows-Einlasskontrolle, 130.000 synthetische Textpositionen, PNG, Werkzeugtransport und unabhängiges Rücklesen. [IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956) mit eigener CPU-Kontrolle. |
+| PASS | [Complete auf Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) mit Übersteuerung und Rücknahme, identischen synthetischen Tokenfolgen gegenüber Studio, Präfixnutzung und 148 kontrollierten Werkzeugaufrufen. GitHub-ZIP nach Download vollständig geprüft. |
+| PASS | [53 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51334054622) einschließlich 16 Auswertetests. [Windows-HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682), synthetischer 130k-Texttest, PNG und getrennte Zulassungsprüfung aus der Basis. |
 | FAIL | [D1 mit 1.536 Vorzeichenspalten](../verification/test63/head/README.md) verlor im synthetischen Einzelversuch den besten Kandidaten. Der volle Zielkopf bleibt aktiv. |
 | NOT_RUN | 92 Gerätefälle im IndexCheck, HIP-Parität, reale Gewichte, Nutzer-Studio, TTFT und Durchsatz bei 131.072 frischen Textpositionen, neun echte Bilder, bestätigte reale Aufgabe und Gufo-Vergleich. |
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
 
-23.12.2026 · Für den Feldversuch wird genau **ein** [Komplettkandidat](../verification/test63/complete/build.py) gebaut. PP, Tabellenregler, Index und Gather werden gemeinsam angefordert. Für PP gibt es Plan-, Fallback-, Dispatch- und Requestdaten, für kurze Graphen zusätzlich GPU-Stichproben. Kein Durchsatznachweis aus diesem Diagnoseprofil. Einzelpakete nur noch als interne Kontrollen.
-
-23.12.2026 · Der [Auswerter](../verification/test63/metrics/README.md) prüft die zehn Vorwahlen und trennt Planmeldung, Backend-Aufruf und tatsächliche Runden. 16 lokale Auswertetests bestanden. In den Optionsmeldungen stehen keine geerbten Werte, Pfade oder Inhalte.
+23.12.2026 · [Test63-Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541) als einziges Feldpaket gebaut und [geprüft](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629). Einmal entpacken, bisherigen Nano-Chat ausführen, Serverlog privat sichern. Alle zehn Vorwahlen und ihre Überschreibungen geprüft. 53 CPU-Tests im [erweiterten Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51334054622) bestanden. Das Diagnoseprofil kann die Geschwindigkeit beeinflussen. Die bisherigen getrennten Pakete bleiben intern verfügbar.
 
 
 23.12.2026 · Erste Auflage auf [550d20d](https://github.com/Griggelor/Qwen4-Rulith/commit/550d20da5e8209a9d74e073925e1342800d3148a). [Engine-Diff](../research/test63/engine.patch), [Messwerkzeuge](../verification/test63/metrics/README.md), [Samplerprüfung](../research/test63/mix/README.md), [Indexer](../research/test63/index/README.md). Diagnose, gemischter Schattenvergleich, gepackter Indexer und kurzer K/V-Gather separat schaltbar. Der Standard verändert die Vorschläge und das Sampling nicht. Keine Freigabe über CPU-Ergebnisse.
@@ -32,7 +30,7 @@
 
 23.12.2026 · [IndexCheck](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294) gebaut, zwei CPU-Kontrollen aus dem fertigen Archiv bestanden. [Statische Auswertung](../verification/analysis63/INDEX_ISA.md) der hashgeprüften HIP-DLL bestätigt kleinere LDS-Belegung und höhere F16-Registerzahl. Keine GPU-Messung.
 
-23.12.2026 · [Paketprüfung und Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134) bestanden. Vollständige Windows-Pakete und [Prüfsummen](PORTABLE.md) dokumentiert. [Anwendung, Rückweg und Einschränkungen](BUILD63.md). Nano-Duo nach dem Upload separat heruntergeladen, alle Dateihashes, drei Unterschiede zur Basis und beide Vorwahlen erneut bestätigt. Der erste kombinierte Gerätevergleich ist PP gegen Duo. Index und Gather danach jeweils einzeln gegen PP.
+23.12.2026 · [Paketprüfung und Varianten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134) bestanden. Vollständige Windows-Pakete und [Prüfsummen](PORTABLE.md) dokumentiert. [Anwendung, Rückweg und Einschränkungen](BUILD63.md). Nano-Duo nach dem Upload separat heruntergeladen, alle Dateihashes, drei Unterschiede zur Basis und beide Vorwahlen erneut bestätigt. Dieser frühere Plan für die Einzelvergleiche ist durch Complete als einzigen Feldversuch abgelöst.
 
 ## Archiv bis Test62
 

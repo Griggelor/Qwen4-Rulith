@@ -2,29 +2,32 @@
 
 [Start](START_HERE.md) · [Pakete mit Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Engine-Diff](../research/test63/engine.patch)
 
-**Entscheidung für den ersten Bau.** Der interessanteste Langchat-Vergleich ist Nano-PP gegen Nano-Duo. Beide nutzen die in Test62 erprobte gruppierte Suche im Prefill. Duo lässt zusätzlich den bisherigen Breitenregler unter den beiden vorhandenen Slot-Tabellen zu. Diese Kombination ist ein neuer Versuch. Ob sie die Gesamtzeit senkt und die Antwortqualität erhält, entscheidet erst ein Lauf mit echten Gewichten. Zwei neue HIP-Pfade lassen sich gegen dieselbe PP-Basis einzeln prüfen. Das Standardpaket übernimmt keinen der neuen Schalter automatisch.
+**Feldkandidat [Test63-Nano-Complete](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541).** Ein Download und ein Serverprozess genügen. [Kurzanleitung](START_HERE.md) · [Paketbau](../verification/test63/complete/build.py) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629).
 
-## Pakete und Rückweg
+## Was im Feldpaket aktiv ist
 
-Jedes Paket ist eigenständig. In einen leeren Ordner entpacken, auch das innere ZIP. In Unsloth Studio den jeweiligen Ordner `hip` wählen. `.kpack` bleibt direkt daneben. Den vorherigen Server vollständig beenden. Es gibt keine Änderungen an der Installation, an Modellgewichten oder globalen Variablen. Für den Rückweg wieder den bisherigen Ordner wählen.
+Die acht nativen DLLs stammen aus dem geprüften Test63-Bau. Der neue Starter fordert die vier vorhandenen Beschleunigungspfade gemeinsam an und setzt den Diagnosemodus. Zulassung und Rückfall bleiben Aufgabe der Engine. Die Optionen gelten nur für den gestarteten Prozess. Geerbte Einstellungen haben Vorrang. `Q4R_TEST63=0` oder `Q4R_TEST62=0` unterbindet die zusätzlichen Vorgaben. Die bisherigen Versionen und das installierte Modell bleiben unverändert.
 
-| Paket | Prozessvorgaben bei fehlender expliziter Einstellung | Aussagekräftiger Vergleich |
+| Funktion | Vorwahl | Nachweis oder Grenze |
 | --- | --- | --- |
-| Studio | Profilstarter von Test43, keine zusätzliche Vorgabe | Test62-Studio, anschließend PP |
-| Nano-PP | `Q4R_NANO_PREFILL62=1` | Test62-Nano-PP und Studio |
-| Nano-Duo | PP und `Q4R_NANO_TABLE62=1` | PP, gleiche Tabellen und gleicher Seed-Modus |
-| Nano-Index | PP und `Q4R_NANO_INDEX63=1` | PP bei langen Verläufen mit T=1–4 |
-| Nano-Gather | PP und `Q4R_NANO_GATHER63=1` | PP bei F16-KV mit T=2–4 |
-| Nano-Trace | PP, `Q4R_TRACE63=1`, `Q4R_GPU62=2`, `Q4R_NANO_MIX63=1`, `Q4R_NANO_EXPERT63=1` | Kurze Graphen, Vorschlagsquellen und Experten. Nur Diagnose |
-| Nano-TracePP | PP, `Q4R_TRACE63=1`, `Q4R_GPU62=1` | Große Graphen und Speicher. Nur Diagnose |
+| Gruppierte Suche im Prefill | `Q4R_NANO_PREFILL62=1` | `Q4R_NANO_PREFILL62 dispatch=1` |
+| Adaptive Länge der MTP-Vorschläge | `Q4R_NANO_TABLE62=1` | Zulassung unter vorhandenen Tabellen, beobachtete Breitenwahl und tatsächlich vorgeschlagene Tokens. Keine erzwungene Breite |
+| Gepackter Indexer | `Q4R_NANO_INDEX63=1` | Nur passendes Nano-Profil, gfx1151, Wave32 und T=1–4. `Q4R_INDEX63 dispatch=1` |
+| Direkter K/V-Gather | `Q4R_NANO_GATHER63=1` | F16, T=2–4 und erlaubte Maske und Geometrie. `Q4R_GATHER63 dispatch=1` |
+| Auftrag, Runde und Speicher | `Q4R_RUNTIME_LOG=1`, `Q4R_TRACE63=1` | Request, Abbruch, Speicherphasen und Runden. Keine zusätzliche Logdatei |
+| Prefill-Diagnose | `Q4R_NANO60_TRACE=1` | Plan, unterstützte Formen, Rückfallgründe. Auch die Initialisierung und kurze Formen können Meldungen erzeugen |
+| GPU und Experten | `Q4R_GPU62=2`, `Q4R_NANO_EXPERT63=1` | Stichproben kurzer Graphen plus begrenzte Histogramme. Keine gleichzeitige große PP-Timeline |
+| Texttreffer nach MTP | `Q4R_NANO_MIX63=1` | Schattenvergleich ohne zusätzliche Ziehung. Keine aktive Mischkette |
 
-`Q4R_VARIANT63` nennt die Vorwahl. `set` zählt gesetzte Variablen, `matched` passende Werte, `requested=1` bedeutet vollständige Anforderung. Die Variante ersetzt keine ausdrückliche Einzelvorgabe. Bei `Q4R_TEST63=0` oder `Q4R_TEST62=0` setzt der neue Starter keine Defaults. Vorhandene externe Variablen bleiben erhalten. Für einen sauberen Kontrolllauf ohne eigene Extras Studio wählen. Das ältere `Q4R_TEST62` bleibt als eigener Marker sichtbar. In allen Varianten muss `Q4R_TEST63 build=4dc131e19586fc3042a1c654e1b21e2bc4d1812a` zum Engine-Bau passen. Die Varianten haben einen eigenen Quellstand für den Starter.
+`Q4R_VARIANT63 profile=Complete` zeigt die Vorwahl. Bei vollständiger Übereinstimmung stehen dort `requested=1 matched=10`. `set` zählt nur neu gesetzte Werte. `Q4R_OPTION63` meldet je erlaubtem Namen, ob die Vorgabe übernommen wurde und passt. `Q4R_COMPLETE63 timeline_override=1` zeigt einen geerbten Timeline-Schalter an, der den speziellen GPU-Timer verdrängt. Der Starter schreibt keine geerbten Werte in diese Marker. Allgemeine Serverlogs können private Daten enthalten.
+
+**Auswertung.** Die Messung kann die Laufzeit beeinflussen. PP und TG im selben Lauf sind Diagnosewerte. Ein einzelner Lauf belegt weder Parität noch den Anteil jedes Pfads am Ergebnis. Beim Vergleich mit Test62 auch auf das neue Logging achten. Bei Problemen den Server beenden und den vorherigen Ordner auswählen.
 
 ### Was im Log zählen darf
 
-- PP braucht `Q4R_NANO_PREFILL62 dispatch=1`. Für Duo zusätzlich `Q4R_NANO62` mit aktiver Zulassung, tatsächlich angebotene MTP-Tokens und `Q4R_NANO60_CHOICE`. Höchstens drei Vorschläge, bestehende kleinere Limits gelten. Ein expliziter Sampling-Seed kann den Zeitregler sperren. Zwei bekannte Tabellen, QScale-Veto, aktuelle Reserve und Profilgrenzen bleiben maßgeblich.
+- PP braucht `Q4R_NANO_PREFILL62 dispatch=1`. Für den adaptiven Regler zusätzlich `Q4R_NANO62` mit aktiver Zulassung, tatsächlich angebotene MTP-Tokens und `Q4R_NANO60_CHOICE`. Höchstens drei Vorschläge, bestehende kleinere Limits gelten. Ein expliziter Sampling-Seed kann den Zeitregler sperren. Zwei bekannte Tabellen, QScale-Veto, aktuelle Reserve und Profilgrenzen bleiben maßgeblich.
 - Für Index oder Gather den jeweiligen Marker `Q4R_INDEX63 dispatch=1` bzw. `Q4R_GATHER63 dispatch=1` verlangen. Er belegt die erste Einreihung im Backend. Bei Graphaufnahme kann der Marker vor einer Wiedergabe erscheinen. Der Marker alleine belegt weder Anzahl noch erfolgreiche Ausführung oder Parität. Graphmeldungen über unterstützte Formen separat führen.
-- Bei fehlendem Marker gilt der Versuch als unbelegt. Trace und TracePP enthalten zusätzlich Warte- und Auslesekosten und sind nicht zur Qualifikation geeignet. Die Verlangsamung gegenüber PP separat messen. Bei mehr als zwei Prozent Aufwand nur als Stichprobe interpretieren.
+- Bei fehlendem Marker gilt der Versuch als unbelegt. Complete sowie die früheren Diagnoseprofile enthalten zusätzlich Warte- und Auslesekosten und eignen sich nur für die Diagnose. Die Verlangsamung gegenüber PP separat messen. Bei mehr als zwei Prozent Aufwand nur als Stichprobe interpretieren.
 - Die CPU-Tests erzwingen teilweise kleine Formen, deaktivieren HIP oder verwenden einen synthetischen Modellzugang. Ihr Erfolg sagt nichts über die Laufzeit am Gerät aus.
 
 ## Umsetzung und offene Nachweise
@@ -59,13 +62,6 @@ Der [Schattenvergleich](../research/test63/mix/README.md) betrachtet nur den bes
 
 [Serielle Referenz und Baumtests](../verification/test63/replay/README.md) prüfen Ablehnung an jeder Position, Bonus, Abbruch und Zustandsfortschreibung in einem synthetischen Modell. R2 läuft nur als CPU-Referenz und beobachtender Vergleich. Nachweis der realen KV-, GDP-, Konvolutions- und Samplerzustände fehlt. Keine breitere Verifikation, keine zusätzliche Generation durch einen externen Drafter. [F0](../verification/test63/f0/README.md) prüft nur das Metadatenschema. [P3](../verification/test63/prefill/README.md) ist ein eigener Offline-Planer.
 
-## Entscheidung am Gerät
+## Weitere Prüfungen
 
-Vergleich bei geladenem Modell mit 262.144 Kapazität, einem Slot, 2.048er Batch und Microbatch, denselben Shards, Projektor, KV-Typen und Energieprofil. Einstellungen wie in [FIELD62](FIELD62.md) und das alternative Sampling getrennt auswerten. Kein Zusammenlegen der Maxima verschiedener Läufe.
-
-1. Referenz gegen sich selbst, dann Test62-PP gegen Test63-PP. Identische Eingabe, separater Prozess, erster Versuch kurz. Bei Auslagerung, defektem Cache, Schleifen, unzulässigen Werkzeugaufrufen oder abweichender Referenz stoppen.
-2. PP und Duo mindestens dreimal abwechseln. Pro Durchlauf kalt 131.072 frische Textpositionen, Cache null, kein Restore, mindestens 512 Ausgabetokens. Für Index und Gather denselben Vergleich einzeln wiederholen. Keine Diagnosezeiten verwenden.
-3. Separat den Fall mit 134.073 Positionen, neun Bildern und 7.017 Bildzeilen prüfen. Für 2.500/3.000 PP stehen einschließlich Vorarbeit 53,63/44,69 Sekunden zur Verfügung. Warmstart, Rewind, kurze Antworten, Bildinhalt, Flash Next, EXL3 und Direct Read gesondert überprüfen.
-4. Eine isolierte Agentenaufgabe einschließlich Rücklesen, exakt einer Wirkung, unveränderten Nachbarwerten und allen Wiederholungen messen. Kein produktiver Schreibtest. Gufo nur bei übereinstimmenden Artefakten, Eingaben, Modus und Residenz direkt vergleichen.
-
-Zuerst 2.000 PP und 50, später 70 TG. Forschung bei 130k mit 2.500–3.000 PP und 100–130 TG im selben Lauf. Sobald Kosten und Parität vorliegen, pro Phase die zwei größten beeinflussbaren Zeitanteile auswählen. [Messprotokoll](BENCHMARK_PROTOCOL.md).
+Der einzige angeforderte Feldlauf ist in [START_HERE](START_HERE.md) beschrieben. Die [Roadmap](ROADMAP.md) führt die separaten internen Gegenproben und die noch offenen Geräte- und Leistungsnachweise. Das [Messprotokoll](BENCHMARK_PROTOCOL.md) gilt für die spätere Qualifikation.

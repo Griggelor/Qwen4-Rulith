@@ -1,14 +1,13 @@
-# Einstieg · Test63 auf [test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix)
+# Test63 · Ein Paket für den nächsten Nano-Lauf
 
-**Test63 für Unsloth Studio auf Windows x64, HIP, gfx1151.** Für Nano zuerst die PP-Referenz und anschließend Duo mit demselben Langchat prüfen. Duo kombiniert die gruppierte Suche während des Promptaufbaus mit der adaptiven MTP-Breite. Die Geschwindigkeit und Qualität auf der Radeon 8060S sind noch offen.
+**[Test63-Nano-Complete herunterladen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541)** · Windows x64, HIP, gfx1151 · [Prüfsumme](PORTABLE.md)
 
-[Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) · [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) · [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) · [Nano-Index](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659882975) · [Nano-Gather](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660106376) · [Nano-Trace](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659528958) · [Nano-TracePP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17658614402)
+1. Das GitHub-ZIP einmal vollständig in einen neuen Ordner entpacken. `hip` und `.kpack` müssen nebeneinander liegen.
+2. Den bisherigen Server beenden und in Unsloth Studio den neuen Ordner `hip` auswählen. Das bisherige Nano-Modell mit denselben Einstellungen laden.
+3. Einen bekannten langen Chat wie gewohnt ausführen. Für die spätere Auswertung das vollständige Serverlog dieses Prozesses ab Start privat aufbewahren. Keine Skripte oder weiteren Downloads erforderlich.
 
-1. Bei GitHub anmelden. Beide ZIP-Ebenen jedes Pakets in einen eigenen leeren Ordner entpacken. In Unsloth Studio `hip` auswählen und `.kpack` daneben lassen. Keine zusätzliche Installation. Server vor jedem Wechsel vollständig beenden.
-2. Für den Langchat zuerst [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) starten, danach [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309). Der Server meldet `Q4R_TEST63 build=4dc131e19586fc3042a1c654e1b21e2bc4d1812a`. Der Variantenstarter meldet `Q4R_VARIANT63`. Für PP und Duo auf `Q4R_NANO_PREFILL62 dispatch=1` achten, bei Duo zusätzlich auf die aktive Zulassung, tatsächliche MTP-Vorschläge und Breitenentscheidungen.
-3. Beide Läufe mit demselben Modell, Projektor, Slot, Sampling und Verlauf aus einem frischen Prozess wiederholen. Keine Änderungen an der Installation. Bei Problemen zum bisherigen [Test62-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) wechseln. Werkzeuge nur in einer isolierten Umgebung mit Rücklesen prüfen.
-4. Index und Gather einzeln gegen PP vergleichen. Vor Index optional den [separaten Gerätetest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737294/artifacts/17659512956) ohne Modell ausführen. [Anleitung](../verification/test63/device/README.md). Trace für kurze Graphen und TracePP für große Graphen nur zur Diagnose verwenden. Private Logs getrennt je Prozess belassen.
+Der Starter meldet `Q4R_VARIANT63 profile=Complete`. Die Vorwahl kombiniert gruppierten Prefill, adaptive MTP-Breite, gepackten Indexer und direkten Gather. Die Engine prüft bei jedem Pfad die Voraussetzungen. Ausführliche Diagnose ist voreingestellt und kann den Durchsatz senken.
 
-**Messziel.** Kalt 131.072 frische Textpositionen, Cache null, mindestens 512 Ausgabetokens. Bildchat mit 134.073 Positionen gesondert prüfen. PP und TG aus derselben Anfrage. Mindestens drei abwechselnde Paare.
+Bei wiederholten Schleifen, unplausiblen Antworten, fehlerhaften Werkzeugaufrufen oder neuer Speicherauslagerung abbrechen und wieder den bisherigen Engine-Ordner wählen. Schreibtests nur mit isolierten Daten durchführen.
 
-[Schalter und Grenzen](BUILD63.md) · [Downloads und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Tiefenanalysen und 49 Arbeitspakete](NANO_BACKLOG63.md)
+[Funktionsumfang und Grenzen](BUILD63.md) · [Prüfnachweise](../verification/test63/README.md) · [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Offene Arbeiten](NANO_BACKLOG63.md)

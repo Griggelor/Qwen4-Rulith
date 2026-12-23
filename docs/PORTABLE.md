@@ -1,6 +1,18 @@
 # Portable Windows-Bauten für gfx1151
 
-## Test63 · 23.12.2026
+## Ein Feldpaket für Nano
+
+**[Test63-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629/artifacts/17663690541)** · 153.576.042 Byte · [Paketprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51333832629) · [Kurzanleitung](START_HERE.md) · [Funktionsumfang](BUILD63.md)
+
+SHA-256 `0e6eeaceafbdaffe7e939aacbefd2b2ecca51355c8dfff91d2c7d0591407e1ba`
+
+Angemeldet herunterladen, einmal in ein neues Verzeichnis entpacken und `hip` in Unsloth Studio auswählen. Das ZIP enthält `hip`, `.kpack`, die Lizenzen, die Startanleitung und das Manifest direkt auf der ersten Ebene. Kein zweites ZIP und keine Einrichtung über Umgebungsvariablen. GitHub meldet als Ablauf den 22.01.2027 um 13:39 Uhr MEZ.
+
+Der [Starter](https://github.com/Griggelor/Qwen4-Rulith/tree/01bc960c0c8c7872f9347821161fc02d3b72ccb0/verification/test63/complete) verwendet die acht DLLs des unveränderten [nativen Test63-Baus](https://github.com/Griggelor/Qwen4-Rulith/tree/4dc131e19586fc3042a1c654e1b21e2bc4d1812a). Nach dem Hochladen wurden beide Kernelpakete, alle 335 Einträge, 23 PE-Dateien, 4.318 lokale Importverweise und sämtliche Dateihashes erneut geprüft. Im Vergleich zu Test63-Studio ändern sich nur der Starter, die Startanleitung und das Manifest. [Maschinenlesbarer Nachweis](../verification/analysis63/complete.json).
+
+## Archiv · Einzelprofile von Test63
+
+Die folgenden Pakete bleiben als Entwicklungsreferenzen erhalten. Die Angaben zum doppelten Entpacken gelten nur für das Archiv der früheren Bauten.
 
 [Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51318714682/artifacts/17658408616) · [Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659078606) · [Nano-Duo](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660585309) · [Nano-Index](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659882975) · [Nano-Gather](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17660106376) · [Nano-Trace](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17659528958) · [Nano-TracePP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51325737134/artifacts/17658614402)
 
