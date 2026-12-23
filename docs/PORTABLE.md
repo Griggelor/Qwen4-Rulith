@@ -2,7 +2,7 @@
 
 ## R2 · Archivnachweis
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Untersuchung und offene Freigabe](FIREFOX63R2.md).
 
 `Test63-Nano-Complete-R2.zip` · Artefakt 17667713112 · 153.578.684 Byte · [Windows-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51346861973) · [Anleitung](START_HERE.md) · [Paketnachweis](../verification/analysis63/complete-r2.json)
 

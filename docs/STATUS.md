@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). Die Windows-Funktionstests decken die Warnung nicht ab. [R1-Gerätebefund](FIELD63R1.md).
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
 [OmegaLoop](OMEGALOOP63.md) konkretisiert die Versuche L2/R2/R5 zur Entscheidung über den nächsten Vorschlag. Stand ist eine Rechnung mit R1-Daten, die Geräteprüfung steht aus.
 
@@ -20,6 +20,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [R2-Analyse](FIREFOX63R2.md) mit Prüfung der SHA-256-Werte und des DLL-Unterschieds. [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51350290219/job/158643902687) meldet 0 von 336 Dateien infiziert. [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51351126861/job/158646752425) meldet ausdrücklich keinen Fund an allen vier Prüfstellen. Feldlauf bleibt pausiert.
 
 23.12.2026 · [Erster Scan](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51350290219) meldete bei Defender trotz übersprungenem ZIP einen erfolgreichen Job. Die neue Prüfung fordert einen ausdrücklichen Befund für ZIP, Verzeichnis, Hostbibliothek und Starter. Firefox-Sperre bleibt bestehen.
 

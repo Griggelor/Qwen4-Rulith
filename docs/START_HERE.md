@@ -1,6 +1,6 @@
 # Test63 · Feldtest pausiert
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. Kein Ersatzpaket vorgesehen, solange die Prüfung läuft. R1 scheiterte am langen Bildchat.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Beide Scanner](FIREFOX63R2.md) meldeten keinen Fund. Die Ursache ist offen. R1 scheiterte am langen Bildchat.
 
 [Prüfstand](STATUS.md) · [Paketnachweis](PORTABLE.md)
 

@@ -2,7 +2,7 @@
 
 [Start](START_HERE.md) · [Aktueller Prüfstand](STATUS.md) · [Feldpaket](PORTABLE.md) · [Schalter und Grenzen](BUILD63.md) · [Stand aller 49 Arbeitspakete](NANO_BACKLOG63.md)
 
-**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die Ursache ist offen. [Prüfstand](STATUS.md). Erst die Downloadwarnung klären. Anschließend den [R1-Abbruch](FIELD63R1.md) mit neun Bildern und separatem Kopf nachstellen und bei `pause=1` Stufe, Fehlerklasse und Abschluss der Zielantwort auswerten.
+**R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. [Defender und ClamAV](FIREFOX63R2.md) fanden keine Bedrohung. Die Browserwarnung klären und den regulären Download mit aktivem Schutz verifizieren. Anschließend den [R1-Abbruch](FIELD63R1.md) mit neun Bildern und separatem Kopf nachstellen und bei `pause=1` Stufe, Fehlerklasse und Abschluss der Zielantwort auswerten.
 
 **[OmegaLoop und bedingtes Nachdraften](OMEGALOOP63.md).** In 503 kurzen R1-Runden erreichten nur 17 das Ende der Dreierkette mit drei Annahmen. Selbst ein perfekter vierter Vorschlag ohne Mehrkosten ergäbe bei festgehaltenen Präfixen lediglich 24,58 Tokens/s. Nach der Breitenmessung in L2/R2/R5 die Kosten einer Fortsetzung gegen eine frühe gemeinsame Zielprüfung abwägen. Die volle Zielprüfung bleibt verbindlich. Kein Hochrechnen des Greedy-Faktors auf Nano oder den 130k-Prefill.
 
