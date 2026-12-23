@@ -1,0 +1,65 @@
+{
+  "host": "1c9968a1b25908d539f1223691a612544a3632f7",
+  "vision": {
+    "prompt": 115370,
+    "media": 7017,
+    "images": 9,
+    "cached": 2048,
+    "checked_text_rows": 39497,
+    "checked_blocks": 20,
+    "image_start": 41545,
+    "image_rows": 857,
+    "first_invalid_projector_row": 3,
+    "position": 41548,
+    "generated": 0,
+    "buffers_cleared": true
+  },
+  "text": {
+    "requests": [
+      {
+        "prompt": 108132,
+        "fresh": 108132,
+        "generated": 149,
+        "pp_tps": 724.87,
+        "decode_tps": 30.81
+      },
+      {
+        "prompt": 108455,
+        "fresh": 175,
+        "generated": 542,
+        "pp_tps": 299.8,
+        "decode_tps": 33.7
+      },
+      {
+        "prompt": 109087,
+        "fresh": 91,
+        "generated": 563,
+        "pp_tps": 228.76,
+        "decode_tps": 33.76
+      },
+      {
+        "prompt": 110733,
+        "fresh": 1084,
+        "generated": 465,
+        "pp_tps": 433.64,
+        "decode_tps": 35.61
+      },
+      {
+        "prompt": 112058,
+        "fresh": 861,
+        "generated": 1352,
+        "pp_tps": 421.99,
+        "decode_tps": 32.46
+      }
+    ],
+    "cold_blocks": 53,
+    "final_positions": 113409,
+    "generated": 3071,
+    "drafted": 3981,
+    "accepted": 1714,
+    "mtp_rounds": 1327,
+    "acceptance_pct": 43.05,
+    "mtp_round_ms": 67.948,
+    "decode_tps": 33.27
+  }
+}

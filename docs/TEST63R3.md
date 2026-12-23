@@ -2,6 +2,8 @@
 
 [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [R2-Feldbefund](FIELD63R2.md) · [Roadmap](ROADMAP.md)
 
+**[Feldbefund nach Auslieferung](FIELD63R3.md).** R3 erkennt den ersten defekten Bildblock vor der Ausgabe. Fünf Textanfragen ohne Projektor erfolgreich. Die folgenden Abschnitte dokumentieren Aufbau und Vorabprüfungen.
+
 ## Warum R2 die Schleife zuließ
 
 Beim Bildlauf waren 2.048 Positionen aus einem Checkpoint vorhanden. Die 67 folgenden Zielgraphen decken 113.084 neue Zeilen ab, zuletzt 521. Die Diagnose beim ersten Draft meldete für die erwartete Position 115.131 genau 3.072 von 3.072 nicht endliche Werte in `pending_h`. Das ist der Zustand zwischen Ziel und Drafter. R2 stoppte die Vorschläge und ließ die Zielgenerierung ohne Prüfung der rohen Zielwerte weiterlaufen. Bis zum manuellen Abbruch wurden 281 Tokens ausgegeben. R2 hat weder die rohen Ziel-Logits noch die letzte NextN-Zeile vor der Kopie gemessen. Damit bleiben der erste fehlerhafte Rechenschritt und der Inhalt der damaligen Logits offen.

@@ -2,6 +2,12 @@
 
 [Anwendung und Grenzen](../../docs/BUILD63.md) · [SHA-256 und Pakete](../../docs/PORTABLE.md) · [Messmatrix](metrics/matrix.json) · [Auswerter für lokale Serverlogs](metrics/README.md)
 
+## R3 · Gerätetest nach Auslieferung
+
+[Befund und Einordnung](../../docs/FIELD63R3.md) · [Prüfer](../analysis63/field63r3.py) · [Aggregierte Zähler](../analysis63/field63r3.json)
+
+Der Prüfer bestätigte die beiden unterschiedlichen Logs in der Reihenfolge Bildlauf, Textlauf. Sechs Gegenproben mit doppeltem bzw. vertauschtem Eingang sowie geänderter Fehlerzeile, Kopie, Tokenzahl oder Löschmeldung wurden abgewiesen. Die folgende Tabelle bezieht sich auf den Bau vor dem Gerätetest.
+
 ## R3 · Zielzustand, Kontext und erneute Nutzung
 
 [Diagnose](../../docs/TEST63R3.md) · [Hostlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51361524900) · [Paketlauf und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) · [Paketnachweis](../analysis63/complete-r3.json)

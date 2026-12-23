@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R3 · aktuell.** Ein Paket [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) für den [R3-Bildtest](START_HERE.md). [Windows, CPU und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) bestanden. [Zielschutz, Folgezustand, Prefill-Vorwahl und Kontextdiagnose](TEST63R3.md) umgesetzt. Erste ungültige Rechenoperation auf gfx1151, Geräteparität und Durchsatz bleiben offen.
+**R3 · aktuell.** [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. Als Nächstes Projektorausgang vor dem Zielgraphen messen und CPU gegen ROCm am selben Bild vergleichen. [Paketnachweis](PORTABLE.md).
 
 **R2-Feldtest pausiert.** Firefox blockiert den Download mit einer Malwarewarnung. Bitte weder freigeben noch starten. Die lokal geprüfte Archivkopie entspricht dem [GitHub-Digest](PORTABLE.md). [Defender und ClamAV](FIREFOX63R2.md) meldeten keine Funde. Die Firefox-Einstufung bleibt ungeklärt. [R1-Gerätebefund](FIELD63R1.md).
 
@@ -14,7 +14,9 @@
 | --- | --- |
 | PASS | [CPU-Referenzen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914969) und [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) einschließlich der beiden Scans des ausgelieferten SHA-256. |
 | PASS | R3 · [Artefaktdaten](../verification/analysis63/complete-r3.json) und [Prüfprotokoll](../verification/test63/README.md). Ungültige Zielwerte abgefangen und Folgeanfragen auf synthetischem Nano geprüft. |
-| NOT_RUN | R3 · Nano UD-Q4_K_XL mit separatem Q8_0-Kopf, neun Bildern und realem Langkontext. Firefox-Prüfung beim Nutzer offen. |
+| FAIL | R3 · Erste Bildübergabe abgebrochen, keine gültige Bildantwort. |
+| PASS | R3 · Schutz vor Ausgabe, Slotbereinigung und Speicherverweigerung im Fehlerfall. Fünf Textanfragen mit MTP und gesunder Slot gespeichert. |
+| NOT_RUN | R3 · CPU/ROCm-Vergleich desselben Bildes, Kaltlauf mit 131.072 Positionen, Qualitätsvergleich. Firefox-Einstufung offen. |
 | FAIL | R2-Bildantwort bei 115.132 Positionen. Separater Folgeversuch überschritt 262.144 Plätze. |
 | PASS | R2 pausierte den fehlerhaften Draft ohne erneuten Sampler-Assert. In R2 fehlte noch die Prüfung der Zielausgabe. |
 | BLOCKED | Weitere Verteilung von R2 wegen ungeklärter Firefox-Warnung. |
@@ -29,6 +31,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · [R3 auf der Radeon 8060S](FIELD63R3.md) stoppt beim ersten Bild, Projektorzeile 3 an Position 41.548. Bis 41.544 sind alle 20 neuen Textblöcke und Übergaben gesund. Der Schutz verhindert Ausgabe und Speicherung. Ohne Projektor fünf erfolgreiche Antworten, 724,87 Tokens/s kalter Prefill bei 108.132 Tokens und 33,27 Tokens/s gewichtete Generation mit MTP. Als Nächstes Projektorausgang vor dem Zielgraphen messen und CPU gegen ROCm am selben Bild vergleichen.
 
 23.12.2026 · Ein Paket [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) für den [R3-Bildtest](START_HERE.md). [Windows, CPU und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699) bestanden. [Zielschutz, Folgezustand, Prefill-Vorwahl und Kontextdiagnose](TEST63R3.md) umgesetzt. Erste ungültige Rechenoperation auf gfx1151, Geräteparität und Durchsatz bleiben offen.
 

@@ -2,7 +2,7 @@
 
 **Test63 Nano Complete R3** · [Test63-Nano-Complete-R3.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51363914699/artifacts/17674024881) · [Änderungen und Grenzen](docs/TEST63R3.md)
 
-Ein Diagnosepaket mit Zielprüfung vor der Ausgabe und detailliertem Logging. Das separate 40-Block-Ziel startet mit Referenz-Prefill. Auf dem Strix-Halo-Gerät stehen Bildlauf, Qualität und Leistung noch aus. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
+Ein Diagnosepaket mit Zielprüfung vor der Ausgabe und detailliertem Logging. Das separate 40-Block-Ziel startet mit Referenz-Prefill. [Gerätetest](docs/FIELD63R3.md) mit fünf erfolgreichen Textanfragen. Beim ersten Bild erfasst R3 ungültige Projektorwerte und bricht vor der Ausgabe ab. R2 bleibt wegen der [Firefox-Warnung](docs/FIREFOX63R2.md) pausiert. Bei Sicherheitswarnung abbrechen.
 
 [Kurzanleitung](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Prüfprotokoll](verification/test63/README.md) · [Funktionsumfang](docs/BUILD63.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Backlog](docs/NANO_BACKLOG63.md)
 
