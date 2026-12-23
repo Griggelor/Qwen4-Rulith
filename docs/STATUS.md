@@ -6,6 +6,7 @@
 
 | Status | Gegenstand |
 | --- | --- |
+| PASS | Übergabeprüfung für [Test63](ROADMAP.md). Alle drei Test62-Artefakte mit den dokumentierten GitHub-Metadaten abgeglichen, Feldraten nachgerechnet und beide synthetischen CPU-Prüfblöcke reproduziert. Alle 49 Arbeitspakete bleiben offen. |
 | PASS | [Mehrschrittanalyse](NANO_MULTISTEP63.md) und [synthetische CPU-Gegenproben](NANO_LAB63.md). Vier Eingaben am synthetischen Ausgabekopf, 4.374 Fälle im kleinen Baummodell. [49 Arbeitspakete](NANO_BACKLOG63.md) einschließlich 15 neuer Versuche. |
 | NOT_RUN | Echte Kandidatenauswahl, TensorFold-Gewichte, Verteilungsparität im Server und neue Leistungsmessungen auf gfx1151. Pakete unverändert. |
 | PASS | [Test62-Quellvergleich](NANO_TRACE63.md) mit 152/152 Sollwerten und [CPU-Modellen](NANO_PROOFS63.md) für Vorschlag, WMMA-Belegung und Auswahl. [34 ursprüngliche Arbeitspakete](NANO_BACKLOG63.md) vorbereitet. |
@@ -18,6 +19,8 @@
 | NOT_RUN | Exakter 131.072-Zieltest mit Wiederholungen, numerische Geräteparität, kombinierte Varianten und unabhängige Prüfung der dauerhaften Wirkung bei Home Assistant. |
 
 ## Chronik Test62
+
+23.12.2026 · **Übergabeprüfung vor Test63** am [Dokumentationsstand cb1e6b2](https://github.com/Griggelor/Qwen4-Rulith/commit/cb1e6b23fd2820a5a1bad9eaf0772fa3ca97c120). Für die drei [Test62-Pakete](PORTABLE.md) stimmen Artefakt-ID, Größe und SHA-256 des äußeren Archivs mit den GitHub-Actions-Metadaten überein. Kein erneuter Download. Aus den [Aggregaten](../verification/analysis62/field62.json) für alle drei Varianten PP, TG, Ertrag und Rundenzeit reproduziert. Nano-PP ergibt 2.826 Folgetokens in 1.321 Runden und 91.021,545 ms, also 31,05 TG. [Rechenprüfungen](NANO_PROOFS63.md) und [Labor](NANO_LAB63.md) mit aktiven Assertions bestanden, alle 42 Ausgabezeilen des Labors identisch. [Roadmap](ROADMAP.md) um die Voraussetzungen für R2 ergänzt. **NOT_RUN** für neue Geräteversuche, Serverparität und Test63-Bau. Engine und Profile unverändert.
 
 23.12.2026 · **Nano und gemeinsame Verifikation.** [Auswertung](NANO_MULTISTEP63.md) von Basalt #4079/#3741, Gufo #1810, TensorFold und vier Forschungsarbeiten. [CPU-Prüfung](NANO_LAB63.md) mit reproduziertem Ergebnis. Die untersuchte sichere 1/2-Bit-Schranke schloss im synthetischen Test keine IDs aus. Der kleine Baum reproduzierte die serielle Verteilung, ein bewusst fehlerhaftes Auswahlverfahren lieferte 75 statt 50 %. 15 [Arbeitspakete](NANO_BACKLOG63.md) ergänzt. Als Erstes Messung und kurze MTP-Kette mit Textfortsetzung. Die Ziele 100–130 TG und 2.500–3.000 PP gelten für getrennt ausgewiesene Lastklassen. Keine Änderungen an Engine, Profilen, Paketen oder Studio.
 

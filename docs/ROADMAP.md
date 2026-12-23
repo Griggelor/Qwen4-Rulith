@@ -10,10 +10,12 @@ Gufo ist nach **[OwnGufo](https://github.com/Griggelor/OwnGufo/tree/studio/integ
 
 **Verbindliche Reihenfolge für die nächste Runde** im [Backlog mit 49 Arbeitspaketen](NANO_BACKLOG63.md). [Tiefenanalyse](NANO_TRACE63.md) und [ausgeführte Rechenprüfungen](NANO_PROOFS63.md). Der Quellvergleich wurde nach dem dritten Commit von Gufo #2350 erneuert. Für 50 TG müssen bei unveränderter Ausbeute von Nano-PP 26,12 ms der 68,90 ms pro Runde entfallen. Selbst kostenloses Vorschlagen ergäbe rechnerisch nur 41,56 TG.
 
-1. **A0–A3 mit R0, D0 und I0.** Reproduzierbaren Vergleich, Speicherreserve, Verifikation und Zellgrenzen belegen. Test62-Nano-PP als Basis erhalten.
+1. **Messbasis auf Test62-Nano-PP.** A0–A2 mit R0, D0 und I0 beginnen. A3 kann starten, sobald A0 die Vergleichsfälle festlegt. Die [Feldwerte](FIELD62.md) dienen als Rechenkontrolle. Für den Leistungsvergleich gelten [131.072 frische Textpositionen und mindestens 512 Ausgabetokens](BENCHMARK_PROTOCOL.md) im selben Lauf. Den Bildchat mit 134.073 Positionen und warme Folgeaufträge separat messen.
 2. **D1–D3 und E0/E1 bzw. G1.** Vollständige Logits beim Vorschlagen vermeiden. Parallel die teuerste gemessene Stelle der vierzeiligen Zielprüfung angehen. I1 für vier Suchköpfe in einer Kachel und I2 für mehr als 131.072 Zellen isolieren.
 3. **P0–P6.** Für 2.000 PP im Bildchat müssen bei unveränderten Bildkosten 127.056 weitere Positionen in 48,96 s verarbeitet werden. Dichte Produkte und Expertendurchsätze vor pauschaler Batch-Erhöhung. I3 für die späte Suche gesondert bewerten.
 4. **L1–L4, R2 und Z1–Z3.** Sichere Texttreffer nach Bildern, Kostenregel für die Breite und persistente Tool-Ergebnisse im Mock. Nach Einzelversuchen die tatsächlich freizugebende Kombination mit dem vollständigen Chat und separat gegen Gufo prüfen.
+
+**Erster Versuch mit zwei Vorschlagsquellen (R2).** L1 zählt zunächst sichere Texttreffer. Sobald D0 die Samplerkorrektur für den konkreten Zweig bestätigt, R0 die Quellen erfasst und A2 die Speicherreserve belegt, kann R2 mit diesen Treffern beginnen. Nach einem oder zwei MTP-Tokens nur den Rest der Kette aus bestätigtem Text ergänzen. Höchstens drei Vorschläge, vier Zielzeilen, vollständige Zielprüfung. Zunächst ohne Recycling (R1) gegen feste MTP-Breiten 1–3 und reine Kopie messen. [Ablehnung, Rücknahme und Tool-Rücklesen](NANO_BACKLOG63.md) müssen stimmen. Über die Übernahme entscheiden bestätigte Folgetokens pro Millisekunde und die Zeit bis zum korrekten Ergebnis.
 
 ### Neue Prioritäten für Nano · 23.12.2026
 
