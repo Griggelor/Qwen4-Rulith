@@ -2,7 +2,7 @@
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
 
-**R5 · aktuell.** [Nano Complete R5](START_HERE.md) gebaut und [verifiziert](TEST63R5.md). Künstliche F16-Ausreißer in R4 reproduziert, in R5 exakte Übereinstimmung mit der F32-Kontrolle. Alle neun Bilder und 7.017 Bildzeilen im synthetischen HTTP-Lauf erfolgreich. [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) · [R4-Reproduktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) · [Windows und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180). Der reale GPU-Lauf steht aus.
+**R5 · aktuell.** [Nano Complete R5](START_HERE.md) gebaut und [verifiziert](TEST63R5.md). Künstliche F16-Ausreißer in R4 reproduziert, in R5 exakte Übereinstimmung mit der F32-Kontrolle. Alle neun Bilder und 7.017 Bildzeilen im synthetischen HTTP-Lauf erfolgreich. [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) · [R4-Reproduktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) · [Windows und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180). Der erste Gerätelauf ist abgeschlossen. Alle zehn Bildübergaben und sieben Antworten gelangen. Bei Bild 3 musste der CPU-Zweitversuch übernehmen.
 
 **R4 · Gerätetest.** [Nano Complete R4](FIELD63R4.md) gebaut und [geprüft](TEST63R4.md). Der integrierte Bildtest erfasst gültige und ungültige Projektionen vor dem Ziel, der separate Nano-Kopf erhält wieder die PP62-Vorwahl. [Host](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51382343391) · [Paket und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851551) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51384851605). Erste zwei Bilder erfolgreich, beim dritten kontrollierter Abbruch.
 
@@ -17,7 +17,9 @@
 | Status | Nachweis |
 | --- | --- |
 | PASS | R5 · [Archiv und Prüfsumme](../verification/analysis63/complete-r5.json), 59 CPU-Tests, isolierte Überlauf- und Trennertests, neun Bilder, vorhandene Regressionen und beide Scans. |
-| NOT_RUN | R5 · Reale Bilder und Gewichte, Studio, gfx1151-Parität, Durchsatz und Firefox. |
+| PASS | R5 · Studio auf gfx1151 mit neun Bildern im Verlauf und einem Zusatzbild. Inhalt des Zusatzbilds laut Nutzer richtig erkannt. |
+| FAIL | R5 · Reiner GPU-Pfad bei Bild 3. Die CPU hat alle sieben betroffenen Blöcke übernommen. |
+| NOT_RUN | R5 · Gepaarter Durchsatz, vollständige gfx1151-Parität, kalte 131.072 Positionen und Firefox. |
 | PASS | R4 · [Artefaktdaten](../verification/analysis63/complete-r4.json), Archivabgleich, 56 CPU-Tests, vier HTTP-Bildfälle, zehn isolierte Wiederholungsfälle, acht Startprofile, bisherige Regressionen und beide Scans. |
 | PASS | R4 · PP62-Dispatch und erster ROCm-zu-CPU-Wechsel. Zwei vollständig verarbeitete Bilder. |
 | FAIL | R4 · Zeile 449 im dritten Bild auf CPU vollständig NaN. Keine Antwort. |
@@ -40,6 +42,8 @@
 | BLOCKED | Aktive Mischvorschläge, neue Samplerzweige, TensorFold-Gewichte und automatische Übernahme der Versuchspfade bis zu den [jeweiligen Nachweisen](NANO_BACKLOG63.md). |
 
 ## Chronik Test63
+
+23.12.2026 · Der [Auswerter](../verification/test63/metrics/analyze.py) akzeptiert die automatische PP-Vorwahl ab R3 und das frühere feste Profil getrennt. 24 lokale Metriktests bestanden. R5-Gerätelog mit zehn Startoptionen und 1.948 Runden abgeglichen. Der Messlauf bleibt diagnostisch.
 
 23.12.2026 · [Nano Complete R5](START_HERE.md) gebaut und [verifiziert](TEST63R5.md). Künstliche F16-Ausreißer in R4 reproduziert, in R5 exakte Übereinstimmung mit der F32-Kontrolle. Alle neun Bilder und 7.017 Bildzeilen im synthetischen HTTP-Lauf erfolgreich. [Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51389879153) · [R4-Reproduktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51390260396) · [CPU-Prüfungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391290001) · [Windows und Scans](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51391739180). Der reale GPU-Lauf steht aus.
 

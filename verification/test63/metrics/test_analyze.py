@@ -112,6 +112,25 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(r['round63_accounting'], 'NOT_OBSERVED')
         self.assertEqual(r['status'], 'UNQUALIFIED')
 
+    def test_auto_prefill_option(self):
+        keys = (a.OPTIONS63 - {'Q4R_NANO_PREFILL62'}) | {'Q4R_AUTO_PP63R3'}
+        rows = [f'Q4R_OPTION63 key={k} inherited=0 matched=1' for k in sorted(keys)]
+        rows += ['Q4R_VARIANT63 profile=Complete set=10 requested=1 matched=10',
+                 'Q4R_COMPLETE63 permitted=1 timeline_override=0 diagnostic=1'] + list(log())
+        r = a.summarize(rows, BUILD)
+        self.assertTrue(r['observed']['option_summary_consistent'])
+        self.assertNotIn('Q4R_NANO_PREFILL62', r['options63'])
+        self.assertEqual(r['status'], 'UNQUALIFIED')
+        self.assertFalse(a.summarize(rows[1:], BUILD)['observed']['option_summary_consistent'])
+
+    def test_prefill_option_collision(self):
+        for keys in [('Q4R_NANO_PREFILL62', 'Q4R_AUTO_PP63R3'),
+                     ('Q4R_AUTO_PP63R3', 'Q4R_NANO_PREFILL62'),
+                     ('Q4R_AUTO_PP63R3', 'Q4R_AUTO_PP63R3')]:
+            markers = [f'Q4R_OPTION63 key={k} inherited=0 matched=1' for k in keys]
+            with self.assertRaisesRegex(ValueError, 'option'):
+                a.summarize(markers + list(log()), BUILD)
+
     def test_complete_real_markers(self):
         rows=list(log())
         opts=[f'Q4R_OPTION63 key={key} inherited=0 matched=1' for key in sorted(a.OPTIONS63)]

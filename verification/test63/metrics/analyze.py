@@ -18,6 +18,9 @@ SOURCES = {'mtp', 'copy', 'lookup', 'target', 'dflash2', 'replay', 'restore', 'l
 
 OPTIONS63 = frozenset(("Q4R_NANO_PREFILL62 Q4R_NANO_TABLE62 Q4R_NANO_INDEX63 Q4R_NANO_GATHER63 "
                        "Q4R_RUNTIME_LOG Q4R_TRACE63 Q4R_NANO60_TRACE Q4R_GPU62 Q4R_NANO_EXPERT63 Q4R_NANO_MIX63").split())
+# Complete R3+ requests automatic selection instead of forcing PP62.
+OPTIONS63_AUTO = (OPTIONS63 - {'Q4R_NANO_PREFILL62'}) | {'Q4R_AUTO_PP63R3'}
+OPTION_SCHEMAS = (OPTIONS63, OPTIONS63_AUTO)
 
 
 def number(d, key, integer=False):
@@ -95,7 +98,8 @@ def summarize(lines, build):
         elif tag == 'OPTION63':
             counts['diagnostic'] += 1
             key = d['key']
-            if key not in OPTIONS63 or key in options or n('matched')>1 or n('inherited')>1:
+            if (key in options or not any(options.keys() | {key} <= schema for schema in OPTION_SCHEMAS)
+                    or n('matched')>1 or n('inherited')>1):
                 raise ValueError('option')
             options[key] = dict(matched=n('matched'), inherited=n('inherited'))
         elif tag == 'COMPLETE63':
@@ -263,7 +267,7 @@ def summarize(lines, build):
     if variant=='Complete':
         observed['option_summary_consistent'] = bool(
             'permitted' in observed and
-            set(options) == (OPTIONS63 if observed['permitted'] else set()) and
+            (set(options) in OPTION_SCHEMAS if observed['permitted'] else not options) and
             sum(1-item['inherited'] for item in options.values())==observed['launcher_set'] and
             sum(item['matched'] for item in options.values())==observed['launcher_matched'] and
             observed['launcher_requested']==int(observed['launcher_matched']==len(OPTIONS63)))
