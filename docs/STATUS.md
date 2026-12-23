@@ -1,5 +1,7 @@
 # Test63 · Nano auf gfx1151 · 23.12.2026
 
+**23.12.2026 · [Öffentliche Nano-Vorlage](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51340312563) geprüft.** 10.060 Byte, Zeile 114 enthält `else -1`. Der Lexer behandelt Schlüsselwörter als Bezeichner. Im Parser sind Vorzeichen an einer Operandenposition erlaubt. [Separater Bau der Hostbibliothek](../verification/test63/template/common63.py) vorbereitet. Reproduktion und Gegenprobe ausstehend.
+
 **23.12.2026 · Nano-Complete, Start mit UD-Q4_K_XL FAIL.** Drei Abbrüche beim Parsen der Chatvorlage (`Unexpected token: - of type 21`), mit und ohne Projektor, mit Lookup oder separatem Q8_0-MTP. Keine Anfrage, kein Durchsatz. Feldtest bis zur Korrektur pausiert. [Metadatenprüfung](../verification/test63/template/public.py) für die öffentliche GGUF-Vorlage vorbereitet. Keine privaten Daten im Repository.
 
 [Aktiver Zweig test63-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test63-strix) · [Einstieg](START_HERE.md) · [Alle Pakete und Prüfsummen](PORTABLE.md) · [Prüfprotokoll](../verification/test63/README.md) · [Roadmap](ROADMAP.md)
