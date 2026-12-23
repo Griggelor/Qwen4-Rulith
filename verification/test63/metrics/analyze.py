@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Local, numeric-only summaries of Test62/63 server logs; never echo input lines."""
+import argparse
+from collections import Counter, defaultdict
+import json
+import math
+from pathlib import Path
+import re
+import statistics
+import sys
+
+FIELD = re.compile(r'(\w+)=([^\s]+)')
+TAG = re.compile(r'\bQ4R_(\w+)\s+([^\r\n]*)')
+INTEGER = re.compile(r'[0-9]{1,18}\Z')
+NUMBER = re.compile(r'[0-9]{1,18}(?:\.[0-9]{1,9})?\Z')
+SOURCES = {'mtp', 'copy', 'lookup'}
+
+
+def number(d, key, integer=False):
+    value = d[key]
+    if not (INTEGER if integer else NUMBER).fullmatch(value):
+        raise ValueError('bad numeric field')
+    n = int(value) if integer else float(value)
+    if not math.isfinite(n):
+        raise ValueError('bad numeric field')
+    return n
+
+
+def ratio(n, d):
+    return n / d if d else None
+
+
+def rates(rows):
+    tokens = sum(r['gen'] - 1 for r in rows)
+    rounds = sum(r['verifies'] for r in rows)
+    ms = sum(r['gen_ms'] for r in rows)
+    return {'answers': len(rows), 'following_tokens': tokens, 'rounds': rounds,
+            'generation_ms': round(ms, 3), 'Y': ratio(tokens, rounds),
+            'C_ms': ratio(ms, rounds), 'TG_tps': ratio(1000 * tokens, ms),
+            'ttft_ms': None}
+
+
+def summarize(lines, build):
+    rows, current = [], None
+    starts = Counter()
+    engines = 0
+    model = None
+    variant = 'base_or_external'
+    observed = {}
+    counts = Counter()
+    sources = defaultdict(Counter)
+    image_chunks = 0
+    rounds63 = defaultdict(Counter)
+    round_ids = set()
+    memory = []
+    mix63 = {}
+    gpu_us = Counter()
+    for line in lines:
+        if 'general.architecture' in line:
+            family = {'nemochonk': 'Nano', 'qwen4exp': 'Flash', 'muse-glimmer': 'Muse'}.get(line.split()[-1])
+            if family:
+                if model and model != family: raise ValueError('mixed models')
+                model = family
+        m = TAG.search(line)
+        if not m: continue
+        tag, body = m.groups()
+        d = dict(FIELD.findall(body))
+        n = lambda k: number(d, k, True)
+        if tag in ('TEST62', 'TEST63'):
+            starts[tag] += 1
+            if starts[tag] > 1 or d.get('build') != build: raise ValueError('wrong or duplicate build')
+            enabled = n('enabled')
+            if 'enabled' in observed and observed['enabled'] != enabled: raise ValueError('mixed enabled')
+            observed['enabled'] = enabled
+        elif tag in ('VARIANT62', 'VARIANT63'):
+            if d.get('profile') not in ('PP', 'MTP') or variant != 'base_or_external': raise ValueError('variant')
+            variant = d['profile']
+            observed['launcher_requested'] = n('requested')
+        elif tag == 'ENGINE55':
+            engines += 1
+            if n('slots') != 1: raise ValueError('slots')
+            observed.update({k: n(k) for k in ('batch', 'ubatch')})
+        elif tag == 'NANO62' and 'admission' in d:
+            observed.update({k: n(k) for k in ('table', 'sampled_table', 'table_opt_in', 'qscale', 'active')})
+        elif tag == 'NANO_PREFILL62' and d.get('dispatch') == '1':
+            observed['gather_dispatch_seen'] = 1
+        elif tag == 'MTP62' and 'dense' in d:
+            observed['dense_seen'] = n('dense')
+        elif tag == 'GPU62':
+            counts['diagnostic'] += 1
+            if n('invalid') or n('limited'):
+                counts['gpu_discarded'] += 1
+            else:
+                counts['gpu_valid'] += 1
+                for k in ('index_us','topk_us','mask_us','fa_us','moe_us','gdn_us','other_us'):
+                    gpu_us[k] += number(d, k)
+                for k in ('head_us','dense_us','gather_us','copy_us','conv_us','norm_us','w1_us','w2_us','span_us'):
+                    if k in d: gpu_us[k] += number(d, k)
+        elif (tag == 'MTP62' and 'fenced' in d) or (tag == 'TOPK62' and d.get('checked') == '1'):
+            counts['diagnostic'] += 1
+        elif tag in ('REPEAT58', 'HTTP62'):
+            counts['issues'] += 1
+        elif tag == 'IMAGE62':
+            image_chunks += 1
+            counts['image_callback_us_inclusive'] += n('spec_us')
+            if n('status'): counts['issues'] += 1
+        elif tag == 'TOOL61':
+            released = n('released')
+            counts['released'] += released
+            if d.get('result') not in ('validated', 'text') or n('raw_valid') != n('parsed') or n('parsed') != released:
+                counts['issues'] += 1
+        elif tag == 'MIX63':
+            schema, depth = n('schema'), n('depth')
+            vals = {k:n(k) for k in ('attempts','hits','agrees')}
+            if schema != 1 or depth not in (1,2) or not (vals['agrees'] <= vals['hits'] <= vals['attempts']):
+                raise ValueError('mix accounting')
+            if depth in mix63 and any(vals[k] < mix63[depth][k] for k in vals):
+                raise ValueError('mix counter regressed')
+            mix63[depth] = vals
+            counts['diagnostic'] += 1
+        elif tag == 'ROUND63':
+            req, rnd = n('req'), n('round')
+            if (req, rnd) in round_ids: raise ValueError('duplicate round')
+            round_ids.add((req, rnd))
+            src = n('source')
+            if src not in (0, 1, 2): raise ValueError('source')
+            offered, accepted, following = (n(k) for k in ('offered', 'accepted', 'following'))
+            if accepted > offered: raise ValueError('accepted')
+            v = rounds63[{0:'unknown', 1:'model', 2:'copy'}[src]]
+            v.update(rounds=1, offered=offered, accepted=accepted, following=following,
+                     target_rows=n('rows'))
+            # ctx and identifiers are validated but never exported.
+            n('ctx')
+        elif tag == 'MEMORY63':
+            def mem(k):
+                if d[k] == '-1': return None
+                return n(k)
+            memory.append({'host_free_mib': mem('host_free_mib'), 'commit_free_mib': mem('commit_free_mib')})
+        elif tag == 'ROUND36':
+            source = d.get('source')
+            if source not in SOURCES: continue
+            width, rounds, offered, kept, us = (n(k) for k in ('width', 'rounds', 'offered', 'kept', 'through_us'))
+            if not width or offered != width * rounds or kept > offered: raise ValueError('round accounting')
+            sources[source].update(rounds=rounds, offered=offered, accepted=kept, through_us=us)
+        elif tag == 'REQUEST':
+            if current is not None: raise ValueError('overlap')
+            current = {k: n(k) for k in 'gen drafted accepted verifies restores ctx cached pp clone_kept clone_skipped'.split()}
+            current.update({k: number(d, k) for k in ('pp_ms', 'gen_ms')})
+            r = current
+            if (r['gen'] < 1 or r['ctx'] != r['cached'] + r['pp'] + r['gen'] - 1 or
+                r['accepted'] > r['drafted'] or r['clone_kept'] + r['clone_skipped'] != r['verifies'] or
+                (r['pp'] and not r['pp_ms']) or (r['gen'] > 1 and not r['gen_ms'])):
+                raise ValueError('inconsistent request')
+            r['new_images'] = image_chunks
+            image_chunks = 0
+        elif tag == 'END55':
+            if n('cancelled'):
+                counts['issues'] += 1
+                current = None
+                image_chunks = 0
+                continue
+            if current is None or any(n(k) != current[k] for k in 'gen drafted accepted verifies restores'.split()):
+                raise ValueError('inconsistent end')
+            current['clean_end'] = n('stream_through') == n('gen') and n('stop') == 1 and not (n('restores') or n('replay'))
+            if not current['clean_end']: counts['issues'] += 1
+            current['pp_tps'] = ratio(1000 * current['pp'], current['pp_ms'])
+            # Mathematical budgets only, not a qualification decision.
+            current['p6_budget_ms'] = {str(t): 1000 * current['pp'] / t for t in (2500, 3000)}
+            current['p6_case'] = ('cold_text' if current['cached']==0 and current['pp']==131072 and current['new_images']==0 else
+                                  'cold_images' if current['cached']==0 and current['pp']==134073 and current['new_images']==9 else 'other')
+            rows.append(current)
+            current = None
+    if not starts or engines != 1 or not model or not rows or current is not None:
+        raise ValueError('incomplete log')
+    if image_chunks: counts['issues'] += 1
+    source_totals = {k: dict(v) for k, v in sorted(sources.items())}
+    sums = {k: sum(v[k] for v in sources.values()) for k in ('rounds', 'offered', 'accepted')}
+    expected = {'rounds': sum(r['verifies'] for r in rows), 'offered': sum(r['drafted'] for r in rows), 'accepted': sum(r['accepted'] for r in rows)}
+    accounting = 'MATCH' if sources and sums == expected else ('INCOMPLETE_OR_MISMATCH' if sources else 'NOT_OBSERVED')
+    r63_totals = {k: sum(v[k] for v in rounds63.values()) for k in ('rounds','offered','accepted','following')}
+    r63_expected = dict(expected, following=sum(r['gen']-1 for r in rows))
+    r63_accounting = 'MATCH' if rounds63 and r63_totals == r63_expected else ('INCOMPLETE_OR_MISMATCH' if rounds63 else 'NOT_OBSERVED')
+    # Individual logs cannot prove matched inputs, repeated pairs, device parity or tool effect.
+    return {'schema': 1, 'build': build, 'model': model, 'variant': variant,
+            'status': 'UNQUALIFIED', 'qualification_reason': 'single_log_no_pair_or_correctness_evidence',
+            'external_effect': 'NOT_VERIFIED', 'hardware_parity': 'NOT_VERIFIED',
+            'observed': observed, 'diagnostic': bool(counts['diagnostic']),
+            'issues_seen': bool(counts['issues']), 'counts': dict(counts),
+            'rates': rates(rows), 'requests': rows, 'sources': source_totals,
+            'source_accounting': accounting, 'round63_sources': {k:dict(v) for k,v in sorted(rounds63.items())},
+            'round63_accounting': r63_accounting, 'memory_samples_mib': memory, 'mix63_cumulative_by_depth': mix63,
+            'p0_gpu_diagnostic': {'valid_samples': counts['gpu_valid'], 'discarded_samples': counts['gpu_discarded'],
+                'raw_sample_us': dict(gpu_us), 'interpretation': 'exclusive_categories_may_overlap_in_time_w1_w2_are_within_moe_span_is_separate'},
+            'p6': {'admission': 'NOT_VERIFIED', 'image_phase_accounting': 'NOT_VERIFIED',
+                   'draft_work_accounting': 'NOT_VERIFIED', 'budgets_are_not_acceptance': True}}
+
+
+def pairs(data):
+    """Explicitly paired, already sanitized numeric observations; no arbitrary metadata echoed."""
+    out = {}
+    for key in ('ttft_ms', 'pp_tps', 'tg_tps', 'peak_bytes', 'errors', 'verified_task_ms'):
+        values = []
+        for pair in data:
+            a, b = pair['a'].get(key), pair['b'].get(key)
+            if isinstance(a, (int, float)) and not isinstance(a, bool) and isinstance(b, (int, float)) and not isinstance(b, bool) and math.isfinite(a) and math.isfinite(b) and a >= 0 and b >= 0:
+                values.append((a, b))
+        if values:
+            aa, bb = zip(*values)
+            out[key] = {'pairs': len(values), 'a_median': statistics.median(aa), 'b_median': statistics.median(bb),
+                        'a_range': [min(aa), max(aa)], 'b_range': [min(bb), max(bb)],
+                        'delta_b_minus_a': [b-a for a,b in values],
+                        'ranges_overlap': max(min(aa), min(bb)) <= min(max(aa), max(bb))}
+    return {'status': 'UNQUALIFIED', 'pairs': len(data), 'minimum_three_pairs': len(data) >= 3,
+            'matching_inputs_and_alternation': 'NOT_VERIFIED', 'metrics': out}
+
+
+def main():
+    p = argparse.ArgumentParser(description='Offline numeric-only Test63 analysis')
+    sub = p.add_subparsers(dest='command', required=True)
+    log = sub.add_parser('log')
+    log.add_argument('--build', required=True, help='expected 40-character build commit')
+    log.add_argument('logfile')
+    field = sub.add_parser('field62', help='recompute aggregate rates from field62.json')
+    field.add_argument('jsonfile')
+    comp = sub.add_parser('pairs')
+    comp.add_argument('jsonfile')
+    a = p.parse_args()
+    try:
+        if a.command == 'log':
+            if not re.fullmatch(r'[0-9a-f]{40}', a.build): raise ValueError('build')
+            with open(a.logfile, encoding='utf-8-sig', errors='replace') as f: result = summarize(f, a.build)
+        else:
+            with open(a.jsonfile, encoding='utf-8-sig') as f: data = json.load(f)
+            if a.command == 'field62':
+                result = {'status':'UNQUALIFIED', 'runs':{}}
+                for name in ('Studio','Nano-PP','Nano-MTP'):
+                    r = data['runs'][name]
+                    tokens, rounds, ms = r['following_tokens'], r['verifies'], r['gen_ms']
+                    if any(isinstance(v, bool) or not isinstance(v, (int,float)) or not math.isfinite(v) or v < 0 for v in (tokens,rounds,ms)):
+                        raise ValueError('field62')
+                    result['runs'][name] = {'following_tokens':tokens, 'rounds':rounds,
+                        'generation_ms':ms, 'Y':ratio(tokens,rounds), 'C_ms':ratio(ms,rounds),
+                        'TG_tps':ratio(1000*tokens,ms)}
+            else:
+                if not isinstance(data, list): raise ValueError('pairs')
+                result = pairs(data)
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+    except (OSError, ValueError, TypeError, KeyError, IndexError, OverflowError, json.JSONDecodeError):
+        sys.exit('Incomplete, inconsistent or unsupported input; no raw log data printed.')
+
+
+if __name__ == '__main__': main()

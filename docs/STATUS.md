@@ -1,3 +1,16 @@
+# Test63 · Nano auf gfx1151 · 23.12.2026
+
+**Entwicklung auf `test63-strix`.** [Roadmap](ROADMAP.md) · [Arbeitspakete](NANO_BACKLOG63.md). Der letzte bestätigte Paketstand bleibt bis zum Abschluss der Prüfungen Test62.
+
+| Status | Prüfung |
+| --- | --- |
+| PASS | [Test62 neu aufgebauter Quellbaum](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51317366202) mit 152/152 Sollwerten. Test63 lokal aus demselben Bestand reproduziert, 153/153 Dateien. |
+| NOT_RUN | Windows-HIP-Bau der neuen Auflage, Parität mit realen Gewichten, Leistungsnachweis und Studio. |
+
+## Chronik Test63
+
+23.12.2026 · Erste Auflage auf [550d20d](https://github.com/Griggelor/Qwen4-Rulith/commit/550d20da5e8209a9d74e073925e1342800d3148a). [Engine-Diff](../research/test63/engine.patch), [Messwerkzeuge](../verification/test63/metrics/README.md), [Samplerprüfung](../research/test63/mix/README.md), [Indexer](../research/test63/index/README.md). Diagnose, gemischter Schattenvergleich, gepackter Indexer und kurzer K/V-Gather separat schaltbar. Der Standard verändert die Vorschläge und das Sampling nicht. Keine Freigabe über CPU-Ergebnisse.
+
 # Stand Test62 · test62-strix · 23.12.2026
 
 [Test62-Studio](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51033583134/artifacts/17539355867) · [Test62-Nano-PP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17538064183) · [Test62-Nano-MTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51040670955/artifacts/17539318519)

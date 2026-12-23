@@ -1,0 +1,63 @@
+import io
+import unittest
+import analyze as a
+
+BUILD = 'a' * 40
+
+def log(gen=4, cached=0, pp=8, verifies=2, ms=50):
+    ctx = cached + pp + gen - 1
+    yield 'general.architecture nemochonk\n'
+    yield f'Q4R_TEST63 build={BUILD} enabled=1\n'
+    yield 'Q4R_ENGINE55 slots=1 batch=2048 ubatch=2048\n'
+    yield f'Q4R_REQUEST gen={gen} drafted=2 accepted=1 verifies={verifies} restores=0 ctx={ctx} cached={cached} pp={pp} clone_kept={verifies} clone_skipped=0 pp_ms=20 gen_ms={ms}\n'
+    yield f'Q4R_END55 cancelled=0 gen={gen} drafted=2 accepted=1 verifies={verifies} restores=0 stream_through={gen} stop=1 replay=0\n'
+
+class AnalysisTests(unittest.TestCase):
+    def test_field62_reference(self):
+        r = a.rates([{'gen':2827,'verifies':1321,'gen_ms':91021.545}] + [{'gen':1,'verifies':0,'gen_ms':0}] * 6)
+        self.assertAlmostEqual(r['Y'], 2826/1321)
+        self.assertAlmostEqual(r['C_ms'], 68.904, places=3)
+        self.assertAlmostEqual(r['TG_tps'], 31.05, places=2)
+    def test_short_zero_and_cache(self):
+        r = a.summarize(log(gen=1, cached=12, verifies=0, ms=0), BUILD)
+        self.assertEqual(r['rates']['following_tokens'], 0)
+        self.assertIsNone(r['rates']['Y'])
+        self.assertIsNone(r['rates']['TG_tps'])
+        self.assertIsNone(r['rates']['ttft_ms'])
+        self.assertEqual(r['requests'][0]['cached'], 12)
+        self.assertEqual(r['status'], 'UNQUALIFIED')
+    def test_round63_and_private_data(self):
+        rows = list(log())
+        rows.insert(3, 'Q4R_ROUND63 req=827 round=1 source=1 offered=1 accepted=1 following=2 rows=2 ctx=55\n')
+        rows.insert(4, 'Q4R_ROUND63 req=827 round=2 source=2 offered=1 accepted=0 following=1 rows=2 ctx=55\n')
+        rows.insert(5, 'Q4R_MEMORY63 phase=hello host_free_mib=-1 commit_free_mib=42\n')
+        result = a.summarize(rows, BUILD)
+        self.assertEqual(result['round63_accounting'], 'MATCH')
+        self.assertEqual(result['memory_samples_mib'][0]['host_free_mib'], None)
+        self.assertNotIn('827', str(result))
+        self.assertNotIn('hello', str(result))
+    def test_dual_markers_and_gpu_fields(self):
+        rows = list(log())
+        rows.insert(2, f'Q4R_TEST62 build={BUILD} enabled=1\n')
+        rows.insert(4, 'Q4R_MIX63 schema=1 depth=1 attempts=3 hits=2 agrees=1\n')
+        rows.insert(5, 'Q4R_MIX63 schema=1 depth=1 attempts=5 hits=3 agrees=2\n')
+        rows.insert(6, 'Q4R_GPU62 invalid=0 limited=0 index_us=1 topk_us=0 mask_us=0 fa_us=0 moe_us=8 gdn_us=0 other_us=0 head_us=3 w1_us=2 w2_us=4 span_us=10\n')
+        result = a.summarize(rows, BUILD)
+        self.assertEqual(result['p0_gpu_diagnostic']['raw_sample_us']['w1_us'], 2)
+        self.assertTrue(result['diagnostic'])
+        self.assertEqual(result['mix63_cumulative_by_depth'][1]['attempts'], 5)
+        rows.insert(2, f'Q4R_TEST62 build={BUILD} enabled=1\n')
+        with self.assertRaises(ValueError): a.summarize(rows, BUILD)
+    def test_bad_round_and_incomplete(self):
+        rows = list(log())
+        rows.insert(3, 'Q4R_ROUND63 req=1 round=1 source=1 offered=1 accepted=2 following=1 rows=2 ctx=0\n')
+        with self.assertRaises(ValueError): a.summarize(rows, BUILD)
+        with self.assertRaises(ValueError): a.summarize(list(log())[:-1], BUILD)
+    def test_pairs_range(self):
+        result = a.pairs([{'a':{'pp_tps':x},'b':{'pp_tps':x+2}} for x in (1,2,3)])
+        self.assertEqual(result['metrics']['pp_tps']['delta_b_minus_a'], [2,2,2])
+        self.assertEqual(result['metrics']['pp_tps']['a_median'], 2)
+        self.assertTrue(result['minimum_three_pairs'])
+        self.assertEqual(result['matching_inputs_and_alternation'], 'NOT_VERIFIED')
+
+if __name__ == '__main__': unittest.main()

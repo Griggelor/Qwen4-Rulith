@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "state": "PLANNED_NOT_RUN",
+  "reference": "Test62 Nano-PP, one slot, Windows HIP gfx1151",
+  "sampling_profiles": {
+    "historical": {"temperature": 0.6, "top_k": 20, "top_p": 0.95, "min_p": 0, "presence_penalty": 1.5},
+    "comparison": {"temperature": 1.0, "top_k": 0, "top_p": 1.0, "min_p": 0.005, "presence_penalty": 0}
+  },
+  "required_private_metadata_per_request": ["model_and_all_shards_identity", "projector_identity", "build", "effective_sampler_order_and_values", "template", "context_capacity", "media_count_and_geometry", "fresh_positions", "cached_positions", "mtp_mode_and_source", "seed_status", "power_profile", "clock", "kv_types", "batch", "ubatch", "offload_and_residency", "truncation", "http_retry", "checkpoint_or_rewind", "task_class"],
+  "workloads": [
+    {"id":"cold_text", "fresh_positions":131072, "cached_positions":0, "minimum_generated_tokens":512, "media_count":0},
+    {"id":"cold_images", "fresh_positions":134073, "cached_positions":0, "media_count":9, "image_rows":7017},
+    {"id":"natural_short", "separate":true},
+    {"id":"warm", "separate":true},
+    {"id":"rewind", "separate":true},
+    {"id":"p0_text_2048", "fresh_positions":2048, "prior_positions":[0,32768,65536,98304,131072]},
+    {"id":"agent_task", "measure":"time_to_verified_completion_including_retries"}
+  ],
+  "pairing": {"minimum_alternating_pairs":3, "report":["median", "range", "per_pair_delta", "ttft", "pp", "tg", "peak", "errors", "verified_task_ms"], "overlap":"collect_more_pairs"},
+  "comparison_constraints": ["match model shards projector input template sampler mode residency and settings except tested factor", "truncation retry or template change is a separate category", "never combine PP and TG from different builds", "Gufo direct comparison requires matching inputs mode and verified residency", "report raw observations separately from qualification", "diagnostic timings are not throughput evidence"],
+  "p6_image_budgets_seconds": {"2500_tps":53.6292, "3000_tps":44.691},
+  "qualification": "NOT_RUN"
+}

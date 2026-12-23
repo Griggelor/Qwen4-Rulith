@@ -1,0 +1,705 @@
+diff --git a/common/q4r_mix63.h b/common/q4r_mix63.h
+new file mode 100644
+index 0000000..a07ffd3
+--- /dev/null
++++ b/common/q4r_mix63.h
+@@ -0,0 +1,72 @@
++#pragma once
++
++// Pure, non-persistent shadow lookup. The caller must attest that all input tokens
++// are from one confirmed text segment; never pass prompt/media/role boundaries.
++#include <algorithm>
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <cstddef>
++#include <cstdint>
++#include <vector>
++
++namespace q4r_mix63 {
++struct observation {
++    bool hit;
++    bool agrees;
++    observation(bool hit_ = false, bool agrees_ = false) : hit(hit_), agrees(agrees_) {}
++};
++
++// A lookup result is compared only with an already-created proposal. Nothing here
++// changes a token, q, sampler, RNG, KV state or text history. No IDs are logged.
++inline observation compare(const std::vector<int32_t> & confirmed_segment,
++                           const std::vector<int32_t> & proposals,
++                           size_t mtp_steps, bool segment_attested,
++                           size_t match_length = 8, size_t max_scan = 16384) {
++    if (!segment_attested || (mtp_steps != 1 && mtp_steps != 2) ||
++        proposals.size() <= mtp_steps || match_length == 0 ||
++        confirmed_segment.size() < match_length + 1 ||
++        confirmed_segment.size() + mtp_steps < match_length || max_scan == 0) {
++        return {};
++    }
++    std::vector<int32_t> key;
++    key.reserve(match_length);
++    const size_t total = confirmed_segment.size() + mtp_steps;
++    for (size_t j = total - match_length; j < total; ++j) {
++        key.push_back(j < confirmed_segment.size() ? confirmed_segment[j] :
++                      proposals[j - confirmed_segment.size()]);
++    }
++    // Search recent occurrences first. A match and its successor must lie fully
++    // within the attested confirmed segment, never in the hypothetical suffix.
++    const size_t last = confirmed_segment.size() - match_length - 1;
++    const size_t first = confirmed_segment.size() > max_scan ? confirmed_segment.size() - max_scan : 0;
++    if (first > last) return {};
++    for (size_t j = last + 1; j-- > first;) {
++        if (std::equal(key.begin(), key.end(), confirmed_segment.begin() + j)) {
++            return {true, confirmed_segment[j + match_length] == proposals[mtp_steps]};
++        }
++    }
++    return {};
++}
++inline bool enabled() {
++    const char * value = std::getenv("Q4R_NANO_MIX63");
++    return value && std::strcmp(value, "1") == 0;
++}
++
++// Cumulative aggregate measurements only. No tokens, source text or identifiers.
++inline void record(size_t depth, observation o) {
++    if (depth < 1 || depth > 2) return;
++    static std::atomic<unsigned long long> attempts[2]{};
++    static std::atomic<unsigned long long> hits[2]{};
++    static std::atomic<unsigned long long> agrees[2]{};
++    const size_t i = depth - 1;
++    if (o.hit) hits[i].fetch_add(1, std::memory_order_relaxed);
++    if (o.agrees) agrees[i].fetch_add(1, std::memory_order_relaxed);
++    const auto n = attempts[i].fetch_add(1, std::memory_order_relaxed) + 1;
++    if (n == 1 || n == 16 || n == 64 || n % 256 == 0) {
++        std::fprintf(stderr, "Q4R_MIX63 schema=1 depth=%zu attempts=%llu hits=%llu agrees=%llu\n",
++            depth, n, hits[i].load(std::memory_order_relaxed), agrees[i].load(std::memory_order_relaxed));
++    }
++}
++} // namespace q4r_mix63
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 9e54a80..211a57b 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -5,6 +5,7 @@
+ #include "../src/muse36.h"
+ #include "../src/muse37.h"
+ #include "speculative.h"
++#include "q4r_mix63.h" // Q4R_MIX63
+ #include "q4r_presence_depth.hpp"
+ #include "q4r_presence.hpp"
+ #include <atomic>
+@@ -2506,6 +2507,33 @@ struct common_speculative_impl_draft_mtp : public common_speculative_impl {
+                 common_sampler_accept(smpl, id, true);
+ 
+                 result.push_back(id);
++                // Q4R_MIX63 shadow only: caller attests this response's text suffix
++                // and id_last. The original draft remains the only proposal.
++                if (nano34_head && dp.q4r_segment63 && !dp.q4r_segment63->empty() &&
++                    dp.q4r_segment63->back() == dp.id_last &&
++                    (result.size() == 2 || result.size() == 3) &&
++                    q4r_mix63::enabled()) {
++                    try {
++                        const auto * vocab = llama_model_get_vocab(llama_get_model(ctx_dft));
++                        bool text_only = true;
++                        for (const auto token : result) {
++                            const auto attr = llama_vocab_get_attr(vocab, token);
++                            if ((attr & (LLAMA_TOKEN_ATTR_CONTROL | LLAMA_TOKEN_ATTR_UNKNOWN |
++                                         LLAMA_TOKEN_ATTR_USER_DEFINED)) || llama_vocab_is_eog(vocab, token)) {
++                                text_only = false;
++                                break;
++                            }
++                        }
++                        if (text_only) {
++                            const size_t count = std::min<size_t>(dp.q4r_segment63->size(), 16384);
++                            std::vector<int32_t> history(dp.q4r_segment63->end() - count, dp.q4r_segment63->end());
++                            const auto obs = q4r_mix63::compare(history, result, result.size() - 1, true);
++                            q4r_mix63::record(result.size() - 1, obs);
++                        }
++                    } catch (...) {
++                        // Observation must never interrupt the real draft.
++                    }
++                }
+                 if (confident[seq_id]) {
+                     conf_len[seq_id] = (int) result.size();
+                 }
+diff --git a/common/speculative.h b/common/speculative.h
+index 0775b12..82e778c 100644
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -114,6 +114,8 @@ struct common_speculative_draft_params {
+     const llama_token * muse_chat39 = nullptr;
+     // Set only for a server-admitted, independently bounded exact copy.
+     bool q4r_copy47 = false;
++
++    const llama_tokens * q4r_segment63 = nullptr; // Q4R_MIX63
+ };
+ 
+ common_speculative_draft_params & common_speculative_get_draft_params(common_speculative * spec, llama_seq_id seq_id);
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 6e8288b..06cfb0f 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -858,6 +858,12 @@ static void ggml_cuda_flash_attn_ext_gather(ggml_backend_cuda_context & ctx, ggm
+     fused.src[1] = &K;
+     fused.src[2] = &V;
+     ggml_cuda_flash_attn_ext_tile_gather_case<256, 256>(ctx, &fused);
++    if (!std::strcmp(dst->name,"nano.gather63")) {
++        static std::atomic<bool> hit63{false};
++        if (!hit63.exchange(true,std::memory_order_relaxed))
++            fprintf(stderr,"Q4R_GATHER63 dispatch=1 rows=%lld cells=%lld k=%lld\n",
++                (long long)n_seq,(long long)Kc->ne[2],(long long)n_sel);
++    }
+ 
+     static const bool check = getenv("STRIX_FA_GATHER_CHECK") && atoi(getenv("STRIX_FA_GATHER_CHECK")) != 0;
+     if (!check) {
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index e2ba99e..a49ab3c 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -3269,6 +3269,7 @@ static __global__ void strix_tl_ts(uint64_t * dst) {
+ }
+ 
+ struct strix_tl_capture {
++    int expert63=0;
+     std::vector<std::string> keys;   // the class of each timestamped dispatch
+     int64_t rows = 0;                // the first node's rows
+ };
+@@ -3330,12 +3331,56 @@ static std::string strix_tl_class(const ggml_cgraph * cgraph, int i, int skip) {
+     return key;
+ }
+ 
++// Diagnostic only. One warp per observed layer, 10 routes per row.
++static __global__ void q4r_experts63(const int32_t * ids, int rows, uint64_t * result) {
++    const int lane=int(threadIdx.x);
++    const int n=10*rows;
++    int seen[8]={};
++    for (int i=lane;i<n;i+=32) {
++        const int id=ids[i];
++        if (unsigned(id)>=512u) continue;
++        int m=0;
++        bool first=true;
++        for (int j=0;j<n;++j) {
++            if (ids[j]!=id) continue;
++            first=first && j>=i;
++            ++m;
++        }
++        if (first && m>=1 && m<=8) ++seen[m-1];
++    }
++    __shared__ unsigned counts[8][32];
++    for (int j=0;j<8;++j) counts[j][lane]=seen[j];
++    __syncthreads();
++    if (lane==0) {
++        uint64_t packed=uint64_t(rows)<<56;
++        for (int j=0;j<8;++j) {
++            unsigned total=0;
++            for (int i=0;i<32;++i) total+=counts[j][i];
++            packed|=uint64_t(total)<<(7*j);
++        }
++        *result=packed;
++    }
++}
++static void q4r_observe63(ggml_backend_cuda_context * ctx,const ggml_tensor * t) {
++    if (!g_strix_tl_cur || !q4r_timeline62() || g_strix_tl_cur->expert63>=32 ||
++            t->op!=GGML_OP_MUL_MAT_ID || strcmp(t->name,"nano.expert63") ||
++            !t->src[0] || t->src[0]->type!=GGML_TYPE_MXFP4 || t->src[0]->ne[0]!=768 ||
++            t->src[0]->ne[1]!=4096 || t->src[0]->ne[2]!=512) return;
++    const auto * ids=t->src[2];
++    if (!ids || ids->type!=GGML_TYPE_I32 || ids->ne[0]!=10 || ids->ne[1]<1 || ids->ne[1]>8 ||
++        ids->ne[2]!=1 || ids->ne[3]!=1 || !ids->data || !ggml_is_contiguous(ids)) return;
++    q4r_experts63<<<1,32,0,ctx->stream()>>>((const int32_t *)ids->data,int(ids->ne[1]),
++        g_strix_tl_buf+STRIX_TL_MAX-32+g_strix_tl_cur->expert63++);
++    CUDA_CHECK(cudaGetLastError());
++}
++
+ static void strix_tl_start(ggml_backend_cuda_context * ctx, const ggml_cgraph * cgraph, const void * graph_key) {
+     g_strix_tl_cur = nullptr;
+     if (strix_tl_every() <= 0 || !g_strix_tl_buf) {
+         return;
+     }
+     strix_tl_capture & c = g_strix_tl[graph_key];
++    c.expert63=0;
+     c.keys.clear();
+     c.rows = cgraph->n_nodes ? ggml_nrows(cgraph->nodes[0]) : 0;
+     if ((q4r_timeline62()==1 && c.rows<512) || (q4r_timeline62()==2 && c.rows>=64)) return;
+@@ -3345,7 +3390,7 @@ static void strix_tl_start(ggml_backend_cuda_context * ctx, const ggml_cgraph *
+ }
+ 
+ static void strix_tl_mark(ggml_backend_cuda_context * ctx, const ggml_cgraph * cgraph, int i, int skip) {
+-    if (!g_strix_tl_cur || (int) g_strix_tl_cur->keys.size() + 2 >= STRIX_TL_MAX) {
++    if (!g_strix_tl_cur || (int) g_strix_tl_cur->keys.size() + 2 >= STRIX_TL_MAX-(q4r_timeline62()?32:0)) {
+         return;
+     }
+     g_strix_tl_cur->keys.push_back(strix_tl_class(cgraph, i, skip));
+@@ -3377,9 +3422,23 @@ static void strix_tl_after(ggml_backend_cuda_context * ctx, const void * graph_k
+     const double us = 0.01;   // 100 MHz
+     const double overhead = (ts[1] - ts[0]) * us;
+     if (q4r_timeline62()) {
++        if (c.expert63) {
++            uint64_t info[32]={};
++            CUDA_CHECK(cudaMemcpy(info,g_strix_tl_buf+STRIX_TL_MAX-32,c.expert63*sizeof(uint64_t),cudaMemcpyDeviceToHost));
++            for (int j=0;j<c.expert63;++j) {
++                unsigned total=0,u=0,m[8]={};
++                const unsigned rows=unsigned(info[j]>>56);
++                for (int b=0;b<8;++b) {
++                    m[b]=unsigned((info[j]>>(b*7))&127);
++                    total+=(b+1)*m[b]; u+=m[b];
++                }
++                fprintf(stderr,"Q4R_EXPERT63 graph=%d ordinal=%d rows=%u u=%u valid=%d m1=%u m2=%u m3=%u m4=%u m5=%u m6=%u m7=%u m8=%u\n",
++                    computes,j,rows,u,int(rows>0 && rows<=8 && total==rows*10),m[0],m[1],m[2],m[3],m[4],m[5],m[6],m[7]);
++            }
++        }
+         // These are elapsed intervals on the current GPU stream. Keep raw
+         // values and marker overhead separate. Fusions use their first op.
+-        double sums[7]={};
++        double sums[15]={};
+         size_t invalid=0;
+         for (size_t j=0;j<c.keys.size();++j) {
+             if (ts[j+2]<ts[j+1]) { ++invalid; continue; }
+@@ -3389,15 +3448,24 @@ static void strix_tl_after(ggml_backend_cuda_context * ctx, const void * graph_k
+                           name.find("TOP_K_MASK@")==0 ? 2 :
+                           name.find("FLASH_ATTN_EXT@")==0 ? 3 :
+                           name.find("MUL_MAT_ID@")==0 ? 4 :
+-                          name.find("GATED_DELTA_NET@")==0 ? 5 : 6;
++                          name.find("GATED_DELTA_NET@")==0 ? 5 :
++                          name.find("MUL_MAT@262144/3072")==0 ? 7 :
++                          name.find("MUL_MAT@")==0 ? 8 :
++                          name.find("GET_ROWS@")==0 ? 9 :
++                          (name.find("CPY@")==0 || name.find("CONT@")==0 || name.find("SET_ROWS@")==0) ? 10 :
++                          name.find("SSM_CONV@")==0 ? 11 :
++                          (name.find("NORM@")==0 || name.find("RMS_NORM@")==0) ? 12 : 6;
++            if (bin==4 && name.find("MUL_MAT_ID@4096/768")==0) sums[13]+=double(ts[j+2]-ts[j+1])*us;
++            if (bin==4 && name.find("MUL_MAT_ID@768/4096")==0) sums[14]+=double(ts[j+2]-ts[j+1])*us;
+             sums[bin]+=double(ts[j+2]-ts[j+1])*us;
+         }
+         static std::atomic<unsigned> samples62{0};
+         const unsigned sample=samples62.fetch_add(1,std::memory_order_relaxed);
+         if (sample<512 || sample%64==0)
+-            fprintf(stderr,"Q4R_GPU62 first_rows=%lld nodes=%zu sample=%u invalid=%zu limited=%d marker_us=%.2f index_us=%.2f topk_us=%.2f mask_us=%.2f fa_us=%.2f moe_us=%.2f gdn_us=%.2f other_us=%.2f\n",
+-                    (long long)c.rows,c.keys.size(),sample,invalid,int(c.keys.size()+3>=STRIX_TL_MAX),overhead,
+-                    sums[0],sums[1],sums[2],sums[3],sums[4],sums[5],sums[6]);
++            fprintf(stderr,"Q4R_GPU62 first_rows=%lld nodes=%zu sample=%u invalid=%zu limited=%d marker_us=%.2f index_us=%.2f topk_us=%.2f mask_us=%.2f fa_us=%.2f moe_us=%.2f gdn_us=%.2f other_us=%.2f head_us=%.2f dense_us=%.2f gather_us=%.2f copy_us=%.2f conv_us=%.2f norm_us=%.2f w1_us=%.2f w2_us=%.2f span_us=%.2f\n",
++                    (long long)c.rows,c.keys.size(),sample,invalid,int(c.keys.size()+3>=STRIX_TL_MAX-32),overhead,
++                    sums[0],sums[1],sums[2],sums[3],sums[4],sums[5],sums[6],sums[7],sums[8],sums[9],sums[10],
++                    sums[11],sums[12],sums[13],sums[14],ts.back()>=ts[1] ? double(ts.back()-ts[1])*us : 0.0);
+         return;
+     }
+     strix_tl_acc & a = g_strix_tl_accs[std::make_pair(c.keys.size(), c.rows + (g_strix_ab ? 1000000000LL : 0))];
+@@ -9542,6 +9610,7 @@ static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cud
+                     fflush(stderr);
+                 }
+                 const ggml_cuda_idx_dec_match strix_pending_before = g_idx_dec_pending;
++                if (g_strix_tl_cur) q4r_observe63(cuda_ctx,node);
+                 int nodes_to_skip = ggml_cuda_try_fuse(cuda_ctx, cgraph, i);
+ 
+                 if (nodes_to_skip != 0) {
+diff --git a/ggml/src/ggml-cuda/lightning-indexer.cu b/ggml/src/ggml-cuda/lightning-indexer.cu
+index 9a7a257..38a5a97 100644
+--- a/ggml/src/ggml-cuda/lightning-indexer.cu
++++ b/ggml/src/ggml-cuda/lightning-indexer.cu
+@@ -896,6 +896,100 @@ __global__ __launch_bounds__(128) void qsa_indexer_wmma16_keyreg(
+ #endif
+ }
+ 
++// Q4R63_PACKED_INDEXER_BEGIN
++// Test63 experimental Nano indexer. Kept in this translation unit by apply.py.
++#include <atomic>
++#include <cstdlib>
++#include <cstring>
++
++static std::atomic<uint64_t> q4r63_index_launches{0};
++extern "C" uint64_t q4r63_nano_index_launch_count(void) {
++    return q4r63_index_launches.load(std::memory_order_relaxed);
++}
++
++static bool q4r63_index_enabled(int device, const ggml_tensor * dst) {
++#if defined(GGML_USE_HIP)
++    const char * flag = std::getenv("Q4R_NANO_INDEX63");
++    return ggml_cuda_info().devices[device].cc == GGML_CUDA_CC_OFFSET_AMD + 0x1151 &&
++        ggml_cuda_info().devices[device].warp_size == 32 &&
++        flag && std::strcmp(flag, "1") == 0 &&
++        std::strncmp(dst->name, "q4r63_nano_index", sizeof("q4r63_nano_index") - 1) == 0 &&
++        dst->src[0]->ne[2] >= 1 && dst->src[0]->ne[2] <= 4;
++#else
++    (void) device;
++    (void) dst;
++    return false;
++#endif
++}
++
++template <typename K>
++__global__ __launch_bounds__(128) void q4r63_index_packed(
++        const char * q, const char * k, const char * w, const char * mask,
++        char * dst, indexer_layout s) {
++#if defined(AMD_WMMA_AVAILABLE) && defined(RDNA3)
++    using namespace ggml_cuda_mma;
++    using AB = tile<16,8,half2,DATA_LAYOUT_I_MAJOR_MIRRORED>;
++    using C = tile<16,16,float,DATA_LAYOUT_J_MAJOR>;
++    const int warp=threadIdx.y, lane=threadIdx.x, tid=warp*32+lane;
++    const int kfirst=int(blockIdx.x)*64, stream=blockIdx.z;
++    __shared__ half2 query_tile[16][64];
++#pragma unroll 1
++    for (int i=tid; i<16*32; i+=128) {
++        const int row=i/32, d=4*(i%32);
++        const int token=2*(row/8)+(row%2), head=(row%8)/2;
++        float4 v=make_float4(0,0,0,0);
++        if (token<s.nq) {
++            const float * src=(const float *)(q+size_t(stream)*s.q3+size_t(token)*s.q2+size_t(head)*s.q1);
++            v=make_float4(src[d],src[d+1],src[d+2],src[d+3]);
++        }
++        query_tile[row][d/2]=__float22half2_rn(make_float2(v.x,v.y));
++        query_tile[row][d/2+1]=__float22half2_rn(make_float2(v.z,v.w));
++    }
++    AB keys[8];
++#pragma unroll
++    for (int part=0; part<8; ++part) {
++#pragma unroll
++        for (int l=0; l<AB::ne; ++l) {
++            const int key=kfirst+warp*16+AB::get_i(l), d=part*16+2*AB::get_j(l);
++            float2 v=make_float2(0,0);
++            if (key<s.nk) {
++                const K * src=(const K *)(k+size_t(stream)*s.k3+size_t(key)*s.k2);
++                v=make_float2(float(src[d]),float(src[d+1]));
++            }
++            keys[part].x[l]=__float22half2_rn(v);
++        }
++    }
++    __syncthreads();
++    C acc;
++#pragma unroll
++    for (int l=0; l<C::ne; ++l) acc.x[l]=0.0f;
++#pragma unroll
++    for (int part=0; part<8; ++part) {
++        AB query;
++#pragma unroll
++        for (int l=0; l<AB::ne; ++l) query.x[l]=query_tile[AB::get_i(l)][part*8+AB::get_j(l)];
++        mma(acc,query,keys[part]);
++    }
++#pragma unroll
++    for (int pair=0; pair<2; ++pair) {
++        const int token=2*pair+lane/16, key=kfirst+warp*16+lane%16;
++        if (token<s.nq && key<s.nk) {
++            const float * wr=(const float *)(w+size_t(stream)*s.w3+size_t(token)*s.w1);
++            float value=0.0f;
++#pragma unroll
++            for (int head=0; head<4; ++head) value+=fmaxf(acc.x[4*pair+head],0.0f)*wr[head];
++            const half * mr=(const half *)(mask+size_t(stream%s.nm)*s.m3+size_t(token)*s.m1);
++            float * out=(float *)(dst+size_t(stream)*s.d3+size_t(token)*s.d1);
++            out[key]=value+float(mr[key]);
++        }
++    }
++#else
++    NO_DEVICE_CODE;
++#endif
++}
++
++// Q4R63_PACKED_INDEXER_END
++
+ static bool supports_indexer4(int device, const ggml_tensor * dst) {
+     const auto * q=dst->src[0], * k=dst->src[1], * w=dst->src[2], * m=dst->src[3];
+     if (!q || !k || !w || !m || !GGML_CUDA_CC_IS_RDNA3_5(ggml_cuda_info().devices[device].cc)) { return false; }
+@@ -926,6 +1020,17 @@ void ggml_cuda_lightning_indexer(ggml_backend_cuda_context & ctx, ggml_tensor *
+         fprintf(stderr,"Q4R_NANO_PRUNE54 dispatch rows=%d cells=%d\n",s.nq,s.nk);
+     const dim3 grid((s.nk+63)/64,(s.nq+15)/16,q->ne[3]), block(32,4);
+     ggml_cuda_kernel_launch_params launch(grid,block,0,ctx.stream());
++    if (q4r63_index_enabled(ctx.device, dst)) {
++        if (k->type==GGML_TYPE_F32) {
++            ggml_cuda_kernel_launch(q4r63_index_packed<float>,launch,(const char*)q->data,(const char*)k->data,(const char*)w->data,(const char*)m->data,(char*)dst->data,s);
++        } else {
++            ggml_cuda_kernel_launch(q4r63_index_packed<half>,launch,(const char*)q->data,(const char*)k->data,(const char*)w->data,(const char*)m->data,(char*)dst->data,s);
++        }
++        CUDA_CHECK(cudaGetLastError());
++        if (!q4r63_index_launches.fetch_add(1, std::memory_order_relaxed))
++            fprintf(stderr,"Q4R_INDEX63 dispatch=1 rows=%d cells=%d\n",s.nq,s.nk);
++        return;
++    }
+     if (k->type==GGML_TYPE_F32) {
+         ggml_cuda_kernel_launch(qsa_indexer_wmma16_keyreg<float>,launch,(const char*)q->data,(const char*)k->data,(const char*)w->data,(const char*)m->data,(char*)dst->data,s);
+     } else {
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 1965a8c..2d32f9f 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2666,6 +2666,12 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+         // separate gate and up path
+         up = build_lora_mm_id(up_exps, cur, selected_experts, up_exps_s, slots); // [n_ff, n_expert_used, n_tokens]
+         cb(up, "ffn_moe_up", il);
++        if (arch==LLM_ARCH_NEMOCHONK && up->op==GGML_OP_MUL_MAT_ID && up->ne[2]<=8) {
++            const char * expert63=std::getenv("Q4R_NANO_EXPERT63");
++            const char * master63=std::getenv("Q4R_TEST63");
++            if (expert63 && !std::strcmp(expert63,"1") && (!master63 || !std::strcmp(master63,"1")))
++                ggml_set_name(up,"nano.expert63");
++        }
+ 
+         if (up_exps_s) {
+             cb(up, "ffn_moe_up_scaled", il);
+diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
+index c68f443..c08e689 100644
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -681,6 +681,20 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+     const char * test62_master = std::getenv("Q4R_TEST62");
+     const bool top62 = top62_flag && (!std::strcmp(top62_flag,"1") || !std::strcmp(top62_flag,"2")) &&
+             (!test62_master || !std::strcmp(test62_master,"1"));
++    const bool short63 = single && !store && tokens>=1 && tokens<=4 && dim==128 && heads==4 &&
++            width==2048 && nano34::enabled() && nano34::flag("Q4R_TEST62") && nano34::flag("Q4R_TEST63") &&
++            nano34::flag("Q4R_PROFILE") && !nano34::flag("Q4R_COMPAT45",false) &&
++            !cparams.training && cparams.n_seq_max==1 && dev && cparams.offload_kqv;
++    const bool trace63 = short63 && nano34::flag("Q4R_TRACE63",false);
++    const bool index63 = short63 && !prune54 && nano34::flag("Q4R_NANO_INDEX63",false);
++    const bool ask63 = short63 && tokens>=2 && nano34::flag("Q4R_NANO_GATHER63",false) &&
++            nano34::flag("Q4R_NANO_FUSED34") && nano34::flag("STRIX_FA_GATHER");
++    const auto bank63=[&](const ggml_tensor * b) {
++        return b && b->type==GGML_TYPE_F16 && b->ne[0]==256 && b->ne[1]==1 && b->ne[2]==cells && b->ne[3]==1 &&
++            b->nb[0]==sizeof(uint16_t) && b->nb[1]<=b->nb[2] && b->nb[1]%16==0 && b->nb[2]%16==0 &&
++            b->view_offs%16==0 && (!b->data || uintptr_t(b->data)%16==0);
++    };
++    const bool direct63=ask63 && gather && !sliced && q->type==GGML_TYPE_F32 && bank63(kc) && bank63(vc);
+     ggml_tensor * outer_ids = nullptr;
+     int64_t outer_start = 0, outer_end = 0;
+     for (int64_t start=0; start<tokens;) {
+@@ -712,6 +726,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+                     mi->type==GGML_TYPE_F16 ? mi : ggml_cast(ctx0,mi,GGML_TYPE_F16));
+             cb(scores,"indexer_score",il);
+             if (prune54) ggml_set_name(scores,"nano.index54");
++            if (index63) ggml_set_name(scores,"q4r63_nano_index");
+             ids=ggml_top_k(ctx0,scores,width);
+             cb(ids,"indexer_top_k",il);
+             if (top62) ggml_set_name(ids,"nano.top62");
+@@ -724,7 +739,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+             auto * vis=ggml_get_rows(ctx0,m3,ids);
+             vis=ggml_cast(ctx0,ggml_reshape_4d(ctx0,vis,width,1,1,len),GGML_TYPE_F16);
+             auto * rows=ggml_reshape_1d(ctx0,ids,width*len);
+-            if (!q849 && (direct54 || prefill || nano34::flag("Q4R_NANO_FUSED34",false)) && nano34::flag("STRIX_FA_GATHER") &&
++            if (!q849 && (direct54 || direct63 || prefill || nano34::flag("Q4R_NANO_FUSED34",false)) && nano34::flag("STRIX_FA_GATHER") &&
+                     cparams.offload_kqv && dev && width%256==0 && n_embd_head_k==256 &&
+                     (ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_GPU ||
+                      ggml_backend_dev_type(dev)==GGML_BACKEND_DEVICE_TYPE_IGPU)) {
+@@ -732,6 +747,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+                             q->nb[1],q->nb[2],q->nb[2],start*q->nb[2]),0,2,1,3);
+                 auto * fa=ggml_flash_attn_ext_gather(ctx0,q4,kc,vc,vis,rows,scale);
+                 if (ggml_backend_dev_supports_op(dev,fa)) {
++                    if (direct63) ggml_set_name(fa,"nano.gather63");
+                     if (direct54) ggml_set_name(fa,direct62 ? "nano.gather62" : direct60 ? "nano.gather60" : "nano.gather54");
+                     if (direct62 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL62 graph layer=%d start=%lld rows=%lld backend=supported\n", il, (long long)start, (long long)len);
+                     if (direct60 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 graph layer=%d start=%lld rows=%lld cells=%lld k=%lld backend=supported\n",
+@@ -741,6 +757,13 @@ ggml_tensor * llama_model_nemochonk::graph::build_mqa(llm_graph_input_mem_hybrid
+                     ggml_build_forward_expand(gf,out);
+                 }
+             }
++            if (trace63) {
++                static std::atomic<unsigned> notes63{0};
++                const unsigned seq63=notes63.fetch_add(1,std::memory_order_relaxed);
++                if (seq63<32 || seq63%2048==0) LLAMA_LOG_INFO("Q4R_GATHER63 layer=%d rows=%lld cells=%lld requested=%d eligible=%d supported=%d materialized=%d reason=%s\n",
++                    il,(long long)len,(long long)cells,int(ask63),int(direct63),int(out!=nullptr),int(!out),
++                    out ? "direct" : !ask63 ? "off_or_veto" : !direct63 ? "geometry" : "backend");
++            }
+             if (!out && direct62 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL62 fallback layer=%d start=%lld reason=backend_unsupported\n", il, (long long)start);
+             if (!out && direct60 && trace60) LLAMA_LOG_INFO("Q4R_NANO_PREFILL60 fallback layer=%d start=%lld rows=%lld reason=backend_unsupported\n",
+                     il,(long long)start,(long long)len);
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 3b93b0e..594c7c5 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -270,6 +270,50 @@ static q4r_memory56::Input q4r_budget56(q4r_memory58::Input * pools=nullptr) {
+     return budget;
+ }
+ 
++namespace q4r63 {
++static bool flag(const char * name, bool fallback=false) {
++    const char * v=std::getenv(name);
++    return v ? !std::strcmp(v,"1") : fallback;
++}
++static bool enabled() {
++    static const bool e=flag("Q4R_TEST63",true) && q4r_nano62::enabled() &&
++        flag("Q4R_PROFILE",true) && !flag("Q4R_COMPAT45");
++    return e;
++}
++static bool trace() {
++    static const bool on=enabled() && flag("Q4R_TRACE63");
++    return on;
++}
++static bool mix() {
++    static const bool on=enabled() && flag("Q4R_NANO_MIX63");
++    return on;
++}
++static void memory(int phase, int rows=0) {
++    if (!trace()) return;
++    long long host=-1,commit=-1,hip=-1,budget=-1,used=-1;
++    q4r_memory58::Input pools{};
++    q4r_budget56(&pools);
++    if (pools.device.total_bytes) hip=(long long)(pools.device.free_bytes>>20);
++#ifdef _WIN32
++    MEMORYSTATUSEX m{};
++    m.dwLength=sizeof(m);
++    if (GlobalMemoryStatusEx(&m)) {
++        host=(long long)(m.ullAvailPhys>>20);
++        commit=(long long)(m.ullAvailPageFile>>20);
++    }
++    q4r_memory59::Monitor monitor;
++    monitor.open("8060S");
++    const auto dx=monitor.read();
++    if (dx.queried) {
++        budget=(long long)(dx.budget>>20);
++        used=(long long)(dx.used>>20);
++    }
++#endif
++    std::fprintf(stderr,"Q4R_MEMORY63 phase=%d rows=%d host_free_mib=%lld commit_free_mib=%lld hip_free_mib=%lld local_budget_mib=%lld local_used_mib=%lld\n",
++            phase,rows,host,commit,hip,budget,used);
++}
++}
++
+ // No tensor allocation. The signed-off DFlash2 digest and the metadata
+ // must both match. Recheck the effective window on the loaded driver.
+ static bool q4r_cache58_header(const std::string & path, bool mtp, uint64_t & host_input) {
+@@ -1584,6 +1628,9 @@ struct server_slot {
+     // this is for printing timings with slot progress, not part of metrics
+     int64_t t_print_last = 0;
+     int32_t n_gen_last = 0;
++    llama_tokens q4r_segment63;
++    unsigned long long round63=0;
++    int peak_rows63=0;
+     uint64_t q4r_clone_kept=0, q4r_clone_skipped=0, q4r_restore_count=0;
+     uint64_t stream_events55=0, stream_through55=0;
+     bool cancelled55=false;
+@@ -1632,6 +1679,7 @@ struct server_slot {
+ 
+         // note: callback_on_reset() must have run before this, see release()
+         stats = {};
++        q4r_segment63.clear(); round63=0; peak_rows63=0;
+         q4r_clone_kept=q4r_clone_skipped=q4r_restore_count=0;
+         stream_events55=stream_through55=0;
+         cancelled55=false;
+@@ -2791,6 +2839,7 @@ private:
+                     int(bool(std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS"))),int(bool(std::getenv("STRIX_SPEC_DRAFT_BY_SLOTS_SAMPLED"))),llama_n_rs_seq(ctx_tgt));
+         }
+         q4r_nano36_active=nano33;
++        if (nano33) q4r63::memory(2);
+         q4r_flash41 = q4r_auto_active26 && match33 && flash26 && family33==q4r33::flash && pure28;
+         char arch40[32]{};
+         const bool muse40 = model_tgt &&
+@@ -3189,6 +3238,7 @@ private:
+         model_tgt = nullptr;
+ 
+         mtmd_free(mctx);
++        if (q4r_nano36_active) q4r63::memory(6);
+         mctx = nullptr;
+     }
+ 
+@@ -3416,6 +3466,7 @@ private:
+             params_base.load_progress_callback_user_data = &load_progress_text;
+         }
+ 
++        q4r63::memory(0);
+         llama_init = common_init_from_params(params_base);
+ 
+         model_tgt = llama_init->model();
+@@ -3435,6 +3486,7 @@ private:
+         // with the effective target context, including a resumed server.
+         char memory43_arch[32]{};
+         llama_model_meta_val_str(model_tgt, "general.architecture", memory43_arch, sizeof(memory43_arch));
++        if (!std::strcmp(memory43_arch,"nemochonk")) q4r63::memory(1);
+         if (std::strcmp(memory43_arch, "muse-glimmer") == 0 ||
+                 std::strcmp(memory43_arch, "nemochonk") == 0) {
+             params_base.n_batch = (int32_t) llama_n_batch(ctx_tgt);
+@@ -5658,6 +5710,20 @@ private:
+         // remember which tokens were sampled - used for repetition penalties during sampling
+         const std::string token_str = result.text_to_send;
+         slot.sampled = result.tok;
++        if (q4r_nano36_active && slots.size()==1 && q4r63::mix()) {
++            auto & segment=slot.q4r_segment63;
++            if (slot.stats.n_gen==1) segment.clear();
++            const auto t=result.tok;
++            if (t<0 || t>=llama_vocab_n_tokens(vocab) || llama_vocab_is_eog(vocab,t) ||
++                    (llama_vocab_get_attr(vocab,t)&(LLAMA_TOKEN_ATTR_CONTROL | LLAMA_TOKEN_ATTR_UNKNOWN | LLAMA_TOKEN_ATTR_USER_DEFINED)) ||
++                    slot.truncated || slot.audio_stream || slot.task->is_child() || slot.task->is_parent() ||
++                    slot.task->type!=SERVER_TASK_TYPE_COMPLETION || slot.task->params.n_cmpl!=1) {
++                segment.clear();
++            } else {
++                if (segment.size()>=16384) segment.erase(segment.begin(),segment.begin()+4096);
++                segment.push_back(t);
++            }
++        }
+         // process_token sees target-confirmed output, never the speculative rows.
+         if (slot.stats.n_gen == 1) {
+             const int opt40 = q4r_env_state("Q4R_TLAR40");
+@@ -8736,6 +8802,11 @@ private:
+                             /* .seed     = */ slot.task->params.sampling.seed,
+                         };
+ 
++                        if (q4r_nano36_active && q4r63::mix() && slots.size()==1 && !slot.spec_is_replay &&
++                                !slot.q4r_segment63.empty() && slot.q4r_segment63.back()==slot.sampled &&
++                                common_speculative_q4r_pure_mtp(spec.get())) {
++                            common_speculative_get_draft_params(spec.get(),slot.id).q4r_segment63=&slot.q4r_segment63;
++                        }
+                         slot.spec_draft_q.clear();
+                         if (slot.spec_sampling) {
+                             static const bool q4r_presence_on=[]{
+@@ -8891,6 +8962,8 @@ private:
+             queue_tasks.yield_to_queue([&]() {
+                 common_speculative_draft(spec.get());
+             });
++            if (q4r_nano36_active && q4r63::mix() && slots.size()==1)
++                common_speculative_get_draft_params(spec.get(),slots.front().id).q4r_segment63=nullptr;
+             if (st) { g_spec_timing.draft += ggml_time_us() - t0; }
+             if (q4r_nano62::enabled() && q4r_nano36_active && slots.size()==1) {
+                 const auto * s62=drafting.front();
+@@ -10144,6 +10217,10 @@ private:
+                 llama_synchronize(ctx_tgt);
+             }
+         });
++        if (q4r_nano36_active && q4r63::trace() && slots.size()==1 && int(batch.view.size())>slots.front().peak_rows63) {
++            slots.front().peak_rows63=int(batch.view.size());
++            q4r63::memory(3,slots.front().peak_rows63);
++        }
+         if (st) { g_spec_timing.decode += ggml_time_us() - t_dec0; g_spec_timing.n_batch_tokens += batch.view.size(); }
+ 
+         if (ret != 0) {
+@@ -10462,6 +10539,10 @@ private:
+             // here we have synchronized the llama_context (due to the sampling above), so we can do time measurement
+             const int64_t t_now = ggml_time_us();
+ 
++            if (q4r_nano36_active && q4r63::trace() && slots.size()==1 && slot.stats.n_gen>0) {
++                SLT_INF(slot,"Q4R_ROUND63 req=%d round=%llu offered=0 accepted=0 following=1 source=0 rows=1 ctx=%lld replay=0\n",
++                    int(slot.task->id),++slot.round63,(long long)slot.prompt.n_tokens());
++            }
+             if (slot.rt45.start && slot.stats.n_gen>0) slot.rt45.finish(0,0,1,t_now, !q4r_nano61::enabled() || !slot.repeat61_tainted);
+             if (slot.rounds36.start && slot.stats.n_gen>0)
+                 slot.rounds36.finish(q4r_round36::target,0,0,ggml_time_us());
+@@ -10628,6 +10709,8 @@ private:
+                         GGML_ASSERT(smpl_save);
+                         if (slot.rounds36.start) slot.rounds36.finish(q4r_round36::restore,int(n_draft),0,ggml_time_us());
+                         slot.rt45.defer(int(n_draft),int(slot.spec_draft.size())-1);
++                        slot.q4r_segment63.clear();
++                        if (q4r_nano36_active && !slot.q4r_restore_count) q4r63::memory(5);
+                         ++slot.q4r_restore_count;
+                         if (slot.q4r_restore_count < 3 || !(slot.q4r_restore_count % 128) ||
+                                 llama_vocab_is_eog(vocab,slot.spec_draft.back())) {
+@@ -10766,6 +10849,14 @@ private:
+                 SLT_INF(slot,"Q4R_NANO61 execution source=%d requested=%d offered=%zu accepted=%zu emitted=%zu replay=%d learning=%d\n",
+                         int(slot.rt45.source),slot.rt45.requested,n_draft,n_accepted,ids.size(),int(replay40),int(!slot.repeat61_tainted));
+             }
++            if (q4r_nano36_active && q4r63::trace() && slots.size()==1) {
++                if (slot.stats.n_draft_verif_steps==1) q4r63::memory(4,int(spec_i_batch.size()));
++                const int src63=replay40 ? 0 : slot.rt45.start && slot.rt45.copy() ? 2 :
++                    slot.spec_sample.width32 ? 2 : common_speculative_q4r_pure_mtp(spec.get()) ? 1 : 0;
++                SLT_INF(slot,"Q4R_ROUND63 req=%d round=%llu offered=%zu accepted=%zu following=%zu source=%d rows=%zu ctx=%lld replay=%d\n",
++                    int(slot.task->id),++slot.round63,n_draft,n_accepted,ids.size(),src63,spec_i_batch.size(),
++                    (long long)slot.prompt.n_tokens(),int(replay40));
++            }
+             if(slot.rt45.start) slot.rt45.finish(int(n_draft),int(n_accepted),int(ids.size()),ggml_time_us(),
+                     (!q4r_nano61::enabled() || !slot.repeat61_tainted) &&
+                     (!q4r_nano62::enabled() || (!replay40 && !g_muse39_runtime_updated.load(std::memory_order_acquire))));
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 2a52aa8..0065688 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -691,6 +691,9 @@ int llama_server(int argc, char ** argv) {
+ #endif
+ #define Q4R_BUILD44_STR_(x) #x
+ #define Q4R_BUILD44_STR(x) Q4R_BUILD44_STR_(x)
++    SRV_INF("Q4R_TEST63 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
++            int((!std::getenv("Q4R_TEST63") || !std::strcmp(std::getenv("Q4R_TEST63"),"1")) &&
++                (!std::getenv("Q4R_TEST62") || !std::strcmp(std::getenv("Q4R_TEST62"),"1"))));
+     SRV_INF("Q4R_TEST62 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),
+             int(!std::getenv("Q4R_TEST62") || !std::strcmp(std::getenv("Q4R_TEST62"),"1")));
+     SRV_INF("Q4R_TEST61 build=%s experimental=1 enabled=%d\n", Q4R_BUILD44_STR(Q4R_BUILD44),

@@ -1,0 +1,115 @@
+name: Test63 portable Windows HIP
+on:
+  push:
+    branches: [test63-strix]
+    paths: ['.github/workflows/test63.yml', 'research/test63/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - run: python research/test63/stage.py work
+      - run: python research/test63/sdk.py
+      - name: Verify native Test44 backend and Test43 Studio inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/test45/inputs.py
+      - name: Install pinned ROCm SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../research/test44/source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE) {throw 'SDK installation'}
+      - name: Build model, common, multimodal and server libraries
+        run: python -u research/test63/build.py
+      - name: Assemble, audit and extract the exact portable archive
+        run: |
+          $hash=(Get-FileHash work/native.zip).Hash.ToLowerInvariant()
+          python research/test63/portable.py --version 63 --runtime-outer work/test43.zip --native-outer work/native.zip --native-sha256 $hash --build-id $env:GITHUB_SHA --source-json work/source63.json --engine-root work/rulith/src/llama.cpp --output work/Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip
+          if ($LASTEXITCODE) {throw 'archive verification'}
+          Write-Host "INNER63 $((Get-Item work/Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip).Length) $((Get-FileHash work/Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip).Hash.ToLowerInvariant())"
+          python -m zipfile -e work/Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip work/package
+      - name: Test the actual portable launcher, profiles and synthetic Muse admission
+        run: |
+          python -u verification/test44/smoke.py --hip work/package/hip --out work/smoke
+          if ($LASTEXITCODE) {
+            Get-ChildItem work/smoke -File | ForEach-Object {Get-Content $_.FullName -Tail 20}
+            throw 'smoke'
+          }
+          Get-Content work/smoke/report.json
+      - name: Probe Test53 defaults in the packaged server
+        run: python -u verification/test53/profiles.py work/package/hip/llama-server.exe
+      - name: Verify automatic profiles, EXL3 headers, pair recovery and explicit vetoes
+        run: python -u verification/test55/profiles.py work/package/hip/llama-server.exe
+      - name: Verify Nano rollback, MTP and batch controls
+        run: |
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/work/package/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'Nano'}
+          python -u verification/test38/fixture.py verification/test44/batches.py "work/package/hip/llama-server.exe" $env:GITHUB_SHA
+      - name: Keep the Test50 resident checkpoint and test process restart
+        run: |
+          python -u verification/test38/fixture.py verification/test50/resident.py "$pwd/work/package/hip/llama-server.exe"
+          if ($LASTEXITCODE) {throw 'resident'}
+          python -u verification/test38/fixture.py verification/test52/disk.py "$pwd/work/package/hip/llama-server.exe"
+      - name: Copy extracted package for independent tests only
+        run: Copy-Item work/package package -Recurse
+      - name: Compile isolated probe against the matching ABI
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          clang++ -std=c++17 -Iwork/rulith/src/llama.cpp/include -Iwork/rulith/src/llama.cpp/ggml/include verification/test51/fork.cpp -o package/hip/fork.exe
+      - name: Exercise two sequence states in one target batch
+        run: python -u verification/test38/fixture.py verification/test51/fork.py
+      - name: Record native image and inner ZIP digests
+        shell: python
+        run: |
+          import json,hashlib,zipfile
+          from pathlib import Path
+          inner=Path('work/Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip')
+          with zipfile.ZipFile('work/native.zip') as native:
+              images={f:dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest()) for f in native.namelist() if f.endswith('.dll') for b in [native.read(f)]}
+          assert len(images)==8
+          Path('work/native63.json').write_text(json.dumps(images,indent=2))
+          print('VERIFIED63',inner.name,inner.stat().st_size,hashlib.sha256(inner.read_bytes()).hexdigest())
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-build-record
+          path: work/native63.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test63-Studio-gfx1151
+          path: work/Qwen4-Rulith_Portable_gfx1151_Test63-Studio.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

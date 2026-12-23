@@ -1,0 +1,5 @@
+# Test63 E0: Offline-Orakel
+
+`expert63.py:summarize(rows)` nimmt 1–4 synthetische Zeilen mit je 10 IDs von 0 bis 511. Es liefert ausschließlich Zeilenzahl, Routenzahl, Zahl verschiedener Experten und das Häufigkeitshistogramm; keine IDs. Duplikate innerhalb einer Zeile werden korrekt mitgezählt. Test: `python t63/verification/test63/experts/test_expert63.py`.
+
+**PASS:** Offline-Aggregation gleicher und verschiedener Routen, Wiederholungen und Grenzen. **BLOCKED:** Geräte-Diagnostik, Laufzeitdaten und Q8_1-Gruppen. Das Backend zeigt hier weder eine gesicherte Nano-Identität noch eine geeignete, graph-sichere Lebensdauer und asynchrone Auslesestelle für einen begrenzten aggregierten Puffer. Ein Host-Readback oder Synchronisieren in `mmvq.cu` würde das Messziel verändern; ein unerfasster Puffer kann während Graph-Replay ungültig werden. Deshalb kein `apply.py`, kein Kernel und kein `Q4R_NANO_EXPERT63`-Dispatch. Nächster Schritt: Integration mit eindeutigem Nano-Marker, dauerhaftem Device-Puffer und Auslesen an einem bereits vorhandenen Synchronisationspunkt entwerfen; Q8_1-Gruppen benötigen außerdem die Aktivierungsdaten, nicht nur IDs.

@@ -1,3 +1,7 @@
+# Test63 · Erste Umsetzung für Nano
+
+**23.12.2026** · [Status](STATUS.md) · [Backlog](NANO_BACKLOG63.md). Erste Stufe mit Messmatrix, Auswertung, Speicherproben, Aufteilung der GPU-Zeit, Expertenzählung, Samplerprüfung, Textvergleich ohne Eingriff in die Ziehung, kurzem Gather und gepacktem Indexer. Zuerst gegen Nano-PP prüfen. Die Reihenfolge für weitere Eingriffe bestimmen die gemessenen Kosten und die Geräteparität. 49 Arbeitspakete umfassen auch bedingte Folgeversuche.
+
 # Roadmap · Nano und Flash Next auf der Radeon 8060S
 
 [Start](START_HERE.md) · [Umsetzung](BUILD62.md) · [Prüfergebnisse](../verification/test62/engine/README.md) · [Status](STATUS.md) · [Plan vor dem Bau](PLAN62.md) · [Vergleich mit anderen Engines](STRIX62.md)

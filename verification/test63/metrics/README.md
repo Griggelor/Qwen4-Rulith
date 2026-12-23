@@ -1,0 +1,27 @@
+# Test63: lokale Auswertung
+
+Die Dateien sind ein optionales Entwicklerwerkzeug. Python 3 auf Windows vorausgesetzt; keine Pakete nötig. Das private Serverlog lokal belassen. Im Repository-Hauptverzeichnis PowerShell öffnen:
+
+```powershell
+py -3 verification/test63/metrics/analyze.py log --build <40-stelliger-Commit> 'C:\private\server.log'
+py -3 verification/test63/metrics/analyze.py field62 verification/analysis62/field62.json
+py -3 -m unittest discover -s verification/test63/metrics -v
+```
+
+Für `<40-stelliger-Commit>` den tatsächlich erwarteten Build-Commit einsetzen. Ausgabe ist JSON auf stdout; auf Wunsch in eine **neue private Datei** umleiten. Vor Weitergabe kontrollieren: Build und numerische Messwerte können eine Sitzung indirekt identifizieren. Das Werkzeug gibt keine Logzeilen, Pfade, Prompts, Argumente oder Request-IDs aus und verändert weder Log noch alte Auswertungen. Ein fehlerhaftes oder unvollständiges Einzelserver-Log wird ohne Wiedergabe seiner Inhalte abgewiesen. Ein Log mit Abbruch oder Warnungen bleibt eine Beobachtung und erhält keine Qualifikation.
+
+`Y` ist die Summe der Folgetokens geteilt durch Runden; `C_ms` die gesamte Generierungszeit geteilt durch Runden; `TG_tps = 1000 × Y / C_ms`. Je Antwort wird das erste Token einmal abgezogen. Bei fehlenden Runden oder Zeiten steht `null`; TTFT ist ohne belegten Zeitstempel unbekannt. `ROUND63` unterscheidet unbekannte Quelle, Modell und Kopie; fehlende oder unvollständige Erfassung ist `NOT_OBSERVED` bzw. `INCOMPLETE_OR_MISMATCH`. `ROUND36` wird separat gezählt, nicht mit `ROUND63` addiert. Beide Vergleiche verwenden die Server-Gesamtsummen; ein Treffer allein beweist weder korrekte Zeitzuordnung noch Vollständigkeit des Logs. Memory-Werte `-1` bedeuten unbekannt.
+
+`matrix.json` ist ein **Plan**, kein Laufprotokoll. Identitäten aller Modell-Shards und des Projektors, effektive Samplerfolge, Last, Cache, Takt, Seed und weitere Merkmale privat erfassen. Historisches und Vergleichsprofil bleiben getrennt. Unterschiedliche Templates, HTTP-Retries oder Kürzungen gesondert ausweisen. Direkter Gufo-Vergleich braucht gleiche Eingaben, Modus und belegte Residenz.
+
+Für Z2 mindestens drei abwechselnde Paare je Fall erfassen; bei überlappenden Spannen weitere Paare. Eine private JSON-Datei als Liste von Objekten `{"a": {...}, "b": {...}}` vorbereiten, mit numerischen Feldern `ttft_ms`, `pp_tps`, `tg_tps`, `peak_bytes`, `errors` und `verified_task_ms` soweit bekannt. Anschließend:
+
+```powershell
+py -3 verification/test63/metrics/analyze.py pairs 'C:\private\pairs.json'
+```
+
+Die Berechnung gibt Median, Spannen und absolute Änderungen B minus A aus; sie verifiziert weder Paarfolge noch Identität der Eingaben. Fehlende Werte werden nicht erfunden. Die Diagnose-GPU-Summen sind Stichproben, keine exklusive Wandzeit und kein Gesamtzeitgewinn. P0 benötigt zusätzlich feste Tiefen, tatsächliche Geometrie, Routen, Reste und getrennte Zeitbereiche; diese Werte können aus älteren Logs nicht rekonstruiert werden. P6 zeigt rechnerische PP-Budgets je Request, aber Bildphasen, Draft-Vorarbeit, Lastklasse, Y/C und Korrektheit müssen separat nachgewiesen werden. Für 134.073 Positionen sind es rund 53,63 s bei 2.500 bzw. 44,69 s bei 3.000 Positionen/s. PP und TG nur aus demselben Build und qualifizierten Lauf gemeinsam bewerten.
+
+Jede Ausgabe bleibt `UNQUALIFIED`: Reproduzierbarkeit, Geräteparität, Toolwirkung und tatsächliche Erfüllung der Aufgabe lassen sich aus einem Log oder einer rein numerischen Paardatei nicht belegen. Test62-Felddaten sind einzelne Beobachtungen, keine neue Messung.
+
+Test63 kann zusätzlich zum alten `TEST62`-Marker einen `TEST63`-Marker desselben Builds ausgeben; beide werden zusammen als ein Serverprozess geprüft. `GPU62`-Zusatzbereiche `head`, `dense`, `gather`, `copy`, `conv`, `norm` sind Kategorien; `w1` und `w2` liegen innerhalb von `moe`, `span` ist ein eigenes Zeitfenster. Sie sind nicht blind aufzusummieren. `MIX63` enthält kumulative Diagnosezähler pro Tiefe; ausgegeben wird jeweils der letzte gültige Stand, nicht die Summe der Zwischenstände.
