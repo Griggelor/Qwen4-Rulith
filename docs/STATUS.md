@@ -19,6 +19,8 @@
 
 23.12.2026 · [43 CPU-Tests in CI](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51320640348) bestanden. Lokal sechs zusätzliche Fälle für die [Paarbildung](../verification/test63/metrics/README.md) und den [Vierkopfvergleich](../verification/test63/tiles/README.md). [Vier unveränderte Quellfunktionen](../verification/test63/sampling/README.md) separat kompiliert und mit synthetischen Ziehungen geprüft. Doppelte IDs innerhalb einer Vorschlagsverteilung liefern nur den ersten Eintrag und sind für einen neuen Pfad ausgeschlossen.
 
+23.12.2026 · [49 Python-Tests](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51321260237) auf dem erweiterten Stand bestanden. Windows-CPU-Tests für Werkzeugrouten, unabhängiges Rücklesen, 130k-Text und PNG sowie ein eigener [Einlass- und Rundentest](../verification/test63/windows/trace.py) vorbereitet. Der kleine Zulassungsversuch benutzt eine getrennte Testkopie.
+
 ## Archiv bis Test62
 
 # Stand Test62 · test62-strix · 23.12.2026
