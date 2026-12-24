@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · [Windows-HTTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51605219993) PASS mit 15 Prozessen und 161 synthetischen Anfragen. Alle 1.493 gemessenen Runden zeitlich zugeordnet. 27 kompakte Strix-Vergleiche einschließlich Zufallszustand. Fünf Einzelkandidaten übersprungen, keine Beobachterabbrüche. Die zwölf vergleichbaren Prozesse liefern 610 bewertete Prognosen und keine Zusatztreffer. Auswertung für Einzellog und alternierende Profilpaare ergänzt.
+
 24.12.2026 · CPU-Regressionen PASS für die bisherige Matrix, die direkte Ausgabe, beide Expertenstufen, Wörterbuch und exakte Auswahl. Die Wiedergabe mit den generierten Quelldateien prüfte auch die Übergaben im MMQ-Wrapper und 3.096 D2-Zeilen. Dokumentation der Nachweise und Grenzen ergänzt. Ein HTTP-503 beim SDK-Header des Serverjobs führte zu einer Wiederholung desselben Jobs mit unveränderten Prüfsummen.
 
 24.12.2026 · Die erste [Windows-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603973912) bestätigt 50/60 statt 27/177 im künstlichen Störfall und 52/52 im Kontrollfall. Fünf Beobachtungen mit genau einem Kandidaten stoppten bei der Kalibrierung wie in Test70. Der neue Stand überspringt die bedeutungslose Auswahl davor. Neue Zeitmessung um Kandidatenabruf, Vorauswahl, Sampler und vertagten Hidden-Abruf. Server und isolierte Probe erneut angestoßen.

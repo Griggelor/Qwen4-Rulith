@@ -1,0 +1,163 @@
+{
+  "cpu_only": true,
+  "prior_matrix": {
+    "consensus": {
+      "active": 2,
+      "agree": 2,
+      "ambiguous": 0,
+      "collisions": 0,
+      "kept": 4,
+      "misses": 0,
+      "offered": 4,
+      "probes": 4,
+      "requests": 2,
+      "stopped": 0,
+      "verified": 2
+    },
+    "cost_coverage": {
+      "consensus": 2,
+      "long": 626,
+      "mixed": 56,
+      "mtp": 496,
+      "short": 216
+    },
+    "draft_markers": {
+      "check": 4,
+      "fallback": 12,
+      "fast": 4
+    },
+    "fully_cached": 9,
+    "observation": {
+      "added": 1056,
+      "both": 266,
+      "covered": 610,
+      "existing": 526,
+      "extra": 0,
+      "gaps": 54,
+      "hits": 266,
+      "rejected": 506,
+      "rounds": 1248,
+      "tested": 610
+    },
+    "observer_exit": {
+      "none": 138
+    },
+    "outcomes": {
+      "accepted": 138,
+      "fixed_seed": 8,
+      "shadow": 6
+    },
+    "processes": 12,
+    "requests": 152,
+    "synthetic_only": true
+  },
+  "probabilistic": [
+    {
+      "checked_strix": 15,
+      "continued_kept": 0,
+      "plans": [],
+      "requests": 3,
+      "windows": 0
+    },
+    {
+      "checked_strix": 6,
+      "continued_kept": 30,
+      "copy": {
+        "armed": 2,
+        "breaks": 1,
+        "changed": 0,
+        "choices": 0,
+        "declined": 0,
+        "enabled": 1,
+        "kept": 30,
+        "mtp": 0,
+        "offered": 30,
+        "trimmed": 0,
+        "weak": 0,
+        "windows": 6
+      },
+      "correction": {
+        "armed": 2,
+        "breaks": 2,
+        "changed": 0,
+        "choices": 0,
+        "declined": 0,
+        "enabled": 1,
+        "kept": 0,
+        "mtp": 0,
+        "offered": 5,
+        "trimmed": 0,
+        "weak": 0,
+        "windows": 1
+      },
+      "direct": [
+        {
+          "cap": 5,
+          "kept": 52,
+          "offered": 52,
+          "repairs": 0,
+          "verified": 11
+        },
+        {
+          "cap": 5,
+          "kept": 50,
+          "offered": 60,
+          "repairs": 0,
+          "verified": 12
+        }
+      ],
+      "feedback": {
+        "cleared": 0,
+        "enabled": 1,
+        "expired": 0,
+        "learned": 2,
+        "matched": 5,
+        "rerouted": 5,
+        "skipped": 0,
+        "trimmed": 0
+      },
+      "plans": [],
+      "requests": 3,
+      "seed_veto": true,
+      "windows": 7
+    },
+    {
+      "checked_strix": 6,
+      "continued_kept": 0,
+      "plans": [
+        {
+          "actual_limit": 2048,
+          "phase": 1,
+          "remain": 3953,
+          "safe": 1
+        },
+        {
+          "actual_limit": 1905,
+          "phase": 2,
+          "remain": 3953,
+          "safe": 1
+        },
+        {
+          "actual_limit": 1905,
+          "phase": 2,
+          "remain": 3953,
+          "safe": 1
+        }
+      ],
+      "requests": 3,
+      "windows": 0
+    }
+  ],
+  "processes": 15,
+  "totals": {
+    "admitted": 144,
+    "inner_added": 875,
+    "live_embedding_checks": 150,
+    "mapped": 1493,
+    "requests": 161,
+    "rounds": 1493,
+    "singletons": 5,
+    "stops": 0,
+    "without_catalog": 6
+  }
+}
