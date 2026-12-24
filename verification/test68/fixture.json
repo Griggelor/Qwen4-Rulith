@@ -1,23 +1,23 @@
 {
   "consensus": {
-    "active": 2,
+    "probes": 4,
     "agree": 2,
-    "ambiguous": 0,
-    "collisions": 0,
+    "verified": 2,
+    "offered": 4,
     "kept": 4,
     "misses": 0,
-    "offered": 4,
-    "probes": 4,
-    "requests": 2,
+    "ambiguous": 0,
+    "collisions": 0,
+    "active": 2,
     "stopped": 0,
-    "verified": 2
+    "requests": 2
   },
   "cost_coverage": {
-    "consensus": 2,
     "long": 626,
-    "mixed": 56,
     "mtp": 496,
-    "short": 216
+    "short": 216,
+    "consensus": 2,
+    "mixed": 56
   },
   "fully_cached": 9,
   "processes": 12,
@@ -36,5 +36,10 @@
     "matching_per_depth": 16,
     "full_first_chains_after_one": 16,
     "full_first_chains_after_two": 16
+  },
+  "outcomes": {
+    "accepted": 138,
+    "fixed_seed": 8,
+    "shadow": 6
   }
 }

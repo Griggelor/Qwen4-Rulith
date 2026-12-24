@@ -1,8 +1,14 @@
 # Qwen4-Rulith
 
-**[Test67 direkt auf der Radeon testen](docs/RADEON67.md)** · [49 Arbeitspakete](docs/COVERAGE67.md)
+**Test68 für die Radeon 8060S** · **[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759)**
 
-[Test67-Radeon-Check.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756786921) · [Test67-Radeon-Control.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757850252) · [Test67-Radeon-Prefill.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756861804) · [Test67-Radeon-Fast.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757895009)
+[Studio-Start](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Log](docs/TEST68.md) · [Alle 49 Aufgaben](docs/COVERAGE68.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+Ein Paket für Nano mit separatem Q8_0-MTP-Kopf. Fast fordert die kompatiblen HIP-Versuche automatisch an. Neue QKV- und Expertenkernel, adaptive Restblöcke und zusätzliche verifizierte Wörterbuchvorschläge lassen sich aus einem durchgehenden Log prüfen. UD-Q4_K_XL und BF16-Bildverarbeitung mit FP32-Akkumulation bleiben erhalten.
+
+Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Reale Studio-Ausführung, numerische Gleichheit auf gfx1151 und Geschwindigkeit sind offen. [Frühere Test67-Pakete](docs/RADEON67.md)
+
+## Vergleich mit Test67
 
 **Test67 Nano Complete** · [Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 

@@ -43,7 +43,20 @@ Fehlende Marker lassen keinen Schluss auf die Ursache oberhalb der MMQ-Auswahl z
 Der [Prüfer](hip68_isa.py) liest die echte Bibliothek aus dem internen HIP-ZIP oder dem vollständigen Studio-ZIP. Unter Linux mit Python, msgpack und libLLVM-19 verwenden. Der Standardsollwert stammt aus hip.json neben dem Prüfer. Über `--pin` kann stattdessen eine gesondert verifizierte JSON-Datei angegeben werden. Sie muss unter `images` für `ggml-hip.dll` die Felder `sha256` und `bytes` enthalten.
 
 ```sh
-python3 verification/test68/hip68_isa.py Test68.zip
+python3 verification/test68/hip68_isa.py Test68-Radeon-Complete.zip
 ```
 
 Die JSON-Ausgabe enthält `hip` mit dem Dateinachweis, `target` mit der Architektur, `pairs` mit den zugehörigen Symbolnamen für QKV, Listenbildung und beide W2-Varianten sowie `kernels` mit den Daten pro Symbol. `code_bytes` und `sha256` betreffen den einzelnen Maschinencode. Die Compilerangaben zu VGPR und SGPR, Wave-Größe und privatem Speicher sind statisch. `group_segment_fixed_size` erfasst nur den festen Teil des gemeinsamen Speichers, nicht den beim Start dynamisch reservierten Bereich. `aligned_sites` verwendet dieselbe Suche an Vierbytegrenzen wie [Test67](../test67/isa67.py). Diese Fundstellen belegen weder durchlaufene Instruktionen noch erreichte Belegung. Das Feld `device_execution` bleibt bei dieser Prüfung `NOT_RUN`.
+
+### Resultat für den Windows-Bau vom 24.12.2026
+
+[HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51568784223) · [Bibliothek und Quellstände](hip.json) · [Maschinencode und Metadaten](hip68_isa.json)
+
+| gfx1151, je Referenz → Versuch | Code in Byte | VGPR | Fester gemeinsamer Speicher in Byte | WMMA-Fundstellen |
+|---|---:|---:|---:|---:|
+| QKV | 8.076 → 8.132 | 213 → 213 | 0 → 0 | 32 → 32 |
+| Einteilung der Experten | 2.692 → 1.020 | 61 → 14 | 4.224 → 64 | 0 → 0 |
+| W2, volle Gruppen | 12.812 → 12.844 | 173 → 173 | 0 → 0 | 28 → 28 |
+| W2, kurze Gruppen | 9.816 → 9.848 | 151 → 151 | 0 → 0 | 12 → 12 |
+
+Alle acht Kernel melden Wave32 und null VGPR- und SGPR-Spills. Der Registerbedarf fällt allein bei der Listeneinteilung. Die QKV-Belegung bleibt eine offene Messfrage. Die dynamischen LDS-Anforderungen der Matrixprodukte sind in der Spalte für festen Speicher nicht enthalten. Die Compilerdaten belegen, dass die Varianten separat im Codeobjekt enthalten sind. Sie erlauben keine Aussage über Zeit oder tatsächlich ausgeführte Kacheln.

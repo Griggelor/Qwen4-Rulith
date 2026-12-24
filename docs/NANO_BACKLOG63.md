@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat für Test63
 
+**Test68** · [Stand aller 49 Aufgaben](COVERAGE68.md) · [Ein Testpaket und genaue Logauswertung](TEST68.md) · [Nächste Schritte](ROADMAP.md)
+
 **Test67** · [Abgleich der acht Arbeitsbereiche](TEST67.md) · [Geräteabnahme](../verification/test67/DEVICE67.md). Ein implementierter Versuch oder bestandener CPU-Test schließt keine Position mit ausstehendem Gerätenachweis.
 
 **R6 · [Paket und Prüfergebnisse](TEST63R6.md) · [Nachweis und offene Bedingung für jede der 49 Aufgaben](COVERAGE63R6.md).** Die Liste unten enthält die vollständigen Abnahmekriterien. Der neue Stand trennt CPU-Referenzen, enthaltene Laufzeitpfade und ausstehende Radeon-Versuche. Für R5 wurden [Textzeiten](PREFILL63R6.md) und [MTP-Runden](DECODE63R6.md) neu ausgewertet.

@@ -2,9 +2,13 @@
 
 [Entwicklung test68-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test68-strix) · [Roadmap](ROADMAP.md) · [Test67 als Ausgangspunkt](RADEON67.md)
 
-Experimenteller Test68. Windows-Server und HIP-Bibliothek gebaut und abgeglichen. Die getrennte HTTP-Probe und die CPU-Prüfungen sind bestanden. Paketprüfung, Scanner und Hardwareabnahme offen.
+[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759) · [Start](START_HERE.md) · [Prüfprotokoll](TEST68.md) · [Alle 49 Aufgaben](COVERAGE68.md)
+
+Ein einziges Testpaket für Unsloth Studio auf Windows x64. Fast fordert die kompatiblen Versuche für Nano automatisch an. Neue HIP-Pfade, adaptive Restblöcke, erweiterte Wörterbuchsuche und gezielte Messungen sind enthalten. Windows-CPU-Tests, Archivprüfung und beide Scanner bestanden. Reale Radeon-Ausführung, numerische Gleichheit, Bildqualität und Leistung auf gfx1151 bleiben offen.
 
 ## Verlauf
+
+24.12.2026 · [Test68 für Studio](TEST68.md) fertig. [Alle vier Jobs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105) bestanden. 33 Starterproben, synthetische Bildfolge mit 7.017 und 91 Bildpositionen, 148 Werkzeugfälle, Vergleich mit Test67 bei Entwurfstiefen 0–3 und 17 weitere HTTP-Fälle bestanden. Beide Scanner ohne Fund. Nach erneutem Download 335 Dateien, davon 329 bytegleich, 334 Manifestwerte und 4.329 statische Importsymbole geprüft. [Acht gfx1151-Symbole](../verification/test68/hip68_isa.json) im Paket und im internen HIP-Archiv identisch. Bei der Listeneinteilung 14 statt 61 Vektorregister und 64 statt 4.224 Byte fester gemeinsamer Speicher. Für die isolierte Probe zeigen die [Auswertungszähler](../verification/test68/fixture.json) acht Seed-Sperren, sechs Schattenläufe und 138 Anfragen mit mindestens einer bestätigten Kopie. Nur synthetische Eingaben. [Archivnachweis](../verification/test68/complete.json). Reale Studio- und Geräteabnahme NOT_RUN.
 
 24.12.2026 · [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51570812505), [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51568784223) und [isolierte CPU-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51570812501) bestanden. Beide internen ZIPs nach Download über SHA-256 und Quelldaten geprüft. 152 synthetische Anfragen in zwölf Prozessen. Neun vollständige Cachetreffer verloren in der ersten Auswertung ihre Generierungsdaten. Eigene Kategorie und Regressionstest ergänzt. Beide vorbereiteten Dreiersuchen mit insgesamt vier von vier übernommenen Tokens werden erfasst. 15 lokale Logtests bestanden. Der zusätzliche Index kostet im synthetischen Test Zeit. [Messwerte](../verification/test68/seed_observations.json). Ein einziges vollständiges Studio-Paket zum Prüflauf eingereicht.
 

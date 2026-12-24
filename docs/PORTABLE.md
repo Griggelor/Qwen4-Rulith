@@ -1,5 +1,21 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test68 · Ein vollständiges Studio-Paket
+
+**[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759)** · [Start](START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105) · [Paketnachweis](../verification/test68/complete.json)
+
+| Eigenschaft | Wert |
+|---|---|
+| Archiv | 153702731 Byte, 335 Dateien, gültig bis 2027-01-23T11:17:56Z |
+| SHA-256 | `b0f739caaeabb5294a6087731983d34c335be881c9ad7803c793aad4e28c53e5` |
+| Paketquellen | `76cca062d22e6a0711c5f3317e72861ef55d4f1f` |
+| Server | `0d00f00b3404f8130ee479fa11291f98f29ab022` |
+| Bibliotheken | [Server und Common](../verification/test68/server.json) · [HIP](../verification/test68/hip.json) · [gfx1151](../verification/test68/hip68_isa.json) |
+
+Nach dem Download blieben 329 von 335 Dateien gegenüber Test67 Nano Complete bytegleich, darunter MTMD, .kpack und die Lizenzdateien. Geändert wurden `START_HIER.txt`, `hip/ggml-hip.dll`, `hip/llama-common.dll`, `hip/llama-server-impl.dll`, `hip/llama-server.exe`, `portable-manifest.json`. Der [Archivprüfer](../verification/test68/verify_archive.py) vergleicht die extrahierten Inhalte anhand der internen Archive und des enthaltenen Starters, prüft die Startermerkmale, alle 334 Manifestwerte sowie die statischen PE-Importe. Kein vollständiger Nachweis für dynamische Ladevorgänge. Die vorherigen Pakete bleiben als historische Vergleichsstände dokumentiert.
+
+Der Starter wählt Fast für das Experiment. Windows-CPU-Tests und beide Scanner bestanden. Hardware, echtes Studio, Bildqualität und Geschwindigkeit bleiben offen. Test63 R2 bleibt gesperrt.
+
 ## Test67 · Radeon-Profile für Studio
 
 [Reihenfolge und Logmarker](RADEON67.md) · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343) · [Nachweise](../verification/test67/radeon/artifacts.json)

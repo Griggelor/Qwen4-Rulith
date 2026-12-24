@@ -16,12 +16,13 @@ def audit(lines):
             active.append(line)
     if active: batches.append(active)
     assert len(batches)==12,len(batches)
-    counts,classes,extra=Counter(),Counter(),Counter()
+    counts,classes,extra,outcomes=Counter(),Counter(),Counter(),Counter()
     for lines in batches:
         report=summarize(lines)
         assert not report['invalid'], report['invalid']
         assert not report['notices'].get('missing_end68') and not report['notices'].get('missing_end55')
         assert report['model_gates'][0]['offload']==0
+        outcomes.update(report['dictionary']['outcomes'])
         counts.update(processes=1,requests=len(report['per_request'])+len(report['interrupted']))
         for v in report['per_request']:
             if v['group']=='text_cached':
@@ -32,6 +33,7 @@ def audit(lines):
         extra.update(report['dictionary']['consensus_subset'])
     assert counts['requests']==152 and counts['fully_cached']==9,counts
     assert classes['consensus']==2 and extra['offered']==extra['kept']==4,(classes,extra)
-    return dict(synthetic_only=True,**counts,cost_coverage=dict(classes),consensus=dict(extra))
+    assert outcomes==dict(accepted=138,fixed_seed=8,shadow=6),outcomes
+    return dict(synthetic_only=True,outcomes=dict(outcomes),**counts,cost_coverage=dict(classes),consensus=dict(extra))
 if __name__=='__main__':
     print(json.dumps(audit(sys.stdin),sort_keys=True,indent=2))

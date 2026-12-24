@@ -1,6 +1,19 @@
+# Test68 · Ein Radeon-Lauf zur Diagnose
+
+[Start](START_HERE.md) · [Neue Änderungen und Prüfungen](TEST68.md) · [Abgleich aller 49 Aufgaben](COVERAGE68.md) · [Abnahmekriterien](NANO_BACKLOG63.md)
+
+Mit Test68 sind 13 Aufgaben ganz oder teilweise integriert, 13 im Versuch, 15 mit CPU- oder Offline-Nachweis und 8 offen. Die Änderungen verbessern vor allem P1–P3, L1, R0–R2 und die Messbarkeit. Kein Punkt wechselt allein durch einen erfolgreichen Build in die Geräteabnahme.
+
+1. Im Fast-Lauf P1 und P2 je Form, die Expertengruppen, GDP, vollständigen Kopf und Indexpfade prüfen. Ausgelassene Formen samt Gründen dokumentieren. Kalibrierung, Cache, Bilder, Werkzeuge und frischen Text separat auswerten. Der erste Lauf liefert Diagnosewerte. Numerische Vergleiche über denselben Starter nach Bedarf separat ausführen.
+2. Für den kurzen Chat und die Werkzeughistorie neben der Annahme auch Kosten je überprüftem Schritt und die gesamte Antwortzeit betrachten. Der zusätzliche Index benötigt Aufbauzeit. Dessen Nutzen ist am Modell offen. Vermutete Regressionen anhand der tatsächlich erreichten Wörterbuchenden, ihrer Herkunft und verworfener Angebote eingrenzen.
+3. P3 nur für exakt wiederkehrende Restlängen bewerten. Gleiche Modell- und Cachebedingungen, identische Grenzen und Folgerunden prüfen. Für die gemeinsame Zielmessung 131.072 frische Textpositionen und mindestens 512 Ausgabetokens sowie einen separaten 9+1-Bildfall vorsehen. Zielwerte bleiben 2.000 Promptpositionen/s und zunächst 50 Ausgabetokens/s, später 70.
+4. Nach tatsächlicher Ausführung und Parität jeweils einen Faktor isolieren. Abhängig vom größten gemessenen Anteil die Überlappung am Ende der Expertenarbeit (P4), die kompakte Kandidatenübergabe (D2) oder den Abbau der Hidden-Nachführung (L3) priorisieren. Live-DFlash-2, Zustandsbreite und Speicherfreigabe bleiben eigene nächste Schritte. Eine allgemeine Freigabe erfordert reproduzierbare Vergleichsläufe.
+
+## Frühere Stände
+
 # Test67 · Abnahme auf der Radeon
 
-[Aktueller Abgleich aller 49 Aufgaben](COVERAGE67.md) · [Radeon-Profile und Messablauf](RADEON67.md)
+[Abgleich zu Test67](COVERAGE67.md) · [Radeon-Profile und Messablauf](RADEON67.md)
 
 13 Aufgaben sind ganz oder teilweise im regulären Test67 integriert, 13 auf Anforderung verfügbar, 15 haben CPU- oder Offline-Nachweise und 8 sind offen. Die neuen Studio-Profile erlauben den direkten Versuch auf gfx1151. Die Abnahme erfordert weiterhin Messungen auf dem Gerät.
 
