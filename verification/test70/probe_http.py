@@ -53,6 +53,8 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
     if mode70:
         env.update(Q4R_D270='check',Q4R_D269='check')
         del env['Q4R_EMBED69']
+    if mode70==3:
+        env['Q4R_FIXTURE70_RESERVE']='1'
     if depth:
         env.update(Q4R_MIX67_AFTER=str(depth),Q4R_NANO_MIX63='1',Q4R_TEST67='1')
     with socket.socket() as sock:
@@ -96,6 +98,13 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
                     tokens=[1,269,261,262,259,259,259,267,261,262,259,259,259,268,261,262]
                 if mode70==2:
                     tokens=[1]+[259]*6000
+                if mode70==3:
+                    # The target always emits 259. On request two the first
+                    # offer of the second window must be corrected by it.
+                    key=list(range(261,270))
+                    text=[259]*48
+                    if i==1:text[7]=260
+                    tokens=[1,260]+key+text+[270]+key
                 body=dict(prompt=tokens,n_predict=64,ignore_eos=True,temperature=.7,top_k=1,
                           cache_prompt=mode70!=2,return_tokens=True,logit_bias=[[259,1000],[271,False]])
                 if positive:
@@ -142,6 +151,16 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
             plans=records('Q4R_PP68')
             assert any(x['phase']=='1' and x['actual_limit']=='2048' for x in plans), plans
             assert any(x['phase']=='2' and x['actual_limit']=='1905' for x in plans), plans
+            return
+        if mode70==3:
+            assert any(r.get('rollback')=='5' for r in records('Q4R_WIDTH66'))
+            assert any(r.get('configured')=='3' and r.get('initialized')=='3' and
+                       r.get('cap')=='5' and r.get('outputs')=='6' for r in records('Q4R_COPY43'))
+            good,bad=records('Q4R_YIELD70')
+            assert int(good['windows'])>=4 and int(good['kept'])>=20,good
+            assert int(bad['breaks'])>=1 and int(bad['offered'])>int(bad['kept']),bad
+            assert all(int(x['repairs'])==0 for x in records('Q4R_DICT66'))
+            assert [a['dict'] for a in records('Q4R_ADMIT66')]==['1','1','0']
             return
     if extra:
         r=records('Q4R_DICT68')
@@ -195,6 +214,7 @@ if __name__=='__main__':
         for a,b in [(1,0),(0,0),(1,1)]: probe(root,a,b)
 
         probe(root,1,0,mode70=1)
+        probe(root,1,0,mode70=3)
         # This synthetic model advertises a 2048-position training bound.
         # Give just this isolated pair room for a cold, repeated 6001-row prompt.
         for part in ('target.gguf','head.gguf'):

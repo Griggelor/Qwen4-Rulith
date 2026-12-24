@@ -13,7 +13,7 @@ def fixture(s):
         if s.count(a)!=1: raise RuntimeError(a)
         s=s.replace(a,b)
     # No extra code path in the delivered DLL. Q4R_TEST34_SMALL is also
-    # needed by the original CPU fixture. No verifier/rollback change.
+    # needed by the original CPU fixture. No verifier change.
     replace_one('const bool nano33 = family33==q4r33::nano;',
                 '''const bool nano33 = q4r63::flag("Q4R_TEST34_SMALL") &&
                 llama_model_n_embd(model_tgt)==128 && params_base.n_gpu_layers==0;''')
@@ -28,6 +28,18 @@ def fixture(s):
 '''+block[stop:]
     if block.count('params_base.n_gpu_layers!=0')!=3: raise RuntimeError('device anchors')
     s=s[:a]+block.replace('params_base.n_gpu_layers!=0','params_base.n_gpu_layers==0')+s[b:]
+    # The synthetic model cannot satisfy the real 3072-column Nano identity
+    # test in llama-context. Allocate the same six real output rows and five
+    # rollback positions via normal context creation, then restore MTP=3.
+    a='        auto output_limits = server_output_limits(params_base);'
+    replace_one(a,'''        const auto depth70=params_base.speculative.draft.n_max;
+        const bool reserve70=q4r63::flag("Q4R_TEST34_SMALL") &&
+            q4r63::flag("Q4R_FIXTURE70_RESERVE") && depth70==3 && params_base.n_gpu_layers==0;
+        if (reserve70) params_base.speculative.draft.n_max=5;
+'''+a)
+    a='        llama_init = common_init_from_params(params_base);'
+    replace_one(a,a+'''
+        if (reserve70) params_base.speculative.draft.n_max=depth70;''')
     return s
 if __name__=='__main__':
     stage66.fixture67=True

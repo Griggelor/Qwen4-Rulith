@@ -1,8 +1,10 @@
 # Test70 · Nano auf Windows und gfx1151
 
-**Im Bau.** [Feldbefund](FIELD69.md) · [Roadmap](ROADMAP.md) · [Letztes vollständiges Paket Test69](PORTABLE.md). Änderungen an [Medien und Prefill](../verification/test70/host70.py), [Wörterbuch](../verification/test70/yield70.py), [probabilistischen Vorschlägen](../verification/test70/d2/d270.py) und [HIP](../verification/test70/hip70.py). Freigabe und Radeon-Messung stehen aus.
+**Server und Starter geprüft.** [Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51592178060) und [CPU-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51593518819) bestanden. [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596) läuft. Noch kein neues Testpaket. [Test69](PORTABLE.md) · [Roadmap](ROADMAP.md)
 
 ## Verlauf
+
+24.12.2026 · Die [isolierte Windows-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51593518819) bestand 158 Anfragen. Erfolgreicher Wechsel bei 3.953 Restpositionen von 2.048+1.905 auf 1.905+2.048. Drei Rücknahmeschritte im kleinen Modell begrenzen dort die Kopie auf drei. Ergänzende Probe mit fünf echten Rücknahmeschritten und sechs Ausgabezeilen nur bei der Testinitialisierung, MTP weiter auf drei. Falsche Fortsetzung und fester Seed als Kontrollen.
 
 24.12.2026 · Der ursprüngliche Planer konnte für 4.096 Zeilen 128 Spalten vorsehen, der gepackte Pfad verlangt 64. Dieselbe zusätzliche Prüfung in Graphwahl und Speicherplanung für 2.049–4.096 Zeilen eingesetzt. Der Test bis 8.192 Zeilen mit den ursprünglichen Headern bestand lokal. Neuer HIP-Bau für diesen Stand. Die 2.048er-Einstellung bleibt erster Vergleich.
 
