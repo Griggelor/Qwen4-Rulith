@@ -1,12 +1,12 @@
 # Qwen4-Rulith
 
-**[Active development on test66-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test66-strix)**
+**[Active development on test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix)**
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/AGENTS.md)
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/AGENTS.md)
 
-**[Test66 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/START_HERE.md)** is the current Windows diagnostic build for Unsloth Studio on gfx1151. [Download the complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260/artifacts/17716839893) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/TEST66.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/PORTABLE.md)
+**[Test67 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/START_HERE.md)** is the current Windows diagnostic build for Unsloth Studio on gfx1151. [Download the complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/TEST67.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/PORTABLE.md)
 
-Test66 adds target-verified chat lookup and adaptive draft width for a separate Nano Q8_0 head. It retains the Test65 BF16 image runtime. Windows CPU tests, the independent archive comparison and both scanners passed. Real Nano performance and image quality on the Radeon remain unverified. Stop if a security warning appears. Test63 R2 remains on hold. The main engine baseline is unchanged.
+Test67 adds verified mixed MTP and dictionary proposals for the separate Nano head. It preserves the BF16 image path with FP32 accumulation. The new HIP kernels are opt-in pending Radeon verification. Windows CPU tests, archive comparison and both scanners passed. [Previous Test66 package](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/PORTABLE.md)
 
 ## Previous Test63 builds
 
@@ -126,4 +126,3 @@ This is an independent project, not an official Rulith or Unsloth product. Upstr
 First engine-only diagnostic artifact verified: [CI 48080044176](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176), [artifact 16178029759](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48080044176/artifacts/16178029759). Historical artifact only; do not select it in Unsloth. See [portable delivery](https://github.com/Griggelor/Qwen4-Rulith/blob/test32-adaptive-lookup/docs/PORTABLE.md) and [CI 48092081636](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/48092081636).
 
 Earlier research progress · [R1–R7 implementation and verified evidence](https://github.com/Griggelor/Qwen4-Rulith/blob/test16-topk-ties/docs/DEVELOPMENT_R1_R7.md). Production Test16 unchanged.
-
