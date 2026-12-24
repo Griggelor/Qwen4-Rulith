@@ -1,3 +1,13 @@
+# Test67 · Nano auf gfx1151 · 24.12.2026
+
+[Aktiver Zweig test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix) · [Testplan](TEST67.md)
+
+In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native Bau und die Radeon-Abnahme stehen aus.
+
+## Verlauf
+
+Die unveränderten Test66-Serverquellen und das Test65-BF16-Backend ließen sich lokal anhand ihrer Prüfsummen rekonstruieren. Der erste HIP-Bau ergänzt getrennt schaltbare Versuche für Vorschlagskopf, Experten, Prefill, GDP und lange Suche. Kein Leistungsnachweis auf Zielhardware.
+
 # Test66 · Nano auf gfx1151 · 24.12.2026
 
 [Aktiver Zweig test66-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test66-strix) · [Testplan](TEST66.md)
