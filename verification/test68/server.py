@@ -81,7 +81,7 @@ dest=work/'server68-objects'
 dest.mkdir()
 proof['images']={}
 for name,markers in [('llama-common.dll',['Q4R_MTP63R2','Q4R_MIX63','common_speculative_draft67']),
-        ('llama-server-impl.dll',['Q4R_PP68','Q4R_BLOCK68','Q4R_DICT68','Q4R_END68','Q4R_MIX67','Q4R_CHAIN67','Q4R_PP67','Q4R_TRIAL67','Q4R_DICT66','Q4R_WIDTH66','Q4R_PERF66','Q4R_ADMIT66','Q4R_LIMIT64','Q4R_BANK64','Q4R_IMAGE64','Q4R_BLOCK64','Q4R_TEST64','Q4R_INPUT64','Q4R_WIDTH63R6','Q4R_SPAN63R6','Q4R_VISION63R4','Nano image projection failed','Q4R_TARGET63R3','Q4R_HIDDEN63R3','Q4R_CTX63R3','Q4R_ROUTE63R3','Q4R_CACHE63R3',proof['commit']])]:
+        ('llama-server-impl.dll',['Q4R_GATE68','Q4R_ROUND68','Q4R_PP68','Q4R_BLOCK68','Q4R_DICT68','Q4R_END68','Q4R_MIX67','Q4R_CHAIN67','Q4R_PP67','Q4R_TRIAL67','Q4R_DICT66','Q4R_WIDTH66','Q4R_PERF66','Q4R_ADMIT66','Q4R_LIMIT64','Q4R_BANK64','Q4R_IMAGE64','Q4R_BLOCK64','Q4R_TEST64','Q4R_INPUT64','Q4R_WIDTH63R6','Q4R_SPAN63R6','Q4R_VISION63R4','Nano image projection failed','Q4R_TARGET63R3','Q4R_HIDDEN63R3','Q4R_CTX63R3','Q4R_ROUTE63R3','Q4R_CACHE63R3',proof['commit']])]:
     b=(Path(release.BUILD)/'bin'/name).read_bytes()
     require(all(x.encode() in b for x in markers) and pe(b)[1],name)
     if name=='llama-common.dll': require('common_speculative_draft67' in pe(b)[1],'new C export')

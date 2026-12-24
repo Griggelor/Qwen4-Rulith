@@ -61,6 +61,36 @@ def install(src):
                     int(task->tokens.has_mtmd || prompt.tokens.has_mtmd || audio_stream),(unsigned long long)stats.n_prompt_cached);
             }
 '''+a)
+    a='struct server_slot {'
+    s=once(s,a,(here/'rounds68.inc').read_text()+'\n'+a)
+    a='    q4r66::request dict66;'
+    s=once(s,a,'    q4r_rounds68 timings68;\n'+a)
+    a='        dict66={};'
+    s=once(s,a,'        timings68={};\n'+a)
+    a='            slots.front().mix67.clear_round();'
+    s=once(s,a,'            slots.front().timings68.start=0;\n'+a)
+    a='                auto & m=slot.mix67;\n                m.budget=limit;'
+    s=once(s,a,'''                if (q4r63::flag("Q4R_TEST68",true) && q4r63::flag("Q4R_LOG68"))
+                    slot.timings68.start=ggml_time_us();
+'''+a)
+    a='                if (slot.dict66.index.pending68) {'
+    s=once(s,a,'''                if (slot.timings68.start && !slot.spec_is_replay) {
+                    const int route68=slot.spec_sample.width32 ?
+                        (slot.dict66.index.pending68 ? 4 : slot.dict66.index.match>=8 ? 2 : 1) :
+                        (slot.mix67.prefix ? 3 : 0);
+                    slot.timings68.finish(route68,int(n_draft),int(accepted.size())-1,ggml_time_us());
+                }
+'''+a)
+    a='                if (d.enabled68) d.report68(int(task->id));'
+    s=once(s,a,a+'\n                timings68.report(int(task->id));')
+    a='        split_fast64=q4r64::enabled()'
+    s=once(s,a,r'''        if (nano33 && q4r63::flag("Q4R_LOG68") && q4r63::flag("Q4R_TEST68",true))
+            SRV_INF("Q4R_GATE68 split=%d head=%d pure=%d mtp_only=%d owner=%d dual=%d draft=%d synth=%d single=%d offload=%d bounds=%d overrides=%d table=%d copy=%d\n",
+                int(split_dict66),int(pair6),int(pure28),int(mtp_only),int(owner35),int(q4r_dual),int(bool(ctx_dft)),
+                int(params_base.speculative.has_synth()),int(params_base.n_parallel==1),int(params_base.n_gpu_layers!=0),
+                int(nano61_bounds && max26<=3 && draft28.n_max<=3),int(nano61_overrides),
+                int(q4r_nano62::table_opt_in()),int(q4r_copy43::setting()>0));
+'''+a)
     b=(s.replace('\n','\r\n') if b'\r\n' in data else s).encode()
     path.write_bytes(b)
     return {key:dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest())}

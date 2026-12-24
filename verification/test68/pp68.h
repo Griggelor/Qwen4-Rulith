@@ -33,8 +33,8 @@ struct samples {
         return a[2]<lo ? lo : a[2]>hi ? hi : a[2];
     }
     bool stable() const {
-        const int med=median();
-        for (int us:a) if (10*us < 8*med || 10*us > 12*med) return false;
+        const int64_t med=median();
+        for (int us:a) if (10LL*us < 8*med || 10LL*us > 12*med) return false;
         return med>0;
     }
 };

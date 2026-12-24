@@ -6,6 +6,7 @@
 int main() {
     using namespace q4r_pp68;
     planner p;
+    samples slow; for (int i=0;i<3;++i) slow.put(199999998); assert(slow.stable());
     for(int n=1;n<=16384;++n) {
         const auto d=p.choose(1,0,n,true,true);
         const int a=alternative(n);

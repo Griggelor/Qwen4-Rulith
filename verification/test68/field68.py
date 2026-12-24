@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test67/radeon'))
 import field_gpu as gpu
+from timeline68 import Timeline
 
 MARK=re.compile(r'(?<![=\w])Q4R_(TEST68|END68|END55|ADMIT66|DICT66|DICT68|MIX67|PERF66|INPUT64|CANCEL64|ERROR64|IMAGE64|PP68|BLOCK68|TILE68)\b(.*)')
 DIRECT='rows prompt text cuts probes matches short long collisions skipped verified offered kept repairs seed_us search_us'
@@ -41,6 +42,8 @@ def rates(rows):
 
 def summarize(lines):
     invalid,issues,excluded=Counter(),Counter(),Counter()
+    timeline=Timeline()
+    eligible=set()
     config={}
     tiles=Counter()
     requests=defaultdict(dict)
@@ -168,6 +171,7 @@ def summarize(lines):
             if 'Q4R_TARGET63R3 invalid' in line or ('Q4R_HIDDEN63R3 ' in line and
                     ('ok=0' in line or 'invalid_layout=1' in line)):
                 invalid['numeric_guard']+=1
+            timeline.feed(line)
             match=MARK.search(line)
             if match:
                 try:
@@ -297,6 +301,7 @@ def summarize(lines):
             group='text_fresh'
         groups[group].append(end)
         completed.append(end)
+        if close and group!='tail_calibration': eligible.add(req)
 
     if not requests:
         issues['no_requests']+=1
@@ -314,6 +319,7 @@ def summarize(lines):
                 issues['missing_end68'] or issues['missing_end55'] else 'OBSERVED',
                 config=config,gpu=graphics,inputs=dict(inputs),invalid=dict(invalid),notices=dict(issues),excluded=dict(excluded),
                 timings={} if invalid else {k:rates(v) for k,v in sorted(groups.items())},
+                timeline=timeline.report(eligible if not invalid else set()),
                 interrupted=interrupted,device_qualification='NOT_ESTABLISHED',
                 guard_us_by_phase={k:dict(v) for k,v in guard.items()},images=dict(images),
                 dictionary=dict(admission=dict(admit),direct=dict(direct),mixed=dict(mixed),

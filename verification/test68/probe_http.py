@@ -104,10 +104,11 @@ def probe(root,adapt,shadow,depth=0,positive=False):
             out.seek(0)
             log=out.read().decode(errors='replace')
             for line in log.splitlines():
-                if any(k in line for k in ('Q4R_BOUND67','Q4R_NANO62 decision','Q4R_MIX67','Q4R_CHAIN67','Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
+                if any(k in line for k in ('Q4R_ROUND68','Q4R_END68','Q4R_DICT68','Q4R_GATE68','Q4R_BOUND67','Q4R_NANO62 decision','Q4R_MIX67','Q4R_CHAIN67','Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
     def records(tag):
         return [dict(re.findall(r'(\w+)=(\d+)',line)) for line in log.splitlines() if tag+' ' in line]
     assert len(records('Q4R_END68'))==(32 if positive else 3), 'request records'
+    assert records('Q4R_GATE68') and records('Q4R_ROUND68'), 'missing strategy diagnostics'
     if extra:
         r=records('Q4R_DICT68')
         assert len(r)==2 and all(int(x['verified'])>0 and int(x['kept'])>=2 for x in r),r

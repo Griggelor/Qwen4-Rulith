@@ -2,7 +2,7 @@ name: Test68 native Nano server
 on:
   push:
     branches: [test68-strix]
-    paths: ['.github/workflows/test68-server.yml', 'verification/test68/server.py', 'verification/test68/pp68.h', 'verification/test68/pp68.py', 'verification/test68/host68.py', 'verification/test68/consensus68.inc']
+    paths: ['verification/test68/rounds68.inc','.github/workflows/test68-server.yml', 'verification/test68/server.py', 'verification/test68/pp68.h', 'verification/test68/pp68.py', 'verification/test68/host68.py', 'verification/test68/consensus68.inc']
   workflow_dispatch:
 permissions:
   contents: read
