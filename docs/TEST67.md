@@ -42,6 +42,17 @@ Die [erste isolierte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/ru
 
 Der [erste Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51553915481) stoppte vor dem Export. Der absichtliche Profilkonflikt wurde korrekt abgelehnt. Die Prüfung erwartet jetzt die vollständige Meldung einschließlich `Q4R_NANO_CHECK67`. Kein Umbau der Binärdateien für diese Korrektur.
 
+## Welchen Teil der Kette hat der Server wirklich angenommen?
+
+Der [zusätzliche Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51555744317) prüfte die unveränderten Server- und Sampleränderungen mit zwei künstlichen Entwurfsköpfen. Die Form- und Gerätefreigabe des isolierten Testservers ist ausschließlich für die winzige CPU-Fixture gelockert. Die ausgelieferten DLLs enthalten diese Ausnahme nicht.
+
+| Synthetischer Kopf | Aufgaben je Tiefe | MTP 1 + Wörterbuch 2 vollständig | MTP 2 + Wörterbuch 1 vollständig |
+|---|---:|---:|---:|
+| Zwei konkurrierende Ausgabetokens | 32 | 20 | 0 |
+| Gezielte Positiv- und Gegenfälle | 32, davon 16 passend | 16 | 16 |
+
+Gezählt wurde jeweils die erste Runde mit drei angenommenen Vorschlägen. Im [ersten Versuch](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554054202) ergab die Serie mit zwei konkurrierenden Tokens bei Tiefe zwei keinen passenden Suchschlüssel. Sie bleibt im Test erhalten. Die Positivkontrolle variiert nur den synthetischen Kopf und die erzwungene Zielantwort. Sie verlangt die vollständige Annahme der passenden Fälle und prüft jede der 16 ausgegebenen Token-IDs für alle 32 Anfragen je Tiefe. Die Ablehnungsfälle, die Beobachterläufe und die festen Seeds bleiben eigene Tests. Die Ergebnisse belegen die Funktion beider Kettenformen. Sie liefern keine Schätzung für die Trefferquote im echten Chat.
+
 ## Regressionen und Rücknahme
 
 Die Windows-CPU-Tests liefen mit synthetischen Modellen. Der 9+1-Kontrollfall zählte 7.017 und 91 Bildzeilen. Die beiden Projektionsprüfungen verglichen jeweils 6.815.744 Werte exakt mit der jeweiligen CPU-Referenz. Im variierten BF16/F32-Vergleich betrug der relative L2-Fehler 0,002919. Für die getesteten PNG-Ausreißer lag die größte absolute Abweichung bei rund 0,00000373. Der echte Bildinhalt auf der Radeon wurde nicht geprüft.

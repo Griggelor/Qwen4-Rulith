@@ -75,5 +75,23 @@
   "real_images": "NOT_RUN",
   "gpu_parity": "NOT_RUN",
   "studio": "NOT_RUN",
-  "performance": "NOT_RUN"
+  "performance": "NOT_RUN",
+  "additional_cpu_probe": {
+    "run": 51555744317,
+    "source": "f7305ee2fe9eb04bb1f3e89a3a8ae17b52fcb64b",
+    "job": 159338444869,
+    "production_inputs_changed": false,
+    "synthetic_only": true,
+    "binary_head": {
+      "requests_per_depth": 32,
+      "full_first_chains_after_one": 20,
+      "full_first_chains_after_two": 0
+    },
+    "positive_control": {
+      "requests_per_depth": 32,
+      "matching_per_depth": 16,
+      "full_first_chains_after_one": 16,
+      "full_first_chains_after_two": 16
+    }
+  }
 }

@@ -8,6 +8,8 @@ Windows-Bau, isolierte CPU-Integration, synthetische Paketprüfungen, unabhängi
 
 ## Verlauf
 
+Die [erweiterte Windows-HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51555744317) ist bestanden. Bei beiden Kettenformen wurden die 16 gezielt passenden Fälle vollständig angenommen, alle Folgeausgaben geprüft. Mit dem konkurrierenden binären Kopf blieben die Resultate bei 20 bzw. 0 vollständigen ersten Ketten je 32 Aufgaben. Die Fälle sind getrennt dokumentiert. Das geprüfte Archiv und seine SHA-256 blieben unverändert.
+
 Das [vollständige Test67-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) ist verifiziert. Alle 335 Dateien stimmen mit dem unabhängigen Zusammenbau überein. Alle 57 Lizenzeinträge, beide Kpack-Dateien und der Bildprojektor blieben erhalten. Defender und ClamAV ohne Fund. Die zusätzliche Positivkontrolle verwendet ausschließlich eine synthetische Kopfdatei außerhalb des Pakets.
 
 Die [erweiterte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554054202) ergab nach einem MTP-Token 20 vollständig angenommene Ketten in 32 Aufgaben. Bei Tiefe zwei ergab dieselbe Serie keinen passenden Schlüssel. Die ursprüngliche Serie bleibt als Beobachtung erhalten. Eine zusätzliche synthetische Positivkontrolle erzeugt gezielt zwei passende Entwürfe. Für beide Tiefen sind jeweils 16 vollständig akzeptierte erste Ketten Pflicht. Beide Paketprüfungen durch Defender und ClamAV sind bestanden.
