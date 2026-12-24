@@ -6,6 +6,8 @@ In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native HIP-Bau ist
 
 ## Verlauf
 
+Der [korrigierte Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51552263404) und die [isolierte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51552263395) bestanden. Bei raw=62 und effective=3 wurden nach einem und zwei MTP-Tokens je zwei aktive Ketten sowie nur beobachtete Treffer bestätigt. Keine verlorenen benannten Exporte. Die lokale Vorprüfung des vollständigen Pakets prüfte 4.329 lokale Importe. Archivexport und Scanner ausstehend.
+
 Der [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51550081545) ist erfolgreich. Alle vier Quellprüfsummen und der Archivhash wurden unabhängig abgeglichen. Der [Befund](../verification/test67/DEVICE67.md) weist 213 VGPR bei P1 und verbleibende Spills bei I2 aus. Lokale CPU-Prüfungen samt 30 Grenzpaarungen, 16 DFlash-Tests und 56 G2-Sperrfällen bestanden. Windows-Abnahme der Mischsuche und des vollständigen Pakets ausstehend.
 
 Die [erste HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51550950449) bestand die drei Test66-Kontrollen und zeigte anschließend trotz MTP-Breite drei keine Mischsuche. Die neue Zulassung verglich das verbleibende Antwortbudget direkt mit drei. Server und MTP verwenden jetzt konsistent das Minimum aus Anfragegrenze und initialisierter Breite. Die ursprüngliche Obergrenze des Aufrufers bleibt unverändert. Erneute Probe ausstehend.
