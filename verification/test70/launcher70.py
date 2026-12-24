@@ -33,7 +33,7 @@ options70=r'''
 
 def source(m):
     code,options=launcher69.source(m)
-    s=code.decode().replace('Test70-Check','Test70-Check').replace('Test70-Control','Test70-Control')
+    s=code.decode().replace('Test69-Check','Test70-Check').replace('Test69-Control','Test70-Control')
     # Test70-Base retains the complete Test69 Fast profile.
     s=prior.replace_once(s,'\n}\n}\n\nint wmain(',options70+'\n}\n}\n\nint wmain(')
     return s.encode(),options

@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Die Starterprobe erkannte im ersten Versuch noch die bisherigen Ordnernamen für Check und Control. Die Ersetzung im Generator korrigiert und die Windows-Prüfung erneut gestartet.
+
 24.12.2026 · Test70-Zweig von Test69 nach der Feldanalyse erstellt. Neuer [Starter](../verification/test70/launcher70.py) mit Fast, Check und Test69 als Vergleichsprofil. Erste native Starterprobe angefordert. Keine Gerätefreigabe.
 
 24.12.2026 · [Feldbefund](FIELD69.md) und [Paarprüfung](../verification/analysis69/paired.py) ergänzt. 58 Blöcke positionsgleich mit Test65. 48 volle Blöcke benötigen 85,074 statt 85,154 s. Im langen Verlauf sinken sowohl die Prüfzeit als auch der Ertrag pro Prüfung. Die [Gesamtroadmap](ROADMAP.md) priorisiert volle Blöcke, Zielmodell und Kosten je bestätigtem Token. Vier neue und 23 bestehende Auswertungstests bestanden. Stand der 49 Aufgaben unverändert. Kein Eingriff in Engine, Paket oder Pins.
