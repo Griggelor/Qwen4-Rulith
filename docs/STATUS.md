@@ -6,6 +6,8 @@ In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native Bau und die
 
 ## Verlauf
 
+Server und isolierte CPU-Probe auf Test66 mit zusätzlicher gemeinsamer Bibliothek. Der echte Sampler bestand lokal 16.384 gemischte Zufallsfolgen. Für 1 bis 134.073 Zeilen blieb die Zahl der Promptblöcke im P3-Test konstant. Ohne Messprofil keine Verschiebung. Windows-Integration und GPU stehen aus.
+
 Die unveränderten Test66-Serverquellen und das Test65-BF16-Backend ließen sich lokal anhand ihrer Prüfsummen rekonstruieren. Der erste HIP-Bau ergänzt getrennt schaltbare Versuche für Vorschlagskopf, Experten, Prefill, GDP und lange Suche. Kein Leistungsnachweis auf Zielhardware.
 
 # Test66 · Nano auf gfx1151 · 24.12.2026
