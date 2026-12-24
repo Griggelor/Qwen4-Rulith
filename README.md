@@ -1,12 +1,12 @@
 # Qwen4-Rulith
 
-**Test68 für die Radeon 8060S** · **[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759)**
+**Test69 für die Radeon 8060S** · **[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)**
 
-[Studio-Start](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Log](docs/TEST68.md) · [Alle 49 Aufgaben](docs/COVERAGE68.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+[Studio-Start](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Log](docs/TEST69.md) · [Gufo und JIT](docs/GUFO69.md) · [49 Aufgaben](docs/COVERAGE69.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-Ein Paket für Nano mit separatem Q8_0-MTP-Kopf. Fast fordert die kompatiblen HIP-Versuche automatisch an. Neue QKV- und Expertenkernel, adaptive Restblöcke und zusätzliche verifizierte Wörterbuchvorschläge lassen sich aus einem durchgehenden Log prüfen. UD-Q4_K_XL und BF16-Bildverarbeitung mit FP32-Akkumulation bleiben erhalten.
+Ein Paket für Nano mit separatem Q8_0-MTP-Kopf. Fast fordert die kompatiblen HIP-Versuche für Prefill und Decode sowie die kompakte MTP-Auswahl automatisch an. Ein Online-Prädiktor zählt Zusatztreffer im Textlauf, ohne die Ausgabe zu steuern. UD-Q4_K_XL, BF16 mit FP32-Akkumulation für Bilder und das verifizierte Wörterbuch bleiben erhalten.
 
-Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Reale Studio-Ausführung, numerische Gleichheit auf gfx1151 und Geschwindigkeit sind offen. [Frühere Test67-Pakete](docs/RADEON67.md)
+Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Reale Studio-Ausführung, numerische Gleichheit auf gfx1151 und Geschwindigkeit sind offen. [Test68](docs/TEST68.md) · [Frühere Test67-Pakete](docs/RADEON67.md)
 
 ## Vergleich mit Test67
 

@@ -1,6 +1,6 @@
 # Nano · Arbeitsvorrat für Test63
 
-**Test69** · [Gufo und Online-Drafting](GUFO69.md) · [Reihenfolge und Entscheidungen](ROADMAP.md). D2 ist teilweise im Entwurf eingebaut. P2 und E2 haben zusätzliche Kernel. P3 für größere Blöcke ist ein Offline-Versuch. Die Online-Prognose ergänzt R1/R2 und D4 als Messung. Keine neue Backlog-ID und keine automatische Geräteabnahme.
+**Test69** · [49 Aufgaben](COVERAGE69.md) · [Gufo und Online-Drafting](GUFO69.md) · [Reihenfolge und Entscheidungen](ROADMAP.md). D2 ist teilweise im Entwurf eingebaut. P2 und E2 haben zusätzliche Kernel. P3 für größere Blöcke ist ein Offline-Versuch. Die Online-Prognose ergänzt R1/R2 und D4 als Messung. Keine neue Backlog-ID und keine automatische Geräteabnahme.
 
 **Test68** · [Stand aller 49 Aufgaben](COVERAGE68.md) · [Ein Testpaket und genaue Logauswertung](TEST68.md) · [Nächste Schritte](ROADMAP.md)
 

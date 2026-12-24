@@ -1,6 +1,6 @@
 # Test69 · Prefill und verifizierte Ausgabe auf Strix Halo
 
-[Start](START_HERE.md) · [Gufo, Benchmarks und Paper](GUFO69.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Bisheriger Abgleich](COVERAGE68.md)
+[Start](START_HERE.md) · [Gufo, Benchmarks und Paper](GUFO69.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Abgleich aller 49 Aufgaben](COVERAGE69.md) · [Test69 und Prüfungen](TEST69.md)
 
 **Zuerst die Kosten der Grundrechnung und den Ertrag der Entwürfe getrennt messen.** Die neuen Benchmarks zeigen einen erheblichen Fortschritt auch bei autoregressiver Ausgabe. Für die Radeon bleibt das gemeinsame Ziel 2.000 neue Promptpositionen/s und zunächst 50, später 70 Ausgabetokens/s. Präfixmessungen und vollständige Kaltläufe separat bewerten.
 

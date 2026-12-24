@@ -1,8 +1,23 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test69 · Nano in Unsloth Studio
+
+**[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)** · [Start](START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107) · [Paketnachweis](../verification/test69/complete.json)
+
+| Eigenschaft | Wert |
+| --- | --- |
+| Archiv | 153745519 Byte, 335 Dateien, verfügbar bis 2027-01-23T12:12:28Z |
+| SHA-256 | `710afcbf05d111e420da196d8c6e395f11520365760bce0a60ba2af21c575345` |
+| Paketquellen | [`529e5494ae3ed3fab317c7153aa054b308b34e08`](https://github.com/Griggelor/Qwen4-Rulith/tree/529e5494ae3ed3fab317c7153aa054b308b34e08) |
+| Windows-Server | [`0654fa3f`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772165) · [Prüfsummen](../verification/test69/server.json) |
+| HIP | [`15169980`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51575943060) · [Prüfsummen](../verification/test69/hip.json) · [gfx1151](../verification/test69/hip69_isa.json) |
+| Scanner | [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/job/159427743028) und [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/job/159427743071) ohne Fund |
+
+Nach erneutem Download und [Rekonstruktion](../verification/test69/verify_archive.py) waren 329 Dateien bytegleich mit Test68, darunter MTMD, die beiden .kpack-Dateien und die Lizenzdateien. Geändert wurden `START_HIER.txt`, `hip/ggml-hip.dll`, `hip/llama-common.dll`, `hip/llama-server-impl.dll`, `hip/llama-server.exe`, `portable-manifest.json`. Alle 334 Dateihashes im Manifest geprüft. 23 x64-Programme und Bibliotheken, 4332 statische lokale Symbolverweise überprüft. Dynamische Ladevorgänge wurden nur im Umfang der Windows-Tests ausgeführt. Studio, Radeon-Parität, reale Bildqualität und Geschwindigkeit bleiben offen.
+
 ## Test68 · Ein vollständiges Studio-Paket
 
-**[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759)** · [Start](START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105) · [Paketnachweis](../verification/test68/complete.json)
+**[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759)** · [Start im Test68-Zweig](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105) · [Paketnachweis](../verification/test68/complete.json)
 
 | Eigenschaft | Wert |
 |---|---|

@@ -1,10 +1,14 @@
 # Test69 · Nano auf Windows und gfx1151
 
-[Entwicklung test69-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Roadmap](ROADMAP.md) · [Test68 als Basis](TEST68.md)
+**[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)** · [Studio](START_HERE.md) · [Änderungen](TEST69.md) · [GitHub-Zweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix)
 
-Windows-Server, Starter, isolierte HTTP-Probe und HIP-Bau bestanden. Paketprüfung läuft. [Gufo und JIT](GUFO69.md). Echte Radeon und Studio NOT_RUN.
+Ein experimentelles Gesamtpaket mit Fast als Vorwahl. Neue HIP-Pfade für P2 und E2 sowie kompakte MTP-Kandidaten für D2. Die Online-Prognose misst Zusatztreffer ohne Einfluss auf die Auswahl. Bildprofil unverändert. Native Bauten, synthetische Windows-Prüfungen, Archivvergleich und beide Scanner bestanden. Test am realen Modell auf der Radeon, GPU-Parität, Qualität und Leistung bleiben NOT_RUN.
+
+[Roadmap](ROADMAP.md) · [Gufo und Paper](GUFO69.md) · [49 Aufgaben](COVERAGE69.md) · [Archiv](PORTABLE.md)
 
 ## Verlauf
+
+24.12.2026 · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107) einschließlich der beiden Scanner bestanden. Nach dem unabhängigen Download sind 329 von 335 Dateien gleich Test68. Alle 334 Dateihashes im Manifest stimmen. Die sieben Kernelpaare im exportierten Archiv stimmen mit dem HIP-Bau überein. Defender sieben Prüfungen ohne Fund. ClamAV 336 Dateien, null Funde. [Nachweis](../verification/test69/complete.json). Kein Geschwindigkeits- oder Gerätebeleg.
 
 24.12.2026 · [Nativer HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51575943060) bestanden. Beide geänderten HIP-Quelldateien und die zwei Serveränderungen gegen lokal nachgespielte Quellen geprüft. [Sieben Kernelpaare](../verification/test69/hip69_isa.json) im gfx1151-Objekt identifiziert. Der Auswerter trennt die Zahl der zur Auswahl stehenden IDs und lässt mehrdeutige Zuordnungen unbewertet. Zwei vom Compiler umbenannte methodenlokale Diagnosevariablen in Common werden exakt auf alte und neue Symbole sowie fehlende Verweise geprüft. Acht Logtestgruppen bestanden. Paketprüfung auf Basis des unveränderten Test68-Archivs gestartet.
 
