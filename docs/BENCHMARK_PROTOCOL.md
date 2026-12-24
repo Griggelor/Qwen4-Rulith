@@ -1,5 +1,9 @@
 # Consolidated development protocol
 
+## 25.12.2026 · Test74
+
+[Durchführung](TEST74.md) und [Start](START_HERE.md). Nur eine unabhängige Einstellung je Vergleich wechseln. A/B-Reihenfolge AB, BA, AB oder umgekehrt. Erst Base gegen Fast, dann Base gegen Markers, schließlich Markers gegen Timing. Das Test73-Fast-Profil und der neue Timing-Modus haben unterschiedliche Hostzähler. Der Check-Modus liefert keine Zeitwertung. Der unveränderte Test73-Server erklärt die identische Buildkennung. Zusätzlich TEST74, tatsächlichen Query-Zähler und eindeutige Target-Zuordnung verlangen. Bei nicht vergleichbarer Sequenz oder Hardwarelage keine Entscheidung über den Standard treffen.
+
 ## 24.12.2026 · Test73
 
 Zuerst ein [Fast-Log](START_HERE.md) mit Build `8929bf9a`, kompletter Startkonfiguration und Aufgaben bis zur Anschlussantwort sichern. Test71 dient als historische Referenz. Für Test72 lag bei Erstellung kein Gerätelog vor. Bei Temperatur größer null und automatischem Seed die korrekte Lösung, Ausgabe, Bildbezüge und Werkzeugeffekte unabhängig kontrollieren. Ein anderer Vorschlag kann die Zufallsfolge verschieben. Umschalten zwischen aktiven Läufen vermeiden.

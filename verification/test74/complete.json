@@ -1,0 +1,118 @@
+{
+  "entries": 335,
+  "expanded_bytes": 422434062,
+  "manifest": "fe15a4a36c291ea790dd7a8da5789f0b2d37c8e4416ce9206aaa397448960ef4",
+  "engine": "8929bf9ac10d0ee0aa63ebb44706876de1f3dcf8",
+  "launcher": "4ea1d44ffc5bda85d23572b83b542e3c2ac56efdbb29cb255f8dc89e7764e70a",
+  "dependencies": {
+    "dynamic_loads": "NOT_FULLY_TESTED",
+    "local_import_symbols_checked": 4335,
+    "system_imports": [
+      "advapi32.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "psapi.dll",
+      "setupapi.dll",
+      "shell32.dll",
+      "shlwapi.dll",
+      "user32.dll",
+      "version.dll",
+      "ws2_32.dll"
+    ],
+    "x64_pe_files": 23
+  },
+  "server_sha256": "e2e9b4bfd6670af4245619aa7ac1b6a1850f5b53fdc18c7b589ef06f37e0e479",
+  "common_sha256": "0fbfb93a8c704eeee877bc9af3938a8f5bb842c0f84d47a7d69a9d13ed561a04",
+  "hip_sha256": "9bbf4c8a1218f9eb41e89befe0d2955aed67eedf532dfa7ad7cad661ce3764d6",
+  "mtmd_sha256": "2da95e317910c56357b02b15870688f74c1cb998a837825ef0d90994d493acb7",
+  "delta_from_test73": [
+    "START_HIER.txt",
+    "hip/ggml-hip.dll",
+    "hip/llama-server.exe",
+    "portable-manifest.json"
+  ],
+  "unchanged": 331,
+  "sha256": "e1de3ddf1d477b5430cbedacb8d0608716735d11483143c71e3bd3972b0917ca",
+  "label": "Test74-Radeon-Complete",
+  "filename": "Test74-Radeon-Complete.zip",
+  "test": "Test74",
+  "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258/artifacts/17808504388",
+  "run": 51687582258,
+  "id": 17808504388,
+  "source": "37a55e0073a4658a0bc241ad0747fd7ea23e6807",
+  "digest": "e1de3ddf1d477b5430cbedacb8d0608716735d11483143c71e3bd3972b0917ca",
+  "size": 153847585,
+  "expires": "2027-01-23T23:42:20Z",
+  "bytes": 153847585,
+  "hip_run": 51683488373,
+  "launcher_run": 51684238589,
+  "server_run": 51648972930,
+  "source_run": 51687582023,
+  "package_jobs": [
+    {
+      "job": 159777813400,
+      "name": "gates",
+      "conclusion": "success"
+    },
+    {
+      "job": 159778475941,
+      "name": "template",
+      "conclusion": "success"
+    },
+    {
+      "job": 159779914548,
+      "name": "scan (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "job": 159779914580,
+      "name": "scan (windows-2022)",
+      "conclusion": "success"
+    }
+  ],
+  "windows_launcher_probes": {
+    "PASS67": 23,
+    "PASS73": 100,
+    "PASS74": 73
+  },
+  "host_hip_simulated_cases": 30,
+  "host_trace_round_trips": 4,
+  "windows_synthetic": "PASS",
+  "archive_reassembly": "PASS",
+  "static_gfx1151": "PASS",
+  "unchanged_gfx1151_kernels_checked": 43,
+  "gpu_parity": "NOT_RUN",
+  "performance": "NOT_RUN",
+  "real_images": "NOT_RUN",
+  "studio": "NOT_RUN",
+  "scans": {
+    "defender": {
+      "job": 159779914580,
+      "engine": "1.1.26110.10",
+      "signatures": "1.467.158.0",
+      "checks": 7,
+      "result": "NO_DETECTIONS"
+    },
+    "clamav": {
+      "job": 159779914548,
+      "engine": "1.5.5",
+      "database": 28221,
+      "files": 336,
+      "infected": 0,
+      "result": "NO_DETECTIONS"
+    }
+  }
+}

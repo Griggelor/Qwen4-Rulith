@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat ab Test63
 
+**Test74 · [A1 und R0](TEST74.md)**. Kurze Zielgraphen bei Windows-HIP-Wiederverwendung, getrennte Messkosten und Abgleich mit den Phasen des Servers. Die 49 bisherigen Aufgaben bleiben bestehen. [Nächster Versuch](ROADMAP.md).
+
 **Test73 · [49 Aufgaben](COVERAGE73.md) · [Umsetzung](TEST73.md) · [Geräteprüfung](ROADMAP.md).** G1 untersucht den Registerbedarf der Zweizeilenprojektion. R1 nutzt früher vergleichbare Präfixerträge. L2 ergänzt die Breitenwahl bei zwei ausreichenden Messreihen. Auf dem isolierten Windows-Server waren 42 Kopierentscheidungen rekonstruierbar, darunter drei reguläre Änderungen. Der Zusatzversuch zur Breitenwahl zeigt 24 Paarvergleiche ohne Umwahl. Die Geräteabnahme bleibt offen. Frühere Messwerte behalten ihre ursprüngliche Versionszuordnung.
 
 **Test72 · [49 Aufgaben](COVERAGE72.md) · [Umsetzung und Grenzen](TEST72.md) · [Geräteprüfung](ROADMAP.md).** G1 als Doppelzeilenpfad, P2 als optionaler Gittervergleich, E0 als Belegungsprüfung. Bei kurzen Treffern 2/3/5 und MTP 1/2/3 getrennt nach Kontext prüfen. Die Zielhardware entscheidet über die Übernahme. Bis dahin keine Erweiterung der Expertenform oder Änderung am vollständigen Kopf.

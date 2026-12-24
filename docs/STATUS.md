@@ -1,4 +1,18 @@
-# Test73 · Nano auf Windows und gfx1151
+# Test74 · Nano auf Windows und gfx1151
+
+**[Test74-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258/artifacts/17808504388)** · [Start](START_HERE.md) · [Prüfstand](TEST74.md) · [Paket](PORTABLE.md) · [Roadmap](ROADMAP.md)
+
+**25.12.2026 · Bereit für den ersten Fast-Lauf.** Arbeitszweig test74-strix. Die neue Stream-Abfrage ist ein Experiment. Für den tatsächlichen Gerätepfad und den Durchsatz existiert noch kein Feldnachweis. [Test71](FIELD71.md) bleibt die historische Gerätebasis.
+
+## Verlauf Test74
+
+- [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51683488373) auf der bisherigen Engine mit zwei bearbeiteten Quelldateien. [Wiederholung der Quellprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582023) einschließlich Abgleich beider Digestwerte und Ablehnung doppelter Anwendung. [Statische Prüfung](../verification/test74/hip74_isa.json) der 43 ausgewählten gfx1151-Symbole gegen Test73 mit unverändertem Gerätecode und Ressourcenprofil.
+- [Windows-Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51684238589) mit 73 neuen Prüfungen, den 100 Test73-Prüfungen und älteren Kontrollen. Fehlläufe und Ursachen im [Versuchsbericht](TEST74.md). Vier Hauptmodi im selben Paket. Bei expliziten Diagnoseoptionen ist der Versuch gesperrt.
+- [Hosttests](../verification/test74/test_hip74.py) mit simulierten HIP-Zuständen, Übergabe der C++-Meldungen an den [Feldprüfer](../verification/test74/field74.py), Ausschluss mehrdeutiger Zeitfenster und gemischter Prozesse. Keine private Nachricht und keine Gewichte für diese Tests benötigt.
+- [Vollpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258) inklusive synthetischer Modell-, Bild-, Werkzeug- und Fehlerprüfungen, Microsoft Defender und ClamAV. [Download und Neuaufbau](../verification/test74/complete.json) erfolgreich. Kein Nachweis einer Beschleunigung oder vollständiger Geräteparität.
+- Nächste Entscheidung nach einem echten Log. Anfrage, tatsächlich verwendeten Replay-Pfad und Host-Zeitfenster unterscheiden. Base gegen Fast vor weiteren Kerneländerungen prüfen. Keine externen PRs eröffnet.
+
+## Historie Test73
 
 **[Test73-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/artifacts/17794854184)** · [Start](START_HERE.md) · [Prüfsummen](PORTABLE.md) · [Prüfstand](TEST73.md) · [Roadmap](ROADMAP.md) · [49 Aufgaben](COVERAGE73.md)
 

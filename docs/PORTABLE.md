@@ -1,5 +1,20 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test74 · 25.12.2026
+
+**[Test74-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258/artifacts/17808504388)** · [Start](START_HERE.md) · [Vergleiche](TEST74.md) · [Nachweise](../verification/test74/complete.json)
+
+| Eigenschaft | Wert |
+| --- | --- |
+| Windows x64, gfx1151 | 153847585 Byte, 335 Dateien, davon 331 gegenüber Test73 bytegleich |
+| SHA-256 | `e1de3ddf1d477b5430cbedacb8d0608716735d11483143c71e3bd3972b0917ca` |
+| Paketquellen | [37a55e0073](https://github.com/Griggelor/Qwen4-Rulith/tree/37a55e0073a4658a0bc241ad0747fd7ea23e6807) |
+| HIP-Bau | [Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51683488373) · [Pin](../verification/test74/hip.json) |
+| Prüfungen und Export | [Windows und Linux](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258) |
+| GitHub-Aufbewahrung bis | 2027-01-23T23:42:20Z |
+
+Neu sind der Starter, die HIP-DLL, das Manifest und die Starthinweise. Beide Kpack-Dateien, die BF16-Projektion, die Serverimplementierung, alle mitgelieferten Laufzeiten und die Lizenzdateien bleiben erhalten. Nur das Komplettarchiv ausliefern. Interne Teilarchive sind Bauprodukte. Die Überprüfung der statischen Abhängigkeiten erfasst dynamische Ladevorgänge nur teilweise. GPU und vollständiges Studio auf dem Zielgerät bleiben offen.
+
 ## Test73 · Nano in Unsloth Studio
 
 **[Test73-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/artifacts/17794854184)** · [Start](START_HERE.md) · [Prüfprotokoll](TEST73.md) · [Windows und Scanner](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747) · [Prüfsummen und Status](../verification/test73/complete.json)

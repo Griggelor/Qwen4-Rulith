@@ -1,10 +1,17 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
-**24.12.2026 · Test73 für die Radeon 8060S** · [Start](START_HERE.md) · [Versuchsaufbau](TEST73.md) · [49 Arbeitspakete](COVERAGE73.md) · [Letzte Feldmessung](FIELD71.md)
+**25.12.2026 · Test74** · [Start](START_HERE.md) · [Versuchsaufbau](TEST74.md) · [49 bestehende Aufgaben](COVERAGE73.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md)
 
 ## Nächste Entscheidungen
 
-**Priorität für das nächste isolierte Windows-Experiment.** Den ersten unveränderten Fast-Lauf als Referenz behalten. Die mögliche Wartezeit zwischen Graphstart und tatsächlichem Absenden vor weiteren kombinierten Optimierungen prüfen. Test73 bleibt unverändert. Der Versuch ist noch nicht implementiert.
+1. **A1 und R0.** Test74 Fast durchgehend messen. Erst den tatsächlich ausgeführten Pfad und abgeschlossene Aufgaben nachweisen. Eine passende Host-Zuordnung verhindert die Verwechslung kurzer Promptreste mit Decode. Bei fehlenden Treffern zuerst Wiederverwendung, tatsächliche GDP-Fusion, Zeilen und geerbte Einstellungen klären.
+2. **Windows HIP.** Test74-Base gegen Fast. Erst dann die Kosten der Instrumentierung mit Base gegen Markers sowie Markers gegen Timing trennen. Der [Feldprüfer](../verification/test74/field74.py) vergleicht nur passende Paare. Bei mehr Fehlern, schlechterer Qualität oder fehlendem reproduzierbarem Gewinn die Abfrage nicht als Standard übernehmen.
+3. **Leistung.** Orientierungswerte bleiben 35 Folgetokens/s im längeren Verlauf und 1.100 frische Positionen/s im Mischfall. Die Abweichung zu [Test71](FIELD71.md) separat ausweisen. Anschließend die [offenen Geräteprüfungen aus Test73](TEST73.md) für G1, R1 und L2 mit jeweils einer geänderten Einstellung abschließen.
+4. **Spätere Beiträge.** Für Rulith Wirkung und Tests für jede Änderung einzeln dokumentieren. Zuerst reproduzierbare Messung und Korrektheit, dann gegebenenfalls das Windows-Verhalten, anschließend QKV, Wörterbuch und MTP jeweils mit eigener Vergleichsbasis. Entgegenstehende Ergebnisse erhalten. Kein externer PR vor der gemeinsamen Entscheidung. OwnGufo getrennt fortsetzen.
+
+## Grundlage aus Test73
+
+Der folgende Messplan dokumentiert den Ausgangspunkt. Test74 setzt den Versuch im aufrufenden Thread um. Für Studio im adaptiven Modus gilt der automatische Seed aus dem [aktuellen Protokoll](BENCHMARK_PROTOCOL.md). Eine feste Zufallsfolge gehört in einen separaten Paritätstest mit nachgewiesenem Pfad. Die Startanleitung des Vorgängers ist [auf test73-strix](https://github.com/Griggelor/Qwen4-Rulith/blob/test73-strix/docs/START_HERE.md) erhalten.
 
 ### HIP unter Windows · 24.12.2026
 
