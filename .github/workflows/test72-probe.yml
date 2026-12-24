@@ -1,0 +1,53 @@
+name: Test72 isolated CPU integration
+on:
+  push:
+    branches: [test72-strix]
+    paths: ['verification/test72/server.py', 'verification/test72/host72.py', 'verification/test72/copy72.inc', 'verification/test72/copy72.py', 'verification/test72/width72.inc', 'verification/test72/probe_build.py', 'verification/test72/probe_http.py', '.github/workflows/test72-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - run: python research/test63/stage.py work
+      - run: python research/test63/sdk.py
+      - name: Install pinned ROCm SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../research/test44/source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE) {throw 'SDK installation'}
+      - name: Compile isolated tiny CPU fixture with no export step
+        run: python -u verification/test72/probe_build.py
+      - name: HTTP split MTP and verified dictionary with and without timing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u verification/test72/probe_http.py
