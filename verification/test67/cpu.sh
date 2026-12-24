@@ -16,3 +16,4 @@ python3 costs67.py --self-test
 python3 test_mix67.py --sanitize
 python3 test_field67_mix.py
 python3 f0_67/test_f0_67.py
+python3 ordinal67.py

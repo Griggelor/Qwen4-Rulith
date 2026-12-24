@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as d:
         print('ROUTE67_PASS',marker)
 
         if blocks==40 and head is None:
-            for add,expect in [({},'requested=check'),({'Q4R_TEST67':'0'},''),({'Q4R_NANO_CHECK67':'0'},'configuration conflict')]:
+            for add,expect in [({},'requested=check'),({'Q4R_TEST67':'0'},''),({'Q4R_NANO_CHECK67':'0'},'check configuration conflict at Q4R_NANO_CHECK67')]:
                 trial=sp.run(run.args,cwd=d,env=dict(e,Q4R_TRIAL67='check',**add),stdout=sp.PIPE,stderr=sp.STDOUT,timeout=30)
                 assert trial.returncode!=0
                 assert (('Q4R_TRIAL67 '+expect).encode() in trial.stdout if expect else b'Q4R_TRIAL67 ' not in trial.stdout),trial.stdout[-1600:]
