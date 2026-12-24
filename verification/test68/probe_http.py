@@ -1,0 +1,175 @@
+"""CI-only CPU server under the Test34 shape substitution, never a package input."""
+import hashlib,json,os,re,shutil,socket,subprocess,sys,tempfile,time,zipfile
+from pathlib import Path
+from urllib.request import Request,urlopen
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here.parent/'test63/r3'))
+import split
+
+def install():
+    pin=json.loads((here.parent/'test67/complete.json').read_bytes())
+    path=Path('base66.zip')
+    with path.open('xb') as f:
+        subprocess.run(['gh','api','repos/Griggelor/Qwen4-Rulith/actions/artifacts/'+str(pin['id'])+'/zip'],stdout=f,check=True)
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==pin['digest']
+    with zipfile.ZipFile(path) as z: z.extractall('Probe')
+    for module in ('llama-common.dll','llama-server-impl.dll'):
+        shutil.copyfile(Path('work/server68-objects')/module,Path('Probe/hip')/module)
+
+def constant_head(path):
+    # Only for the freshly generated Test44 fixture. Construct a positive
+    # control whose first two MTP draws can BOTH match the forced target.
+    # Preserve the binary and rejection cases as separate tests.
+    import struct
+    data=bytearray(path.read_bytes())
+    def offset(name,a,b):
+        tag=split.nano.string(name+'.weight')
+        assert data.count(tag)==1
+        p=data.index(tag)+len(tag)
+        dims,x,y,kind,off=struct.unpack_from('<IQQIQ',data,p)
+        assert (dims,x,y,kind)==(2,a,b,0)
+        return off,(p+32+31)//32*32
+    last,start=offset('blk.2.ffn_down_shexp',128,128)
+    assert start+last+4*128*128==len(data)
+    def write(name,a,b,values):
+        pos=start+offset(name,a,b)[0]
+        assert len(values)==a*b and pos+4*a*b<=len(data)
+        struct.pack_into('<%df'%len(values),data,pos,*values)
+    write('token_embd',128,272,[1.]*(128*272))
+    # Each row reads the first input in the token half, never teacher logits.
+    write('blk.2.nextn.eh_proj',256,128,([16.]+[0.]*255)*128)
+    values=[0.]*(128*272)
+    values[259*128:260*128]=[1.]*128
+    write('output',128,272,values)
+    path.write_bytes(data)
+
+def probe(root,adapt,shadow,depth=0,positive=False):
+    exe=Path('Probe/hip/llama-server.exe').resolve()
+    extra=bool(os.getenv('PROBE68'))
+    env={k:v for k,v in os.environ.items() if not k.startswith(('LLAMA_','GGML_','Q4R_','STRIX_','HIP_','NEMO_','GH_TOKEN','GITHUB_TOKEN'))}
+    env.update(PATH=str(exe.parent)+os.pathsep+env.get('PATH',''),Q4R_TEST34_SMALL='1',Q4R_MIX67=str(int(depth>0)),
+        STRIX_SPEC_ADAPT=str(adapt),Q4R_SHADOW32=str(shadow),Q4R_NANO_TABLE62='1',Q4R_TRACE63='1',Q4R_LOG68='1',Q4R_DICT68='1' if extra else '0',Q4R_PP68='1')
+    if depth:
+        env.update(Q4R_MIX67_AFTER=str(depth),Q4R_NANO_MIX63='1',Q4R_TEST67='1')
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0))
+        port=sock.getsockname()[1]
+    cmd=[str(exe),'-m',str(root/'target.gguf'),'-md',str(root/'head.gguf'),'--port',str(port),'--host','127.0.0.1',
+         '--device','none','-ngl','0','-c','2048','-np','1','-b','1024','-ub','1024','--no-warmup','--fit','off',
+         '--flash-attn','on','--threads','2','--load-mode','none','--spec-type','draft-mtp','--spec-draft-n-max','3','--spec-draft-n-min','0']
+    url='http://127.0.0.1:'+str(port)
+    with (root/'trial.log').open('w+b') as out:
+        p=subprocess.Popen(cmd,cwd=root,env=env,stdout=out,stderr=subprocess.STDOUT)
+        try:
+            for _ in range(160):
+                assert p.poll() is None
+                try:
+                    with urlopen(url+'/health',timeout=2) as res:
+                        if res.status==200: break
+                except OSError: pass
+                time.sleep(.25)
+            else: raise RuntimeError('health timeout')
+            for i in range(32 if positive else 3):
+                # First offer has a deliberately wrong continuation. The next
+                # requests test prefix reuse, long exact spans and fixed seed.
+                tokens=[1]+[259]*4+[260]*8+[259]*3 if not i else [1]+[259]*96
+                if depth:
+                    # Binary head yields 259 or 260. Only the hypothetical key
+                    # after a prefix of that length has a matching continuation.
+                    # All branches exercise the usual accept/reject path.
+                    from itertools import product
+                    tokens=[1]
+                    for prefix in product((259,260),repeat=depth):
+                        tokens+=[259]*(4-depth)+list(prefix)+[259 if i else 260,259,263]
+                    tokens+=[268,259,259]
+                if extra:
+                    tokens=[1,269,261,262,259,259,259,267,261,262,259,259,259,268,261,262]
+                body=dict(prompt=tokens,n_predict=64,ignore_eos=True,temperature=.7,top_k=1,
+                          cache_prompt=True,return_tokens=True,logit_bias=[[259,1000],[271,False]])
+                if positive:
+                    # An asymmetric four-token key can only match once the
+                    # entire prefix was drawn. No change to model or sampler.
+                    goal=259+(i%2)
+                    anchor=261+(i//2)%8
+                    pad=[263,264,265,266]*(i//16)+[269,270]
+                    tokens=[1,anchor,goal,goal,goal,goal,goal,270]+pad+[anchor]+[goal]*(2-depth)
+                    body.update(prompt=tokens,n_predict=16,logit_bias=[[goal,1000],[271,False]])
+                elif i==2: body['seed']=77
+                req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
+                with urlopen(req,timeout=60) as res: result=json.loads(res.read())
+                assert result['tokens']==([goal]*16 if positive else [259]*64), result['tokens'][:10]
+        finally:
+            if p.poll() is None: p.terminate()
+            p.wait(timeout=30)
+            out.seek(0)
+            log=out.read().decode(errors='replace')
+            for line in log.splitlines():
+                if any(k in line for k in ('Q4R_BOUND67','Q4R_NANO62 decision','Q4R_MIX67','Q4R_CHAIN67','Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
+    def records(tag):
+        return [dict(re.findall(r'(\w+)=(\d+)',line)) for line in log.splitlines() if tag+' ' in line]
+    assert len(records('Q4R_END68'))==(32 if positive else 3), 'request records'
+    if extra:
+        r=records('Q4R_DICT68')
+        assert len(r)==2 and all(int(x['verified'])>0 and int(x['kept'])>=2 for x in r),r
+        print('PASS68 split CPU two observations and verified trigrams',r,flush=True)
+        return
+    if positive:
+        stats=records('Q4R_MIX67')
+        chain=records('Q4R_CHAIN67')
+        assert len(stats)==32 and 'GGML_ASSERT' not in log and 'Q4R_MTP63R2 pause=1' not in log
+        full=[s for s in chain if int(s['prefix'])==depth and int(s['tail'])==3-depth and
+              int(s['kept'])==3 and int(s['origin'])==1 and int(s['round'])==1]
+        if positive=='constant':
+            assert len(full)==16 and sum(int(s['kept']) for s in stats)>=16*(3-depth)
+        elif depth==1:
+            assert full and sum(int(s['kept']) for s in stats)>0
+        print('OBS67 positive fixture',positive,'prefix',depth,'fully accepted',len(full),flush=True)
+        if positive=='constant': print('PASS67 full acceptance prefix',depth,'rounds',len(full),'requests',len(stats),flush=True)
+        return
+    assert [a['dict'] for a in records('Q4R_ADMIT66')]==['1','1','0']
+    if depth:
+        stats=records('Q4R_MIX67')
+        assert len(stats)==2 and all(int(s['after'])==depth and int(s['hits'+str(depth)])>0 for s in stats)
+        chain=records('Q4R_CHAIN67')
+        assert all(int(s['prefix'])==depth and int(s['tail'])>0 and
+                   int(s['prefix'])+int(s['tail'])<=int(s['requested'])<=3 and
+                   int(s['origin']) in (1,2) for s in chain)
+        if shadow:
+            assert not chain and all(int(s['mixed'])==0 for s in stats)
+        else:
+            assert len(chain)==sum(int(s['mixed']) for s in stats)>=2
+            assert all(int(s['mixed'])>=1 for s in stats)
+            assert all(int(s['prefix'])==depth*int(s['mixed']) for s in stats)
+        assert 'GGML_ASSERT' not in log
+        print('PASS67 mixed HTTP prefix',depth,'shadow',shadow,'chains',len(chain),flush=True)
+        return
+    r=records('Q4R_DICT66')
+    assert len(r)==2 and all(int(x['matches'])>0 and int(x['shadow'])==shadow for x in r)
+    if shadow: assert all(int(x['verified'])==0 for x in r)
+    else:
+        assert int(r[0]['kept'])<int(r[0]['offered'])
+        assert all(int(x['kept'])>0 for x in r)
+    assert 'GGML_ASSERT' not in log
+    print('PASS66 CPU split HTTP',adapt,shadow)
+if __name__=='__main__':
+    install()
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d)
+        split.poison=lambda *args:None
+        split.split(root)
+        for a,b in [(1,0),(0,0),(1,1)]: probe(root,a,b)
+
+        os.environ['PROBE68']='1'
+        probe(root,0,0)
+        del os.environ['PROBE68']
+        # Rerun with the original Test44 two-row head and the same CPU shape.
+        generate=split.nano.generate
+        split.nano.generate=lambda path: generate(path,binary=True)
+        split.split(root)
+        for depth in (1,2):
+            probe(root,0,0,depth)
+            probe(root,0,1,depth)
+            probe(root,0,0,depth,positive='binary')
+        constant_head(root/'head.gguf')
+        for depth in (1,2):
+            probe(root,0,0,depth,positive='constant')
