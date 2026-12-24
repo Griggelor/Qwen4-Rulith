@@ -2,9 +2,11 @@
 
 [Entwicklung test69-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Roadmap](ROADMAP.md) · [Test68 als Basis](TEST68.md)
 
-Test69 in Prüfung. Der Windows-Server, die unabhängige HTTP-Probe und der Starter haben ihre Prüfungen bestanden. [Gufo, Paper und Prioritäten](GUFO69.md). Nativer HIP-Bau und Studio-Gesamtpaket noch offen. Test68 bleibt verfügbar. Radeon-Messung NOT_RUN.
+Windows-Server, Starter, isolierte HTTP-Probe und HIP-Bau bestanden. Paketprüfung läuft. [Gufo und JIT](GUFO69.md). Echte Radeon und Studio NOT_RUN.
 
 ## Verlauf
+
+24.12.2026 · [Nativer HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51575943060) bestanden. Beide geänderten HIP-Quelldateien und die zwei Serveränderungen gegen lokal nachgespielte Quellen geprüft. [Sieben Kernelpaare](../verification/test69/hip69_isa.json) im gfx1151-Objekt identifiziert. Der Auswerter trennt die Zahl der zur Auswahl stehenden IDs und lässt mehrdeutige Zuordnungen unbewertet. Zwei vom Compiler umbenannte methodenlokale Diagnosevariablen in Common werden exakt auf alte und neue Symbole sowie fehlende Verweise geprüft. Acht Logtestgruppen bestanden. Paketprüfung auf Basis des unveränderten Test68-Archivs gestartet.
 
 24.12.2026 · [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772165), [Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51577015685) und [HTTP auf CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772224) bestanden. [152 Anfragen](../verification/test69/synthetic.json) mit synthetischen Modellen in zwölf Prozessen. Vier Prozesse mit kompaktem Vergleich, vier mit aktiver Kurzliste. Kein zusätzlicher Treffer bei 436 Beobachtungen unter erzwungener Zielantwort. Lokal wurden 2.049 Listen, E2-Reihenfolge, der anfragegebundene Beobachter, sieben Logtestgruppen und 512 Offline-Pläne geprüft. Breitere Blöcke benötigen ein anderes Indexfeld. P3 bleibt in Studio auf 2.048 begrenzt.
 

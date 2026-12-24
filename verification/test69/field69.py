@@ -102,22 +102,50 @@ def summarize(lines):
     if result['status']=='INVALID':return result
     totals=Counter()
     stops=Counter()
+    # Match anonymous rows by the exact unrounded timings and dimensions.
+    # A collision is not a request ID. Leave indistinguishable rows unassigned.
+    by_shape={}
+    for row in result['per_request']:
+        signature=tuple(row[k] for k in ('generated','processed','cached','pp_us','tg_us'))
+        by_shape[signature]=row if signature not in by_shape else None
+    strata={}
     for key,v in jit.items():
         end=ends.get(key)
         ok=bool(end and key not in cancels and not any(end[k] for k in ('media','restores','truncated','cancelled','replay')) and
                 end['gen']>1 and end['tg_us'] and (end['pp_us'] if end['prompt'] else end['cached']))
         stops[v['stop']]+=1
-        data['shadow_rows'].append(dict(included=ok,**v))
+        item=dict(included=ok,**v)
+        if ok:
+            signature=tuple(end[k] for k in ('gen','prompt','cached','pp_us','tg_us'))
+            match=by_shape.get(signature)
+            if match is None:
+                item['group']='ambiguous'
+                result['notices']['ambiguous_observer']=result['notices'].get('ambiguous_observer',0)+1
+            else:
+                item.update(group=match['group'],copy_outcome=match['dictionary']['state'])
+                match['observer']=dict(v)
+            item['us_per_test']=old.fraction(v['us'],v['tested'])
+            item['observer_us_over_tg_us']=old.fraction(v['us'],end['tg_us'])
+            item['candidate_band']='empty' if not v['candidates'] else 'single' if v['candidates']==1 else 'multiple'
+            group=(item['group'],item['candidate_band'])
+            stats=strata.setdefault(group,Counter())
+            stats.update(requests=1,tg_us=end['tg_us'])
+            stats.update({k:v[k] for k in STATS.split()})
+        data['shadow_rows'].append(item)
         if ok:totals.update({k:v[k] for k in STATS.split()})
     data['observer']=dict(observed_requests=len(jit),included_requests=sum(v['included'] for v in data['shadow_rows']),
         stops=dict(stops),totals=dict(totals),existing_only=totals['existing']-totals['both'],
         neither=totals['tested']-totals['existing']-totals['extra'],
         coverage=old.fraction(totals['covered'],totals['tested']),extra_fraction=old.fraction(totals['extra'],totals['tested']))
+    data['observer']['groups']=[dict(group=g,candidate_band=b,**v,
+        extra_fraction=old.fraction(v['extra'],v['tested']),
+        coverage=old.fraction(v['covered'],v['tested']),
+        observer_us_over_tg_us=old.fraction(v['us'],v['tg_us'])) for (g,b),v in sorted(strata.items())]
     if jit and not totals['tested']:result['notices']['shadow_no_predictions']=1
     # Describe shape only. Never infer greedy sampling, power, clock or comparable timing definitions.
     for r in result['per_request']:
         if r['group'] not in ('text_reuse','text_fresh') or r['generated']!=128 or r['processed']!=2048:continue
-        for depth in (0,4096,8192,12288,16384,32768,65536,98304,131072,262144,524288,1048576):
+        for depth in (0,4096,8192,12288,16384,32768,65536,98304,131072,262144,524288,1000000,1048576):
             if (r['cached']==0 if not depth else abs(r['cached']-depth)<=max(32,depth//200)):
                 data['prefix_cases'].append(dict(reference_depth=depth,**{k:r[k] for k in
                     ('processed','cached','generated','decode_steps','pp_tps','tg_tps')}))

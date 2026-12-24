@@ -14,6 +14,15 @@ class Cases(unittest.TestCase):
         self.assertEqual((a['neither'],a['existing_only'],a['totals']['extra']),(7,8,4))
         self.assertEqual(r['notices']['unpaired_enqueue'],2)
         self.assertEqual(r['dictionary']['combined_kept'],18)
+    def test_grouping(self):
+        r=summarize(START+[SET,J]+COPY+end())
+        item=r['test69']['shadow_rows'][0]
+        self.assertEqual((item['group'],item['candidate_band'],item['copy_outcome']),('text_fresh','multiple','accepted'))
+        self.assertEqual(r['per_request'][0]['observer']['hits'],14)
+        self.assertEqual(r['test69']['observer']['groups'][0]['existing'],18)
+        r=summarize(START+[SET,J]+end()+end(2))
+        self.assertEqual(r['test69']['shadow_rows'][0]['group'],'ambiguous')
+        self.assertTrue(all('observer' not in row for row in r['per_request']))
     def test_missing(self):
         self.assertEqual(summarize(START+end())['status'],'INCOMPLETE')
         r=summarize(START+[SET]+end())
