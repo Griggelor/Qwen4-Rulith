@@ -63,3 +63,19 @@ Zeitintervalle können mehrere Kernel und Kopien enthalten. Sie sind Teil der bi
 2. Der Quellgenerator prüft die vier Eingangshashes und die vier erzeugten Dateien vor dem Schreiben. Beim zusätzlichen MMB-Quelltext wird ein möglicher CRLF-Zeilenumbruch vorher vereinheitlicht. Die übrigen Quellen stammen aus der festgelegten Test69-Kette.
 3. `python verification/test70/hip70_isa.py ARCHIV` liest aus der gepinnten HIP-Bibliothek die eingebetteten gfx1151-Objekte, Symbole, Register, statischen Speichergrößen und dekodierbaren Instruktionen. Erforderlich sind Python, msgpack und LLVM 19. Diese Prüfung weist keine physische Geräteausführung nach.
 4. Geräteparität, Registernutzung unter Last und reale Endzeiten bleiben bis zum Test auf der Radeon offen. Zum Vergleich mit unverändertem Maschinencode dient das originale Test69-Paket.
+
+## Nativer Windows-Bau
+
+Der [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596) ist bestanden. Die [Quell- und Binärprüfsummen](hip.json) stimmen mit dem Download überein. Das [gfx1151-Protokoll](hip70_isa.json) erfasst die sieben bisherigen Kernelpaare sowie die folgenden Wave32-Funktionen. Die erste interne Fassung vor dem Abgleich der 64er-Kachelwahl hatte dieselben untersuchten Gerätesymbole und Codeprüfsummen. Ins Testpaket geht ausschließlich der spätere Bau ein.
+
+| Funktion | Vektorregister | Skalarregister | Statischer Gruppenspeicher in Byte | Dekodierbare Stellen im Code |
+|---|---:|---:|---:|---|
+| Gemeinsames QKV in MMB | 249 | 22 | 55.296 | 64 BF16-WMMA mit FP32-Summen |
+| Bisheriges MMB 128 × 128 | 158 | 29 | 36.864 | 32 BF16-WMMA mit FP32-Summen |
+| Bisheriges MMB 128 × 256 | 248 | 33 | 55.296 | 64 BF16-WMMA mit FP32-Summen |
+| GDP mit 2 Zeilen | 28 | 16 | 0 | 12 DOT4 |
+| GDP mit 3 Zeilen | 35 | 16 | 0 | 18 DOT4 |
+| GDP mit 4 Zeilen | 43 | 16 | 0 | 24 DOT4 |
+| Bitvergleich | 4 | 10 | 0 | Vergleich |
+
+Für diese sieben Funktionen melden die Metadaten keine Registerauslagerung und keinen festen privaten Speicher. Die neue QKV-Fusion benötigt gegenüber der kleinen MMB-Kachel 91 zusätzliche Vektorregister und 18.432 Byte mehr Gruppenspeicher. Bei Q und V kann dieser Mehrbedarf den Vorteil der eingesparten Zwischenkopien begrenzen. Aus den statischen Instruktionsstellen lassen sich weder dynamische Ausführungshäufigkeit noch Laufzeit ableiten.

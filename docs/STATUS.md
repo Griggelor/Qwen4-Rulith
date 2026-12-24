@@ -1,8 +1,10 @@
 # Test70 · Nano auf Windows und gfx1151
 
-**Windows-Server, Starter und [CPU-Matrix](../verification/test70/synthetic.json) bestanden.** [Acht Änderungen](TEST70.md) · [Roadmap](ROADMAP.md) · [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596). Die Geräteprüfung steht aus. Letztes vollständiges Paket [Test69](PORTABLE.md).
+**Paketprüfung läuft.** [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51592178060), [CPU-Probe](../verification/test70/synthetic.json) und [HIP](../verification/test70/hip.json) bestanden. [Test70](TEST70.md) · [Roadmap](ROADMAP.md). Noch keine Freigabe auf der Radeon.
 
 ## Verlauf
+
+24.12.2026 · Der [zweite HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596) ist bestanden. Vier Quellen und alle zehn HIP-Exporte geprüft. [gfx1151-Analyse](../verification/test70/GPU70.md) mit 249 Vektorregistern bei der MMB-Fusion und 28/35/43 bei GDP. Die untersuchten Gerätesymbole sind gegenüber dem ersten internen HIP-Bau gleich. Die neue Auswahl- und Speicherplanung für breite Blöcke fließt in den einzigen Paketbau ein.
 
 24.12.2026 · Die [erweiterte HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51595346399) bestand 161 Anfragen in 15 Prozessen. Sechs Folgefenster mit 30/30 Treffern, im Störfall 0/5 bei korrekter Zielausgabe. Der künstliche Störfall blieb mit 27/177 direkten Treffern teuer. Bei der Analyse nur vollständige Graphen mit genau einem Zeitfenster zuordnen. [Roadmap](ROADMAP.md) und [49 Aufgaben](COVERAGE70.md) nachgeführt.
 
