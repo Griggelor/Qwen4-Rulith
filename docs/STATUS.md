@@ -6,6 +6,8 @@ In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native Bau und die
 
 ## Verlauf
 
+Die [erste HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51550950449) bestand die drei Test66-Kontrollen und zeigte anschließend trotz MTP-Breite drei keine Mischsuche. Die neue Zulassung verglich das verbleibende Antwortbudget direkt mit drei. Server und MTP verwenden jetzt konsistent das Minimum aus Anfragegrenze und initialisierter Breite. Die ursprüngliche Obergrenze des Aufrufers bleibt unverändert. Erneute Probe ausstehend.
+
 Die Messoption Q4R_PP_TIME67 schließt Ziel und Nachführung ein. Drei Beobachtungen je Größe und Endlage sind das Minimum für die Medianbildung. Die zusätzliche Kostensteuerung bleibt explizit. Lokale Prüfungen bestanden für 180 Auswahlen bis 262.144 Spalten und für die GDP-Hoststeuerung samt erzwungener Abweichung. Keine GPU-Messung.
 
 Server und isolierte CPU-Probe auf Test66 mit zusätzlicher gemeinsamer Bibliothek. Der echte Sampler bestand lokal 16.384 gemischte Zufallsfolgen. Für 1 bis 134.073 Zeilen blieb die Zahl der Promptblöcke im P3-Test konstant. Ohne Messprofil keine Verschiebung. Windows-Integration und GPU stehen aus.

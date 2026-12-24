@@ -68,9 +68,9 @@ def common(s):
                         llama_get_model(ctx_dft)!=llama_get_model(params.ctx_tgt) &&
                         !even && seq_id==0 && dp.sample && dp.sample->q && !dp.result_q &&
                         !dp.sample->width32 && dp.seed==LLAMA_DEFAULT_SEED &&
-                        dp.n_max<=params.n_max && params.n_min<=1 && params.n_max<=3) {
+                        dp.n_max>0 && params.n_min<=1 && params.n_max<=3) {
                     const auto * vocab67=llama_model_get_vocab(llama_get_model(params.ctx_tgt));
-                    if (q4r67_draft::append(mixed67,result,*dp.sample->q,dp.n_max,
+                    if (q4r67_draft::append(mixed67,result,*dp.sample->q,std::min(dp.n_max,params.n_max),
                             [&](int32_t t) {
                                 return t>=0 && t<llama_vocab_n_tokens(vocab67) &&
                                     !llama_vocab_is_eog(vocab67,t) &&
@@ -169,9 +169,20 @@ extern "C" void common_speculative_draft67(common_speculative *,void *,
                 }
                 return direct;''')
     anchor='                common_speculative_draft(spec.get());'
-    s=one(s,anchor,'''                auto & owner67=*drafting.front();
+    s=one(s,anchor,r'''                auto & owner67=*drafting.front();
                 auto & m67=owner67.mix67;
-                const int width67=common_speculative_get_draft_params(spec.get(),owner67.id).n_max;
+                // dp.n_max is a caller ceiling, sometimes the entire remaining response.
+                // Match the native stop condition without changing that ceiling.
+                const int raw67=common_speculative_get_draft_params(spec.get(),owner67.id).n_max;
+                const int width67=m67.enabled ? std::min(raw67,common_speculative_n_max(spec.get())) : 0;
+                if (m67.enabled && q4r63::trace() && !owner67.spec_sample.width32 && m67.probes[0]+m67.probes[1]==0) {
+                    static std::atomic<unsigned> examples67{0};
+                    if (examples67++<24) {
+                        SLT_INF(owner67,"Q4R_BOUND67 raw=%d effective=%d room=%d paused=%d fit=%d anchor=%d\n",
+                            raw67,width67,m67.budget,int(owner67.lookup32.cooldown),int(owner67.live30),
+                            int(owner67.dict66.index.back67(0)==owner67.sampled));
+                    }
+                }
                 if (m67.enabled && m67.budget>=width67 && width67>=1 && width67<=3 &&
                         !owner67.spec_is_replay && !owner67.live30 && !owner67.lookup32.cooldown &&
                         !owner67.spec_sample.width32 && !owner67.repeat61_tainted &&
