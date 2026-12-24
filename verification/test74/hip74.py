@@ -31,7 +31,7 @@ def transform(s):
     return s
 def install(src):
     pins=json.loads((here.parent/'test73/hip.json').read_bytes())['hip73']
-    pins[unit+'common.cuh']={'sha256':'6c6ed82f198ff14e87e2783915d318192907bb42c59f0ab1d5de8c6a7ac4132e'}
+    pins[unit+'common.cuh']=json.loads((here.parents[1]/'research/test63/expected.json').read_bytes())[unit+'common.cuh']
     result={}
     for path in (unit+'ggml-cuda.cu',unit+'common.cuh'):
         b=(src/path).read_bytes()
