@@ -1,0 +1,72 @@
+{
+  "assigned": 163,
+  "calibrations": 2,
+  "graphs": 169,
+  "phases": {
+    "pp_carry": {
+      "graphs": 1,
+      "raw_us": {
+        "dense": 2781.96,
+        "head": 0.0,
+        "moe": 0.0,
+        "span": 4797.6,
+        "w1": 0.0,
+        "w2": 0.0
+      }
+    },
+    "pp_target": {
+      "graphs": 10,
+      "raw_us": {
+        "dense": 3210680.44,
+        "head": 3790.4,
+        "moe": 3574582.28,
+        "span": 11650387.36,
+        "w1": 3572064.92,
+        "w2": 2517.36
+      }
+    },
+    "tg_carry": {
+      "graphs": 58,
+      "raw_us": {
+        "dense": 6898.84,
+        "head": 0.0,
+        "moe": 0.0,
+        "span": 9997.44,
+        "w1": 0.0,
+        "w2": 0.0
+      }
+    },
+    "tg_draft": {
+      "graphs": 47,
+      "raw_us": {
+        "dense": 21015.12,
+        "head": 179474.12,
+        "moe": 8198.64,
+        "span": 240541.48,
+        "w1": 3973.44,
+        "w2": 4225.2
+      }
+    },
+    "tg_target": {
+      "graphs": 47,
+      "raw_us": {
+        "dense": 876443.6,
+        "head": 179715.24,
+        "moe": 547090.28,
+        "span": 1952963.55,
+        "w1": 304389.56,
+        "w2": 242700.72
+      }
+    }
+  },
+  "reference": "Test71 Fast",
+  "replies": 11,
+  "requests_with_8_or_more_per_mtp_width": 10,
+  "requests_with_more_than_6_weak_full_offers": 7,
+  "scope": "diagnostic_including_calibration",
+  "skipped": {
+    "outside": 6
+  },
+  "test72_execution": false,
+  "weak_offers": 160
+}
