@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat ab Test63
 
+**Nach dem [Test71-Feldlauf](FIELD71.md)** · [Reihenfolge für Test72](ROADMAP.md) · [Aktueller Nachweis je Aufgabe](COVERAGE71.md). Die häufigen Zielaufrufe mit zwei bis vier Zeilen, die Wahl der Kopierlänge und die vollen Prefill-Blöcke haben Vorrang. Die Abnahmekriterien unten bleiben erhalten.
+
 **Test71** · [49 Aufgaben](COVERAGE71.md) · [Umsetzung und Grenzen](TEST71.md) · [Prioritäten](ROADMAP.md). Direkte QKV-Ausgabe, Expertengitter, paarweise W1/W2-Ausgabe, SIMD-Rangsuche, bestätigte Korrekturen und getrennte Zeitmessung vertiefen bestehende Arbeitspakete. Zusätzliche Lernpaare bleiben auf den Beobachter beschränkt. Keine Gerätefreigabe ohne Messung und Parität.
 
 **Test70** · [49 Aufgaben](COVERAGE70.md) · [Umsetzung und Grenzen](TEST70.md) · [Messentscheidungen](ROADMAP.md). Die neuen Versuche betreffen QKV in MMB, breitere Expertenlisten, textabhängige Restblöcke, gemeinsame GDP-Produkte, probabilistische MTP-Kandidaten, Wörterbuchfenster und den Beobachter. Die offenen Geräteprüfungen bleiben Teil der Abnahme.

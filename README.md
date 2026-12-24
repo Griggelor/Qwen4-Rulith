@@ -6,7 +6,7 @@
 
 Ein experimentelles Windows-Paket für Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast fordert die direkte QKV-Ausgabe, kleinere Expertengitter und die paarweise W1/W2-Ausgabe an. Das Wörterbuch kann nach einer bestätigten Fehlkopie auf eine bekannte Alternative wechseln. Das Log trennt Angebotswahl, Zielaufruf und Nachprüfung.
 
-**Ein Fast-Lauf mit Batch und Microbatch 2.048 genügt für den Einstieg.** Die Windows-Tests mit synthetischen Modellen, der unabhängige Archivabgleich und beide Scanner sind durch. Reale Ausgabequalität, GPU-Parität und Durchsatz von Test71 sind offen. Die letzte [Feldmessung mit Test69](docs/FIELD69.md) erreichte 982,20 neue Positionen/s im großen Prompt und 31,01 Ausgabetokens/s im langen Verlauf.
+**[Test71 im Feld](docs/FIELD71.md)** erreichte im großen Prompt 1.020,83 Positionen/s und im langen Verlauf 32,36 Folgetokens/s. Elf Antworten wurden abgeschlossen, 604 Wörterbuch-Tokens bestätigt. Geräteparität und isolierte Leistungspaare sind offen. [Test72 ist geplant](docs/ROADMAP.md). Der erste Schwerpunkt ist die Zielrechnung bei zwei bis vier Zeilen.
 
 [Gufo und JIT](docs/GUFO69.md) · [Test70](https://github.com/Griggelor/Qwen4-Rulith/tree/test70-strix) · [Test69](docs/TEST69.md) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
 

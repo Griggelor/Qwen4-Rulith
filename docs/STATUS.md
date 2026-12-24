@@ -1,8 +1,10 @@
 # Test71 · Nano auf Windows und gfx1151
 
-**[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Stand aller 49 Aufgaben](COVERAGE71.md). Der erste Versuch ist Fast mit 2.048/2.048, einem Slot und unverändertem Modell. Build, synthetische Prüfungen, Archiv und Scanner PASS. Geräteparität, Studio und Leistung NOT_RUN. Letzte reale Messung [Test69](FIELD69.md).
+**[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Stand aller 49 Aufgaben](COVERAGE71.md). [Test71 im Feld](FIELD71.md) · [Test72 geplant](ROADMAP.md). Fast mit 2.048/2.048 erreichte 1.020,83 neue Positionen/s im Neun-Bilder-Prompt und 32,36 Folgetokens/s im langen Verlauf. Alle elf Antworten abgeschlossen. Numerische Geräteparität und gepaarte Freigabemessungen offen. Test71 bleibt das aktuelle Paket.
 
 ## Verlauf
+
+24.12.2026 · [Feldanalyse Test71](FIELD71.md) abgeschlossen. Alle 48 vollen Blöcke des großen Prompts waren gegenüber Test69 schneller. 604 bestätigte Kopiertokens, 34 gespeicherte Fehlstellen ohne erneuten Treffer. Im langen Verlauf 77,17 % Zielzeit. Die [zusätzliche Auswertung](../verification/analysis71/session.py) prüft 2.869 Einzelrunden gegen die Phasenzähler inklusive der zwei separat markierten Kalibrierungsantworten. 45 Tests bestanden. [Test72](ROADMAP.md) priorisiert die gemeinsame QKV-Rechnung, Kosten pro bestätigtem Schritt und Experten im Prefill. Keine Änderung an Engine oder Paket.
 
 24.12.2026 · Test71 abgeschlossen. [Windows-Paket und beide Scanner](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054) PASS. Das erneut bezogene Archiv enthält 335 Dateien. Rekonstruktion aus den nativen Eingaben, 334 Dateihashes, 4.334 lokale Symbolverweise, 329 gegenüber Test70 unveränderte Dateien und erneute gfx1151-Analyse bestanden. Sieben Defender-Prüfungen und 336 von ClamAV geprüfte Objekte ohne Fund. Grenzen und offene Aufgaben im [Prüfprotokoll](TEST71.md) und [Abgleich aller 49 Aufgaben](COVERAGE71.md).
 

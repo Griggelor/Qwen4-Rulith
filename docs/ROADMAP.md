@@ -1,5 +1,77 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
+**24.12.2026 · Test71 im Feld beobachtet · Test72 geplant** · [Auswertung](FIELD71.md) · [49 Arbeitspakete](COVERAGE71.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Aktuelles Paket](PORTABLE.md) · [Vergleichsprotokoll](BENCHMARK_PROTOCOL.md)
+
+**Test72 soll die Kosten des Zielmodells bei zwei bis vier Zeilen senken und die Zahl sinnvoll bestätigter Tokens pro Aufruf erhöhen.** Das Wörterbuch bleibt aktiv. Bei langen Treffern bleibt die Fünferkopie erhalten. Für schwache Treffer testen wir, wann zwei oder drei Vorschläge wirtschaftlicher sind. Parallel bearbeiten wir die volle 2.048er-Prefill-Geometrie. Ein gemeinsames Paket soll jeden Kandidaten einzeln gegen das Verhalten von Test71 schaltbar machen.
+
+## Ausgangslage und erreichbare Schritte
+
+| Aufgabe | Test71 Fast | Nächste Entscheidung |
+|---|---|---|
+| Prefill mit neun Bildern | 113.322 neue Positionen in 111,010 s, 1.020,83/s. Alle 48 vollen Blöcke schneller als in Test69 | 81,195 s in Vollblöcken. Expertenbelegung und tiefe Präfixe zuerst untersuchen. Bild- und Restzeiten gesondert absichern. |
+| Ausgabe im langen Verlauf | 4.181 Schritte in 129,215 s, 32,36/s. 59,35 ms und 1,921 Schritte je Prüfung | 77,17 % Zielzeit. Zuerst gemeinsame QKV-Projektion und Experten für die häufigen Formen, parallel Ertrag der Vorschlagswahl. |
+| Kurzer Kontext | 38,64/s, 211 von 220 langen Kopiervorschlägen übernommen | Fünferketten samt Bonus erhalten. Kontrollfälle mit Textänderung, Schleife und Abbruch hinzufügen. |
+| Langer Verlauf mit Werkzeugen | 376 Kopiertokens, darunter 22 aus gemischten Ketten. Zehn serverseitig freigegebene Aufrufe | Kurze Fünferkopien kosten 35,06 ms pro Schritt, Zweierkopien 28,00 ms. Selektionsverzerrung mit kontrollierten Entscheidungen prüfen. Werkzeugwirkung gesondert feststellen. |
+
+**Größenordnung.** Für 2.000 neue Positionen/s im Mischfall stehen 56,661 s zur Verfügung. Bleiben die übrigen Kosten gleich, dürfen die 48 vollen Blöcke nur 26,846 s bzw. 559 ms je Block beanspruchen. Der Mittelwert liegt bei 1.692 ms. Für 50 bzw. 70 Folgetokens/s im langen Verlauf müssten bei gleichem Ertrag die Kosten je Prüfung einschließlich Nebenarbeit auf 38,41 bzw. 27,44 ms sinken. Selbst ein kostenloser Vorlauf ergäbe nur 38,47/s. Ein einzelner kleinerer GPU-Kernel kann diese Lücke kaum schließen.
+
+**Rechenbeispiel für die Planung.** 2,25 Schritte je Prüfung bei 45 ms ergeben 50/s. Gegenüber Test71 wären das etwa 17 % mehr Ertrag und 24 % weniger Zeit je Prüfung. Das ist eine mögliche Aufteilung des Ziels. Als erste Orientierung für Test72 dienen 35/s im langen Verlauf und 1.100/s im Mischfall. Die Übernahme einzelner Änderungen richtet sich nach reproduzierbarem Nettogewinn und Korrektheit. Die Orientierungswerte sind keine Prognose.
+
+## Test72 · Reihenfolge der Optimierung
+
+### 1. Messgrundlage und Referenz sichern · A0–A3, R0, Z1/Z2
+
+- Vom dokumentierten Test71-Stand abzweigen. Die [Test71-Binärdateien](PORTABLE.md) als Rückweg erhalten. Eine Test72-Referenz im gleichen Build muss die Test71-Fast-Pfade nachweislich erreichen. Der Ordner `Test71-Base` wählt das Profil von Test70 und ist dafür ungeeignet.
+- Die [Sitzungsprüfung](../verification/analysis71/session.py) mit vollständigen Einzelrunden als Diagnose weiterführen. Den Nenner jeder Tabelle, Zahl der Kalibrierungen, ausgeschlossene Antworten und nicht zugeordnete Graphen ausgeben. Kalibrierung, Check, Schattenmessung und unbeeinflusste Zeitläufe getrennt kennzeichnen. Keine Gleichsetzung von Stopptoken, verifiziertem Schritt und versandtem Token.
+- Zielzeilen 1–6, Trefferlänge, Quelle, Tiefe, direkte Ausführung, Graphaufnahme, Replay und Rückfall gemeinsam protokollieren. Stichproben über die Präfixtiefe verteilen. Pro Pfad Zähler für Zulassung, tatsächlich eingereihte und zeitlich zugeordnete Arbeit. Keine Inhalte, Token-IDs oder zusätzlichen Synchronisationen im normalen Fast-Lauf. Die doppelte Übergabe von `--load-mode` und die wirksame Direct-Read-Auswahl im Starter untersuchen.
+
+### 2. Häufigste Zielrechnung beschleunigen · G1, E0–E2, I1/I4
+
+2.046 der 2.177 langen Prüfungen haben zwei bis vier Zielzeilen. Ihre Zeitfenster ergeben zusammen 90,08 s. In der Stichprobe entfallen 44,88 % der Zielgraphzeit auf dichte Produkte und 28,01 % auf Experten. Zuerst auf diesen Formen messen.
+
+- **G1.** Die [GDP70-Projektion](../verification/test70/hip70.py) verarbeitet bereits alle Tokens einer kleinen Gruppe. Im erzeugten gfx1151-Code prüfen, welche Gewichts- und Aktivierungsladevorgänge tatsächlich wiederholt werden. Als ersten Kandidaten je Wave32 zwei benachbarte Q8_0-Ausgabezeilen mit gemeinsamer Q8_1-Aktivierung und getrennten Akkumulatoren testen. 2.112 statt 4.224 Gruppen bei vier Waves. Bandgrenzen 3.072, 12.288 und 16.896 erhalten. Reduktionsreihenfolge, Skalen, Strides und vollständige Ergebniszeilen beibehalten.
+- **Gegenprobe.** Gleiche Eingabe gegen GDP70 und drei getrennte Projektionen. Kontrollformen 1/5/6, explizite Vorgaben, unpassende Strides und Parallelmodus. Register, Auslagerungen, aktive Waves, Zeit für das gesamte QKV-Intervall und für den ganzen Schritt messen. Bei Registerdruck oder fehlendem Nettogewinn zum bisherigen Weg zurück. `3072/3072` kann die ganze Fusion enthalten.
+- **Experten.** Für W1 und W2 getrennt Zahl verschiedener Experten, Mehrfachtreffer, tatsächlich belegte Gruppen und Datenwiederverwendung ausweisen. Die bisherige Paarung gegen die vorherige und native Implementierung prüfen. Nur bei nachgewiesener Unterauslastung die Gruppierung nach Trefferzahl ändern. Die sechs Zeilen langer Kopien gesondert vermessen. Eine Erweiterung über vier Zeilen braucht einen eigenen Nachweis für Slotgrenzen, Gruppengröße, temporären Speicher und Rücknahme.
+- **Nächster großer Versuch.** Falls die günstigen Änderungen den Zielaufruf kaum verkürzen, G2 mit frühem Router und Latent-down isoliert am GPU-Graphen erproben. Eigene Eingangskopie, Ereignisabhängigkeiten, Pufferlebensdauer, Abbruch, Aufnahme und Replay vor dem ersten Zeitvergleich prüfen. Parallelität nur bei nachweislich kürzerer Wartezeit übernehmen.
+
+### 3. Die passende Kopierlänge auswählen · L1/L2, R1/R2/R5
+
+- Lange Treffer ab acht übereinstimmenden Tokens, sichere Fortsetzungsfenster, Konsenssuche und die bestehende Rücknahme erhalten. Die 34 gespeicherten Korrekturen wurden im Feld nie wieder benötigt. Die Lebensdauer von 96 Tokens und die lokale Bindung bleiben vorerst bestehen. Zunächst getrennt zählen, wie oft eine exakte Fehlstelle vor Ablauf, nach Ablauf oder an einer Barriere erneut auftritt. Keine ungeprüfte Übernahme über Medien-, Rollen- oder Auftragsgrenzen.
+- Der [bestehende Regler](../verification/test70/yield70.inc) kürzt bereits auf zwei. Bei Treffern mit vier bis sieben Tokens zusätzlich die Dreieroption prüfen. Zwei und drei Vorschläge ergeben drei bzw. vier Zielzeilen und passen in die schnellen GPU-Pfade. Fünf Vorschläge ergeben sechs Zielzeilen. In den 77 schwachen Fünferrunden lieferten Position vier und fünf nur zehn weitere Tokens. Der Ertrag der starken Fünferangebote bleibt separat.
+- Je Kontextband und Trefferklasse die Kosten der gesamten Runde durch die erwarteten Schritte teilen. Schritte ergeben sich aus eins plus der Summe der Wahrscheinlichkeiten, die jeweilige Präfixposition zu erreichen. Nur tatsächlich angebotene Positionen bewerten. Bei wenigen Beobachtungen zur Test71-Entscheidung zurückkehren, mit begrenzten Vergleichsproben und Mindestvorteil gegen häufiges Umschalten. Fünferangebote, Kürzung und den zulässigen MTP-Ausweichweg getrennt messen. Der bisherige Verifizierer bleibt allein zuständig.
+- Kontrollläufe mit Wörterbuch aus, Test71-Regel und neuer Regel auf denselben Aufgaben automatisieren. Die Häufigkeit des Mischwegs (35 Runden) rechtfertigt einen gezielten Versuch nach einem bestätigbaren MTP-Präfix. Erst bei steigender Ausbeute und sinkender Gesamtdauer ausweiten. Korrekturtabelle, Konsens und gemischte Präfixe niemals doppelt zählen.
+
+### 4. MTP und Entwurfskopf · D0–D3, H0, L2/L3
+
+- Reine MTP-Runden verbrauchen im langen Abschnitt 109,53 s inklusive Zielprüfung. Breite zwei ist dort mit 30,42 ms je Schritt günstiger als eins (32,11) und drei (31,35). Im kurzen Chat liegt eins vorne. Feste Breiten 1/2/3 für kontrollierte Referenzen, danach die automatische Wahl je Kontextband gegen dieselben Aufgaben prüfen. Der Zeitregler bleibt bei adaptiven Messungen im zulässigen automatischen Seed-Modus.
+- Alle 3.901 Draft-Zeilen waren kompakt. Keine weitere SIMD-Optimierung dichter Zeilen in dieser Runde. Das volle Kopfprodukt getrennt vom Warten und Abruf messen. D1/H0 zuerst als isolierten Schattenversuch gegen den vollständigen Q8_0-Kopf bewerten. Aufbau, Speicher, Filterabdeckung, Nachrechnung, tatsächliche Datenbewegung und Amortisation dokumentieren. Keine zusätzlichen RNG-Ziehungen im Schatten. Keine approximative Zielauswahl. Der vollständige Zielpfad und die korrekte Vorschlagsverteilung einschließlich Ablehnung bleiben verbindlich.
+- L3 erst nach messbarem Aufwand der Zustandsnachführung priorisieren. Die vertagten Hidden-Abrufe allein kosten im gesamten Lauf unter einer Millisekunde. Bei jeder Änderung alle akzeptierten Präfixlängen, Rewind, Medien und Folgeschritte gegen vollständige Neuberechnung prüfen.
+
+### 5. Volle Prefill-Blöcke und Tiefe · P0–P5, I0–I4, E0
+
+- P1/P2 sind in vollen Blöcken nachgewiesen. Zuerst die beiden Wege einzeln gegen ihre bisherigen Referenzen schalten. In sechs Vollblockstichproben entfallen im Mittel 472 ms auf die Expertengruppe und 180 ms auf direkte QKV-Ausgabe. Für P2 die Zahl voller und kurzer Kacheln, belegte Zeilen und die Zeit am Ende jeder W1/W2-Liste erfassen. Bei nachgewiesener ungleicher Auslastung 48/96 Gruppen gegen beispielsweise 96/192 testen. Mehr Gruppen können Leerlauf erhöhen. Maßgeblich ist die volle Blockzeit samt Nachführung.
+- P1 bei 2.048 und Resten wie 1.905 isolieren. Speicherzugriffe und Register der direkten Ausgabe prüfen. Nach Tiefe 0/32k/64k/96k die Anteile von Attention, Index, GDN, Experten und Übergaben erfassen. Bei +21,45 % von erstem zu letztem Medianband den verursachenden Anteil bestimmen. I2 braucht einen eigenen Übergangstest bei 131.071/131.072/131.073 Spalten.
+- P3 mit zwei gleichen Textresten ohne Präfixtreffer separat kalibrieren. Erst nach geprüften Puffergrenzen und Speicherreserve 4.096/4.096 mit 2.048/2.048 vergleichen. Alle Positionen und Checkpoints prüfen. P4 nur bei belegter freier Kapazität. Für den Standardlauf bleibt 2.048/2.048 gesetzt.
+- P5 mit neun Bildern und zwei zusätzlichen Bildbatches nachstellen. IM2COL-Gerätewahl, Flash-Attention-Hinweis des Projektors, Bildreihenfolge und Antwortinhalt prüfen. BF16 mit FP32-Akkumulation und sichtbare Sicherung erhalten.
+
+## Prüfung und Auslieferung von Test72
+
+1. **Interne Schleife.** Historische CPU- und Windows-HTTP-Tests, neue Grenzfälle für kurze Treffer und alle Ablehnungspositionen. Gezielte Störungen bei Tokenfolge, Quellzählung, Medienwechsel, Abbruch und Wiederanlauf. Build, Abhängigkeiten, gfx1151-Code, Paketrekonstruktion und Start aus frisch entpacktem Archiv prüfen.
+2. **Geräteprüfung.** Bitvergleich der zu ersetzenden Ergebnisse mit abgeschalteten Graphen. Danach Aufnahme und Replay bei identischen Präfixen samt Folgezustand, Sampling und gültigem Rückfall prüfen. Grenzen, unvollständige Messungen und Abweichungen sperren die betroffene Freigabe. Keine Zeitwertung aus diesem Modus.
+3. **Erster Zielversuch.** Ein vollständiges Studio-Paket, ein Fast-Log. Kurze bekannte Passage und leichte Abwandlung, danach langer Werkzeugverlauf mit neun Bildern, wiederverwendetem Präfix und zwei weiteren Bildern. Möglichst einen weiteren Turn nach Laden des gespeicherten Slots. Für Werkzeugtests isolierte Daten, externe Wirkung durch Rücklesen verifizieren. Fehler, Schleifen und doppelte Wirkung sofort getrennt ausweisen.
+4. **Leistungsabnahme.** Pro Gewinner mindestens drei alternierende Paare A/B, B/A, A/B im selben Build mit identischem Inhalt, Cache, Profil und Geometrie bis auf den Prüffaktor. Eingaben lokal vergleichen. Kalibrierung, Schattenarbeit und zusätzliche Synchronisation aus Zeitmessungen herausnehmen. Median, Spanne, Ersttokenzeit, Ausgaberate, Zeit bis zur korrekten Aufgabe und Speicher prüfen. Bei überlappender Streuung nachmessen. Erst Einzelgewinner kombinieren und deren Wechselwirkungen erneut prüfen. Keine Qualitätsverluste, stillen Ausweichpfade oder geänderten Quantisierungen.
+5. **Getrennte Lastfälle.** Kalt genau 131.072 neue Textpositionen ohne Resume und mindestens 512 Ausgabetokens, warm pp2048/tg128 bei festen Tiefen für den [Gufo-Vergleich](GUFO69.md), Bildverlauf, Rewind und Flash-Next mit und ohne Bilder. Keine Übertragung von Greedy-Werten auf probabilistische Studio-Läufe. Erhalten bleiben Direct Read, automatische Bildumschaltung und die vorhandenen Flash-Next-Pfade.
+
+## Nach Test72 und Gesamtstand
+
+Die [49 Aufgaben](COVERAGE71.md) bleiben bei 13 integriert, 14 experimentell, 15 mit CPU- oder Offline-Nachweis und sieben offen. Der Feldlauf belegt Ausführung, die numerische und kausale Abnahme fehlt. Die sieben offenen Punkte sind P4, P6, G3, L3, F3, M1 und Z3.
+
+- G3 und M1 erst bei belegten Kosten für Füllzeilen oder tatsächlichem Speicherdruck. M0 zurückgestellt, die Wörterbuchsuche brauchte zusammen nur 7,31 ms. D4/JIT bleibt Beobachter mit fünf exklusiven Treffern aus 466 Prognosen. D5/H1 erst nach messbarem Bedarf und belastbaren Schranken für die Zielauswahl.
+- R3 für wiederkehrende Formate weiter beobachten. R4 erst nach belegtem Nutzen der linearen Kette und sicherer Zustandsverwaltung. F0–F3 für Nano benötigen echte kompatible Gewichte, Vollhistorie, sichere Rücknahme und getrennte Abnahme. Muse bleibt zurückgestellt.
+- L4 und Z3 erfordern vollständige Werkzeugwirkung, Lade- und Neustarttests sowie die Gesamtmatrix. P6 bleibt Forschungsziel mit 2.500–3.000 Promptpositionen/s und 100–130 Ausgabetokens/s. Nächste gemeinsame Marke sind 2.000 und 50, danach 70 im selben qualifizierten Lauf.
+
+## Archiv · Test71 vor dem Feldlauf
+
 **Test71 · 24.12.2026** · **[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start in Studio](START_HERE.md) · [Prüfprotokoll](TEST71.md) · [Stand aller 49 Aufgaben](COVERAGE71.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Messbasis Test69](FIELD69.md) · [Gufo und JIT](GUFO69.md)
 
 **Nächster Versuch auf der Radeon** ist ein vollständiger Fast-Lauf mit Batch und Microbatch 2.048. Nano UD-Q4_K_XL, separater Q8_0-Kopf, positiver Temperaturwert, automatischer Seed und der bisherige Bildprojektor bleiben erhalten. Ein durchgehendes Log genügt für die erste Diagnose. Test71 setzt auf dem geprüften Test70-Paket auf. Die letzte verfügbare Feldmessung stammt aus Test69. Für Test70 und Test71 liegen bisher keine vergleichbaren Radeon-Zeiten vor.

@@ -2,7 +2,7 @@
 
 **[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start in Studio](START_HERE.md) · [Prüfsummen](PORTABLE.md) · [Roadmap](ROADMAP.md) · [49 Aufgaben](COVERAGE71.md) · [Auswertung](../verification/test71/measurement.md)
 
-**Der wichtigste reproduzierbare Fortschritt liegt beim Wörterbuch.** In einem künstlichen Verlauf zwang eine einzelne Abweichung Test70 immer wieder zur Prüfung derselben ungeeigneten Fortsetzung. Test71 erkennt genau diese Stelle wieder, wenn die Korrektur des Zielmodells tatsächlich in der Ausgabe angekommen ist. In der Windows-Probe waren dadurch 12 statt 36 direkte Prüfungen nötig. Wie häufig derselbe Fall im echten Chat auftritt, ist offen.
+**[Erster Feldlauf](FIELD71.md).** Die langen Kopien liefern im kurzen Chat 211/220 bestätigte Tokens. Die Korrekturtabelle lernt 34 Fehlstellen, von denen im gesamten Feldlauf keine erneut passt. Der Rückgang von 36 auf zwölf Prüfungen im künstlichen Störfall bleibt ein synthetisches Ergebnis. Die [Roadmap](ROADMAP.md) beschreibt den nächsten Optimierungslauf.
 
 ## Ein Testlauf für die erste Diagnose
 
@@ -45,7 +45,7 @@ Im Störfall wurden zwei Korrekturen gespeichert und fünf Vorschläge umgeleite
 - **CPU und UBSan PASS** für 3.585 QKV-Gitter, alle 4.080 Expertengrößen von 17 bis 4.096, die Speicherübergaben im simulierten MMQ-Wrapper, 3.579.904 Eingaben vor der Wave-Reduktion, alle fünf Ablehnungspositionen und 100 zusätzliche Wörterbuchkombinationen. 4.280 D2-Vergleiche je geprüftem Befehlssatz. 3.096 Vorschlagszeilen mit Originalroutinen, darunter 1.032 Ziehungen mit 131 Annahmen und 901 Ablehnungen.
 - **Native Builds PASS** für [Launcher](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603666872), [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51605220205) und [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603428645). Die [statische Kontrolle](../verification/test71/gfx1151.md) belegt zehn zusätzliche Wave32-Varianten und die vorgesehenen BF16-WMMA-, Integer-WMMA- und Dot4-Instruktionen. Der höhere Registerbedarf der paarweisen W2-Ausgabe kann einen Teil der Einsparung kosten.
 - **Paketprüfung PASS** im [Windows-Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054). Die Programme des Pakets werden gegen synthetische Bild-, Overflow-, Template-, Werkzeug-, Cache-, Rücknahme- und Ausgabeproben geprüft. Der bisherige MTMD-Bildpfad mit BF16-Operanden und FP32-Akkumulation bleibt erhalten. Zwei vom Compiler dekorierte lokale Namen in der gemeinsamen Bibliothek sind verschoben. Die alten Namen stehen im Test70-Manifest. Die Prüfung erwartet dort genau einen historischen Eintrag je Name und findet keine anderen binären Verbraucher. Die Liste der Änderungen steht in den [Serverdaten](../verification/test71/server.json).
-- **NOT_RUN** für reale Radeon-Ausführung, numerische Geräteparität, Studio am Zielsystem, echte Bilder, Flash-Next mit Anwenderdaten und die Geschwindigkeit von Test71. Es gibt bisher keinen gerätegestützten Grund, die Modellquantisierung, das Sampling, die Standardbreite oder den aktiven Entwurf zu wechseln.
+- **OBSERVED auf der Radeon** im [Studio-Feldlauf](FIELD71.md) mit 2.869 vollständig zugeordneten Prüfungen. **NOT_RUN** für numerische Geräteparität, isolierte Messpaare und Flash-Next mit Anwenderdaten.
 
 ## Kontrolle und Rückkehr
 
