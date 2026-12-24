@@ -4,7 +4,7 @@ import json
 import unittest
 
 START=['Q4R_RADEON67 profile=Fast requested=1 graphs_off=0 costs_present=0',
-       'Q4R_TEST68 profile=Fast requested=1 pp=1 hip=1 dict=1']
+       'Q4R_TEST68 profile=Fast requested=1 pp=1 hip=1 dict=1','Q4R_GATE68 split=1 head=1 pure=1 mtp_only=1 owner=1 dual=0 draft=1 synth=0 single=1 offload=1 bounds=1 overrides=1 table=1 copy=1']
 P1=['Q4R_P1_67 enqueue=1 rows=2048 grids=1 tile=128 check=0',
     'Q4R_TILE68 path=p1 rows=2048 state=enqueue reason=swizzle check=0 group=4 storage=0']
 P2=['Q4R_P2_67 enqueue=1 rows=2048 pitch=64 lds=16384 short_lds=8192 check=0',

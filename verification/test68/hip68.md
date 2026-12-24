@@ -37,3 +37,13 @@ Fehlende Marker lassen keinen Schluss auf die Ursache oberhalb der MMQ-Auswahl z
 ## Prüfung und offene Grenzen
 
 `python3 verification/test68/test_hip68.py` führt den Kern der Listenbildung unter C++20 als 512 kooperierende CPU-Coroutinen mit simulierten Shuffle-Operationen und Barrieren aus. Die reale HIP-Bibliothek bleibt bei C++17. Lokal bestanden unter UBSan alle drei P1-Raster und 2.049 P2-Fälle einschließlich jeder Zeilenzahl von 17 bis 2.048, extremer Schieflagen und Restgrenzen. Geprüft werden Reihenfolge, Adressgrenzen, Abdeckung und die letzte persistente Iteration. Echte GPU-Synchronisation, Registerbedarf, numerische Gleichheit, Folgezustand und Laufzeiten auf der Radeon benötigen getrennte Gerätenachweise.
+
+## Statische Compilerprüfung
+
+Der [Prüfer](hip68_isa.py) liest die echte Bibliothek aus dem internen HIP-ZIP oder dem vollständigen Studio-ZIP. Unter Linux mit Python, msgpack und libLLVM-19 verwenden. Der Standardsollwert stammt aus hip.json neben dem Prüfer. Über `--pin` kann stattdessen eine gesondert verifizierte JSON-Datei angegeben werden. Sie muss unter `images` für `ggml-hip.dll` die Felder `sha256` und `bytes` enthalten.
+
+```sh
+python3 verification/test68/hip68_isa.py Test68.zip
+```
+
+Die JSON-Ausgabe enthält `hip` mit dem Dateinachweis, `target` mit der Architektur, `pairs` mit den zugehörigen Symbolnamen für QKV, Listenbildung und beide W2-Varianten sowie `kernels` mit den Daten pro Symbol. `code_bytes` und `sha256` betreffen den einzelnen Maschinencode. Die Compilerangaben zu VGPR und SGPR, Wave-Größe und privatem Speicher sind statisch. `group_segment_fixed_size` erfasst nur den festen Teil des gemeinsamen Speichers, nicht den beim Start dynamisch reservierten Bereich. `aligned_sites` verwendet dieselbe Suche an Vierbytegrenzen wie [Test67](../test67/isa67.py). Diese Fundstellen belegen weder durchlaufene Instruktionen noch erreichte Belegung. Das Feld `device_execution` bleibt bei dieser Prüfung `NOT_RUN`.

@@ -2,9 +2,11 @@
 
 [Entwicklung test68-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test68-strix) · [Roadmap](ROADMAP.md) · [Test67 als Ausgangspunkt](RADEON67.md)
 
-Experimenteller Test68. Messung je Verifikationsbreite, GPU-Prefill, adaptive Restblöcke, zusätzliche Wörterbuchsuche und Anfrageprotokoll in Prüfung. Windows-Bau, Scanner und Hardwareabnahme offen.
+Experimenteller Test68. Messung je Verifikationsbreite, Starter und GPU-Prefill, adaptive Restblöcke, zusätzliche Wörterbuchsuche und Anfrageprotokoll in Prüfung. Windows-Bau, Scanner und Hardwareabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · Ein Launcher für das gesamte Experiment. Fast ist in diesem Testpaket vorgewählt. Die exakten Ordnernamen Test68-Check und Test68-Control erlauben separate Prüfungen mit derselben Datei. Der unabhängige Startertest benutzt das alte Test67-Backend ohne Export. Der Auswerter ordnet Zeitstichproben nur eindeutigen Serverfenstern zu. Elf lokale Logtests bestanden.
 
 24.12.2026 · Zusätzliche Rundenstatistik für MTP, drei Arten direkter Treffer und gemischte Ketten. Modellzulassung in Q4R_GATE68. Beim Grenztest des P3-Stabilitätsvergleichs die Multiplikation für extrem lange Kalibrierungszeiten auf 64 Bit verbreitert. UBSan-Prüfung mit 199.999.998 µs bestanden. Neuer Serverbau und erneute isolierte HTTP-Prüfung.
 

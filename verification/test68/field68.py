@@ -13,7 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test67/radeon'))
 import field_gpu as gpu
 from timeline68 import Timeline
 
-MARK=re.compile(r'(?<![=\w])Q4R_(TEST68|END68|END55|ADMIT66|DICT66|DICT68|MIX67|PERF66|INPUT64|CANCEL64|ERROR64|IMAGE64|PP68|BLOCK68|TILE68)\b(.*)')
+MARK=re.compile(r'(?<![=\w])Q4R_(TEST68|GATE68|ROUND68|END68|END55|ADMIT66|DICT66|DICT68|MIX67|PERF66|INPUT64|CANCEL64|ERROR64|IMAGE64|PP68|BLOCK68|TILE68)\b(.*)')
 DIRECT='rows prompt text cuts probes matches short long collisions skipped verified offered kept repairs seed_us search_us'
 MIX=('probes1 probes2 hits1 hits2 mixed prefix prefix_kept reached tail kept declines shortened '
      'direct_declines confirmed rejects collisions evicted recycled rejected_offers layout_probes layout_hits repeats cycles')
@@ -44,6 +44,9 @@ def summarize(lines):
     invalid,issues,excluded=Counter(),Counter(),Counter()
     timeline=Timeline()
     eligible=set()
+    rounds=defaultdict(Counter)
+    per_request=[]
+    gates=[]
     config={}
     tiles=Counter()
     requests=defaultdict(dict)
@@ -65,6 +68,15 @@ def summarize(lines):
             config.update(profile=d['profile'],**nums('requested pp hip dict',1))
             if not config['requested']:
                 issues['settings_overridden']+=1
+            return
+        if tag=='GATE68':
+            row=nums('split head pure mtp_only owner dual draft synth single offload bounds overrides table copy',1)
+            gates.append(row)
+            if not row['split']:
+                issues['split_dictionary_blocked']+=1
+                for field,value in row.items():
+                    if field!='split' and value==int(field in ('dual','synth')):
+                        issues['gate_'+field]+=1
             return
         if tag=='TILE68':
             path,state,why=d['path'],d['state'],d['reason']
@@ -91,6 +103,17 @@ def summarize(lines):
             if task:
                 require(req==int(task[1]))
         r=requests[req]
+        if tag=='ROUND68':
+            key=d['route'],n('width',5)
+            require(key[0] in ('mtp','short','long','mixed','consensus') and key[1]>0)
+            rows=r.setdefault('ROUND68',{})
+            require(key not in rows)
+            bucket=nums('rounds kept zero full us')
+            partial=n('rounds')-n('zero')-n('full')
+            other=n('kept')-key[1]*n('full')
+            require(n('rounds') and n('us') and partial>=0 and partial<=other<=partial*(key[1]-1))
+            rows[key]=bucket
+            return
         if tag=='INPUT64':
             v=nums('tool_results files tokenize_us')
         elif tag=='CANCEL64':
@@ -300,6 +323,11 @@ def summarize(lines):
         else:
             group='text_fresh'
         groups[group].append(end)
+        per_request.append(dict(group=group,**rates([end]),direct_kept=d.get("kept",0),
+                                mixed_kept=m.get("kept",0),consensus_kept=extra.get("kept",0)))
+        if close and group!='tail_calibration':
+            for key,metric in r.get('ROUND68',{}).items():
+                rounds[key].update(metric)
         completed.append(end)
         if close and group!='tail_calibration': eligible.add(req)
 
@@ -315,10 +343,20 @@ def summarize(lines):
         for p in ('p1','p2'):
             if not any(k[:2]==(p,'enqueue') for k in tiles):
                 issues['missing_'+p+'_test68']+=1
+    round_report=[]
+    for (route,width),v in sorted(rounds.items()):
+        offered=width*v['rounds']
+        round_report.append(dict(route=route,width=width,offered=offered,**v,
+            accepted_fraction=fraction(v['kept'],offered),
+            us_per_verified_step=fraction(v['us'],v['kept']+v['rounds'])))
+    if config.get('dict') and not gates:
+        issues['missing_gate']+=1
     return dict(status='INVALID' if invalid else 'INCOMPLETE' if not completed or not config or
                 issues['missing_end68'] or issues['missing_end55'] else 'OBSERVED',
                 config=config,gpu=graphics,inputs=dict(inputs),invalid=dict(invalid),notices=dict(issues),excluded=dict(excluded),
                 timings={} if invalid else {k:rates(v) for k,v in sorted(groups.items())},
+                model_gates=gates,verified_rounds=[] if invalid else round_report,
+                per_request=[] if invalid else per_request,
                 timeline=timeline.report(eligible if not invalid else set()),
                 interrupted=interrupted,device_qualification='NOT_ESTABLISHED',
                 guard_us_by_phase={k:dict(v) for k,v in guard.items()},images=dict(images),
