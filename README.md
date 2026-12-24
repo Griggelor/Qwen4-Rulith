@@ -1,14 +1,14 @@
 # Qwen4-Rulith
 
-**Test72 für die Radeon 8060S** · **[Test72-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/artifacts/17788845102)**
+**Test73 für die Radeon 8060S** · **[Test73-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/artifacts/17794854184)**
 
-[Start in Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Prüfergebnisse](docs/TEST72.md) · [Roadmap](docs/ROADMAP.md) · [49 Aufgaben](docs/COVERAGE72.md) · [Status](docs/STATUS.md)
+[Start in Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Prüfergebnisse](docs/TEST73.md) · [Roadmap](docs/ROADMAP.md) · [49 Aufgaben](docs/COVERAGE73.md) · [Status](docs/STATUS.md)
 
-Windows-Paket für Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast erprobt paarweise QKV-Ausgabe bei zwei bis vier Tokens, Kopierlänge 2/3/5 bei kurzen Treffern und eine kostenabhängige MTP-Breite. Das Wörterbuch bleibt aktiv. Für die erste Diagnose genügt ein Fast-Lauf.
+Windows-Paket für Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast erprobt eine kürzere QKV-Schleife, frühere Kostenvergleiche bei kurzen Kopien und eine Breitenwahl für unvollständige MTP-Messreihen. Für die erste Diagnose genügt ein Fast-Lauf. Das bisherige Archiv separat behalten.
 
-**Geräteprüfung offen.** Der [Test71-Feldlauf](docs/FIELD71.md) erreichte 1.020,83 neue Positionen/s im großen Prompt und 32,36 Folgetokens/s im langen Kontext. Die Werte dienen als Vergleichsbasis. Das neue Archiv enthält mit `Test72-Base` die bisherigen Fast-Vorgaben für Vergleiche im selben Build.
+**Geräteprüfung offen.** Der [Test71-Feldlauf](docs/FIELD71.md) erreichte 1.020,83 neue Positionen/s im großen Prompt und 32,36 Folgetokens/s im langen Kontext. Für Test72 lag noch kein Gerätelog vor. Der Ordnername `Test73-Base` wählt Test72 Fast im selben Build.
 
-[Test71](https://github.com/Griggelor/Qwen4-Rulith/tree/test71-strix) · [Gufo und JIT](docs/GUFO69.md) · [Test70](https://github.com/Griggelor/Qwen4-Rulith/tree/test70-strix) · [Test69](docs/TEST69.md) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
+[Test72](https://github.com/Griggelor/Qwen4-Rulith/tree/test72-strix) · [Test71](https://github.com/Griggelor/Qwen4-Rulith/tree/test71-strix) · [Gufo und JIT](docs/GUFO69.md) · [Test70](https://github.com/Griggelor/Qwen4-Rulith/tree/test70-strix) · [Test69](docs/TEST69.md) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
 
 ## Vergleich mit Test67
 

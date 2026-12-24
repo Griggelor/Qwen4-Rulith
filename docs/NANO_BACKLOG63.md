@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat ab Test63
 
+**Test73 · [49 Aufgaben](COVERAGE73.md) · [Umsetzung](TEST73.md) · [Geräteprüfung](ROADMAP.md).** G1 untersucht den Registerbedarf der Zweizeilenprojektion. R1 nutzt früher vergleichbare Präfixerträge. L2 ergänzt die Breitenwahl bei zwei ausreichenden Messreihen. Auf dem isolierten Windows-Server waren 42 Kopierentscheidungen rekonstruierbar, darunter drei reguläre Änderungen. Der Zusatzversuch zur Breitenwahl zeigt 24 Paarvergleiche ohne Umwahl. Die Geräteabnahme bleibt offen. Frühere Messwerte behalten ihre ursprüngliche Versionszuordnung.
+
 **Test72 · [49 Aufgaben](COVERAGE72.md) · [Umsetzung und Grenzen](TEST72.md) · [Geräteprüfung](ROADMAP.md).** G1 als Doppelzeilenpfad, P2 als optionaler Gittervergleich, E0 als Belegungsprüfung. Bei kurzen Treffern 2/3/5 und MTP 1/2/3 getrennt nach Kontext prüfen. Die Zielhardware entscheidet über die Übernahme. Bis dahin keine Erweiterung der Expertenform oder Änderung am vollständigen Kopf.
 
 **Nach dem [Test71-Feldlauf](FIELD71.md)** · [Reihenfolge für Test72](ROADMAP.md) · [Aktueller Nachweis je Aufgabe](COVERAGE71.md). Die häufigen Zielaufrufe mit zwei bis vier Zeilen, die Wahl der Kopierlänge und die vollen Prefill-Blöcke haben Vorrang. Die Abnahmekriterien unten bleiben erhalten.

@@ -1,14 +1,18 @@
-# Test73 · Paketprüfung läuft
+# Test73 · Nano auf Windows und gfx1151
 
-Aktueller Entwicklungszweig `test73-strix`. Die vorherige [Test72-Installation](https://github.com/Griggelor/Qwen4-Rulith/tree/test72-strix) separat behalten. Noch kein neues Gerätelog. Der Test73-Server, der Starter und das HIP-Modul sind nativ gebaut. Das vollständige Archiv durchläuft die Endprüfung.
+**[Test73-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/artifacts/17794854184)** · [Start](START_HERE.md) · [Prüfsummen](PORTABLE.md) · [Prüfstand](TEST73.md) · [Roadmap](ROADMAP.md) · [49 Aufgaben](COVERAGE73.md)
 
-- [Gerätecode](../verification/test73/gfx1151.md) und [QKV-Hostprüfungen](../verification/test73/gdp73.md). VGPR für zwei, drei und vier Tokens von 37 auf 26, 49 auf 33, 62 auf 39. Keine Gerätemessung.
-- [Windows-CPU-Integration](../verification/test73/probe73.md) mit 197 Anfragen. 42 Kopierentscheidungen rekonstruiert und 24 Paarvergleiche ohne Umwahl beobachtet.
-- [Hostauswertung](../verification/test73/field73.md) und [GPU-Auswertung](../verification/test73/gpu73.md) bestanden 43 automatisierte Tests.
+**24.12.2026 · Bereit für den ersten Fast-Lauf.** Referenz bleibt [Test71](FIELD71.md), da für Test72 noch kein Gerätelog vorlag. Die Versuche ergänzen die bisherigen Wege. Weder ein neuer Durchsatz noch die numerische Parität auf der Radeon sind belegt.
 
-## Historischer Stand
+## Verlauf Test73
 
-# Test72 · Nano auf Windows und gfx1151
+- [Komplettpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747) aus `3a64d299` geprüft und nach dem Download rekonstruiert. 330 von 335 Dateien unverändert. Zuvor den Quellstand von Test72 mit den Windows-Prüfsummen einschließlich Zeilenenden wiederhergestellt.
+- [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51648972930) mit der Kopierwahl und dem Paarvergleich. Beide Einbaureihenfolgen ergeben dieselbe Quelle. Der [Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51649153302) bestand 100 Profilprüfungen. Rückweg über Test73-Base, einzelne Vergleiche über Test73-QKV72, Test73-Copy72 und Test73-MTP72.
+- [Drei getrennte CPU-Prüfungen](../verification/test73/probe73.md) umfassen 197 Anfragen. Alle 42 vollständigen Längenentscheidungen der Zusatzaufgabe wurden aus den vorherigen Kosten nachgerechnet. Die Mischserie erreichte 24 Paarvergleiche ohne Umwahl. Die positiven Wechselfälle mit vorgegebenen Kosten sind getrennt ausgewiesen.
+- [QKV-Schleife](../verification/test73/gdp73.md) gegen GDP70 simuliert, alle Formen und Fehlerkombinationen im Hosttest geprüft. [Statische Auswertung](../verification/test73/gfx1151.md) am neuen Backend und an der ausgelieferten DLL. Der Registerbedarf der drei Kernel fällt von 37/49/62 auf 26/33/39 VGPR. Geräteausführung und Graphwiedergabe bleiben offen.
+- [Feldauswertung](../verification/test73/field73.md) und [GPU-Zuordnung](../verification/test73/gpu73.md) mit 43 automatischen Tests. [Abnahmebedingungen](BENCHMARK_PROTOCOL.md) vor einer Übernahme anwenden.
+
+## Archiv Test72
 
 **[Test72-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/artifacts/17788845102)** · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Versuchsaufbau](TEST72.md) · [Roadmap](ROADMAP.md) · [49 Aufgaben](COVERAGE72.md)
 

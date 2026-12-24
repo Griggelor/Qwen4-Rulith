@@ -1,5 +1,23 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test73 · Nano in Unsloth Studio
+
+**[Test73-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/artifacts/17794854184)** · [Start](START_HERE.md) · [Prüfprotokoll](TEST73.md) · [Windows und Scanner](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747) · [Prüfsummen und Status](../verification/test73/complete.json)
+
+| Eigenschaft | Wert |
+|---|---|
+| Archiv | 153847710 Byte, 335 Dateien. GitHub-Aufbewahrung bis 2027-01-23T19:34:01Z |
+| SHA-256 | `afd6578c87708ab7f3c77b14f6708a94947beedfc723e6db9e59225953364b29` |
+| Paketquellen | [`3a64d29928bc58fe2a5049faf3da7fcee69edcd6`](https://github.com/Griggelor/Qwen4-Rulith/tree/3a64d29928bc58fe2a5049faf3da7fcee69edcd6) |
+| Windows-Server | [`8929bf9a`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51648972930) · [Prüfsummen](../verification/test73/server.json) |
+| HIP | [`37f5d9bb`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51648836920) · [Prüfsummen](../verification/test73/hip.json) · [gfx1151](../verification/test73/hip73_isa.json) |
+| Separate CPU-Integration | [163 Anfragen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51648972960) · [18 Antworten mit neun Einstellungen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51650259442) · [16 Antworten zur Paarwahl](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51650724655) |
+| Scanner | [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/job/159667261521) und [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/job/159666052504) ohne Fund |
+
+Im [ersten Windows-Prüfauftrag](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/job/159666052606) scheiterte die Aktualisierung der Defender-Signaturen vor dem Scan an einem RPC-Fehler. Im Wiederholungsauftrag wurde dasselbe Archiv anhand der unveränderten SHA-256 bestätigt. Sieben Scans mit Defender und der Abgleich durch ClamAV mit 336 geprüften Dateien blieben ohne Fund.
+
+Nach Download alle 335 Dateien aus den gebundenen Eingaben und dem enthaltenen Starter rekonstruiert. 23 x64-Programme und Bibliotheken, 4334 lokale Importsymbole geprüft. Dynamisches Nachladen ist nur teilweise getestet. Studio, echter Bildverlauf, Gerätekorrektheit und Geschwindigkeit offen. Frühere Archive getrennt aufbewahren.
+
 ## Test72 · Nano in Unsloth Studio
 
 **[Test72-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/artifacts/17788845102)** · [Start](START_HERE.md) · [Windows und Scanner](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714) · [Maschinenlesbarer Nachweis](../verification/test72/complete.json)

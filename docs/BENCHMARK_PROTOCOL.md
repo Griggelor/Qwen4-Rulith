@@ -1,5 +1,15 @@
 # Consolidated development protocol
 
+## 24.12.2026 · Test73
+
+Zuerst ein [Fast-Log](START_HERE.md) mit Build `8929bf9a`, kompletter Startkonfiguration und Aufgaben bis zur Anschlussantwort sichern. Test71 dient als historische Referenz. Für Test72 lag bei Erstellung kein Gerätelog vor. Bei Temperatur größer null und automatischem Seed die korrekte Lösung, Ausgabe, Bildbezüge und Werkzeugeffekte unabhängig kontrollieren. Ein anderer Vorschlag kann die Zufallsfolge verschieben. Umschalten zwischen aktiven Läufen vermeiden.
+
+Für den GPU-Check den Prozess neu starten. GDP73 je Form 2/3/4 mit `equal=1 gdp72=1 gdp70=1 reference=1 disabled=0` belegen. Die Formen 1/5/6, W1/W2 getrennt, Restgruppen, volle Blöcke, fehlende Treffer und Rückfälle dokumentieren. Erste numerische Abweichung oder erste falsche Ausgabe sperrt den Kandidaten. Fast danach im neuen Prozess mit Graphen testen. Aufnahme und Wiedergabe getrennt bestätigen. Kein Zeitvergleich mit Check.
+
+Die [Kontrollen](TEST73.md) je einzeln gegen Fast messen, bevorzugt zuerst Test73-QKV72, danach Test73-Copy72 und bei ausgeführten Wechseln Test73-MTP72. Mindestens drei Paare mit vertauschter Reihenfolge, etwa AB, BA, AB. Gleiche Modell- und Projektordateien, Treiber, thermische Bedingungen, Leistungsprofil, Batch, Cache- und Slotzustände. Host und GPU getrennt auswerten. Einschließlich Proben die Zeiten bis zur korrekten Antwort, Ausgabelänge, Schritte je Runde, Zeilenverteilung, neue und wiederverwendete Bildpositionen sowie die Speicherreserve vergleichen. Kalibrierungen, Fehlversuche und Abbrüche getrennt protokollieren.
+
+Feste Breiten deaktivieren zugleich die adaptive Kopierwahl. Ohne Wörterbuch entfällt auch deren Messung. Diese Vergleiche betreffen die jeweilige Kombination. Paarvergleiche ohne ausgeführten Wechsel sind kein Nachweis für eine Einsparung. Ausgeschlossene oder nicht beobachtete Wege offen lassen. Die [Logprüfer](../verification/test73/field73.md) geben keinen automatischen Leistungsentscheid aus.
+
 ## 24.12.2026 · Test72
 
 [Start und Marker](TEST72.md) · [Test71 im Feld](FIELD71.md) · [Serienauswertung](../verification/test72/series72.py). Vergleich im selben Paket, ein Slot, Batch und Microbatch 2.048. Erst korrekte Folgezustände und Abbruch prüfen, anschließend drei wechselnde Paare. Einzelvorgabe und Variantenbündel unterscheiden. Gleiche Eingaben und Samplingparameter, gleiche Leistungsgrenzen und bestätigte Ausführung voraussetzen. Bei abweichenden Fortsetzungen zusätzlich die Zeit bis zur korrekten Aufgabe berichten. Zeitwerte aus Check, Schattenbetrieb und Kalibrierung ausschließen. Beobachterstatus getrennt ausweisen.

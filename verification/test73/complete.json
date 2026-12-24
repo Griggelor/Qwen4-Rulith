@@ -1,0 +1,107 @@
+{
+  "entries": 335,
+  "expanded_bytes": 422426940,
+  "manifest": "19d0e2600ce39ad0390a2eed0ea9c192f304492b903f02b1e972a8b1a0154032",
+  "engine": "8929bf9ac10d0ee0aa63ebb44706876de1f3dcf8",
+  "launcher": "de83ce9a1e506f017b97a209a2c9d608bde6e3d0a8c1c95f0c047a07ac116337",
+  "dependencies": {
+    "dynamic_loads": "NOT_FULLY_TESTED",
+    "local_import_symbols_checked": 4334,
+    "system_imports": [
+      "advapi32.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "oleaut32.dll",
+      "psapi.dll",
+      "setupapi.dll",
+      "shell32.dll",
+      "shlwapi.dll",
+      "user32.dll",
+      "version.dll",
+      "ws2_32.dll"
+    ],
+    "x64_pe_files": 23
+  },
+  "server_sha256": "e2e9b4bfd6670af4245619aa7ac1b6a1850f5b53fdc18c7b589ef06f37e0e479",
+  "common_sha256": "0fbfb93a8c704eeee877bc9af3938a8f5bb842c0f84d47a7d69a9d13ed561a04",
+  "hip_sha256": "0ed48ea2752dc47bf1c5111dc734908857277e06dd4ecbbb90973070b3d4d955",
+  "mtmd_sha256": "2da95e317910c56357b02b15870688f74c1cb998a837825ef0d90994d493acb7",
+  "delta_from_test72": [
+    "START_HIER.txt",
+    "hip/ggml-hip.dll",
+    "hip/llama-server-impl.dll",
+    "hip/llama-server.exe",
+    "portable-manifest.json"
+  ],
+  "unchanged": 330,
+  "sha256": "afd6578c87708ab7f3c77b14f6708a94947beedfc723e6db9e59225953364b29",
+  "label": "Test73-Radeon-Complete",
+  "filename": "Test73-Radeon-Complete.zip",
+  "test": "Test73",
+  "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747/artifacts/17794854184",
+  "run": 51653072747,
+  "id": 17794854184,
+  "source": "3a64d29928bc58fe2a5049faf3da7fcee69edcd6",
+  "digest": "afd6578c87708ab7f3c77b14f6708a94947beedfc723e6db9e59225953364b29",
+  "size": 153847710,
+  "expires": "2027-01-23T19:34:01Z",
+  "bytes": 153847710,
+  "server_run": 51648972930,
+  "hip_run": 51648836920,
+  "probe_run": 51648972960,
+  "launcher_run": 51649153302,
+  "matrix_run": 51650259442,
+  "sparse_run": 51650724655,
+  "package_jobs": {
+    "gates": 159663663023,
+    "windows": 159664415876
+  },
+  "scanner_retry": {
+    "first_job": 159666052606,
+    "stage": "before scan",
+    "reason": "Update-MpSignature RPC failure",
+    "same_artifact": true
+  },
+  "scans": {
+    "defender": {
+      "job": 159667261521,
+      "engine": "1.1.26110.10",
+      "signatures": "1.467.152.0",
+      "checks": 7,
+      "result": "NO_DETECTIONS"
+    },
+    "clamav": {
+      "job": 159666052504,
+      "engine": "1.5.5",
+      "database": 28221,
+      "files": 336,
+      "infected": 0,
+      "result": "NO_DETECTIONS"
+    }
+  },
+  "windows_synthetic": "PASS",
+  "archive_reassembly": "PASS",
+  "static_gfx1151": "PASS",
+  "windows_synthetic_requests": {
+    "standard": 161,
+    "additional": 2,
+    "profile_comparison": 18,
+    "sparse_widths": 16
+  },
+  "real_images": "NOT_RUN",
+  "gpu_parity": "NOT_RUN",
+  "studio": "NOT_RUN",
+  "performance": "NOT_RUN"
+}

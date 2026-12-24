@@ -1,5 +1,16 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
+**24.12.2026 · Test73 für die Radeon 8060S** · [Start](START_HERE.md) · [Versuchsaufbau](TEST73.md) · [49 Arbeitspakete](COVERAGE73.md) · [Letzte Feldmessung](FIELD71.md)
+
+## Nächste Entscheidungen
+
+1. **Fast im Feld beobachten.** Der Test72-Gerätelauf fehlt. Das neue Archiv liefert Test72 Fast als Vergleich im selben Build. [Startparameter](START_HERE.md), tatsächlichen Direct-Read-Modus, Slot-Rückkehr, Bilder, Werkzeuge und das vollständige Log prüfen. Als Orientierung bleiben 35 Folgetokens/s im langen Kontext und 1.100 neue Positionen/s im Mischfall. Keine Hochrechnung aus den CPU-Proben.
+2. **G1 einzeln entscheiden.** GDP73 begrenzt das Ausrollen der Schleife. [Statische Auswertung](../verification/test73/gfx1151.md) und [Check](BENCHMARK_PROTOCOL.md) auseinanderhalten. Bei Parität zunächst Test73-QKV72 gegen Fast. Geräteeinsatz in den häufigen Formen 2–4, Treffer je Form, Graphaufnahme, Replay und konsistente Gesamtdauer belegen. Bei fehlendem Vorteil die schnellere bestätigte Kontrolle beibehalten.
+3. **R1 und L2 getrennt beurteilen.** [Windows](../verification/test73/probe73.md) erreicht 30 reguläre Kopiervergleiche und drei Umwahlen in einer eigens konstruierten Aufgabe. Prüfen, ob die geringere Zahl von Fünferproben die Reaktion bei steigender Qualität verzögert. Erst Test73-Copy72, dann bei beobachteter Umwahl Test73-MTP72. 24 Paarvergleiche ohne Wechsel in der Mischserie belegen keine Beschleunigung. Fehlende Abdeckung von fehlendem Vorteil unterscheiden.
+4. **Weiter nach Anteil und Nachweis.** E0–E2 und P2 mit den vorhandenen Belegungsdaten für beide Expertenprodukte und das optionale Gitter entscheiden. Bei dominantem Zielaufruf danach G2 isoliert mit Ereignissen und Pufferlebensdauer. Vor D1/H0 zuerst den Kopfanteil und die Reserve prüfen. Für I2/I3 fehlen die Grenzformen ab 131.073, für größere Blöcke die Speicher- und Bildnachweise. Keine Abnahme ohne korrekte Folgeausgabe.
+
+## Archiv der Entscheidungen zu Test72
+
 **24.12.2026 · Test72 für den ersten Geräteversuch** · [Paket](PORTABLE.md) · [Änderungen](TEST72.md) · [Stand der 49 Arbeitspakete](COVERAGE72.md) · [Test71 als Referenz](FIELD71.md)
 
 1. **Erster Fast-Lauf.** [Kurzer Chat und Bildverlauf](START_HERE.md) im selben Prozess. Serverkennung, geerbte Optionen, Ladeparameter, richtige Bildfolge, Werkzeugergebnis und Slot-Rückkehr prüfen. Schrittzähler und ausgeschlossene Fenster der beiden Auswerter abgleichen.
