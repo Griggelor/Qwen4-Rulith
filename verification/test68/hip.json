@@ -1,0 +1,31 @@
+{
+  "commit": "4b3900faa78fe5d346b32e2f5a7dc99d6396acc3",
+  "run": 51568784223,
+  "id": 17762479271,
+  "label": "internal-test68-hip",
+  "digest": "7126ca4f9564226d43efed026bcebd9ad29a3ed6f8c46f3a8d2a027024d523f2",
+  "images": {
+    "ggml-hip.dll": {
+      "bytes": 135793664,
+      "sha256": "bcf96a6bcf1e03584690cd3c6becd50f58fc6c59acaa680b5b7ae33842454e31"
+    }
+  },
+  "hip68": {
+    "ggml/src/ggml-cuda/ggml-cuda.cu": {
+      "bytes": 576459,
+      "sha256": "6fa62b71dddbc1a538b9d649a3bb6a079a729f21cee6fa367de8ea7b4f85ef61"
+    },
+    "ggml/src/ggml-cuda/mmq.cu": {
+      "bytes": 62395,
+      "sha256": "8599058726e537a575bdd1eaeaa07cd4e8899e14af8b7ed232fc408ac55bd1fe"
+    },
+    "ggml/src/ggml-cuda/mmvq.cu": {
+      "bytes": 170730,
+      "sha256": "1a84a3e56e8a60b1948804c2bab8e6a8f190608ddaaa5a7c9c56f2fe3386a116"
+    },
+    "ggml/src/ggml-cuda/top-k.cu": {
+      "bytes": 75931,
+      "sha256": "928779171d149d86c8e6f242017c9f3ba473fedb82a3f598b19fcdd41580f61c"
+    }
+  }
+}

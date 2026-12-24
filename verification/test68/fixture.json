@@ -1,0 +1,40 @@
+{
+  "consensus": {
+    "active": 2,
+    "agree": 2,
+    "ambiguous": 0,
+    "collisions": 0,
+    "kept": 4,
+    "misses": 0,
+    "offered": 4,
+    "probes": 4,
+    "requests": 2,
+    "stopped": 0,
+    "verified": 2
+  },
+  "cost_coverage": {
+    "consensus": 2,
+    "long": 626,
+    "mixed": 56,
+    "mtp": 496,
+    "short": 216
+  },
+  "fully_cached": 9,
+  "processes": 12,
+  "requests": 152,
+  "synthetic_only": true,
+  "run": 51570812501,
+  "job": 159388825966,
+  "source": "0d00f00b3404f8130ee479fa11291f98f29ab022",
+  "binary_head": {
+    "requests_per_depth": 32,
+    "full_first_chains_after_one": 20,
+    "full_first_chains_after_two": 0
+  },
+  "positive_control": {
+    "requests_per_depth": 32,
+    "matching_per_depth": 16,
+    "full_first_chains_after_one": 16,
+    "full_first_chains_after_two": 16
+  }
+}

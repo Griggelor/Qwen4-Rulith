@@ -47,6 +47,32 @@ class TestField68(unittest.TestCase):
         self.assertEqual(r['excluded'],{'cancelled':1})
         self.assertEqual(r['interrupted'][0]['prompt'],4096)
 
+    def test_full_cache_keeps_generation_and_copy(self):
+        for elapsed in (0,165):
+            r=summarize(START+COPY+end(prompt=0,cached=16,pp_us=elapsed)+end(2,cached=16))
+            self.assertFalse(r['excluded'])
+            self.assertIsNone(r['timings']['text_cached']['pp_tps'])
+            self.assertEqual(r['timings']['text_cached']['tg_tps'],40)
+            self.assertEqual(r['timings']['text_reuse']['pp_tps'],2000)
+            self.assertEqual(r['dictionary']['combined_kept'],18)
+        r=summarize(START+end()+end(2)[:-1])
+        self.assertEqual(r['timings']['text_fresh']['requests'],1)
+        self.assertEqual(r['excluded'],dict(missing_end55=1))
+
+    def test_request_copy_outcomes(self):
+        fixed="Q4R_ADMIT66 req=2 dict=0 shadow=0 sampled=1 seeded=1 media=0"
+        r=summarize(START+COPY+end()+[fixed]+end(2)+end(3))
+        self.assertEqual(r['dictionary']['outcomes'],dict(accepted=1,fixed_seed=1,admission_unknown=1))
+        self.assertEqual(r['per_request'][0]['dictionary']['mixed']['kept'],3)
+        self.assertFalse(r['per_request'][1]['dictionary']['mixed'])
+        for expected,record in [
+                ('no_copy_accepted',COPY[1].replace('kept=15','kept=0')),
+                ('matched_no_offer',COPY[1].replace('offered=20 kept=15','offered=0 kept=0').replace('verified=5','verified=0')),
+                ('no_match', 'Q4R_DICT66 req=1 rows=40 prompt=38 text=56 cuts=1 probes=18 matches=0 short=0 long=0 collisions=1 skipped=0 verified=0 offered=0 kept=0 repairs=0 shadow=0 seed_us=1 search_us=1')]:
+            r=summarize(START+[COPY[0],record]+end())
+            self.assertFalse(r['invalid'])
+            self.assertEqual(r['dictionary']['outcomes'],{expected:1})
+
     def test_guardrails(self):
         for log in (START,START+end()[:-1],end(),START+end(cancelled=1),START+end(gen=1),
                     START+COPY,START+end()+['Q4R_ADMIT66 req=2 dict=1 shadow=0 sampled=1 seeded=0 media=1']):

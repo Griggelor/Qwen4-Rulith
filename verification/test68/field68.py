@@ -13,7 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'test67/radeon'))
 import field_gpu as gpu
 from timeline68 import Timeline
 
-MARK=re.compile(r'(?<![=\w])Q4R_(TEST68|GATE68|ROUND68|END68|END55|ADMIT66|DICT66|DICT68|MIX67|PERF66|INPUT64|CANCEL64|ERROR64|IMAGE64|PP68|BLOCK68|TILE68)\b(.*)')
+MARK=re.compile(r'(?<![=\w])Q4R_(TEST68|GATE68|ROUND68|MEMORY63|WIDTH66|LIMIT64|END68|END55|ADMIT66|DICT66|DICT68|MIX67|PERF66|INPUT64|CANCEL64|ERROR64|IMAGE64|PP68|BLOCK68|TILE68)\b(.*)')
 DIRECT='rows prompt text cuts probes matches short long collisions skipped verified offered kept repairs seed_us search_us'
 MIX=('probes1 probes2 hits1 hits2 mixed prefix prefix_kept reached tail kept declines shortened '
      'direct_declines confirmed rejects collisions evicted recycled rejected_offers layout_probes layout_hits repeats cycles')
@@ -27,15 +27,40 @@ def fraction(a,b):
     return round(a/b,5) if b else None
 
 
+def copy_detail(a,d,m,extra):
+    """Keep unknown values distinct from measured zero. Never infer why a token was rejected."""
+    if not a:
+        state='admission_unknown'
+    elif not a['dict']:
+        state='fixed_seed' if a['seeded'] else 'sampling_off' if not a['sampled'] else 'other_veto'
+    elif a['shadow']:
+        state='shadow'
+    elif not d:
+        state='missing_summary'
+    elif d['kept'] or m.get('kept'):
+        state='accepted'
+    elif d['offered'] or m.get('mixed'):
+        state='no_copy_accepted'
+    elif d['matches'] or m.get('hits1') or m.get('hits2'):
+        state='matched_no_offer'
+    else:
+        state='no_match' if d['probes'] or m.get('probes1') or m.get('probes2') else 'no_search'
+    return dict(state=state,admission=a,direct=d,mixed=m,consensus_subset=extra)
+
+
 def rates(rows):
     if not rows:
         return None
     c=Counter()
     for row in rows:
         c.update(row)
-    return dict(requests=len(rows),processed=c['prompt'],cached=c['cached'],generated=c['gen'],
+    rounds=c['verifies'] if all('verifies' in row for row in rows) else None
+    return dict(verification_rounds=rounds,
+                steps_per_verification=fraction(c['gen']-len(rows),rounds),
+                ms_per_verification=fraction(c['tg_us'],rounds*1000 if rounds else None),
+                requests=len(rows),processed=c['prompt'],cached=c['cached'],generated=c['gen'],
                 decode_steps=c['gen']-len(rows),pp_us=c['pp_us'],tg_us=c['tg_us'],
-                pp_tps=fraction(c['prompt']*10**6,c['pp_us']),
+                pp_tps=fraction(c['prompt']*10**6,c['pp_us']) if c['prompt'] else None,
                 tg_tps=fraction((c['gen']-len(rows))*10**6,c['tg_us']),
                 draft=c['draft'],accepted=c['accepted'],acceptance=fraction(c['accepted'],c['draft']))
 
@@ -47,6 +72,8 @@ def summarize(lines):
     rounds=defaultdict(Counter)
     per_request=[]
     gates=[]
+    memory=defaultdict(list)
+    widths=Counter()
     config={}
     tiles=Counter()
     requests=defaultdict(dict)
@@ -68,6 +95,22 @@ def summarize(lines):
             config.update(profile=d['profile'],**nums('requested pp hip dict',1))
             if not config['requested']:
                 issues['settings_overridden']+=1
+            return
+        if tag=='MEMORY63':
+            phase=n('phase',6)
+            values={}
+            for name in ('host_free_mib','commit_free_mib','hip_free_mib','local_budget_mib','local_used_mib'):
+                if d[name]!='-1':
+                    values[name]=n(name)
+            if 'local_budget_mib' in values and 'local_used_mib' in values:
+                values['headroom_mib']=values['local_budget_mib']-values['local_used_mib']
+            memory[phase].append(values)
+            return
+        if tag=='WIDTH66':
+            if 'req' in d:
+                widths.update(requests=1,eligible=n('eligible',1),seeded=n('seeded',1),sampled=n('sampled',1))
+            else:
+                widths.update(loads=1,automatic=n('auto',1),admitted=n('admitted',1))
             return
         if tag=='GATE68':
             row=nums('split head pure mtp_only owner dual draft synth single offload bounds overrides table copy',1)
@@ -103,6 +146,12 @@ def summarize(lines):
             if task:
                 require(req==int(task[1]))
         r=requests[req]
+        if tag=='LIMIT64':
+            v=nums('entries text media task_tokens capacity ubatch')
+            require(n('entries')==n('text')+n('media'))
+            if v['ubatch']!=2048: issues['different_ubatch']+=1
+            r[tag]=v
+            return
         if tag=='ROUND68':
             key=d['route'],n('width',5)
             require(key[0] in ('mtp','short','long','mixed','consensus') and key[1]>0)
@@ -166,6 +215,8 @@ def summarize(lines):
             require(v['accepted']<=v['draft'])
         elif tag=='END55':
             v=nums('gen drafted accepted restores replay cancelled')
+            if 'verifies' in d:
+                r['verifies']=n('verifies')
         elif tag=='PP68':
             v=nums('start remain base_n trial_n base_us trial_us plan actual_limit')
             v.update(mode=n('mode',2),phase=n('phase',4),safe=n('safe',1))
@@ -225,6 +276,7 @@ def summarize(lines):
         if check and rows not in evidence['equal_shapes']:
             issues[path+'_missing_check']+=1
     direct,mixed,admit,images=Counter(),Counter(),Counter(),Counter()
+    outcomes=Counter()
     plans,pairs,consensus,inputs=Counter(),Counter(),Counter(),Counter()
     decisions=[]
     blocks=defaultdict(Counter)
@@ -243,6 +295,8 @@ def summarize(lines):
         elif close!=dict(gen=end['gen'],drafted=end['draft'],accepted=end['accepted'],
                          restores=end['restores'],replay=end['replay'],cancelled=end['cancelled']):
             invalid['end_conflict']+=1
+        if 'verifies' in r:
+            end['verifies']=r['verifies']
         image=r.get('IMAGE64',Counter())
         images.update(image)
         if image['failed']:
@@ -254,7 +308,12 @@ def summarize(lines):
         reason=next((x for x in ('cancelled','truncated','replay','restores') if end[x]),None)
         if 'CANCEL64' in r:
             reason='cancelled'
-        if reason or not (end['gen']>1 and end['prompt'] and end['pp_us'] and end['tg_us']):
+        if not close:
+            reason=reason or 'missing_end55'
+        # A fully cached prompt still has valid generation and copy decisions.
+        # Do not charge its lookup time to a prefill throughput estimate.
+        full_cache=not end['prompt'] and bool(end['cached'])
+        if reason or not (end['gen']>1 and (full_cache or (end['prompt'] and end['pp_us'])) and end['tg_us']):
             excluded[reason or 'empty_phase']+=1
             interrupted.append(end)
             continue
@@ -313,7 +372,9 @@ def summarize(lines):
         if measured:
             group='tail_calibration'
         elif image or end['media']:
-            group='media'
+            group='media_cached' if full_cache else 'media'
+        elif full_cache:
+            group='tools_cached' if source.get('tool_results') else 'text_cached'
         elif source.get('tool_results'):
             group='tools_reuse' if end['cached'] else 'tools_fresh'
         elif end['cached']:
@@ -323,8 +384,13 @@ def summarize(lines):
         else:
             group='text_fresh'
         groups[group].append(end)
-        per_request.append(dict(group=group,**rates([end]),direct_kept=d.get("kept",0),
-                                mixed_kept=m.get("kept",0),consensus_kept=extra.get("kept",0)))
+        detail=copy_detail(a,d,m,extra)
+        outcomes[detail['state']]+=1
+        per_request.append(dict(group=group,limits=r.get("LIMIT64",{}),**rates([end]),direct_kept=d.get("kept",0),
+                                mixed_kept=m.get("kept",0),consensus_kept=extra.get("kept",0),
+                                dictionary=detail,inputs=source,images=dict(image),
+                                rounds=[dict(route=route,width=w,**bucket)
+                                        for (route,w),bucket in sorted(r.get('ROUND68',{}).items())]))
         if close and group!='tail_calibration':
             for key,metric in r.get('ROUND68',{}).items():
                 rounds[key].update(metric)
@@ -343,6 +409,15 @@ def summarize(lines):
         for p in ('p1','p2'):
             if not any(k[:2]==(p,'enqueue') for k in tiles):
                 issues['missing_'+p+'_test68']+=1
+    memory_report=[]
+    for phase,rows in sorted(memory.items()):
+        values={}
+        for name in sorted(set().union(*rows)):
+            measured=[r[name] for r in rows if name in r]
+            values[name]=max(measured) if name=='local_used_mib' else min(measured)
+        memory_report.append(dict(phase=phase,samples=len(rows),**values))
+        if values.get('headroom_mib',0)<0:
+            issues['local_budget_exceeded']+=1
     round_report=[]
     for (route,width),v in sorted(rounds.items()):
         offered=width*v['rounds']
@@ -355,12 +430,13 @@ def summarize(lines):
                 issues['missing_end68'] or issues['missing_end55'] else 'OBSERVED',
                 config=config,gpu=graphics,inputs=dict(inputs),invalid=dict(invalid),notices=dict(issues),excluded=dict(excluded),
                 timings={} if invalid else {k:rates(v) for k,v in sorted(groups.items())},
+                memory=memory_report,widths=dict(widths),
                 model_gates=gates,verified_rounds=[] if invalid else round_report,
                 per_request=[] if invalid else per_request,
                 timeline=timeline.report(eligible if not invalid else set()),
                 interrupted=interrupted,device_qualification='NOT_ESTABLISHED',
                 guard_us_by_phase={k:dict(v) for k,v in guard.items()},images=dict(images),
-                dictionary=dict(admission=dict(admit),direct=dict(direct),mixed=dict(mixed),
+                dictionary=dict(outcomes=dict(outcomes),admission=dict(admit),direct=dict(direct),mixed=dict(mixed),
                     consensus_subset=dict(consensus),
                     consensus_acceptance=fraction(consensus['kept'],consensus['offered']),
                     direct_hit_rate=fraction(direct['matches'],direct['probes']),

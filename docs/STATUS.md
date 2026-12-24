@@ -2,9 +2,11 @@
 
 [Entwicklung test68-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test68-strix) · [Roadmap](ROADMAP.md) · [Test67 als Ausgangspunkt](RADEON67.md)
 
-Experimenteller Test68. Messung je Verifikationsbreite, Starter und GPU-Prefill, adaptive Restblöcke, zusätzliche Wörterbuchsuche und Anfrageprotokoll in Prüfung. Windows-Bau, Scanner und Hardwareabnahme offen.
+Experimenteller Test68. Windows-Server und HIP-Bibliothek gebaut und abgeglichen. Die getrennte HTTP-Probe und die CPU-Prüfungen sind bestanden. Paketprüfung, Scanner und Hardwareabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51570812505), [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51568784223) und [isolierte CPU-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51570812501) bestanden. Beide internen ZIPs nach Download über SHA-256 und Quelldaten geprüft. 152 synthetische Anfragen in zwölf Prozessen. Neun vollständige Cachetreffer verloren in der ersten Auswertung ihre Generierungsdaten. Eigene Kategorie und Regressionstest ergänzt. Beide vorbereiteten Dreiersuchen mit insgesamt vier von vier übernommenen Tokens werden erfasst. 15 lokale Logtests bestanden. Der zusätzliche Index kostet im synthetischen Test Zeit. [Messwerte](../verification/test68/seed_observations.json). Ein einziges vollständiges Studio-Paket zum Prüflauf eingereicht.
 
 24.12.2026 · [Startertest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51570330896) und [erste isolierte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51569234085) bestanden. Der erweiterte Serverbau und die zweite Probe stoppten am Smart-Pointer im neuen Diagnosefeld dual. Explizite Umwandlung zu bool vor dem numerischen Logwert. Beide nativen Jobs neu gestartet. Keine Auslieferung des Zwischenstands.
 
