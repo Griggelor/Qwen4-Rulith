@@ -131,6 +131,7 @@ template<int n> static bool test(bool mutate){
 
 @GRAPH@
 int main(int argc,char **argv){
+    if(argc==3){graph_test(atoi(argv[2]));return 0;}
     if(argc>1){
         const int chosen=atoi(argv[1]);
         for(int t=1;t<=6;++t){
@@ -145,7 +146,7 @@ int main(int argc,char **argv){
 #else
     for(int i=0;i<4;++i) assert(compare72(i));
     assert(test<2>(false) && test<3>(false) && test<4>(false));
-    graph_test();
+    graph_test(true);
 #endif
 }
 """
@@ -184,7 +185,7 @@ bool q4r_gdp67_project(ggml_backend_cuda_context &,ggml_tensor *x,const ggml_ten
     return select72(x->ne[1],overlap,false)==72;
 }
 @FUNCTION@
-void graph_test(){
+void graph_test(bool enabled){
     ggml_backend_cuda_context ctx{};
     ggml_backend_cuda_buffer_context dev{0};
     buffer_t buf{&dev};
@@ -198,7 +199,7 @@ void graph_test(){
         qk.src[0]=&q;qk.src[1]=&k;out.src[0]=&qk;out.src[1]=&v;
         ggml_cgraph graph{5,{&q,&k,&qk,&v,&out}};
         auto actual=[&](){return q4r_gdp67(ctx,&graph,0);};
-        assert(actual()==(t>=2 && t<=4));
+        assert(actual()==(enabled && t>=2 && t<=4));
         for(auto p:{&q,&k,&v,&wq,&wk,&wv,&x,&out}){
             ++p->stride;assert(!actual());--p->stride;
         }
@@ -207,7 +208,7 @@ void graph_test(){
         ++gpu.cc;assert(!actual());--gpu.cc;
         ++ctx.curr_stream_no;assert(!actual());--ctx.curr_stream_no;
         ++dev.device;assert(!actual());--dev.device;
-        assert(actual()==(t>=2 && t<=4));
+        assert(actual()==(enabled && t>=2 && t<=4));
     }
 }
 """
@@ -216,21 +217,24 @@ def simulate(unit=None):
     trial=(here.parent/'test67/experts67_check.cuh').read_text(encoding='utf8')
     trial=trial[trial.index('static bool q4r67_trial'):trial.index('static bool q4r67_check')]
     gate=hip70.GDP_CALL.split('    if(run70) {')[0]+gdp72.GATE
-    graph='void graph_test(){}'
+    graph='void graph_test(bool){}'
     if unit:
         src=unit.read_bytes().decode()
-        out=gdp72.transform(src)
+        import hip72
+        out=hip72.combine(src)
         for part in (hip70.GDP,gdp72.KERNEL,gdp72.LAUNCH,gdp72.CHECK,gate,trial,hip69.flag):
             assert part in out,part[:80]
         assert 'q4r70_interval(run72 ? 15 : run70 ? 4 : overlap ? 10 : 9);' in out
         outer=unit.with_name('ggml-cuda.cu').read_bytes()
         assert hashlib.sha256(outer).hexdigest()=='f5f0e5d20e65fadc2b480c3fa855ffb9dae369729a0191dc530841a89f2d76cd'
-        s=outer.decode()
+        s=hip72.dispatch(outer.decode())
+        names=s.split('static const char * names70[]=',1)[1].split('};',1)[0].split(',')
+        assert names[15]=='"gdp72"' and 'Q4R_SAMPLE72' in s
         a=s.index('static bool q4r_gdp67(')
         graph=GRAPH.replace('@FUNCTION@',s[a:s.index('\n}',a)+2])
     check='const bool failed=[&]()->bool{\n'+gdp72.CHECK.split(' else if(run70)')[0]+'\nreturn false;'
     code=DRIVER.replace('@KERNEL@',hip70.GDP+gdp72.KERNEL).replace('@POLICY@',trial+hip69.flag)
-    code=code.replace('@GATE@',gate.replace('!bad72.load()', '!disable').replace('static std::atomic<bool> bad72{false};',''))
+    code=code.replace('@GATE@',gate.replace('    const bool run72=', '    bad72.store(disable);\n    const bool run72='))
     code=code.replace('@GRAPH@',graph).replace('@CHECK@',check)
     env={k:v for k,v in os.environ.items() if not k.startswith(('Q4R_','STRIX_','NEMO_','GGML_'))}
     fast=dict(Q4R_GDP67='1',Q4R_GDP70='1',Q4R_TEST72='1',Q4R_GDP72='1')
@@ -242,6 +246,11 @@ def simulate(unit=None):
             cases.append((fallback,{**fast,key:invalid}))
     for key in ('Q4R_TEST67','Q4R_TEST68','Q4R_TEST69','Q4R_TEST70','Q4R_TEST71','STRIX_MMVQ_SK'):
         cases.append((70 if key=='Q4R_TEST71' else 67,{**fast,key:'0'}))
+    graph_cases=[(False,{'Q4R_GDP67':'0'}),(False,{'Q4R_PROFILE':'0'}),
+                 (False,{'Q4R_COMPAT45':'1'}),(False,{'NEMO_QKV_PACK':'0'}),
+                 (False,{'STRIX_MMVQ_I8':'0'}),(False,{'STRIX_MMVQ_I8_CHECK':'0'}),
+                 (False,{'Q4R_NANO_CHECK67':'1'}),(True,{'Q4R_NANO_CHECK67':'1','GGML_CUDA_DISABLE_GRAPHS':'1'}),
+                 (False,{'Q4R_GDP_PARALLEL67':'1','GGML_CUDA_DISABLE_GRAPHS':'1'})]
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/'probe.cpp'
         exe=path.with_suffix('')
@@ -257,9 +266,17 @@ def simulate(unit=None):
             if not mutate:
                 for expected,overrides in cases:
                     subprocess.run([exe,str(expected)],env={**env,**overrides},check=True,timeout=10)
-            subprocess.run([exe],env={**env,**fast},check=True,timeout=90)
+                if unit:
+                    for enabled,overrides in graph_cases:
+                        subprocess.run([exe,'graph',str(int(enabled))],env={**env,**fast,**overrides},check=True,timeout=10)
+            run=subprocess.run([exe],env={**env,**fast},check=True,timeout=90,stderr=subprocess.PIPE,text=True)
+            if not mutate:
+                assert run.stderr.count('equal=1')==1 and run.stderr.count('equal=0')==3,run.stderr
+                assert run.stderr.count('fallback=gdp70')==1 and run.stderr.count('fallback=native')==2,run.stderr
+            else:
+                assert not run.stderr,run.stderr
     print('PASS72 GDP',len(cases),'policies, 152064 outputs, mutation and mismatch fallback, graph:',
-          'PASS' if unit else 'NOT_RUN')
+          f'PASS (+{len(graph_cases)} veto/check cases)' if unit else 'NOT_RUN')
 
 if __name__=='__main__':
     simulate(Path(sys.argv[1]) if len(sys.argv)>1 else None)

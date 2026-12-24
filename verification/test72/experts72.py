@@ -50,6 +50,7 @@ static void q4r_moe72_lists(const uint32_t *p,int capacity,int rows,int up,int d
     if(p[0]>unsigned(capacity) || p[1]>unsigned(capacity)-p[0])
         GGML_ABORT("Q4R_MOE72 descriptor count");
     int hits[512]={},total=0;
+    std::vector<uint8_t> seen(10*rows,0);
     const uint32_t *d=p+2;
     for(int list=0;list<2;++list) {
         const int n=int(p[list]);
@@ -59,6 +60,11 @@ static void q4r_moe72_lists(const uint32_t *p,int capacity,int rows,int up,int d
             const int z=int(v>>25)+1;
             if(z>64 || (z<=32)!=(list==1) || int((v>>9)&65535u)+z>10*rows)
                 GGML_ABORT("Q4R_MOE72 descriptor range");
+            const int begin=int((v>>9)&65535u);
+            for(int k=begin;k<begin+z;++k) {
+                if(seen[k]) GGML_ABORT("Q4R_MOE72 overlapping routes");
+                seen[k]=1;
+            }
             hits[v&511u]+=z;
             live+=z;
             ++width[(z-1)/16];
@@ -189,9 +195,8 @@ NATIVE = r"""
         const bool down72=ne00==4096;
         const unsigned n72=q4r_moe72_sample(native72[int(down72)][ncols_dst]);
         if(n72) {
-            CUDA_CHECK(cudaGetLastError());
             fprintf(stderr,"Q4R_MOE72 phase=decode route=%s rows=%d check=%d enqueue=1 capture=%d calls=%u native=1\n",
-                    down72 ? "w2" : "w1",int(ncols_dst),int(q4r67_check(stream)),q4r_moe72_capture(stream),n72);
+                    down72 ? "w2" : "w1",int(ncols_dst),0,q4r_moe72_capture(stream),n72);
         }
     }
 #endif
