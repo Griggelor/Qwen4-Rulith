@@ -1,0 +1,34 @@
+{
+  "synthetic_cpu_only": true,
+  "numpy": "2.3.5",
+  "gpu": "NOT_RUN",
+  "hidden": 3072,
+  "scores": 128,
+  "synthetic_vocabulary": 512,
+  "results": [
+    {
+      "pairs": 64,
+      "resident_matrix_bytes": 3244032,
+      "samples": 21,
+      "predict_us_median": 492.2,
+      "verify_update_us_median": 1663.2,
+      "total_us_median": 2298.1
+    },
+    {
+      "pairs": 128,
+      "resident_matrix_bytes": 6553600,
+      "samples": 21,
+      "predict_us_median": 941.8,
+      "verify_update_us_median": 3110.4,
+      "total_us_median": 3898.3
+    },
+    {
+      "pairs": 256,
+      "resident_matrix_bytes": 13369344,
+      "samples": 21,
+      "predict_us_median": 1684.5,
+      "verify_update_us_median": 6474.9,
+      "total_us_median": 8059.9
+    }
+  ]
+}

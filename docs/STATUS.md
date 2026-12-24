@@ -2,9 +2,11 @@
 
 [Entwicklung test69-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Roadmap](ROADMAP.md) · [Test68 als Basis](TEST68.md)
 
-Experimenteller Test69 in Arbeit. Der bisherige geprüfte Test68 bleibt nutzbar. Expertenpfade und Server in nativer Prüfung. Neue MTP-Kandidatenauswahl und eine anfragebezogene Online-Prognose im Schattenbetrieb. Gesamtpaket und Hardwareabnahme offen.
+Experimenteller Test69 in Arbeit. Der bisherige geprüfte Test68 bleibt nutzbar. Expertenpfade und Server in nativer Prüfung. CPU-Prüfung bestanden. Die neue MTP-Kandidatenauswahl und die anfragebezogene Online-Prognose werden im Windows-Bau geprüft. Der Starter prüft das Embedding-Format. Gesamtpaket und Hardwareabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · [CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772165/job/159408604520) einschließlich der kompakten und vollständigen Referenz bestanden. [JIT und Grenzen](../verification/test69/jit/README.md) · [D2](../verification/test69/d2/README.md). Der Starter liest für die Online-Probe nur zusätzlich den GGUF-Tensorkatalog bis zum Einbettungseintrag. Unbekannte Formate lassen den Versuch aus. Ein Einbau mit optionalem Test69-Check und Test69-Base im selben Programm. Windows-Profiltest auf dem unveränderten Test67-Backend gestartet.
 
 24.12.2026 · [Just-in-Time Speculative Decoding](https://arxiv.org/abs/2612.35758) als Referenz und als kompakter Messversuch mit echter NextN-Zeile, Token-Embedding und festem Logit-Ausschnitt. Der Messversuch ändert die Vorschläge und Ziehungen nicht. Beim MTP-Kopf bleibt der bestehende Sampler für unklare Rangfolgen zuständig. Nach lokalem Quellabgleich Windows-Bau und getrennte, nicht exportierte Miniaturprobe gestartet.
 

@@ -1,0 +1,76 @@
+{
+  "synthetic_cpu_only": true,
+  "nano_weights": "NOT_RUN",
+  "gpu": "NOT_RUN",
+  "studio": "NOT_RUN",
+  "linear": {
+    "seed": 69,
+    "steps": 256,
+    "hidden": 64,
+    "vocab": 96,
+    "subset": 24,
+    "kept": 81,
+    "rejected": 175,
+    "output_law_checks": 256,
+    "support_mass": 0.3602942,
+    "overlap_online": 0.3037424,
+    "overlap_frozen_on_same_prefixes": 0.2301912,
+    "projection_tv_max_below_1e_10": true,
+    "projection_tv_max": 0.0,
+    "argmax_differences": 0
+  },
+  "rounded": {
+    "seed": 69,
+    "steps": 256,
+    "hidden": 64,
+    "vocab": 96,
+    "subset": 24,
+    "kept": 72,
+    "rejected": 184,
+    "output_law_checks": 256,
+    "support_mass": 0.3293019,
+    "overlap_online": 0.27218,
+    "overlap_frozen_on_same_prefixes": 0.2324279,
+    "projection_tv_max_below_1e_10": false,
+    "projection_tv_max": 0.0069522467,
+    "argmax_differences": 1
+  },
+  "state": [
+    {
+      "hidden": 3072,
+      "budget": 6144,
+      "outputs": 3072,
+      "state_bytes": 754974720
+    },
+    {
+      "hidden": 3072,
+      "budget": 3072,
+      "outputs": 3072,
+      "state_bytes": 301989888
+    },
+    {
+      "hidden": 3072,
+      "budget": 256,
+      "outputs": 3072,
+      "state_bytes": 19398656
+    },
+    {
+      "hidden": 3072,
+      "budget": 256,
+      "outputs": 128,
+      "state_bytes": 13369344
+    },
+    {
+      "hidden": 3072,
+      "budget": 128,
+      "outputs": 128,
+      "state_bytes": 6553600
+    },
+    {
+      "hidden": 3072,
+      "budget": 64,
+      "outputs": 128,
+      "state_bytes": 3244032
+    }
+  ]
+}
