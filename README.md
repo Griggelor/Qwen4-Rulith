@@ -1,12 +1,14 @@
 # Qwen4-Rulith
 
-**Test69 für die Radeon 8060S** · **[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)**
+**Test70 für die Radeon 8060S** · **[Test70-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/artifacts/17773727265)**
 
-[Studio-Start](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Log](docs/TEST69.md) · [Gufo und JIT](docs/GUFO69.md) · [49 Aufgaben](docs/COVERAGE69.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+[Start in Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Acht Änderungen und Logauswertung](docs/TEST70.md) · [Roadmap](docs/ROADMAP.md) · [49 Aufgaben](docs/COVERAGE70.md) · [Status](docs/STATUS.md)
 
-**[Feldlauf ausgewertet](docs/FIELD69.md)** · Acht abgeschlossene Antworten in Studio, zehn GPU-Bildbatches ohne CPU-Rettung. 982,20 neue Positionen/s im großen Prompt und 31,01 Ausgabetokens/s im langen Verlauf. Die [Gesamtroadmap für Test70](docs/ROADMAP.md) priorisiert die vollen Prefill-Blöcke, das Zielmodell und die Zeit pro bestätigtem Token.
+Ein experimentelles Windows-Paket für Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast fordert die gemeinsame QKV-Projektion im Prefill, gebündelte GDP-Produkte für die Ausgabe und kompakte probabilistische MTP-Kandidaten automatisch an. Das Wörterbuch kann eine bestätigte Quelle über mehrere Prüfungen fortsetzen. Die Bildprojektion behält BF16 mit FP32-Akkumulation.
 
-Ein experimentelles Paket für Nano mit separatem Q8_0-MTP-Kopf, UD-Q4_K_XL, BF16 mit FP32-Akkumulation für Bilder und verifiziertem Wörterbuch. P2 und E2 wurden im Dispatch beobachtet. Der kompakte MTP-Pfad blieb im probabilistischen Modus gesperrt, der Online-Beobachter war aus. Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. GPU-Parität, Antwortqualität und kontrollierter Tempovorteil bleiben offen. [Test68](docs/TEST68.md) · [Frühere Test67-Pakete](docs/RADEON67.md)
+**Ein Fast-Lauf mit Batch und Microbatch 2.048 genügt für den Einstieg.** Die Windows-Tests mit synthetischen Modellen, der unabhängige Archivabgleich und beide Scanner sind durch. Reale Ausgabequalität, GPU-Parität und Durchsatz von Test70 sind offen. Die letzte [Feldmessung mit Test69](docs/FIELD69.md) erreichte 982,20 neue Positionen/s im großen Prompt und 31,01 Ausgabetokens/s im langen Verlauf.
+
+[Gufo und JIT](docs/GUFO69.md) · [Test69](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
 
 ## Vergleich mit Test67
 

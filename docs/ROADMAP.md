@@ -1,6 +1,6 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
-**Test70 · 24.12.2026** · [Start in Studio](START_HERE.md) · [Acht Änderungen und Prüfungen](TEST70.md) · [Stand aller 49 Aufgaben](COVERAGE70.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Messbasis Test69](FIELD69.md) · [Gufo und JIT](GUFO69.md)
+**Test70 · 24.12.2026** · [Test70-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/artifacts/17773727265) · [Start in Studio](START_HERE.md) · [Acht Änderungen und Prüfungen](TEST70.md) · [Stand aller 49 Aufgaben](COVERAGE70.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Messbasis Test69](FIELD69.md) · [Gufo und JIT](GUFO69.md)
 
 **Zuerst ein vollständiger Fast-Lauf mit 2.048/2.048.** Unverändert Nano UD-Q4_K_XL, separater Q8_0-Kopf, Bildprojektor, positive Temperatur und ein Slot. Die ersten Vergleiche gelten dem 6.001er-Text, den 48 vollen Blöcken im großen Prompt und dem Ertrag der Zielprüfung im langen Verlauf. Die Zahlen in der Zieltabelle stammen aus Test69. Test70 hat noch keine Gerätemessung.
 

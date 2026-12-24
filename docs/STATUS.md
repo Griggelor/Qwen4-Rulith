@@ -1,8 +1,10 @@
 # Test70 · Nano auf Windows und gfx1151
 
-**Paketprüfung läuft.** [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51592178060), [CPU-Probe](../verification/test70/synthetic.json) und [HIP](../verification/test70/hip.json) bestanden. [Test70](TEST70.md) · [Roadmap](ROADMAP.md). Noch keine Freigabe auf der Radeon.
+**[Test70-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/artifacts/17773727265)** · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Acht Änderungen und Log](TEST70.md) · [Roadmap](ROADMAP.md) · [49 Aufgaben](COVERAGE70.md). Server `221d09dc`, HIP `04989795`, Paket `2eda4e18`. Windows-Bauten, synthetische CPU-Tests, Archivprüfung und beide Scanner bestanden. **Nächster Versuch** ist ein Fast-Lauf mit 2.048/2.048 und einem Log. Studio, Radeon-Parität, reale Bildqualität und Leistung von Test70 sind offen. [Letzte Feldmessung](FIELD69.md).
 
 ## Verlauf
+
+24.12.2026 · Der [vollständige Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077) ist bestanden. Download mit SHA-256 abgeglichen, unabhängig rekonstruiert und alle 334 Dateihashes im Manifest geprüft. 329 von 335 Dateien sind gegenüber Test69 identisch. 4.334 lokale Symbolverweise überprüft. Die gfx1151-Analyse stimmt mit der HIP-Bibliothek im ZIP überein. Defender sieben Prüfungen und ClamAV 336 Dateien ohne Fund. [Nachweis](../verification/test70/complete.json).
 
 24.12.2026 · Der [erste Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599344550) stoppte vor dem Export. Der Ubuntu-Compiler lehnte im isolierten C++17-Test die Zuweisung einer leeren Initialisierungsliste ab. Explizit ein frisch initialisiertes Reglerobjekt zugewiesen. Lokale Prüfung erneut bestanden, inklusive Wörterbuch aus dem erzeugten Server. Beide Windows-Binärdateisätze bleiben unverändert.
 

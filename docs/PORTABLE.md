@@ -1,5 +1,21 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test70 · Nano in Unsloth Studio
+
+**[Test70-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/artifacts/17773727265)** · [Start](START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077) · [Paketnachweis](../verification/test70/complete.json)
+
+| Eigenschaft | Wert |
+|---|---|
+| Archiv | 153779003 Byte, 335 Dateien, laut GitHub verfügbar bis 2027-01-23T14:01:12Z |
+| SHA-256 | `b7c4f8d2ca7596f7df6ec2b1fb7a30eee5db3f0e267696acc3d95825cd13a002` |
+| Paketquellen | [`2eda4e18f41b4b96167b8aee54279a5fc5bb5386`](https://github.com/Griggelor/Qwen4-Rulith/tree/2eda4e18f41b4b96167b8aee54279a5fc5bb5386) |
+| Windows-Server | [`221d09dc`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51592178060) · [Prüfsummen](../verification/test70/server.json) |
+| HIP | [`04989795`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596) · [Prüfsummen](../verification/test70/hip.json) · [gfx1151](../verification/test70/hip70_isa.json) |
+| Windows-HTTP | [161 isolierte CPU-Anfragen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51595346399) · [Ergebnisse](../verification/test70/synthetic.json) |
+| Scanner | [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/job/159486752910) und [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/job/159486752914) ohne Fund |
+
+Nach erneutem Download und [Rekonstruktion](../verification/test70/verify_archive.py) waren 329 Dateien bytegleich mit Test69, darunter MTMD, beide .kpack-Dateien und die Lizenzdateien. Geändert wurden `START_HIER.txt`, `hip/ggml-hip.dll`, `hip/llama-common.dll`, `hip/llama-server-impl.dll`, `hip/llama-server.exe`, `portable-manifest.json`. Alle 334 Dateihashes im Manifest geprüft. 23 x64-Programme und Bibliotheken und 4334 statische lokale Symbolverweise überprüft. Dynamisches Laden ist nur im Rahmen der Windows-Proben erfasst. GPU-Parität, reale Bildqualität, Leistung und Studio-Betrieb stehen aus. [Testprotokoll](TEST70.md)
+
 ## Test69 · Nano in Unsloth Studio
 
 **[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)** · [Start](START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107) · [Paketnachweis](../verification/test69/complete.json)
