@@ -40,7 +40,7 @@ def nums(f,names):
 
 def variant(report):
     c=report['config']
-    require(c['profile']=='Fast' and c['load_options']<=1)
+    require(c['profile']=='Fast' and c['load_options']<=2)
     if c['base']:
         require(report['variant']==BASE)
         return BASE
@@ -68,12 +68,17 @@ def parse(stream):
     signals=Counter()
     inherited=set()
     overrides=[]
+    tensor_modes=[]
     # Ignore unrelated lines (including names and timestamps) for duplicate detection.
     digest=sha256()
 
     def feed():
         for raw in stream:
             s=field72.ANSI.sub('',raw)
+            if 'load_tensors: loading model tensors,' in s:
+                parsed=re.search(r'\(load_mode = ([a-z+]+)\)\s*$',s)
+                require(parsed and parsed[1]=='none')
+                tensor_modes.append(parsed[1])
             m=field72.TAG.search(s)
             if not m or m[1] not in MARKERS:
                 yield s
@@ -144,6 +149,9 @@ def parse(stream):
     require(report['status']=='OBSERVED' and report['build_verified'] and not report['checks'])
     label=variant(report)
     c=report['config']
+    # Studio can pass --load-mode twice. Require two actual none-mode tensor
+    # loads in this case, and the same option and load counts in both runs.
+    if c['load_options']==2:require(tensor_modes==['none','none'])
     g=global_rows
     for tag in ('RADEON67','TEST68','TEST69','TEST70','TEST71'):
         require(g[tag]['profile']=='Fast' and g[tag]['requested']=='1')
@@ -219,8 +227,8 @@ def parse(stream):
         rows.append((row['prompt'],row['pp_us'],row['generated']-1,row['tg_us']))
     require(rows)
     settings=(g['TEST63']['build'],nums(p,PROFILE),nums(e,'n_min n_max'),nums(g['WIDTH66'],'auto rollback'),
-              nums(g['TEST69'],'embedding shadow'),c['load_options'],mode)
-    return dict(label=label,settings=settings,geometry=geometry,observers=observers,signals=signals,
+              nums(g['TEST69'],'embedding shadow'),c['load_options'],mode,len(tensor_modes))
+    return dict(label=label,load_options=c['load_options'],tensor_loads=len(tensor_modes),settings=settings,geometry=geometry,observers=observers,signals=signals,
                 rows=rows,fingerprint=digest.digest(),calibrations=report['calibrations'])
 
 
@@ -295,7 +303,8 @@ def compare(runs):
                 comparison='bundle' if label in BUNDLES else 'single_switch',
                 pairs=len(fast),minimum_pairs=len(fast)>=3,requests_per_run=len(first['rows']),
                 calibration_exclusions_per_run=first['calibrations'],observer_present=observer,
-                observer_matched=observers['Fast']==observers[label],load_mode_matched=label!=BASE,
+                observer_matched=observers['Fast']==observers[label],load_mode_matched=label!=BASE or first['tensor_loads']==2,
+                duplicate_load_options=first['load_options']==2,confirmed_none_loads=first['tensor_loads'],
                 pairs_with_path_signal=paths,metrics=totals,per_turn=[report(j) for j in range(len(first['rows']))],
                 more_pairs_needed=len(fast)<3 or totals['tg_per_s']['ranges_overlap'] or totals['pp_us']['ranges_overlap'],
                 content_verified=False,quality_verified=False,gpu_execution_verified=False,

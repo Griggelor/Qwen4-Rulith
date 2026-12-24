@@ -79,6 +79,7 @@ def audit(lines):
     tl=Timeline()
     errors,skips,checks=Counter(),Counter(),Counter()
     enqueue,census,groups,paths=(defaultdict(Counter) for _ in range(4))
+    evidence=defaultdict(Counter)
     graph,marks,steps,rounds,done,closed={},defaultdict(dict),{},{},{},{}
     bad,calibration=set(),set()
     pending=defaultdict(dict)
@@ -151,6 +152,7 @@ def audit(lines):
                 i=n('sample')
                 guard(f['mode'] in ('direct','capture','replay') and f['path'] in PATHS[tag] and n('count')>0)
                 guard(f['path'] not in marks[i])
+                add(evidence,f['path'],observed=1,observed_intervals=n('count'))
                 marks[i][f['path']]=(n('graph'),n('first_rows'),f['mode'],n('count'),us(f['raw_us']))
             elif tag=='MOE72':read_experts(f,enqueue,census,pending,wide)
             elif tag=='GDP72':
@@ -163,7 +165,12 @@ def audit(lines):
                 checks['gdp72/'+str(n('rows'))]+=1
             else:
                 guard(n('equal')==1)
-                checks[tag]+=1
+                shape=n('rows')
+                route=f.get('route',f.get('path','default'))
+                # Preserve only an enumerated route, never echo a free-form name.
+                if route not in ('w1','w2','paired','mmb','gdp','default'):route='other'
+                if tag=='COMPARE71':guard(n('previous')==1 and route in ('w1','w2') and 2<=shape<=4)
+                checks[f'{tag}/{route}/{shape}']+=1
         except (ValueError,TypeError,KeyError,IndexError,OverflowError):
             errors[tag]+=1
             if tag.startswith('SAMPLE') and re.fullmatch(r'[0-9]{1,19}',f.get('sample','')): tl.bad.add(n('sample'))
@@ -215,16 +222,20 @@ def audit(lines):
         add(groups,key,samples=1,**raw)
         assigned+=1
         for path,(_,_,_,count,elapsed) in m.items():
+            add(evidence,path,assigned=1,assigned_intervals=count)
             add(paths,key+'/'+path,samples=1,intervals=count,raw_us=elapsed)
     skips['orphan_marks']+=len(marks.keys()-tl.frames.keys())
     skips['orphan_gpu']+=len(tl.raw.keys()-tl.frames.keys())
+    for k,v in evidence.items():
+        v['unassigned']=v['observed']-v['assigned']
+        v['unassigned_intervals']=v['observed_intervals']-v['assigned_intervals']
     pin=here/'server.json'
     pinned=bool(pin.is_file() and json.loads(pin.read_bytes())['commit']==build)
     if cfg and build and pin.is_file() and not pinned:errors['wrong_build']+=1
     return dict(status='INVALID' if errors else 'OBSERVED' if cfg and pinned and assigned else 'INCOMPLETE',
         profile=cfg,build_verified=pinned,eligible=len(eligible),calibrations=len(calibration),invalid=dict(errors),
         graph_records=len(graph),assigned=assigned,skips=dict(+skips),checks=dict(checks),enqueue=dump(enqueue),
-        expert_check=dump(census),groups_us=dump(groups),path_subsets_us=dump(paths),speed_qualified=False)
+        path_coverage=dump(evidence),expert_check=dump(census),groups_us=dump(groups),path_subsets_us=dump(paths),speed_qualified=False)
 
 if __name__=='__main__':
     with open(sys.argv[1],encoding='utf-8-sig',errors='replace') as f:report=audit(f)

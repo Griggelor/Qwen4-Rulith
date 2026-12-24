@@ -45,6 +45,17 @@ class TestGPU(unittest.TestCase):
             self.assertEqual(run((base+check).replace(a,b))['status'],'INVALID',a)
         for i in [0,1,2,3,4,6,7,8,9]:
             self.assertEqual(run(base+base.splitlines()[i])['status'],'INVALID',i)
+    def test_path_controls(self):
+        old='Q4R_COMPARE71 route=w1 rows=3 values=40960 equal=1 previous=1'
+        native='Q4R_CHECK67 route=w1 rows=3 values=40960 equal=1'
+        r=run(base+old+'\n'+native)
+        self.assertEqual(r['checks'],{'COMPARE71/w1/3':1,'CHECK67/w1/3':1})
+        self.assertEqual(r['path_coverage']['gdp72']['assigned_intervals'],32)
+        r=run(base.replace('tick_us=125','tick_us=0'))
+        self.assertEqual(r['path_coverage']['gdp72']['unassigned_intervals'],32)
+        self.assertEqual(run(base+old.replace('previous=1','previous=0'))['status'],'INVALID')
+        self.assertEqual(run(base+native.replace('equal=1','equal=0'))['status'],'INVALID')
+
     def test_block(self):
         pp='\n'.join(l for l in base.splitlines() if not ('ROUND63' in l or 'STEP72' in l)).replace('round=1','round=0')
         line='\nQ4R_BLOCK64 req=959 start=65537 last=65539 rows=3 guard_begin=170 guard_end=190 end=201 output=0'

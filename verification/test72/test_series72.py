@@ -143,6 +143,18 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse(bad)
 
+    def test_duplicate_loader(self):
+        marker='I load_tensors: loading model tensors, this can take a while... (load_mode = none)'
+        a=[s.replace('options=1','options=2') for s in fixture()]
+        b=[s.replace('options=1','options=2') for s in fixture('Test72-Base',95)]
+        r=compare([parse(a+[marker]*2),parse(b+[marker]*2)])
+        self.assertTrue(r['duplicate_load_options'] and r['load_mode_matched'])
+        self.assertFalse(r['performance_approved'])
+        for bad in (a,b,a+[marker],b+[marker]*3,a+[marker,marker.replace('none','mmap')]):
+            with self.assertRaises(ValueError):parse(bad)
+        with self.assertRaises(ValueError):
+            compare([parse(a+[marker]*2),parse(fixture('Test72-Base',95)+[marker]*2)])
+
     def test_multiturn(self):
         def multi(label,us,calibration=True,observer=True):
             rows=fixture(label,us)
