@@ -1,0 +1,43 @@
+{
+  "commit": "8929bf9ac10d0ee0aa63ebb44706876de1f3dcf8",
+  "run": 51648972930,
+  "id": 17794641599,
+  "label": "internal-test73-server-inputs",
+  "digest": "d1208e67620e1ac59986e598c0bc207326370ed28b65762d217e2c14251181b4",
+  "server": {
+    "common/speculative.cpp": {
+      "bytes": 257921,
+      "sha256": "068411e77303057f92dc666e8ed593ce2ded87799934d7763d71f2ec8b483df7"
+    },
+    "tools/server/health63r3.h": {
+      "bytes": 3693,
+      "sha256": "e8f7b60250386a3118a14991ac9cb1849e31210bd7291f27b9ec369d8f04669a"
+    },
+    "tools/server/server-common.cpp": {
+      "bytes": 100705,
+      "sha256": "9107aa381c508820fda9c6ccf974c9f3c2521bc905b4d97cf5b828de9282760e"
+    },
+    "tools/server/server-context.cpp": {
+      "bytes": 834062,
+      "sha256": "dac34bfd29f8f6b76a7996a5846d2d8287c780ecf5a982ad0fb3cea975ac68e2"
+    },
+    "tools/server/server.cpp": {
+      "bytes": 68046,
+      "sha256": "4c6ff9e9a8e2c8e5a8db6ba125e7512a4789cfb2718c9c4cb896739f368f9c52"
+    },
+    "tools/server/vision63r4.h": {
+      "bytes": 7541,
+      "sha256": "2bb0cfa20cae17a99758473e01c8faf7b3a248f8fb2c8f0f0ef14ceadaea0954"
+    }
+  },
+  "images": {
+    "llama-common.dll": {
+      "bytes": 6742528,
+      "sha256": "dfec4b8e61a2e88b03ce109f8818d6f3d42434412e1338065ad8121b22212f31"
+    },
+    "llama-server-impl.dll": {
+      "bytes": 5591552,
+      "sha256": "e2e9b4bfd6670af4245619aa7ac1b6a1850f5b53fdc18c7b589ef06f37e0e479"
+    }
+  }
+}

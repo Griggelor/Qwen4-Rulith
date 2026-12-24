@@ -1,0 +1,258 @@
+{
+  "cases": [
+    {
+      "full": 5,
+      "keys": 0,
+      "mixed": 0,
+      "on": 0,
+      "pure": [
+        16,
+        8,
+        8
+      ],
+      "sparse": 7
+    },
+    {
+      "full": 1,
+      "keys": 1,
+      "mixed": 1,
+      "on": 0,
+      "pure": [
+        17,
+        8,
+        7
+      ],
+      "sparse": 11
+    },
+    {
+      "full": 1,
+      "keys": 2,
+      "mixed": 2,
+      "on": 0,
+      "pure": [
+        18,
+        8,
+        6
+      ],
+      "sparse": 11
+    },
+    {
+      "full": 1,
+      "keys": 3,
+      "mixed": 3,
+      "on": 0,
+      "pure": [
+        19,
+        8,
+        5
+      ],
+      "sparse": 11
+    },
+    {
+      "full": 1,
+      "keys": 2,
+      "mixed": 2,
+      "on": 0,
+      "pure": [
+        18,
+        8,
+        6
+      ],
+      "sparse": 11
+    },
+    {
+      "full": 1,
+      "keys": 1,
+      "mixed": 1,
+      "on": 0,
+      "pure": [
+        17,
+        8,
+        7
+      ],
+      "sparse": 11
+    },
+    {
+      "full": 1,
+      "keys": 3,
+      "mixed": 3,
+      "on": 0,
+      "pure": [
+        19,
+        8,
+        5
+      ],
+      "sparse": 11
+    },
+    {
+      "full": 5,
+      "keys": 0,
+      "mixed": 0,
+      "on": 0,
+      "pure": [
+        16,
+        8,
+        8
+      ],
+      "sparse": 7
+    },
+    {
+      "executed": 0,
+      "full": 5,
+      "keys": 0,
+      "mixed": 0,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 0,
+      "proposed": 0,
+      "pure": [
+        16,
+        8,
+        8
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 7
+    },
+    {
+      "executed": 0,
+      "full": 1,
+      "keys": 1,
+      "mixed": 1,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 4,
+      "proposed": 0,
+      "pure": [
+        17,
+        8,
+        7
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 11
+    },
+    {
+      "executed": 0,
+      "full": 1,
+      "keys": 2,
+      "mixed": 2,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 4,
+      "proposed": 0,
+      "pure": [
+        18,
+        8,
+        6
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 11
+    },
+    {
+      "executed": 0,
+      "full": 1,
+      "keys": 3,
+      "mixed": 3,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 4,
+      "proposed": 0,
+      "pure": [
+        19,
+        8,
+        5
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 11
+    },
+    {
+      "executed": 0,
+      "full": 1,
+      "keys": 2,
+      "mixed": 2,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 4,
+      "proposed": 0,
+      "pure": [
+        18,
+        8,
+        6
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 11
+    },
+    {
+      "executed": 0,
+      "full": 1,
+      "keys": 1,
+      "mixed": 1,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 4,
+      "proposed": 0,
+      "pure": [
+        17,
+        8,
+        7
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 11
+    },
+    {
+      "executed": 0,
+      "full": 1,
+      "keys": 3,
+      "mixed": 3,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 4,
+      "proposed": 0,
+      "pure": [
+        19,
+        8,
+        5
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 11
+    },
+    {
+      "executed": 0,
+      "full": 5,
+      "keys": 0,
+      "mixed": 0,
+      "on": 1,
+      "overridden": 0,
+      "pairs": 0,
+      "proposed": 0,
+      "pure": [
+        16,
+        8,
+        8
+      ],
+      "pure72": 0,
+      "selected": 0,
+      "selected72": 0,
+      "sparse": 7
+    }
+  ],
+  "commit": "9ab61587a4aac14cb82414666be2ca8a2510b546",
+  "device": "cpu",
+  "exact": 16,
+  "output_tokens": 1440,
+  "run": 51650724655,
+  "synthetic": true
+}

@@ -36,3 +36,11 @@ Die [Windows-Matrix](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/5165
 | Wörterbuch aus | Kein Wörterbuchbericht | 0 |
 
 Jede feste Breite lief in der ersten Aufgabe genau 32-mal und ohne andere MTP-Breite. Die feste Vorgabe schaltet zugleich den Kopierregler ab. Die große Differenz bei der zweiten Aufgabe zeigt, weshalb die [Serienauswertung](series73.py) feste Breiten als gekoppelten Vergleich behandelt. Weniger angebotene Tokens allein beweisen weder weniger Gesamtkosten noch eine kürzere Antwortzeit. Der kleine CPU-Server bildet keine Radeon-Latenzen ab.
+
+## Erreichbarkeit des Paarvergleichs
+
+Der [weitere Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51650724655) verwendet [Schlüssel für hypothetische Fortsetzungen](sparse_http.py). Bei der Startbreite drei erzeugen die Schlüssel nach genau einem MTP-Vorschlag eine gemischte Kette. Eine solche Runde zählt bei der Wahl der Breite ausdrücklich nicht als reine Beobachtung. Die anderen Bedingungen einschließlich Haltezeit und Zulassung bleiben unverändert.
+
+In je acht Anfragen mit und ohne Paarregel waren alle 1.440 Ausgabetokens korrekt. Bei null Schlüsseln lagen nach der Startphase bereits drei ausreichend belegte Breiten vor. Mit einem, zwei oder drei Schlüsseln blieben für Breite drei genau sieben, sechs oder fünf reine Runden. Die beiden anderen Breiten erreichten jeweils acht oder mehr Beobachtungen. Die sechs solchen Fälle mit eingeschalteter Regel führten zu je vier, insgesamt 24 Paarvergleichen. Es gab keinen Wechselvorschlag. Die Verteilung reiner und gemischter Runden je Aufgabe war in beiden Einstellungen gleich. [Einzelergebnisse ohne Inhalte](sparse73.json).
+
+Die 24 Vergleiche sind Aufrufe der Regel. Das sind keine 24 unabhängigen Stichproben, ausgeführten Wechsel oder zusätzlichen Prüfungen. Bei der künstlichen Folge verwirft das Ziel jeden MTP-Start. Die bewusste positive Gegenprobe für Auswahl, Überstimmung und bestätigte Ausführung bleibt der [C++-Test mit vorgegebenen Kosten](width73.md). Für den Geräteversuch zuerst `pairs`, danach `proposed`, `selected` und `pure` prüfen. Ohne nachgewiesene Ausführung ist keine Wirkung des Wechsels belegt.
