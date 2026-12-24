@@ -1,0 +1,189 @@
+{
+  "commit": "cd333f2f2eac826d539b7d1b10f04070f872f676",
+  "device": "cpu",
+  "profiles": [
+    {
+      "comparisons": 30,
+      "copy_widths": [
+        2,
+        3,
+        5
+      ],
+      "dictionary": [
+        0,
+        117
+      ],
+      "exact": 2,
+      "mtp_rounds": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "pairs": 0,
+      "profile": "Fast",
+      "pure": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [],
+      "dictionary": [],
+      "exact": 2,
+      "mtp_rounds": {},
+      "pairs": 0,
+      "profile": "NoDict",
+      "pure": {},
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [],
+      "dictionary": [
+        0,
+        120
+      ],
+      "exact": 2,
+      "mtp_rounds": {},
+      "pairs": 0,
+      "profile": "Test71",
+      "pure": {
+        "1": 8,
+        "2": 16,
+        "3": 8
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [
+        2,
+        3,
+        5
+      ],
+      "dictionary": [
+        0,
+        118
+      ],
+      "exact": 2,
+      "mtp_rounds": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "pairs": 0,
+      "profile": "Test72",
+      "pure": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [
+        2,
+        3,
+        5
+      ],
+      "dictionary": [
+        0,
+        118
+      ],
+      "exact": 2,
+      "mtp_rounds": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "pairs": 0,
+      "profile": "Copy72",
+      "pure": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 30,
+      "copy_widths": [
+        2,
+        3,
+        5
+      ],
+      "dictionary": [
+        0,
+        117
+      ],
+      "exact": 2,
+      "mtp_rounds": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "pairs": 0,
+      "profile": "MTP72",
+      "pure": {
+        "1": 16,
+        "2": 8,
+        "3": 8
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [],
+      "dictionary": [
+        0,
+        216
+      ],
+      "exact": 2,
+      "mtp_rounds": {},
+      "pairs": 0,
+      "profile": "MTP1",
+      "pure": {
+        "1": 32
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [],
+      "dictionary": [
+        0,
+        216
+      ],
+      "exact": 2,
+      "mtp_rounds": {},
+      "pairs": 0,
+      "profile": "MTP2",
+      "pure": {
+        "2": 32
+      },
+      "tokens": 180
+    },
+    {
+      "comparisons": 0,
+      "copy_widths": [],
+      "dictionary": [
+        0,
+        216
+      ],
+      "exact": 2,
+      "mtp_rounds": {},
+      "pairs": 0,
+      "profile": "MTP3",
+      "pure": {
+        "3": 32
+      },
+      "tokens": 180
+    }
+  ],
+  "run": 51650259442,
+  "synthetic": true
+}

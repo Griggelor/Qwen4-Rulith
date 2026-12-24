@@ -10,3 +10,29 @@ Zwischen `BEGIN73_COST` und `END73_COST` läuft ein eigener CPU-Prozess mit zwei
 2. Im längeren Prompt folgen auf jeden der 45 Viererschlüssel eine passende Fortsetzung und vier falsche Werte. Die erste Ablehnung führt zur nächsten Entscheidung des Zielmodells. Theoretisch ist damit nach zwei Schritten der nächste Viererschlüssel verfügbar. Der Test verlangt mindestens sechs verwertbare schwache Kopierrunden. Restbudget, tatsächlich geprüfte Breiten, Zeitfilter und Ausweichwege bestimmen die erreichte Abdeckung.
 
 `PASS73_COST` nennt die beiden Anfrage-IDs und die verwertbaren Beobachtungen. Die IDs gelten nur innerhalb dieses Prozesses. Die gewählten Breiten, Zahl der Vergleiche und Wechsel sind Messwerte. Fehlende Vergleiche oder Wechsel bedeuten fehlenden Nachweis für den jeweiligen Zweig. Ein erfolgreicher Vergleich der Ausgaben gilt für diese künstliche Kette. Die abgeschalteten Residualupdates machen sie ungeeignet für Aussagen über die Qualität der Zustandsrücknahme. Dafür bleiben die ursprünglichen Serverprüfungen maßgeblich. Die CPU-Probe liefert keine Aussage zur Geschwindigkeit oder GPU-Parität.
+
+## Ergebnisse des Windows-Laufs
+
+Der [separate Windows-Lauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51648972960) bestand alle 163 Anfragen. [Zusammenfassung](synthetic.json) und [Abgleich](reconcile73.py) trennen die 1.493 verifizierten Runden der bisherigen 15 Prozesse von den 76 verifizierten Runden der Zusatzaufgaben. Von 90 Ausgabetokens je Zusatzaufgabe entfallen teilweise mehrere auf eine Prüfung. Es gibt auch Ausgaben außerhalb der spekulativen Runden.
+
+- Die ursprünglichen 161 Anfragen erzeugten drei reine MTP-Beobachtungen und keine vollständig vergleichbare schwache Kopie bei eingeschaltetem Regler.
+- Die erste Zusatzaufgabe ergab 16, 8 und 8 reine Runden bei Breite eins, zwei und drei. Test72 verglich fünfmal alle Breiten. In den sieben Fällen mit unvollständiger Basis war kein zusätzlicher Paarvergleich zulässig.
+- Die zweite Zusatzaufgabe ergab 44 direkte Kopierprüfungen. In den letzten beiden erlaubte das Restbudget nur noch vier und zwei Vorschläge. Diese sind von den 42 Reglerentscheidungen ausgeschlossen. Bei letzteren wurden 31 Zweier-, drei Dreier- und acht Fünferketten tatsächlich geprüft. In jeder Runde bestätigte das Ziel genau den ersten Vorschlag.
+- [Unabhängige Nachrechnung](replay_cost.py) mit rationalen Zeitquotienten aus den vorherigen Runden bestätigt alle 42 Entscheidungen. Weil der Präfixertrag in dieser Aufgabe stets gleich ist, genügt hier der Zeitvergleich. In den Runden 8, 10, 26 und 42 änderte eine Vergleichsprobe die Länge. 30 Vergleiche waren regulär. In den Runden 22, 30 und 38 verkürzte Test73 die von der älteren Basis vorgesehene Fünferprobe auf zwei. Das zeigt zugleich ein Risiko. Verlängert sich später der korrekte Präfix, kann die seltener geprüfte Fünferoption verzögert reagieren.
+- [Gegenproben](test_reconcile73.py) verwarfen zehn beschädigte Protokolle und den Tausch der Entscheidungen samt Kosten in Runde 11 und 14 bei vollkommen gleichen Summen. Eingabe für beide Skripte ist das vollständige synthetische Jobprotokoll über die Standardeingabe. Keine Feldlogs dafür verwenden.
+
+## Kontrollserie mit denselben Aufgaben
+
+Die [Windows-Matrix](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51650259442) prüfte die beiden Aufgaben in neun frischen Prozessen. Alle 18 Antworten mit zusammen 1.620 Tokens entsprachen vollständig der vorgegebenen Folge. [HTTP-Test](matrix_http.py) und [Messwerte](matrix73.json) verwenden die isolierte Test73-Serverfassung mit unterschiedlichen Schaltern. Die Bezeichnungen Test71 und Test72 stehen hier für die entsprechenden Regeln im selben Build.
+
+| Regel | Angebotene Wörterbuchtokens in Aufgabe 2 | Reguläre Test73-Vergleiche |
+|---|---:|---:|
+| Test73 Fast | 117 | 30 |
+| Test71 | 120 | 0 |
+| Test72 | 118 | 0 |
+| Nur Kopierwahl zurück auf Test72 | 118 | 0 |
+| Nur MTP-Wahl zurück auf Test72 | 117 | 30 |
+| Breite fest auf 1, 2 oder 3 | je 216 | 0 |
+| Wörterbuch aus | Kein Wörterbuchbericht | 0 |
+
+Jede feste Breite lief in der ersten Aufgabe genau 32-mal und ohne andere MTP-Breite. Die feste Vorgabe schaltet zugleich den Kopierregler ab. Die große Differenz bei der zweiten Aufgabe zeigt, weshalb die [Serienauswertung](series73.py) feste Breiten als gekoppelten Vergleich behandelt. Weniger angebotene Tokens allein beweisen weder weniger Gesamtkosten noch eine kürzere Antwortzeit. Der kleine CPU-Server bildet keine Radeon-Latenzen ab.
