@@ -1,12 +1,10 @@
-# Test69 · Nano auf Windows und gfx1151
+# Test70 · Nano auf Windows und gfx1151
 
-**[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)** · [Studio](START_HERE.md) · [Änderungen](TEST69.md) · [GitHub-Zweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix)
-
-**[Test69 im Feld](FIELD69.md) · [Test70 geplant](ROADMAP.md) · [Stand der 49 Aufgaben](COVERAGE69.md) · [Archiv](PORTABLE.md)**
-
-Der Studio-Lauf auf gfx1151 ist abgeschlossen. Acht Antworten, zehn GPU-Bildbatches ohne CPU-Rettung, 442 bestätigte Wörterbuch-Tokens. 982,20 neue Positionen/s im großen Prompt, 31,01 Ausgabetokens/s im langen Verlauf, 37,62/s im kurzen Chat. P2 und E2 haben Dispatch-Marker. P1 und P3 ohne positiven Nachweis, D2 im probabilistischen Profil gesperrt und JIT aus. GPU-Parität, kontrollierte Beschleunigung und inhaltliche Qualität bleiben offen. Test69 ist weiterhin der aktuelle experimentelle Download.
+**In Entwicklung.** [Feldbefund](FIELD69.md) · [Roadmap](ROADMAP.md) · [Letztes vollständiges Paket Test69](PORTABLE.md). Die neue Vorwahl trennt Kontrollen und Versuche. Der vollständige Test70-Bau steht aus.
 
 ## Verlauf
+
+24.12.2026 · Test70-Zweig von Test69 nach der Feldanalyse erstellt. Neuer [Starter](../verification/test70/launcher70.py) mit Fast, Check und Test69 als Vergleichsprofil. Erste native Starterprobe angefordert. Keine Gerätefreigabe.
 
 24.12.2026 · [Feldbefund](FIELD69.md) und [Paarprüfung](../verification/analysis69/paired.py) ergänzt. 58 Blöcke positionsgleich mit Test65. 48 volle Blöcke benötigen 85,074 statt 85,154 s. Im langen Verlauf sinken sowohl die Prüfzeit als auch der Ertrag pro Prüfung. Die [Gesamtroadmap](ROADMAP.md) priorisiert volle Blöcke, Zielmodell und Kosten je bestätigtem Token. Vier neue und 23 bestehende Auswertungstests bestanden. Stand der 49 Aufgaben unverändert. Kein Eingriff in Engine, Paket oder Pins.
 
