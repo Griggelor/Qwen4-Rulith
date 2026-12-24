@@ -1,0 +1,52 @@
+{
+  "consensus": {
+    "active": 2,
+    "agree": 2,
+    "ambiguous": 0,
+    "collisions": 0,
+    "kept": 4,
+    "misses": 0,
+    "offered": 4,
+    "probes": 4,
+    "requests": 2,
+    "stopped": 0,
+    "verified": 2
+  },
+  "cost_coverage": {
+    "consensus": 2,
+    "long": 626,
+    "mixed": 56,
+    "mtp": 496,
+    "short": 216
+  },
+  "draft_markers": {
+    "check": 4,
+    "fallback": 12,
+    "fast": 4
+  },
+  "fully_cached": 9,
+  "observation": {
+    "added": 1070,
+    "both": 166,
+    "covered": 436,
+    "existing": 408,
+    "extra": 0,
+    "gaps": 54,
+    "hits": 166,
+    "rejected": 506,
+    "rounds": 1264,
+    "tested": 436
+  },
+  "observer_exit": {
+    "none": 136,
+    "solver": 2
+  },
+  "outcomes": {
+    "accepted": 138,
+    "fixed_seed": 8,
+    "shadow": 6
+  },
+  "processes": 12,
+  "requests": 152,
+  "synthetic_only": true
+}

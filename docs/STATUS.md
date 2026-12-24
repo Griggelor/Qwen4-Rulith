@@ -2,9 +2,11 @@
 
 [Entwicklung test69-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Roadmap](ROADMAP.md) · [Test68 als Basis](TEST68.md)
 
-Experimenteller Test69 in Arbeit. Der bisherige geprüfte Test68 bleibt nutzbar. Expertenpfade und Server in nativer Prüfung. CPU-Prüfung bestanden. Die neue MTP-Kandidatenauswahl und die anfragebezogene Online-Prognose werden im Windows-Bau geprüft. Der Starter prüft das Embedding-Format. Gesamtpaket und Hardwareabnahme offen.
+Test69 in Prüfung. Der Windows-Server, die unabhängige HTTP-Probe und der Starter haben ihre Prüfungen bestanden. [Gufo, Paper und Prioritäten](GUFO69.md). Nativer HIP-Bau und Studio-Gesamtpaket noch offen. Test68 bleibt verfügbar. Radeon-Messung NOT_RUN.
 
 ## Verlauf
+
+24.12.2026 · [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772165), [Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51577015685) und [HTTP auf CPU](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772224) bestanden. [152 Anfragen](../verification/test69/synthetic.json) mit synthetischen Modellen in zwölf Prozessen. Vier Prozesse mit kompaktem Vergleich, vier mit aktiver Kurzliste. Kein zusätzlicher Treffer bei 436 Beobachtungen unter erzwungener Zielantwort. Lokal wurden 2.049 Listen, E2-Reihenfolge, der anfragegebundene Beobachter, sieben Logtestgruppen und 512 Offline-Pläne geprüft. Breitere Blöcke benötigen ein anderes Indexfeld. P3 bleibt in Studio auf 2.048 begrenzt.
 
 24.12.2026 · [CPU-Prüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51576772165/job/159408604520) einschließlich der kompakten und vollständigen Referenz bestanden. [JIT und Grenzen](../verification/test69/jit/README.md) · [D2](../verification/test69/d2/README.md). Der Starter liest für die Online-Probe nur zusätzlich den GGUF-Tensorkatalog bis zum Einbettungseintrag. Unbekannte Formate lassen den Versuch aus. Ein Einbau mit optionalem Test69-Check und Test69-Base im selben Programm. Windows-Profiltest auf dem unveränderten Test67-Backend gestartet.
 

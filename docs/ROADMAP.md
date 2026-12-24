@@ -1,4 +1,16 @@
-# Test68 · Ein Radeon-Lauf zur Diagnose
+# Test69 · Prefill und verifizierte Ausgabe auf Strix Halo
+
+[Start](START_HERE.md) · [Gufo, Benchmarks und Paper](GUFO69.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Bisheriger Abgleich](COVERAGE68.md)
+
+**Zuerst die Kosten der Grundrechnung und den Ertrag der Entwürfe getrennt messen.** Die neuen Benchmarks zeigen einen erheblichen Fortschritt auch bei autoregressiver Ausgabe. Für die Radeon bleibt das gemeinsame Ziel 2.000 neue Promptpositionen/s und zunächst 50, später 70 Ausgabetokens/s. Präfixmessungen und vollständige Kaltläufe separat bewerten.
+
+1. **P0, P2, E2 und A1.** Fast mit kurzen und langen Texten, einer Folgerunde, dem Werkzeugverlauf und 9+1 Bildern. Tatsächliche Formen der gepackten Expertenliste und der gepaarten Ladevorgänge samt Sperren prüfen. Danach bei Bedarf die bitweisen Vergleiche desselben Programms. Die Prüfzeiten getrennt führen.
+2. **D2, L1–L3 und R0–R2.** Den kompakten und den vollen MTP-Pfad nachweisen. Die Abdeckung und die zusätzlichen Treffer des Beobachters mit seinen Kosten vergleichen. Das Wörterbuch nach direkter, gemischter und durch zwei Belege gestützter Übernahme auswerten. Bei geringen Zusatztreffern keinen aktiven JIT-Zweig einführen. Die kompakte Übergabe der Zielverteilung braucht eigene Nachweise für Masken, Strafen, Grammatik, Restmasse und Zufallszustand.
+3. **P1–P4.** Nächster größerer Prefill-Versuch mit residenten Experten, 4.096 Zeilen und separaten Speichergrenzen. Den [Offline-Planer](../verification/test69/wide69.py) erst nach Messung der zulässigen Formen und Prüfung aller Zwischenspeicher auf das Gerät übertragen. 5.632 nur für das letzte Segment. Einen abgewiesenen Checkpoint, Abbruch, Bildgrenzen und Folgeantwort prüfen. Bei belegten Leerlaufzeiten gemeinsame und geroutete Experten überlappen.
+4. **G1/G2, H0 und R5.** Lücken zwischen Aufrufen und Breiten 1–4 messen. Vorladen bei nachgewiesenen Speicherpausen, dann Gewichtsaustausch und frühere Routerarbeit einzeln prüfen. Eine probabilistische Vorauswahl nur als Vorschlag testen. Mehrbenutzerplanung folgt nach dem Einzelplatz. Live-DFlash-2 bleibt separat.
+5. **Z3.** Kontrollierte Vergleichsfolge mit gleicher Eingabe, Modellkonfiguration und Präfixtiefe. Zuerst eine Ursache pro Vergleich ändern. Einen Versuch erst nach Geräteausführung, Parität, Speicherprüfung, Folgeantwort und wiederholbarem Vorteil freigeben.
+
+## Test68 · Bisherige Reihenfolge
 
 [Start](START_HERE.md) · [Neue Änderungen und Prüfungen](TEST68.md) · [Abgleich aller 49 Aufgaben](COVERAGE68.md) · [Abnahmekriterien](NANO_BACKLOG63.md)
 
