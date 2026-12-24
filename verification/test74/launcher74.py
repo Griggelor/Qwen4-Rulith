@@ -82,8 +82,12 @@ def probes():
               Q4R_QUERY74='0',Q4R_METRICS74='2')
         probe(f,default.replace('inherited_query=0','inherited_query=1'),Q4R_QUERY74='1')
         for flag in ('STRIX_REPEAT','STRIX_REPEAT_FILE','STRIX_GPU_TIMELINE','STRIX_AB','GGML_CUDA_DISABLE_GRAPHS','STRIX_SKIP_OPS','STRIX_SKIP_NODES','Q4R_GPU62'):
-            probe(f,'Q4R_VETO74 external_graph_controls=1',**{flag:'1'})
-            probe(f,'active=0 query=0 metrics=0',**{flag:'1'})
+            if flag=='GGML_CUDA_DISABLE_GRAPHS':
+                # The inherited Test26 graph guard also blocks startup itself.
+                probe(f,'error=inherited_graph_conflict',**{flag:'1'})
+            else:
+                probe(f,'Q4R_VETO74 external_graph_controls=1',**{flag:'1'})
+                probe(f,'active=0 query=0 metrics=0',**{flag:'1'})
             probe(f,'error=profile_conflict74',Q4R_QUERY74='1',**{flag:'1'})
         probe(f,'error=invalid_query74',Q4R_QUERY74='2')
         probe(f,'error=invalid_metrics74',Q4R_METRICS74='01')
