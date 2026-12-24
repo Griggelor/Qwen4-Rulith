@@ -1,10 +1,48 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
+**Test71 · 24.12.2026** · **[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start in Studio](START_HERE.md) · [Prüfprotokoll](TEST71.md) · [Stand aller 49 Aufgaben](COVERAGE71.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Messbasis Test69](FIELD69.md) · [Gufo und JIT](GUFO69.md)
+
+**Nächster Versuch auf der Radeon** ist ein vollständiger Fast-Lauf mit Batch und Microbatch 2.048. Nano UD-Q4_K_XL, separater Q8_0-Kopf, positiver Temperaturwert, automatischer Seed und der bisherige Bildprojektor bleiben erhalten. Ein durchgehendes Log genügt für die erste Diagnose. Test71 setzt auf dem geprüften Test70-Paket auf. Die letzte verfügbare Feldmessung stammt aus Test69. Für Test70 und Test71 liegen bisher keine vergleichbaren Radeon-Zeiten vor.
+
+## Test71 und die nächsten Entscheidungen
+
+| Arbeitsbereich | Neue Umsetzung | Was das Feldlog entscheiden soll |
+|---|---|---|
+| 1 · P1 | [Direkte FP32-Ausgabe](../verification/test71/prefill71.md) des gemeinsamen BF16-QKV-Produkts einschließlich Restblöcken | Bei 2.048 und 1.905 zuerst `P171` oder die Ablehnung in `P170` prüfen. Danach volle Blockzeiten je Tiefe und QKV-Stichproben zuordnen. |
+| 2 · P2 | [Wiederverwendete Arbeitsgruppen](../verification/test71/experts71.md) für alle Routen. W1 aktiviert nur belegte Zeilen | `P271` mit der Dauer des ganzen Blocks vergleichen. Bei ungleich belegten Experten auf lange letzte Kacheln und ausbleibende Überlappung achten. |
+| 3 · E1/E2 | [Paarweise W1/W2-Ausgabe](../verification/test71/decode71.md) bei zwei bis vier Tokens | `DECODE71` getrennt nach Breite und Richtung prüfen. Erst bei dominanter restlicher Zielzeit G2 im GPU-Graphen weiterverfolgen. |
+| 4 · L1/R5 | [Bestätigte Korrekturen](../verification/test71/copy71.md) unterbinden wiederholte Fehlkopien. Die synthetische Störung fällt von 36 auf 12 direkte Prüfungen | Lange korrekte Treffer und Umleitungen im kurzen Chat prüfen. Im Werkzeugverlauf bestätigte direkte und gemischte Tokens zusammen mit der Zeit je Schritt betrachten. |
+| 5 · D0/D2 | [Exakte SIMD-Vorauswahl](../verification/test71/rank71.md) für dichte Draft-Zeilen. Kompakte Zeilen bleiben im bisherigen Pfad | `DIST70/71` je Weg auswerten. Bei überwiegend kompakten Zeilen bringt die schnellere CPU-Vorauswahl wenig. Kopfprodukt D1/H0 getrennt messen. |
+| 6 · D4/R1 | Zusätzlicher bestätigter Übergang pro geeigneter Verifikation. Ein möglicher Kandidat braucht keinen Solver | `PAIR71` und `JIT69` gemeinsam betrachten. Die CPU-Probe liefert mehr bewertbare Vorhersagen und null Zusatztreffer. Aktive Vorschläge bleiben zurückgestellt. |
+| 7 · A1/A3/L2 | [Zeit vor, während und nach dem Zielaufruf](../verification/test71/measurement.md) sowie vollständige Verteilung der akzeptierten Längen | Anteile nur bei vollständiger Zuordnung verwenden. Breite und Quelle nach Zeit je bestätigtem Schritt bewerten. Tatsächlich ausgegebene Tokens separat zählen. |
+| 8 · Z1/Z2 | Gerätevergleich im selben Paket, neuer [Einzelbericht](../verification/test71/field71.py) und [Serienvergleich](../verification/test71/series71.py) | Fast zur Diagnose. Bei Bedarf Check für Bitgleichheit ohne Zeitwertung. Danach erst alternierende Messpaare mit gleicher Geometrie und Streuung. |
+
+**Stand der 49 Arbeitspakete** bleibt bei 13 integriert, 14 im Versuch, 15 mit CPU- oder Offline-Nachweis und 7 offen. Kein neuer Pfad wird ohne beobachtete Ausführung, numerische Referenz und belastbare Messpaare zum qualifizierten Standard. Die offenen Hauptaufgaben sind P4, P6, G3, L3, F3, M1 und Z3.
+
+## Ziele und letzte Feldmessung
+
+| Messfall | Stand Test69 | Ziel und Entscheidung |
+|---|---|---|
+| Großer Prompt mit neun Bildern | 113.322 neue Positionen in 115,376 s, 982,20/s | 2.000/s im selben Mischfall entsprechen 56,661 s. 48 volle Textblöcke allein dauern schon 85,074 s. Sie zuerst verkürzen. |
+| Ausgabe im langen Verlauf | 31,01/s, 60,10 ms und 1,864 Schritte pro Prüfung | Zunächst 50/s, danach 70/s. Bei jetzigem Ertrag im langen Verlauf sind 37,27 bzw. 26,62 ms je Prüfung nötig. Zeit und Ertrag immer gemeinsam ausweisen. |
+| Kurzer Textchat | 37,62/s, 188 Wörterbuch-Tokens bei 629 Folgeschritten | Hohe Trefferqualität langer Kopien erhalten. Ausbau nur bei sinkender Zeit pro Folgeschritt und fehlerfreier Rücknahme. |
+| Gesamtverlauf | 31,96/s, 442 bestätigte Wörterbuch-Tokens, zehn verarbeitete Bilder | Stabilität, Folgeantwort und Qualität separat prüfen. Die reine Trefferquote und ein gemischter Mittelwert reichen für die Freigabe nicht aus. |
+
+## Reihenfolge nach dem ersten Log
+
+1. Fehler bei Bildzuordnung, Zielwerten, Rücknahme, Werkzeugaufrufen oder Folgeantwort gehen vor Leistung. Keine stillen CPU-Ausweichpfade oder geänderten Quantisierungen zur Beschönigung.
+2. Fehlende Starts über die Zulassungsbedingungen klären. Graphaufnahme und Replay getrennt auswerten. Fehlt bei voller Auslastung ein Zeitgewinn, die verbleibenden Anteile von Attention, Indexer, Experten und Nachführung isolieren.
+3. Das Ziel von 2.000 Promptpositionen/s erfordert im gleichen großen Prompt höchstens 56,661 s. Bleiben die übrigen 30,302 s gleich, dürfen die 48 vollen Blöcke zusammen nur rund 26,36 s benötigen. Das entspricht etwa 549 ms pro Block. Ein schnellerer Restblock allein reicht dafür nicht.
+4. Bei der Ausgabe zuerst die Kosten von Draft, Zielaufruf und Nachprüfung sowie den Ertrag je Runde abgleichen. Gegen Fehlkopien und für breitere Entwürfe gelten dieselben Kriterien. Bei 3.060 Schritten in 1.642 Runden erfordern 50/s höchstens 37,27 ms und 70/s höchstens 26,62 ms inklusive der übrigen Generierungsarbeit.
+5. Breitere Prefills, Überlappung P4, frühes Routing G2 und Zustandsänderungen erst nach Speicher- und Zeitnachweis. Die nächste Gesamtprüfung umfasst kalte 131.072 Textpositionen, den separaten großen Bildfall, Cache, Rewind, Flash-Next, Direct Read und Studio.
+
+## Test70 · Vorheriger Versuchsplan
+
 **Test70 · 24.12.2026** · [Test70-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077/artifacts/17773727265) · [Start in Studio](START_HERE.md) · [Acht Änderungen und Prüfungen](TEST70.md) · [Stand aller 49 Aufgaben](COVERAGE70.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Messbasis Test69](FIELD69.md) · [Gufo und JIT](GUFO69.md)
 
 **Zuerst ein vollständiger Fast-Lauf mit 2.048/2.048.** Unverändert Nano UD-Q4_K_XL, separater Q8_0-Kopf, Bildprojektor, positive Temperatur und ein Slot. Die ersten Vergleiche gelten dem 6.001er-Text, den 48 vollen Blöcken im großen Prompt und dem Ertrag der Zielprüfung im langen Verlauf. Die Zahlen in der Zieltabelle stammen aus Test69. Test70 hat noch keine Gerätemessung.
 
-## Was jetzt geprüft wird
+### Was für Test70 vorgesehen war
 
 | Bereich | In Test70 umgesetzt | Entscheidung aus dem nächsten Log |
 |---|---|---|
@@ -18,17 +56,6 @@
 | 8 · Beobachtung, D4/R1/R2 | [Embedding nach dem Laden prüfen](../verification/test70/host70.py), beobachtbare Folgepaare und Zusatztreffer erfassen | Erst bei belegter Abdeckung und Zusatznutzen über aktive Vorschläge entscheiden. Der Beobachter ändert keine Ziehung. |
 
 **Reihenfolge nach dem ersten Log.** Bei Rechenfehler, falscher Bildzuordnung, fehlerhafter Rücknahme oder geänderter Werkzeugwirkung zuerst den betroffenen Weg abstellen und isolieren. Danach fehlende Pfade untersuchen. Für einen Leistungsvorteil pro Änderung den gleichen Fall mit wechselnder Reihenfolge mindestens dreimal paaren und die Streuung angeben. Für numerische Prüfungen Check verwenden und die Laufzeiten aus der Wertung nehmen. Base im gleichen Archiv dient als Profilvergleich. Für den binär identischen Ausgangspunkt bleibt das [Original Test69](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) verfügbar.
-
-## Ziele und letzte Feldmessung
-
-| Messfall | Stand Test69 | Ziel und Entscheidung |
-|---|---|---|
-| Großer Prompt mit neun Bildern | 113.322 neue Positionen in 115,376 s, 982,20/s | 2.000/s im selben Mischfall entsprechen 56,661 s. 48 volle Textblöcke allein dauern schon 85,074 s. Sie zuerst verkürzen. |
-| Ausgabe im langen Verlauf | 31,01/s, 60,10 ms und 1,864 Schritte pro Prüfung | Zunächst 50/s, danach 70/s. Bei jetzigem Ertrag im langen Verlauf sind 37,27 bzw. 26,62 ms je Prüfung nötig. Zeit und Ertrag immer gemeinsam ausweisen. |
-| Kurzer Textchat | 37,62/s, 188 Wörterbuch-Tokens bei 629 Folgeschritten | Hohe Trefferqualität langer Kopien erhalten. Ausbau nur bei sinkender Zeit pro Folgeschritt und fehlerfreier Rücknahme. |
-| Gesamtverlauf | 31,96/s, 442 bestätigte Wörterbuch-Tokens, zehn verarbeitete Bilder | Stabilität, Folgeantwort und Qualität separat prüfen. Die reine Trefferquote und ein gemischter Mittelwert reichen für die Freigabe nicht aus. |
-
-Die 49 Aufgaben bleiben bei **13 integriert, 14 im Versuch, 15 mit CPU- oder Offline-Nachweis und 7 offen**. Die Feldmessung verändert die Reihenfolge und die offenen Nachweise. Die Zählung beschreibt den technischen Stand, keinen Fertigstellungsgrad.
 
 ## Prüfplan aus der Test69-Analyse · Begründung und verbleibende Abnahme
 

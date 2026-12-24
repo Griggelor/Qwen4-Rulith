@@ -1,4 +1,6 @@
-# Nano · Arbeitsvorrat für Test63
+# Nano · Arbeitsvorrat ab Test63
+
+**Test71** · [49 Aufgaben](COVERAGE71.md) · [Umsetzung und Grenzen](TEST71.md) · [Prioritäten](ROADMAP.md). Direkte QKV-Ausgabe, Expertengitter, paarweise W1/W2-Ausgabe, SIMD-Rangsuche, bestätigte Korrekturen und getrennte Zeitmessung vertiefen bestehende Arbeitspakete. Zusätzliche Lernpaare bleiben auf den Beobachter beschränkt. Keine Gerätefreigabe ohne Messung und Parität.
 
 **Test70** · [49 Aufgaben](COVERAGE70.md) · [Umsetzung und Grenzen](TEST70.md) · [Messentscheidungen](ROADMAP.md). Die neuen Versuche betreffen QKV in MMB, breitere Expertenlisten, textabhängige Restblöcke, gemeinsame GDP-Produkte, probabilistische MTP-Kandidaten, Wörterbuchfenster und den Beobachter. Die offenen Geräteprüfungen bleiben Teil der Abnahme.
 

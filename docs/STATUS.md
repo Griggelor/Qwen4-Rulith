@@ -1,8 +1,10 @@
 # Test71 · Nano auf Windows und gfx1151
 
-**Paketprüfung läuft.** [Windows-Probe](../verification/test71/synthetic.json) und [statische GPU-Prüfung](../verification/test71/gfx1151.md) bestanden. [Test70](PORTABLE.md) bleibt bis zum Abschluss der aktuelle Download. Radeon-Qualifikation offen.
+**[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Roadmap](ROADMAP.md) · [Stand aller 49 Aufgaben](COVERAGE71.md). Der erste Versuch ist Fast mit 2.048/2.048, einem Slot und unverändertem Modell. Build, synthetische Prüfungen, Archiv und Scanner PASS. Geräteparität, Studio und Leistung NOT_RUN. Letzte reale Messung [Test69](FIELD69.md).
 
 ## Verlauf
+
+24.12.2026 · Test71 abgeschlossen. [Windows-Paket und beide Scanner](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054) PASS. Das erneut bezogene Archiv enthält 335 Dateien. Rekonstruktion aus den nativen Eingaben, 334 Dateihashes, 4.334 lokale Symbolverweise, 329 gegenüber Test70 unveränderte Dateien und erneute gfx1151-Analyse bestanden. Sieben Defender-Prüfungen und 336 von ClamAV geprüfte Objekte ohne Fund. Grenzen und offene Aufgaben im [Prüfprotokoll](TEST71.md) und [Abgleich aller 49 Aufgaben](COVERAGE71.md).
 
 24.12.2026 · Native Eingaben und statische Prüfung PASS. [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51605220205) nach erfolgreicher Wiederholung und [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603428645) an Commit und SHA-256 gebunden. Zehn zusätzliche Wave32-Kernel nachgewiesen. Die Paketprüfung erkennt die beiden verschobenen lokalen Namen nur an der dokumentierten Stelle im alten Manifest an. Kein Verweis in anderen Binärdateien. Der Kontrolltest lehnt den Test70-Starter ab. Windows-Paketprüfung und Scanner gestartet.
 
