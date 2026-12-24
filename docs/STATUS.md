@@ -1,12 +1,16 @@
 # Test72 · Nano auf Windows und gfx1151
 
-**24.12.2026 · Aufbau und Prüfung** · Vom [Test71-Feldlauf](FIELD71.md) und Commit `421d2ddf` ausgehend. Bis zur abgeschlossenen Paketprüfung bleibt [Test71](PORTABLE.md) der Rückweg. Der neue HIP-Versuch ist auf echter Hardware ungeprüft.
+**[Test72-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/artifacts/17788845102)** · [Start](START_HERE.md) · [Prüfsumme](PORTABLE.md) · [Versuchsaufbau](TEST72.md) · [Roadmap](ROADMAP.md) · [49 Aufgaben](COVERAGE72.md)
+
+**24.12.2026 · Bereit für den ersten Fast-Lauf.** Native Bauten, CPU- und Windows-Prüfungen, statische gfx1151-Analyse und [Rekonstruktion](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714) bestanden. Kein Test72-Geräte- oder Studio-Lauf. Die letzte Feldmessung gehört zu [Test71](FIELD71.md). Bei Rückfragen zuerst Build, Profil, Ladeoptionen, Abschluss der Anfragen, Kalibrierungen, tatsächliche Umwahl sowie GPU-Aufnahme und Replay prüfen.
 
 ## Verlauf Test72
 
+- Paket aus `48c9653d` nach dem Download rekonstruiert. 330 von 335 Dateien bytegleich mit Test71. Servermodul, HIP, Starter, Starttext und Manifest ausgetauscht. Gemeinsame Bibliothek, BF16-Projektor, beide .kpack-Dateien und Lizenzdateien unverändert. Defender und ClamAV ohne Fund. Dynamisches Laden auf Zielhardware bleibt offen.
+- Der Starttest mit zwei Ladeoptionen reproduziert die Warnung. Der letzte Wert bleibt wirksam. Die Zahlen vor und nach der Pfadkorrektur werden getrennt erfasst. Kein Eingriff in die Argumente.
 - Die [Windows-HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51630120739) absolvierte 161 Anfragen in 15 Prozessen. [1.493 Einzelrunden](../verification/test72/synthetic.json) stimmen mit den Zeit- und Quellgruppen überein. Alle fünf Routen vertreten. Keine Umwahl durch die neuen Regler in dieser Probe. Deren Eingriffe wurden mit kontrollierten Kosten und Gegenbeispielen im C++-Test erzwungen.
 - [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51630120755) und [Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51630309501) separat bestanden. [Kopierlänge](../verification/test72/copy72.md), [MTP-Breite](../verification/test72/width72.inc) und Zeitfenster ausschließlich im zugelassenen Nano-Pfad. Keine neue Stichprobenziehung durch den Regler.
-- [GDP72](../verification/test72/gdp72.md) und [Experten](../verification/test72/experts72.md) ergänzen Test71. Eine erste Listenkontrolle zählte 170 Belegungen bei nur 122 verschiedenen Positionen. Die Gegenprobe für überlappende Intervalle sperrt diese Version. Für das Paket ist ausschließlich die korrigierte Quelle `d897c115` vorgesehen.
+- [GDP72](../verification/test72/gdp72.md) und [Experten](../verification/test72/experts72.md) ergänzen Test71. Eine erste Listenkontrolle zählte 170 Belegungen bei nur 122 verschiedenen Positionen. Die Gegenprobe für überlappende Intervalle sperrt diese Version. Für das Paket wurde ausschließlich die korrigierte Quelle `d897c115` verwendet.
 - Der [historische Abgleich](../verification/test72/baseline72.json) ordnet 163 von 169 GPU-Proben denselben Phasen zu. Zwei Anfragen mit Kalibrierung bleiben markiert. Geerbte Studio-Vorgaben für MMB und Q6 getrennt von einem Start ohne Vorgaben prüfen. Keine privaten Protokolle oder Auftragsinhalte im Repository.
 
 ## Archiv Test71

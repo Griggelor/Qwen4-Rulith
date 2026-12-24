@@ -1,10 +1,13 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
-**24.12.2026 · Test71 im Feld beobachtet · Test72 geplant** · [Auswertung](FIELD71.md) · [49 Arbeitspakete](COVERAGE71.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Aktuelles Paket](PORTABLE.md) · [Vergleichsprotokoll](BENCHMARK_PROTOCOL.md)
+**24.12.2026 · Test72 für den ersten Geräteversuch** · [Paket](PORTABLE.md) · [Änderungen](TEST72.md) · [Stand der 49 Arbeitspakete](COVERAGE72.md) · [Test71 als Referenz](FIELD71.md)
 
-**Test72 soll die Kosten des Zielmodells bei zwei bis vier Zeilen senken und die Zahl sinnvoll bestätigter Tokens pro Aufruf erhöhen.** Das Wörterbuch bleibt aktiv. Bei langen Treffern bleibt die Fünferkopie erhalten. Für schwache Treffer testen wir, wann zwei oder drei Vorschläge wirtschaftlicher sind. Parallel bearbeiten wir die volle 2.048er-Prefill-Geometrie. Ein gemeinsames Paket soll jeden Kandidaten einzeln gegen das Verhalten von Test71 schaltbar machen.
+1. **Erster Fast-Lauf.** [Kurzer Chat und Bildverlauf](START_HERE.md) im selben Prozess. Serverkennung, geerbte Optionen, Ladeparameter, richtige Bildfolge, Werkzeugergebnis und Slot-Rückkehr prüfen. Schrittzähler und ausgeschlossene Fenster der beiden Auswerter abgleichen.
+2. **Geräteparität vor Übernahme.** GDP72 bei 2–4 Zeilen gegen GDP70 und Einzelprodukte. Kontrollformen 1/5/6. W1/W2 getrennt, Restblock und 2.048er-Gitter einschließlich aller Listeneinträge. Check ohne Graphen. Aufnahme und Replay anschließend mit gleichen Präfixen und Folgezuständen prüfen.
+3. **Einzelkosten vor Kombination.** Kürzere Zielzeit und Nettozeit je korrekter Aufgabe ermitteln. Die extra Belegungsprüfung in Check beeinflusst die Zeit. Für den Leistungsvergleich Fast ohne Check verwenden. Vergleichsregeln und Rückwege stehen im [Prüfprotokoll](BENCHMARK_PROTOCOL.md). 35 Folgetokens/s im langen Kontext und 1.100 neue Positionen/s im Mischfall bleiben Orientierungspunkte.
+4. **Entscheidung nach Befund.** Teure Doppelzeilen bei fehlendem Gewinn deaktivieren. Bei ungenügender Datenbasis für 2/3/5 oder die Breitenwahl zunächst die Probenabdeckung messen. G2, D1/H0, 4.096er-Blöcke und echte Parallelität erst nach den unten beschriebenen Nachweisen. Ein Kandidat mit abweichenden Ergebnissen bleibt gesperrt.
 
-## Ausgangslage und erreichbare Schritte
+## Ausgangsplan von Test72 vor der Umsetzung
 
 | Aufgabe | Test71 Fast | Nächste Entscheidung |
 |---|---|---|

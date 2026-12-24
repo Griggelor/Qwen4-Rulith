@@ -1,14 +1,14 @@
 # Qwen4-Rulith
 
-**Test71 für die Radeon 8060S** · **[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)**
+**Test72 für die Radeon 8060S** · **[Test72-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/artifacts/17788845102)**
 
-[Start in Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Acht Änderungen und Logauswertung](docs/TEST71.md) · [Roadmap](docs/ROADMAP.md) · [49 Aufgaben](docs/COVERAGE71.md) · [Status](docs/STATUS.md)
+[Start in Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Prüfergebnisse](docs/TEST72.md) · [Roadmap](docs/ROADMAP.md) · [49 Aufgaben](docs/COVERAGE72.md) · [Status](docs/STATUS.md)
 
-Ein experimentelles Windows-Paket für Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast fordert die direkte QKV-Ausgabe, kleinere Expertengitter und die paarweise W1/W2-Ausgabe an. Das Wörterbuch kann nach einer bestätigten Fehlkopie auf eine bekannte Alternative wechseln. Das Log trennt Angebotswahl, Zielaufruf und Nachprüfung.
+Windows-Paket für Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast erprobt paarweise QKV-Ausgabe bei zwei bis vier Tokens, Kopierlänge 2/3/5 bei kurzen Treffern und eine kostenabhängige MTP-Breite. Das Wörterbuch bleibt aktiv. Für die erste Diagnose genügt ein Fast-Lauf.
 
-**[Test71 im Feld](docs/FIELD71.md)** erreichte im großen Prompt 1.020,83 Positionen/s und im langen Verlauf 32,36 Folgetokens/s. Elf Antworten wurden abgeschlossen, 604 Wörterbuch-Tokens bestätigt. Geräteparität und isolierte Leistungspaare sind offen. [Test72 ist geplant](docs/ROADMAP.md). Der erste Schwerpunkt ist die Zielrechnung bei zwei bis vier Zeilen.
+**Geräteprüfung offen.** Der [Test71-Feldlauf](docs/FIELD71.md) erreichte 1.020,83 neue Positionen/s im großen Prompt und 32,36 Folgetokens/s im langen Kontext. Die Werte dienen als Vergleichsbasis. Das neue Archiv enthält mit `Test72-Base` die bisherigen Fast-Vorgaben für Vergleiche im selben Build.
 
-[Gufo und JIT](docs/GUFO69.md) · [Test70](https://github.com/Griggelor/Qwen4-Rulith/tree/test70-strix) · [Test69](docs/TEST69.md) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
+[Test71](https://github.com/Griggelor/Qwen4-Rulith/tree/test71-strix) · [Gufo und JIT](docs/GUFO69.md) · [Test70](https://github.com/Griggelor/Qwen4-Rulith/tree/test70-strix) · [Test69](docs/TEST69.md) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
 
 ## Vergleich mit Test67
 

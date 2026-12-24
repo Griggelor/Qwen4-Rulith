@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat ab Test63
 
+**Test72 · [49 Aufgaben](COVERAGE72.md) · [Umsetzung und Grenzen](TEST72.md) · [Geräteprüfung](ROADMAP.md).** G1 als Doppelzeilenpfad, P2 als optionaler Gittervergleich, E0 als Belegungsprüfung. Bei kurzen Treffern 2/3/5 und MTP 1/2/3 getrennt nach Kontext prüfen. Die Zielhardware entscheidet über die Übernahme. Bis dahin keine Erweiterung der Expertenform oder Änderung am vollständigen Kopf.
+
 **Nach dem [Test71-Feldlauf](FIELD71.md)** · [Reihenfolge für Test72](ROADMAP.md) · [Aktueller Nachweis je Aufgabe](COVERAGE71.md). Die häufigen Zielaufrufe mit zwei bis vier Zeilen, die Wahl der Kopierlänge und die vollen Prefill-Blöcke haben Vorrang. Die Abnahmekriterien unten bleiben erhalten.
 
 **Test71** · [49 Aufgaben](COVERAGE71.md) · [Umsetzung und Grenzen](TEST71.md) · [Prioritäten](ROADMAP.md). Direkte QKV-Ausgabe, Expertengitter, paarweise W1/W2-Ausgabe, SIMD-Rangsuche, bestätigte Korrekturen und getrennte Zeitmessung vertiefen bestehende Arbeitspakete. Zusätzliche Lernpaare bleiben auf den Beobachter beschränkt. Keine Gerätefreigabe ohne Messung und Parität.

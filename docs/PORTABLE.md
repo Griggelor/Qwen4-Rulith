@@ -1,5 +1,21 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test72 · Nano in Unsloth Studio
+
+**[Test72-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/artifacts/17788845102)** · [Start](START_HERE.md) · [Windows und Scanner](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714) · [Maschinenlesbarer Nachweis](../verification/test72/complete.json)
+
+| Eigenschaft | Wert |
+|---|---|
+| Archiv | 153842188 Byte, 335 Dateien, laut GitHub verfügbar bis 2027-01-23T17:29:51Z |
+| SHA-256 | `390387872e823cb6dc8fbd52fb368df86dcb9e26e7f726d282b1ee47d9604b61` |
+| Paketquellen | [`48c9653d12b62f6487d4613e1afbf279bce35696`](https://github.com/Griggelor/Qwen4-Rulith/tree/48c9653d12b62f6487d4613e1afbf279bce35696) |
+| Windows-Server | [`152e3837`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51630120755) · [Prüfsummen](../verification/test72/server.json) |
+| HIP | [`d897c115`](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51629858229) · [Prüfsummen](../verification/test72/hip.json) · [gfx1151](../verification/test72/hip72_isa.json) |
+| Windows-HTTP | [161 isolierte CPU-Anfragen](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51630120739) · [Ergebnisse](../verification/test72/synthetic.json) |
+| Scanner | [Defender](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/job/159602745957) und [ClamAV](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51634116714/job/159602746003) ohne Fund |
+
+Nach erneutem Download und [Rekonstruktion](../verification/test72/verify_archive.py) stimmen alle Dateien mit dem erwarteten Inhalt überein. 330 Einträge unverändert gegenüber Test71. 23 x64-Dateien und 4334 lokale Importbindungen statisch geprüft. Der neu gebaute Common-Kandidat diente dem Exportabgleich. Im fertigen Paket bleibt die bisherige `llama-common.dll` mit der SHA-256 aus Test71 enthalten. Keine Modellgewichte enthalten. Beide Scans sind Momentaufnahmen. Bei lokalen Sicherheitswarnungen abbrechen.
+
 ## Test71 · Nano in Unsloth Studio
 
 **[Test71-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054/artifacts/17777181926)** · [Start](START_HERE.md) · [Prüflauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51607251054) · [Paketnachweis](../verification/test71/complete.json)

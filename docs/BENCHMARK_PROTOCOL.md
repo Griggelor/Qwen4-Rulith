@@ -1,5 +1,9 @@
 # Consolidated development protocol
 
+## 24.12.2026 · Test72
+
+[Start und Marker](TEST72.md) · [Test71 im Feld](FIELD71.md) · [Serienauswertung](../verification/test72/series72.py). Vergleich im selben Paket, ein Slot, Batch und Microbatch 2.048. Erst korrekte Folgezustände und Abbruch prüfen, anschließend drei wechselnde Paare. Einzelvorgabe und Variantenbündel unterscheiden. Gleiche Eingaben und Samplingparameter, gleiche Leistungsgrenzen und bestätigte Ausführung voraussetzen. Bei abweichenden Fortsetzungen zusätzlich die Zeit bis zur korrekten Aufgabe berichten. Zeitwerte aus Check, Schattenbetrieb und Kalibrierung ausschließen. Beobachterstatus getrennt ausweisen.
+
 ## 2026-12-22 · Nano qualification for Test62
 
 [Impact and test plan](PLAN62.md) · [Agent and original controls](FIELD61B.md) · [Local checks](../verification/analysis62/README.md)
