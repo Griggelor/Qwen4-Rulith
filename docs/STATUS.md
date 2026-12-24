@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Serverabbild und interne Symboländerungen festgehalten. Test70-Auswertung trennt Diagnose, Vergleich und Graphzeit. [Blockauswertung](../verification/test70/field70.py) reproduzierte am bisherigen großen Prompt 48 volle Blöcke in 85,073911 s. Sieben Auswertungstests, [Kachel- und Ablaufprüfungen](../verification/test70/GPU70.md) sowie Mediengrenzen lokal bestanden. Die CPU-Proben messen keine HIP-Leistung.
+
 24.12.2026 · Die [isolierte Windows-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51593518819) bestand 158 Anfragen. Erfolgreicher Wechsel bei 3.953 Restpositionen von 2.048+1.905 auf 1.905+2.048. Drei Rücknahmeschritte im kleinen Modell begrenzen dort die Kopie auf drei. Ergänzende Probe mit fünf echten Rücknahmeschritten und sechs Ausgabezeilen nur bei der Testinitialisierung, MTP weiter auf drei. Falsche Fortsetzung und fester Seed als Kontrollen.
 
 24.12.2026 · Der ursprüngliche Planer konnte für 4.096 Zeilen 128 Spalten vorsehen, der gepackte Pfad verlangt 64. Dieselbe zusätzliche Prüfung in Graphwahl und Speicherplanung für 2.049–4.096 Zeilen eingesetzt. Der Test bis 8.192 Zeilen mit den ursprünglichen Headern bestand lokal. Neuer HIP-Bau für diesen Stand. Die 2.048er-Einstellung bleibt erster Vergleich.
