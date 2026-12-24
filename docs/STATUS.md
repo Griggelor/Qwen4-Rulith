@@ -1,12 +1,13 @@
-# Test68 · Ein Studio-Paket für gfx1151
+# Test69 · Nano auf Windows und gfx1151
 
-[Entwicklung test68-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test68-strix) · [Roadmap](ROADMAP.md) · [Test67 als Ausgangspunkt](RADEON67.md)
+[Entwicklung test69-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Roadmap](ROADMAP.md) · [Test68 als Basis](TEST68.md)
 
-[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759) · [Start](START_HERE.md) · [Prüfprotokoll](TEST68.md) · [Alle 49 Aufgaben](COVERAGE68.md)
-
-Ein einziges Testpaket für Unsloth Studio auf Windows x64. Fast fordert die kompatiblen Versuche für Nano automatisch an. Neue HIP-Pfade, adaptive Restblöcke, erweiterte Wörterbuchsuche und gezielte Messungen sind enthalten. Windows-CPU-Tests, Archivprüfung und beide Scanner bestanden. Reale Radeon-Ausführung, numerische Gleichheit, Bildqualität und Leistung auf gfx1151 bleiben offen.
+Experimenteller Test69 in Arbeit. Der bisherige geprüfte Test68 bleibt nutzbar. Neue Expertenpfade in nativer Prüfung. Server, Gesamtpaket und Hardwareabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · Nach [Gufo #2350](https://github.com/gufo-org/gufo/pull/2350) und [#2455](https://github.com/gufo-org/gufo/pull/2455) zwei eigenständige Versuche. Der Listenaufbau liefert Start und Länge direkt an beide Expertenprodukte. Die zweite Projektion für zwei bis vier Decode-Zeilen liest je zwei Gewichtsabschnitte vor der Berechnung. Exakte Reihenfolge der Summen und vorherige Kontrollwege bleiben im Quellcode erhalten. Test68-Quellstände vor dem Einbau lokal per SHA-256 abgeglichen. GPU-Ausführung und Parität NOT_RUN.
+
 
 24.12.2026 · [Test68 für Studio](TEST68.md) fertig. [Alle vier Jobs](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105) bestanden. 33 Starterproben, synthetische Bildfolge mit 7.017 und 91 Bildpositionen, 148 Werkzeugfälle, Vergleich mit Test67 bei Entwurfstiefen 0–3 und 17 weitere HTTP-Fälle bestanden. Beide Scanner ohne Fund. Nach erneutem Download 335 Dateien, davon 329 bytegleich, 334 Manifestwerte und 4.329 statische Importsymbole geprüft. [Acht gfx1151-Symbole](../verification/test68/hip68_isa.json) im Paket und im internen HIP-Archiv identisch. Bei der Listeneinteilung 14 statt 61 Vektorregister und 64 statt 4.224 Byte fester gemeinsamer Speicher. Für die isolierte Probe zeigen die [Auswertungszähler](../verification/test68/fixture.json) acht Seed-Sperren, sechs Schattenläufe und 138 Anfragen mit mindestens einer bestätigten Kopie. Nur synthetische Eingaben. [Archivnachweis](../verification/test68/complete.json). Reale Studio- und Geräteabnahme NOT_RUN.
 
