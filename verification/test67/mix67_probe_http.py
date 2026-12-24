@@ -16,6 +16,33 @@ def install():
     for module in ('llama-common.dll','llama-server-impl.dll'):
         shutil.copyfile(Path('work/server67-objects')/module,Path('Probe/hip')/module)
 
+def constant_head(path):
+    # Only for the freshly generated Test44 fixture. Construct a positive
+    # control whose first two MTP draws can BOTH match the forced target.
+    # Preserve the binary and rejection cases as separate tests.
+    import struct
+    data=bytearray(path.read_bytes())
+    def offset(name,a,b):
+        tag=split.nano.string(name+'.weight')
+        assert data.count(tag)==1
+        p=data.index(tag)+len(tag)
+        dims,x,y,kind,off=struct.unpack_from('<IQQIQ',data,p)
+        assert (dims,x,y,kind)==(2,a,b,0)
+        return off,(p+32+31)//32*32
+    last,start=offset('blk.2.ffn_down_shexp',128,128)
+    assert start+last+4*128*128==len(data)
+    def write(name,a,b,values):
+        pos=start+offset(name,a,b)[0]
+        assert len(values)==a*b and pos+4*a*b<=len(data)
+        struct.pack_into('<%df'%len(values),data,pos,*values)
+    write('token_embd',128,272,[1.]*(128*272))
+    # Each row reads the first input in the token half, never teacher logits.
+    write('blk.2.nextn.eh_proj',256,128,([16.]+[0.]*255)*128)
+    values=[0.]*(128*272)
+    values[259*128:260*128]=[1.]*128
+    write('output',128,272,values)
+    path.write_bytes(data)
+
 def probe(root,adapt,shadow,depth=0,positive=False):
     exe=Path('Probe/hip/llama-server.exe').resolve()
     env={k:v for k,v in os.environ.items() if not k.startswith(('LLAMA_','GGML_','Q4R_','STRIX_','HIP_','NEMO_','GH_TOKEN','GITHUB_TOKEN'))}
@@ -83,8 +110,12 @@ def probe(root,adapt,shadow,depth=0,positive=False):
         assert len(stats)==32 and 'GGML_ASSERT' not in log and 'Q4R_MTP63R2 pause=1' not in log
         full=[s for s in chain if int(s['prefix'])==depth and int(s['tail'])==3-depth and
               int(s['kept'])==3 and int(s['origin'])==1 and int(s['round'])==1]
-        assert full and sum(int(s['kept']) for s in stats)>0
-        print('PASS67 full acceptance prefix',depth,'rounds',len(full),'requests',len(stats),flush=True)
+        if positive=='constant':
+            assert len(full)==16 and sum(int(s['kept']) for s in stats)>=16*(3-depth)
+        elif depth==1:
+            assert full and sum(int(s['kept']) for s in stats)>0
+        print('OBS67 positive fixture',positive,'prefix',depth,'fully accepted',len(full),flush=True)
+        if positive=='constant': print('PASS67 full acceptance prefix',depth,'rounds',len(full),'requests',len(stats),flush=True)
         return
     assert [a['dict'] for a in records('Q4R_ADMIT66')]==['1','1','0']
     if depth:
@@ -126,4 +157,7 @@ if __name__=='__main__':
         for depth in (1,2):
             probe(root,0,0,depth)
             probe(root,0,1,depth)
-            probe(root,0,0,depth,positive=True)
+            probe(root,0,0,depth,positive='binary')
+        constant_head(root/'head.gguf')
+        for depth in (1,2):
+            probe(root,0,0,depth,positive='constant')

@@ -6,6 +6,8 @@ In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native HIP-Bau ist
 
 ## Verlauf
 
+Die [erweiterte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554054202) ergab nach einem MTP-Token 20 vollständig angenommene Ketten in 32 Aufgaben. Bei Tiefe zwei ergab dieselbe Serie keinen passenden Schlüssel. Die ursprüngliche Serie bleibt als Beobachtung erhalten. Eine zusätzliche synthetische Positivkontrolle erzeugt gezielt zwei passende Entwürfe. Für beide Tiefen sind jeweils 16 vollständig akzeptierte erste Ketten Pflicht. Beide Paketprüfungen durch Defender und ClamAV sind bestanden.
+
 Der [erste Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51553915481) bestätigte die Tokenvergleiche bei Breiten 0–3, das Prüfprofil und dessen Sperre. Testfehler beim absichtlichen Profilkonflikt. Der Server meldete korrekt „check configuration conflict at Q4R_NANO_CHECK67“. Die Erwartung enthält jetzt die vollständige Meldung einschließlich Schaltername. Unveränderte Binärdateien. Der zusätzliche R3-Test prüft ausschließlich markierte Listen offline.
 
 Die ersten vier aktiven Mischketten endeten nach einem akzeptierten Token. Eine zusätzliche isolierte Probe verlangt deshalb auch vollständig bestätigte Ketten für beide Präfixlängen, die anschließenden Ausgabetokens sowie die fehlerfreie Wiederaufnahme. Die ausgelieferten Quellen bleiben unverändert.
