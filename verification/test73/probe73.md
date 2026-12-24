@@ -1,0 +1,12 @@
+# Test73 · Separate HTTP-Probe der Kostenregler
+
+[probe_http.py](probe_http.py) führt zuerst alle 15 Prozesse aus Test72 mit den zusätzlichen Schaltern `Q4R_TEST73=1`, `Q4R_COPY73=1` und `Q4R_MTP73=1` aus. Die alten Prüfungen für 161 Anfragen bleiben bestehen. Die Berichte von Test73 werden je Anfrage gegen Test72 und die tatsächlich gezählten Breiten abgeglichen. Der Vergleich mit Test72 endet vor `BEGIN73_COST`.
+
+## Zusatzversuch
+
+Zwischen `BEGIN73_COST` und `END73_COST` läuft ein eigener CPU-Prozess mit zwei Anfragen. Er nutzt dieselbe isolierte Reservierung wie der bisherige Fenstertest und den konstanten Entwurfskopf des letzten Positivtests. Nur das temporäre synthetische Zielmodell erhält andere Gewichte. Die drei Residualströme behalten die Eingabe, weil die Schreibgewichte der vier Updates null sind. Die Eingabematrix setzt für jede Position einer Kette eine eigene Spalte. Die Ausgabematrix bevorzugt dort genau den Nachfolger. Beide Anfragen müssen dieselben 90 Tokens in der richtigen Reihenfolge liefern. Der HTTP-Client vergleicht die vollständigen ID-Listen lokal. Der automatische Seed bleibt erhalten, die Zielauswahl verwendet wie bisher Top-k eins.
+
+1. Ohne vorgegebene Viererschlüssel hat die Folge ausschließlich verschiedene Tokens. Die zugehörigen Schritte müssen den reinen MTP-Weg zeigen. Der konstante Entwurfskopf bevorzugt einen Wert außerhalb der Kette. Der Test verlangt mehr als die drei verwertbaren Beobachtungen aus der früheren Gesamtmatrix.
+2. Im längeren Prompt folgen auf jeden der 45 Viererschlüssel eine passende Fortsetzung und vier falsche Werte. Die erste Ablehnung führt zur nächsten Entscheidung des Zielmodells. Theoretisch ist damit nach zwei Schritten der nächste Viererschlüssel verfügbar. Der Test verlangt mindestens sechs verwertbare schwache Kopierrunden. Restbudget, tatsächlich geprüfte Breiten, Zeitfilter und Ausweichwege bestimmen die erreichte Abdeckung.
+
+`PASS73_COST` nennt die beiden Anfrage-IDs und die verwertbaren Beobachtungen. Die IDs gelten nur innerhalb dieses Prozesses. Die gewählten Breiten, Zahl der Vergleiche und Wechsel sind Messwerte. Fehlende Vergleiche oder Wechsel bedeuten fehlenden Nachweis für den jeweiligen Zweig. Ein erfolgreicher Vergleich der Ausgaben gilt für diese künstliche Kette. Die abgeschalteten Residualupdates machen sie ungeeignet für Aussagen über die Qualität der Zustandsrücknahme. Dafür bleiben die ursprünglichen Serverprüfungen maßgeblich. Die CPU-Probe liefert keine Aussage zur Geschwindigkeit oder GPU-Parität.
