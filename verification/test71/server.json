@@ -1,0 +1,52 @@
+{
+  "commit": "54f5b154d00de9f1ab060ee5ded31f1498d7d339",
+  "run": 51605220205,
+  "id": 17776626555,
+  "label": "internal-test71-server-inputs",
+  "digest": "3ccf6da2e0a7478df5e71df98346e0115b4c3ebbe572fafcd65ace7769fdeec7",
+  "removed_internal_exports": [
+    "?observed@?IK@??draft@common_speculative_impl_draft_mtp@@UEAAXAEAV?$vector@Ucommon_speculative_draft_params@@V?$allocator@Ucommon_speculative_draft_params@@@std@@@std@@@Z@4PAU?$atomic@_N@4@A",
+    "?used30@?JA@??draft@common_speculative_impl_draft_mtp@@UEAAXAEAV?$vector@Ucommon_speculative_draft_params@@V?$allocator@Ucommon_speculative_draft_params@@@std@@@std@@@Z@4PAU?$atomic@_N@4@A"
+  ],
+  "added_exports": [
+    "?emit@monitor@q4r_d270@@QEAAXHH@Z",
+    "?observed@?IP@??draft@common_speculative_impl_draft_mtp@@UEAAXAEAV?$vector@Ucommon_speculative_draft_params@@V?$allocator@Ucommon_speculative_draft_params@@@std@@@std@@@Z@4PAU?$atomic@_N@4@A",
+    "?used30@?JF@??draft@common_speculative_impl_draft_mtp@@UEAAXAEAV?$vector@Ucommon_speculative_draft_params@@V?$allocator@Ucommon_speculative_draft_params@@@std@@@std@@@Z@4PAU?$atomic@_N@4@A"
+  ],
+  "server": {
+    "common/speculative.cpp": {
+      "bytes": 257921,
+      "sha256": "068411e77303057f92dc666e8ed593ce2ded87799934d7763d71f2ec8b483df7"
+    },
+    "tools/server/health63r3.h": {
+      "bytes": 3693,
+      "sha256": "e8f7b60250386a3118a14991ac9cb1849e31210bd7291f27b9ec369d8f04669a"
+    },
+    "tools/server/server-common.cpp": {
+      "bytes": 100705,
+      "sha256": "9107aa381c508820fda9c6ccf974c9f3c2521bc905b4d97cf5b828de9282760e"
+    },
+    "tools/server/server-context.cpp": {
+      "bytes": 814395,
+      "sha256": "0c33dfc3e26f7eb7b4ecaec125cf200a306d8a19eed95a6064d4cdb4df61b7d1"
+    },
+    "tools/server/server.cpp": {
+      "bytes": 67144,
+      "sha256": "dfb2837109f9ef06619e957fe6fdb296f56a776e7ebf4cb1f01c4f2ff01859fa"
+    },
+    "tools/server/vision63r4.h": {
+      "bytes": 7541,
+      "sha256": "2bb0cfa20cae17a99758473e01c8faf7b3a248f8fb2c8f0f0ef14ceadaea0954"
+    }
+  },
+  "images": {
+    "llama-common.dll": {
+      "bytes": 6742528,
+      "sha256": "0fbfb93a8c704eeee877bc9af3938a8f5bb842c0f84d47a7d69a9d13ed561a04"
+    },
+    "llama-server-impl.dll": {
+      "bytes": 5569024,
+      "sha256": "b69eae61a0bfc95875ccfaa9c2d07d88172e7dc0a1b19554f5c12f3b7ca005b6"
+    }
+  }
+}

@@ -1,8 +1,10 @@
 # Test71 · Nano auf Windows und gfx1151
 
-**Im Bau.** [Stand nach Test70](TEST70.md) und [Roadmap](ROADMAP.md). [Test70](PORTABLE.md) bleibt bis zur Paketprüfung der aktuelle Download.
+**Paketprüfung läuft.** [Windows-Probe](../verification/test71/synthetic.json) und [statische GPU-Prüfung](../verification/test71/gfx1151.md) bestanden. [Test70](PORTABLE.md) bleibt bis zum Abschluss der aktuelle Download. Radeon-Qualifikation offen.
 
 ## Verlauf
+
+24.12.2026 · Native Eingaben und statische Prüfung PASS. [Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51605220205) nach erfolgreicher Wiederholung und [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603428645) an Commit und SHA-256 gebunden. Zehn zusätzliche Wave32-Kernel nachgewiesen. Die Paketprüfung erkennt die beiden verschobenen lokalen Namen nur an der dokumentierten Stelle im alten Manifest an. Kein Verweis in anderen Binärdateien. Der Kontrolltest lehnt den Test70-Starter ab. Windows-Paketprüfung und Scanner gestartet.
 
 24.12.2026 · [Windows-HTTP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51605219993) PASS mit 15 Prozessen und 161 synthetischen Anfragen. Alle 1.493 gemessenen Runden zeitlich zugeordnet. 27 kompakte Strix-Vergleiche einschließlich Zufallszustand. Fünf Einzelkandidaten übersprungen, keine Beobachterabbrüche. Die zwölf vergleichbaren Prozesse liefern 610 bewertete Prognosen und keine Zusatztreffer. Auswertung für Einzellog und alternierende Profilpaare ergänzt.
 
