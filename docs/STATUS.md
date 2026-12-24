@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Windows-Starterprüfung [bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51591826564). [HIP-Erweiterung](../verification/test70/hip70.py) für QKV, GDP, breitere Expertenlisten und Messung des GPU-Graphen eingespielt. Native Kompilierung angefordert, reale Ausführung und Parität stehen aus.
+
 24.12.2026 · Die Starterprobe erkannte im ersten Versuch noch die bisherigen Ordnernamen für Check und Control. Die Ersetzung im Generator korrigiert und die Windows-Prüfung erneut gestartet.
 
 24.12.2026 · Test70-Zweig von Test69 nach der Feldanalyse erstellt. Neuer [Starter](../verification/test70/launcher70.py) mit Fast, Check und Test69 als Vergleichsprofil. Erste native Starterprobe angefordert. Keine Gerätefreigabe.

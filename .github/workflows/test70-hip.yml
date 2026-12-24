@@ -1,0 +1,55 @@
+name: Test70 native Nano HIP kernels
+on:
+  push:
+    branches: [test70-strix]
+    paths: ['verification/test70/hip70.py','verification/test70/build_hip.py','.github/workflows/test70-hip.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - run: python research/test63/stage.py work
+      - run: python research/test63/sdk.py
+      - name: Install pinned ROCm SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../research/test44/source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE) {throw 'SDK installation'}
+      - name: Build Test70 HIP against the original ABI
+        run: python -u verification/test70/build_hip.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: internal-test70-hip
+          path: work/70-hip/
+          if-no-files-found: error
+          retention-days: 7
