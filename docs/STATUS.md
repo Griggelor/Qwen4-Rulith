@@ -6,6 +6,7 @@
 
 ## Verlauf Test73
 
+- **24.12.2026 · [Windows-HIP-Versuch vorgemerkt](ROADMAP.md#hip-unter-windows--24122026).** Die Nachrechnung zu Test71 trennt mögliche Messkosten und das Absenden des Zielgraphen. Zuerst Fast unverändert messen. Hypothese und Prüfplan dokumentiert, keine Änderung an Engine oder Test73-Paket. Gerätevergleich NOT_RUN.
 - [Komplettpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51653072747) aus `3a64d299` geprüft und nach dem Download rekonstruiert. 330 von 335 Dateien unverändert. Zuvor den Quellstand von Test72 mit den Windows-Prüfsummen einschließlich Zeilenenden wiederhergestellt.
 - [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51648972930) mit der Kopierwahl und dem Paarvergleich. Beide Einbaureihenfolgen ergeben dieselbe Quelle. Der [Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51649153302) bestand 100 Profilprüfungen. Rückweg über Test73-Base, einzelne Vergleiche über Test73-QKV72, Test73-Copy72 und Test73-MTP72.
 - [Drei getrennte CPU-Prüfungen](../verification/test73/probe73.md) umfassen 197 Anfragen. Alle 42 vollständigen Längenentscheidungen der Zusatzaufgabe wurden aus den vorherigen Kosten nachgerechnet. Die Mischserie erreichte 24 Paarvergleiche ohne Umwahl. Die positiven Wechselfälle mit vorgegebenen Kosten sind getrennt ausgewiesen.
