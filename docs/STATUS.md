@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Der ursprüngliche Planer konnte für 4.096 Zeilen 128 Spalten vorsehen, der gepackte Pfad verlangt 64. Dieselbe zusätzliche Prüfung in Graphwahl und Speicherplanung für 2.049–4.096 Zeilen eingesetzt. Der Test bis 8.192 Zeilen mit den ursprünglichen Headern bestand lokal. Neuer HIP-Bau für diesen Stand. Die 2.048er-Einstellung bleibt erster Vergleich.
+
 24.12.2026 · Der [Windows-Server](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51592178060) und die Linux-Referenztests sind gebaut bzw. bestanden. Die erste isolierte Probe bestätigte neun probabilistische Vergleiche, danach wies das synthetische Modell 6.001 Tokens wegen seines 2.048er-Trainingslimits zurück. Nur in der Probe die Metadaten des generierten Modellpaars auf 8.192 setzen und die beiden Aufteilungen derselben Länge ohne Cache prüfen. Keine Änderung an der Auslieferung.
 
 24.12.2026 · Nachbau aus den beiden Serverdateien von Test69 lokal geprüft. D2-Referenz mit 3.096 Zeilen und 1.032 Ziehungen einschließlich Ablehnung bestanden. Preisregler und gestaffelte Kopien mit der erzeugten Wörterbuchimplementierung einschließlich Ringumlauf geprüft. Windows-Server und separate HTTP-Probe gestartet.

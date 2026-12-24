@@ -8,9 +8,9 @@ BEFORE = {
     'mmq.cu': '7bfe8ba991fbbf7f221273c81d5db239e029ce447ff81bc154483e1dcf80f99c',
 }
 AFTER = {
-    'ggml-cuda.cu': 'b38ecd633b30748e80545bb35385aa98dd4ab804907179e07e3447d3167586c1',
+    'ggml-cuda.cu': 'cba4d73db3297589eee3b4ddac6e9beb6733d7c5916a47db2b130aabf257f04b',
     'mmb.cu': 'f63d1f4c3f74ea9d5ab8744c56a228fecfe7a85a3bdf0981e464de39bd6b8ab5',
-    'mmq.cu': '935dbb90f8d768af18c5fe571b0140964921fe909a6089b6654c5582d1f15718',
+    'mmq.cu': 'd7aab74ace3eb16ae1965c086db7ae51dc5ca63d43cc5985c23393af7ebe074b',
     'mmvq.cu': 'dbf791a05cf0a7d0e75d0dc1d7ec9d363e6a92b013571ae40782c96ecac35722',
 }
 
@@ -181,9 +181,33 @@ static bool q4r70_prefill(ggml_backend_cuda_context & ctx, ggml_cgraph * graph, 
 """
 
 
+# Widen the existing Nano pair only when both the producer and its
+# consumers opt in to 16-bit offsets. Dispatch and padding share this gate.
+PAIR70 = r"""
+static bool q4r70_pair_extra(int64_t rows, int cc, int warp) {
+    if(rows<=2048 || rows>4096 || cc!=GGML_CUDA_CC_OFFSET_AMD+0x1151 || warp!=32 ||
+            !q4r_pair54_enabled() || mxfp4_tail_width()!=16) return false;
+    static const bool allow=[] {
+        const auto on=[](const char * name,bool absent=false) {
+            const char * v=std::getenv(name);
+            return v ? !std::strcmp(v,"1") : absent;
+        };
+        return on("Q4R_WIDE70") && on("Q4R_PACK69") && on("Q4R_HIP68") && on("Q4R_NANO_P2_67") &&
+                on("Q4R_TEST70",true) && on("Q4R_TEST69",true) && on("Q4R_TEST68",true) &&
+                on("Q4R_TEST67",true) && on("Q4R_TEST60",true) && on("Q4R_NANO_W1_60",true) &&
+                on("Q4R_PROFILE",true) && !on("Q4R_COMPAT45") && !std::getenv("GGML_CUDA_MMQ_PREC");
+    }();
+    return allow;
+}
+"""
+
+
 def dispatch(s):
+    anchor='            const bool pair54_admitted = q4r_pair54_rows(x->ne[2]) &&'
+    s=once(s,anchor,"""            const bool pair54_admitted = (q4r_pair54_rows(x->ne[2]) ||
+                    q4r70_pair_extra(x->ne[2],cc,ggml_cuda_info().devices[cuda_ctx->device].warp_size)) &&""")
     anchor='static bool ggml_cuda_try_qkv_mmq('
-    s=once(s,anchor,DISPATCH+anchor)
+    s=once(s,anchor,PAIR70+DISPATCH+anchor)
     anchor='    if(node->op==GGML_OP_MUL_MAT && node->ne[0]==3072 && node->ne[1]<=4 &&'
     return once(s,anchor,'''    if(node->op==GGML_OP_MUL_MAT && node->ne[0]==3072 && node->ne[1]>=128 &&
             q4r70_prefill(*cuda_ctx,cgraph,i)) return 4;
@@ -267,14 +291,23 @@ def prefill(s):
         s=once(s,'('+name+'>>9)&32767u','('+name+'>>9)&65535u')
         s=once(s,name+'>>24)+1',name+'>>25)+1')
     s=once(s,'n-64*j-1 : 63)<<24','n-64*j-1 : 63)<<25')
-    # Only widen when the *existing* route has already admitted a pair
-    # (down != nullptr, 64-column tiles) and there is a packed consumer.
+    # Only widen the exact same 7-node graph admitted by the dispatcher.
+    # Choose the pitch before the first compact config and its allocation.
+    anchor='static void ggml_cuda_mul_mat_q_impl('
+    s=once(s,anchor,PAIR70+anchor)
+    anchor='    int J_best        = 0;'
+    s=once(s,anchor,"""    const bool wide_pitch70=down && ids && src0->type==GGML_TYPE_MXFP4 &&
+            !fallback && prec_src1==GGML_PREC_Q8 &&
+            q4r70_pair_extra(ne12,cc,ggml_cuda_info().devices[id].warp_size);
+"""+anchor)
+    anchor='            const int j = fork_compact_j(ne12*ids->ne[0], ne02);'
+    suffix='\n            const ggml_cuda_mmq_config config = ggml_cuda_mmq_get_config(src0->type, j, fallback, cc, prec_src1);\n            GGML_ASSERT('
+    s=once(s,anchor+suffix,anchor.replace('= fork_compact_j','= wide_pitch70 ? 64 : fork_compact_j')+suffix)
+    s=once(s,'down && ids && q4r_pair54_rows(ne12) &&','down && ids && (q4r_pair54_rows(ne12) || wide_pitch70) &&')
+    s=once(s,'const bool pair54 = q4r_pair54_rows(ne12);','const bool pair54 = q4r_pair54_rows(ne12) || wide_pitch70;')
     s=once(s,'        const bool split67=p267 && ne12>=17 && ne12<=2048 &&',
            '''        static const bool p269=q4r69_selected("Q4R_PACK69");
-        static const bool broad70=q4r69_selected("Q4R_WIDE70") &&
-                (!getenv("Q4R_TEST70") || q4r67_trial("Q4R_TEST70"));
-        const bool wide70=broad70 && p269 && q4r68_enabled() && ne12>2048 && ne12<=4096 &&
-                q4r_pair54_enabled() && J_best==64 && routes==ne12*10;
+        const bool wide70=wide_pitch70 && p269 && q4r68_enabled() && J_best==64 && routes==ne12*10;
         const bool split67=p267 && ne12>=17 && (ne12<=2048 || wide70) &&''')
     s=once(s,'        static const bool p269=q4r69_selected("Q4R_PACK69");\n        const bool pack69=', '        const bool pack69=')
     s=once(s,'                static std::atomic<bool> seen69[4]{};',
