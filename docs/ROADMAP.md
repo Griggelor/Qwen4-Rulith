@@ -1,3 +1,12 @@
+# Test67 · Abnahme auf der Radeon
+
+[Start](START_HERE.md) · [Acht Arbeitsbereiche](TEST67.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Kerneldetails](../verification/test67/DEVICE67.md)
+
+1. Test66 gegen das unveränderte Standardprofil von Test67 prüfen. Beim kurzen Chat und im Werkzeugverlauf direkte Kopien und Mischketten getrennt nach tatsächlich übernommenen Tokens und Zeit je Folgetoken bewerten. Im selben Aufbau 9+1 Bilder und die Folgerunde prüfen.
+2. Für E1/E2, P1/P2, D1/H0, G1 und I2/I3 tatsächliche GPU-Ausführung und Parität nachweisen. Beim QKV-Raster Belegung, beim Index Speicherzugriffe und bei W2 kurze Blöcke prüfen. Die Diagnosezeit getrennt erfassen.
+3. P3 aus gemessenen Kosten kalibrieren. Erst Textgrenzen und Folgeantwort prüfen, dann den vollständigen Prefill einschließlich MTP-Nachführung gegen gleich große Test66-Läufe messen. Kontext- und Bildgrenzen bleiben unverändert.
+4. Über Freigaben nur anhand alternierender Läufe entscheiden. D2, G2, übergreifende Kostensteuerung und echte F0–F2 bleiben von diesen Nachweisen abhängig. Frühere Abschnitte halten den früheren Stand fest.
+
 # Test66 · Geräteprüfung mit aktivem Wörterbuch
 
 [Start](START_HERE.md) · [Test66](TEST66.md) · [Feldmessung Test65](FIELD65.md) · [Alle Arbeitspakete](NANO_BACKLOG63.md)

@@ -2,9 +2,13 @@
 
 [Aktiver Zweig test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix) · [Testplan](TEST67.md)
 
-In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native HIP-Bau ist abgeschlossen. Die Geräteabnahme steht aus.
+[Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Start](START_HERE.md) · [Archivnachweis](../verification/test67/complete.json)
+
+Windows-Bau, isolierte CPU-Integration, synthetische Paketprüfungen, unabhängiger ZIP-Abgleich und beide Scanner bestanden. Test66 bleibt der Vergleich. Reales Modell, Studio, Radeon-Parität und Durchsatz stehen aus.
 
 ## Verlauf
+
+Das [vollständige Test67-Paket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) ist verifiziert. Alle 335 Dateien stimmen mit dem unabhängigen Zusammenbau überein. Alle 57 Lizenzeinträge, beide Kpack-Dateien und der Bildprojektor blieben erhalten. Defender und ClamAV ohne Fund. Die zusätzliche Positivkontrolle verwendet ausschließlich eine synthetische Kopfdatei außerhalb des Pakets.
 
 Die [erweiterte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554054202) ergab nach einem MTP-Token 20 vollständig angenommene Ketten in 32 Aufgaben. Bei Tiefe zwei ergab dieselbe Serie keinen passenden Schlüssel. Die ursprüngliche Serie bleibt als Beobachtung erhalten. Eine zusätzliche synthetische Positivkontrolle erzeugt gezielt zwei passende Entwürfe. Für beide Tiefen sind jeweils 16 vollständig akzeptierte erste Ketten Pflicht. Beide Paketprüfungen durch Defender und ClamAV sind bestanden.
 

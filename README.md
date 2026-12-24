@@ -1,5 +1,13 @@
 # Qwen4-Rulith
 
+**Test67 Nano Complete** · [Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
+
+Nach einem oder zwei MTP-Tokens kann der Nano-Server die laufende Vorschlagskette aus dem bestätigten Text ergänzen. Das Bildprofil mit BF16 und FP32-Akkumulation bleibt erhalten. Neue HIP-Kernel sind für den getrennten Gerätevergleich eingebaut. Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Eine reale Leistungsmessung steht aus.
+
+[Alle acht Arbeitsbereiche](docs/TEST67.md) · [GPU- und Prefill-Prüfung](verification/test67/DEVICE67.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
+
+## Vergleich mit Test66
+
 **Test66 Nano Complete** · [Test66-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260/artifacts/17716839893) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
 Verifizierte Wörterbuchvorschläge und adaptive MTP-Breite für Nano mit separatem Q8_0-Kopf. Bildverarbeitung mit BF16 und FP32-Akkumulation wie in Test65. Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Eine reale Leistungsmessung steht aus.

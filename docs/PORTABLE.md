@@ -1,5 +1,13 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test67 · Nano Complete
+
+[Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · 153.683.481 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956) · [Nachweis](../verification/test67/complete.json)
+
+SHA-256 `e4cb91c15f74d9576d3b7b2e056fd0a95199fb8fb3c981a117c1433a1d0261ef`
+
+GitHub Actions, hinterlegtes Ablaufdatum 2027-01-23 UTC. Das vollständige Archiv enthält 335 Dateien. Gegenüber Test66 ändern sich ausschließlich Server, gemeinsame Bibliothek, HIP-Backend, Starttext und Manifest. Launcher, Projektorbibliothek, beide Kpack-Dateien und Lizenzen bleiben bytegleich. Die drei DLLs gehören zusammen. [Installation](START_HERE.md) · [Tests und Grenzen](TEST67.md)
+
 ## Test66 · Nano Complete
 
 [Test66-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260/artifacts/17716839893) · 153.611.389 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51464474260) · [Nachweis](../verification/test66/complete.json)
