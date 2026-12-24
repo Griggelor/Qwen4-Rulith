@@ -1,16 +1,12 @@
 # Qwen4-Rulith
 
-**[Test67 Radeon profiles for Studio](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/RADEON67.md)** · [49-item roadmap review](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/COVERAGE67.md)
+**[Active development on test68-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test68-strix)** · **[Test68-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51573181105/artifacts/17763132759)**
 
-Use Check for reference comparisons, Control and Prefill for matched timing, and Fast for the combined experiment. All four portable packages use the same Test67 HIP and server libraries. Radeon validation remains open.
+[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/START_HERE.md) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/TEST68.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/ROADMAP.md) · [49-item review](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/COVERAGE68.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/STATUS.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test68-strix/AGENTS.md)
 
-**[Active development on test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix)**
+Test68 is one experimental Windows x64 build for Unsloth Studio on gfx1151. It selects the Fast profile for compatible Nano models, adds new HIP prefill paths, adaptive processing of the last two text blocks, verified short dictionary matches and per-request diagnostics. The BF16 image path retains FP32 accumulation. Windows CPU tests, archive verification and both scanners passed. Radeon execution, parity, real image quality and performance still need field validation.
 
-[Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/AGENTS.md)
-
-**[Test67 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/START_HERE.md)** is the current Windows diagnostic build for Unsloth Studio on gfx1151. [Download the complete ZIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Changes and verification](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/TEST67.md) · [SHA-256](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/PORTABLE.md)
-
-Test67 adds verified mixed MTP and dictionary proposals for the separate Nano head. It preserves the BF16 image path with FP32 accumulation. The new HIP kernels are opt-in pending Radeon verification. Windows CPU tests, archive comparison and both scanners passed. [Previous Test66 package](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/PORTABLE.md)
+[Previous Test67 profiles](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/RADEON67.md) · [Test67 Nano Complete](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/PORTABLE.md) · [Test66](https://github.com/Griggelor/Qwen4-Rulith/blob/test66-strix/docs/PORTABLE.md)
 
 ## Previous Test63 builds
 
