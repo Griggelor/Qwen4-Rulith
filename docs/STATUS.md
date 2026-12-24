@@ -1,14 +1,12 @@
-# Test67 · Nano auf gfx1151 · 24.12.2026
+# Test68 · Ein Studio-Paket für gfx1151
 
-[Aktiver Zweig test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix) · [Testplan](TEST67.md)
+[Entwicklung test68-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test68-strix) · [Roadmap](ROADMAP.md) · [Test67 als Ausgangspunkt](RADEON67.md)
 
-[Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Start](START_HERE.md) · [Archivnachweis](../verification/test67/complete.json)
-
-Windows-Bau, isolierte CPU-Integration, synthetische Paketprüfungen, unabhängiger ZIP-Abgleich und beide Scanner bestanden. Test66 bleibt der Vergleich. Reales Modell, Studio, Radeon-Parität und Durchsatz stehen aus.
-
-[Abgleich aller 49 Aufgaben](COVERAGE67.md) · [Vier zusätzliche Radeon-Profile](RADEON67.md) gebaut, unabhängig abgeglichen und gescannt. Geräteabnahme offen.
+Experimenteller Test68 in Arbeit. Windows-Bau, Scanner und Hardwareabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · P1 gruppiert vier Aufrufe derselben Gewichtskachel. P2 baut die beiden Arbeitslisten per Wave32-Präfixsumme auf. Q4R_TILE68 unterscheidet den gewählten Aufrufpfad von bekannten Sperrgründen. Vergleichsweg und Rücknahme bleiben erhalten. Noch kein Gerätebeleg.
 
 24.12.2026 · [Radeon-Profile für Studio](RADEON67.md) fertig. [Vier Windows-Bauten und acht Scannerläufe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343) bestanden. Je 23 Profilproben und 17 synthetische HTTP-Fälle, sieben Defender-Prüfungen ohne Fund und ClamAV mit 336 Dateien ohne Fund. Nach dem unabhängigen Download sind je 332 Dateien gegenüber Nano Complete identisch. Nur Starter, Anleitung und Manifest abweichend. [Acht Logtests und CPU-Suite](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559851321) einschließlich der Sanitizer auf GitHub bestanden. Lokal war für die Wiederholung die Lecksuche deaktiviert. Reales Studio, GPU und Leistungsziele NOT_RUN. [Artefaktbelege](../verification/test67/radeon/artifacts.json).
 
