@@ -1,8 +1,10 @@
 # Test70 · Nano auf Windows und gfx1151
 
-**Server und Starter geprüft.** [Windows](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51592178060) und [CPU-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51593518819) bestanden. [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596) läuft. Noch kein neues Testpaket. [Test69](PORTABLE.md) · [Roadmap](ROADMAP.md)
+**Windows-Server, Starter und [CPU-Matrix](../verification/test70/synthetic.json) bestanden.** [Acht Änderungen](TEST70.md) · [Roadmap](ROADMAP.md) · [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596). Die Geräteprüfung steht aus. Letztes vollständiges Paket [Test69](PORTABLE.md).
 
 ## Verlauf
+
+24.12.2026 · Die [erweiterte HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51595346399) bestand 161 Anfragen in 15 Prozessen. Sechs Folgefenster mit 30/30 Treffern, im Störfall 0/5 bei korrekter Zielausgabe. Der künstliche Störfall blieb mit 27/177 direkten Treffern teuer. Bei der Analyse nur vollständige Graphen mit genau einem Zeitfenster zuordnen. [Roadmap](ROADMAP.md) und [49 Aufgaben](COVERAGE70.md) nachgeführt.
 
 24.12.2026 · Serverabbild und interne Symboländerungen festgehalten. Test70-Auswertung trennt Diagnose, Vergleich und Graphzeit. [Blockauswertung](../verification/test70/field70.py) reproduzierte am bisherigen großen Prompt 48 volle Blöcke in 85,073911 s. Sieben Auswertungstests, [Kachel- und Ablaufprüfungen](../verification/test70/GPU70.md) sowie Mediengrenzen lokal bestanden. Die CPU-Proben messen keine HIP-Leistung.
 

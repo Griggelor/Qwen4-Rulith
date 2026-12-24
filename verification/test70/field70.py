@@ -18,6 +18,7 @@ def summarize(lines):
     config,decisions,checks,dist={},Counter(),Counter(),{}
     signals,graphs,samples,orphans=[],{},{},Counter()
     request=defaultdict(dict)
+    timeline=field69.old.Timeline()
     uses_check=False
     def parse(tag,body):
         nonlocal uses_check
@@ -165,6 +166,7 @@ def summarize(lines):
                         faults['unexpected_wide_shape_or_check']+=1
                     continue
             if 'key=Q4R_GPU62 ' in line:continue
+            timeline.feed(line)
             yield line
     base=field69.summarize(stream())
     if not config:
@@ -173,12 +175,7 @@ def summarize(lines):
     if config and base.get('config') and base['config']['profile']!=config['profile']:
         faults['profile_conflict70']+=1
     if config.get('base') and (decisions or checks or dist):faults['unexpected_base_route']+=1
-    graph_totals=defaultdict(Counter)
-    for (g,i,path),(mode,rows,n,us) in samples.items():
-        if graphs.get((g,i))!=rows:
-            notes['unmatched_gpu_interval']+=1
-            continue
-        graph_totals[path,mode,rows].update(intervals=n,raw_us=us,samples=1)
+    graph_totals,accepted_windows=defaultdict(Counter),set()
     groups=defaultdict(list)
     def metrics(v):
         complete=all(t[2] is not None for t in v)
@@ -199,6 +196,7 @@ def summarize(lines):
         if y and 'DICT66' in obj and any(y[k]>obj['DICT66'][k] for k in ('offered','kept')):
             faults['unaccounted_copy']+=1
         item={k:obj[k] for k in ('MEDIA70','EMBED70','YIELD70','JIT69') if k in obj}
+        accepted_windows.add(req)
         item.update({k:end[k] for k in ('prompt','cached','gen','media')})
         admitted.append(item)
         spans,blocks,pp=[obj.get(k,[]) for k in ('span','block','pp')]
@@ -223,6 +221,32 @@ def summarize(lines):
             groups[b['start']//32768,kind].append(record)
             local[kind].append(record)
         item['prefill']=[dict(full_rows=k,**metrics(v)) for k,v in sorted(local.items())]
+    # A sampled route is nested in an existing GPU interval. Use only a
+    # complete original sample. Never infer a host phase from first_rows.
+    cursor=0
+    windows=sorted(timeline.windows)
+    active=[]
+    by_id=defaultdict(list)
+    for (g,i,path),(mode,rows,n,us) in samples.items():
+        if (graphs.get((g,i))!=rows or i in timeline.bad or i not in timeline.raw or
+                i not in timeline.frames or timeline.raw[i][0]!=rows):
+            notes['unmatched_gpu_interval']+=1
+            continue
+        by_id[i].append((path,mode,rows,n,us))
+    for tick,i in sorted((timeline.frames[i][0],i) for i in by_id):
+        while cursor<len(windows) and windows[cursor][0]<=tick:
+            active.append(windows[cursor])
+            cursor+=1
+        active=[w for w in active if w[1]>=tick]
+        if len(active)!=1:
+            notes['unassigned_gpu_phase']+=1
+            continue
+        _,_,req,phase,status=active[0]
+        if status or req not in accepted_windows:
+            notes['excluded_gpu_phase']+=1
+            continue
+        for path,mode,rows,n,us in by_id[i]:
+            graph_totals[path,mode,rows,phase].update(intervals=n,raw_us=us,samples=1)
     if faults or base['status']=='INVALID':
         return dict(status='INVALID',invalid={**base.get('invalid',{}),**faults},notices=dict(notes))
     if any(p!='fallback' and v['q']>0 for (o,p),v in dist.items()):
@@ -239,7 +263,7 @@ def summarize(lines):
     for (path,rows,check,_),count in decisions.items():
         if path not in ('mmb','gdp'):continue
         if check and (path,rows) not in checks:notes['missing_'+path+'_reference']+=1
-        if not check and not any(p==path and n==rows for p,mode,n in graph_totals):
+        if not check and not any(p==path and n==rows for p,mode,n,phase in graph_totals):
             notes[path+'_without_matching_sample']+=1
     if config.get('observer') and not any(o.get('JIT69',{}).get('tested') for o in admitted):
         notes['observer_without_trials']+=1
@@ -250,7 +274,7 @@ def summarize(lines):
         proposal_snapshots=[dict(owner=o,path=p,**v) for (o,p),v in dist.items()],
         dispatch=[dict(path=p,rows=n,check=c,reported_calls=v,**dict(x)) for (p,n,c,x),v in decisions.items()],
         comparisons=[dict(path=p,rows=n,markers=count) for (p,n),count in checks.items()],
-        sampled=[dict(path=p,mode=m,first_rows=n,**v) for (p,m,n),v in graph_totals.items()],
+        sampled=[dict(path=p,mode=m,first_rows=n,phase=phase,**v) for (p,m,n,phase),v in graph_totals.items()],
         prefill=[dict(depth32k=d,full_rows=n,**metrics(v))
                  for (d,n),v in sorted(groups.items())])
     return base

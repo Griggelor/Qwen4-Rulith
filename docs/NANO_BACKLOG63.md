@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat für Test63
 
+**Test70** · [49 Aufgaben](COVERAGE70.md) · [Umsetzung und Grenzen](TEST70.md) · [Messentscheidungen](ROADMAP.md). Die neuen Versuche betreffen QKV in MMB, breitere Expertenlisten, textabhängige Restblöcke, gemeinsame GDP-Produkte, probabilistische MTP-Kandidaten, Wörterbuchfenster und den Beobachter. Die offenen Geräteprüfungen bleiben Teil der Abnahme.
+
 **Nach dem [Test69-Feldlauf](FIELD69.md)** · [Prioritäten für Test70](ROADMAP.md) · [Nächster Nachweis je Aufgabe](COVERAGE69.md). Volle Prefill-Blöcke und die Zielrechnung für 2–4 Zeilen zuerst. Die Kosten pro bestätigtem Token steuern die weitere Arbeit an Wörterbuch und Entwurf. Die technischen Abnahmekriterien unten bleiben bestehen.
 
 **Test69** · [49 Aufgaben](COVERAGE69.md) · [Gufo und Online-Drafting](GUFO69.md) · [Reihenfolge und Entscheidungen](ROADMAP.md). D2 ist teilweise im Entwurf eingebaut. P2 und E2 haben zusätzliche Kernel. P3 für größere Blöcke ist ein Offline-Versuch. Die Online-Prognose ist als Messung für R1/R2 und D4 vorbereitet. Im Feld war sie aus. Keine neue Backlog-ID und keine automatische Geräteabnahme.

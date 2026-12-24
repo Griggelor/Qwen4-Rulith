@@ -1,8 +1,25 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
-**Stand nach Test69 vom 24.12.2026** · [Feldanalyse](FIELD69.md) · [Alle 49 Arbeitspakete](COVERAGE69.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Gufo und JIT-Paper](GUFO69.md) · [Aktuelles Paket](START_HERE.md)
+**Test70 · 24.12.2026** · [Start in Studio](START_HERE.md) · [Acht Änderungen und Prüfungen](TEST70.md) · [Stand aller 49 Aufgaben](COVERAGE70.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Messbasis Test69](FIELD69.md) · [Gufo und JIT](GUFO69.md)
 
-**Test70 ist der nächste geplante Versuch.** Test69 ist der aktuelle Bau. Die Priorität liegt auf den vollen Prefill-Blöcken und der Zielrechnung für die Ausgabe. Beide bestimmen die Gesamtdauer. Für die Wahl des Entwurfs zählt die Zeit pro bestätigtem Folgetoken. Die bisherigen Versuche bleiben als Referenz erhalten.
+**Zuerst ein vollständiger Fast-Lauf mit 2.048/2.048.** Unverändert Nano UD-Q4_K_XL, separater Q8_0-Kopf, Bildprojektor, positive Temperatur und ein Slot. Die ersten Vergleiche gelten dem 6.001er-Text, den 48 vollen Blöcken im großen Prompt und dem Ertrag der Zielprüfung im langen Verlauf. Die Zahlen in der Zieltabelle stammen aus Test69. Test70 hat noch keine Gerätemessung.
+
+## Was jetzt geprüft wird
+
+| Bereich | In Test70 umgesetzt | Entscheidung aus dem nächsten Log |
+|---|---|---|
+| 1 · Ausführung und Messung | [Neue Auswertung](../verification/test70/field70.py) für Pfadwahl, Aufnahme, Replay, passende Zeitintervalle, Block- und Prüfdauer | Bei fehlendem Start den Ablehnungsgrund bearbeiten. Nur vollständig zugeordnete Zeitstichproben nach Phase vergleichen. |
+| 2 · QKV im Prefill, P1 | [Fusion im MMB-Pfad](../verification/test70/GPU70.md) mit denselben BF16-Operanden und FP32-Summen, MMQ-Prüfung bleibt erhalten | Bei 2.048 zuerst die tatsächliche Wahl prüfen. Wenn die Fusion läuft und der Block kaum schneller wird, Experten- und Attention-Zeit nach Tiefe untersuchen. |
+| 3 · Experten, P2 | 16-Bit-Startpositionen und gemeinsame Kachelwahl für bis zu 4.096 Zeilen bei explizit passender Konfiguration | Breite 2.048 als Referenz. Erst mit sicherer Reserve breiter testen. Auf Überlauf, Checkpointgrenzen und Folgeantwort prüfen. Automatische Verbreiterung und 5.632 bleiben offen. |
+| 4 · Medien und Restblöcke, A0/P3/P5 | [Inhalt, Präfix und Projektor](../verification/test70/media70.inc) getrennt. Referenz und Versuch am gleichen Textrest im CPU-Server beobachtet | Text bei geladenem Projektor, neun Bilder und ein weiteres Bild prüfen. Für ein Messpaar gleiche Geometrie im selben Prozess ohne Präfixtreffer wiederholen. |
+| 5 · Zielmodell, G1 | Gemeinsames Gitter für drei GDP-Produkte bei 2–4 Zeilen | Zeit der ganzen Zielprüfung und Ertrag vergleichen. Bei weiter hohem Anteil W1/W2 je Breite und anschließend frühen Router G2 untersuchen. |
+| 6 · MTP-Sampling, D0/D2 | [Probabilistische Vorschläge](../verification/test70/d2/README.md) für Strix und Retune mit Prüfbetrieb und vollständigem Rückfallpfad | Über gespeicherte Verteilungen und tatsächlich nachgeholte Abrufe entscheiden. Bleibt das Kopfprodukt dominant, D1/H0 prüfen. Zielkopf separat behandeln. |
+| 7 · Wörterbuch und MTP-Breite, L1/L2/R5 | [Lange Fortsetzungen und Kosten je bestätigtem Schritt](../verification/test70/yield70.md). Schwache kurze Vorschläge dürfen kürzer ausfallen | Im kurzen Verlauf direkte und gemischte Treffer trennen. Im langen Verlauf Zeit und Ertrag je Prüfung gemeinsam bewerten. Feste Breiten 1–3 als Kontrolle nutzen. |
+| 8 · Beobachtung, D4/R1/R2 | [Embedding nach dem Laden prüfen](../verification/test70/host70.py), beobachtbare Folgepaare und Zusatztreffer erfassen | Erst bei belegter Abdeckung und Zusatznutzen über aktive Vorschläge entscheiden. Der Beobachter ändert keine Ziehung. |
+
+**Reihenfolge nach dem ersten Log.** Bei Rechenfehler, falscher Bildzuordnung, fehlerhafter Rücknahme oder geänderter Werkzeugwirkung zuerst den betroffenen Weg abstellen und isolieren. Danach fehlende Pfade untersuchen. Für einen Leistungsvorteil pro Änderung den gleichen Fall mit wechselnder Reihenfolge mindestens dreimal paaren und die Streuung angeben. Für numerische Prüfungen Check verwenden und die Laufzeiten aus der Wertung nehmen. Base im gleichen Archiv dient als Profilvergleich. Für den binär identischen Ausgangspunkt bleibt das [Original Test69](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) verfügbar.
+
+## Ziele und letzte Feldmessung
 
 | Messfall | Stand Test69 | Ziel und Entscheidung |
 |---|---|---|
@@ -13,7 +30,7 @@
 
 Die 49 Aufgaben bleiben bei **13 integriert, 14 im Versuch, 15 mit CPU- oder Offline-Nachweis und 7 offen**. Die Feldmessung verändert die Reihenfolge und die offenen Nachweise. Die Zählung beschreibt den technischen Stand, keinen Fertigstellungsgrad.
 
-## Test70 · Arbeitsreihenfolge und Abnahme
+## Prüfplan aus der Test69-Analyse · Begründung und verbleibende Abnahme
 
 ### 1. Tatsächlich gewählten Pfad belegen · A0–A3, P0, Z1
 
@@ -26,7 +43,7 @@ Die 49 Aufgaben bleiben bei **13 integriert, 14 im Versuch, 15 mit CPU- oder Off
 1. **Bestehende 2.048 Zeilen.** MMB gegen den kombinierten QKV-Pfad P1 pro geeigneter Form vergleichen. Zuerst klären, ob MMB die 512/1.024/2.048-Zeilen-Fälle vor P1 übernimmt. Kein globaler MMB-Ausschluss. GPU-Ergebnisse gegen die passende Referenz und Zeit des ganzen Blocks einschließlich Konvertierung prüfen.
 2. **Experten.** P2 ist für volle Blöcke im Dispatch sichtbar. Die Summe aller vollen Blöcke blieb gegenüber Test65 fast gleich. W1, W2, Routenliste, letzte Arbeitswelle, Registerdruck und Wiederverwendung residenter Gewichte einzeln messen. Bei belegtem Leerlauf gemeinsame und geroutete Arbeit überlappen. Gewinne bei Restblöcken separat berichten.
 3. **Präfixtiefe.** Volle Blöcke bei 0/32k/64k/96k/131k vergleichen. Der Median steigt im Feld von 1,624 auf 1,963 s. Index, Attention, Transfers und Synchronisation auseinanderhalten. I2 separat oberhalb 131.072 tatsächlich anliegender KV-Spalten mit identischer ID-Menge und Folgeausgabe prüfen.
-4. **Größere Blöcke.** Nach bestätigter 2.048-Referenz den [Offline-Plan](../verification/test69/wide69.py) für 4.096 Zeilen erproben. Bei zehn Routen reichen 15 Bit für die Startposition nicht mehr. Vorher 16-Bit-Startfeld, alle Erzeuger und Verbraucher, Puffer, Speicherreserve, Checkpointannahme und -ablehnung, Abbruch, Bildgrenzen und nächste Antwort testen. 5.632 bleibt auf das letzte Segment nach erfolgreicher 4.096-Prüfung begrenzt.
+4. **Größere Blöcke.** Nach bestätigter 2.048-Referenz den [Offline-Plan](../verification/test69/wide69.py) für 4.096 Zeilen erproben. Bei zehn Routen reichen 15 Bit für die Startposition nicht mehr. Das neue 16-Bit-Startfeld, beide Verbraucher und die Speicherplanung sind auf CPU geprüft. Auf dem Gerät noch Speicherreserve, Checkpointannahme und -ablehnung, Abbruch, Bildgrenzen und nächste Antwort testen. 5.632 bleibt auf das letzte Segment nach erfolgreicher 4.096-Prüfung begrenzt.
 
 ### 3. Zielmodell pro Verifikation günstiger machen · G1/G2, E1/E2, I1, H1
 

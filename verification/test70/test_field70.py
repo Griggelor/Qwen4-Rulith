@@ -2,13 +2,16 @@
 import json,unittest
 from field70 import summarize
 from test_field69 import START,SET,COPY,J,end
+from test_timeline68 import sample
 CFG='Q4R_TEST70 profile=Fast requested=1 base=0 active=1 media=1 observer=1 yield=1 d2=1 p1=1 gdp=1 wide=1 mmb=1 q6=-1'
 MEDIA='Q4R_MEDIA70 req=1 projector=1 input=0 reused=0 cached_rows=0 new_rows=0 last=0 valid=1 observer=1 batch=2048 ubatch=2048'
 Y='Q4R_YIELD70 req=1 enabled=1 mtp=22 choices=3 changed=2 weak=10 trimmed=2 declined=3 armed=2 windows=2 offered=10 kept=7 breaks=2'
 Q='Q4R_DIST70 owner=strix path=compact check=1 rows=10 q=10 checked=10 deferred=0 continued=0'
 H='Q4R_P170 rows=2048 path=mmb reason=fused mmb=3 enqueue=1 check=0 capture=1 calls=4'
 G='Q4R_GRAPH63R6 graph=114 sample=9 first_rows=2048 experts=1 tick_us=91'
-S='Q4R_SAMPLE70 graph=114 sample=9 first_rows=2048 mode=replay path=mmb count=4 raw_us=100.25'
+S='Q4R_SAMPLE70 graph=114 sample=9 first_rows=2048 mode=replay path=mmb count=4 raw_us=10.25'
+RAW=sample.replace('sample=7','sample=9').replace('first_rows=1','first_rows=2048')
+SPAN='Q4R_SPAN63R6 phase=target req=1 round=0 rows=2048 begin_us=12 end_us=99 status=0'
 PREFIX=START+[SET,CFG]+COPY
 
 def observed(*rows):
@@ -39,8 +42,12 @@ class Cases(unittest.TestCase):
         r=observed(H,S)
         self.assertEqual(r['test70']['sampled'],[])
         self.assertIn('unmatched_gpu_interval',r['notices'])
-        r=observed(H,G,S)
+        r=observed(H,G,S,RAW,SPAN)
         self.assertEqual(r['test70']['sampled'][0]['intervals'],4)
+        self.assertEqual(r['test70']['sampled'][0]['phase'],'pp_target')
+        self.assertEqual(observed(H,G,S,RAW,SPAN,SPAN)['test70']['sampled'],[])
+        self.assertEqual(observed(H,G,S,RAW.replace('limited=0','limited=1'),SPAN)['test70']['sampled'],[])
+        self.assertEqual(observed(H,G,S,RAW)['test70']['sampled'],[])
         self.assertEqual(r['test70']['comparisons'],[])
         self.assertEqual(observed(H,G,S,S)['status'],'INVALID')
         check=H.replace('check=0','check=1')
