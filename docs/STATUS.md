@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Ein Studio-Launcher fordert die sieben Test71-Schalter im Fast- und Check-Profil an. Test71-Base nutzt das Fast-Profil von Test70. Prüfung von expliziten Sperren, Modellgrenzen und Profilwahl läuft.
+
 24.12.2026 · Test71 startet auf Test70 (8884cf36). Neue gfx1151-Pfade im Build für direkte QKV-Ausgabe, begrenzte persistente Expertengitter mit vollständigem Durchlauf sowie paarweise W1/W2-Ausgabe. Vorige Pfade als Referenzen erhalten. HIP-Build und Geräteparität offen.
 
 24.12.2026 · Der [vollständige Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599502077) ist bestanden. Download mit SHA-256 abgeglichen, unabhängig rekonstruiert und alle 334 Dateihashes im Manifest geprüft. 329 von 335 Dateien sind gegenüber Test69 identisch. 4.334 lokale Symbolverweise überprüft. Die gfx1151-Analyse stimmt mit der HIP-Bibliothek im ZIP überein. Defender sieben Prüfungen und ClamAV 336 Dateien ohne Fund. [Nachweis](../verification/test70/complete.json).
