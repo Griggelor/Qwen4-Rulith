@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · CPU-Regressionen PASS für die bisherige Matrix, die direkte Ausgabe, beide Expertenstufen, Wörterbuch und exakte Auswahl. Die Wiedergabe mit den generierten Quelldateien prüfte auch die Übergaben im MMQ-Wrapper und 3.096 D2-Zeilen. Dokumentation der Nachweise und Grenzen ergänzt. Ein HTTP-503 beim SDK-Header des Serverjobs führte zu einer Wiederholung desselben Jobs mit unveränderten Prüfsummen.
+
 24.12.2026 · Die erste [Windows-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603973912) bestätigt 50/60 statt 27/177 im künstlichen Störfall und 52/52 im Kontrollfall. Fünf Beobachtungen mit genau einem Kandidaten stoppten bei der Kalibrierung wie in Test70. Der neue Stand überspringt die bedeutungslose Auswahl davor. Neue Zeitmessung um Kandidatenabruf, Vorauswahl, Sampler und vertagten Hidden-Abruf. Server und isolierte Probe erneut angestoßen.
 
 24.12.2026 · Launcher-Tests bestanden. Für den Server sind Korrekturen aus bestätigten Wörterbuchfehlern, exakte SIMD-Vorauswahl dichter MTP-Zeilen, Zusatzpaare für den Beobachter und Zeitanteile je Prüfbreite eingebaut. Windows-Build und isolierte CPU-Integration mit separaten Modellgrenzen gestartet.
