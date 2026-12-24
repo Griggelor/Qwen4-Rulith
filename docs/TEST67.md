@@ -1,5 +1,7 @@
 # Test67 · Nano, Strix Halo und separater Q8_0-Kopf
 
+[Vier zusätzliche Radeon-Profile mit demselben Backend](RADEON67.md) · [Stand aller 49 Aufgaben](COVERAGE67.md) · [Paketprüfung](../verification/test67/radeon/artifacts.json)
+
 [Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Studio](START_HERE.md) · [Prüfsumme und Ablauf](PORTABLE.md) · [Maschinenlesbarer Nachweis](../verification/test67/complete.json)
 
 **Der erste Lauf braucht keine zusätzlichen Einstellungen.** Die direkte Suche bleibt vorrangig. Ist sie erfolglos, darf der Server mit dem separaten Kopf nach einem oder zwei MTP-Tokens das Wörterbuch erneut befragen. Nur vom Ziel bestätigte Tokens gelangen in die Ausgabe. Die neuen HIP-Kernel und die Neuaufteilung der letzten Textblöcke sind für getrennte Versuche eingebaut. Ein schnellerer Lauf ist noch nicht belegt.

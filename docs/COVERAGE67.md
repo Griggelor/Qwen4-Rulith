@@ -1,5 +1,7 @@
 # Test67 · Stand der 49 Arbeitspakete am 24.12.2026
 
+[Radeon-Profile und Vergleichsläufe](RADEON67.md) · Die neuen Starter ändern die Auswahl der optionalen Pfade. Das ursprüngliche Nano Complete bleibt der Bezugspunkt.
+
 [Roadmap](ROADMAP.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Vorheriger Abgleich](COVERAGE63R6.md) · [Test66](TEST66.md) · [Test67 und Prüfläufe](TEST67.md)
 
 **13 integriert, 13 optional, 15 auf CPU geprüft, 8 offen.** Jede Backlog-ID zählt genau einmal. Die Zuordnung beschreibt den erreichten Umsetzungsschritt für Nano mit separatem Q8_0-Kopf. Mehrere Aufgaben nutzen denselben Code. Die Zahlen sagen daher weder etwas über die Zahl der Kernel noch über den verbleibenden Aufwand aus.

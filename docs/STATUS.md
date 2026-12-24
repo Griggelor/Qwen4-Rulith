@@ -6,9 +6,11 @@
 
 Windows-Bau, isolierte CPU-Integration, synthetische Paketprüfungen, unabhängiger ZIP-Abgleich und beide Scanner bestanden. Test66 bleibt der Vergleich. Reales Modell, Studio, Radeon-Parität und Durchsatz stehen aus.
 
-[Abgleich aller 49 Aufgaben](COVERAGE67.md) · Vier zusätzliche Studio-Profile für die Radeon sind gebaut. Geräteabnahme offen.
+[Abgleich aller 49 Aufgaben](COVERAGE67.md) · [Vier zusätzliche Radeon-Profile](RADEON67.md) gebaut, unabhängig abgeglichen und gescannt. Geräteabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · [Radeon-Profile für Studio](RADEON67.md) fertig. [Vier Windows-Bauten und acht Scannerläufe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343) bestanden. Je 23 Profilproben und 17 synthetische HTTP-Fälle, sieben Defender-Prüfungen ohne Fund und ClamAV mit 336 Dateien ohne Fund. Nach dem unabhängigen Download sind je 332 Dateien gegenüber Nano Complete identisch. Nur Starter, Anleitung und Manifest abweichend. [Acht Logtests und CPU-Suite](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559851321) einschließlich der Sanitizer auf GitHub bestanden. Lokal war für die Wiederholung die Lecksuche deaktiviert. Reales Studio, GPU und Leistungsziele NOT_RUN. [Artefaktbelege](../verification/test67/radeon/artifacts.json).
 
 24.12.2026 · [Vier Windows-Bauten](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343) einschließlich Startkontrollen, Profilwechsel und synthetischer Rücknahme bestanden. Acht lokale Tests der Logauswertung bestanden. CPU-Wiederholung mit vollständigen Sanitizern für GitHub eingerichtet, da LeakSanitizer in der lokalen Umgebung unter ptrace abbricht. Die 49 Backlog-IDs sind einzeln zugeordnet.
 

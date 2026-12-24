@@ -1,5 +1,9 @@
 # Test67 · Abnahme auf der Radeon
 
+[Aktueller Abgleich aller 49 Aufgaben](COVERAGE67.md) · [Radeon-Profile und Messablauf](RADEON67.md)
+
+13 Aufgaben sind ganz oder teilweise im regulären Test67 integriert, 13 auf Anforderung verfügbar, 15 haben CPU- oder Offline-Nachweise und 8 sind offen. Die neuen Studio-Profile erlauben den direkten Versuch auf gfx1151. Die Abnahme erfordert weiterhin Messungen auf dem Gerät.
+
 [Start](START_HERE.md) · [Acht Arbeitsbereiche](TEST67.md) · [49 Arbeitspakete](NANO_BACKLOG63.md) · [Kerneldetails](../verification/test67/DEVICE67.md)
 
 1. Test66 gegen das unveränderte Standardprofil von Test67 prüfen. Beim kurzen Chat und im Werkzeugverlauf direkte Kopien und Mischketten getrennt nach tatsächlich übernommenen Tokens und Zeit je Folgetoken bewerten. Im selben Aufbau 9+1 Bilder und die Folgerunde prüfen.

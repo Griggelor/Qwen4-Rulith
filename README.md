@@ -1,5 +1,9 @@
 # Qwen4-Rulith
 
+**[Test67 direkt auf der Radeon testen](docs/RADEON67.md)** · [49 Arbeitspakete](docs/COVERAGE67.md)
+
+[Test67-Radeon-Check.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756786921) · [Test67-Radeon-Control.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757850252) · [Test67-Radeon-Prefill.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756861804) · [Test67-Radeon-Fast.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757895009)
+
 **Test67 Nano Complete** · [Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · [Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md)
 
 Nach einem oder zwei MTP-Tokens kann der Nano-Server die laufende Vorschlagskette aus dem bestätigten Text ergänzen. Das Bildprofil mit BF16 und FP32-Akkumulation bleibt erhalten. Neue HIP-Kernel sind für den getrennten Gerätevergleich eingebaut. Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Eine reale Leistungsmessung steht aus.

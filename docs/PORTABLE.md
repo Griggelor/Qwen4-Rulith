@@ -1,5 +1,18 @@
 # Portable Windows-Bauten für gfx1151
 
+## Test67 · Radeon-Profile für Studio
+
+[Reihenfolge und Logmarker](RADEON67.md) · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343) · [Nachweise](../verification/test67/radeon/artifacts.json)
+
+| Separates vollständiges Paket | Byte | SHA-256 |
+|---|---:|---|
+| [Test67-Radeon-Check.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756786921) | 153687422 | `866f4c5f560e2d02d868d45a7a253f3fc31cfd73c7a1d0baba1d51cb3e1f6973` |
+| [Test67-Radeon-Control.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757850252) | 153687427 | `f75256a1cc1ce9355b97558d0bbc38273c762caa1165599a56ab471899900ff2` |
+| [Test67-Radeon-Prefill.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756861804) | 153687424 | `92c9ccc97960bb86a318721f523cd85290f94c68fa4102ed4f23f5cd787e1f6e` |
+| [Test67-Radeon-Fast.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757895009) | 153687435 | `79be75d40dd8c227d3de68b767debfdfa8142639d3a51bfd1154a78fb4d329e0` |
+
+Alle vier GitHub-Artefakte sind bis 23.01.2027 befristet. Je 335 Dateien. Gegenüber Nano Complete ändern sich der native Starter, START_HIER.txt und das Manifest. Alle 332 übrigen Dateien einschließlich Server, HIP, MTMD, .kpack und Lizenzen sind bytegleich. Die unabhängige Prüfung nach erneutem Download umfasst SHA-256, Dateidifferenz, alle 334 Manifestwerte und PE-Importe. Windows-Startproben, synthetische Nano-HTTP-Tests, Defender und ClamAV bestanden. Studio mit echten Modellen, GPU-Parität und Durchsatz bleiben offen.
+
 ## Test67 · Nano Complete
 
 [Test67-Nano-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956/artifacts/17754397980) · 153.683.481 Byte · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51554473956) · [Nachweis](../verification/test67/complete.json)

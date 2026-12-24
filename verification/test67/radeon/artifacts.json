@@ -1,0 +1,148 @@
+{
+  "source": "0fa7849fc0cb8cf746e2279c49aa9b198bcca168",
+  "run": 51559397343,
+  "platform": "windows-2022 x64 gfx1151",
+  "base": "verification/test67/complete.json",
+  "files": 335,
+  "unchanged": 332,
+  "changed": [
+    "hip/llama-server.exe",
+    "START_HIER.txt",
+    "portable-manifest.json"
+  ],
+  "original_package_sha256": "e4cb91c15f74d9576d3b7b2e056fd0a95199fb8fb3c981a117c1433a1d0261ef",
+  "independent_download_sha_manifest_delta_and_pe": "PASS",
+  "artifacts": [
+    {
+      "profile": "Check",
+      "filename": "Test67-Radeon-Check.zip",
+      "id": 17756786921,
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756786921",
+      "size": 153687422,
+      "expires": "2027-01-23T09:51:31Z",
+      "digest": "866f4c5f560e2d02d868d45a7a253f3fc31cfd73c7a1d0baba1d51cb3e1f6973",
+      "launcher": "36c128d59a20960ba85ecaa5bd91e4b70e33fc16af47872d88111d5a22dc01c9",
+      "manifest": "c80f66c5ee2a9afe9d48a93259000e0c6b7ba71db9e02bafddbd031c46ecc22c",
+      "windows": {
+        "job": 159350589421,
+        "status": "PASS",
+        "synthetic_http": 17,
+        "profile_probes": 23
+      },
+      "clamav": {
+        "job": 159351281730,
+        "status": "PASS",
+        "files": 336,
+        "infected": 0,
+        "version": "1.5.5/28221"
+      },
+      "defender": {
+        "job": 159351281774,
+        "status": "PASS",
+        "clean_checks": 7,
+        "signatures": "1.467.149.0"
+      }
+    },
+    {
+      "profile": "Control",
+      "filename": "Test67-Radeon-Control.zip",
+      "id": 17757850252,
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757850252",
+      "size": 153687427,
+      "expires": "2027-01-23T09:51:37Z",
+      "digest": "f75256a1cc1ce9355b97558d0bbc38273c762caa1165599a56ab471899900ff2",
+      "launcher": "614e51ebbec9922b4b67908d5fc54a4a0264edd1c51b61126eb8533a3dbb6a47",
+      "manifest": "a6e997becb4c91426b499a61bbe1fa73bdbd4f82c4e9316b99cfece232410842",
+      "windows": {
+        "job": 159350589157,
+        "status": "PASS",
+        "synthetic_http": 17,
+        "profile_probes": 23
+      },
+      "defender": {
+        "job": 159351281761,
+        "status": "PASS",
+        "clean_checks": 7,
+        "signatures": "1.467.149.0"
+      },
+      "clamav": {
+        "job": 159351281769,
+        "status": "PASS",
+        "files": 336,
+        "infected": 0,
+        "version": "1.5.5/28221"
+      }
+    },
+    {
+      "profile": "Prefill",
+      "filename": "Test67-Radeon-Prefill.zip",
+      "id": 17756861804,
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17756861804",
+      "size": 153687424,
+      "expires": "2027-01-23T09:51:35Z",
+      "digest": "92c9ccc97960bb86a318721f523cd85290f94c68fa4102ed4f23f5cd787e1f6e",
+      "launcher": "8b04be5dacc350ef126cb6f2b6f8c8cd69d10d7d18883ed8eb6573b0a5831e65",
+      "manifest": "dbd9c052aedaf353cc677e242c0f569488ef0cf957ab5d827153b803fa522f7b",
+      "windows": {
+        "job": 159350588882,
+        "status": "PASS",
+        "synthetic_http": 17,
+        "profile_probes": 23
+      },
+      "defender": {
+        "job": 159351281802,
+        "status": "PASS",
+        "clean_checks": 7,
+        "signatures": "1.467.149.0"
+      },
+      "clamav": {
+        "job": 159351281848,
+        "status": "PASS",
+        "files": 336,
+        "infected": 0,
+        "version": "1.5.5/28221"
+      }
+    },
+    {
+      "profile": "Fast",
+      "filename": "Test67-Radeon-Fast.zip",
+      "id": 17757895009,
+      "url": "https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51559397343/artifacts/17757895009",
+      "size": 153687435,
+      "expires": "2027-01-23T09:51:36Z",
+      "digest": "79be75d40dd8c227d3de68b767debfdfa8142639d3a51bfd1154a78fb4d329e0",
+      "launcher": "982c286533b863a4f19a0929b4d0860d9358bb09dafaf8f740647f464d42c978",
+      "manifest": "af61641fbafc9a0e2f088072b46baff707975b4c99df92fb4a07b39280b8754d",
+      "windows": {
+        "job": 159350589201,
+        "status": "PASS",
+        "synthetic_http": 17,
+        "profile_probes": 23
+      },
+      "clamav": {
+        "job": 159351281830,
+        "status": "PASS",
+        "files": 336,
+        "infected": 0,
+        "version": "1.5.5/28221"
+      },
+      "defender": {
+        "job": 159351281835,
+        "status": "PASS",
+        "clean_checks": 7,
+        "signatures": "1.467.149.0"
+      }
+    }
+  ],
+  "cpu_and_log_tests": {
+    "run": 51559851321,
+    "source": "97745558099b5b17d03427da48c55494e45fc5a4",
+    "job": 159352083034,
+    "status": "PASS",
+    "log_tests": 8
+  },
+  "real_models": "NOT_RUN",
+  "studio": "NOT_RUN",
+  "gpu_parity": "NOT_RUN",
+  "performance": "NOT_RUN"
+}
