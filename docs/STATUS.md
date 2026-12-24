@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Die erste [Windows-Integration](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51603973912) bestätigt 50/60 statt 27/177 im künstlichen Störfall und 52/52 im Kontrollfall. Fünf Beobachtungen mit genau einem Kandidaten stoppten bei der Kalibrierung wie in Test70. Der neue Stand überspringt die bedeutungslose Auswahl davor. Neue Zeitmessung um Kandidatenabruf, Vorauswahl, Sampler und vertagten Hidden-Abruf. Server und isolierte Probe erneut angestoßen.
+
 24.12.2026 · Launcher-Tests bestanden. Für den Server sind Korrekturen aus bestätigten Wörterbuchfehlern, exakte SIMD-Vorauswahl dichter MTP-Zeilen, Zusatzpaare für den Beobachter und Zeitanteile je Prüfbreite eingebaut. Windows-Build und isolierte CPU-Integration mit separaten Modellgrenzen gestartet.
 
 24.12.2026 · Ein Studio-Launcher fordert die sieben Test71-Schalter im Fast- und Check-Profil an. Test71-Base nutzt das Fast-Profil von Test70. Prüfung von expliziten Sperren, Modellgrenzen und Profilwahl läuft.

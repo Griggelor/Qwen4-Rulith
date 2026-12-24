@@ -125,7 +125,7 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
             out.seek(0)
             log=out.read().decode(errors='replace')
             for line in log.splitlines():
-                if any(k in line for k in ('Q4R_COPY71','Q4R_PAIR71','Q4R_TRACK71','Q4R_RANK71','Q4R_EMBED70','Q4R_MEDIA70','Q4R_D270','Q4R_DIST70','Q4R_GATE70D','Q4R_PP70','Q4R_PP68','Q4R_YIELD70','Q4R_JIT69','Q4R_D269','Q4R_ROUND68','Q4R_END68','Q4R_DICT68','Q4R_GATE68','Q4R_BOUND67','Q4R_NANO62 decision','Q4R_MIX67','Q4R_CHAIN67','Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
+                if any(k in line for k in ('Q4R_DIST71','Q4R_COPY71','Q4R_PAIR71','Q4R_TRACK71','Q4R_RANK71','Q4R_EMBED70','Q4R_MEDIA70','Q4R_D270','Q4R_DIST70','Q4R_GATE70D','Q4R_PP70','Q4R_PP68','Q4R_YIELD70','Q4R_JIT69','Q4R_D269','Q4R_ROUND68','Q4R_END68','Q4R_DICT68','Q4R_GATE68','Q4R_BOUND67','Q4R_NANO62 decision','Q4R_MIX67','Q4R_CHAIN67','Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
     def records(tag):
         return [dict(re.findall(r'(\w+)=(\d+)',line)) for line in log.splitlines() if tag+' ' in line]
     assert len(records('Q4R_END68'))==(32 if positive else 3), 'request records'
@@ -146,6 +146,9 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
     if not shadow:
         pairs=records('Q4R_PAIR71')
         assert len(pairs)==len(report) and all(int(r['added'])<=int(r['eligible'])<=int(r['rounds']) for r in pairs)
+        for pair,orig in zip(pairs,report):
+            assert not int(pair['stop']) and bool(int(pair['single']))==(int(orig['candidates'])==1)
+            assert not int(pair['single']) or (int(pair['rounds'])==1 and not int(pair['added']))
         assert report and all(int(r['hits'])<=int(r['covered'])<=int(r['tested']) for r in report)
         print('OBS69 trials',sum(int(r['tested']) for r in report),'updates',sum(int(r['added'])+int(r['rejected']) for r in report),flush=True)
     else:
@@ -155,6 +158,9 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
         assert records('Q4R_YIELD70') and records('Q4R_GATE70D')
         assert any(int(x['probabilistic'])==1 for x in records('Q4R_GATE70D'))
         dist=records('Q4R_DIST70')
+        times=records('Q4R_DIST71')
+        assert times and [x['rows'] for x in times]==[x['rows'] for x in dist]
+        assert all(int(x['late_us'])==0 for x in times)
         print('OBS70 mode',mode70,'checks',max([int(x['checked']) for x in dist]+[0]),'plans',len(records('Q4R_PP68')),flush=True)
         assert any(int(x['active'])==2 for x in records('Q4R_GATE70D'))
         if mode70==1:
