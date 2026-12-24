@@ -16,7 +16,7 @@ def install():
     for module in ('llama-common.dll','llama-server-impl.dll'):
         shutil.copyfile(Path('work/server67-objects')/module,Path('Probe/hip')/module)
 
-def probe(root,adapt,shadow,depth=0):
+def probe(root,adapt,shadow,depth=0,positive=False):
     exe=Path('Probe/hip/llama-server.exe').resolve()
     env={k:v for k,v in os.environ.items() if not k.startswith(('LLAMA_','GGML_','Q4R_','STRIX_','HIP_','NEMO_','GH_TOKEN','GITHUB_TOKEN'))}
     env.update(PATH=str(exe.parent)+os.pathsep+env.get('PATH',''),Q4R_TEST34_SMALL='1',Q4R_MIX67=str(int(depth>0)),
@@ -41,7 +41,7 @@ def probe(root,adapt,shadow,depth=0):
                 except OSError: pass
                 time.sleep(.25)
             else: raise RuntimeError('health timeout')
-            for i in range(3):
+            for i in range(32 if positive else 3):
                 # First offer has a deliberately wrong continuation. The next
                 # requests test prefix reuse, long exact spans and fixed seed.
                 tokens=[1]+[259]*4+[260]*8+[259]*3 if not i else [1]+[259]*96
@@ -56,10 +56,18 @@ def probe(root,adapt,shadow,depth=0):
                     tokens+=[268,259,259]
                 body=dict(prompt=tokens,n_predict=64,ignore_eos=True,temperature=.7,top_k=1,
                           cache_prompt=True,return_tokens=True,logit_bias=[[259,1000],[271,False]])
-                if i==2: body['seed']=77
+                if positive:
+                    # An asymmetric four-token key can only match once the
+                    # entire prefix was drawn. No change to model or sampler.
+                    goal=259+(i%2)
+                    anchor=261+(i//2)%8
+                    pad=[263,264,265,266]*(i//16)+[269,270]
+                    tokens=[1,anchor,goal,goal,goal,goal,goal,270]+pad+[anchor]+[goal]*(2-depth)
+                    body.update(prompt=tokens,n_predict=16,logit_bias=[[goal,1000],[271,False]])
+                elif i==2: body['seed']=77
                 req=Request(url+'/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
                 with urlopen(req,timeout=60) as res: result=json.loads(res.read())
-                assert result['tokens']==[259]*64, result['tokens'][:10]
+                assert result['tokens']==([goal]*16 if positive else [259]*64), result['tokens'][:10]
         finally:
             if p.poll() is None: p.terminate()
             p.wait(timeout=30)
@@ -69,6 +77,15 @@ def probe(root,adapt,shadow,depth=0):
                 if any(k in line for k in ('Q4R_BOUND67','Q4R_NANO62 decision','Q4R_MIX67','Q4R_CHAIN67','Q4R_COPY43','Q4R_WIDTH66','Q4R_ADMIT66','Q4R_DICT66','Q4R_END55','Q4R_NANO61 admission','Q4R_TEST64','GGML_ASSERT','error:')): print(line)
     def records(tag):
         return [dict(re.findall(r'(\w+)=(\d+)',line)) for line in log.splitlines() if tag+' ' in line]
+    if positive:
+        stats=records('Q4R_MIX67')
+        chain=records('Q4R_CHAIN67')
+        assert len(stats)==32 and 'GGML_ASSERT' not in log and 'Q4R_MTP63R2 pause=1' not in log
+        full=[s for s in chain if int(s['prefix'])==depth and int(s['tail'])==3-depth and
+              int(s['kept'])==3 and int(s['origin'])==1 and int(s['round'])==1]
+        assert full and sum(int(s['kept']) for s in stats)>0
+        print('PASS67 full acceptance prefix',depth,'rounds',len(full),'requests',len(stats),flush=True)
+        return
     assert [a['dict'] for a in records('Q4R_ADMIT66')]==['1','1','0']
     if depth:
         stats=records('Q4R_MIX67')
@@ -109,3 +126,4 @@ if __name__=='__main__':
         for depth in (1,2):
             probe(root,0,0,depth)
             probe(root,0,1,depth)
+            probe(root,0,0,depth,positive=True)
