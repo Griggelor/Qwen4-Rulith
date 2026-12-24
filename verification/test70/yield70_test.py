@@ -63,7 +63,8 @@ static void test_policy() {
     train(p,0,1,1,300000);
     train(p,0,1,2,100);
     assert(p.by[2].pure[1].n==n);
-    p={}; p.enabled=true;
+    const policy70 fresh;
+    p=fresh; p.enabled=true;
     for(int i=0;i<120;++i) {
         train(p,0,1,1,48000);
         train(p,0,2,2,58000);

@@ -2,7 +2,7 @@ name: Test70 Radeon Complete for Windows gfx1151
 on:
   push:
     branches: [test70-strix]
-    paths: ['verification/test70/launcher70.py','verification/test70/server.json','verification/test70/hip.json','verification/test70/package.py','verification/test70/controls.py','.github/workflows/test70.yml']
+    paths: ['verification/test70/launcher70.py','verification/test70/server.json','verification/test70/hip.json','verification/test70/package.py','verification/test70/controls.py','verification/test70/yield70_test.py','verification/test70/test_hip70.py','verification/test70/test_field70.py','verification/test70/test_media70.cpp','.github/workflows/test70.yml']
   workflow_dispatch:
 permissions:
   contents: read

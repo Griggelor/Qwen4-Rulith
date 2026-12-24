@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Der [erste Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51599344550) stoppte vor dem Export. Der Ubuntu-Compiler lehnte im isolierten C++17-Test die Zuweisung einer leeren Initialisierungsliste ab. Explizit ein frisch initialisiertes Reglerobjekt zugewiesen. Lokale Prüfung erneut bestanden, inklusive Wörterbuch aus dem erzeugten Server. Beide Windows-Binärdateisätze bleiben unverändert.
+
 24.12.2026 · Der [zweite HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51594444596) ist bestanden. Vier Quellen und alle zehn HIP-Exporte geprüft. [gfx1151-Analyse](../verification/test70/GPU70.md) mit 249 Vektorregistern bei der MMB-Fusion und 28/35/43 bei GDP. Die untersuchten Gerätesymbole sind gegenüber dem ersten internen HIP-Bau gleich. Die neue Auswahl- und Speicherplanung für breite Blöcke fließt in den einzigen Paketbau ein.
 
 24.12.2026 · Die [erweiterte HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51595346399) bestand 161 Anfragen in 15 Prozessen. Sechs Folgefenster mit 30/30 Treffern, im Störfall 0/5 bei korrekter Zielausgabe. Der künstliche Störfall blieb mit 27/177 direkten Treffern teuer. Bei der Analyse nur vollständige Graphen mit genau einem Zeitfenster zuordnen. [Roadmap](ROADMAP.md) und [49 Aufgaben](COVERAGE70.md) nachgeführt.
