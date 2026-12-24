@@ -4,6 +4,8 @@
 
 ## Verlauf
 
+24.12.2026 · Launcher-Tests bestanden. Für den Server sind Korrekturen aus bestätigten Wörterbuchfehlern, exakte SIMD-Vorauswahl dichter MTP-Zeilen, Zusatzpaare für den Beobachter und Zeitanteile je Prüfbreite eingebaut. Windows-Build und isolierte CPU-Integration mit separaten Modellgrenzen gestartet.
+
 24.12.2026 · Ein Studio-Launcher fordert die sieben Test71-Schalter im Fast- und Check-Profil an. Test71-Base nutzt das Fast-Profil von Test70. Prüfung von expliziten Sperren, Modellgrenzen und Profilwahl läuft.
 
 24.12.2026 · Test71 startet auf Test70 (8884cf36). Neue gfx1151-Pfade im Build für direkte QKV-Ausgabe, begrenzte persistente Expertengitter mit vollständigem Durchlauf sowie paarweise W1/W2-Ausgabe. Vorige Pfade als Referenzen erhalten. HIP-Build und Geräteparität offen.

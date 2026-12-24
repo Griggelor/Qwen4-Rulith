@@ -1,0 +1,86 @@
+name: Test71 native Nano server
+on:
+  push:
+    branches: [test71-strix]
+    paths: ['verification/test71/server.py', 'verification/test71/host71.py', 'verification/test71/copy71.inc', 'verification/test71/copy71.py', 'verification/test71/rank71.py', '.github/workflows/test71-server.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cd verification/test66
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 -fsanitize=address,undefined -fno-sanitize-recover=all test_dictionary.cpp -o /tmp/test66
+          /tmp/test66
+      - run: python3 verification/test66/test_width66.py
+      - run: python3 verification/test66/test_perf66.py
+      - run: |
+          cd verification/test67
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=all test_pp67.cpp -o /tmp/test67
+          /tmp/test67
+      - run: |
+          cd verification/test68
+          g++ -std=c++17 -Wall -Wextra -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=all test_pp68.cpp -o /tmp/pp68
+          /tmp/pp68
+          python3 test_dict68.py
+          python3 test_hip68.py
+          python3 test_field68.py
+          python3 test_pp68_bindings.py
+      - run: |
+          python3 verification/test69/d2/test_d269.py
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install --only-binary=:all: --disable-pip-version-check --no-deps numpy==2.3.5
+          OPENBLAS_NUM_THREADS=1 python verification/test69/jit/test_reference.py
+          OPENBLAS_NUM_THREADS=1 python verification/test69/jit/test_kernel.py
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned sources
+        run: ./verification/test44/prepare.ps1
+      - run: python research/test45/stage.py work
+      - run: python research/test48/stage.py work
+      - run: python research/test49/stage.py work
+      - run: python research/test52/stage.py work
+      - run: python research/test53/stage.py work
+      - run: python research/test54/stage.py work
+      - run: python research/test55/stage.py work
+      - run: python research/test56/stage.py work
+      - run: python research/test57/stage.py work
+      - run: python research/test58/stage.py work
+      - run: python research/test59/stage.py work
+      - run: python research/test60/stage.py work
+      - run: python research/test61/stage.py work
+      - run: python research/test62/stage.py work
+      - run: python research/test63/stage.py work
+      - run: python research/test63/sdk.py
+      - name: Install pinned ROCm SDK
+        working-directory: work/rulith
+        run: |
+          $l=Get-Content ../../research/test44/source-lock.json -Raw | ConvertFrom-Json
+          python bootstrap/bootstrap.py --toolchain --rocm-version $l.toolchain.rocm_version
+          if ($LASTEXITCODE) {throw 'SDK installation'}
+      - name: Compile Test71 server and host library
+        run: python -u verification/test71/server.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: internal-test71-server-inputs
+          path: work/server71-objects/
+          if-no-files-found: error
+          retention-days: 7
