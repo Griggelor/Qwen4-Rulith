@@ -9,7 +9,13 @@ from portable import digest,require,pe
 pin=json.loads((here.parent/'test73/complete.json').read_bytes())
 
 options74=r'''
-    const bool fast74=on73 && name==L"Fast" && !graphs67;
+    // Explicit debugging settings keep their original meaning. Do not mix
+    // repeated dispatches, legacy traces or graph vetoes with the experiment.
+    const bool manual74=env(L"STRIX_REPEAT") || env(L"STRIX_REPEAT_FILE") ||
+        env(L"STRIX_GPU_TIMELINE") || env(L"STRIX_AB") || env(L"GGML_CUDA_DISABLE_GRAPHS") ||
+        env(L"STRIX_SKIP_OPS") || env(L"STRIX_SKIP_NODES") || env(L"Q4R_GPU62")!=L"2";
+    const bool fast74=on73 && name==L"Fast" && !graphs67 && !manual74;
+    if(manual74) std::fprintf(stderr,"Q4R_VETO74 external_graph_controls=1\n");
     const bool base74=folder72 && folder68==L"Test74-Base";
     const bool markers74=folder72 && folder68==L"Test74-Markers";
     const bool timing74=folder72 && folder68==L"Test74-Timing";
@@ -20,7 +26,7 @@ options74=r'''
     if(!fast74 && (query74.value_or(L"0")!=L"0" || metrics74.value_or(L"0")!=L"0"))
         fail("profile_conflict74");
     option(L"Q4R_QUERY74",fast74 && !base74 && !markers74 && !timing74 ? L"1" : L"0");
-    option(L"Q4R_METRICS74",fast74 && timing74 ? L"2" : fast74 && markers74 ? L"1" : L"0");
+    if(!manual74) option(L"Q4R_METRICS74",fast74 && timing74 ? L"2" : fast74 && markers74 ? L"1" : L"0");
     const int level74=env(L"Q4R_METRICS74")==L"2" ? 2 : yes68(L"Q4R_METRICS74");
     std::fprintf(stderr,"Q4R_TEST74 profile=%ls requested=%d base=%d active=%d query=%d metrics=%d inherited_query=%d inherited_metrics=%d\n",
         name.c_str(),int(matched==total),int(base74),int(fast74),yes68(L"Q4R_QUERY74"),level74,
@@ -75,6 +81,10 @@ def probes():
         probe(f,prefix.replace('requested=1','requested=0')+'query=0 metrics=2 inherited_query=1 inherited_metrics=1',
               Q4R_QUERY74='0',Q4R_METRICS74='2')
         probe(f,default.replace('inherited_query=0','inherited_query=1'),Q4R_QUERY74='1')
+        for flag in ('STRIX_REPEAT','STRIX_REPEAT_FILE','STRIX_GPU_TIMELINE','STRIX_AB','GGML_CUDA_DISABLE_GRAPHS','STRIX_SKIP_OPS','STRIX_SKIP_NODES','Q4R_GPU62'):
+            probe(f,'Q4R_VETO74 external_graph_controls=1',**{flag:'1'})
+            probe(f,'active=0 query=0 metrics=0',**{flag:'1'})
+            probe(f,'error=profile_conflict74',Q4R_QUERY74='1',**{flag:'1'})
         probe(f,'error=invalid_query74',Q4R_QUERY74='2')
         probe(f,'error=invalid_metrics74',Q4R_METRICS74='01')
         for key in ('TEST70','TEST71','TEST72','TEST73'):
