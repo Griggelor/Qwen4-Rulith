@@ -66,6 +66,7 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
         if mode70==2:
             cmd[cmd.index('-b')+1]=cmd[cmd.index('-ub')+1]='2048'
             cmd[cmd.index('-c')+1]='8192'
+            cmd+=['--ctx-checkpoints','0']
     url='http://127.0.0.1:'+str(port)
     with (root/'trial.log').open('w+b') as out:
         p=subprocess.Popen(cmd,cwd=root,env=env,stdout=out,stderr=subprocess.STDOUT)
@@ -94,9 +95,9 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
                 if extra:
                     tokens=[1,269,261,262,259,259,259,267,261,262,259,259,259,268,261,262]
                 if mode70==2:
-                    tokens=[1]+[259]*(6000+i)
+                    tokens=[1]+[259]*6000
                 body=dict(prompt=tokens,n_predict=64,ignore_eos=True,temperature=.7,top_k=1,
-                          cache_prompt=True,return_tokens=True,logit_bias=[[259,1000],[271,False]])
+                          cache_prompt=mode70!=2,return_tokens=True,logit_bias=[[259,1000],[271,False]])
                 if positive:
                     # An asymmetric four-token key can only match once the
                     # entire prefix was drawn. No change to model or sampler.
@@ -134,8 +135,13 @@ def probe(root,adapt,shadow,depth=0,positive=False,mode70=0):
         assert any(int(x['probabilistic'])==1 for x in records('Q4R_GATE70D'))
         dist=records('Q4R_DIST70')
         print('OBS70 mode',mode70,'checks',max([int(x['checked']) for x in dist]+[0]),'plans',len(records('Q4R_PP68')),flush=True)
+        assert any(int(x['active'])==2 for x in records('Q4R_GATE70D'))
+        if mode70==1:
+            assert any(int(x['checked'])>0 for x in dist)
         if mode70==2:
-            assert records('Q4R_PP68')
+            plans=records('Q4R_PP68')
+            assert any(x['phase']=='1' and x['actual_limit']=='2048' for x in plans), plans
+            assert any(x['phase']=='2' and x['actual_limit']=='1905' for x in plans), plans
             return
     if extra:
         r=records('Q4R_DICT68')
@@ -189,7 +195,16 @@ if __name__=='__main__':
         for a,b in [(1,0),(0,0),(1,1)]: probe(root,a,b)
 
         probe(root,1,0,mode70=1)
+        # This synthetic model advertises a 2048-position training bound.
+        # Give just this isolated pair room for a cold, repeated 6001-row prompt.
+        for part in ('target.gguf','head.gguf'):
+            file=root/part
+            data=file.read_bytes()
+            key=split.nano.kv('nemochonk.context_length',4,2048)
+            assert data.count(key)==1
+            file.write_bytes(data.replace(key,split.nano.kv('nemochonk.context_length',4,8192)))
         probe(root,1,0,mode70=2)
+        split.split(root)
         os.environ['PROBE68']='1'
         probe(root,0,0)
         del os.environ['PROBE68']
