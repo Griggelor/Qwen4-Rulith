@@ -2,7 +2,9 @@
 
 [Start in Studio](START_HERE.md) · [Paket und Prüfsumme](PORTABLE.md) · [Gufo und JIT-Paper](GUFO69.md) · [Roadmap](ROADMAP.md) · [Stand aller 49 Aufgaben](COVERAGE69.md)
 
-## Für den ersten Lauf
+**[Erster Feldlauf ausgewertet](FIELD69.md)** · Der bisherige Ablauf ist dokumentiert, die [Gesamtroadmap](ROADMAP.md) setzt die Prioritäten für Test70. Die Vorwahl im Starter allein bescheinigt keinen gestarteten Kernel. Im probabilistischen Feldprofil blieb D2 gesperrt, der JIT-Beobachter war aus.
+
+## Ablauf des ersten Tests
 
 **Einmal Fast und ein durchgehendes Serverlog reichen für die erste Diagnose.** Den Server frisch starten, dieselbe Modell-, Sampling- und Bildkonfiguration wie beim gelungenen Lauf beibehalten. Die automatische Zulassung für das Wörterbuch braucht einen Slot, den separaten Q8_0-Kopf, spekulatives Sampling mit positiver Temperatur und den Standard-Seed. Batch und Microbatch je 2.048. Keine alten Slots oder Testvariablen übernehmen. Alte Cache-Dateien können liegen bleiben.
 
@@ -18,7 +20,7 @@
 | `Q4R_TEST69` | `profile=Fast requested=1 base=0 pack=1 stripe=1 d2=1`. Das ist die Vorwahl. `embedding=1 shadow=1` verlangt einen passenden Embedding-Eintrag im GGUF-Katalog. Fehlt der Nachweis, pausiert die automatische Online-Probe. |
 | `Q4R_PACK69` | Zeilen, Raster, 32-Bit-Wörter und Prüfmodus der neuen P2-Liste. Mit `Q4R_P2_67`, `Q4R_TILE68` und ggf. `Q4R_CHECK67 route=paired` derselben Größe abgleichen. |
 | `Q4R_STRIPE69` | E2 mit zwei Abschnitten und 2–4 Tokenzeilen. Mit `Q4R_E67 route=w2` und ggf. `Q4R_CHECK67 route=w2` abgleichen. |
-| `Q4R_D269` | `compact` nutzt zehn bereits gelieferte Logits und IDs, `raw` prüft die volle Zeile, `fallback` nennt den Grund. Bei `check=0` bedeutet `equal=0` ungeprüft. Ein Vergleichsfehler bei `check=1` bricht ab. |
+| `Q4R_D269` | `compact` nutzt zehn bereits gelieferte Logits und IDs, `raw` prüft die volle Zeile, `fallback` nennt den Grund. Frühe Sperren wie probabilistisches Drafting können schon vor diesem Marker greifen. Bei `check=0` bedeutet `equal=0` ungeprüft. Ein Vergleichsfehler bei `check=1` bricht ab. |
 | `Q4R_JIT69` | Pro geeigneter Textanfrage Anzahl fester IDs, Lernpaare, Lücken, Abdeckung, Treffer, Überschneidung, Zusatztreffer, Mikrosekunden und Stoppgrund. Der Beobachter wählt keine Ausgabetokens. |
 | `Q4R_GATE68`, `Q4R_ADMIT66` | Erst Modellzulassung und Anfrage prüfen. Bei festem Seed kann die Wörterbuchsuche gesperrt sein. Die Wörterbuch-Schattenprüfung ist ein anderer Modus als die Online-Prognose. |
 | `Q4R_DICT66`, `Q4R_DICT68`, `Q4R_MIX67` | Direkt übernommene Tokens und den übernommenen Wörterbuchteil gemischter Runden addieren. Die Dreiersuche aus DICT68 gehört bereits zum direkten Anteil. Das MTP-Präfix gehört zum Entwurf. |
@@ -42,7 +44,7 @@ Nach acht Paaren kann die erste Prognose erfolgen. Bis zu 32 Paare, höchstens 1
 
 ## Vergleich mit demselben Paket
 
-Standardmäßig Fast verwenden. Bei einer Auffälligkeit zuerst den Server beenden und den äußeren Ordner exakt `Test69-Check` nennen. Danach dessen `hip` erneut wählen. Check fordert die bitweisen GPU-Vergleiche an, deaktiviert Graphen und vergleicht geeignete MTP-Ziehungen anhand einer Kopie der Kette. Keine Zeitwertung. `Test69-Base` wählt die bisherigen Fast-Pfade bei unveränderter Test69-Installation. Das ist eine Verhaltenskontrolle, kein bytegleicher Test68-Bau. `Test69-Control` ist die ältere, weiter reduzierte Kontrolle. Prozessvariablen wie `Q4R_RADEON67` haben Vorrang. Ein separater Download ist nicht erforderlich.
+Standardmäßig Fast verwenden. Bei einer Auffälligkeit zuerst den Server beenden und den äußeren Ordner exakt `Test69-Check` nennen. Danach dessen `hip` erneut wählen. Check fordert die bitweisen GPU-Vergleiche an, deaktiviert Graphen und vergleicht geeignete MTP-Ziehungen anhand einer Kopie der Kette. Die frühe D2-Sperre im probabilistischen Modus bleibt auch in Check bestehen. Keine Zeitwertung. `Test69-Base` wählt die bisherigen Fast-Pfade bei unveränderter Test69-Installation. Das ist eine Verhaltenskontrolle, kein bytegleicher Test68-Bau. `Test69-Control` ist die ältere, weiter reduzierte Kontrolle. Prozessvariablen wie `Q4R_RADEON67` haben Vorrang. Ein separater Download ist nicht erforderlich.
 
 Für isolierte Entwicklungstests kann jeweils eine der Variablen `Q4R_PACK69`, `Q4R_STRIPE69`, `Q4R_D269` oder `Q4R_JIT69` vor dem Prozessstart auf 0 gesetzt werden. `Q4R_TEST69=0` sperrt die neuen Versuche. Eine fremde Konfiguration erscheint in den Startmarkern. Ein manueller Eingriff in die Embedding-Prüfung ist nicht vorgesehen.
 
@@ -55,7 +57,8 @@ Für isolierte Entwicklungstests kann jeweils eine der Variablen `Q4R_PACK69`, `
 | [Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51577015685) | PASS. 23 bisherige und 27 zusätzliche Profilfälle mit unverändertem Kontroll-Backend. Dieselben Proben im Gesamtbau wiederholt. |
 | [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51575943060) | PASS für Bau und [statische Prüfung](../verification/test69/hip69_isa.json) der Windows-Bibliothek. |
 | [Gesamtpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107) | PASS für CPU-Prüfungen, synthetische Bildserie, Überlauf, Vorlagen, Sampling, Cache, Rücknahme, Kontrollvergleich und beide Scanner. [Archivbeleg](../verification/test69/complete.json). |
-| Reale Bildinhalte, Nano-Modell, Unsloth Studio, GPU-Parität, Tempo | NOT_RUN. |
+| Nano-Modell in Studio auf gfx1151 | PASS für acht abgeschlossene Antworten und zehn GPU-Bildbatches. [Beobachtete Zeiten und Grenzen](FIELD69.md). |
+| Parität auf dem Gerät und kontrollierte Tempomessung | NOT_RUN. Bildqualität und Antworttreue durch die Zähler nicht verifiziert. |
 
 ### Statische Prüfung des ausgelieferten Codes
 

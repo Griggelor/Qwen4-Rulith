@@ -2,11 +2,13 @@
 
 **[Test69-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107/artifacts/17766921058)** · [Studio](START_HERE.md) · [Änderungen](TEST69.md) · [GitHub-Zweig](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix)
 
-Ein experimentelles Gesamtpaket mit Fast als Vorwahl. Neue HIP-Pfade für P2 und E2 sowie kompakte MTP-Kandidaten für D2. Die Online-Prognose misst Zusatztreffer ohne Einfluss auf die Auswahl. Bildprofil unverändert. Native Bauten, synthetische Windows-Prüfungen, Archivvergleich und beide Scanner bestanden. Test am realen Modell auf der Radeon, GPU-Parität, Qualität und Leistung bleiben NOT_RUN.
+**[Test69 im Feld](FIELD69.md) · [Test70 geplant](ROADMAP.md) · [Stand der 49 Aufgaben](COVERAGE69.md) · [Archiv](PORTABLE.md)**
 
-[Roadmap](ROADMAP.md) · [Gufo und Paper](GUFO69.md) · [49 Aufgaben](COVERAGE69.md) · [Archiv](PORTABLE.md)
+Der Studio-Lauf auf gfx1151 ist abgeschlossen. Acht Antworten, zehn GPU-Bildbatches ohne CPU-Rettung, 442 bestätigte Wörterbuch-Tokens. 982,20 neue Positionen/s im großen Prompt, 31,01 Ausgabetokens/s im langen Verlauf, 37,62/s im kurzen Chat. P2 und E2 haben Dispatch-Marker. P1 und P3 ohne positiven Nachweis, D2 im probabilistischen Profil gesperrt und JIT aus. GPU-Parität, kontrollierte Beschleunigung und inhaltliche Qualität bleiben offen. Test69 ist weiterhin der aktuelle experimentelle Download.
 
 ## Verlauf
+
+24.12.2026 · [Feldbefund](FIELD69.md) und [Paarprüfung](../verification/analysis69/paired.py) ergänzt. 58 Blöcke positionsgleich mit Test65. 48 volle Blöcke benötigen 85,074 statt 85,154 s. Im langen Verlauf sinken sowohl die Prüfzeit als auch der Ertrag pro Prüfung. Die [Gesamtroadmap](ROADMAP.md) priorisiert volle Blöcke, Zielmodell und Kosten je bestätigtem Token. Vier neue und 23 bestehende Auswertungstests bestanden. Stand der 49 Aufgaben unverändert. Kein Eingriff in Engine, Paket oder Pins.
 
 24.12.2026 · [Paketlauf](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51581827107) einschließlich der beiden Scanner bestanden. Nach dem unabhängigen Download sind 329 von 335 Dateien gleich Test68. Alle 334 Dateihashes im Manifest stimmen. Die sieben Kernelpaare im exportierten Archiv stimmen mit dem HIP-Bau überein. Defender sieben Prüfungen ohne Fund. ClamAV 336 Dateien, null Funde. [Nachweis](../verification/test69/complete.json). Kein Geschwindigkeits- oder Gerätebeleg.
 

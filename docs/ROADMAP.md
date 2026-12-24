@@ -1,4 +1,54 @@
-# Test69 · Prefill und verifizierte Ausgabe auf Strix Halo
+# Gesamtroadmap · Nano auf der Radeon 8060S
+
+**Stand nach Test69 vom 24.12.2026** · [Feldanalyse](FIELD69.md) · [Alle 49 Arbeitspakete](COVERAGE69.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Gufo und JIT-Paper](GUFO69.md) · [Aktuelles Paket](START_HERE.md)
+
+**Test70 ist der nächste geplante Versuch.** Test69 ist der aktuelle Bau. Die Priorität liegt auf den vollen Prefill-Blöcken und der Zielrechnung für die Ausgabe. Beide bestimmen die Gesamtdauer. Für die Wahl des Entwurfs zählt die Zeit pro bestätigtem Folgetoken. Die bisherigen Versuche bleiben als Referenz erhalten.
+
+| Messfall | Stand Test69 | Ziel und Entscheidung |
+|---|---|---|
+| Großer Prompt mit neun Bildern | 113.322 neue Positionen in 115,376 s, 982,20/s | 2.000/s im selben Mischfall entsprechen 56,661 s. 48 volle Textblöcke allein dauern schon 85,074 s. Sie zuerst verkürzen. |
+| Ausgabe im langen Verlauf | 31,01/s, 60,10 ms und 1,864 Schritte pro Prüfung | Zunächst 50/s, danach 70/s. Bei jetzigem Ertrag im langen Verlauf sind 37,27 bzw. 26,62 ms je Prüfung nötig. Zeit und Ertrag immer gemeinsam ausweisen. |
+| Kurzer Textchat | 37,62/s, 188 Wörterbuch-Tokens bei 629 Folgeschritten | Hohe Trefferqualität langer Kopien erhalten. Ausbau nur bei sinkender Zeit pro Folgeschritt und fehlerfreier Rücknahme. |
+| Gesamtverlauf | 31,96/s, 442 bestätigte Wörterbuch-Tokens, zehn verarbeitete Bilder | Stabilität, Folgeantwort und Qualität separat prüfen. Die reine Trefferquote und ein gemischter Mittelwert reichen für die Freigabe nicht aus. |
+
+Die 49 Aufgaben bleiben bei **13 integriert, 14 im Versuch, 15 mit CPU- oder Offline-Nachweis und 7 offen**. Die Feldmessung verändert die Reihenfolge und die offenen Nachweise. Die Zählung beschreibt den technischen Stand, keinen Fertigstellungsgrad.
+
+## Test70 · Arbeitsreihenfolge und Abnahme
+
+### 1. Tatsächlich gewählten Pfad belegen · A0–A3, P0, Z1
+
+- Pro Form und Phase Zahl der geeigneten, eingereihten und ausgeführten Aufrufe sowie den ersten konkreten Ablehnungsgrund erfassen. Graphaufzeichnung und Wiedergabe trennen. P1 schon vor den frühen Prüfungen beobachten. Für D2 den wirklichen Samplingmodus, für JIT den Grund der Embedding-Ablehnung und die nutzbaren Textpaare ausgeben. Geerbte Einstellungen nur als wirksame, freigegebene Profilwerte melden.
+- Geladenen Projektor, Medien im wiederverwendeten Präfix, neu eintreffende Medien und reine Textsegmente getrennt führen. Die erste reine Textanfrage muss auch mit Projektor als Text gezählt werden. P3 und die JIT-Beobachtung nur freigeben, wenn echte Bild-, Cache-, Rollen- und Checkpointgrenzen sicher bleiben. Keine pauschale Entfernung der Schutzprüfungen.
+- Präfixtiefe, vorbereitete und tatsächlich ausgeführte Zeilen, Wartezeit beim Abholen von NextN, GPU-Zeit und Diagnoseaufwand getrennt erfassen. Zeitfenster nicht doppelt addieren. Die abgeschlossene [Blockanalyse](FIELD69.md) und den [Paarvergleich](../verification/analysis69/paired.py) als Regressionstest übernehmen.
+
+### 2. Volle Blöcke im Prefill beschleunigen · P1–P4, E0, I1–I4
+
+1. **Bestehende 2.048 Zeilen.** MMB gegen den kombinierten QKV-Pfad P1 pro geeigneter Form vergleichen. Zuerst klären, ob MMB die 512/1.024/2.048-Zeilen-Fälle vor P1 übernimmt. Kein globaler MMB-Ausschluss. GPU-Ergebnisse gegen die passende Referenz und Zeit des ganzen Blocks einschließlich Konvertierung prüfen.
+2. **Experten.** P2 ist für volle Blöcke im Dispatch sichtbar. Die Summe aller vollen Blöcke blieb gegenüber Test65 fast gleich. W1, W2, Routenliste, letzte Arbeitswelle, Registerdruck und Wiederverwendung residenter Gewichte einzeln messen. Bei belegtem Leerlauf gemeinsame und geroutete Arbeit überlappen. Gewinne bei Restblöcken separat berichten.
+3. **Präfixtiefe.** Volle Blöcke bei 0/32k/64k/96k/131k vergleichen. Der Median steigt im Feld von 1,624 auf 1,963 s. Index, Attention, Transfers und Synchronisation auseinanderhalten. I2 separat oberhalb 131.072 tatsächlich anliegender KV-Spalten mit identischer ID-Menge und Folgeausgabe prüfen.
+4. **Größere Blöcke.** Nach bestätigter 2.048-Referenz den [Offline-Plan](../verification/test69/wide69.py) für 4.096 Zeilen erproben. Bei zehn Routen reichen 15 Bit für die Startposition nicht mehr. Vorher 16-Bit-Startfeld, alle Erzeuger und Verbraucher, Puffer, Speicherreserve, Checkpointannahme und -ablehnung, Abbruch, Bildgrenzen und nächste Antwort testen. 5.632 bleibt auf das letzte Segment nach erfolgreicher 4.096-Prüfung begrenzt.
+
+### 3. Zielmodell pro Verifikation günstiger machen · G1/G2, E1/E2, I1, H1
+
+- Zielmodellfenster binden 78,4 % der Ausgabezeit. In den GPU-Stichproben des Zielmodells entfallen 43,1 % auf dichte Produkte und 29,7 % auf Experten. Die Fälle mit 2–4 Zeilen haben Vorrang. Ein, fünf und sechs Zeilen als Kontrolle und für Kopien einbeziehen.
+- Dichte 3.072er-Produkte, gemeinsame Q8_1-Eingabe und serielles gegen paralleles GDP prüfen. Danach frühe Routerarbeit und Latent-down bei gesicherter Pufferlebensdauer. Verbleibende Lücken vor größerem Umbau vermessen.
+- Für W1/W2 Expertenüberschneidung, Skalen, Nullgruppen, Vorladen, Gewichtsdekodierung und Registerkosten nach Breite vergleichen. Die gepaarten Ladevorgänge gegen die vorherige Implementierung messen. Für jede Variante Zeit der gesamten Prüfung, Zustandsfortschreibung und Rücknahme ausweisen. Der volle Zielkopf bleibt Referenz.
+
+### 4. Ertrag je Runde steigern · L1–L3, R0–R2, R5, D0–D3, H0
+
+- **Auswahl nach Kosten.** Lange Treffer ab acht gleichen Tokens vorsichtig über fünf Vorschläge hinaus testen. Zusätzliche Verifikationszeilen, Fehlversuche, Folgearbeit und mögliche Ausstiege aus schnellen Kernelpfaden einpreisen. Kurze Treffer mit vier bis sieben Tokens bei geringer bedingter Annahme verkürzen oder auslassen. Dreiersuche mit zwei Belegen erhalten. Direkte Kopie, gemischtes Suffix und MTP getrennt abrechnen.
+- **MTP-Breite.** Verteilungen 1/2/3 und feste Kontrollen bei vergleichbarer Tiefe messen. Auswahl nach erwarteter Gesamtzeit geteilt durch erwartete bestätigte Schritte einschließlich Basisschritt. In Test69 sinken die Kosten pro Prüfung im langen Verlauf um 13,0 %, der Ertrag aber gleichzeitig um 11,9 %. Weder eine feste Dreierbreite noch der lokale Kostenregler sind damit als Gewinner belegt.
+- **D2 für das reale Profil.** Kompakte Kandidaten mit korrekter Vorschlagsverteilung nach allen aktiven Filtern und Strafen, gültiger Restmasse, Masken, Grammatik, RNG-Zustand und Ablehnungskorrektur implementieren. Bei nicht darstellbarer Verteilung früh auf die vollständige Zeile zurückgehen. Gegen die volle Kette samt Folgezustand prüfen. Keine Änderung des Samplingprofils zur Umgehung der Sperre. Transfers und Rechenzeit am Kopf separat messen.
+- **Kopfkosten.** Der Kopf dominiert die Entwurfsstichproben, das komplette Draft-Fenster beansprucht aber nur 14,1 % der Ausgabe. D1/H0 als Vorauswahl für Vorschläge und L3 zur Zustandsnachführung nach D2 prüfen. Der Ziel-Sampler braucht einen eigenen Gleichheitsnachweis. Ein schnellerer Entwurf allein reicht bei gleicher Ausbeute nicht für 50/s.
+
+### 5. Nachgelagerte Forschung und Freigabe · D4, R1–R5, F0–F3, M0/M1, P5/P6, Z1–Z3
+
+- **JIT und Gufo.** Beim bereits geladenen Modell Embedding-Typ, Form und Verfügbarkeit über alle Teile prüfen. Erst dann eine reine Beobachtung mit Abdeckung, zusätzlichen Treffern gegenüber MTP und Wörterbuch sowie Zeitaufwand im kurzen und langen Chat. Test69 hat keine reale Vorhersage geliefert. Aktives JIT, Baumverifikation, DFlash-2, KV-Freigabe und Mehrbenutzerplanung bleiben nachgeordnet. Den externen [Gufo-Vergleich](GUFO69.md) nur unter gleichen Messbedingungen führen.
+- **Bilder.** UD-Q4_K_XL, BF16 mit FP32-Akkumulation, Flash-Next und Direct Read erhalten. Zehn erfolgreiche GPU-Batches und kein CPU-Rettungslauf. F32-IM2COL beim Projektor, tatsächliche Gerätewahl und Graphwiederverwendung je Bild klären. Bildqualität und Reihenfolge mit neun Bildern und einem nachgereichten Bild prüfen.
+- **Ein Testpaket, ein aussagekräftiges Fast-Log.** Die erste Diagnose braucht keine Reihe von Varianten auf dem Nutzergerät. Kontrollprofil aus demselben Paket bei Abweichungen. Für die Freigabe numerische Prüfungen zeitlich trennen, jeweils eine Änderung isolieren, mindestens drei wechselnde Messpaare mit gleicher Eingabe, Modellkonfiguration und Präfixtiefe. Median, Streuung, Ersttokenzeit, Gesamtdauer, Speicher, Werkzeugvalidierung ohne doppelte Wirkung und Folgeantwort prüfen. Bei fehlender Parität oder fehlendem Nettovorteil den bewährten Pfad erhalten.
+- **Vergleichsfälle.** Kurzer Text mit geladenem Projektor und Folgerunde, langer Werkzeugverlauf mit 9+1 Bildern, warmer pp2048/tg128 nach Präfixtiefe und kalter 131.072-Textlauf getrennt. Das weiterführende P6-Ziel von 2.500–3.000 Promptpositionen/s und 100–130 Ausgabetokens/s bleibt Forschung. Die erste gemeinsame Marke bleibt 2.000 und 50, danach 70 im selben Lauf.
+
+## Test69 · Ursprünglicher Versuchsplan vor dem Feldlauf
 
 [Start](START_HERE.md) · [Gufo, Benchmarks und Paper](GUFO69.md) · [Abnahmekriterien](NANO_BACKLOG63.md) · [Abgleich aller 49 Aufgaben](COVERAGE69.md) · [Test69 und Prüfungen](TEST69.md)
 

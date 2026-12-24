@@ -4,9 +4,9 @@
 
 [Studio-Start](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [Änderungen und Log](docs/TEST69.md) · [Gufo und JIT](docs/GUFO69.md) · [49 Aufgaben](docs/COVERAGE69.md) · [Status](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md)
 
-Ein Paket für Nano mit separatem Q8_0-MTP-Kopf. Fast fordert die kompatiblen HIP-Versuche für Prefill und Decode sowie die kompakte MTP-Auswahl automatisch an. Ein Online-Prädiktor zählt Zusatztreffer im Textlauf, ohne die Ausgabe zu steuern. UD-Q4_K_XL, BF16 mit FP32-Akkumulation für Bilder und das verifizierte Wörterbuch bleiben erhalten.
+**[Feldlauf ausgewertet](docs/FIELD69.md)** · Acht abgeschlossene Antworten in Studio, zehn GPU-Bildbatches ohne CPU-Rettung. 982,20 neue Positionen/s im großen Prompt und 31,01 Ausgabetokens/s im langen Verlauf. Die [Gesamtroadmap für Test70](docs/ROADMAP.md) priorisiert die vollen Prefill-Blöcke, das Zielmodell und die Zeit pro bestätigtem Token.
 
-Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. Reale Studio-Ausführung, numerische Gleichheit auf gfx1151 und Geschwindigkeit sind offen. [Test68](docs/TEST68.md) · [Frühere Test67-Pakete](docs/RADEON67.md)
+Ein experimentelles Paket für Nano mit separatem Q8_0-MTP-Kopf, UD-Q4_K_XL, BF16 mit FP32-Akkumulation für Bilder und verifiziertem Wörterbuch. P2 und E2 wurden im Dispatch beobachtet. Der kompakte MTP-Pfad blieb im probabilistischen Modus gesperrt, der Online-Beobachter war aus. Windows-CPU-Tests, Archivabgleich und beide Scanner bestanden. GPU-Parität, Antwortqualität und kontrollierter Tempovorteil bleiben offen. [Test68](docs/TEST68.md) · [Frühere Test67-Pakete](docs/RADEON67.md)
 
 ## Vergleich mit Test67
 
