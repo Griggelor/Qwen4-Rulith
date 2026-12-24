@@ -44,6 +44,31 @@ control=r'''
         SRV_INF("%s","Q4R_TRIAL67 requested=check graphs=off require_per_kernel_evidence=1\n");
     }
 '''
+timing_start=r'''
+        const bool time67=split_dict66 && slots.size()==1 && ctx_dft &&
+            q4r63::flag("Q4R_TEST67",true) && q4r63::flag("Q4R_PP_TIME67") &&
+            slots.front().task && !slots.front().truncated && !slots.front().task->tokens.has_mtmd &&
+            !slots.front().prompt.tokens.has_mtmd && !slots.front().audio_stream &&
+            (slots.front().state==SLOT_STATE_PROCESSING_PROMPT || slots.front().state==SLOT_STATE_DONE_PROMPT);
+        int64_t start67=0;
+        if (time67) {
+            llama_synchronize(ctx_tgt);
+            llama_synchronize(ctx_dft);
+            start67=ggml_time_us();
+        }
+'''
+timing_end=r'''
+        if (time67 && batch.view.size()>0) {
+            llama_synchronize(ctx_tgt);
+            llama_synchronize(ctx_dft);
+            const auto dt67=ggml_time_us()-start67;
+            const auto & v67=batch.view.tokens;
+            std::fprintf(stderr,"Q4R_PP_TIME67 first=%d last=%d rows=%zu final=%d us=%lld\n",
+                    int(v67.front().pos[0]),int(v67.back().pos[0]),size_t(batch.view.size()),
+                    int(slots.front().state==SLOT_STATE_DONE_PROMPT), (long long)dt67);
+        }
+'''
+
 def install(src):
     result={}
     for name,anchor,ins in [('server-context.cpp','                    // add prompt tokens for processing in the current batch',planner),
@@ -54,7 +79,12 @@ def install(src):
         s=data.decode().replace('\r\n','\n')
         if s.count(anchor)!=1: raise ValueError(name)
         s=s.replace(anchor,ins+anchor)
-        if name=='server-context.cpp': s=(here/'pp67.h').read_text().replace('#pragma once','')+'\n'+s
+        if name=='server-context.cpp':
+            for marker,body in [('        const int64_t t_dec0 = st ? ggml_time_us() : 0;',timing_start),
+                                ('        if (guard64>=0 && slots.front().task',timing_end)]:
+                if s.count(marker)!=1: raise ValueError(marker)
+                s=s.replace(marker,body+marker)
+            s=(here/'pp67.h').read_text().replace('#pragma once','')+'\n'+s
         b=(s.replace('\n','\r\n') if b'\r\n' in data else s).encode()
         p.write_bytes(b)
         result[key]=dict(bytes=len(b),sha256=hashlib.sha256(b).hexdigest())

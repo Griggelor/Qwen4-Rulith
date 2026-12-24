@@ -133,7 +133,7 @@ extern "C" void common_speculative_draft67(common_speculative *,void *,
                             m.recycle=q4r63::flag("Q4R_RECYCLE67",true);
                             m.rejected=m.recycle && q4r63::flag("Q4R_REJECTED67");
                             m.layout=q4r63::trace() && q4r63::flag("Q4R_LAYOUT67",true);
-                            m.adaptive=slot.width_ok66 && spec_adapt_on() && q4r63::flag("Q4R_COST67",true);
+                            m.adaptive=slot.width_ok66 && spec_adapt_on() && q4r63::flag("Q4R_COST67");
                         }''')
     anchor='        slot.sampled = result.tok;'
     s=one(s,anchor,r'''        if (slot.mix67.enabled && slot.dict66.on && slot.lookup32.enabled && !slot.truncated) {

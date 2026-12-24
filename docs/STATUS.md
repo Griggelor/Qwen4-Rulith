@@ -6,6 +6,8 @@ In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native Bau und die
 
 ## Verlauf
 
+Die Messoption Q4R_PP_TIME67 schließt Ziel und Nachführung ein. Drei Beobachtungen je Größe und Endlage sind das Minimum für die Medianbildung. Die zusätzliche Kostensteuerung bleibt explizit. Lokale Prüfungen bestanden für 180 Auswahlen bis 262.144 Spalten und für die GDP-Hoststeuerung samt erzwungener Abweichung. Keine GPU-Messung.
+
 Server und isolierte CPU-Probe auf Test66 mit zusätzlicher gemeinsamer Bibliothek. Der echte Sampler bestand lokal 16.384 gemischte Zufallsfolgen. Für 1 bis 134.073 Zeilen blieb die Zahl der Promptblöcke im P3-Test konstant. Ohne Messprofil keine Verschiebung. Windows-Integration und GPU stehen aus.
 
 Die unveränderten Test66-Serverquellen und das Test65-BF16-Backend ließen sich lokal anhand ihrer Prüfsummen rekonstruieren. Der erste HIP-Bau ergänzt getrennt schaltbare Versuche für Vorschlagskopf, Experten, Prefill, GDP und lange Suche. Kein Leistungsnachweis auf Zielhardware.
