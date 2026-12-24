@@ -2,9 +2,11 @@
 
 [Aktiver Zweig test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix) · [Testplan](TEST67.md)
 
-In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native Bau und die Radeon-Abnahme stehen aus.
+In Entwicklung. Test66 bleibt der verifizierte Vergleich. Der native HIP-Bau ist abgeschlossen. Die Geräteabnahme steht aus.
 
 ## Verlauf
+
+Der [HIP-Bau](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51550081545) ist erfolgreich. Alle vier Quellprüfsummen und der Archivhash wurden unabhängig abgeglichen. Der [Befund](../verification/test67/DEVICE67.md) weist 213 VGPR bei P1 und verbleibende Spills bei I2 aus. Lokale CPU-Prüfungen samt 30 Grenzpaarungen, 16 DFlash-Tests und 56 G2-Sperrfällen bestanden. Windows-Abnahme der Mischsuche und des vollständigen Pakets ausstehend.
 
 Die [erste HTTP-Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51550950449) bestand die drei Test66-Kontrollen und zeigte anschließend trotz MTP-Breite drei keine Mischsuche. Die neue Zulassung verglich das verbleibende Antwortbudget direkt mit drei. Server und MTP verwenden jetzt konsistent das Minimum aus Anfragegrenze und initialisierter Breite. Die ursprüngliche Obergrenze des Aufrufers bleibt unverändert. Erneute Probe ausstehend.
 
