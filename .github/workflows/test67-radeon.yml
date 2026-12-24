@@ -1,0 +1,131 @@
+name: Test67 Radeon Studio profiles
+on:
+  push:
+    branches: [test67-strix]
+    paths: ['verification/test67/radeon/build.py','verification/test67/radeon/select.hpp','.github/workflows/test67-radeon.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [Check, Control, Prefill, Fast]
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate unchanged Test67 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python verification/test67/radeon/build.py fetch
+      - name: Compile x64 launcher and exercise model gates, overrides and graph modes
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          python -u verification/test67/radeon/build.py build ${{ matrix.profile }}
+      - name: Boot and exercise synthetic Nano and rollback
+        run: |
+          python -u verification/test44/smoke.py --hip Complete/hip --out smoke
+          if ($LASTEXITCODE) {throw 'smoke'}
+          python -u verification/test38/fixture.py verification/test44/nano.py "$pwd/Complete/hip/llama-server.exe"
+      - name: Verify unchanged backend, dependencies and manifest after tests
+        run: python verification/test67/radeon/build.py verify ${{ matrix.profile }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Test67-Radeon-${{ matrix.profile }}
+          path: Complete/
+          include-hidden-files: true
+          compression-level: 5
+          if-no-files-found: error
+          retention-days: 30
+  scan:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [Check, Control, Prefill, Fast]
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Check Windows scanner availability and intelligence
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $s = Get-MpComputerStatus
+          $s | Format-List AMServiceEnabled, AntivirusEnabled, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          if (!$s.AntivirusEnabled) { throw 'BLOCKED Defender unavailable' }
+          if ($s.AntivirusSignatureAge -gt 1) { Update-MpSignature }
+          $s = Get-MpComputerStatus
+          $s | Format-List AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
+          if ($s.AntivirusSignatureAge -gt 1) { throw 'BLOCKED old signatures' }
+      - name: Install distribution scanner and update signed databases
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout
+          clamscan --version
+      - name: Verify the original artifact and unpack for data-only analysis
+        env:
+          PROFILE: ${{ matrix.profile }}
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os, hashlib, json, subprocess, zipfile
+          from pathlib import Path
+          items=json.loads(subprocess.check_output(['gh','api','repos/Griggelor/Qwen4-Rulith/actions/runs/'+os.environ['GITHUB_RUN_ID']+'/artifacts']))['artifacts']
+          item,=[a for a in items if a['name']=='Test67-Radeon-'+os.environ['PROFILE']]
+          os.environ['DIGEST']=item['digest']
+          os.environ['PKG']=str(item['id'])
+          path = Path('original.zip')
+          with path.open('xb') as f:
+              subprocess.run(['gh','api','repos/Griggelor/Qwen4-Rulith/actions/artifacts/'+str(int(os.environ['PKG']))+'/zip'],stdout=f,check=True)
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          print('SHA256', digest, flush=True)
+          if digest != os.environ['DIGEST'].removeprefix('sha256:'):
+              raise ValueError('artifact mismatch')
+          with zipfile.ZipFile(path) as z:
+              if len(z.infolist()) != 335 or sum(i.file_size for i in z.infolist()) > 500000000:
+                  raise ValueError('inventory mismatch')
+              z.extractall('payload')
+              files = json.loads(z.read('portable-manifest.json'))['files']
+              if len(files) != 334 or set(files) | {'portable-manifest.json'} != set(z.namelist()):
+                  raise ValueError('manifest mismatch')
+              for k,v in files.items():
+                  if hashlib.sha256((Path('payload')/k).read_bytes()).hexdigest()!=v['sha256']:
+                      raise ValueError(k)
+          print('335 files, 334 manifest digests verified')
+      - name: Scan archive and extracted directory with Defender
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
+          # For this read-only custom scan include archives and ignore file exclusions.
+          # No changes to Defender settings or real-time protection on the runner.
+          foreach ($item in 'original.zip', 'payload', 'payload/hip/llama-common.dll', 'payload/hip/llama-server-impl.dll', 'payload/hip/llama-server.exe', 'payload/hip/mtmd.dll', 'payload/hip/ggml-hip.dll') {
+            $result = & $mp -Scan -ScanType 3 -File (Resolve-Path $item).Path -DisableRemediation
+            $code = $LASTEXITCODE
+            $result | Write-Output
+            if ($code -ne 0 -or $result -match 'skipped' -or !($result -match 'found no threats')) {
+              throw "No explicit clean scan for $item (exit $code)"
+            }
+          }
+          $hits = @(Get-MpThreatDetection | Where-Object { "$($_.Resources)" -match 'original\.zip|payload[\\/]' })
+          if ($hits.Count) { $hits | Format-List ThreatID, Resources; throw 'Detection recorded' }
+          if ((Get-ChildItem payload -Recurse -File -Force).Count -ne 335) { throw 'Files missing' }
+      - name: Scan archive and extracted files with ClamAV
+        if: runner.os == 'Linux'
+        run: |
+          clamscan --fail-if-cvd-older-than=2 --max-filesize=512M --max-scansize=1536M --recursive --infected original.zip payload
+          test "$(find payload -type f | wc -l)" -eq 335
