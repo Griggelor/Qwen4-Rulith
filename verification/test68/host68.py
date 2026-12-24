@@ -86,7 +86,7 @@ def install(src):
     a='        split_fast64=q4r64::enabled()'
     s=once(s,a,r'''        if (nano33 && q4r63::flag("Q4R_LOG68") && q4r63::flag("Q4R_TEST68",true))
             SRV_INF("Q4R_GATE68 split=%d head=%d pure=%d mtp_only=%d owner=%d dual=%d draft=%d synth=%d single=%d offload=%d bounds=%d overrides=%d table=%d copy=%d\n",
-                int(split_dict66),int(pair6),int(pure28),int(mtp_only),int(owner35),int(q4r_dual),int(bool(ctx_dft)),
+                int(split_dict66),int(pair6),int(pure28),int(mtp_only),int(owner35),int(bool(q4r_dual)),int(bool(ctx_dft)),
                 int(params_base.speculative.has_synth()),int(params_base.n_parallel==1),int(params_base.n_gpu_layers!=0),
                 int(nano61_bounds && max26<=3 && draft28.n_max<=3),int(nano61_overrides),
                 int(q4r_nano62::table_opt_in()),int(q4r_copy43::setting()>0));

@@ -6,6 +6,8 @@ Experimenteller Test68. Messung je Verifikationsbreite, Starter und GPU-Prefill,
 
 ## Verlauf
 
+24.12.2026 · [Startertest](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51570330896) und [erste isolierte Probe](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51569234085) bestanden. Der erweiterte Serverbau und die zweite Probe stoppten am Smart-Pointer im neuen Diagnosefeld dual. Explizite Umwandlung zu bool vor dem numerischen Logwert. Beide nativen Jobs neu gestartet. Keine Auslieferung des Zwischenstands.
+
 24.12.2026 · Ein Launcher für das gesamte Experiment. Fast ist in diesem Testpaket vorgewählt. Die exakten Ordnernamen Test68-Check und Test68-Control erlauben separate Prüfungen mit derselben Datei. Der unabhängige Startertest benutzt das alte Test67-Backend ohne Export. Der Auswerter ordnet Zeitstichproben nur eindeutigen Serverfenstern zu. Elf lokale Logtests bestanden.
 
 24.12.2026 · Zusätzliche Rundenstatistik für MTP, drei Arten direkter Treffer und gemischte Ketten. Modellzulassung in Q4R_GATE68. Beim Grenztest des P3-Stabilitätsvergleichs die Multiplikation für extrem lange Kalibrierungszeiten auf 64 Bit verbreitert. UBSan-Prüfung mit 199.999.998 µs bestanden. Neuer Serverbau und erneute isolierte HTTP-Prüfung.
