@@ -2,9 +2,11 @@
 
 [Entwicklung test69-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test69-strix) · [Roadmap](ROADMAP.md) · [Test68 als Basis](TEST68.md)
 
-Experimenteller Test69 in Arbeit. Der bisherige geprüfte Test68 bleibt nutzbar. Neue Expertenpfade in nativer Prüfung. Server, Gesamtpaket und Hardwareabnahme offen.
+Experimenteller Test69 in Arbeit. Der bisherige geprüfte Test68 bleibt nutzbar. Expertenpfade und Server in nativer Prüfung. Neue MTP-Kandidatenauswahl und eine anfragebezogene Online-Prognose im Schattenbetrieb. Gesamtpaket und Hardwareabnahme offen.
 
 ## Verlauf
+
+24.12.2026 · [Just-in-Time Speculative Decoding](https://arxiv.org/abs/2612.35758) als Referenz und als kompakter Messversuch mit echter NextN-Zeile, Token-Embedding und festem Logit-Ausschnitt. Der Messversuch ändert die Vorschläge und Ziehungen nicht. Beim MTP-Kopf bleibt der bestehende Sampler für unklare Rangfolgen zuständig. Nach lokalem Quellabgleich Windows-Bau und getrennte, nicht exportierte Miniaturprobe gestartet.
 
 24.12.2026 · Nach [Gufo #2350](https://github.com/gufo-org/gufo/pull/2350) und [#2455](https://github.com/gufo-org/gufo/pull/2455) zwei eigenständige Versuche. Der Listenaufbau liefert Start und Länge direkt an beide Expertenprodukte. Die zweite Projektion für zwei bis vier Decode-Zeilen liest je zwei Gewichtsabschnitte vor der Berechnung. Exakte Reihenfolge der Summen und vorherige Kontrollwege bleiben im Quellcode erhalten. Test68-Quellstände vor dem Einbau lokal per SHA-256 abgeglichen. GPU-Ausführung und Parität NOT_RUN.
 
