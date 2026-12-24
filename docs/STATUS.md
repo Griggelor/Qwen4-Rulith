@@ -1,8 +1,10 @@
 # Test70 · Nano auf Windows und gfx1151
 
-**In Entwicklung.** [Feldbefund](FIELD69.md) · [Roadmap](ROADMAP.md) · [Letztes vollständiges Paket Test69](PORTABLE.md). Die neue Vorwahl trennt Kontrollen und Versuche. Der vollständige Test70-Bau steht aus.
+**Im Bau.** [Feldbefund](FIELD69.md) · [Roadmap](ROADMAP.md) · [Letztes vollständiges Paket Test69](PORTABLE.md). Änderungen an [Medien und Prefill](../verification/test70/host70.py), [Wörterbuch](../verification/test70/yield70.py), [probabilistischen Vorschlägen](../verification/test70/d2/d270.py) und [HIP](../verification/test70/hip70.py). Freigabe und Radeon-Messung stehen aus.
 
 ## Verlauf
+
+24.12.2026 · Nachbau aus den beiden Serverdateien von Test69 lokal geprüft. D2-Referenz mit 3.096 Zeilen und 1.032 Ziehungen einschließlich Ablehnung bestanden. Preisregler und gestaffelte Kopien mit der erzeugten Wörterbuchimplementierung einschließlich Ringumlauf geprüft. Windows-Server und separate HTTP-Probe gestartet.
 
 24.12.2026 · Windows-Starterprüfung [bestanden](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51591826564). [HIP-Erweiterung](../verification/test70/hip70.py) für QKV, GDP, breitere Expertenlisten und Messung des GPU-Graphen eingespielt. Native Kompilierung angefordert, reale Ausführung und Parität stehen aus.
 
