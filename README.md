@@ -1,5 +1,9 @@
 # Qwen4-Rulith
 
+**[Test67 Radeon profiles for Studio](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/RADEON67.md)** · [49-item roadmap review](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/COVERAGE67.md)
+
+Use Check for reference comparisons, Control and Prefill for matched timing, and Fast for the combined experiment. All four portable packages use the same Test67 HIP and server libraries. Radeon validation remains open.
+
 **[Active development on test67-strix](https://github.com/Griggelor/Qwen4-Rulith/tree/test67-strix)**
 
 [Start here](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/START_HERE.md) · [Roadmap](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/ROADMAP.md) · [Status](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/STATUS.md) · [Portable packages](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/docs/PORTABLE.md) · [Contributor instructions](https://github.com/Griggelor/Qwen4-Rulith/blob/test67-strix/AGENTS.md)
