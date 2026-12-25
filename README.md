@@ -4,9 +4,9 @@
 
 [Start in Studio](docs/START_HERE.md) · [Prüfsumme](docs/PORTABLE.md) · [HIP und Messung](docs/TEST74.md) · [Roadmap](docs/ROADMAP.md) · [49 Aufgaben](docs/COVERAGE73.md) · [Status](docs/STATUS.md)
 
-Windows x64, Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast fragt den HIP-Stream nach Wiederverwendung kurzer Zielgraphen einmal ab. Die aufwendige GPU-Timeline ist aus. Test74-Base lässt nur die Abfrage weg. Zwei zusätzliche Kontrollmodi trennen die Messkosten. Die Geräteprüfung steht aus.
+Windows x64, Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast fragt den HIP-Stream nach Wiederverwendung kurzer Zielgraphen einmal ab. Die aufwendige GPU-Timeline ist aus. Test74-Base lässt nur die Abfrage weg. Zwei zusätzliche Kontrollmodi trennen die Messkosten.
 
-Der [Test71-Feldlauf](docs/FIELD71.md) erreichte 1.020,83 frische Positionen/s im großen Prompt und 32,36 Folgetokens/s im langen Kontext. Das sind historische Werte. Bisherige Installation als Rückweg behalten.
+Der [Test74-Feldlauf](docs/FIELD74.md) erreichte 1.031,48 frische Positionen/s im großen Prompt und 32,99 Folgetokens/s im langen Kontext. Die Abfrage lief. Ein isolierter Zeitgewinn gegenüber Base ist offen. Bisherige Installation als Rückweg behalten.
 
 **Test75 ist geplant.** [Gesamtroadmap](docs/ROADMAP.md) · [Crucible-Vergleich](docs/CRUCIBLE75.md) · [W2-Gegenprobe](verification/analysis75/README.md). Die neue Untersuchung enthält ausschließlich Offline-Prüfungen. Das aktuelle Studio-Paket bleibt Test74.
 

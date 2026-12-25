@@ -13,7 +13,7 @@
 | Prüfungen und Export | [Windows und Linux](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258) |
 | GitHub-Aufbewahrung bis | 2027-01-23T23:42:20Z |
 
-Neu sind der Starter, die HIP-DLL, das Manifest und die Starthinweise. Beide Kpack-Dateien, die BF16-Projektion, die Serverimplementierung, alle mitgelieferten Laufzeiten und die Lizenzdateien bleiben erhalten. Nur das Komplettarchiv ausliefern. Interne Teilarchive sind Bauprodukte. Die Überprüfung der statischen Abhängigkeiten erfasst dynamische Ladevorgänge nur teilweise. GPU und vollständiges Studio auf dem Zielgerät bleiben offen.
+Neu sind der Starter, die HIP-DLL, das Manifest und die Starthinweise. Beide Kpack-Dateien, die BF16-Projektion, die Serverimplementierung, alle mitgelieferten Laufzeiten und die Lizenzdateien bleiben erhalten. Nur das Komplettarchiv ausliefern. Interne Teilarchive sind Bauprodukte. Die Überprüfung der statischen Abhängigkeiten erfasst dynamische Ladevorgänge nur teilweise. [Erster Studio-Lauf auf der 8060S](FIELD74.md) ausgewertet. Paarvergleich und numerische Geräteparität bleiben offen.
 
 ## Test73 · Nano in Unsloth Studio
 

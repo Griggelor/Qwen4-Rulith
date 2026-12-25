@@ -2,11 +2,14 @@
 
 **[Test74-Radeon-Complete.zip](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258/artifacts/17808504388)** · [Start](START_HERE.md) · [Prüfstand](TEST74.md) · [Paket](PORTABLE.md) · [Roadmap](ROADMAP.md)
 
-**25.12.2026 · Bereit für den ersten Fast-Lauf.** Arbeitszweig test74-strix. Die neue Stream-Abfrage ist ein Experiment. Für den tatsächlichen Gerätepfad und den Durchsatz existiert noch kein Feldnachweis. [Test71](FIELD71.md) bleibt die historische Gerätebasis.
+**25.12.2026 · [Erster Fast-Lauf ausgewertet](FIELD74.md).** Arbeitszweig test74-strix. 17 vollständige Antworten, 12 erfolgreiche Bildbatches, 16 vom Server freigegebene Werkzeugaufrufe. 32,99 Folgetokens/s im langen Verlauf und 1.031,48 frische Positionen/s im Mischfall. [Test71](FIELD71.md) lag bei 32,36 und 1.020,83. Die erste kurze Antwort fiel bei deutlich geringerer Annahme der Vorschläge auf 29,94/s.
+
+- **OBSERVED.** Mindestens 2.688 HIP-Abfragen, 35 einzeln zugeordnete Zielereignisse. 77,60 % der langen Ausgabezeit im Zielaufruf. [Neue Auswertung](../verification/analysis74/width.py) zeigt erhöhte Kosten nach Wechseln der Prüfbreite. Drei Tests und vier Negativproben bestanden.
+- **Offen.** Test74-Base gegen Fast, echte Aufgabenkorrektheit und Geräteparität. Für Test75 die ersten zwei Aufrufe nach einem Wechsel von stabilen Folgen trennen. QKV und W2 einzeln prüfen.
 
 ## 25.12.2026 · Test75 in Planung
 
-- [Gesamtroadmap](ROADMAP.md) und [Crucible-Vergleich](CRUCIBLE75.md) aktualisiert. Aktuell ausgeliefert bleibt Test74. Die [49 Aufgaben](COVERAGE73.md) bestehen fort. Die nächste Geräteentscheidung betrifft den vorhandenen Fast-Lauf. Die Queue-Kollision in Gufo rechtfertigt keine pauschale Einstellung in Rulith.
+- [Gesamtroadmap](ROADMAP.md) und [Crucible-Vergleich](CRUCIBLE75.md) aktualisiert. Aktuell ausgeliefert bleibt Test74. Die [49 Aufgaben](COVERAGE73.md) bestehen fort. Der isolierte Unterschied zwischen Base und Fast bleibt zu messen. Die Queue-Kollision in Gufo rechtfertigt keine pauschale Einstellung in Rulith.
 - **PASS, offline.** [Ergebnisse und Wiederholung](../verification/analysis75/README.md). Drei bestehende CPU-Suiten, eine W2-Gegenprobe mit absichtlich falscher Trefferwahl und eine statische Kontrolle der gepinnten Test74-DLL. Gleichheit der Eingaben vor der Wave-Reduktion bei späterem Lesen ist belegt. Die Skalen berühren bei ausgerichteten Zeilen weiterhin alle betrachteten Adressbereiche.
 - **NOT_RUN.** Kein GPU-Lauf des neuen Kandidaten, keine Messung der tatsächlichen Speichertransaktionen und kein neues Studio-Paket. Den Gewinn der Query und der geänderten Messkosten getrennt prüfen. Erst danach die Zielzeit, W2, 2.048er-Listen und Indexkosten nach Tiefe entscheiden. Engine, Launcher und Paket bleiben unverändert.
 
@@ -16,7 +19,7 @@
 - [Windows-Starter](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51684238589) mit 73 neuen Prüfungen, den 100 Test73-Prüfungen und älteren Kontrollen. Fehlläufe und Ursachen im [Versuchsbericht](TEST74.md). Vier Hauptmodi im selben Paket. Bei expliziten Diagnoseoptionen ist der Versuch gesperrt.
 - [Hosttests](../verification/test74/test_hip74.py) mit simulierten HIP-Zuständen, Übergabe der C++-Meldungen an den [Feldprüfer](../verification/test74/field74.py), Ausschluss mehrdeutiger Zeitfenster und gemischter Prozesse. Keine private Nachricht und keine Gewichte für diese Tests benötigt.
 - [Vollpaket](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582258) inklusive synthetischer Modell-, Bild-, Werkzeug- und Fehlerprüfungen, Microsoft Defender und ClamAV. [Download und Neuaufbau](../verification/test74/complete.json) erfolgreich. Kein Nachweis einer Beschleunigung oder vollständiger Geräteparität.
-- Nächste Entscheidung nach einem echten Log. Anfrage, tatsächlich verwendeten Replay-Pfad und Host-Zeitfenster unterscheiden. Base gegen Fast vor weiteren Kerneländerungen prüfen. Keine externen PRs eröffnet.
+- Erster Lauf und Host-Zuordnung siehe [Feldbericht](FIELD74.md). Base gegen Fast vor weiteren Kerneländerungen prüfen. Keine externen PRs eröffnet.
 
 ## Historie Test73
 
