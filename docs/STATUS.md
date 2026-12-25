@@ -4,6 +4,12 @@
 
 **25.12.2026 · Bereit für den ersten Fast-Lauf.** Arbeitszweig test74-strix. Die neue Stream-Abfrage ist ein Experiment. Für den tatsächlichen Gerätepfad und den Durchsatz existiert noch kein Feldnachweis. [Test71](FIELD71.md) bleibt die historische Gerätebasis.
 
+## 25.12.2026 · Test75 in Planung
+
+- [Gesamtroadmap](ROADMAP.md) und [Crucible-Vergleich](CRUCIBLE75.md) aktualisiert. Aktuell ausgeliefert bleibt Test74. Die [49 Aufgaben](COVERAGE73.md) bestehen fort. Die nächste Geräteentscheidung betrifft den vorhandenen Fast-Lauf. Die Queue-Kollision in Gufo rechtfertigt keine pauschale Einstellung in Rulith.
+- **PASS, offline.** [Ergebnisse und Wiederholung](../verification/analysis75/README.md). Drei bestehende CPU-Suiten, eine W2-Gegenprobe mit absichtlich falscher Trefferwahl und eine statische Kontrolle der gepinnten Test74-DLL. Gleichheit der Eingaben vor der Wave-Reduktion bei späterem Lesen ist belegt. Die Skalen berühren bei ausgerichteten Zeilen weiterhin alle betrachteten Adressbereiche.
+- **NOT_RUN.** Kein GPU-Lauf des neuen Kandidaten, keine Messung der tatsächlichen Speichertransaktionen und kein neues Studio-Paket. Den Gewinn der Query und der geänderten Messkosten getrennt prüfen. Erst danach die Zielzeit, W2, 2.048er-Listen und Indexkosten nach Tiefe entscheiden. Engine, Launcher und Paket bleiben unverändert.
+
 ## Verlauf Test74
 
 - [HIP](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51683488373) auf der bisherigen Engine mit zwei bearbeiteten Quelldateien. [Wiederholung der Quellprüfung](https://github.com/Griggelor/Qwen4-Rulith/actions/runs/51687582023) einschließlich Abgleich beider Digestwerte und Ablehnung doppelter Anwendung. [Statische Prüfung](../verification/test74/hip74_isa.json) der 43 ausgewählten gfx1151-Symbole gegen Test73 mit unverändertem Gerätecode und Ressourcenprofil.

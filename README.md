@@ -8,6 +8,8 @@ Windows x64, Nano UD-Q4_K_XL mit separatem Q8_0-MTP-Kopf. Fast fragt den HIP-Str
 
 Der [Test71-Feldlauf](docs/FIELD71.md) erreichte 1.020,83 frische Positionen/s im großen Prompt und 32,36 Folgetokens/s im langen Kontext. Das sind historische Werte. Bisherige Installation als Rückweg behalten.
 
+**Test75 ist geplant.** [Gesamtroadmap](docs/ROADMAP.md) · [Crucible-Vergleich](docs/CRUCIBLE75.md) · [W2-Gegenprobe](verification/analysis75/README.md). Die neue Untersuchung enthält ausschließlich Offline-Prüfungen. Das aktuelle Studio-Paket bleibt Test74.
+
 [Test73](https://github.com/Griggelor/Qwen4-Rulith/tree/test73-strix) · [Test72](https://github.com/Griggelor/Qwen4-Rulith/tree/test72-strix) · [Test71](https://github.com/Griggelor/Qwen4-Rulith/tree/test71-strix) · [Gufo und JIT](docs/GUFO69.md) · [Test70](https://github.com/Griggelor/Qwen4-Rulith/tree/test70-strix) · [Test69](docs/TEST69.md) · [Test68](docs/TEST68.md) · [Test67-Profile](docs/RADEON67.md)
 
 ## Vergleich mit Test67

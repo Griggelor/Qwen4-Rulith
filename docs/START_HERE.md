@@ -12,4 +12,6 @@
 
 Bei Fehlern den Prozess beenden und die vorherige Installation wieder wählen. Fehlende Replay-Meldungen sind ein Diagnosebefund. Keine Graphen erzwingen.
 
+[Planung für Test75](CRUCIBLE75.md) · [Nächste Entscheidungen](ROADMAP.md#nächste-entscheidungen). Das Test74-Paket bleibt unverändert. Für den ersten Lauf keine zusätzlichen Queue- oder Testoptionen setzen.
+
 [Status](STATUS.md) · [Roadmap](ROADMAP.md) · [Letzte Feldmessung](FIELD71.md)

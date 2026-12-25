@@ -1,5 +1,7 @@
 # Nano · Arbeitsvorrat ab Test63
 
+**Test75 · Planung und [Übertragbarkeit von Crucible](CRUCIBLE75.md).** Die [aktuelle Reihenfolge](ROADMAP.md#nächste-entscheidungen) führt alle 49 IDs weiter. E2 trennt ausgelassene Dot4-Arbeit von vermiedenen Gewichtsladungen. P2 trennt W1/W2, Kachellänge und Maskenkosten. I0–I4 prüfen die mit der Tiefe steigende Blockzeit. L4 prüft den Wiedereinstieg nach Werkzeugen. Die [Offline-Prüfung](../verification/analysis75/README.md) verändert kein Auslieferungsprofil. Test74 bleibt die Gerätebasis für das nächste Log.
+
 **Test74 · [A1 und R0](TEST74.md)**. Kurze Zielgraphen bei Windows-HIP-Wiederverwendung, getrennte Messkosten und Abgleich mit den Phasen des Servers. Die 49 bisherigen Aufgaben bleiben bestehen. [Nächster Versuch](ROADMAP.md).
 
 **Test73 · [49 Aufgaben](COVERAGE73.md) · [Umsetzung](TEST73.md) · [Geräteprüfung](ROADMAP.md).** G1 untersucht den Registerbedarf der Zweizeilenprojektion. R1 nutzt früher vergleichbare Präfixerträge. L2 ergänzt die Breitenwahl bei zwei ausreichenden Messreihen. Auf dem isolierten Windows-Server waren 42 Kopierentscheidungen rekonstruierbar, darunter drei reguläre Änderungen. Der Zusatzversuch zur Breitenwahl zeigt 24 Paarvergleiche ohne Umwahl. Die Geräteabnahme bleibt offen. Frühere Messwerte behalten ihre ursprüngliche Versionszuordnung.

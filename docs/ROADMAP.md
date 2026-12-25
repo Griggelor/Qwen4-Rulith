@@ -1,8 +1,44 @@
 # Gesamtroadmap · Nano auf der Radeon 8060S
 
-**25.12.2026 · Test74** · [Start](START_HERE.md) · [Versuchsaufbau](TEST74.md) · [49 bestehende Aufgaben](COVERAGE73.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md)
+**25.12.2026 · Test74 ausgeliefert, Test75 geplant** · [Start](START_HERE.md) · [Test74](TEST74.md) · [Crucible im Detail](CRUCIBLE75.md) · [Offline-Prüfung](../verification/analysis75/README.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md)
 
 ## Nächste Entscheidungen
+
+**Zuerst den unveränderten Test74-Fast-Lauf sichern.** Test75 bekommt einzeln vergleichbare Versuche für kurze Zielprüfungen, die W2-Gewichtszugriffe und die vollen Prefill-Blöcke. Der bekannte Windows-Einbruch von Gufo belegt keine entsprechende Ursache in Rulith. Die 49 Aufgaben aus [COVERAGE73](COVERAGE73.md) bleiben erhalten. Die folgende Reihenfolge ersetzt die Prioritäten im historischen Teil.
+
+[Letzte eigene Messung](FIELD71.md) mit einem Slot und Nano UD-Q4_K_XL. 32,36 Folgetokens/s im langen Kontext und 1.020,83 frische Positionen/s im Mischfall. Die nächsten Orientierungspunkte sind 35 und 1.100. Bei festem Ertrag fehlen 4,48 ms je Prüfung bzw. 7,99 s auf den ganzen Prompt. Langfristig 50–70 Folgetokens/s im langen Verlauf anstreben. Die getrennten Forschungsziele P6 behalten. Erster Erfolg ist eine reproduzierbare Verbesserung bei unverändert korrekten Ergebnissen.
+
+### Was in die nächste Runde gehört
+
+| Reihenfolge | Aufgabe | Ergebnis, das die nächste Entscheidung trägt |
+|---|---|---|
+| 1 · A1, R0, Z2 | [Test74](TEST74.md) Fast und Base, danach nur bei Bedarf Markers und Timing | Echte Replay-Meldung eindeutig im Zielzeitfenster, gleiche Last und vollständige Aufgaben. Query, Marker und Auslesen getrennt bewerten. Fehlt der Nachweis, den Versuch schaltbar halten und keine Beschleunigung zuschreiben |
+| 2 · A2, A3, E0 | [Windows-Wartepfade](CRUCIBLE75.md#windows-hip) und Belegungsdaten ergänzen | Im Fast-Lauf nur günstige Zähler. In der Diagnose tatsächliche Poll-/DMA-Wege, Ausweichgründe, W1/W2 getrennt, Gruppen nach Q8-Rundung und Trefferzahl. Keine pauschale Queue-Vorgabe |
+| 3 · G1, E1, E2 | Bestehende QKV-Kontrolle und [späte W2-Ladung](CRUCIBLE75.md#decode) bei 2–4 Zeilen getrennt prüfen | QKV72 einzeln gegen aktuelle Projektion, W1 unverändert als Kontrolle. W2 zuerst im isolierten HIP-Versuch, nur bei bitgleichen Ergebnissen und messbarem Gewinn in ein abschaltbares Profil. Bei fehlenden Einsparungen keine Umsortierung des Modells |
+| 4 · P0–P2, E0 | [2.048er-Prefill](CRUCIBLE75.md#prefill) nach Tiefe vermessen, 48/96 gegen 96/192 testen | Check mit langen und kurzen Listen, dann Vergleich ohne Marker. Je nach dominantem Anteil genau einen Kandidaten aus gemeinsamer Gewichtedekodierung, Integer-Dot4 bei leeren Gruppen oder BF16-QKV-Registeranordnung auswählen |
+| 5 · I0–I4 | Index-, Top-K-, Gather- und Attention-Zeit samt effektiven Spalten erheben | Steigt die Auswahlzeit im mittleren Kontext, Registervariante bis 32.768 isolieren. Bei Steigung erst jenseits davon lange Zeilen und die vorhandene Teilung prüfen. Kein pauschales Ersetzen des Indexwegs |
+| 6 · A0, L4, Z3 | [Folgeanfragen](CRUCIBLE75.md#folgeanfragen-und-vorschläge) mit Werkzeugen, Denkspur und Bildern, Cache an/aus, Abbruch und Neustart | Verlorene alte Positionen und Zeit bis zum ersten sichtbaren Ergebnis. Die vorhandene Token-Wiederverwendung prüfen, bevor eigene Markierungen erwogen werden |
+| 7 · R1, L2, Z1–Z3 | Offene Test73-Entscheidungen und Integration | Kurze Kopien und MTP-Breite bei nachgewiesenen Umwahlen vergleichen. Ohne Umwahl bleibt der Effekt unbekannt. Gewonnene Einzelvarianten gemeinsam nachprüfen und den Rückweg bis zum alten Paket testen |
+
+**Umfang.** Messbarkeit, Kontrollen, der W2-Einzelversuch und Folgeturn-Regressionen können unabhängig vorbereitet werden. Prefill-Kandidaten nach belegtem Engpass auswählen. Eine verworfene Variante bleibt als dokumentierter Befund erhalten. Weder der Start der Offline-Arbeiten noch die Auswertung setzt sechs manuelle Nutzerläufe voraus. Die vollständige Paarserie ist die Hürde für die Übernahme als Standard. Geplante Test75-Schalter sind noch nicht verfügbar.
+
+### Was die Entscheidung ändern würde
+
+- **G2, G3, P4 und M0.** Frühes Routing, ausstehende Arbeitswellen und spekulative Vorbereitung nur nach Beleg für ungenutzte Kapazität, sichere Pufferlebensdauer und tatsächliche Parallelität. Keine gegenseitig wartenden GDP-Arbeitsgruppen ohne Fortschrittsgarantie. Erst Füllanteil und Zustandssicherung prüfen.
+- **P3, P5, P6 und M1.** Bildgrenzen, BF16 mit FP32-Summen, Kontext, Offload und Speicherschutz erhalten. 4.096 nur als eigener Vergleich bei ausreichender Reserve. Kein pauschales 16K, keine zusätzliche Modellkopie und keine veränderte Bildarithmetik. Langkontext, kalten Text und Mischfälle getrennt bewerten.
+- **D0–D5 und H0–H1.** Beim kompakten Entwurf zuerst den Kopf und den synchronen Abruf aufschlüsseln. Vollständiges Zielprodukt und wirksame Sampler bleiben Referenz. Auswahl über Schranken nur nach unabhängigem Nachweis je Format. Dichte CPU-Ranglisten und JIT nach dem geringen Feldnutzen zurückstellen.
+- **L1, L3 und R2–R5.** Lange Treffer, Mischvorschläge, Abbruch und Korrekturen erhalten. Veraltete oder nie wiedergetroffene Übergänge getrennt zählen. Ertrag nach Zielzeit bewerten. Größere Bäume und längere Vorschläge erst bei nachgewiesenem Zusatznutzen.
+- **F0–F3.** DFlash2 benötigt weiterhin passende Gewichte, Tokenizer, Historie, Ressourcen und Rücknahme. Reasoning und Werkzeuglast gesondert vergleichen. Kein automatischer Wechsel aus Fremdbenchmarks.
+
+### Übergabe und spätere Beiträge
+
+Ein eigenständig entpackbares Studio-Paket mit `hip` und benachbartem `.kpack`, erst nach nativem Build, bestandenen Kontrollen und dokumentierten offenen Geräteprüfungen. Nano-spezifische Pfade dürfen Flash Next, andere Modelle, Vision, Nutzeroptionen, Direct Read und vorhandene Slots nicht verändern. Test74 als Rückweg behalten. Bei späteren Rulith-Beiträgen Messlogik, Korrektheit, Windows-Verhalten, Experimente an Kerneln sowie Wörterbuch und MTP jeweils mit eigener Referenz trennen. Keine externen PRs vor gemeinsamer Entscheidung. OwnGufo bleibt separat.
+
+## Stand vor der Crucible-Analyse
+
+**25.12.2026 · Test74** · [Start](START_HERE.md) · [Versuchsaufbau](TEST74.md) · [49 bestehende Aufgaben](COVERAGE73.md) · [Messprotokoll](BENCHMARK_PROTOCOL.md)
+
+### Ursprünglicher Test74-Plan
 
 1. **A1 und R0.** Test74 Fast durchgehend messen. Erst den tatsächlich ausgeführten Pfad und abgeschlossene Aufgaben nachweisen. Eine passende Host-Zuordnung verhindert die Verwechslung kurzer Promptreste mit Decode. Bei fehlenden Treffern zuerst Wiederverwendung, tatsächliche GDP-Fusion, Zeilen und geerbte Einstellungen klären.
 2. **Windows HIP.** Test74-Base gegen Fast. Erst dann die Kosten der Instrumentierung mit Base gegen Markers sowie Markers gegen Timing trennen. Der [Feldprüfer](../verification/test74/field74.py) vergleicht nur passende Paare. Bei mehr Fehlern, schlechterer Qualität oder fehlendem reproduzierbarem Gewinn die Abfrage nicht als Standard übernehmen.
